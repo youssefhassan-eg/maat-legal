@@ -1,0 +1,32 @@
+{
+  "_notice": "Sample drafting templates for development. Review the wording with a lawyer before release.",
+  "templates": [
+    {
+      "template_id": "univ_exam_grievance",
+      "category": "تظلمات جامعية",
+      "title": "تظلم من نتيجة امتحان",
+      "default_recipient_hint": "السيد الأستاذ الدكتور / عميد كلية الحقوق",
+      "header_formula": "السيد / {{RECIPIENT}}\nتحية طيبة وبعد،،،\nمقدمه لسيادتكم / {{SENDER_NAME}}\nبصفته / {{SENDER_CAPACITY}} - الجهة: {{ORGANIZATION}}",
+      "body_structure": "الموضوع:\nأتقدم لسيادتكم بهذا التظلم بشأن الواقعة الآتية:\n{{FACTS}}\n\nالسند القانوني:\n{{LEGAL_ARTICLES}}",
+      "closing_formula": "لذلك ألتمس من سيادتكم التفضل باتخاذ اللازم قانوناً نحو فحص التظلم وإعادة الحق إلى نصابه.\nوتفضلوا بقبول فائق الاحترام والتقدير.\n\n{{DATE_PREFIX}} {{DATE_FULL}}\nمقدمه لسيادتكم / {{SENDER_NAME}}"
+    },
+    {
+      "template_id": "admin_request",
+      "category": "طلبات إدارية",
+      "title": "طلب إداري إلى جهة حكومية",
+      "default_recipient_hint": "السيد الأستاذ / رئيس الجهة المختصة",
+      "header_formula": "السيد / {{RECIPIENT}}\nتحية طيبة وبعد،،،\nمقدمه لسيادتكم / {{SENDER_NAME}}\nبصفته / {{SENDER_CAPACITY}} - الجهة: {{ORGANIZATION}}",
+      "body_structure": "الموضوع:\nأتقدم لسيادتكم بطلب {{FACTS}}\n\nالسند القانوني:\n{{LEGAL_ARTICLES}}",
+      "closing_formula": "لذلك أرجو من سيادتكم التفضل بالنظر في هذا الطلب واتخاذ ما يلزم نحو تنفيذه.\nوتفضلوا بقبول فائق الاحترام والتقدير.\n\n{{DATE_PREFIX}} {{DATE_FULL}}\nمقدمه لسيادتكم / {{SENDER_NAME}}"
+    },
+    {
+      "template_id": "defense_memo",
+      "category": "مذكرات دفاع",
+      "title": "مذكرة دفاع أمام المحكمة",
+      "default_recipient_hint": "السيد الأستاذ المستشار / رئيس المحكمة الموقرة",
+      "header_formula": "السيد الأستاذ المستشار / {{RECIPIENT}}\nتحية طيبة وبعد،،،\nمقدمه لسيادتكم / {{SENDER_NAME}}\nبصفته / {{SENDER_CAPACITY}} - الجهة: {{ORGANIZATION}}",
+      "body_structure": "الموضوع:\nمذكرة دفاع مقدمة في الدعوى الماثلة، وحاصل الواقعة:\n{{FACTS}}\n\nالسند القانوني:\n{{LEGAL_ARTICLES}}",
+      "closing_formula": "لذلك نلتمس من عدالة المحكمة الموقرة القضاء بما نلتمسه من دفوع وأسباب.\nوتفضلوا بقبول فائق الاحترام والتقدير.\n\n{{DATE_PREFIX}} {{DATE_FULL}}\nمقدمه لسيادتكم / {{SENDER_NAME}}"
+    }
+  ]
+}
