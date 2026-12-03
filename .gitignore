@@ -1,0 +1,7 @@
+build/
+.gradle/
+local.properties
+*.apk
+.idea/
+# Firebase client config is injected in CI from a repository secret
+app/google-services.json
