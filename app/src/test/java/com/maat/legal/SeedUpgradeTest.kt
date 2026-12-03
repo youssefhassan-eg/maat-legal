@@ -1,0 +1,128 @@
+package com.maat.legal
+
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import androidx.test.core.app.ApplicationProvider
+import com.maat.legal.data.AssetJsonLoader
+import com.maat.legal.data.LegalDatabaseHelper
+import com.maat.legal.data.PreferencesManager
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class SeedUpgradeTest {
+
+    private val ctx: Context get() = ApplicationProvider.getApplicationContext()
+
+    /** The helper is a process-wide singleton; tests must not share a handle to a previous test's file. */
+    @org.junit.Before fun resetSingleton() {
+        val f = LegalDatabaseHelper::class.java.getDeclaredField("instance")
+        f.isAccessible = true
+        (f.get(null) as? LegalDatabaseHelper)?.close()
+        f.set(null, null)
+    }
+
+    /** Builds the on-disk state an installed build 2 leaves behind (DB v2, content version 2). */
+    private fun installOldBuild(contentVersion: Int) {
+        val path = ctx.getDatabasePath(LegalDatabaseHelper.DB_NAME)
+        path.parentFile?.mkdirs()
+        val db = SQLiteDatabase.openOrCreateDatabase(path, null)
+        db.execSQL("CREATE TABLE laws (law_id TEXT PRIMARY KEY, law_title TEXT NOT NULL, hierarchy_level INTEGER NOT NULL, hierarchy_label TEXT NOT NULL, last_updated TEXT NOT NULL)")
+        db.execSQL("CREATE TABLE articles (id INTEGER PRIMARY KEY AUTOINCREMENT, law_id TEXT NOT NULL, article_number TEXT NOT NULL, article_number_search TEXT NOT NULL, chapter TEXT NOT NULL, text TEXT NOT NULL, normalized_text TEXT NOT NULL, normalized_chapter TEXT NOT NULL, sort_order INTEGER NOT NULL, FOREIGN KEY(law_id) REFERENCES laws(law_id) ON DELETE CASCADE)")
+        db.execSQL("CREATE TABLE favorites (law_id TEXT NOT NULL, article_number TEXT NOT NULL, saved_at INTEGER NOT NULL, PRIMARY KEY(law_id, article_number))")
+        db.execSQL("CREATE TABLE memo_templates (template_id TEXT PRIMARY KEY, category TEXT NOT NULL, title TEXT NOT NULL, default_recipient_hint TEXT NOT NULL, header_formula TEXT NOT NULL, body_structure TEXT NOT NULL, closing_formula TEXT NOT NULL)")
+        db.execSQL("CREATE TABLE saved_memos (id INTEGER PRIMARY KEY AUTOINCREMENT, template_id TEXT NOT NULL, title TEXT NOT NULL, sender_name TEXT NOT NULL, sender_capacity TEXT NOT NULL DEFAULT '', organization TEXT NOT NULL, recipient TEXT NOT NULL, facts TEXT NOT NULL, attached_articles TEXT NOT NULL, date_prefix TEXT NOT NULL, date_day TEXT NOT NULL, date_month TEXT NOT NULL, date_year TEXT NOT NULL, full_rendered_text TEXT NOT NULL, pdf_file_path TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)")
+        db.execSQL("CREATE TABLE legal_cases (case_id TEXT PRIMARY KEY, court TEXT NOT NULL, year TEXT NOT NULL, category TEXT NOT NULL, title TEXT NOT NULL, facts TEXT NOT NULL, defenses TEXT NOT NULL, legal_basis TEXT NOT NULL, ruling TEXT NOT NULL, normalized_search TEXT NOT NULL)")
+        db.execSQL("INSERT INTO laws VALUES ('eg_const_2014','الدستور المصري',1,'الدستور','x')")
+        db.execSQL("INSERT INTO articles(law_id,article_number,article_number_search,chapter,text,normalized_text,normalized_chapter,sort_order) VALUES ('eg_const_2014','1','1','c','OLD WRONG TEXT','old','c',0)")
+        db.execSQL("INSERT INTO favorites VALUES ('eg_const_2014','1',1)")
+        db.execSQL("INSERT INTO saved_memos(template_id,title,sender_name,organization,recipient,facts,attached_articles,date_prefix,date_day,date_month,date_year,full_rendered_text,created_at,updated_at) VALUES ('t','my memo','n','o','r','f','a','p','1','1','2026','body',1,1)")
+        db.version = 2
+        db.close()
+        val prefs = PreferencesManager(ctx)
+        prefs.hasSeeded = true
+        prefs.contentDataVersion = contentVersion
+    }
+
+    private fun assertHealthyAfterSeed() {
+        val db = LegalDatabaseHelper.getInstance(ctx)
+        val laws = db.getLaws()
+        assertEquals(24, laws.size)
+        val c = db.getLawsInSection("القانون العام").single()
+        assertEquals(257, c.articleCount)
+        assertEquals(257, c.totalArticles)
+        assertEquals(1095, db.getLawsInSection("القانون المدني").single().articleCount)
+        assertEquals(1095, db.getLawsInSection("القانون المدني").single().totalArticles)
+        assertEquals(10, db.getSections().size)
+        val a1 = db.searchArticles("1", "eg_const_2014").first { it.articleNumber == "1" }
+        assertTrue(a1.text.contains("جمهورية مصر العربية"))
+        // user data survived and still resolves to the new text
+        val fav = db.getFavorites().single()
+        assertTrue(fav.text.contains("جمهورية مصر العربية") && !fav.text.contains("OLD WRONG"))
+        assertEquals("my memo", db.getMemos().single().title)
+    }
+
+    @Test fun oldBuildWithOlderContentVersionReseeds() {
+        installOldBuild(contentVersion = 2)
+        AssetJsonLoader(ctx).seedIfNeeded()
+        assertHealthyAfterSeed()
+    }
+
+    @Test fun oldBuildWithStaleContentVersionAndEmptyTablesStillSeeds() {
+        installOldBuild(contentVersion = LegalDatabaseHelper.CONTENT_VERSION)
+        AssetJsonLoader(ctx).seedIfNeeded()   // tables are dropped by onUpgrade, guard must reseed
+        assertHealthyAfterSeed()
+    }
+
+    @Test fun freshInstall() {
+        AssetJsonLoader(ctx).seedIfNeeded()
+        val db = LegalDatabaseHelper.getInstance(ctx)
+        assertEquals(257, db.getLawsInSection("القانون العام").single().articleCount)
+    }
+
+    @Test fun currentVersionButLawRowHasNoSectionIsRepaired() {
+        AssetJsonLoader(ctx).seedIfNeeded()
+        val helper = LegalDatabaseHelper.getInstance(ctx)
+        helper.writableDatabase.execSQL("UPDATE laws SET section = '', total_articles = 0 WHERE law_id = 'eg_const_2014'")
+        // blank section must still be visible in the tree
+        assertTrue(helper.getSections().any { it.title == LegalDatabaseHelper.UNCLASSIFIED_SECTION })
+        assertEquals(1, helper.getLawsInSection(LegalDatabaseHelper.UNCLASSIFIED_SECTION).size)
+        AssetJsonLoader(ctx).seedIfNeeded()
+        assertEquals(257, helper.getLawsInSection("القانون العام").single().articleCount)
+    }
+
+    @Test fun currentVersionButLawMissingIsRepaired() {
+        AssetJsonLoader(ctx).seedIfNeeded()
+        val helper = LegalDatabaseHelper.getInstance(ctx)
+        helper.writableDatabase.execSQL("DELETE FROM articles WHERE law_id = 'eg_const_2014'")
+        helper.writableDatabase.execSQL("DELETE FROM laws WHERE law_id = 'eg_const_2014'")
+        AssetJsonLoader(ctx).seedIfNeeded()
+        assertEquals(257, helper.getLawsInSection("القانون العام").single().articleCount)
+    }
+
+    @Test fun articleNumberSearchAndFootnotes() {
+        AssetJsonLoader(ctx).seedIfNeeded()
+        val db = LegalDatabaseHelper.getInstance(ctx)
+        val report = StringBuilder()
+        for (q in listOf("150 مكرر", "١٥٠ مكرر", "150مكرر", "150", "المادة 150 مكرر", "241 مكرر", "999")) {
+            val r = db.searchArticles(q, null)
+            report.append("Q[$q] -> ${r.size} results; first5=${r.take(5).map { it.articleNumber }}\n")
+        }
+        java.io.File("/tmp/search_report.txt").writeText(report.toString())
+        assertEquals("150 مكرر", db.searchArticles("150 مكرر", null).first().articleNumber)
+        assertEquals("150 مكرر", db.searchArticles("١٥٠ مكرر", null).first().articleNumber)
+        assertEquals("150 مكرر", db.searchArticles("150مكرر", null).first().articleNumber)
+        assertEquals("150", db.searchArticles("150", null).first().articleNumber)
+        assertEquals(1, db.getFootnotes("eg_const_2014", "150 مكرر").size)
+        assertTrue(db.getFootnotes("eg_const_2014", "190").single().contains("لم يُحدد موضع"))
+        assertTrue(db.getFootnotes("eg_const_2014", "1").isEmpty())
+        // article body must not carry the footnote text any more
+        val a150 = db.searchArticles("150", "eg_const_2014").first { it.articleNumber == "150" }
+        assertTrue(!a150.text.contains("مضافة بموجب"))
+    }
+}
