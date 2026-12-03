@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="maatBg" format="color" />
+    <attr name="maatCard" format="color" />
+    <attr name="maatStroke" format="color" />
+    <attr name="maatText" format="color" />
+    <attr name="maatTextSecondary" format="color" />
+    <attr name="maatAccent" format="color" />
+    <attr name="maatOnAccent" format="color" />
+    <attr name="maatSelected" format="color" />
+    <attr name="maatDivider" format="color" />
+</resources>
