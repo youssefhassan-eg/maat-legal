@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="touch_min">56dp</dimen>
+    <dimen name="screen_padding">16dp</dimen>
+    <dimen name="text_heading">22sp</dimen>
+    <dimen name="text_body">18sp</dimen>
+    <dimen name="text_secondary">16sp</dimen>
+</resources>
