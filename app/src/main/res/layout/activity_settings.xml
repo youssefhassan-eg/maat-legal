@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/screen_padding">
+
+        <TextView
+            android:id="@+id/settingsTitle"
+            style="@style/Maat.Heading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:focusable="true"
+            android:minHeight="@dimen/touch_min"
+            android:gravity="center_vertical"
+            android:text="@string/settings_title" />
+
+        <TextView
+            android:id="@+id/fontHeading"
+            style="@style/Maat.Heading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:focusable="true"
+            android:minHeight="@dimen/touch_min"
+            android:gravity="center_vertical"
+            android:text="@string/settings_font_heading" />
+
+        <TextView
+            android:id="@+id/fontStatus"
+            style="@style/Maat.Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:focusable="true"
+            android:padding="8dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/fontSmaller"
+                style="@style/Maat.Button"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_margin="4dp"
+                android:text="@string/font_smaller" />
+
+            <Button
+                android:id="@+id/fontLarger"
+                style="@style/Maat.Button"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_margin="4dp"
+                android:text="@string/font_larger" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <TextView
+                style="@style/Maat.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/font_sample_heading" />
+
+            <TextView
+                android:id="@+id/fontSample"
+                style="@style/Maat.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:focusable="true"
+                android:text="@string/font_sample" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/themeHeading"
+            style="@style/Maat.Heading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:focusable="true"
+            android:minHeight="@dimen/touch_min"
+            android:gravity="center_vertical"
+            android:text="@string/settings_theme_heading" />
+
+        <TextView
+            style="@style/Maat.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:focusable="true"
+            android:text="@string/settings_theme_hint" />
+
+        <RadioGroup
+            android:id="@+id/themeGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical" />
+
+        <TextView
+            style="@style/Maat.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:focusable="true"
+            android:text="@string/settings_note" />
+
+        <TextView
+            android:id="@+id/updateHeading"
+            style="@style/Maat.Heading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:focusable="true"
+            android:minHeight="@dimen/touch_min"
+            android:gravity="center_vertical"
+            android:text="@string/update_heading" />
+
+        <TextView
+            android:id="@+id/updateStatus"
+            style="@style/Maat.Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:focusable="true"
+            android:padding="8dp" />
+
+        <Button
+            android:id="@+id/updateCheck"
+            style="@style/Maat.Button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/update_check" />
+
+        <Button
+            android:id="@+id/updateInstall"
+            style="@style/Maat.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/settingsClose"
+            style="@style/Maat.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/settings_close" />
+    </LinearLayout>
+</ScrollView>
