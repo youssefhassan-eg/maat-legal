@@ -48,8 +48,8 @@ Every law screen states its verification status: whether the text was compared a
 **الموسوعة · Encyclopedia**: الأقسام ثم القوانين ثم المواد، ونص المادة كاملًا مع هوامشها مفصولة عن نصها، وحالة المادة (سارية، ملغاة، معدّلة) وتاريخ التعديل إن وُجد.
 Sections, then laws, then articles, with each article's full text and its footnotes kept separate, plus its status (in force, repealed, amended) and amendment date where known.
 
-**بحث ذكي يعمل دون إنترنت · Search that works offline**: يقبل السؤال بالعامية أو بالفصحى، ويرجّع المادة نفسها لا قائمة عناوين، ويفهم المترادفات القانونية من ملف مترادفات داخل التطبيق، ويقبل رقم المادة والإدخال الصوتي من محرّك الجهاز.
-It accepts a question in colloquial or formal Arabic and returns the article itself rather than a list of headings, reads a synonyms file shipped inside the app, and accepts an article number and voice input from the device's speech recogniser.
+**بحث ذكي يعمل دون إنترنت · Search that works offline**: يقبل السؤال بالعامية أو بالفصحى، ويرجّع المادة نفسها لا قائمة عناوين، ويفهم المترادفات القانونية من ملف مترادفات داخل التطبيق، ويقبل رقم المادة، والبحث بالصوت بتعرّف على الكلام يعمل داخل الجهاز دون إنترنت.
+It accepts a question in colloquial or formal Arabic and returns the article itself rather than a list of headings, reads a synonyms file shipped inside the app, and accepts an article number and voice search recognised on the device with no internet.
 
 **المحفوظات · Saved articles**: حفظ المواد والرجوع إليها، مع تنبيه صريح إذا اختفت مادة محفوظة من المحتوى الحالي بدل حذفها بصمت.
 Save an article and come back to it, with an explicit notice if a saved article disappears from the current content instead of deleting it silently.
@@ -59,6 +59,18 @@ Editable, copyable, shareable memo templates.
 
 **السوابق · Cases**: نماذج أحكام بعناصرها: المحكمة والسنة والوقائع والدفاع والأساس والحكم.
 Model judgments with fixed elements: court, year, facts, defence, basis, ruling.
+
+**التعريفات · Definitions**: ٤٢ تعريفًا للمصطلحات القانونية، كل تعريف بمصدره، ويُفتح من المادة أو من البحث.
+42 legal terms defined, each with its source, reachable from an article or from search.
+
+**أعمل إيه؟ · What do I do?**: مواقف عملية شائعة، ولكل موقف الخطوات والمستندات والجهة والرسوم.
+Common real-life situations, each with its steps, documents, the authority and the fees.
+
+**المحاضرات والتسجيل · Lectures and recording**: تسجيل محاضرة على الجهاز، وقائمة تسجيلات، ومشغّل بسرعات وأزرار كبيرة، وتنقية للصوت بعد التسجيل.
+Record a lecture on the device, a recordings list, a player with speeds and large buttons, and voice cleanup after recording.
+
+**التكليفات وملف الطالب · Assignments and the student file**: المدرّس يكلّف دروسًا أو مواد بموعد أخير، والطالب يرى المطلوب وحالته ودرجاته في ملفه.
+The teacher assigns lessons or articles with a due date; a student sees what is required, its state, and their grades in their file.
 
 **اللغة القانونية · Legal language**: منهج دروس بأسئلة اختيار من متعدد وصح/خطأ وأسئلة مقالية. هذا القسم وحده يحتاج حساب طالب، لأن الإجابات والدرجات تُحفظ لتُستأنف من أي جهاز.
 Lessons with multiple-choice, true/false and essay questions. This section alone needs a student account, because answers and grades are kept so a lesson can be resumed on another device.
@@ -92,6 +104,18 @@ The template list; a template opens an editor with editable text, save, copy and
 
 **السوابق · Cases.** قائمة الأحكام النموذجية، وداخل كل حكم عناوين ثابتة: المحكمة، السنة، الوقائع، الدفاع، الأساس، الحكم.
 The model judgments, each with fixed headings: court, year, facts, defence, basis, ruling.
+
+**التعريفات · Definitions.** قائمة المصطلحات مرتّبة أبجديًا، واختيار مصطلح يفتح تعريفه ومصدره، وزرّ للرجوع إلى المادة التي ورد فيها.
+The terms in alphabetical order; a term opens its definition and source, with a way back to the article it came from.
+
+**أعمل إيه؟ · What do I do?.** قائمة المواقف العملية، ولكل موقف شاشة واحدة فيها الخطوات والمستندات والجهة والرسوم.
+The list of practical situations, each opening one screen with the steps, documents, authority and fees.
+
+**المحاضرات والتسجيل · Lectures and recording.** قائمة التسجيلات بمدة كل واحد وحجمه، ومشغّل فيه رجوع وتقدّم عشر ثوانٍ وسرعات ١ و١٫٥ و٢، وشاشة تسجيل فيها بدء وإيقاف وحفظ.
+The recordings list with each item's length and size, a player with ten-second jumps and 1×, 1.5× and 2× speeds, and a recorder screen with start, stop and save.
+
+**ملفي · My profile.** الاسم والبريد والدرجات والتقدّم، وتسجيل الخروج.
+Name, email, grades and progress, and sign out.
 
 **اللغة القانونية · Legal language.** الوحدات ثم الدروس. الدرس المتاح يفتح على أسئلته، ويُسلَّم الحل بحساب الطالب، وتظهر الدرجة والملاحظات عند توفرها.
 Units, then lessons. An available lesson opens on its questions; the answer is submitted with the student account, and the grade and feedback appear when available.
