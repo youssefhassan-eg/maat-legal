@@ -64,9 +64,9 @@ A guide that routes the user to what they need: a legal question, a memo, or a r
 
 **٣. الأقسام والقوانين**
 
-الأقسام العشرة، وتحت كل قسم القوانين الأربعة والعشرون، ولكل قانون حالته ومصدره.
-
 الأقسام الاثنا عشر، والاثنان والثلاثون قانونًا موزّعة عليها، ولكل قانون حالته ومصدره.
+
+**3. Sections and laws**
 
 The twelve sections, with the thirty-two laws spread across them, each law carrying its status and source.
 
