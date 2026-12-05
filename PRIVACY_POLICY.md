@@ -53,10 +53,17 @@ Maat is a reference app for Egyptian law, developed and run by the project owner
 
 ## ما يُجمَع، ولماذا · What is collected, and why
 
-**١) المحتوى على هاتفك · Content on your phone.** القوانين والمواد والتعريفات والمحفوظات والمذكرات والملاحظات والتسجيلات الصوتية تُخزَّن داخل التطبيق على الجهاز، ولا تُرسَل إلى أي جهة. حذف التطبيق أو مسح بياناته يحذفها نهائيًا. التطبيق يمنع النسخ الاحتياطي التلقائي لبياناته إلى حساب جوجل (`allowBackup=false`).
+**١) المحتوى على هاتفك**
+
+القوانين والمواد والتعريفات والمحفوظات والمذكرات والملاحظات والتسجيلات الصوتية تُخزَّن داخل التطبيق على الجهاز، ولا تُرسَل إلى أي جهة. حذف التطبيق أو مسح بياناته يحذفها نهائيًا. التطبيق يمنع النسخ الاحتياطي التلقائي لبياناته إلى حساب جوجل (`allowBackup=false`).
+
+**1) Content on your phone**
+
 Laws, articles, definitions, saved articles, memos, notes and audio recordings are stored inside the app on the device and are never sent anywhere. Uninstalling or clearing the app's data deletes them. Android backup is disabled (`allowBackup=false`).
 
-**٢) حساب الطالب، في قسم الدروس وحده · Student account, in the lessons section only.**
+**٢) حساب الطالب، في قسم الدروس وحده**
+
+**2) Student account, in the lessons section only**
 
 | البيانات<br>Data | الغرض<br>Purpose |
 | --- | --- |
@@ -71,16 +78,36 @@ Laws, articles, definitions, saved articles, memos, notes and audio recordings a
 
 All of it is stored in Google Cloud Firestore in the app's own Firebase project.
 
-**٣) من يطّلع على إجاباتك · Who can read your answers.** صاحب المشروع، بصفتِه مدرّس المحتوى، يستطيع الاطلاع على الإجابات والدرجات لتصحيح المقالي ومراجعة جودة الأسئلة. لا يطّلع عليها غيره، ولا تُستخدم لغير التصحيح والتقييم. ولو كان في التطبيق دور لمدرّس آخر، فسيرى إجابات الطلاب المكلّفين عنده فقط.
+**٣) من يطّلع على إجاباتك**
+
+صاحب المشروع، بصفتِه مدرّس المحتوى، يستطيع الاطلاع على الإجابات والدرجات لتصحيح المقالي ومراجعة جودة الأسئلة. لا يطّلع عليها غيره، ولا تُستخدم لغير التصحيح والتقييم. ولو كان في التطبيق دور لمدرّس آخر، فسيرى إجابات الطلاب المكلّفين عنده فقط.
+
+**3) Who can read your answers**
+
 The project owner, as the content's teacher, can read submissions and grades to grade essays and review question quality. Nobody else can, and they are used for nothing else. If the app has another teacher role, that teacher sees only the submissions of students assigned to them.
 
-**٤) الميكروفون: التسجيل والبحث الصوتي · The microphone: recording and voice search.** الميكروفون يُستخدم في حالتين فقط: تسجيل محاضرة تحفظها على جهازك، والبحث بالصوت. التسجيل يُخزَّن كملف داخل التطبيق ولا يُرفَع إلى أي خادم. والتعرّف على الكلام يعمل داخل الجهاز بنموذج مضمَّن في التطبيق، دون إنترنت ودون إرسال الصوت إلى أي جهة. الإذن يُطلب من النظام لحظة الاستخدام، ويمكنك رفضه واستخدام التطبيق كله بالكتابة.
+**٤) الميكروفون: التسجيل والبحث الصوتي**
+
+الميكروفون يُستخدم في حالتين فقط: تسجيل محاضرة تحفظها على جهازك، والبحث بالصوت. التسجيل يُخزَّن كملف داخل التطبيق ولا يُرفَع إلى أي خادم. والتعرّف على الكلام يعمل داخل الجهاز بنموذج مضمَّن في التطبيق، دون إنترنت ودون إرسال الصوت إلى أي جهة. الإذن يُطلب من النظام لحظة الاستخدام، ويمكنك رفضه واستخدام التطبيق كله بالكتابة.
+
+**4) The microphone: recording and voice search**
+
 The microphone is used in two cases only: recording a lecture that is saved on your device, and voice search. A recording is stored as a file inside the app and is never uploaded. Speech recognition runs on the device with a model shipped inside the app, with no internet and no audio sent anywhere. The system asks for the permission at the moment of use, and you can refuse it and use the whole app by typing.
 
-**٥) الإشعارات · Notifications.** التطبيق يستخدم Firebase Cloud Messaging من Google ليصلك إشعار بتحديث أو بنسخة جديدة. هذه الخدمة تنشئ معرّف تثبيت (رمز جهاز) مرتبطًا بالتطبيق على هاتفك، ويُرسَل إلى Google ليعرف إلى أي جهاز يُوصَل الإشعار. لا يحمل الإشعار بيانات عنك، ويمكنك إيقاف الإشعارات من إعدادات النظام.
+**٥) الإشعارات**
+
+التطبيق يستخدم Firebase Cloud Messaging من Google ليصلك إشعار بتحديث أو بنسخة جديدة. هذه الخدمة تنشئ معرّف تثبيت (رمز جهاز) مرتبطًا بالتطبيق على هاتفك، ويُرسَل إلى Google ليعرف إلى أي جهاز يُوصَل الإشعار. لا يحمل الإشعار بيانات عنك، ويمكنك إيقاف الإشعارات من إعدادات النظام.
+
+**5) Notifications**
+
 The app uses Google's Firebase Cloud Messaging so a notification about an update or a new version can reach you. That service creates an installation identifier (a device token) tied to the app on your phone, sent to Google so it knows which device to deliver to. The notification carries no data about you, and you can turn notifications off in the system settings.
 
-**٦) التحقق من التحديثات · Update check.** عند فحص التحديثات يتصل التطبيق بخوادم GitHub (`api.github.com`) لقراءة رقم آخر إصدار. الطلب لا يحمل بيانات عنك سوى ما يرسله أي طلب شبكة عادي، مثل عنوان IP، ويخضع لسياسة خصوصية GitHub.
+**٦) التحقق من التحديثات**
+
+عند فحص التحديثات يتصل التطبيق بخوادم GitHub (`api.github.com`) لقراءة رقم آخر إصدار. الطلب لا يحمل بيانات عنك سوى ما يرسله أي طلب شبكة عادي، مثل عنوان IP، ويخضع لسياسة خصوصية GitHub.
+
+**6) Update check**
+
 When the app checks for updates it reads the latest release from GitHub (`api.github.com`). The request carries nothing about you beyond what any network request carries, such as your IP address, and is subject to GitHub's privacy policy.
 
 ---
