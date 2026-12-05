@@ -12,9 +12,9 @@ Last updated: 5 December 2026
 
 ## قيد التطوير · In progress
 
-**v27** هي النسخة المنشورة الآن. أربعتشرة شاشة وقائمة صارت بالواجهة الجديدة، وخمس بقيت على التصميم القديم: الدرس والاختبار، والمسجّل، ومشغّل المحاضرة، والملف الشخصي، وإنشاء تكليف جديد. نقلها إلى الواجهة الجديدة هو العمل الباقي.
+**v27** هي النسخة المنشورة الآن: ١٧ شاشة، ١٢ منهم على Compose و٥ لسه على التصميم القديم: الدرس، والمسجّل، ومشغّل المحاضرة، والتكليف الجديد، والملف الشخصي. والقوايم (قائمة القوانين، والتعريفات، والمفضلة، والبحث، واللغة القانونية، والمذكرات) تابات جوه الشاشة الرئيسية وليست شاشات، وكذلك القائمة الجانبية.
 
-**v27** is the published version. Fourteen screens and lists now use the new interface, and five are still on the old design: the lesson and quiz, the recorder, the lecture player, the profile, and the new assignment screen. Moving those five over is what remains.
+**v27** is the published version: 17 screens, 12 of them on Compose and 5 still on the old design: the lesson, the recorder, the lecture player, the new assignment, and the profile. The lists (laws list, definitions, saved, search, legal language, memos) are tabs inside the home screen, not screens, and the side drawer is part of home too.
 
 ## المحتوى · Content
 
