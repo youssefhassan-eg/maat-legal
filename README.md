@@ -16,19 +16,19 @@ An Egyptian legal reference app for Android. Fully Arabic and right-to-left, off
 
 ## حالة الإصدار · Release status
 
-**النسخة المتاحة للتحميل الآن هي v26.** و**v27 قيد التطوير**، وهي النسخة التي ستُنشر بعد اكتمال شاشاتها.
+**النسخة المتاحة للتحميل الآن هي v27.**
 
-**The version available to download today is v26.** **v27 is in progress** and is the version that will be published once its screens are complete.
+**The version available to download today is v27.**
 
-| | v26 — متاحة | v27 — قيد التطوير |
+| | v26 — السابقة | v27 — متاحة |
 | --- | --- | --- |
-| الشاشات<br>Screens | التصميم السابق<br>The previous design | ستة عشر شاشة<br>Sixteen screens |
-| الحالة<br>State | منشورة على صفحة الإصدارات<br>Published on the Releases page | إحدى عشرة شاشة جاهزة، والخمس الباقية قيد التنفيذ<br>Eleven screens are in place, the remaining five are being built |
+| الشاشات<br>Screens | التصميم السابق<br>The previous design | أربعتشرة شاشة بالواجهة الجديدة، وخمسة لسه على التصميم القديم<br>Fourteen screens on the new interface, five still on the old design |
+| الحالة<br>State | منشورة على صفحة الإصدارات<br>Published on the Releases page | منشورة على صفحة الإصدارات<br>Published on the Releases page |
 | المحتوى<br>Content | ٢٤ قانونًا و٤٧٩٩ مادة<br>24 laws and 4,799 articles | نفس المحتوى، والمزيد قيد الدمج<br>The same content, with more being merged |
 
-ما يوصَف في هذا الملف عن الشاشات والميزات هو ما ستحتويه v27. وما لم يُكتمل منها مذكور صراحةً.
+ما يوصَف في هذا الملف عن الشاشات والميزات هو ما تحتويه v27. وما لم يُكتمل منها مذكور صراحةً.
 
-What this file describes about screens and features is what v27 will contain. Whatever is not finished is stated plainly.
+What this file describes about screens and features is what v27 contains. Whatever is not finished is stated plainly.
 
 ---
 
