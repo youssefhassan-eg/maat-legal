@@ -36,10 +36,18 @@ Maat is a reference app for Egyptian law, developed and run by the project owner
 
 ## ما لا نجمعه · What we do not collect
 
-- لا نجمع بيانات موقعك ولا نطلب إذن الموقع أصلًا. · No location data, and the app never requests the location permission.
-- لا نقرأ جهات اتصالك ولا صورك ولا ملفاتك ولا رسائلك. · No contacts, photos, files or messages.
-- لا نرسل الصوت ولا النصوص التي تكتبها إلى أي خادم، إلا ما تسلّمه بنفسك في قسم الدروس. · Audio and the text you type are not sent to any server, except what you submit yourself in the lessons section.
-- لا نبيع بيانات ولا نشاركها مع أطراف ثالثة لأغراض تسويقية. · No selling or sharing of data with third parties for marketing.
+- لا نجمع بيانات موقعك ولا نطلب إذن الموقع أصلًا.
+
+  No location data, and the app never requests the location permission.
+- لا نقرأ جهات اتصالك ولا صورك ولا ملفاتك ولا رسائلك.
+
+  No contacts, photos, files or messages.
+- لا نرسل الصوت ولا النصوص التي تكتبها إلى أي خادم، إلا ما تسلّمه بنفسك في قسم الدروس.
+
+  Audio and the text you type are not sent to any server, except what you submit yourself in the lessons section.
+- لا نبيع بيانات ولا نشاركها مع أطراف ثالثة لأغراض تسويقية.
+
+  No selling or sharing of data with third parties for marketing.
 
 ---
 
@@ -50,16 +58,18 @@ Laws, articles, definitions, saved articles, memos, notes and audio recordings a
 
 **٢) حساب الطالب، في قسم الدروس وحده · Student account, in the lessons section only.**
 
-| البيانات · Data | الغرض · Purpose |
+| البيانات<br>Data | الغرض<br>Purpose |
 | --- | --- |
-| البريد الإلكتروني · Email address | تعريف الحساب وتسجيل الدخول واستعادة الوصول · identifying the account, signing in, recovering access |
-| كلمة المرور · Password | تُديرها خدمة Firebase Authentication وتُخزَّن مشفّرة عندها؛ التطبيق لا يراها ولا يحفظها · handled and stored encrypted by Firebase Authentication; the app never sees or stores it |
-| الاسم إن كتبته · Name, if you enter one | عرضه في ملفك الشخصي · showing it on your profile |
-| إجابات الاختبارات · Multiple-choice and true/false answers | حساب الدرجة وحفظ التقدّم · scoring and progress |
-| نص الإجابة المقالية · Essay text | تصحيحها وإضافة ملاحظات المدرّس · grading and teacher feedback |
-| الدرجة والملاحظات · Grade and feedback | عرض النتيجة ومراجعة التقدّم · showing results and progress |
+| البريد الإلكتروني<br>Email address | تعريف الحساب وتسجيل الدخول واستعادة الوصول<br>identifying the account, signing in, recovering access |
+| كلمة المرور<br>Password | تُديرها خدمة Firebase Authentication وتُخزَّن مشفّرة عندها؛ التطبيق لا يراها ولا يحفظها<br>handled and stored encrypted by Firebase Authentication; the app never sees or stores it |
+| الاسم إن كتبته<br>Name, if you enter one | عرضه في ملفك الشخصي<br>showing it on your profile |
+| إجابات الاختبارات<br>Multiple-choice and true/false answers | حساب الدرجة وحفظ التقدّم<br>scoring and progress |
+| نص الإجابة المقالية<br>Essay text | تصحيحها وإضافة ملاحظات المدرّس<br>grading and teacher feedback |
+| الدرجة والملاحظات<br>Grade and feedback | عرض النتيجة ومراجعة التقدّم<br>showing results and progress |
 
-كل ما سبق يُخزَّن في Google Cloud Firestore داخل مشروع Firebase الخاص بالتطبيق. · All of it is stored in Google Cloud Firestore in the app's own Firebase project.
+كل ما سبق يُخزَّن في Google Cloud Firestore داخل مشروع Firebase الخاص بالتطبيق.
+
+All of it is stored in Google Cloud Firestore in the app's own Firebase project.
 
 **٣) من يطّلع على إجاباتك · Who can read your answers.** صاحب المشروع، بصفتِه مدرّس المحتوى، يستطيع الاطلاع على الإجابات والدرجات لتصحيح المقالي ومراجعة جودة الأسئلة. لا يطّلع عليها غيره، ولا تُستخدم لغير التصحيح والتقييم. ولو كان في التطبيق دور لمدرّس آخر، فسيرى إجابات الطلاب المكلّفين عنده فقط.
 The project owner, as the content's teacher, can read submissions and grades to grade essays and review question quality. Nobody else can, and they are used for nothing else. If the app has another teacher role, that teacher sees only the submissions of students assigned to them.
@@ -77,18 +87,20 @@ When the app checks for updates it reads the latest release from GitHub (`api.gi
 
 ## أذونات التطبيق ولماذا · Permissions and why
 
-| الإذن · Permission | السبب · Why |
+| الإذن<br>Permission | السبب<br>Why |
 | --- | --- |
-| `INTERNET` | الحساب والدروس، وفحص التحديثات، والإشعارات · accounts, lessons, update checks and notifications |
-| `ACCESS_NETWORK_STATE` | معرفة وجود اتصال قبل محاولة الشبكة · knowing whether there is a connection |
-| `RECORD_AUDIO` | تسجيل محاضرة على جهازك، والبحث بالصوت · recording a lecture on your device, and voice search |
-| `POST_NOTIFICATIONS` | إشعار بتحديث أو نسخة جديدة (أندرويد ١٣ وما بعده) · an update or new-version notification (Android 13+) |
-| `FOREGROUND_SERVICE` و`FOREGROUND_SERVICE_MICROPHONE` | استمرار التسجيل والصوت في الخلفية أثناء تشغيله · keeping recording running while it is in progress |
-| `RECEIVE_BOOT_COMPLETED` | إعادة جدولة التنزيلات والإشعارات بعد إعادة تشغيل الهاتف · restoring scheduled work after a reboot |
-| `WAKE_LOCK` | منع انقطاع الصوت أو التنزيل أثناء العمل · keeping audio and downloads from being cut off |
-| `REQUEST_INSTALL_PACKAGES` | تثبيت نسخة جديدة نزّلها المستخدم بنفسه من داخل التطبيق · installing a new version the user downloaded from inside the app |
+| `INTERNET` | الحساب والدروس، وفحص التحديثات، والإشعارات<br>accounts, lessons, update checks and notifications |
+| `ACCESS_NETWORK_STATE` | معرفة وجود اتصال قبل محاولة الشبكة<br>knowing whether there is a connection |
+| `RECORD_AUDIO` | تسجيل محاضرة على جهازك، والبحث بالصوت<br>recording a lecture on your device, and voice search |
+| `POST_NOTIFICATIONS` | إشعار بتحديث أو نسخة جديدة (أندرويد ١٣ وما بعده)<br>an update or new-version notification (Android 13+) |
+| `FOREGROUND_SERVICE` و`FOREGROUND_SERVICE_MICROPHONE` | استمرار التسجيل والصوت في الخلفية أثناء تشغيله<br>keeping recording running while it is in progress |
+| `RECEIVE_BOOT_COMPLETED` | إعادة جدولة التنزيلات والإشعارات بعد إعادة تشغيل الهاتف<br>restoring scheduled work after a reboot |
+| `WAKE_LOCK` | منع انقطاع الصوت أو التنزيل أثناء العمل<br>keeping audio and downloads from being cut off |
+| `REQUEST_INSTALL_PACKAGES` | تثبيت نسخة جديدة نزّلها المستخدم بنفسه من داخل التطبيق<br>installing a new version the user downloaded from inside the app |
 
-لا يطلب التطبيق إذن الموقع ولا الكاميرا ولا جهات الاتصال ولا التخزين. · The app does not request location, camera, contacts or storage permissions.
+لا يطلب التطبيق إذن الموقع ولا الكاميرا ولا جهات الاتصال ولا التخزين.
+
+The app does not request location, camera, contacts or storage permissions.
 
 ---
 
@@ -102,10 +114,18 @@ Firebase (Authentication, Cloud Firestore and Cloud Messaging) by Google runs th
 
 ## مدة الاحتفاظ والحذف · Retention and deletion
 
-- تُحفظ بيانات الحساب والإجابات ما دام الحساب قائمًا. · Account data and submissions are kept while the account exists.
-- لحذف حسابك وكل ما يتصل به من إجابات ودرجات، أرسل من البريد المسجَّل في الحساب إلى **yousefjooa70@gmail.com** بعنوان «حذف حساب ماعت». يُنفَّذ الحذف خلال ٣٠ يومًا على الأكثر، ويشمل حساب المصادقة ووثائق الإجابات، ويُبلَّغ صاحب الطلب عند التنفيذ. · To delete your account and everything attached to it, email **yousefjooa70@gmail.com** from the address registered on the account with the subject "delete my Maat account". Deletion is completed within 30 days, covers the authentication account and the submission documents, and you are told when it is done.
-- الحذف نهائي ولا يمكن التراجع عنه. من أراد الاحتفاظ بدرجاته فعليه تسجيلها قبل الطلب. · Deletion is permanent and cannot be undone; save any grades you want to keep first.
-- ما تحفظه داخل التطبيق على هاتفك يخصّك وحدك: حذف التطبيق يزيله. · Content you keep on your phone is yours: uninstalling the app removes it.
+- تُحفظ بيانات الحساب والإجابات ما دام الحساب قائمًا.
+
+  Account data and submissions are kept while the account exists.
+- لحذف حسابك وكل ما يتصل به من إجابات ودرجات، أرسل من البريد المسجَّل في الحساب إلى **yousefjooa70@gmail.com** بعنوان «حذف حساب ماعت». يُنفَّذ الحذف خلال ٣٠ يومًا على الأكثر، ويشمل حساب المصادقة ووثائق الإجابات، ويُبلَّغ صاحب الطلب عند التنفيذ.
+
+  To delete your account and everything attached to it, email **yousefjooa70@gmail.com** from the address registered on the account with the subject "delete my Maat account". Deletion is completed within 30 days, covers the authentication account and the submission documents, and you are told when it is done.
+- الحذف نهائي ولا يمكن التراجع عنه. من أراد الاحتفاظ بدرجاته فعليه تسجيلها قبل الطلب.
+
+  Deletion is permanent and cannot be undone; save any grades you want to keep first.
+- ما تحفظه داخل التطبيق على هاتفك يخصّك وحدك: حذف التطبيق يزيله.
+
+  Content you keep on your phone is yours: uninstalling the app removes it.
 
 ---
 
