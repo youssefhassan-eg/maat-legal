@@ -22,7 +22,7 @@ An Egyptian legal reference app for Android. Fully Arabic and right-to-left, off
 
 | | v26 — السابقة | v27 — متاحة |
 | --- | --- | --- |
-| الشاشات<br>Screens | التصميم السابق<br>The previous design | أربعتشرة شاشة بالواجهة الجديدة، وخمسة لسه على التصميم القديم<br>Fourteen screens on the new interface, five still on the old design |
+| الشاشات<br>Screens | التصميم السابق<br>The previous design | ١٧ شاشة، ١٢ منهم على Compose و٥ لسه على التصميم القديم<br>17 screens, 12 of them on Compose, 5 still on the old design |
 | الحالة<br>State | منشورة على صفحة الإصدارات<br>Published on the Releases page | منشورة على صفحة الإصدارات<br>Published on the Releases page |
 | المحتوى<br>Content | ٢٤ قانونًا و٤٧٩٩ مادة<br>24 laws and 4,799 articles | ٣٢ قانونًا و٥٦٣٠ مادة<br>32 laws and 5,630 articles |
 
@@ -40,11 +40,11 @@ A reference app for Egyptian law. It gathers statute texts in one place instead 
 
 ---
 
-## الشاشات الستة عشر · The sixteen screens
+## الشاشات السبعة عشر · The seventeen screens
 
-هذا القسم يصف كل شاشة بوصف نصي، لمن لا يرى الشاشة: ما فيها، وما يفعله المستخدم فيها، وكيف ينتقل منها. الأرقام هي ترتيب الشاشات في النسخة الجارية.
+هذا القسم يصف كل شاشة بوصف نصي، لمن لا يرى الشاشة: ما فيها، وما يفعله المستخدم فيها، وكيف ينتقل منها. الأرقام هي ترتيب البنود في هذا الملف، وبعض البنود تجمع أكثر من شاشة، فعدد الشاشات في v27 سبعة عشر: اثنتا عشرة على Compose وخمس على التصميم القديم.
 
-This section describes every screen in words, for someone who does not see the screen: what it holds, what the user does there, and how they move on. The numbers are the screens' order in the current build.
+This section describes every screen in words, for someone who does not see the screen: what it holds, what the user does there, and how they move on. The numbers are the order of the items in this file, and some items cover more than one screen, so v27 has seventeen screens: twelve on Compose and five on the old design.
 
 **١. الرئيسية**
 
