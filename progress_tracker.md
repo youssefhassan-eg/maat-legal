@@ -6,21 +6,21 @@ Last updated: 5 December 2026
 
 ## الآن · Now
 
-**النسخة المتاحة للتحميل: v26** على [صفحة الإصدارات](https://github.com/youssefhassan-eg/maat-legal/releases). تحتوي الموسوعة والبحث والمحفوظات والمذكرات والسوابق والتعريفات و«أعمل إيه؟» والإعدادات، بـ٢٤ قانونًا و٤٧٩٩ مادة و٤٢ تعريفًا.
+**النسخة المتاحة للتحميل: v27** على [صفحة الإصدارات](https://github.com/youssefhassan-eg/maat-legal/releases). تحتوي الموسوعة والبحث والمحفوظات والمذكرات والسوابق والتعريفات و«أعمل إيه؟» والإعدادات، بـ٣٢ قانونًا و٥٦٣٠ مادة و٤٢ تعريفًا.
 
-**The version available to download is v26** on the [Releases page](https://github.com/youssefhassan-eg/maat-legal/releases): the encyclopedia, search, saved articles, memos, precedents, definitions, "what should I do?", and settings, with 24 laws, 4,799 articles and 42 definitions.
+**The version available to download is v27** on the [Releases page](https://github.com/youssefhassan-eg/maat-legal/releases): the encyclopedia, search, saved articles, memos, precedents, definitions, "what should I do?", and settings, with 32 laws, 5,630 articles and 42 definitions.
 
 ## قيد التطوير · In progress
 
-**v27** هي النسخة القادمة، وتُبنى على ستة عشر شاشة. إحدى عشرة شاشة جاهزة: الرئيسية، أعمل إيه؟، الأقسام والقوانين، مواد القانون، المادة، التعريفات، السوابق القضائية، الإعدادات، عن التطبيق، المحفوظات، وقوالب المذكرات. والخمس الباقية قيد التنفيذ: محرر المذكرة، التسجيلات، المسجّل، قسم الطالب، والمعلم والإدارة.
+**v27** هي النسخة المنشورة الآن. أربعتشرة شاشة وقائمة صارت بالواجهة الجديدة، وخمس بقيت على التصميم القديم: الدرس والاختبار، والمسجّل، ومشغّل المحاضرة، والملف الشخصي، وإنشاء تكليف جديد. نقلها إلى الواجهة الجديدة هو العمل الباقي.
 
-**v27** is the next version, built around sixteen screens. Eleven are in place: home, what should I do?, sections and laws, a law's articles, the article screen, definitions, precedents, settings, about, saved, and memo templates. Still being built: the memo editor, recordings, the recorder, the student section, and the teacher and admin screen.
+**v27** is the published version. Fourteen screens and lists now use the new interface, and five are still on the old design: the lesson and quiz, the recorder, the lecture player, the profile, and the new assignment screen. Moving those five over is what remains.
 
 ## المحتوى · Content
 
-- المنشور الآن: ٢٤ قانونًا، ٤٧٩٩ مادة، ٤٢ تعريفًا.
+- المنشور الآن: ٣٢ قانونًا، ٥٦٣٠ مادة، ٤٢ تعريفًا.
 
-  Published now: 24 laws, 4,799 articles, 42 definitions.
+  Published now: 32 laws, 5,630 articles, 42 definitions.
 
 - قيد الدمج: محتوى قانوني إضافي، وسيُعلَن رقمه عند نشره.
 
