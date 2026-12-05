@@ -1,59 +1,76 @@
-# النشر على GitHub · Publishing
+# النشر · Publishing
 
-لا شيء في هذا الملف يُنفَّذ تلقائيًا. الخطوات لمَن يملك الكتابة على المستودع.
+خطوات نشر نسخة جديدة من ماعت، لمن يملك الكتابة على المستودع. لا شيء في هذا الملف يُنفَّذ تلقائيًا.
+Steps for publishing a new Maat build, for whoever has write access to the repository. Nothing in this file runs on its own.
 
-## 1. أول رفع للمستودع
+---
 
-```bash
-cd maat-phase2
-git init -b main
-git add .
-git commit -m "ماعت 17: الإعدادات والسمات والتصميم الجديد والشعار والقوانين الضريبية وإصلاح الإرسال"
-git remote add origin https://github.com/<OWNER>/maat-legal.git
-git push -u origin main
-```
-
-قبل الـ push تأكد أن `app/google-services.json` غير داخل في الملفات:
-
-```bash
-git status --short | grep google-services.json   # يجب ألا يطبع شيئًا
-```
-
-## 2. السر اللازم للبناء في CI
+## ١) السرّ اللازم لبناء قسم الطالب · The secret the student section needs
 
 في المستودع: Settings ← Secrets and variables ← Actions ← New repository secret
+In the repository: Settings → Secrets and variables → Actions → New repository secret
 
-- الاسم: `GOOGLE_SERVICES_JSON_BASE64`
-- القيمة: ناتج الأمر `base64 -w0 app/google-services.json`
+- الاسم · Name: `GOOGLE_SERVICES_JSON_BASE64`
+- القيمة · Value: ناتج الأمر `base64 -w0 app/google-services.json` · the output of `base64 -w0 app/google-services.json`
 
-بدون هذا السر يبقى البناء في Actions فاشلًا عند قسم Firebase، والتطبيق يبني محليًا فقط عند مَن عنده الملف.
+بدون هذا السرّ يظل البناء ناجحًا، لكن قسم الطالب لا يعمل في النسخة الناتجة.
+Without this secret the build still succeeds, but the student section does not work in the resulting APK.
 
-## 3. نشر الإصدار الذي يقرأه التطبيق
+---
 
-الاسم والوسم مهمّان: التطبيق يقرأ `releases/latest`، ويقارن رقم الوسم بإصدار التطبيق، وينزّل أول ملف ينتهي بـ `.apk`.
+## ٢) بناء الـ APK · Build the APK
 
-```bash
-git tag v17
-git push origin v17
-gh release create v17 app/build/outputs/apk/debug/app-debug.apk \
-  --title "ماعت 17 (0.1.16)" \
-  --notes-file releases/v17.md
-```
-
-ثم أعد تسمية الملف المرفوع إلى `maat-v17.apk` من صفحة الإصدار إن أردت الاسم الموحّد. أو ارفعه بالاسم الصحيح من البداية:
+البناء يعمل تلقائيًا على GitHub Actions مع كل دفع إلى `main`، والملف يظهر كـ artifact باسم `maat-debug-apk`. للبناء محليًا:
+The build runs automatically on GitHub Actions on every push to `main`, and the file appears as an artifact named `maat-debug-apk`. To build locally:
 
 ```bash
-cp app/build/outputs/apk/debug/app-debug.apk /tmp/maat-v17.apk
-gh release create v17 /tmp/maat-v17.apk --title "ماعت 17 (0.1.16)" --notes-file releases/v17.md
+./gradlew assembleDebug
 ```
 
-## 4. بعد النشر
+الناتج · Output: `app/build/outputs/apk/debug/app-debug.apk`
 
-- ضع اسم المالك في `update/UpdateChecker.kt` عند `OWNER` (و`REPO` إن اختلف الاسم). حتى يُملأ، زر فحص التحديثات يقول «أنت على أحدث نسخة» ولا يطلب شيئًا من الشبكة.
-- الإصدار القادم: ارفع رقم `versionCode`، ثم كرّر الخطوة 3 بوسم `v18` وملف `maat-v18.apk`.
+---
 
-## ما لا يجب أن يدخل المستودع
+## ٣) نشر الإصدار · Publish the release
 
-- `app/google-services.json` (مستثنى في `.gitignore`)
-- أي مفتاح توقيع أو ملف `.jks`
+اسم الوسم والعنوان مهمّان، لأن التطبيق يقرأ `releases/latest` ويقارن الوسم برقم نسخته، وينزّل أول ملف ينتهي بـ `.apk`.
+The tag and title matter, because the app reads `releases/latest`, compares the tag with its own version, and downloads the first asset ending in `.apk`.
+
+القاعدة المتّبعة · The convention in use:
+
+| العنصر · Item | الشكل · Format | مثال · Example |
+| --- | --- | --- |
+| الوسم · Tag | `vNN` | `v27` |
+| العنوان · Title | «ماعت NN · Maat NN (0.1.NN)» | «ماعت ٢٧ · Maat 27 (0.1.27)» |
+| الملف · Asset | `maat-vNN.apk` | `maat-v27.apk` |
+| الملاحظات · Notes | عربي ثم إنجليزي، بعنوان «الجديد · What's new» وقسم «التثبيت · Install» · Arabic then English, under "الجديد · What's new" and "التثبيت · Install" | — |
+
+من سطر الأوامر · From the command line:
+
+```bash
+cp app/build/outputs/apk/debug/app-debug.apk /tmp/maat-v27.apk
+gh release create v27 /tmp/maat-v27.apk \
+  --title "ماعت ٢٧ · Maat 27 (0.1.27)" \
+  --notes-file releases/v27.md \
+  --latest
+```
+
+أو من المتصفح: Releases ← Draft a new release ← اختر الوسم أو أنشئه ← ارفع ملف `maat-v27.apk` ← اكتب العنوان والملاحظات ← Publish release، وتأكد أنه معلَّم كـ Latest.
+Or in the browser: Releases → Draft a new release → choose or create the tag → upload `maat-v27.apk` → fill in the title and notes → Publish release, and make sure it is marked Latest.
+
+---
+
+## ٤) بعد النشر · After publishing
+
+- تأكد أن صفحة `releases/latest` تفتح على النسخة الجديدة، وأن اسم الملف داخلها هو `maat-vNN.apk`. · Confirm that `releases/latest` opens on the new version and that the asset is named `maat-vNN.apk`.
+- حدّث رقم `versionCode` و`versionName` قبل البناء التالي، وإلا لن يرى التطبيق أن هناك نسخة أحدث. · Raise `versionCode` and `versionName` before the next build, or the app will not see a newer version.
+- راجع الـ README: جدول الإصدارات وأرقام المحتوى تتغيّر مع كل نشرة. · Revisit the README: the release status and content figures change with each publication.
+
+---
+
+## ما لا يجب أن يدخل المستودع · What must never be committed
+
+- `app/google-services.json` (مستثنى في `.gitignore`) · excluded in `.gitignore`
+- أي مفتاح توقيع أو ملف `.jks` أو كلمة مروره · any signing key, `.jks` file, or its password
 - `local.properties`
+- أي توكن أو كلمة مرور داخل الكود · any token or password inside the code
