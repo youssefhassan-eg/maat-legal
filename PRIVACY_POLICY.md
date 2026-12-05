@@ -8,9 +8,9 @@
 
 ## باختصار · In short
 
-ماعت لا يجمع بيانات عنك ولا يتتبّعك ولا يعرض إعلانات. تقرأ القوانين وتبحث وتحفظ وتكتب مذكرات دون حساب ودون إنترنت. الشيء الوحيد الذي يُرسَل إلى خارج هاتفك هو ما تكتبه في قسم «اللغة القانونية»، لأن هذا القسم يحتاج حساب طالب لتحفظ درجاتك وتستأنف درسك من أي جهاز.
+ماعت لا يجمع بيانات عنك لأغراض تجارية، ولا يتتبّعك، ولا يعرض إعلانات. تقرأ القوانين وتبحث وتحفظ وتكتب مذكرات دون حساب. الحساب مطلوب في قسم الدروس فقط، لأنه يحفظ درجاتك ويسمح باستئناف الدرس من جهاز آخر. الصوت الذي تسجّله أو تنطق به لا يخرج من هاتفك: التعرّف على الكلام والتسجيل يعملان داخل الجهاز.
 
-Maat collects nothing about you, tracks nothing, and shows no ads. Reading, searching, saving and writing memos work with no account and no internet. The only thing that leaves your phone is what you write in the Legal Language section, because that section needs a student account so your grades are kept and your lesson can be resumed on another device.
+Maat does not collect data about you for commercial purposes, does not track you, and shows no ads. Reading, searching, saving and writing memos work with no account. An account is needed only in the lessons section, because it keeps your grades and lets you resume a lesson on another device. Audio you record or speak never leaves your phone: recognition and recording run on the device.
 
 ---
 
@@ -22,41 +22,56 @@ Maat is a reference app for Egyptian law, developed and run by the project owner
 
 ---
 
+## الإعلانات والتحليلات · Ads and analytics
+
+**لا إعلانات.** لا توجد في التطبيق أي حزمة إعلانات: لا AdMob ولا غيرها، ولا يأخذ التطبيق إذن معرّف الإعلان (`AD_ID`). تحقّقنا من ذلك في ملف APK المنشور نفسه (الإصدار ٢٦)، لا في الكود المصدري فقط. ولو أُضيفت إعلانات مستقبلًا، فسيُحدَّث هذا الملف قبل الإصدار الذي يحتويها، وسيُذكر فيه نوع البيانات التي تجمعها شبكة الإعلانات والجهة التي تجمعها.
+
+**لا تحليلات سلوكية.** لا يوجد في التطبيق Firebase Analytics ولا أي أداة تحليلات أو تتبّع، ولا معرّفات إعلانية، ولا بيع بيانات ولا مشاركتها مع أطراف ثالثة لأغراض تسويقية.
+
+**No ads.** The app contains no advertising SDK of any kind (no AdMob or others) and does not request the advertising ID permission (`AD_ID`). This was verified against the published APK of version 26, not only the source code. If ads are ever added, this file will be updated before the release that contains them and will name what the ad network collects and who collects it.
+
+**No behavioural analytics.** There is no Firebase Analytics, no other analytics or tracking tool, no advertising identifiers, and no selling or sharing of data with third parties for marketing.
+
+---
+
 ## ما لا نجمعه · What we do not collect
 
-- لا نجمع بيانات موقعك ولا نطلب إذن الموقع أصلًا. · No location data, and the app never requests the permission.
+- لا نجمع بيانات موقعك ولا نطلب إذن الموقع أصلًا. · No location data, and the app never requests the location permission.
 - لا نقرأ جهات اتصالك ولا صورك ولا ملفاتك ولا رسائلك. · No contacts, photos, files or messages.
-- لا نستخدم أدوات تحليلات ولا تتبّع سلوك ولا معرّفات إعلانية. · No analytics, no behavioural tracking, no advertising identifiers.
-- لا نعرض إعلانات، ولا توجد في التطبيق أي حزمة إعلانات. إذا أُضيفت إعلانات مستقبلًا فسيُحدَّث هذا الملف قبل الإصدار الذي يحتويها، وسيُذكر نوع البيانات التي تجمعها شبكة الإعلانات. · No ads and no ad SDK in the app. If ads are ever added, this file will be updated before the release that contains them and will name what the ad network collects.
+- لا نرسل الصوت ولا النصوص التي تكتبها إلى أي خادم، إلا ما تسلّمه بنفسك في قسم الدروس. · Audio and the text you type are not sent to any server, except what you submit yourself in the lessons section.
 - لا نبيع بيانات ولا نشاركها مع أطراف ثالثة لأغراض تسويقية. · No selling or sharing of data with third parties for marketing.
 
 ---
 
 ## ما يُجمَع، ولماذا · What is collected, and why
 
-**١) المحتوى على هاتفك · Content on your phone.** القوانين والمواد والمحفوظات والمذكرات تُخزَّن في قاعدة بيانات محلية داخل التطبيق، ولا تُرسَل إلى أي جهة. حذف التطبيق أو مسح بياناته يحذفها نهائيًا. التطبيق يمنع النسخ الاحتياطي التلقائي لبياناته إلى حساب جوجل (`allowBackup=false`).
-Laws, articles, saved articles and memos live in a local database inside the app and are never sent anywhere. Uninstalling or clearing the app's data deletes them. Android backup is disabled (`allowBackup=false`).
+**١) المحتوى على هاتفك · Content on your phone.** القوانين والمواد والتعريفات والمحفوظات والمذكرات والملاحظات والتسجيلات الصوتية تُخزَّن داخل التطبيق على الجهاز، ولا تُرسَل إلى أي جهة. حذف التطبيق أو مسح بياناته يحذفها نهائيًا. التطبيق يمنع النسخ الاحتياطي التلقائي لبياناته إلى حساب جوجل (`allowBackup=false`).
+Laws, articles, definitions, saved articles, memos, notes and audio recordings are stored inside the app on the device and are never sent anywhere. Uninstalling or clearing the app's data deletes them. Android backup is disabled (`allowBackup=false`).
 
-**٢) حساب الطالب، في قسم «اللغة القانونية» وحده · Student account, in the Legal Language section only.**
+**٢) حساب الطالب، في قسم الدروس وحده · Student account, in the lessons section only.**
 
 | البيانات · Data | الغرض · Purpose |
 | --- | --- |
 | البريد الإلكتروني · Email address | تعريف الحساب وتسجيل الدخول واستعادة الوصول · identifying the account, signing in, recovering access |
 | كلمة المرور · Password | تُديرها خدمة Firebase Authentication وتُخزَّن مشفّرة عندها؛ التطبيق لا يراها ولا يحفظها · handled and stored encrypted by Firebase Authentication; the app never sees or stores it |
+| الاسم إن كتبته · Name, if you enter one | عرضه في ملفك الشخصي · showing it on your profile |
 | إجابات الاختبارات · Multiple-choice and true/false answers | حساب الدرجة وحفظ التقدّم · scoring and progress |
 | نص الإجابة المقالية · Essay text | تصحيحها وإضافة ملاحظات المدرّس · grading and teacher feedback |
 | الدرجة والملاحظات · Grade and feedback | عرض النتيجة ومراجعة التقدّم · showing results and progress |
 
 كل ما سبق يُخزَّن في Google Cloud Firestore داخل مشروع Firebase الخاص بالتطبيق. · All of it is stored in Google Cloud Firestore in the app's own Firebase project.
 
-**٣) من يطّلع على إجاباتك · Who can read your answers.** صاحب المشروع، بصفتِه مدرّس المحتوى، يستطيع الاطلاع على الإجابات والدرجات لتصحيح المقالي ومراجعة جودة الأسئلة. لا يطّلع عليها غيره، ولا تُستخدم لغير التصحيح والتقييم.
-The project owner, as the content's teacher, can read submissions and grades to grade essays and review question quality. Nobody else can, and they are used for nothing else.
+**٣) من يطّلع على إجاباتك · Who can read your answers.** صاحب المشروع، بصفتِه مدرّس المحتوى، يستطيع الاطلاع على الإجابات والدرجات لتصحيح المقالي ومراجعة جودة الأسئلة. لا يطّلع عليها غيره، ولا تُستخدم لغير التصحيح والتقييم. ولو كان في التطبيق دور لمدرّس آخر، فسيرى إجابات الطلاب المكلّفين عنده فقط.
+The project owner, as the content's teacher, can read submissions and grades to grade essays and review question quality. Nobody else can, and they are used for nothing else. If the app has another teacher role, that teacher sees only the submissions of students assigned to them.
 
-**٤) البحث الصوتي، إن استخدمته · Voice search, if you use it.** زرّ البحث بالصوت يستعين بمحرّك التعرّف على الكلام الموجود في هاتفك. قد يرسل ذلك المحرّك الصوت إلى مزوّد خدمته (غالبًا Google) وفق سياسته هو. ماعت لا يسجّل الصوت ولا يحفظه ولا يرسله إلى خادم خاص به، والنص الناتج يُستخدم في البحث داخل جهازك فقط.
-The voice button uses your phone's own speech recogniser, which may send audio to its provider (usually Google) under that provider's policy. Maat does not record, keep or upload your audio, and the recognised text is used for a search on your device.
+**٤) الميكروفون: التسجيل والبحث الصوتي · The microphone: recording and voice search.** الميكروفون يُستخدم في حالتين فقط: تسجيل محاضرة تحفظها على جهازك، والبحث بالصوت. التسجيل يُخزَّن كملف داخل التطبيق ولا يُرفَع إلى أي خادم. والتعرّف على الكلام يعمل داخل الجهاز بنموذج مضمَّن في التطبيق، دون إنترنت ودون إرسال الصوت إلى أي جهة. الإذن يُطلب من النظام لحظة الاستخدام، ويمكنك رفضه واستخدام التطبيق كله بالكتابة.
+The microphone is used in two cases only: recording a lecture that is saved on your device, and voice search. A recording is stored as a file inside the app and is never uploaded. Speech recognition runs on the device with a model shipped inside the app, with no internet and no audio sent anywhere. The system asks for the permission at the moment of use, and you can refuse it and use the whole app by typing.
 
-**٥) التحقق من التحديثات · Update check.** عند فتح شاشة التحديث أو طلب فحصها، يتصل التطبيق بخوادم GitHub (`api.github.com`) لقراءة رقم آخر إصدار. هذا الطلب لا يحمل بيانات عنك سوى ما يرسله أي طلب شبكة عادي، مثل عنوان IP، إلى GitHub، ويخضع لسياسة خصوصية GitHub.
-When the app checks for updates it reads the latest release from GitHub (`api.github.com`). That request carries nothing about you beyond what any network request carries, such as your IP address, and is subject to GitHub's privacy policy.
+**٥) الإشعارات · Notifications.** التطبيق يستخدم Firebase Cloud Messaging من Google ليصلك إشعار بتحديث أو بنسخة جديدة. هذه الخدمة تنشئ معرّف تثبيت (رمز جهاز) مرتبطًا بالتطبيق على هاتفك، ويُرسَل إلى Google ليعرف إلى أي جهاز يُوصَل الإشعار. لا يحمل الإشعار بيانات عنك، ويمكنك إيقاف الإشعارات من إعدادات النظام.
+The app uses Google's Firebase Cloud Messaging so a notification about an update or a new version can reach you. That service creates an installation identifier (a device token) tied to the app on your phone, sent to Google so it knows which device to deliver to. The notification carries no data about you, and you can turn notifications off in the system settings.
+
+**٦) التحقق من التحديثات · Update check.** عند فحص التحديثات يتصل التطبيق بخوادم GitHub (`api.github.com`) لقراءة رقم آخر إصدار. الطلب لا يحمل بيانات عنك سوى ما يرسله أي طلب شبكة عادي، مثل عنوان IP، ويخضع لسياسة خصوصية GitHub.
+When the app checks for updates it reads the latest release from GitHub (`api.github.com`). The request carries nothing about you beyond what any network request carries, such as your IP address, and is subject to GitHub's privacy policy.
 
 ---
 
@@ -64,20 +79,24 @@ When the app checks for updates it reads the latest release from GitHub (`api.gi
 
 | الإذن · Permission | السبب · Why |
 | --- | --- |
-| `INTERNET` | الدروس والحساب، وفحص التحديثات · accounts, lessons and update checks |
+| `INTERNET` | الحساب والدروس، وفحص التحديثات، والإشعارات · accounts, lessons, update checks and notifications |
 | `ACCESS_NETWORK_STATE` | معرفة وجود اتصال قبل محاولة الشبكة · knowing whether there is a connection |
+| `RECORD_AUDIO` | تسجيل محاضرة على جهازك، والبحث بالصوت · recording a lecture on your device, and voice search |
+| `POST_NOTIFICATIONS` | إشعار بتحديث أو نسخة جديدة (أندرويد ١٣ وما بعده) · an update or new-version notification (Android 13+) |
+| `FOREGROUND_SERVICE` و`FOREGROUND_SERVICE_MICROPHONE` | استمرار التسجيل والصوت في الخلفية أثناء تشغيله · keeping recording running while it is in progress |
+| `RECEIVE_BOOT_COMPLETED` | إعادة جدولة التنزيلات والإشعارات بعد إعادة تشغيل الهاتف · restoring scheduled work after a reboot |
+| `WAKE_LOCK` | منع انقطاع الصوت أو التنزيل أثناء العمل · keeping audio and downloads from being cut off |
 | `REQUEST_INSTALL_PACKAGES` | تثبيت نسخة جديدة نزّلها المستخدم بنفسه من داخل التطبيق · installing a new version the user downloaded from inside the app |
 
-لا يطلب التطبيق أي إذن للوصول إلى الموقع أو الكاميرا أو الميكروفون أو جهات الاتصال أو التخزين. الإدخال الصوتي يعمل عبر واجهة النظام التي تطلب إذن الميكروفون بنفسها لحظة الاستخدام.
-No location, camera, microphone, contacts or storage permissions are requested. Voice input goes through the system interface, which asks for the microphone at the moment of use.
+لا يطلب التطبيق إذن الموقع ولا الكاميرا ولا جهات الاتصال ولا التخزين. · The app does not request location, camera, contacts or storage permissions.
 
 ---
 
 ## أين تُعالَج البيانات · Where data is processed
 
-يُستخدم Firebase من Google (Authentication وCloud Firestore) لتشغيل الحساب والدروس. تُنقل البيانات عبر اتصال مشفّر (HTTPS)، وتُخزَّن على خوادم Google وفق شروطها وسياسة خصوصيتها: <https://firebase.google.com/support/privacy>. Google هنا معالج بيانات يعمل لحساب مشروع التطبيق، وليست جهة نشارك معها البيانات لأغراضها التجارية.
+يُستخدم Firebase من Google (Authentication وCloud Firestore وCloud Messaging) لتشغيل الحساب والدروس والإشعارات. تُنقل البيانات عبر اتصال مشفّر (HTTPS)، وتُخزَّن على خوادم Google وفق شروطها وسياسة خصوصيتها: <https://firebase.google.com/support/privacy>. Google هنا معالج بيانات يعمل لحساب مشروع التطبيق، وليست جهة نشارك معها البيانات لأغراضها التجارية.
 
-Firebase (Authentication and Cloud Firestore) by Google runs the account and lessons. Data travels over HTTPS and is stored on Google's servers under Google's terms and privacy policy: <https://firebase.google.com/support/privacy>. Google acts as a data processor for the app's project, not as a party we share data with for its own purposes.
+Firebase (Authentication, Cloud Firestore and Cloud Messaging) by Google runs the account, the lessons and the notifications. Data travels over HTTPS and is stored on Google's servers under Google's terms and privacy policy: <https://firebase.google.com/support/privacy>. Google acts as a data processor for the app's project, not as a party we share data with for its own purposes.
 
 ---
 
