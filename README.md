@@ -24,7 +24,7 @@ An Egyptian legal reference app for Android. Fully Arabic and right-to-left, off
 | --- | --- | --- |
 | الشاشات<br>Screens | التصميم السابق<br>The previous design | أربعتشرة شاشة بالواجهة الجديدة، وخمسة لسه على التصميم القديم<br>Fourteen screens on the new interface, five still on the old design |
 | الحالة<br>State | منشورة على صفحة الإصدارات<br>Published on the Releases page | منشورة على صفحة الإصدارات<br>Published on the Releases page |
-| المحتوى<br>Content | ٢٤ قانونًا و٤٧٩٩ مادة<br>24 laws and 4,799 articles | نفس المحتوى، والمزيد قيد الدمج<br>The same content, with more being merged |
+| المحتوى<br>Content | ٢٤ قانونًا و٤٧٩٩ مادة<br>24 laws and 4,799 articles | ٣٢ قانونًا و٥٦٣٠ مادة<br>32 laws and 5,630 articles |
 
 ما يوصَف في هذا الملف عن الشاشات والميزات هو ما تحتويه v27. وما لم يُكتمل منها مذكور صراحةً.
 
@@ -66,9 +66,9 @@ A guide that routes the user to what they need: a legal question, a memo, or a r
 
 الأقسام العشرة، وتحت كل قسم القوانين الأربعة والعشرون، ولكل قانون حالته ومصدره.
 
-**3. Sections and laws**
+الأقسام الاثنا عشر، والاثنان والثلاثون قانونًا موزّعة عليها، ولكل قانون حالته ومصدره.
 
-The ten sections, with the twenty-four laws under them, each law carrying its status and source.
+The twelve sections, with the thirty-two laws spread across them, each law carrying its status and source.
 
 **٤. مواد القانون**
 
@@ -134,43 +134,43 @@ Favourite articles, your own notes, and saved memos, in one place.
 
 Ready templates; choosing one opens the editor.
 
-**١٢. محرر المذكرة** — *(قيد التنفيذ)*
+**١٢. محرر المذكرة** — *(متاحة)*
 
 كتابة المذكرة وتعديلها وحفظها.
 
-**12. Memo editor** — *(in progress)*
+**12. Memo editor** — *(available)*
 
 Writing, editing and saving a memo.
 
-**١٣. التسجيلات** — *(قيد التنفيذ)*
+**١٣. التسجيلات** — *(متاحة)*
 
 قائمة المحاضرات المسجّلة، ومدة كل واحدة وحجمها، والتشغيل.
 
-**13. Recordings** — *(in progress)*
+**13. Recordings** — *(available)*
 
 The list of recorded lectures, each one's length and size, and playback.
 
-**١٤. المسجّل** — *(قيد التنفيذ)*
+**١٤. المسجّل** — *(متاحة بتصميم قديم)*
 
 التسجيل نفسه: بدء وإيقاف وحفظ.
 
-**14. Recorder** — *(in progress)*
+**14. Recorder** — *(available, old design)*
 
 The recording itself: start, stop and save.
 
-**١٥. اللغة القانونية وملف الطالب والتكليفات** — *(قيد التنفيذ)*
+**١٥. اللغة القانونية وملف الطالب والتكليفات** — *(متاحة)*
 
 قسم الطالب: الدروس والأسئلة، وملفه ودرجاته، والتكليفات المطلوبة منه.
 
-**15. Legal language, student file and assignments** — *(in progress)*
+**15. Legal language, student file and assignments** — *(available)*
 
 The student section: lessons and questions, their file and grades, and the assignments required of them.
 
-**١٦. المعلم والإدارة** — *(قيد التنفيذ)*
+**١٦. المعلم والإدارة** — *(متاحة)*
 
 ملف المعلم، وإدارة الأكواد والطلاب.
 
-**16. Teacher and admin** — *(in progress)*
+**16. Teacher and admin** — *(available)*
 
 The teacher's profile, and managing codes and students.
 
@@ -178,22 +178,24 @@ The teacher's profile, and managing codes and students.
 
 ## المحتوى · Content
 
-**٢٤ قانونًا و٤٧٩٩ مادة في عشرة أقسام.** هذا هو الرقم المنشور الآن، والمحتوى الجديد قيد الدمج وسيُعلَن رقمه عند نشره.
+**٣٢ قانونًا و٥٦٣٠ مادة في اثني عشر قسمًا.** الأرقام مقيسة من الـAPK المنشور نفسه.
 
-**24 laws and 4,799 articles in ten sections.** That is the figure published today; new content is being merged and its figure will be announced when it ships.
+**32 laws and 5,630 articles in twelve sections.** The figures are measured from the published APK itself.
 
 | القسم<br>Section | القوانين<br>Laws | المواد<br>Articles |
 | --- | --- | --- |
 | القانون العام<br>Public law | الدستور المصري<br>The Egyptian Constitution | 257 |
 | القانون المدني<br>Civil law | القانون المدني<br>The Civil Code | 1095 |
-| القانون الجنائي<br>Criminal law | قانون العقوبات، وقانون الإجراءات الجنائية، وقانون الإجراءات الجنائية الجديد 174 لسنة 2025 (لم يبدأ سريانه، فلا مواد له)<br>The Penal Code, the Code of Criminal Procedure, and the new Code of Criminal Procedure 174/2025 (not yet in force, so it carries no articles) | 1053 |
+| القانون الجنائي<br>Criminal law | قانون العقوبات، وقانون الإجراءات الجنائية، وقانون الإجراءات الجنائية الجديد 174 لسنة 2025<br>The Penal Code, the Code of Criminal Procedure, and the new Code of Criminal Procedure 174/2025 | 1599 |
 | المرافعات والإثبات<br>Procedure and evidence | قانون المرافعات المدنية والتجارية، وقانون الإثبات في المواد المدنية والتجارية<br>The Code of Civil and Commercial Procedure, and the Evidence Code | 682 |
-| الأحوال الشخصية<br>Personal status | قانون الأحوال الشخصية، وقانون النفقة، وقانون تنظيم أوضاع وإجراءات التقاضي في مسائل الأحوال الشخصية، والقانون 100 لسنة 1985<br>The Personal Status Code, the Maintenance Code, the Personal Status Litigation Code, and Law 100/1985 | 127 |
+| الأحوال الشخصية<br>Personal status | قانون الأحوال الشخصية، وقانون النفقة، وقانون تنظيم أوضاع وإجراءات التقاضي في مسائل الأحوال الشخصية، والقانون 100 لسنة 1985<br>The Personal Status Code, the Maintenance Code, the Personal Status Litigation Code, and Law 100/1985 | 134 |
 | القانون الإداري والمهني<br>Administrative and professional law | قانون المحاماة، وقانون مجلس الدولة، وقانون الأحوال المدنية، وقانون الخدمة المدنية<br>The Advocacy Law, the State Council Law, the Civil Status Law, and the Civil Service Law | 532 |
 | قانون العمل<br>Labour law | قانون العمل<br>The Labour Law | 298 |
 | القوانين الضريبية<br>Tax law | قانون الضريبة على الدخل، وقانون الإجراءات الضريبية الموحّد، وقانون الضريبة على القيمة المضافة<br>The Income Tax Law, the Unified Tax Procedure Law, and the VAT Law | 359 |
 | التعليم العالي<br>Higher education | قانون تنظيم الجامعات، وقانون الجامعات الخاصة والأهلية<br>The Universities Organisation Law, and the Private and National Universities Law | 247 |
 | حقوق ذوي الهمم<br>Disability rights | قانون حقوق الأشخاص ذوي الإعاقة ولائحته التنفيذية، ودليل القبول بالجامعات المصرية للطلاب ذوي الإعاقة 2026/2027<br>The Disability Rights Law and its executive regulation, and the 2026/2027 Egyptian university admission guide for students with disabilities | 149 |
+| قوانين الاستثمار<br>Investment law | قانون الاستثمار رقم 72 لسنة 2017، وقرار مجلس الوزراء رقم 77 لسنة 2023 بالحافز الاستثماري النقدي (المادة 11 مكررًا من قانون الاستثمار)، وقرار مجلس الوزراء رقم 1 لسنة 2024 بمد مدة تأسيس الشركات والمنشآت، وقرارا رئيس مجلس الوزراء 1203 و2562 لسنة 2024 بتعديل اللائحة التنفيذية لقانون الاستثمار<br>The Investment Law 72/2017, Cabinet Decree 77/2023 on the cash investment incentive (Article 11 bis of the Investment Law), Cabinet Decree 1/2024 extending the period for incorporating companies, and Prime Minister Decrees 1203/2024 and 2562/2024 amending the Investment Law executive regulations | 131 |
+| القانون التجاري<br>Commercial law | قانون السجل التجاري رقم 34 لسنة 1976 وتعديلاته، وقانون رقم 120 لسنة 1982 بتنظيم أعمال الوكالة التجارية وبعض أعمال الوساطة، واللائحة التنفيذية للقانون 161 لسنة 1998 بحماية الاقتصاد القومي من الممارسات الضارة في التجارة الدولية (قرار وزير التجارة والتموين 549 لسنة 1998)<br>The Commercial Register Law 34/1976 and its amendments, Law 120/1982 on commercial agency and certain brokerage work, and the executive regulation of Law 161/1998 on protecting the national economy from harmful international trade practices (Minister of Trade and Supply Decree 549/1998) | 147 |
 
 لكل قانون داخل التطبيق سطر حالة تحقق: هل قوبل النص بنسخة رسمية، وكم مادة قوبلت، وما المواد التي لم تُقابل. بعض القوانين منقولة من نسخ ثانوية، والتطبيق يقول ذلك صراحةً في شاشة القانون نفسها ولا يخفيها.
 
