@@ -39,6 +39,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+import com.maat.legal.R
+
 /** سؤال من الفهرس: صيغته، والمادة اللي بيشير لها، وعنوان قانونها. */
 /** A question from the index: its wording, the article it points to, and that law's title. */
 data class QbankRow(

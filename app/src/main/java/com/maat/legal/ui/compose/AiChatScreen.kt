@@ -40,6 +40,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.maat.legal.R
 import com.maat.legal.ai.AiTurn
 
 /**
@@ -53,6 +54,7 @@ class AiChatUiState(
     val banner: String,
     val intro: String,
     hint: String,
+    val micLabel: String,
     val sendLabel: String,
     val clearLabel: String,
     val thinkingLine: String,
