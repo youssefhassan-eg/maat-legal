@@ -96,6 +96,9 @@ class FavoritesFragment : BaseFragment() {
                         icon = R.drawable.ic_note,
                         count = notes.size,
                         empty = getString(R.string.notes_empty),
+                        // الملاحظات في شبكة مربعات ملوّنة، مش صفوف — طلب الدكتور في ٢٩.
+                        // The notes sit in a grid of coloured squares, not rows: the doctor's v29 request.
+                        tiles = true,
                         items = notes.map { a ->
                             com.maat.legal.ui.compose.FavItem(
                                 title = "${a.lawTitle} - ${a.displayNumber}",

@@ -37,6 +37,12 @@ class MessagesActivity : BaseActivity() {
     internal lateinit var actions: MessagesActions
 
     private var me: SignedInUser? = null
+
+    /** الشخص اللي الشاشة اتفتحت على محادثة معاه، لو جت من قسم تواصل الطلاب. */
+    /** The person this screen was opened on a conversation with, when it came from the contacts section. */
+    private val targetUid: String get() = intent.getStringExtra(EXTRA_TO_UID).orEmpty()
+    private val targetName: String get() = intent.getStringExtra(EXTRA_TO_NAME).orEmpty()
+    private val targetEmail: String get() = intent.getStringExtra(EXTRA_TO_EMAIL).orEmpty()
     private var amTeacher = false
     private var stop: (() -> Unit)? = null
 
@@ -79,6 +85,10 @@ class MessagesActivity : BaseActivity() {
         // الشاشة بتفتح على محادثة معينة لو جت من «مراسلة المدرس».
         // The screen opens on a conversation when it comes from "message the teacher".
         if (intent.getBooleanExtra(EXTRA_NEW, false)) openNew()
+        // محادثة مع طالب بعينه: الشاشة بتفتح عليها بالاسم، والرسالة بتروح له هو مش لصندوق المعلمين.
+        // A conversation with one named student: the screen opens on it by name, and the message goes
+        // to that person, not to the teachers' inbox.
+        if (targetUid.isNotBlank()) openNewWith(targetName)
         stop = SubmissionService.backend.watchMyMessages(user, amTeacher) { r ->
             runOnUiThread {
                 r.fold({ list ->
@@ -148,6 +158,13 @@ class MessagesActivity : BaseActivity() {
         uiState.bubbles = emptyList()
     }
 
+    /** محادثة جديدة مع شخص بعينه، وعنوانها اسمه. / A new conversation with one person, titled with their name. */
+    private fun openNewWith(name: String) {
+        uiState.openThreadId = ""
+        uiState.openTitle = name.ifBlank { uiState.newThreadTitle }
+        uiState.bubbles = emptyList()
+    }
+
     private fun openThread(threadId: String) {
         uiState.openThreadId = threadId
         renderThread(threadId)
@@ -163,20 +180,25 @@ class MessagesActivity : BaseActivity() {
         // message goes to the teachers' inbox.
         val inThread = all.filter { it.threadId.ifEmpty { it.id } == threadId }
         val other = inThread.lastOrNull { it.fromUid != user.uid }
+        // المستلم: صاحب آخر رسالة مش مني، وإلا الشخص اللي الشاشة اتفتحت عليه، وإلا صندوق المعلمين.
+        // The recipient: whoever wrote the last message that is not mine, else the person this screen
+        // was opened on, else the teachers' inbox.
+        val toUid = other?.fromUid ?: targetUid
+        val toEmail = other?.fromEmail ?: targetEmail
         val message = TeacherMessage(
             id = "",
             threadId = threadId,
             fromUid = user.uid,
             fromEmail = user.email,
             fromName = user.name,
-            toUid = other?.fromUid.orEmpty(),
-            toEmail = other?.fromEmail.orEmpty(),
+            toUid = toUid,
+            toEmail = toEmail,
             lessonId = other?.lessonId.orEmpty(),
             body = text,
             sentAt = System.currentTimeMillis(),
             readAt = null,
             fromTeacher = amTeacher,
-            toRole = if (other == null && !amTeacher) "teacher" else ""
+            toRole = if (toUid.isEmpty() && !amTeacher) "teacher" else ""
         )
         uiState.status = getString(R.string.msg_sending)
         SubmissionService.backend.sendMessage(message) { r ->
@@ -229,5 +251,18 @@ class MessagesActivity : BaseActivity() {
     companion object {
         /** بيفتح الشاشة على رسالة جديدة للمعلم. / Opens the screen on a new message to the teacher. */
         const val EXTRA_NEW = "new_message"
+        private const val EXTRA_TO_UID = "to_uid"
+        private const val EXTRA_TO_NAME = "to_name"
+        private const val EXTRA_TO_EMAIL = "to_email"
+
+        /**
+         * شاشة محادثة مع طالب بعينه، من قسم تواصل الطلاب.
+         * A conversation with one student, opened from the contacts section.
+         */
+        fun intentForStudent(context: android.content.Context, uid: String, name: String, email: String): android.content.Intent =
+            android.content.Intent(context, MessagesActivity::class.java)
+                .putExtra(EXTRA_TO_UID, uid)
+                .putExtra(EXTRA_TO_NAME, name)
+                .putExtra(EXTRA_TO_EMAIL, email)
     }
 }

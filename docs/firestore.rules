@@ -63,6 +63,14 @@ service cloud.firestore {
         || (admin() &&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['suspended']));
       allow delete: if admin();
 
+      // عدّاد أسئلة المساعد: مستند لكل يوم، وصاحبه بس بيقراه ويكتبه، ومفيش قراءة لغيره.
+      // The assistant's question counter: one document per day, read and written by its owner alone.
+      match /aiUsage/{day} {
+        allow read, create, update: if signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['count']);
+        allow delete: if admin();
+      }
+
       // إعدادات المستخدم: هو بس بيقرا ويكتب، ومحدش تاني، ومفيش حذف غير للأدمن.
       // The user's settings: only the owner reads or writes them, and only the admin deletes.
       match /settings/{doc} {

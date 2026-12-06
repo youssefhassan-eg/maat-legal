@@ -15,6 +15,7 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import com.maat.legal.ui.BaseActivity
 import com.maat.legal.R
@@ -227,13 +228,13 @@ class LessonActivity : BaseActivity() {
         // اسم الدرس بيتقال مرة واحدة، في الشريط فوق، مش تاني في أول الصفحة.
         // The lesson name is said once, in the bar above, not again at the top of the page.
         findViewById<TextView?>(R.id.topTitle)?.tag = "lesson_title"
-        // الدرس كله في بطاقة واحدة: النص متصل، وكل قسم بعنوانه الذهبي، مش كل جملة في بطاقة لوحدها.
-        // The whole lesson in one card: continuous text, each section under its gold title, instead
-        // of every sentence in a card of its own.
+        // كل جملة في نص الدرس في بلاطة لوحدها، والقسم بعنوانه الذهبي فوق جملاته — قرار الدكتور
+        // في ٢٩، وهو اللي في ملف التصميم كمان: القارئ يقف على جملة واحدة في المرة.
+        // Every sentence of the lesson text is its own tile, with the section's gold title above its
+        // sentences: the doctor's decision for v29, which the design file also carries, so a reader
+        // stops on one sentence at a time.
         val text = LinearLayout(this)
         text.orientation = LinearLayout.VERTICAL
-        text.background = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.bg_tile)
-        text.setPadding(dp(16), dp(6), dp(16), dp(16))
         text.addView(sectionTitle(getString(R.string.lesson_sections_heading)), Tiles.lp(this, 6))
         // جمل «احفظ الفكرة» بتتجمّع في بطاقة الخلاصة تحت، عشان القارئ يقفز لها من غير ما يدور في النص.
         // The "remember this" sentences are gathered into the summary card below, so a reader can
@@ -243,23 +244,64 @@ class LessonActivity : BaseActivity() {
             val head = sectionTitle("القسم ${toArabicDigitsOf(i + 1)}: ${sec.heading}")
             head.tag = "section_$i"
             text.addView(head, Tiles.lp(this, 14))
-            for (p in sec.paragraphs) {
+            for ((j, p) in sec.paragraphs.withIndex()) {
                 if (p.startsWith("احفظ")) { summary.add(p); continue }
-                text.addView(paragraph(p), Tiles.lp(this, 8))
+                // بلاطة لكل جملة، وبصمة باسم القسم ورقم الجملة عشان الاختبارات تقراها.
+                // One tile per sentence, tagged with the section and sentence number so tests read them.
+                val tile = Tiles.tile(this, p, Tiles.Tone.PLAIN, 17f, tag = "sentence_${i}_$j")
+                tile.textSize = 17f
+                text.addView(tile, Tiles.lp(this, 8))
             }
         }
         binding.content.addView(text, Tiles.lp(this, 12))
-        if (summary.isNotEmpty()) {
+        // الملخص: جمل «احفظ» اللي في الدرس، وفوقهم ملخص الطالب اللي بيكتبه بنفسه، وزرار تعديل.
+        // The summary: the lesson's own "remember this" sentences, with the student's own summary
+        // above them and a button to edit it.
+        val savedSummary = try {
+            com.maat.legal.data.LegalDatabaseHelper.getInstance(this).getLessonSummary(lesson.lessonId)
+        } catch (e: Exception) { "" }
+        if (summary.isNotEmpty() || savedSummary.isNotEmpty()) {
             val box = LinearLayout(this)
             box.orientation = LinearLayout.VERTICAL
             box.background = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.bg_tile)
             box.setPadding(dp(16), dp(6), dp(16), dp(16))
             box.addView(sectionTitle(getString(R.string.lesson_summary_heading)), Tiles.lp(this, 6))
+            val mine = paragraph(savedSummary)
+            mine.tag = "summary_mine"
+            if (savedSummary.isNotEmpty()) box.addView(mine, Tiles.lp(this, 8))
             for ((i, p) in summary.withIndex()) {
                 val tv = paragraph(p)
                 tv.tag = "summary_$i"
                 box.addView(tv, Tiles.lp(this, 8))
             }
+            // تعديل الملخص: نافذة فيها مربع كتابة، والحفظ بيخزنه للدرس ده على الجهاز.
+            // Edit the summary: a window with a text box; saving stores it for this lesson on the device.
+            val edit = Tiles.tile(this, getString(R.string.lesson_summary_edit), Tiles.Tone.SOFT, 18f, gold = true, bold = true, tag = "edit_summary")
+            edit.isClickable = true
+            edit.setOnClickListener {
+                val input = EditText(this).apply {
+                    setText(savedSummary.ifEmpty { summary.joinToString("\n") })
+                    inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                    minLines = 4
+                    hint = getString(R.string.lesson_summary_hint)
+                    contentDescription = getString(R.string.lesson_summary_edit)
+                }
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.lesson_summary_heading)
+                    .setView(input)
+                    .setPositiveButton(R.string.note_save) { _, _ ->
+                        val text = input.text.toString()
+                        try {
+                            com.maat.legal.data.LegalDatabaseHelper.getInstance(this).setLessonSummary(lesson.lessonId, text)
+                        } catch (e: Exception) { }
+                        mine.text = text.trim()
+                        Toast.makeText(this, R.string.lesson_summary_saved, Toast.LENGTH_SHORT).show()
+                        AccessibilityHelper.announce(this, getString(R.string.lesson_summary_saved))
+                    }
+                    .setNegativeButton(R.string.close, null)
+                    .show()
+            }
+            box.addView(edit, Tiles.lp(this, 12))
             binding.content.addView(box, Tiles.lp(this, 16))
         }
         // The exercise sits at the very bottom, in a strong tile; pressing it opens the exam on its own screen.

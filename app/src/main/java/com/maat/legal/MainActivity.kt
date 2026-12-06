@@ -348,6 +348,17 @@ com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("
         // البحث الذكي: بيرجّع للرئيسية وينقل المؤشر لخانة البحث، لأن دي خانة البحث الوحيدة في التطبيق.
         // Smart search: back to the home page with the cursor in the search box, the app's one search box.
         rows += MenuRow(getString(R.string.drawer_smart), R.drawable.ic_search) { openSmartSearch() }
+        // بنك الأسئلة: بحث في صيغ الأسئلة المربوطة بالمواد، وكل نتيجة بتفتح المادة.
+        // The question bank: search the question wordings linked to articles; a result opens the article.
+        rows += MenuRow(getString(R.string.qbank_title), R.drawable.ic_search) {
+            startActivity(Intent(this, com.maat.legal.ui.QbankActivity::class.java))
+        }
+        // المساعد: شات بيجاوب من مواد التطبيق وأحكامه بس، وبحد يومي لكل حساب.
+        // The assistant: a chat that answers from the app's own articles and rulings only, with a
+        // daily limit per account.
+        rows += MenuRow(getString(R.string.ai_title), R.drawable.ic_help) {
+            startActivity(Intent(this, com.maat.legal.ui.AiChatActivity::class.java))
+        }
         rows += MenuRow(getString(R.string.wtd_button), R.drawable.ic_help) {
             startActivity(Intent(this, com.maat.legal.ui.WhatToDoActivity::class.java))
         }

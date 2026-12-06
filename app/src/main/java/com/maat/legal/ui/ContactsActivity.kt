@@ -51,6 +51,7 @@ class ContactsActivity : BaseActivity() {
             listedLabel = getString(R.string.contacts_listed),
             listedHint = getString(R.string.contacts_listed_hint),
             listedOnLabel = getString(R.string.contacts_listed_on),
+            messageLabel = getString(R.string.contacts_message),
             listedOffLabel = getString(R.string.contacts_listed_off),
             emptyNoSearch = getString(R.string.contacts_empty_all)
         )
@@ -64,8 +65,13 @@ class ContactsActivity : BaseActivity() {
         // الظهور في الدليل باختيار الطالب، والافتراضي مقفول: مفيش اسم بيتنشر من غير موافقته.
         // The directory listing is the student's own choice and off by default: no name is published
         // without their consent.
-        uiState.listed = com.maat.legal.data.SettingsStore.listedInDirectory(this)
-        if (uiState.listed) publishCard(user)
+        // الدكتور قرر في ٢٩ إن الطلاب يبقوا ظاهرين لبعض: البطاقة بتتنشر تلقائيًا لكل حساب مسجل،
+        // والاسم والكلية والجامعة بس. الاختيار الباقي للطالب هو قبول طلب الصداقة أو رفضه.
+        // The doctor decided for v29 that students see each other: the card is published automatically
+        // for every signed-in account, with the name, faculty and university only. The choice left to
+        // a student is accepting or rejecting a friend request.
+        uiState.listed = true
+        publishCard(user)
         stopConnections = SubmissionService.backend.watchMyConnections(user.uid) { r ->
             runOnUiThread { r.fold({ connections = it; render() }, { uiState.status =getString(R.string.contacts_load_failed, com.maat.legal.lessons.failureCode(it)) }) }
         }
@@ -172,6 +178,18 @@ class ContactsActivity : BaseActivity() {
                 runOnUiThread { uiState.status = getString(if (r.isSuccess) R.string.contacts_following_now else R.string.contacts_action_failed) }
             }
         }
+        override fun onMessage(uid: String) {
+            val card = card(uid)
+            startActivity(
+                com.maat.legal.ui.MessagesActivity.intentForStudent(
+                    this@ContactsActivity,
+                    uid,
+                    card?.name.orEmpty(),
+                    "" // البريد مش في الدليل، والرسالة بتوصل بالمعرّف.
+                )
+            )
+        }
+
         override fun onListedChange(listed: Boolean) {
             val user = me ?: return
             uiState.listed = listed

@@ -561,6 +561,42 @@ class LegalDatabaseHelper private constructor(context: Context) :
         return mapArticles(readableDatabase.rawQuery(sql, null))
     }
 
+    // -------------------------------------------------- editable lesson summaries
+
+    /**
+     * ملخص الدرس اللي بيكتبه الطالب بنفسه. صف واحد لكل درس، وبيتحفظ محليًا زي الملاحظات،
+     * فإعادة تحميل المحتوى مش بتمسحه.
+     * The lesson summary the student writes themselves. One row per lesson, stored locally like the
+     * notes, so a content re-seed never wipes it.
+     */
+    private fun ensureLessonSummaries() {
+        writableDatabase.execSQL(
+            "CREATE TABLE IF NOT EXISTS lesson_summaries (" +
+                "lesson_id TEXT NOT NULL PRIMARY KEY, summary TEXT NOT NULL, updated_at INTEGER NOT NULL)"
+        )
+    }
+
+    fun getLessonSummary(lessonId: String): String {
+        ensureLessonSummaries()
+        readableDatabase.rawQuery(
+            "SELECT summary FROM lesson_summaries WHERE lesson_id = ?", arrayOf(lessonId)
+        ).use { c -> return if (c.moveToFirst()) c.getString(0) else "" }
+    }
+
+    /** Saves the summary; an empty summary deletes it, the same way a note does. */
+    fun setLessonSummary(lessonId: String, summary: String) {
+        ensureLessonSummaries()
+        val text = summary.trim()
+        if (text.isEmpty()) {
+            writableDatabase.delete("lesson_summaries", "lesson_id = ?", arrayOf(lessonId))
+            return
+        }
+        val v = ContentValues().apply {
+            put("lesson_id", lessonId); put("summary", text); put("updated_at", System.currentTimeMillis())
+        }
+        writableDatabase.insertWithOnConflict("lesson_summaries", null, v, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
     // ------------------------------------------------------- law text updates
 
     private fun ensureUpdates() {

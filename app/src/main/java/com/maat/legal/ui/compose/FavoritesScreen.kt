@@ -3,6 +3,12 @@ package com.maat.legal.ui.compose
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -45,7 +51,12 @@ data class FavItem(val title: String, val subtitle: String = "", val onClick: ()
     /** إجراء زيادة جوه البطاقة، زي تصدير المفضلة PDF. / An extra action inside the card, such as the PDF export. */
     val extra: FavItem? = null,
     /** تنبيه صغير في آخر البطاقة، زي المواد المخفية. / A small note at the end of the card, such as hidden items. */
-    val note: String? = null
+    val note: String? = null,
+    /**
+     * عناصر البطاقة تترسم كمربعات ملوّنة في شبكة عمودين بدل صفوف — للملاحظات.
+     * The card's items are drawn as coloured squares in a two-column grid instead of rows: the notes.
+     */
+    val tiles: Boolean = false
 )
 
 /**
@@ -129,7 +140,52 @@ fun FavoritesScreen(
                         )
                     }
                 }
-                card.items.forEach { item ->
+                if (card.tiles && card.items.isNotEmpty()) {
+                    // شبكة مربعات ملوّنة: كل ملاحظة مربع بلونه، واللون بيدور على أربع درجات من
+                    // ألوان السمة، والخلفية فاتحة من نفس الدرجة عشان النص يفضل مقروء.
+                    // A grid of coloured squares: one note per square, the colour cycling through four
+                    // shades from the theme, with a light tint of the same shade behind the text so it
+                    // stays readable.
+                    val tones = listOf(c.accent, c.accent2, c.heading, c.accent)
+                    Column(Modifier.padding(top = 10.dp)) {
+                        card.items.chunked(2).forEach { pair ->
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                pair.forEachIndexed { j, item ->
+                                    val tone = tones[(card.items.indexOf(item)) % tones.size]
+                                    Box(
+                                        Modifier
+                                            .weight(1f)
+                                            .heightIn(min = 96.dp)
+                                            .clip(RoundedCornerShape(16.dp))
+                                            .background(tone.copy(alpha = 0.16f))
+                                            .border(BorderStroke(1.dp, tone.copy(alpha = 0.55f)), RoundedCornerShape(16.dp))
+                                            .clickable { item.onClick() }
+                                            .padding(12.dp)
+                                            .semantics {
+                                                contentDescription = item.title + "، " + item.subtitle
+                                                role = Role.Button
+                                            }
+                                    ) {
+                                        Column {
+                                            Text(item.title, color = c.text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                                            if (item.subtitle.isNotBlank()) {
+                                                Text(item.subtitle, color = c.textSecondary, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+                                            }
+                                        }
+                                    }
+                                }
+                                // مربع وحيد في آخر الصف بيسيب النص فاضي، عشان الشبكة تفضل عمودين.
+                                // A lone last square leaves an empty half, so the grid stays two columns.
+                                if (pair.size == 1) Box(Modifier.weight(1f))
+                            }
+                            Spacer(Modifier.height(10.dp))
+                        }
+                    }
+                }
+                if (!card.tiles) card.items.forEach { item ->
                     MaatDivider(Modifier.padding(top = 10.dp))
                     Column(
                         Modifier

@@ -39,6 +39,13 @@ object GenderedStrings {
         R.string.smart_voice_unavailable to R.string.smart_voice_unavailable_female,
         R.string.sources_footer to R.string.sources_footer_female,
         R.string.sources_intro to R.string.sources_intro_female,
-        R.string.sources_link_row to R.string.sources_link_row_female
+        R.string.sources_link_row to R.string.sources_link_row_female,
+        R.string.contacts_message to R.string.contacts_message_female,
+        R.string.qbank_search_hint to R.string.qbank_search_hint_female,
+        R.string.lesson_summary_edit to R.string.lesson_summary_edit_female,
+        R.string.lesson_summary_hint to R.string.lesson_summary_hint_female,
+        R.string.ai_hint to R.string.ai_hint_female,
+        R.string.ai_send to R.string.ai_send_female,
+        R.string.ai_empty to R.string.ai_empty_female
     )
 }

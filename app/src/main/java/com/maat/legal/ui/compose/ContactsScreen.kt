@@ -64,6 +64,8 @@ class ContactsUiState(
     val listedLabel: String,
     val listedHint: String,
     val listedOnLabel: String,
+    /** نص زرار المحادثة. / The conversation button label. */
+    val messageLabel: String,
     val listedOffLabel: String,
     val emptyNoSearch: String
 ) {
@@ -101,6 +103,8 @@ interface ContactsActions {
     fun onFollow(uid: String)
     fun onUnfollow(uid: String)
     fun onListedChange(listed: Boolean)
+    /** فتح محادثة مع زميل. / Open a conversation with a classmate. */
+    fun onMessage(uid: String)
 }
 
 @Composable
@@ -217,7 +221,17 @@ fun ContactsScreen(state: ContactsUiState, actions: ContactsActions) {
 
         if (state.friends.isNotEmpty()) {
             Section(state.friendsHeading)
-            state.friends.forEachIndexed { i, p -> PersonCard(p, "contact_friend_$i") }
+            state.friends.forEachIndexed { i, p ->
+                // زرار محادثة جوه كارت الصديق، فالقارئ يعرف هو بيكلم مين.
+                // A conversation button inside the friend's own card, so a reader knows who it reaches.
+                PersonCard(
+                    p,
+                    "contact_friend_$i",
+                    actionLabel = state.messageLabel,
+                    actionTag = "contact_message_$i",
+                    onAction = { actions.onMessage(p.uid) }
+                )
+            }
         }
 
         if (state.following.isNotEmpty()) {

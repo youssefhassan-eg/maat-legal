@@ -1,0 +1,132 @@
+package com.maat.legal.ui
+
+import android.os.Bundle
+import androidx.compose.ui.platform.ComposeView
+import androidx.lifecycle.lifecycleScope
+import com.maat.legal.R
+import com.maat.legal.ai.AiAnswerer
+import com.maat.legal.ai.AiConfig
+import com.maat.legal.ai.AiGrounding
+import com.maat.legal.ai.AiPrompt
+import com.maat.legal.ai.AiTurn
+import com.maat.legal.ai.AiUsage
+import com.maat.legal.ai.FirebaseAiAnswerer
+import com.maat.legal.lessons.SubmissionService
+import com.maat.legal.lessons.failureCode
+import com.maat.legal.ui.compose.AiChatActions
+import com.maat.legal.ui.compose.AiChatScreen
+import com.maat.legal.ui.compose.AiChatUiState
+import com.maat.legal.ui.compose.MaatTheme
+import com.maat.legal.util.AccessibilityHelper
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/**
+ * شاشة المساعد: بتقرا السؤال، بتدوّر في مواد التطبيق وأحكامه، وبعدين تطلب الإجابة من المساعد
+ * بالسياق ده. مفيش نص قانوني بيتكتب من غير مصدر، ولو مفيش مصدر الشاشة بتقول «مش لاقي ده في المصادر».
+ * والحد اليومي لكل مستخدم بيتقرا من حسابه وبيتسجل عليه.
+ *
+ * The assistant screen: it reads the question, searches the app's articles and cases, then asks the
+ * assistant with that context. No legal text is written without a source, and with no source the
+ * screen says "not found in the sources". The daily limit is read from the user's account and
+ * recorded on it.
+ */
+class AiChatActivity : BaseActivity() {
+
+    internal lateinit var uiState: AiChatUiState
+    internal lateinit var actions: AiChatActions
+
+    /** المساعد نفسه. مكان واحد بس بيعرف الـSDK، والشاشة بتتعامل مع الواجهة. */
+    /** The assistant itself. One place knows the SDK; the screen talks to the interface. */
+    internal var answerer: AiAnswerer = FirebaseAiAnswerer()
+
+    /** أسئلة النهاردة في الجلسة دي، للاحتياط لو قراءة السحابة فشلت. */
+    /** Today's questions in this session, in case the cloud read fails. */
+    private var askedThisSession = 0
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        title = getString(R.string.ai_title)
+        uiState = AiChatUiState(
+            banner = getString(R.string.ai_banner),
+            intro = getString(R.string.ai_intro),
+            hint = getString(R.string.ai_hint),
+            sendLabel = getString(R.string.ai_send),
+            clearLabel = getString(R.string.ai_clear),
+            thinkingLine = getString(R.string.ai_thinking),
+            emptyLine = getString(R.string.ai_empty),
+            limitLine = getString(R.string.ai_limit_done)
+        )
+        actions = Actions()
+        setContentView(ComposeView(this).also { view ->
+            view.setContent { MaatTheme { AiChatScreen(uiState, actions) } }
+        })
+        val uid = SubmissionService.backend.currentUser()?.uid
+        if (uid == null) { uiState.status = getString(R.string.msg_signed_out); return }
+        AiUsage.read(uid) { used, allowed ->
+            runOnUiThread {
+                if (!allowed) uiState.status = getString(R.string.ai_limit_done)
+                else if (used > 0) uiState.status = getString(R.string.ai_remaining, (AiConfig.DAILY_LIMIT - used).toString())
+            }
+        }
+    }
+
+    private fun send() {
+        val uid = SubmissionService.backend.currentUser()?.uid
+        if (uid == null) { uiState.status = getString(R.string.msg_signed_out); return }
+        val question = uiState.input.trim()
+        if (question.isEmpty() || uiState.busy) return
+        if (askedThisSession >= AiConfig.DAILY_LIMIT) {
+            uiState.status = getString(R.string.ai_limit_done)
+            AccessibilityHelper.announce(this, getString(R.string.ai_limit_done))
+            return
+        }
+        uiState.input = ""
+        uiState.busy = true
+        uiState.status = ""
+        uiState.turns = uiState.turns + AiTurn(fromUser = true, text = question)
+        lifecycleScope.launch {
+            val grounded = withContext(Dispatchers.IO) { AiGrounding.find(this@AiChatActivity, question) }
+            val answer = try {
+                answerer.answer(question, grounded.context)
+            } catch (e: Throwable) {
+                // فشل الشبكة أو الخدمة: رسالة عربية واضحة وكود الخطأ، مش رسالة خام.
+                // A network or service failure: a clear Arabic line and the code, never a raw error.
+                uiState.busy = false
+                uiState.status = getString(R.string.ai_failed, failureCode(e))
+                return@launch
+            }
+            askedThisSession += 1
+            AiUsage.record(uid)
+            // إجابة فاضية أو من غير مصدر بتتقال صريحة: «مش لاقي ده في المصادر».
+            // An empty answer, or one with no source behind it, is said plainly: not found in the sources.
+            val text = when {
+                grounded.sources.isEmpty() -> AiPrompt.NOT_FOUND
+                answer.isBlank() -> AiPrompt.NOT_FOUND
+                else -> answer
+            }
+            uiState.turns = uiState.turns + AiTurn(fromUser = false, text = text)
+            uiState.busy = false
+            uiState.status = if (grounded.sources.isEmpty()) {
+                getString(R.string.ai_no_source)
+            } else {
+                getString(R.string.ai_sources, grounded.sources.joinToString("؛ "))
+            }
+            AccessibilityHelper.announce(this@AiChatActivity, text)
+        }
+    }
+
+    private inner class Actions : AiChatActions {
+        override fun onInputChange(text: String) { uiState.input = text }
+
+        override fun onSend() = send()
+
+        override fun onClear() {
+            uiState.turns = emptyList()
+            uiState.status = ""
+            uiState.input = ""
+            AccessibilityHelper.announce(this@AiChatActivity, getString(R.string.ai_cleared))
+        }
+    }
+}
