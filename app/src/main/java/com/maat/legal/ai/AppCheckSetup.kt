@@ -52,5 +52,10 @@ object AppCheckSetup {
     /** التوكن بوقت انتهائه، مفصولة عن الـfactory عشان الاختبار يقدر يفحصها من غير FirebaseApp. */
     /** The token with its expiry, kept apart from the factory so a test can check it without FirebaseApp. */
     internal fun tokenTask(token: String): Task<AppCheckToken> =
-        Tasks.forResult(AppCheckToken(token, System.currentTimeMillis() + LIFETIME_MS))
+        System.currentTimeMillis().let { now ->
+            Tasks.forResult<AppCheckToken>(object : AppCheckToken() {
+                override fun getToken(): String = token
+                override fun getExpireTimeMillis(): Long = now + LIFETIME_MS
+            })
+        }
 }
