@@ -257,9 +257,34 @@ class LessonActivity : BaseActivity() {
         // الملخص: جمل «احفظ» اللي في الدرس، وفوقهم ملخص الطالب اللي بيكتبه بنفسه، وزرار تعديل.
         // The summary: the lesson's own "remember this" sentences, with the student's own summary
         // above them and a button to edit it.
-        val savedSummary = try {
-            com.maat.legal.data.LegalDatabaseHelper.getInstance(this).getLessonSummary(lesson.lessonId)
-        } catch (e: Exception) { "" }
+        // ملخص الطالب بيتقرا من قاعدة البيانات بره الخيط الرئيسي، والصندوق بيتضاف لما يوصل.
+        // The student's summary is read off the main thread, and the box is added when it arrives.
+        com.maat.legal.util.AppExecutors.diskIO.execute {
+            val saved = runCatching {
+                com.maat.legal.data.LegalDatabaseHelper.getInstance(this).getLessonSummary(lesson.lessonId)
+            }.getOrDefault("")
+            com.maat.legal.util.AppExecutors.main {
+                if (isFinishing || isDestroyed) return@main
+                addSummaryBox(summary, saved)
+            }
+        }
+        // The exercise sits at the very bottom, in a strong tile; pressing it opens the exam on its own screen.
+        val ex = Tiles.tile(this, getString(R.string.lesson_exercises_open), Tiles.Tone.STRONG, 22f, bold = true, tag = "open_exercises")
+        ex.isClickable = true
+        ex.setOnClickListener {
+            startActivity(Intent(this, LessonActivity::class.java)
+                .putExtra(EXTRA_LESSON_ID, lesson.lessonId).putExtra(EXTRA_EXAM, true))
+        }
+        binding.content.addView(ex, Tiles.lp(this, 28))
+    }
+
+    // ------------------------------------------------------------- exam
+
+    private val letters = listOf("أ", "ب", "ج", "د", "هـ")
+
+    /** صندوق الملخص: جمل الدرس المحفوظة، وفوقهم ملخص الطالب، وزرار تعديل بيحفظ بره الخيط الرئيسي. */
+    /** The summary box: the lesson's own lines with the student's above them, and an edit button that saves off the main thread. */
+    private fun addSummaryBox(summary: List<String>, savedSummary: String) {
         if (summary.isNotEmpty() || savedSummary.isNotEmpty()) {
             val box = LinearLayout(this)
             box.orientation = LinearLayout.VERTICAL
@@ -291,32 +316,27 @@ class LessonActivity : BaseActivity() {
                     .setView(input)
                     .setPositiveButton(R.string.note_save) { _, _ ->
                         val text = input.text.toString()
-                        try {
-                            com.maat.legal.data.LegalDatabaseHelper.getInstance(this).setLessonSummary(lesson.lessonId, text)
-                        } catch (e: Exception) { }
-                        mine.text = text.trim()
-                        Toast.makeText(this, R.string.lesson_summary_saved, Toast.LENGTH_SHORT).show()
-                        AccessibilityHelper.announce(this, getString(R.string.lesson_summary_saved))
+                        // الحفظ بره الخيط الرئيسي، والرسالة والتحديث بعد ما يرجع.
+                        // The save runs off the main thread; the toast and the update follow when it returns.
+                        com.maat.legal.util.AppExecutors.diskIO.execute {
+                            runCatching {
+                                com.maat.legal.data.LegalDatabaseHelper.getInstance(this).setLessonSummary(lesson.lessonId, text)
+                            }
+                            com.maat.legal.util.AppExecutors.main {
+                                if (isFinishing || isDestroyed) return@main
+                                mine.text = text.trim()
+                                Toast.makeText(this, R.string.lesson_summary_saved, Toast.LENGTH_SHORT).show()
+                                AccessibilityHelper.announce(this, getString(R.string.lesson_summary_saved))
+                            }
+                        }
                     }
                     .setNegativeButton(R.string.close, null)
                     .show()
             }
             box.addView(edit, Tiles.lp(this, 12))
             binding.content.addView(box, Tiles.lp(this, 16))
-        }
-        // The exercise sits at the very bottom, in a strong tile; pressing it opens the exam on its own screen.
-        val ex = Tiles.tile(this, getString(R.string.lesson_exercises_open), Tiles.Tone.STRONG, 22f, bold = true, tag = "open_exercises")
-        ex.isClickable = true
-        ex.setOnClickListener {
-            startActivity(Intent(this, LessonActivity::class.java)
-                .putExtra(EXTRA_LESSON_ID, lesson.lessonId).putExtra(EXTRA_EXAM, true))
-        }
-        binding.content.addView(ex, Tiles.lp(this, 28))
     }
-
-    // ------------------------------------------------------------- exam
-
-    private val letters = listOf("أ", "ب", "ج", "د", "هـ")
+    }
 
     private fun buildExam() {
         val n = exam.size
