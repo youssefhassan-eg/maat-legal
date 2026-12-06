@@ -30,28 +30,60 @@ object UpdateChecker {
 
     fun latestUrl(): String = "https://api.github.com/repos/$OWNER/$REPO/releases/latest"
 
-    /** Reads the release JSON. Null when there is no APK asset or the tag carries no version number. */
-    fun parse(json: String): ReleaseInfo? = try {
-        val o = JSONObject(json)
-        val tag = o.optString("tag_name", "").trim()
-        val code = tag.removePrefix("v").removePrefix("V").toIntOrNull()
-        val assets = o.optJSONArray("assets")
-        var found: ReleaseInfo? = null
-        if (code != null && assets != null) {
-            for (i in 0 until assets.length()) {
-                val a = assets.optJSONObject(i) ?: continue
-                val name = a.optString("name", "")
-                val url = a.optString("browser_download_url", "")
-                if (name.endsWith(".apk", true) && url.isNotBlank()) {
-                    found = ReleaseInfo(code, tag, url, o.optString("body", ""), a.optLong("size", 0L))
-                    break
-                }
-            }
-        }
-        found
-    } catch (e: Throwable) {
-        null
+    /**
+     * رقم الإصدار من اسم التاج: بياخد أول أرقام في التاج بعد حرف v، فـ«v29» و«29» و«29.1»
+     * و«v30-beta» كلهم بيتقروا، والتاج اللي مفيهوش رقم خالص بيرجع null. قبل كده أي تاج فيه حروف
+     * كان بيتقرا صفر تحديث من غير ما يقول حاجة.
+     *
+     * The version number inside a tag name: it takes the leading digits after an optional v, so
+     * "v29", "29", "29.1" and "v30-beta" all read, and a tag with no number at all returns null.
+     * Every tag with a letter used to read as "no update" without saying anything.
+     */
+    fun tagVersionCode(tag: String): Int? {
+        val t = tag.trim().removePrefix("v").removePrefix("V").trim()
+        return t.takeWhile { it.isDigit() }.toIntOrNull()
     }
+
+    /**
+     * زي [parse] بس بتقول ليه فشلت: رد مش JSON أو تاج مفيهوش رقم بيبقوا فشل واضح، مش «مفيش تحديث».
+     * مش شرط إن فيه APK نازل: ده نجاح بـnull، لأن مفيش حاجة تتنزّل فعلًا.
+     *
+     * Like [parse] but it says why it failed: a non-JSON answer or a tag with no number is a clear
+     * failure, never "no update". No APK asset is a success with null, because there is genuinely
+     * nothing to install.
+     */
+    fun parseResult(json: String): Result<ReleaseInfo?> {
+        return try {
+            val o = JSONObject(json)
+            val tag = o.optString("tag_name", "").trim()
+            val code = tagVersionCode(tag)
+            if (code == null) {
+                // تاج مفيهوش رقم: فشل واضح بيتقال، مش «مفيش تحديث».
+                // A tag with no number: a clear failure that is said, not "no update".
+                Result.failure(IllegalArgumentException("tag has no version number: " + tag))
+            } else {
+                var found: ReleaseInfo? = null
+                val assets = o.optJSONArray("assets")
+                if (assets != null) {
+                    for (i in 0 until assets.length()) {
+                        val a = assets.optJSONObject(i) ?: continue
+                        val name = a.optString("name", "")
+                        val url = a.optString("browser_download_url", "")
+                        if (name.endsWith(".apk", true) && url.isNotBlank()) {
+                            found = ReleaseInfo(code, tag, url, o.optString("body", ""), a.optLong("size", 0L))
+                            break
+                        }
+                    }
+                }
+                Result.success(found)
+            }
+        } catch (e: Throwable) {
+            Result.failure(e)
+        }
+    }
+
+    /** Reads the release JSON. Null when there is no APK asset or the tag carries no version number. */
+    fun parse(json: String): ReleaseInfo? = parseResult(json).getOrNull()
 
     fun isNewer(info: ReleaseInfo?, currentVersionCode: Int): Boolean = info != null &&info.versionCode > currentVersionCode
 
@@ -73,7 +105,9 @@ object UpdateChecker {
                         return@Thread
                     }
                     val body = c.inputStream.bufferedReader().use { it.readText() }
-                    done(Result.success(parse(body)))
+                    // نفس قراءة parse، بس سبب الفشل بيوصل للشاشة بدل ما يبقى «مفيش تحديث».
+                    // The same read as parse, but the reason reaches the screen instead of "no update".
+                    done(parseResult(body))
                 } finally {
                     c.disconnect()
                 }

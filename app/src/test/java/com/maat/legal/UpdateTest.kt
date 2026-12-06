@@ -74,6 +74,30 @@ class UpdateTest {
         assertNull(UpdateChecker.parse("not json"))
     }
 
+    @Test fun aTagWithLettersStillReadsItsNumber() {
+        // تاج فيه حروف أو نقطة بيتقرا رقمه، ومش بيرجع «مفيش تحديث» بالسكوت.
+        // A tag with letters or a dot still reads its number, instead of quietly saying "no update".
+        assertEquals(29, UpdateChecker.tagVersionCode("v29"))
+        assertEquals(29, UpdateChecker.tagVersionCode("29"))
+        assertEquals(29, UpdateChecker.tagVersionCode("29.1"))
+        assertEquals(30, UpdateChecker.tagVersionCode("v30-beta"))
+        assertEquals(31, UpdateChecker.tagVersionCode(" V31 "))
+        assertNull(UpdateChecker.tagVersionCode("release"))
+        assertNull(UpdateChecker.tagVersionCode(""))
+        // والتاج الغلط بيوصل كفشل واضح، مش نجاح فاضي.
+        // A bad tag comes back as a clear failure, not an empty success.
+        val bad = UpdateChecker.parseResult("""{"tag_name":"release","assets":[]}""")
+        assertTrue(bad.isFailure)
+        // ومفيش APK معناه نجاح بـnull: مفيش حاجة تتنزّل، ومش خطأ.
+        // No APK means success with null: nothing to install, and not an error.
+        val noApk = UpdateChecker.parseResult("""{"tag_name":"v18","assets":[]}""")
+        assertTrue(noApk.isSuccess)
+        assertNull(noApk.getOrNull())
+        // والرد المش JSON فشل كمان.
+        // A non-JSON answer is a failure too.
+        assertTrue(UpdateChecker.parseResult("not json").isFailure)
+    }
+
     @Test fun newerMeansAHigherVersionCodeOnly() {
         assertTrue(UpdateChecker.isNewer(ReleaseInfo(18, "v18", "u", "", 1), 17))
         assertTrue(!UpdateChecker.isNewer(ReleaseInfo(17, "v17", "u", "", 1), 17))
