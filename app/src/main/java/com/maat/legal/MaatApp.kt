@@ -4,10 +4,8 @@ import android.app.Activity
 import android.app.Application
 import android.os.Bundle
 import com.maat.legal.ui.SessionGuard
-import dagger.hilt.android.HiltAndroidApp
 
 /** Installs the crash log before any screen exists, so a crash during launch is written down too. */
-@HiltAndroidApp
 class MaatApp : Application() {
     private var started = 0
 

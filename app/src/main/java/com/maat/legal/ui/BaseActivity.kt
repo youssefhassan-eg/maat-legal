@@ -18,7 +18,6 @@ import com.maat.legal.util.ThemeManager
  * Every screen except the home screen also gets the same top bar: a back arrow that is always
  * there, and the screen's name as a large title. The arrow does what the phone's back button does.
  */
-@dagger.hilt.android.AndroidEntryPoint
 open class BaseActivity : AppCompatActivity() {
     private var appliedSignature = ""
     private var topTitle: TextView? = null

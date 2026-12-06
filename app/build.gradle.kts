@@ -3,8 +3,6 @@ plugins {
     id("org.jetbrains.kotlin.android")
     id("com.google.gms.google-services")
     id("org.jetbrains.kotlin.plugin.compose")
-    id("com.google.devtools.ksp")
-    id("com.google.dagger.hilt.android")
 }
 
 android {
@@ -165,8 +163,6 @@ dependencies {
 
     // Hilt: حقن التبعيات.
     // Hilt: dependency injection.
-    implementation("com.google.dagger:hilt-android:2.52")
-    ksp("com.google.dagger:hilt-android-compiler:2.52")
 
     // On-device speech denoising (DPDFNet2 48 kHz HR). Local AAR, see NOTICE.
     implementation(files("libs/sherpa-onnx-2.0.3.aar"))
