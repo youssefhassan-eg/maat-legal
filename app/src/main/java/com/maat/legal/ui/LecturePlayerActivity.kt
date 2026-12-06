@@ -89,24 +89,14 @@ class LecturePlayerActivity : BaseActivity() {
         status.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         status.visibility = View.GONE
         content.addView(status, Tiles.lp(this, 10))
-        // شريط التقدم: مسار رفيع بيتعبى ذهبي مع الوقت، وتحته الزمن الحالي والكلي.
-        // The progress bar: a thin track that fills with gold as the recording plays, with the
-        // current and total time under it.
-        val track = LinearLayout(this)
-        track.orientation = LinearLayout.HORIZONTAL
-        track.background = GradientDrawable().apply {
-            cornerRadius = dp(3).toFloat()
-            setColor(Tiles.color(this@LecturePlayerActivity, R.attr.maatStroke))
-        }
-        progressFill = View(this)
-        progressFill.setBackgroundColor(Tiles.color(this, R.attr.maatHeading))
-        track.addView(progressFill, LinearLayout.LayoutParams(0, dp(6), 0.0001f))
-        track.addView(View(this), LinearLayout.LayoutParams(0, dp(6), 1f))
-        progressTrack = track
-        val trackWrap = LinearLayout(this)
-        trackWrap.addView(track, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(6)))
-        trackWrap.setPadding(0, dp(6), 0, dp(4))
-        content.addView(trackWrap, Tiles.lp(this, 12))
+        // الموجة: ٤٤ عمودًا بعرض ٣، ارتفاعهم من ٩ لـ٣٤، والمسموع ذهبي والباقي كريمي،
+        // والحاوية ٤٠. التقدم بيتحرك على الموجة نفسها، مش خط بيتعبى.
+        // The wave: 44 columns 3 wide, 9 to 34 tall, the listened part gold and the rest cream, in
+        // a 40 tall holder. Progress moves over the wave itself, not a line that fills.
+        wave = WaveView(this)
+        val waveWrap = LinearLayout(this)
+        waveWrap.addView(wave, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(40)))
+        content.addView(waveWrap, Tiles.lp(this, 12))
 
         positionText = Tiles.tile(this, positionLine(0).first, Tiles.Tone.PLAIN, 18f, tag ="player_position")
         positionText.contentDescription = positionLine(0).second
@@ -129,12 +119,14 @@ class LecturePlayerActivity : BaseActivity() {
         playButton.tag = "player_play"
         val forward = circleButton(getString(R.string.player_forward10), getString(R.string.player_forward10_short), R.drawable.ic_forward10, false) { seekBy(10_000) }
         forward.tag = "player_forward10"
-        row.addView(back, LinearLayout.LayoutParams(dp(76), dp(76)).apply { marginEnd = dp(18) })
-        row.addView(playButton, LinearLayout.LayoutParams(dp(92), dp(92)))
-        row.addView(forward, LinearLayout.LayoutParams(dp(76), dp(76)).apply { marginStart =dp(18) })
+        // التشغيل 76 بلون D2B26A، والجنبين 58 بحد 1.4 ذهبي.
+        // Play is 76 in D2B26A; the sides are 58 with a 1.4 gold edge.
+        row.addView(back, LinearLayout.LayoutParams(dp(58), dp(58)).apply { marginEnd = dp(18) })
+        row.addView(playButton, LinearLayout.LayoutParams(dp(76), dp(76)))
+        row.addView(forward, LinearLayout.LayoutParams(dp(58), dp(58)).apply { marginStart =dp(18) })
         content.addView(row, Tiles.lp(this, 14))
 
-        speedButton = addButton(content, speedLabel(), "player_speed") { cycleSpeed() }
+        speedButton = speedPill(content) { cycleSpeed() }
         // سطر إن التسجيل بيشتغل من غير نت، تحت زر السرعة زي الملف.
         // The line saying the recording plays offline, under the speed button as the file has it.
         val offline = TextView(this)
@@ -150,24 +142,39 @@ class LecturePlayerActivity : BaseActivity() {
 
     private var durationSeconds: Int = 0
     /** شريط التقدم والجزء الممتد منه. / The progress track and its filled part. */
-    private lateinit var progressTrack: LinearLayout
-    private lateinit var progressFill: View
     private lateinit var wave: WaveView
 
-    /** A drawn waveform that fills with gold as the recording plays. Decoration only; the time text carries the information. */
+    /**
+     * الموجة: أعمدة حقيقية بدل خط بيتعبى. ٤٤ عمودًا بعرض ٣ بكسل، ارتفاع كل عمود بين ٩ و٣٤،
+     * والمسموع بلون B08A2E والباقي EFE6CB في الفاتح، والحاوية ٤٠ بكسل.
+     *
+     * The wave: real columns instead of a filling line. 44 columns 3px wide, each 9 to 34 tall,
+     * the listened part in B08A2E and the rest in EFE6CB in the light theme, inside a 40px holder.
+     */
     private class WaveView(ctx: android.content.Context) : View(ctx) {
         var progress = 0f
             set(v) { field = v; invalidate() }
-        private val on = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = Tiles.color(ctx, R.attr.maatAccent2) }
-        private val off = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = (Tiles.color(ctx, R.attr.maatAccent2) and 0x00FFFFFF) or 0x55000000 }
+        private val bars = 44
+        private val barWidth = Tiles.dp(ctx, 3).toFloat()
+        private val shortBar = Tiles.dp(ctx, 9).toFloat()
+        private val tallBar = Tiles.dp(ctx, 34).toFloat()
+        private val gold = Tiles.color(ctx, R.attr.maatAccent2)
+        // الوضع الكحلي مالوش لون في الملف للموجة، فالباقي بيبقى ذهبي شفاف خفيف.
+        // The navy mode has no wave colour in the file, so the rest is a faint gold there.
+        private val dark = android.graphics.Color.luminance(Tiles.color(ctx, R.attr.maatBg)) < 0.5f
+        private val on = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = gold }
+        private val off = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = if (dark) 0x33D6B05C else 0xFFEFE6CB.toInt()
+        }
         override fun onDraw(c: android.graphics.Canvas) {
-            val n = 48
-            val w = width / n.toFloat()
-            for (i in 0 until n) {
-                val h = height * (0.25f + 0.7f * Math.abs(Math.sin(i * 0.9) * Math.cos(i * 0.31)).toFloat())
-                val x = i * w
-                val top = (height - h) / 2
-                c.drawRoundRect(x + w * 0.2f, top, x + w * 0.8f, top + h, w * 0.3f, w * 0.3f, if (i.toFloat() / n < progress) on else off)
+            val gap = ((width - bars * barWidth) / (bars - 1)).coerceAtLeast(1f)
+            val mid = height / 2f
+            for (i in 0 until bars) {
+                val t = Math.abs(Math.sin(i * 0.55) * Math.cos(i * 0.17)).toFloat()
+                val h = shortBar + (tallBar - shortBar) * t
+                val left = i * (barWidth + gap)
+                val paint = if ((i + 0.5f) / bars <= progress) on else off
+                c.drawRoundRect(left, mid - h / 2f, left + barWidth, mid + h / 2f, barWidth / 2f, barWidth / 2f, paint)
             }
         }
     }
@@ -187,10 +194,10 @@ class LecturePlayerActivity : BaseActivity() {
         b.textSize = 12f
         b.gravity = Gravity.CENTER
         b.setPadding(0, dp(4), 0, dp(4))
-        b.background = androidx.core.content.ContextCompat.getDrawable(this, if (gold) R.drawable.bg_circle_gold else R.drawable.bg_circle_outline)
+        b.background = androidx.core.content.ContextCompat.getDrawable(this, if (gold) R.drawable.bg_circle_play else R.drawable.bg_circle_side)
         b.setTextColor(Tiles.color(this, if (gold) R.attr.maatOnAccent else R.attr.maatText))
         val mark = androidx.core.content.ContextCompat.getDrawable(this, icon)?.mutate()
-        mark?.setTint(Tiles.color(this, if (gold) R.attr.maatOnAccent else R.attr.maatAccent2))
+        mark?.setTint(if (gold) 0xFFFFFDF8.toInt() else Tiles.color(this, R.attr.maatAccent2))
         mark?.setBounds(0, 0, dp(24), dp(24))
         b.setCompoundDrawables(null, mark, null, null)
         b.compoundDrawablePadding = dp(2)
@@ -199,6 +206,35 @@ class LecturePlayerActivity : BaseActivity() {
         b.minHeight = 0
         b.minimumHeight = 0
         b.setOnClickListener { click() }
+        return b
+    }
+
+    /**
+     * زر السرعة: حباية صغيرة في نص الشاشة، مش مستطيل بعرضها. حشوة 7 رأسيًا و16 أفقيًا،
+     * نصف قطر 16، خلفية FBF3DE، ونص 12 ذهبي. مساحة اللمس 48.
+     *
+     * The speed button: a small pill in the middle, not a full-width rectangle. 7dp vertical and
+     * 16dp horizontal padding, 16 radius, FBF3DE background, 12 gold text, 48dp touch area.
+     */
+    private fun speedPill(parent: LinearLayout, click: () -> Unit): Button {
+        val b = Button(this)
+        b.text = speedLabel()
+        b.contentDescription = b.text
+        b.isAllCaps = false
+        b.textSize = 12f
+        b.setPadding(dp(16), dp(7), dp(16), dp(7))
+        b.background = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.bg_pill_cream)
+        b.setTextColor(Tiles.color(this, R.attr.maatAccent2))
+        b.minWidth = 0
+        b.minimumWidth = 0
+        b.minHeight = dp(48)
+        b.minimumHeight = dp(48)
+        b.tag = "player_speed"
+        b.setOnClickListener { click() }
+        val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        lp.gravity = Gravity.CENTER_HORIZONTAL
+        lp.topMargin = dp(12)
+        parent.addView(b, lp)
         return b
     }
 
@@ -316,10 +352,7 @@ class LecturePlayerActivity : BaseActivity() {
         val ms = player?.currentPosition ?: 0
         positionLine(ms).let { positionText.text = it.first; positionText.contentDescription =it.second }
         val fraction = if (durationSeconds > 0) (ms / 1000f / durationSeconds).coerceIn(0f, 1f) else 0f
-        if (::progressTrack.isInitialized && progressTrack.childCount == 2) {
-            (progressTrack.getChildAt(0).layoutParams as LinearLayout.LayoutParams).weight =if (fraction <= 0f) 0.0001f else fraction
-            (progressTrack.getChildAt(1).layoutParams as LinearLayout.LayoutParams).weight =if (fraction >= 1f) 0.0001f else (1f - fraction)
-            progressTrack.requestLayout()
+        if (::wave.isInitialized) wave.progress = fraction
         }
     }
 

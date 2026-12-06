@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- دايرة الزرارين اللي على جنب التشغيل: بحد ذهبي 1.4. / The circles beside play: a 1.4 gold edge. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@android:color/transparent" />
+    <stroke android:width="1.4dp" android:color="?attr/maatAccent2" />
+</shape>

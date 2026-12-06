@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- حباية زر السرعة: خلفية كريمي FBF3DE ونصف قطر 16. / The speed pill: FBF3DE background, 16 radius. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#FFFBF3DE" />
+    <corners android:radius="16dp" />
+</shape>

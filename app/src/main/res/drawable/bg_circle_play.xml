@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- دايرة زرار التشغيل: ذهبي أفتح D2B26A ورمز أبيض FFFDF8. / The play circle: lighter gold D2B26A with a FFFDF8 mark. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="#FFD2B26A" />
+</shape>
