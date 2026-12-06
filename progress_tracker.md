@@ -10,7 +10,7 @@ Last updated: 5 December 2026
 
 **The version available to download is v27** on the [Releases page](https://github.com/youssefhassan-eg/maat-legal/releases): the encyclopedia, search, saved articles, memos, precedents, definitions, "what should I do?", and settings, with 32 laws, 5,630 articles and 42 definitions.
 
-## قيد التطوير · In progress
+## الشاشات · Screens
 
 **v27** هي النسخة المنشورة الآن: ١٧ شاشة، ١٢ منهم على Compose و٥ لسه على التصميم القديم: الدرس، والمسجّل، ومشغّل المحاضرة، والتكليف الجديد، والملف الشخصي. والقوايم (قائمة القوانين، والتعريفات، والمفضلة، والبحث، واللغة القانونية، والمذكرات) تابات جوه الشاشة الرئيسية وليست شاشات، وكذلك القائمة الجانبية.
 
