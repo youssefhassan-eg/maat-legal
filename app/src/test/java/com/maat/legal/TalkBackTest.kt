@@ -392,7 +392,9 @@ it.name.startsWith("إغلاق")) }
         seed()
         val intent = com.maat.legal.ui.MemoEditorActivity.intent(ctx, "univ_exam_grievance")
         val ed = Robolectric.buildActivity(com.maat.legal.ui.MemoEditorActivity::class.java, intent).setup().get()
-        Thread.sleep(1000)
+        // القالب بيتقرا بره الخيط الرئيسي، فبنستنى مع تدوير الخيط الرئيسي.
+        // The template is read off the main thread, so we wait while idling the main looper.
+        settle(2000)
         assertEquals(
             emptyList<String>(),
             audit("memo_editor", mustSay = listOf(

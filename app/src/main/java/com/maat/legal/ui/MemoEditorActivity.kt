@@ -38,53 +38,64 @@ class MemoEditorActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         val id = intent.getStringExtra(EXTRA_TEMPLATE_ID).orEmpty()
-        val tpl = LegalDatabaseHelper.getInstance(this).getTemplate(id)
-        if (tpl == null) {
-            finish()
-            return
-        }
-        template = tpl
-        title = tpl.title
-
-        if (savedInstanceState == null) {
-            val c = Calendar.getInstance()
-            var f = MemoForm(
-                recipient = tpl.defaultRecipientHint,
-                datePrefix = getString(R.string.default_date_prefix),
-                date = "${c.get(Calendar.DAY_OF_MONTH)}/${c.get(Calendar.MONTH) +1}/${c.get(Calendar.YEAR)}"
-            )
-            val article = intent.getStringExtra(EXTRA_ARTICLE_TEXT).orEmpty()
-            if (article.isNotEmpty()) {
-                f = if (intent.getStringExtra(EXTRA_SLOT) == SLOT_FACTS) f.copy(facts =article)
-                else f.copy(articles = article)
-            }
-            form.value = f
-        }
-        preview.value = render()
-
-        val root = ComposeView(this).apply {
-
-setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-            setContent {
-                MaatTheme {
-                    MemoEditorScreen(
-                        heading = getString(R.string.editor_heading) + ": " + tpl.title,
-                        form = form.value,
-                        preview = preview.value,
-                        onFormChange = {
-                            form.value = it
-                            preview.value = render()
-                        },
-                        onSave = { save() },
-                        onCopy = { copy() }
-                    )
+        // القالب بيتقرا من قاعدة البيانات بره الخيط الرئيسي، والشاشة بتتبني لما يوصل.
+        // The template is read from the database off the main thread, and the screen is built when
+        // it arrives.
+        com.maat.legal.util.AppExecutors.diskIO.execute {
+            val tpl = runCatching { LegalDatabaseHelper.getInstance(this).getTemplate(id) }.getOrNull()
+            com.maat.legal.util.AppExecutors.main {
+                if (isFinishing || isDestroyed) return@main
+                if (tpl == null) {
+                    finish()
+                    return@main
                 }
+                template = tpl
+                title = tpl.title
+
+                if (savedInstanceState == null) {
+                    val c = Calendar.getInstance()
+                    var f = MemoForm(
+                        recipient = tpl.defaultRecipientHint,
+                        datePrefix = getString(R.string.default_date_prefix),
+                        date = "${c.get(Calendar.DAY_OF_MONTH)}/${c.get(Calendar.MONTH) +1}/${c.get(Calendar.YEAR)}"
+                    )
+                    val article = intent.getStringExtra(EXTRA_ARTICLE_TEXT).orEmpty()
+                    if (article.isNotEmpty()) {
+                        f = if (intent.getStringExtra(EXTRA_SLOT) == SLOT_FACTS) f.copy(facts =article)
+                        else f.copy(articles = article)
+                    }
+                    form.value = f
+                }
+                preview.value = render()
+
+                val root = ComposeView(this).apply {
+                    setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+                    setContent {
+                        MaatTheme {
+                            MemoEditorScreen(
+                                heading = getString(R.string.editor_heading) + ": " + tpl.title,
+                                form = form.value,
+                                preview = preview.value,
+                                onFormChange = {
+                                    form.value = it
+                                    preview.value = render()
+                                },
+                                onSave = { save() },
+                                onCopy = { copy() }
+                            )
+                        }
+                    }
+                }
+                setContentView(root)
+                loaded = true
             }
         }
-        setContentView(root)
     }
+
+    /** صح لما القالب يوصل والشاشة تتبني. / True once the template is in and the screen is built. */
+    internal var loaded: Boolean = false
+        private set
 
     private fun values(): Map<String, String> {
         val f = form.value
