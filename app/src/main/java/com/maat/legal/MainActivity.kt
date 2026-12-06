@@ -40,7 +40,6 @@ import com.maat.legal.util.QuestionIndex
 import com.maat.legal.util.SmartSearch
 import com.maat.legal.util.SynonymExpander
 import com.maat.legal.util.toArabicDigits
-import java.util.concurrent.Executors
 
 /**
  * The main screen: one question, one search box on the page itself, and a menu that opens over
@@ -67,9 +66,6 @@ class MainActivity : BaseActivity() {
     /** عدّ اد طلب البحث الذكي: بينقله لخانة البحث في الرئيسية. / The smart-search request counter that moves to the home box. */
     private var searchFocus by mutableStateOf(0)
 
-    private val io = Executors.newSingleThreadExecutor()
-    private var engine: SmartSearch? = null
-    private var definitions: DefinitionSearch? = null
     private var requestId = 0
 
     private val homeActions by lazy {
@@ -657,19 +653,17 @@ com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("
         searching = true
         statusText = getString(R.string.smart_searching)
         val ctx = applicationContext
-        io.execute {
-            val defs = definitions ?: DefinitionSearch(ctx).also { definitions = it }
+        com.maat.legal.util.AppExecutors.diskIO.execute {
+            val defs = com.maat.legal.util.SearchIndex.definitions(ctx)
             val isDefinition = defs.isDefinitionQuestion(q)
             val answer = if (isDefinition) defs.find(q, 1) else emptyList()
             val hits = try {
                 // The corpus is read back from SQLite and indexed once per visit, not once per
                 // search. Reading all 4,799 articles on every press was the heaviest thing the
                 // app did, and it threw away work it had already done.
-                val eng = engine ?: run {
-                    val all = LegalDatabaseHelper.getInstance(ctx).searchArticles(null, null, 100000)
-                    SmartSearch(all, SynonymExpander.get(ctx), QuestionIndex.load(ctx)).also { engine = it }
-                }
-                eng.search(q, 20)
+                // الفهرس بيتعمل مرة واحدة في عمر العملية، فلفّة الشاشة مش بتعيد بناءه.
+                // The index is built once per process, so a rotation does not rebuild it.
+                com.maat.legal.util.SearchIndex.engine(ctx).search(q, 20)
             } catch (e: Exception) { null }
             // A law whose text is not in the app yet says so. It is checked on every search, not
             // only when nothing was found: articles of a similarly named law are not the answer to
@@ -810,11 +804,8 @@ com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("
     }
 
     override fun onDestroy() {
-        io.shutdown()
-        // Drop the article index and the definition index when the screen closes; both are
-        // rebuilt on the next launch, and together they are the largest thing this app holds.
-        engine = null
-        definitions = null
+        // الفهرس بيفضل عايش بعد الشاشة: مش بيتصفّر مع اللفّة، ولا بيتمسح مع الإغلاق.
+        // The index outlives the screen: it is not dropped on a rotation and not cleared on close.
         super.onDestroy()
     }
 
