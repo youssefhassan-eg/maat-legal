@@ -122,9 +122,19 @@ android {
         jvmTarget = "17"
     }
 
+    // البوابة: أي مشكلة جديدة بتفشّل البناء، والقديم كله متسجّل في lint-baseline.xml.
+    // The gate: a new problem fails the build, and everything that exists today is recorded in
+    // lint-baseline.xml.
     lint {
-        abortOnError = false
-        checkReleaseBuilds = false
+        abortOnError = true
+        checkReleaseBuilds = true
+        baseline = file("lint-baseline.xml")
+        // النص اللي ليه توأم في values-en لازم يبقى له توأم، وإلا البناء بيفشل.
+        // A string with a twin in values-en must keep its twin, or the build fails.
+        error += setOf("MissingTranslation", "MissingDefaultResource")
+        // تقارير بالعربي والإنجليزي في نفس الملف، ومفيش داعي تحذير على كل سطر.
+        // Reports come in Arabic and English in the same file, so no per-line warning about that.
+        disable += setOf("TyposInComments")
     }
 }
 

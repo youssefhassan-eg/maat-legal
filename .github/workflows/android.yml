@@ -86,6 +86,27 @@ jobs:
           curl -fsSL -o "$RUNNER_TEMP/robolectric/$JAR15" "https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/15-robolectric-12650502-i7/$JAR15"
           echo "33c2d7cc4186d4605269d5d411fa1818972c5b30a9f70bfbbd3d430b076af52f  $RUNNER_TEMP/robolectric/$JAR15" | sha256sum -c -
 
+      # lint بوابة: أول تشغيل بيكتب lint-baseline.xml من الوضع الحالي وبيقف عشان الملف يتكومّت،
+      # وبعد كده أي مشكلة جديدة بتفشّل البناء.
+      # The lint gate: the first run writes lint-baseline.xml from today's state and stops so the file
+      # can be committed; after that any new problem fails the build.
+      - name: Lint
+        run: |
+          set -euo pipefail
+          if [ ! -f app/lint-baseline.xml ]; then
+            ./gradlew updateLintBaseline --stacktrace
+            echo "::warning::app/lint-baseline.xml was generated from today's code. Download the artifact and commit it."
+            exit 1
+          fi
+          ./gradlew lintDebug --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lint-baseline
+          path: app/lint-baseline.xml
+          if-no-files-found: ignore
+
       - name: Unit tests
         env:
           ROBOLECTRIC_OFFLINE_DIR: ${{ runner.temp }}/robolectric
