@@ -27,41 +27,66 @@ class ArticleActivity : BaseActivity() {
     val renderedParts: List<String>
         get() = article?.let { ArticleActions.articleParts(this, it).map { p -> p.text } }.orEmpty()
 
+    /** صح لما المادة وحالة التفضيل يوصلوا من قاعدة البيانات. / True once the article and its favourite state are in. */
+    internal var loaded: Boolean = false
+        private set
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val lawId = intent.getStringExtra(EXTRA_LAW_ID).orEmpty()
         val number = intent.getStringExtra(EXTRA_ARTICLE_NUMBER).orEmpty()
-        val a = LegalDatabaseHelper.getInstance(this).getArticleByNumber(lawId, number)
-        if (a == null) {
-            Toast.makeText(this, R.string.article_open_failed, Toast.LENGTH_LONG).show()
-            finish()
-            return
-        }
-        article = a
-        title = a.displayNumber
-        favorite.value = LegalDatabaseHelper.getInstance(this).isFavorite(a.lawId, a.articleNumber)
-        setContentView(ComposeView(this).apply {
-            setContent {
-                MaatTheme {
-                    ArticleScreen(
-                        context = this@ArticleActivity,
-                        article = a,
-                        isFavorite = favorite.value,
-                        onFavorite = { toggleFavorite() },
-                        onMore = { ArticleActions.showSheet(this@ArticleActivity, a) }
-                    )
+        // قراءة المادة وحالة التفضيل من قاعدة البيانات بتحصل بره الخيط الرئيسي، والشاشة بتتفضل
+        // فاضية لحظة وبعدين تترسم. قبل كده كانت القراءتين على الخيط الرئيسي.
+        // Reading the article and its favourite state happens off the main thread; the screen stays
+        // empty for a moment and then draws. Both reads used to sit on the main thread.
+        com.maat.legal.util.AppExecutors.diskIO.execute {
+            val db = LegalDatabaseHelper.getInstance(this)
+            val found = runCatching { db.getArticleByNumber(lawId, number) }.getOrNull()
+            val isFavorite = found?.let {
+                runCatching { db.isFavorite(it.lawId, it.articleNumber) }.getOrDefault(false)
+            } ?: false
+            com.maat.legal.util.AppExecutors.main {
+                if (isFinishing || isDestroyed) return@main
+                if (found == null) {
+                    Toast.makeText(this, R.string.article_open_failed, Toast.LENGTH_LONG).show()
+                    finish()
+                    return@main
                 }
+                article = found
+                title = found.displayNumber
+                favorite.value = isFavorite
+                setContentView(ComposeView(this).apply {
+                    setContent {
+                        MaatTheme {
+                            ArticleScreen(
+                                context = this@ArticleActivity,
+                                article = found,
+                                isFavorite = favorite.value,
+                                onFavorite = { toggleFavorite() },
+                                onMore = { ArticleActions.showSheet(this@ArticleActivity, found) }
+                            )
+                        }
+                    }
+                })
+                loaded = true
             }
-        })
+        }
     }
 
+    /** التفضيل بيتكتب في قاعدة البيانات بره الخيط الرئيسي، والشاشة بتتحدث لما يرجع. */
+    /** The favourite is written to the database off the main thread, and the screen updates on return. */
     private fun toggleFavorite() {
         val a = article ?: return
-        val db = LegalDatabaseHelper.getInstance(this)
-        val added = db.toggleFavorite(a.lawId, a.articleNumber)
-        Toast.makeText(this, if (added) R.string.favorite_added else R.string.favorite_removed, Toast.LENGTH_SHORT).show()
-        favorite.value = added
-        ArticleActions.onFavoriteChanged?.invoke()
+        com.maat.legal.util.AppExecutors.diskIO.execute {
+            val db = LegalDatabaseHelper.getInstance(this)
+            val added = runCatching { db.toggleFavorite(a.lawId, a.articleNumber) }.getOrDefault(favorite.value)
+            com.maat.legal.util.AppExecutors.main {
+                if (isFinishing || isDestroyed) return@main
+                Toast.makeText(this, if (added) R.string.favorite_added else R.string.favorite_removed, Toast.LENGTH_SHORT).show()
+                favorite.value = added
+                ArticleActions.onFavoriteChanged?.invoke()
+            }
+        }
     }
 
     companion object {

@@ -173,6 +173,16 @@ it.name.startsWith("إغلاق")) }
         assertEquals(emptyList<String>(), audit("articles", mustSay = listOf("لم يبدأ سريانه"), activity = a))
     }
 
+    /** بينتظر مدة مع تدوير الخيط الرئيسي، عشان الشغل اللي بره الخيط يرجع ويتنفذ. */
+    /** Waits for a while while idling the main looper, so off-thread work comes back and runs. */
+    private fun settle(ms: Long) {
+        val end = System.currentTimeMillis() + ms
+        while (System.currentTimeMillis() < end) {
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            Thread.sleep(20)
+        }
+    }
+
     @Test fun article() {
         seed()
         val art = com.maat.legal.data.LegalDatabaseHelper.getInstance(ctx)
@@ -180,7 +190,9 @@ it.name.startsWith("إغلاق")) }
         val intent = Intent(ctx, com.maat.legal.ui.ArticleActivity::class.java)
             .putExtra("law_id", art.lawId).putExtra("article_number", art.articleNumber)
         val a = Robolectric.buildActivity(com.maat.legal.ui.ArticleActivity::class.java, intent).setup().get()
-        Thread.sleep(800)
+        // المادة بتتقرا بره الخيط الرئيسي، فبنستنى مع تدوير الخيط الرئيسي.
+        // The article is read off the main thread, so we wait while idling the main looper.
+        settle(1500)
         assertEquals(emptyList<String>(), audit("article", mustSay =listOf(art.bodyText.take(20)), activity = a))
     }
 

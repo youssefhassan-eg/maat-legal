@@ -376,7 +376,9 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
             com.maat.legal.ui.ArticleActivity::class.java,
             com.maat.legal.ui.ArticleActivity.intent(a, with)
         ).setup().get()
-        settle(400)
+        // المادة بتتقرا بره الخيط الرئيسي، فالمهلة أطول شوية.
+        // The article is read off the main thread, so the wait is a little longer.
+        settle(1200)
         shot(articleWith, "article_amended", true)
         // الشاشة بقت Compose، فبنقرا الأجزاء اللي بترسمها بدل ما ندوّر على TextView.
         // The screen is Compose now, so we read the parts it draws instead of hunting a TextView.
@@ -389,7 +391,7 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
             com.maat.legal.ui.ArticleActivity::class.java,
             com.maat.legal.ui.ArticleActivity.intent(a, without)
         ).setup().get()
-        settle(400)
+        settle(1200)
         shot(articleWithout, "article_unamended", true)
         val unamended = articleWithout.renderedParts.firstOrNull { it.contains("تاريخ التعديل غير موثق.") }
         org.junit.Assert.assertNotNull("an article with no recorded amendment must say so", unamended)
