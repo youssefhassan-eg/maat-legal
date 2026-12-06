@@ -29,6 +29,18 @@ class LegalDatabaseHelper private constructor(context: Context) :
 
     private val appContext: Context = context.applicationContext
 
+    // أي فتح لقاعدة البيانات بيمر من هنا، فده المكان الوحيد اللي محتاج الحارس.
+    // Every database open passes through here, so this is the one place the guard needs.
+    override fun getReadableDatabase(): SQLiteDatabase {
+        com.maat.legal.util.DbThreadGuard.check()
+        return super.getReadableDatabase()
+    }
+
+    override fun getWritableDatabase(): SQLiteDatabase {
+        com.maat.legal.util.DbThreadGuard.check()
+        return super.getWritableDatabase()
+    }
+
     override fun onConfigure(db: SQLiteDatabase) {
         super.onConfigure(db)
         db.setForeignKeyConstraintsEnabled(true)
