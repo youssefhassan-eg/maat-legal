@@ -1,0 +1,3828 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.10.1" type="baseline" client="gradle" dependencies="false" name="AGP (8.10.1)" variant="all" version="8.10.1">
+
+    <issue
+        id="UnknownIssueId"
+        message="Unknown issue id &quot;TyposInComments&quot;. Did you mean &apos;Typos&apos; (Spelling error) ?"
+        errorLine1="        disable += setOf(&quot;TyposInComments&quot;)"
+        errorLine2="                          ~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="135"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="UnknownIssueId"
+        message="Unknown issue id &quot;TyposInComments&quot;. Did you mean &apos;Typos&apos; (Spelling error) ?"
+        errorLine1="        disable += setOf(&quot;TyposInComments&quot;)"
+        errorLine2="                          ~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="135"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="ResourceType"
+        message="Expected resource of type styleable"
+        errorLine1="        card = Color(a.getColor(1, 0xFF122A4D.toInt())),"
+        errorLine2="                                ~">
+        <location
+            file="src/main/java/com/maat/legal/ui/compose/MaatTheme.kt"
+            line="86"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="ResourceType"
+        message="Expected resource of type styleable"
+        errorLine1="        stroke = Color(a.getColor(2, 0xFF33517E.toInt())),"
+        errorLine2="                                  ~">
+        <location
+            file="src/main/java/com/maat/legal/ui/compose/MaatTheme.kt"
+            line="87"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="ResourceType"
+        message="Expected resource of type styleable"
+        errorLine1="        text = Color(a.getColor(3, 0xFFEAF1FB.toInt())),"
+        errorLine2="                                ~">
+        <location
+            file="src/main/java/com/maat/legal/ui/compose/MaatTheme.kt"
+            line="88"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="ResourceType"
+        message="Expected resource of type styleable"
+        errorLine1="        textSecondary = Color(a.getColor(4, 0xFFA9BEDD.toInt())),"
+        errorLine2="                                         ~">
+        <location
+            file="src/main/java/com/maat/legal/ui/compose/MaatTheme.kt"
+            line="89"
+            column="42"/>
+    </issue>
+
+    <issue
+        id="ResourceType"
+        message="Expected resource of type styleable"
+        errorLine1="        heading = Color(a.getColor(12, 0xFFDDB955.toInt())),"
+        errorLine2="                                   ~~">
+        <location
+            file="src/main/java/com/maat/legal/ui/compose/MaatTheme.kt"
+            line="90"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="ResourceType"
+        message="Expected resource of type styleable"
+        errorLine1="        accent = Color(a.getColor(5, 0xFF7FB2E8.toInt())),"
+        errorLine2="                                  ~">
+        <location
+            file="src/main/java/com/maat/legal/ui/compose/MaatTheme.kt"
+            line="91"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="ResourceType"
+        message="Expected resource of type styleable"
+        errorLine1="        onAccent = Color(a.getColor(6, 0xFF071527.toInt())),"
+        errorLine2="                                    ~">
+        <location
+            file="src/main/java/com/maat/legal/ui/compose/MaatTheme.kt"
+            line="92"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="ResourceType"
+        message="Expected resource of type styleable"
+        errorLine1="        accent2 = Color(a.getColor(7, 0xFF9CC3EE.toInt())),"
+        errorLine2="                                   ~">
+        <location
+            file="src/main/java/com/maat/legal/ui/compose/MaatTheme.kt"
+            line="93"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="ResourceType"
+        message="Expected resource of type styleable"
+        errorLine1="        onAccent2 = Color(a.getColor(8, 0xFF0A1A30.toInt())),"
+        errorLine2="                                     ~">
+        <location
+            file="src/main/java/com/maat/legal/ui/compose/MaatTheme.kt"
+            line="94"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="ResourceType"
+        message="Expected resource of type styleable"
+        errorLine1="        divider = Color(a.getColor(9, 0xFF2E4A70.toInt())),"
+        errorLine2="                                   ~">
+        <location
+            file="src/main/java/com/maat/legal/ui/compose/MaatTheme.kt"
+            line="95"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="ResourceType"
+        message="Expected resource of type styleable"
+        errorLine1="        selected = Color(a.getColor(10, 0xFF1E3E6B.toInt())),"
+        errorLine2="                                    ~~">
+        <location
+            file="src/main/java/com/maat/legal/ui/compose/MaatTheme.kt"
+            line="96"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="ResourceType"
+        message="Expected resource of type styleable"
+        errorLine1="        appBg = a.getResourceId(11, 0),"
+        errorLine2="                                ~~">
+        <location
+            file="src/main/java/com/maat/legal/ui/compose/MaatTheme.kt"
+            line="97"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="ApplySharedPref"
+        message="Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background"
+        errorLine1="    fun clearForTests(c: Context) { c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().commit() }"
+        errorLine2="                                                                                                       ~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/update/UpdateNotifier.kt"
+            line="30"
+            column="104"/>
+    </issue>
+
+    <issue
+        id="ImplicitSamInstance"
+        message="This argument is a new instance so `stopService` will not remove anything"
+        errorLine1="            try { c.stopService(Intent(c, RecordingService::class.java)) } catch (e:Throwable) { }"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/record/RecordingService.kt"
+            line="119"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="MissingFirebaseInstanceTokenRefresh"
+        message="Apps that use Firebase Cloud Messaging should implement `onNewToken()` in order to observe token changes"
+        errorLine1="class UpdateMessagingService : FirebaseMessagingService() {"
+        errorLine2="      ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/update/UpdateMessagingService.kt"
+            line="15"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `fontStyle` is only used in API level 26 and higher (current min is 24)"
+        errorLine1="    &lt;font android:fontStyle=&quot;normal&quot; android:fontWeight=&quot;400&quot; android:font=&quot;@font/amiri_regular&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/font/maat_amiri.xml"
+            line="4"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `fontWeight` is only used in API level 26 and higher (current min is 24)"
+        errorLine1="    &lt;font android:fontStyle=&quot;normal&quot; android:fontWeight=&quot;400&quot; android:font=&quot;@font/amiri_regular&quot; />"
+        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/font/maat_amiri.xml"
+            line="4"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `font` is only used in API level 26 and higher (current min is 24)"
+        errorLine1="    &lt;font android:fontStyle=&quot;normal&quot; android:fontWeight=&quot;400&quot; android:font=&quot;@font/amiri_regular&quot; />"
+        errorLine2="                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/font/maat_amiri.xml"
+            line="4"
+            column="63"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `fontStyle` is only used in API level 26 and higher (current min is 24)"
+        errorLine1="    &lt;font android:fontStyle=&quot;normal&quot; android:fontWeight=&quot;700&quot; android:font=&quot;@font/amiri_bold&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/font/maat_amiri.xml"
+            line="5"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `fontWeight` is only used in API level 26 and higher (current min is 24)"
+        errorLine1="    &lt;font android:fontStyle=&quot;normal&quot; android:fontWeight=&quot;700&quot; android:font=&quot;@font/amiri_bold&quot; />"
+        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/font/maat_amiri.xml"
+            line="5"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `font` is only used in API level 26 and higher (current min is 24)"
+        errorLine1="    &lt;font android:fontStyle=&quot;normal&quot; android:fontWeight=&quot;700&quot; android:font=&quot;@font/amiri_bold&quot; />"
+        errorLine2="                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/font/maat_amiri.xml"
+            line="5"
+            column="63"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `fontStyle` is only used in API level 26 and higher (current min is 24)"
+        errorLine1="    &lt;font android:fontStyle=&quot;italic&quot; android:fontWeight=&quot;400&quot; android:font=&quot;@font/amiri_regular&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/font/maat_amiri.xml"
+            line="6"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `fontWeight` is only used in API level 26 and higher (current min is 24)"
+        errorLine1="    &lt;font android:fontStyle=&quot;italic&quot; android:fontWeight=&quot;400&quot; android:font=&quot;@font/amiri_regular&quot; />"
+        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/font/maat_amiri.xml"
+            line="6"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `font` is only used in API level 26 and higher (current min is 24)"
+        errorLine1="    &lt;font android:fontStyle=&quot;italic&quot; android:fontWeight=&quot;400&quot; android:font=&quot;@font/amiri_regular&quot; />"
+        errorLine2="                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/font/maat_amiri.xml"
+            line="6"
+            column="63"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `fontStyle` is only used in API level 26 and higher (current min is 24)"
+        errorLine1="    &lt;font android:fontStyle=&quot;normal&quot; android:fontWeight=&quot;400&quot; android:font=&quot;@font/naskh_regular&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/font/maat_naskh.xml"
+            line="5"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `fontWeight` is only used in API level 26 and higher (current min is 24)"
+        errorLine1="    &lt;font android:fontStyle=&quot;normal&quot; android:fontWeight=&quot;400&quot; android:font=&quot;@font/naskh_regular&quot; />"
+        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/font/maat_naskh.xml"
+            line="5"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `font` is only used in API level 26 and higher (current min is 24)"
+        errorLine1="    &lt;font android:fontStyle=&quot;normal&quot; android:fontWeight=&quot;400&quot; android:font=&quot;@font/naskh_regular&quot; />"
+        errorLine2="                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/font/maat_naskh.xml"
+            line="5"
+            column="63"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `fontStyle` is only used in API level 26 and higher (current min is 24)"
+        errorLine1="    &lt;font android:fontStyle=&quot;normal&quot; android:fontWeight=&quot;700&quot; android:font=&quot;@font/naskh_bold&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/font/maat_naskh.xml"
+            line="6"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `fontWeight` is only used in API level 26 and higher (current min is 24)"
+        errorLine1="    &lt;font android:fontStyle=&quot;normal&quot; android:fontWeight=&quot;700&quot; android:font=&quot;@font/naskh_bold&quot; />"
+        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/font/maat_naskh.xml"
+            line="6"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `font` is only used in API level 26 and higher (current min is 24)"
+        errorLine1="    &lt;font android:fontStyle=&quot;normal&quot; android:fontWeight=&quot;700&quot; android:font=&quot;@font/naskh_bold&quot; />"
+        errorLine2="                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/font/maat_naskh.xml"
+            line="6"
+            column="63"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `fontStyle` is only used in API level 26 and higher (current min is 24)"
+        errorLine1="    &lt;font android:fontStyle=&quot;italic&quot; android:fontWeight=&quot;400&quot; android:font=&quot;@font/naskh_regular&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/font/maat_naskh.xml"
+            line="7"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `fontWeight` is only used in API level 26 and higher (current min is 24)"
+        errorLine1="    &lt;font android:fontStyle=&quot;italic&quot; android:fontWeight=&quot;400&quot; android:font=&quot;@font/naskh_regular&quot; />"
+        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/font/maat_naskh.xml"
+            line="7"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `font` is only used in API level 26 and higher (current min is 24)"
+        errorLine1="    &lt;font android:fontStyle=&quot;italic&quot; android:fontWeight=&quot;400&quot; android:font=&quot;@font/naskh_regular&quot; />"
+        errorLine2="                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/font/maat_naskh.xml"
+            line="7"
+            column="63"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `fontStyle` is only used in API level 26 and higher (current min is 24)"
+        errorLine1="    &lt;font android:fontStyle=&quot;normal&quot; android:fontWeight=&quot;400&quot; android:font=&quot;@font/tajawal_light&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/font/maat_text.xml"
+            line="4"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `fontWeight` is only used in API level 26 and higher (current min is 24)"
+        errorLine1="    &lt;font android:fontStyle=&quot;normal&quot; android:fontWeight=&quot;400&quot; android:font=&quot;@font/tajawal_light&quot; />"
+        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/font/maat_text.xml"
+            line="4"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `font` is only used in API level 26 and higher (current min is 24)"
+        errorLine1="    &lt;font android:fontStyle=&quot;normal&quot; android:fontWeight=&quot;400&quot; android:font=&quot;@font/tajawal_light&quot; />"
+        errorLine2="                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/font/maat_text.xml"
+            line="4"
+            column="63"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `fontStyle` is only used in API level 26 and higher (current min is 24)"
+        errorLine1="    &lt;font android:fontStyle=&quot;normal&quot; android:fontWeight=&quot;500&quot; android:font=&quot;@font/tajawal_regular&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/font/maat_text.xml"
+            line="5"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `fontWeight` is only used in API level 26 and higher (current min is 24)"
+        errorLine1="    &lt;font android:fontStyle=&quot;normal&quot; android:fontWeight=&quot;500&quot; android:font=&quot;@font/tajawal_regular&quot; />"
+        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/font/maat_text.xml"
+            line="5"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `font` is only used in API level 26 and higher (current min is 24)"
+        errorLine1="    &lt;font android:fontStyle=&quot;normal&quot; android:fontWeight=&quot;500&quot; android:font=&quot;@font/tajawal_regular&quot; />"
+        errorLine2="                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/font/maat_text.xml"
+            line="5"
+            column="63"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `fontStyle` is only used in API level 26 and higher (current min is 24)"
+        errorLine1="    &lt;font android:fontStyle=&quot;normal&quot; android:fontWeight=&quot;700&quot; android:font=&quot;@font/tajawal_medium&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/font/maat_text.xml"
+            line="6"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `fontWeight` is only used in API level 26 and higher (current min is 24)"
+        errorLine1="    &lt;font android:fontStyle=&quot;normal&quot; android:fontWeight=&quot;700&quot; android:font=&quot;@font/tajawal_medium&quot; />"
+        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/font/maat_text.xml"
+            line="6"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `font` is only used in API level 26 and higher (current min is 24)"
+        errorLine1="    &lt;font android:fontStyle=&quot;normal&quot; android:fontWeight=&quot;700&quot; android:font=&quot;@font/tajawal_medium&quot; />"
+        errorLine2="                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/font/maat_text.xml"
+            line="6"
+            column="63"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `fontStyle` is only used in API level 26 and higher (current min is 24)"
+        errorLine1="    &lt;font android:fontStyle=&quot;italic&quot; android:fontWeight=&quot;400&quot; android:font=&quot;@font/tajawal_light&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/font/maat_text.xml"
+            line="7"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `fontWeight` is only used in API level 26 and higher (current min is 24)"
+        errorLine1="    &lt;font android:fontStyle=&quot;italic&quot; android:fontWeight=&quot;400&quot; android:font=&quot;@font/tajawal_light&quot; />"
+        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/font/maat_text.xml"
+            line="7"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `font` is only used in API level 26 and higher (current min is 24)"
+        errorLine1="    &lt;font android:fontStyle=&quot;italic&quot; android:fontWeight=&quot;400&quot; android:font=&quot;@font/tajawal_light&quot; />"
+        errorLine2="                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/font/maat_text.xml"
+            line="7"
+            column="63"/>
+    </issue>
+
+    <issue
+        id="AppBundleLocaleChanges"
+        message="Found dynamic locale changes, but did not find corresponding Play Core library calls for downloading languages and splitting by language is not disabled in the `bundle` configuration"
+        errorLine1="        cfg.setLocale(Locale(tag))"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/util/AppLanguage.kt"
+            line="35"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="VectorRaster"
+        message="Limit vector icons sizes to 200×200 to keep icon drawing fast; see https://developer.android.com/studio/write/vector-asset-studio#when for more"
+        errorLine1="    android:width=&quot;90dp&quot; android:height=&quot;240dp&quot;"
+        errorLine2="                                         ~~~~~">
+        <location
+            file="src/main/res/drawable/ic_feather_large.xml"
+            line="3"
+            column="42"/>
+    </issue>
+
+    <issue
+        id="VectorRaster"
+        message="Limit vector icons sizes to 200×200 to keep icon drawing fast; see https://developer.android.com/studio/write/vector-asset-studio#when for more"
+        errorLine1="    android:width=&quot;250dp&quot;"
+        errorLine2="                   ~~~~~">
+        <location
+            file="src/main/res/drawable/maat_logo_mark.xml"
+            line="5"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="AndroidGradlePluginVersion"
+        message="A newer version of Gradle than 8.11.1 is available: 8.14.8"
+        errorLine1="distributionUrl=https\://services.gradle.org/distributions/gradle-8.11.1-bin.zip"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="$HOME/work/maat-legal/maat-legal/gradle/wrapper/gradle-wrapper.properties"
+            line="3"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.appcompat:appcompat than 1.7.0 is available: 1.8.0"
+        errorLine1="    implementation(&quot;androidx.appcompat:appcompat:1.7.0&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="140"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of com.google.android.material:material than 1.12.0 is available: 1.14.0"
+        errorLine1="    implementation(&quot;com.google.android.material:material:1.12.0&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="141"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.recyclerview:recyclerview than 1.3.2 is available: 1.4.0"
+        errorLine1="    implementation(&quot;androidx.recyclerview:recyclerview:1.3.2&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="142"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.compose:compose-bom than 2024.12.01 is available: 2026.12.00"
+        errorLine1="    implementation(platform(&quot;androidx.compose:compose-bom:2024.12.01&quot;))"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="145"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.activity:activity-compose than 1.9.3 is available: 1.13.0"
+        errorLine1="    implementation(&quot;androidx.activity:activity-compose:1.9.3&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="149"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.work:work-runtime-ktx than 2.9.1 is available: 2.12.0"
+        errorLine1="    implementation(&quot;androidx.work:work-runtime-ktx:2.9.1&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="156"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.lifecycle:lifecycle-viewmodel-compose than 2.8.7 is available: 2.11.1"
+        errorLine1="    implementation(&quot;androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="161"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.lifecycle:lifecycle-runtime-compose than 2.8.7 is available: 2.11.1"
+        errorLine1="    implementation(&quot;androidx.lifecycle:lifecycle-runtime-compose:2.8.7&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="162"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of com.google.firebase:firebase-bom than 33.7.0 is available: 35.2.0"
+        errorLine1="    implementation(platform(&quot;com.google.firebase:firebase-bom:33.7.0&quot;))"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="170"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of com.google.firebase:firebase-ai than 16.2.0 is available: 18.2.0"
+        errorLine1="    implementation(&quot;com.google.firebase:firebase-ai:16.2.0&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="176"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        message="A newer version of androidx.test:core than 1.6.1 is available: 1.7.0"
+        errorLine1="    testImplementation(&quot;androidx.test:core:1.6.1&quot;)"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="183"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="UseAppTint"
+        message="Must use `app:tint` instead of `android:tint`"
+        errorLine1="                android:tint=&quot;?attr/maatAccent2&quot; />"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/activity_main.xml"
+            line="82"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="PluralsCandidate"
+        message="Formatting %d followed by words (&quot;results&quot;): This should probably be a plural rather than a string"
+        errorLine1="    &lt;string name=&quot;search_count&quot;>%1$d results&lt;/string>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values-en/strings.xml"
+            line="19"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="PluralsCandidate"
+        message="Formatting %d followed by words (&quot;percent&quot;): This should probably be a plural rather than a string"
+        errorLine1="    &lt;string name=&quot;font_status&quot;>Current text size: %1$d percent of the phone\&apos;s text size&lt;/string>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values-en/strings.xml"
+            line="251"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ChromeOsAbiSupport"
+        message="Missing x86_64 ABI support for ChromeOS"
+        errorLine1="            abiFilters += listOf(&quot;arm64-v8a&quot;, &quot;armeabi-v7a&quot;)"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="43"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="DataExtractionRules"
+        message="The attribute `android:allowBackup` is deprecated from Android 12 and higher and may be removed in future versions. Consider adding the attribute `android:dataExtractionRules` specifying an `@xml` resource which configures cloud backups and device transfers on Android 12 and higher."
+        errorLine1="        android:allowBackup=&quot;false&quot;"
+        errorLine2="                             ~~~~~">
+        <location
+            file="src/main/AndroidManifest.xml"
+            line="21"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="NotifyDataSetChanged"
+        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
+        errorLine1="        notifyDataSetChanged()"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/ui/RowAdapter.kt"
+            line="58"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ObsoleteSdkInt"
+        message="Unnecessary; `SDK_INT` is always >= 24"
+        errorLine1="            PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 23) PendingIntent.FLAG_IMMUTABLE else 0)"
+        errorLine2="                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/record/RecordingService.kt"
+            line="91"
+            column="55"/>
+    </issue>
+
+    <issue
+        id="ObsoleteSdkInt"
+        message="Unnecessary; `SDK_INT` is always >= 24"
+        errorLine1="                PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 23) PendingIntent.FLAG_IMMUTABLE else 0)"
+        errorLine2="                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/update/UpdateNotifier.kt"
+            line="63"
+            column="59"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        message="This initialization lambda (`{ 0f }`) is unnecessary and is less efficient"
+        errorLine1="    private val bars = FloatArray(BARS) { 0f }"
+        errorLine2="                                        ~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/record/WaveformView.kt"
+            line="16"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="VectorPath"
+        message="Very long vector path (1959 characters), which is bad for performance. Considering reducing precision, removing minor details or rasterizing vector."
+        errorLine1="        android:pathData=&quot;M10.77,1.56 L12.62,1.53 L13.56,1.70 L14.80,2.06 L16.18,2.71 L16.85,3.16 L17.56,3.71 L18.65,4.80 L19.75,6.36 L20.33,7.52 L20.69,8.54 L21.07,10.35 L21.07,12.31 L20.69,13.91 L20.11,15.22 L19.37,16.27 L18.06,17.34 L17.34,17.70 L16.03,18.08 L14.58,18.09 L13.56,17.85 L12.33,17.34 L12.44,23.43 L12.51,23.79 L12.51,26.84 L12.58,27.20 L12.58,29.82 L12.65,30.18 L12.65,32.72 L12.73,33.09 L12.73,35.63 L12.80,35.99 L12.80,38.53 L12.87,38.90 L12.87,41.22 L12.94,41.58 L12.95,44.20 L13.02,44.56 L13.08,47.61 L12.79,48.19 L9.70,51.03 L9.67,57.85 L9.52,58.29 L9.06,58.47 L3.54,58.47 L3.14,58.29 L2.97,57.93 L2.99,9.48 L3.07,8.75 L3.45,7.30 L4.10,5.85 L4.96,4.61 L5.97,3.60 L7.10,2.78 L8.26,2.20 L9.28,1.84 L10.77,1.56 Z M11.75,3.81 L10.87,3.86 L9.49,4.17 L8.19,4.82 L7.32,5.45 L6.59,6.26 L5.84,7.52 L5.41,8.75 L5.25,9.77 L5.25,55.97 L5.28,56.16 L5.43,56.22 L7.39,56.09 L7.42,50.37 L7.50,50.08 L8.11,49.39 L10.55,47.18 L10.76,46.89 L10.62,39.48 L10.55,39.12 L10.47,34.25 L10.40,33.89 L10.40,31.13 L10.33,30.76 L10.33,28.08 L10.26,27.71 L10.18,22.56 L10.11,22.19 L10.11,19.14 L10.04,18.78 L10.04,15.87 L9.97,15.51 L9.97,11.73 L10.13,10.79 L10.64,9.26 L11.22,8.17 L12.08,7.01 L11.96,6.91 L11.46,6.90 L10.58,7.07 L9.93,7.36 L9.17,7.96 L8.54,8.83 L8.25,9.41 L7.96,10.28 L7.79,11.30 L7.72,12.46 L7.64,21.68 L7.57,22.05 L7.57,26.84 L7.50,27.28 L7.35,41.44 L7.28,41.80 L7.28,47.25 L7.21,47.61 L7.20,50.08 L7.11,50.37 L6.95,50.53 L6.52,50.63 L6.08,50.53 L5.93,50.37 L5.83,50.01 L5.68,10.79 L5.99,9.34 L6.36,8.32 L6.79,7.45 L7.43,6.58 L8.40,5.69 L9.42,5.11 L10.58,4.73 L11.31,4.65 L12.69,4.73 L13.49,4.96 L14.43,5.40 L15.60,6.32 L15.82,6.79 L15.67,7.19 L14.43,8.00 L13.53,8.90 L12.68,10.28 L12.37,11.22 L12.22,12.46 L12.39,13.62 L12.54,14.06 L12.95,14.71 L13.56,15.31 L14.43,15.74 L14.87,15.83 L15.52,15.83 L16.47,15.59 L17.34,15.03 L17.81,14.57 L18.15,14.06 L18.59,13.11 L18.82,11.88 L18.75,10.21 L18.37,8.75 L17.79,7.52 L16.86,6.21 L15.76,5.20 L14.14,4.27 L12.62,3.86 L11.75,3.81 Z&quot; />"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/drawable/ic_feather_header.xml"
+            line="6"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="VectorPath"
+        message="Very long vector path (2108 characters), which is bad for performance. Considering reducing precision, removing minor details or rasterizing vector."
+        errorLine1="        android:pathData=&quot;M26.69,5.00 L31.65,4.92 L34.18,5.35 L36.91,6.13 L40.41,7.78 L42.35,9.05 L44.30,10.56 L46.83,13.08 L49.79,17.26 L51.34,20.37 L52.12,22.51 L53.13,27.37 L53.13,32.63 L51.92,37.49 L49.79,41.38 L47.22,44.00 L45.66,45.12 L44.11,45.91 L40.80,46.91 L36.32,46.91 L33.21,45.88 L30.10,43.82 L29.66,43.91 L30.00,62.39 L30.19,63.37 L30.20,71.54 L30.39,72.51 L30.39,79.51 L30.58,80.49 L30.59,87.30 L30.78,88.27 L30.78,95.08 L30.97,96.05 L30.98,102.86 L31.16,103.83 L31.17,110.06 L31.36,111.03 L31.36,118.04 L31.55,119.01 L31.73,127.18 L31.26,127.96 L23.39,135.16 L22.67,136.13 L22.51,154.93 L21.93,155.10 L7.33,155.07 L7.01,154.61 L7.04,25.04 L7.25,23.09 L8.08,19.79 L9.82,15.89 L12.11,12.59 L14.44,10.25 L17.45,8.07 L20.56,6.52 L24.26,5.35 L26.69,5.00 Z M29.32,8.68 L25.82,9.01 L22.70,9.83 L19.20,11.58 L16.77,13.37 L14.53,15.84 L12.54,19.20 L11.78,20.95 L11.19,23.09 L10.76,25.82 L10.74,150.33 L11.00,151.11 L11.81,151.38 L18.42,151.20 L18.81,151.04 L18.99,134.18 L26.69,126.98 L27.84,125.62 L27.47,105.39 L27.28,104.42 L27.08,91.38 L26.89,90.41 L26.88,83.02 L26.70,82.04 L26.69,74.84 L26.50,73.87 L26.30,60.06 L26.11,59.09 L26.11,50.91 L25.92,49.94 L25.91,42.16 L25.72,41.19 L25.72,31.07 L26.56,27.18 L28.10,23.48 L29.32,21.48 L32.49,17.84 L31.07,17.18 L28.35,16.98 L25.04,17.82 L22.65,19.20 L21.06,20.76 L19.54,23.09 L18.58,25.23 L17.76,28.54 L17.36,33.02 L17.35,45.86 L17.16,47.02 L17.16,57.72 L16.97,58.70 L16.77,85.74 L16.58,86.71 L16.57,98.19 L16.38,99.16 L16.38,110.64 L16.19,111.61 L16.18,126.21 L15.99,127.18 L15.99,133.60 L15.70,134.05 L14.92,134.05 L14.64,133.60 L14.63,100.91 L14.44,99.55 L14.24,28.54 L15.08,24.65 L16.04,22.12 L17.80,19.01 L19.89,16.67 L21.54,15.47 L23.68,14.31 L26.21,13.48 L28.15,13.27 L31.85,13.48 L33.40,13.91 L35.93,15.08 L38.70,17.26 L39.04,17.84 L38.66,18.33 L35.93,20.09 L33.12,22.90 L31.21,25.82 L30.06,28.74 L29.42,32.24 L29.82,36.13 L31.03,38.85 L32.82,41.04 L35.35,42.58 L37.88,43.23 L40.80,42.97 L42.16,42.58 L43.91,41.61 L46.44,39.33 L47.45,37.88 L48.81,34.77 L49.44,31.46 L49.24,26.98 L48.03,22.51 L46.48,19.20 L44.00,15.70 L40.66,12.59 L36.52,10.20 L32.63,9.01 L29.32,8.68 Z&quot; /> &lt;/vector>"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/drawable/ic_feather_large.xml"
+            line="6"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="VectorPath"
+        message="Very long vector path (2083 characters), which is bad for performance. Considering reducing precision, removing minor details or rasterizing vector."
+        errorLine1="        android:pathData=&quot;M52.68,23.53 L54.66,23.50 L55.67,23.67 L57.00,24.06 L58.47,24.76 L59.20,25.25 L59.95,25.83 L61.12,27.00 L62.30,28.67 L62.93,29.91 L63.31,31.00 L63.72,32.95 L63.72,35.05 L63.31,36.76 L62.69,38.16 L61.90,39.29 L60.50,40.44 L59.72,40.82 L58.32,41.23 L56.76,41.24 L55.67,40.98 L54.35,40.43 L54.47,46.96 L54.54,47.35 L54.55,50.61 L54.62,51.00 L54.62,53.81 L54.70,54.19 L54.70,56.92 L54.78,57.31 L54.78,60.03 L54.85,60.42 L54.86,63.14 L54.93,63.53 L54.93,66.02 L55.01,66.41 L55.01,69.21 L55.09,69.60 L55.16,72.87 L54.85,73.49 L51.54,76.53 L51.51,83.84 L51.35,84.31 L50.85,84.50 L44.93,84.50 L44.51,84.31 L44.33,83.92 L44.35,32.02 L44.43,31.24 L44.84,29.68 L45.54,28.12 L46.46,26.80 L47.54,25.71 L48.75,24.84 L49.99,24.22 L51.08,23.83 L52.68,23.53 Z M53.73,25.94 L52.79,25.99 L51.32,26.32 L49.91,27.02 L48.98,27.70 L48.20,28.57 L47.40,29.91 L46.94,31.24 L46.77,32.33 L46.76,81.82 L46.80,82.03 L46.96,82.09 L49.06,81.95 L49.10,75.83 L49.18,75.52 L49.84,74.78 L52.44,72.40 L52.67,72.09 L52.52,64.16 L52.44,63.77 L52.36,58.55 L52.29,58.16 L52.29,55.21 L52.21,54.82 L52.21,51.94 L52.13,51.55 L52.05,46.02 L51.98,45.63 L51.98,42.37 L51.90,41.98 L51.90,38.86 L51.82,38.47 L51.82,34.43 L52.00,33.42 L52.55,31.78 L53.17,30.61 L54.08,29.37 L53.96,29.26 L53.42,29.25 L52.48,29.43 L51.78,29.74 L50.96,30.38 L50.29,31.32 L49.98,31.94 L49.67,32.87 L49.49,33.96 L49.41,35.21 L49.33,45.09 L49.25,45.48 L49.25,50.61 L49.18,51.08 L49.02,66.26 L48.94,66.65 L48.94,72.48 L48.86,72.87 L48.86,75.52 L48.76,75.83 L48.59,75.99 L48.12,76.10 L47.66,75.99 L47.49,75.83 L47.39,75.44 L47.23,33.42 L47.57,31.86 L47.95,30.77 L48.42,29.84 L49.10,28.90 L50.15,27.95 L51.24,27.34 L52.48,26.93 L53.26,26.84 L54.74,26.93 L55.60,27.18 L56.61,27.64 L57.85,28.63 L58.09,29.14 L57.93,29.56 L56.61,30.42 L55.64,31.39 L54.72,32.87 L54.40,33.88 L54.23,35.21 L54.41,36.45 L54.57,36.92 L55.02,37.62 L55.67,38.26 L56.61,38.72 L57.07,38.82 L57.77,38.82 L58.79,38.56 L59.72,37.96 L60.22,37.46 L60.59,36.92 L61.06,35.91 L61.31,34.58 L61.23,32.79 L60.82,31.24 L60.20,29.91 L59.21,28.51 L58.03,27.42 L56.30,26.43 L54.66,25.99 L53.73,25.94 Z&quot; />"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/drawable/ic_launcher_fg.xml"
+            line="6"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="VectorPath"
+        message="Very long vector path (1449 characters), which is bad for performance. Considering reducing precision, removing minor details or rasterizing vector."
+        errorLine1="        android:pathData=&quot;M6.5 776.8C6.2 776.1 6.1 625.0 6.3 441.0C6.6 126.6 6.7 106.0 8.3 98.0C16.9 56.3 45.0 24.4 84.1 11.6C139.0 -6.2 197.7 17.9 227.1 70.5C266.5 140.8 235.3 222.2 169.0 222.4C153.7 222.4 142.6 218.8 131.0 210.1C122.9 204.0 123.1 203.5 124.1 237.0C124.5 252.7 125.4 287.6 125.9 314.5C127.7 398.2 132.3 575.2 133.6 616.2L134.3 635.9L128.9 640.7C120.1 648.5 91.7 675.0 89.2 677.8L86.8 680.3L87.0 727.4C87.1 753.3 87.2 775.3 87.1 776.2C87.0 777.9 84.4 778.0 47.0 778.0C15.9 778.0 6.8 777.7 6.5 776.8ZM67.4 756.4C67.7 755.5 68.0 735.8 68.0 712.5L68.0 670.2L72.2 666.4C74.6 664.3 82.6 656.9 90.0 650.0C97.4 643.0 105.9 635.1 108.8 632.4L114.2 627.4L113.1 586.0C112.5 563.2 111.5 528.5 111.0 509.0C109.7 463.0 105.3 280.5 103.7 208.0C103.0 176.9 102.8 147.4 103.1 142.5C104.8 119.6 115.5 95.8 131.6 79.4C137.9 73.0 138.1 72.7 136.1 71.4C133.1 69.2 123.3 67.7 116.8 68.4C87.8 71.5 68.2 92.8 62.5 127.3C60.6 138.5 60.4 148.1 55.0 541.0C54.4 583.1 53.7 629.3 53.4 643.8L52.8 670.0L49.4 670.0L46.0 670.0L46.0 614.2C45.9 583.6 45.7 551.1 45.5 542.0C45.0 522.5 43.4 148.6 43.8 135.5C44.6 108.4 55.8 82.1 73.3 66.6C96.0 46.3 132.8 43.1 157.0 59.4C163.4 63.6 172.0 71.2 172.0 72.5C172.0 73.1 168.7 75.5 164.8 78.0C134.6 96.6 118.2 131.0 124.1 163.6C128.6 188.9 152.3 206.2 176.8 202.0C208.2 196.7 228.2 164.3 224.0 125.4C216.1 51.0 143.7 5.5 80.2 35.1C54.3 47.1 37.2 67.8 29.1 96.9L26.5 106.5L26.5 431.0C26.5 609.5 26.7 756.1 26.9 756.8C27.5 758.8 66.6 758.5 67.4 756.4Z&quot; />"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/drawable/maat_logo_mark.xml"
+            line="12"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateCreation"
+        message="Prefer `mutableIntStateOf` instead of `mutableStateOf`"
+        errorLine1="    private val passed = mutableStateOf(0)"
+        errorLine2="                         ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/ui/LegalLanguageFragment.kt"
+            line="35"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateCreation"
+        message="Prefer `mutableIntStateOf` instead of `mutableStateOf`"
+        errorLine1="    private val lessonTotal = mutableStateOf(0)"
+        errorLine2="                              ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/ui/LegalLanguageFragment.kt"
+            line="36"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateCreation"
+        message="Prefer `mutableIntStateOf` instead of `mutableStateOf`"
+        errorLine1="    private var padTop by mutableStateOf(0)"
+        errorLine2="                          ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/MainActivity.kt"
+            line="64"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateCreation"
+        message="Prefer `mutableIntStateOf` instead of `mutableStateOf`"
+        errorLine1="    private var padBottom by mutableStateOf(0)"
+        errorLine2="                             ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/MainActivity.kt"
+            line="65"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateCreation"
+        message="Prefer `mutableIntStateOf` instead of `mutableStateOf`"
+        errorLine1="    private var searchFocus by mutableStateOf(0)"
+        errorLine2="                               ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/MainActivity.kt"
+            line="67"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateCreation"
+        message="Prefer `mutableIntStateOf` instead of `mutableStateOf`"
+        errorLine1="    var level by mutableStateOf(0)"
+        errorLine2="                 ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/ui/compose/RecorderScreen.kt"
+            line="89"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateCreation"
+        message="Prefer `mutableIntStateOf` instead of `mutableStateOf`"
+        errorLine1="    var denoiseProgress by mutableStateOf(0)"
+        errorLine2="                           ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/ui/compose/RecorderScreen.kt"
+            line="102"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateCreation"
+        message="Prefer `mutableFloatStateOf` instead of `mutableStateOf`"
+        errorLine1="    var fontStep by mutableStateOf(fontStep)"
+        errorLine2="                    ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/ui/compose/SettingsScreen.kt"
+            line="93"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.drawable.bg_app_forest_light` appears to be unused"
+        errorLine1="&lt;layer-list xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;>"
+        errorLine2="^">
+        <location
+            file="src/main/res/drawable/bg_app_forest_light.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.drawable.bg_app_ocean_light` appears to be unused"
+        errorLine1="&lt;layer-list xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;>"
+        errorLine2="^">
+        <location
+            file="src/main/res/drawable/bg_app_ocean_light.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.drawable.bg_app_sepia_dark` appears to be unused"
+        errorLine1="&lt;layer-list xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;>"
+        errorLine2="^">
+        <location
+            file="src/main/res/drawable/bg_app_sepia_dark.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.drawable.bg_gold_button` appears to be unused"
+        errorLine1="&lt;shape xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; android:shape=&quot;rectangle&quot;>"
+        errorLine2="^">
+        <location
+            file="src/main/res/drawable/bg_gold_button.xml"
+            line="3"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.drawable.bg_header` appears to be unused"
+        errorLine1="&lt;layer-list xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;>"
+        errorLine2="^">
+        <location
+            file="src/main/res/drawable/bg_header.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.drawable.bg_hero` appears to be unused"
+        errorLine1="&lt;!-- The home header: a gold block from the top edge of the screen, fading into the page. --> &lt;shape xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; android:shape=&quot;rectangle&quot;>"
+        errorLine2="                                                                                              ^">
+        <location
+            file="src/main/res/drawable/bg_hero.xml"
+            line="2"
+            column="95"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.drawable.bg_logo_disc` appears to be unused"
+        errorLine1="&lt;shape xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; android:shape=&quot;oval&quot;>"
+        errorLine2="^">
+        <location
+            file="src/main/res/drawable/bg_logo_disc.xml"
+            line="3"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.drawable.bg_logo_disc_white` appears to be unused"
+        errorLine1="&lt;shape xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; android:shape=&quot;oval&quot;>"
+        errorLine2="^">
+        <location
+            file="src/main/res/drawable/bg_logo_disc_white.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.drawable.bg_outline_gold` appears to be unused"
+        errorLine1="&lt;shape xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; android:shape=&quot;rectangle&quot;>"
+        errorLine2="^">
+        <location
+            file="src/main/res/drawable/bg_outline_gold.xml"
+            line="3"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.drawable.bg_row_ripple` appears to be unused"
+        errorLine1="&lt;ripple xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; android:color=&quot;#33B07D08&quot;>"
+        errorLine2="^">
+        <location
+            file="src/main/res/drawable/bg_row_ripple.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.drawable.bg_search_bar` appears to be unused"
+        errorLine1="&lt;shape xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; android:shape=&quot;rectangle&quot;>"
+        errorLine2="^">
+        <location
+            file="src/main/res/drawable/bg_search_bar.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.drawable.bg_selected` appears to be unused"
+        errorLine1="&lt;shape xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; android:shape=&quot;rectangle&quot;>"
+        errorLine2="^">
+        <location
+            file="src/main/res/drawable/bg_selected.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.drawable.bg_topbar` appears to be unused"
+        errorLine1="&lt;layer-list xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;>"
+        errorLine2="^">
+        <location
+            file="src/main/res/drawable/bg_topbar.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.menu.bottom_nav` appears to be unused"
+        errorLine1="&lt;menu xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;>"
+        errorLine2="^">
+        <location
+            file="src/main/res/menu/bottom_nav.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.maat_primary` appears to be unused"
+        errorLine1="    &lt;color name=&quot;maat_primary&quot;>#B8860B&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="3"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.maat_on_primary` appears to be unused"
+        errorLine1="    &lt;color name=&quot;maat_on_primary&quot;>#FFFFFF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="4"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.maat_surface` appears to be unused"
+        errorLine1="    &lt;color name=&quot;maat_surface&quot;>#FFFFFF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="5"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.maat_text` appears to be unused"
+        errorLine1="    &lt;color name=&quot;maat_text&quot;>#111111&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="6"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.maat_text_secondary` appears to be unused"
+        errorLine1="    &lt;color name=&quot;maat_text_secondary&quot;>#444444&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="7"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.maat_divider` appears to be unused"
+        errorLine1="    &lt;color name=&quot;maat_divider&quot;>#767676&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="8"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.maat_feather` appears to be unused"
+        errorLine1="    &lt;color name=&quot;maat_feather&quot;>#F0CE7A&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="10"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.maat_cream` appears to be unused"
+        errorLine1="    &lt;color name=&quot;maat_cream&quot;>#F4E8CE&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="11"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.maat_cream_deep` appears to be unused"
+        errorLine1="    &lt;color name=&quot;maat_cream_deep&quot;>#EBD9B4&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="12"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_contrast_light_bg` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_contrast_light_bg&quot;>#FFFFFF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="64"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_contrast_light_card` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_contrast_light_card&quot;>#FFFFFF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="65"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_contrast_light_stroke` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_contrast_light_stroke&quot;>#000000&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="66"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_contrast_light_text` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_contrast_light_text&quot;>#000000&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="67"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_contrast_light_text2` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_contrast_light_text2&quot;>#1A1A1A&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="68"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_contrast_light_accent` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_contrast_light_accent&quot;>#000000&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="69"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_contrast_light_onaccent` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_contrast_light_onaccent&quot;>#FFFFFF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="70"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_contrast_light_accent2` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_contrast_light_accent2&quot;>#000000&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="71"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_contrast_light_onaccent2` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_contrast_light_onaccent2&quot;>#FFFFFF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="72"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_contrast_light_selected` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_contrast_light_selected&quot;>#FFF3A0&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="73"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_contrast_light_divider` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_contrast_light_divider&quot;>#000000&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="74"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_ocean_light_bg` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_ocean_light_bg&quot;>#F3F8FC&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="86"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_ocean_light_card` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_ocean_light_card&quot;>#FFFFFF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="87"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_ocean_light_stroke` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_ocean_light_stroke&quot;>#6F8CA3&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="88"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_ocean_light_text` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_ocean_light_text&quot;>#0B2236&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="89"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_ocean_light_text2` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_ocean_light_text2&quot;>#3A5266&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="90"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_ocean_light_accent` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_ocean_light_accent&quot;>#0B5C8E&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="91"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_ocean_light_onaccent` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_ocean_light_onaccent&quot;>#FFFFFF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="92"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_ocean_light_accent2` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_ocean_light_accent2&quot;>#00695C&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="93"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_ocean_light_onaccent2` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_ocean_light_onaccent2&quot;>#FFFFFF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="94"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_ocean_light_selected` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_ocean_light_selected&quot;>#D8E9F5&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="95"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_ocean_light_divider` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_ocean_light_divider&quot;>#8EA7BA&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="96"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_forest_light_bg` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_forest_light_bg&quot;>#F4F8F3&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="108"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_forest_light_card` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_forest_light_card&quot;>#FFFFFF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="109"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_forest_light_stroke` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_forest_light_stroke&quot;>#6E8F72&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="110"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_forest_light_text` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_forest_light_text&quot;>#112417&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="111"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_forest_light_text2` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_forest_light_text2&quot;>#3D5642&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="112"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_forest_light_accent` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_forest_light_accent&quot;>#1F6B3A&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="113"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_forest_light_onaccent` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_forest_light_onaccent&quot;>#FFFFFF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="114"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_forest_light_accent2` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_forest_light_accent2&quot;>#7A5B12&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="115"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_forest_light_onaccent2` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_forest_light_onaccent2&quot;>#FFFFFF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="116"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_forest_light_selected` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_forest_light_selected&quot;>#DCEBD9&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="117"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_forest_light_divider` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_forest_light_divider&quot;>#8CA890&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="118"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_sepia_dark_bg` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_sepia_dark_bg&quot;>#1E1710&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="130"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_sepia_dark_card` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_sepia_dark_card&quot;>#2A2118&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="131"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_sepia_dark_stroke` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_sepia_dark_stroke&quot;>#8A7459&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="132"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_sepia_dark_text` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_sepia_dark_text&quot;>#F2E6D3&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="133"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_sepia_dark_text2` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_sepia_dark_text2&quot;>#CDB99F&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="134"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_sepia_dark_accent` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_sepia_dark_accent&quot;>#E0A862&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="135"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_sepia_dark_onaccent` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_sepia_dark_onaccent&quot;>#2A1A06&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="136"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_sepia_dark_accent2` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_sepia_dark_accent2&quot;>#EBC06A&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="137"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_sepia_dark_onaccent2` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_sepia_dark_onaccent2&quot;>#2A1D00&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="138"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_sepia_dark_selected` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_sepia_dark_selected&quot;>#3B2E20&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="139"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_sepia_dark_divider` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_sepia_dark_divider&quot;>#6B5842&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="140"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_contrast_light_surface` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_contrast_light_surface&quot;>#FFFFFF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="147"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_contrast_light_cardline` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_contrast_light_cardline&quot;>#000000&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="148"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_ocean_light_surface` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_ocean_light_surface&quot;>#EDF4FA&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="151"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_ocean_light_cardline` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_ocean_light_cardline&quot;>#D5E3EF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="152"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_forest_light_surface` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_forest_light_surface&quot;>#EDF4EE&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="155"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_forest_light_cardline` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_forest_light_cardline&quot;>#D6E5D8&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="156"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_sepia_dark_surface` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_sepia_dark_surface&quot;>#332818&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="159"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.t_sepia_dark_cardline` appears to be unused"
+        errorLine1="    &lt;color name=&quot;t_sepia_dark_cardline&quot;>#463620&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="160"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.dimen.space_32` appears to be unused"
+        errorLine1="    &lt;dimen name=&quot;space_32&quot;>32dp&lt;/dimen>"
+        errorLine2="           ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/dimens.xml"
+            line="13"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.dimen.card_padding` appears to be unused"
+        errorLine1="    &lt;dimen name=&quot;card_padding&quot;>16dp&lt;/dimen>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/dimens.xml"
+            line="18"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.dimen.corner` appears to be unused"
+        errorLine1="    &lt;dimen name=&quot;corner&quot;>16dp&lt;/dimen>"
+        errorLine2="           ~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/dimens.xml"
+            line="19"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.dimen.corner_small` appears to be unused"
+        errorLine1="    &lt;dimen name=&quot;corner_small&quot;>10dp&lt;/dimen>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/dimens.xml"
+            line="20"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.dimen.stroke_width` appears to be unused"
+        errorLine1="    &lt;dimen name=&quot;stroke_width&quot;>1dp&lt;/dimen>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/dimens.xml"
+            line="21"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.dimen.empty_vertical` appears to be unused"
+        errorLine1="    &lt;dimen name=&quot;empty_vertical&quot;>48dp&lt;/dimen>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/dimens.xml"
+            line="22"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.dimen.search_min` appears to be unused"
+        errorLine1="    &lt;dimen name=&quot;search_min&quot;>48dp&lt;/dimen>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/dimens.xml"
+            line="23"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.dimen.list_bottom_pad` appears to be unused"
+        errorLine1="    &lt;dimen name=&quot;list_bottom_pad&quot;>88dp&lt;/dimen>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/dimens.xml"
+            line="24"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.drawable.ic_feather_header` appears to be unused"
+        errorLine1="&lt;vector xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2="^">
+        <location
+            file="src/main/res/drawable/ic_feather_header.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.drawable.ic_feather_large` appears to be unused"
+        errorLine1="&lt;vector xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2="^">
+        <location
+            file="src/main/res/drawable/ic_feather_large.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.drawable.ic_pause` appears to be unused"
+        errorLine1="&lt;vector xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2="^">
+        <location
+            file="src/main/res/drawable/ic_pause.xml"
+            line="4"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.drawable.ic_star` appears to be unused"
+        errorLine1="&lt;vector xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2="^">
+        <location
+            file="src/main/res/drawable/ic_star.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.drawable.maat_logo` appears to be unused">
+        <location
+            file="src/main/res/drawable-nodpi/maat_logo.png"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.tab_encyclopedia` appears to be unused"
+        errorLine1="    &lt;string name=&quot;tab_encyclopedia&quot;>الموسوعة&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="5"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.tab_memo` appears to be unused"
+        errorLine1="    &lt;string name=&quot;tab_memo&quot;>المذكرات&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="6"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.tab_cases` appears to be unused"
+        errorLine1="    &lt;string name=&quot;tab_cases&quot;>السوابق&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="7"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.tab_favorites` appears to be unused"
+        errorLine1="    &lt;string name=&quot;tab_favorites&quot;>المحفوظات&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="8"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.case_year` appears to be unused"
+        errorLine1="    &lt;string name=&quot;case_year&quot;>السنة: %1$s&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="41"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.case_facts` appears to be unused"
+        errorLine1="    &lt;string name=&quot;case_facts&quot;>الوقائع&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="42"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.case_defenses` appears to be unused"
+        errorLine1="    &lt;string name=&quot;case_defenses&quot;>الدفوع&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="43"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.case_basis` appears to be unused"
+        errorLine1="    &lt;string name=&quot;case_basis&quot;>السند القانوني&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="44"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.case_ruling` appears to be unused"
+        errorLine1="    &lt;string name=&quot;case_ruling&quot;>الحكم&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="45"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.template_header` appears to be unused"
+        errorLine1="    &lt;string name=&quot;template_header&quot;>الصيغة الافتتاحية&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="46"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.template_body` appears to be unused"
+        errorLine1="    &lt;string name=&quot;template_body&quot;>هيكل المذكرة&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="47"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.template_closing` appears to be unused"
+        errorLine1="    &lt;string name=&quot;template_closing&quot;>الصيغة الختامية&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="48"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.nav_label` appears to be unused"
+        errorLine1="    &lt;string name=&quot;nav_label&quot;>التنقل بين الأقسام&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="50"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.back_to_sections` appears to be unused"
+        errorLine1="    &lt;string name=&quot;back_to_sections&quot;>رجوع إلى الأقسام&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="93"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.back_to_laws` appears to be unused"
+        errorLine1="    &lt;string name=&quot;back_to_laws&quot;>رجوع إلى القوانين&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="94"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.section_row` appears to be unused"
+        errorLine1="    &lt;string name=&quot;section_row&quot;>%1$s، %2$s&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="95"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.section_laws_count` appears to be unused"
+        errorLine1="    &lt;string name=&quot;section_laws_count&quot;>عدد القوانين: %1$s&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="96"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.articles_count` appears to be unused"
+        errorLine1="    &lt;string name=&quot;articles_count&quot;>عدد المواد الموجودة: %1$s&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="99"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.about_logo_desc` appears to be unused"
+        errorLine1="    &lt;string name=&quot;about_logo_desc&quot;>شعار التطبيق&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="147"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.smart_title` appears to be unused"
+        errorLine1="    &lt;string name=&quot;smart_title&quot;>بحث ذكي في القوانين&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="148"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.smart_intro` appears to be unused"
+        errorLine1="    &lt;string name=&quot;smart_intro&quot;>اسأل عن مصطلح فيعرض التطبيق تعريفه من دروس اللغة القانونية، أو عن موضوع فيعرض المواد المرتبطة به من القوانين المضمّنة بنصها كما هو. البحث يعمل دون إنترنت، ولا يكتب أي نص من عنده.&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="149"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.smart_hint` appears to be unused"
+        errorLine1="    &lt;string name=&quot;smart_hint&quot;>اسأل عن مصطلح أو مادة&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="150"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.smart_button` appears to be unused"
+        errorLine1="    &lt;string name=&quot;smart_button&quot;>بحث ذكي&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="163"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.lessons_hint` appears to be unused"
+        errorLine1="    &lt;string name=&quot;lessons_hint&quot;>منهج مقسم إلى وحدات ودروس. الدروس المتاحة مفتوحة للحسابات المسجلة. فتح الدروس يتطلب تسجيل الدخول، وبقية التطبيق لا يحتاج حسابًا.&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="166"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.lesson_status_soon` appears to be unused"
+        errorLine1="    &lt;string name=&quot;lesson_status_soon&quot;>قريبًا، غير متاح بعد&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="171"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.lesson_mcq_heading` appears to be unused"
+        errorLine1="    &lt;string name=&quot;lesson_mcq_heading&quot;>اختيار من متعدد&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="178"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.lesson_tf_heading` appears to be unused"
+        errorLine1="    &lt;string name=&quot;lesson_tf_heading&quot;>صح أم خطأ&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="179"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.lesson_true` appears to be unused"
+        errorLine1="    &lt;string name=&quot;lesson_true&quot;>صح&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="181"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.lesson_false` appears to be unused"
+        errorLine1="    &lt;string name=&quot;lesson_false&quot;>خطأ&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="182"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.result_correct` appears to be unused"
+        errorLine1="    &lt;string name=&quot;result_correct&quot;>إجابة صحيحة.&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="183"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.result_wrong` appears to be unused"
+        errorLine1="    &lt;string name=&quot;result_wrong&quot;>إجابة خاطئة.&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="184"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.result_wrong_with_answer` appears to be unused"
+        errorLine1="    &lt;string name=&quot;result_wrong_with_answer&quot;>إجابة خاطئة. الصواب: %1$s.&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="185"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.account_hint` appears to be unused"
+        errorLine1="    &lt;string name=&quot;account_hint&quot;>تسجيل الدخول مطلوب لفتح الدروس وإرسال النتائج إلى المعلم. بقية التطبيق يعمل بدون حساب وبدون إنترنت.&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="194"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.account_signed_out_done` appears to be unused"
+        errorLine1="    &lt;string name=&quot;account_signed_out_done&quot;>تم تسجيل الخروج.&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="199"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.auth_signed_in_ok` appears to be unused"
+        errorLine1="    &lt;string name=&quot;auth_signed_in_ok&quot;>تم تسجيل الدخول.&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="213"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.send_need_sign_in` appears to be unused"
+        errorLine1="    &lt;string name=&quot;send_need_sign_in&quot;>لإرسال المقال سجل الدخول أولًا.&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="214"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.exam_heading` appears to be unused"
+        errorLine1="    &lt;string name=&quot;exam_heading&quot;>الاختبار&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="227"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.exam_progress` appears to be unused"
+        errorLine1="    &lt;string name=&quot;exam_progress&quot;>أجبت عن %1$s من %2$s.&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="231"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.exam_chosen_mark` appears to be unused"
+        errorLine1="    &lt;string name=&quot;exam_chosen_mark&quot;>اخترت: %1$s&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="245"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.font_smaller` appears to be unused"
+        errorLine1="    &lt;string name=&quot;font_smaller&quot;>تصغير الخط&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="267"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.font_larger` appears to be unused"
+        errorLine1="    &lt;string name=&quot;font_larger&quot;>تكبير الخط&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="268"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.font_sample_heading` appears to be unused"
+        errorLine1="    &lt;string name=&quot;font_sample_heading&quot;>مثال على الحجم&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="272"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.font_sample` appears to be unused"
+        errorLine1="    &lt;string name=&quot;font_sample&quot;>هذا مثال على حجم الخط الذي تُقرأ به المواد والدروس.&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="273"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.theme_light` appears to be unused"
+        errorLine1="    &lt;string name=&quot;theme_light&quot;>فاتحة&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="276"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.theme_dark` appears to be unused"
+        errorLine1="    &lt;string name=&quot;theme_dark&quot;>داكنة&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="277"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.theme_contrast_dark` appears to be unused"
+        errorLine1="    &lt;string name=&quot;theme_contrast_dark&quot;>تباين عالٍ داكن، أصفر على أسود&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="278"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.theme_contrast_light` appears to be unused"
+        errorLine1="    &lt;string name=&quot;theme_contrast_light&quot;>تباين عالٍ فاتح، أسود على أبيض&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="279"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.theme_sepia` appears to be unused"
+        errorLine1="    &lt;string name=&quot;theme_sepia&quot;>ورقية دافئة&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="280"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.theme_light_desc` appears to be unused"
+        errorLine1="    &lt;string name=&quot;theme_light_desc&quot;>سمة فاتحة: خلفية فاتحة ونص داكن&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="281"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.theme_dark_desc` appears to be unused"
+        errorLine1="    &lt;string name=&quot;theme_dark_desc&quot;>سمة داكنة: خلفية داكنة ونص فاتح&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="282"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.theme_contrast_dark_desc` appears to be unused"
+        errorLine1="    &lt;string name=&quot;theme_contrast_dark_desc&quot;>سمة تباين عالٍ داكنة: نص أبيض وأصفر على خلفية سوداء&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="283"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.theme_contrast_light_desc` appears to be unused"
+        errorLine1="    &lt;string name=&quot;theme_contrast_light_desc&quot;>سمة تباين عالٍ فاتحة: نص أسود على خلفية بيضاء&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="284"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.theme_sepia_desc` appears to be unused"
+        errorLine1="    &lt;string name=&quot;theme_sepia_desc&quot;>سمة ورقية دافئة: خلفية بلون الورق ونص بني داكن&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="285"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.settings_note` appears to be unused"
+        errorLine1="    &lt;string name=&quot;settings_note&quot;>الإعدادات محفوظة على هذا الجهاز فقط، ولا تحتاج إلى حساب.&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="287"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.settings_close_desc` appears to be unused"
+        errorLine1="    &lt;string name=&quot;settings_close_desc&quot;>إغلاق الإعدادات&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="289"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.app_header_name` appears to be unused"
+        errorLine1="    &lt;string name=&quot;app_header_name&quot;>ماعت&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="290"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.logo_desc` appears to be unused"
+        errorLine1="    &lt;string name=&quot;logo_desc&quot;>شعار التطبيق: ريشة كتابة&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="291"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.teacher_back` appears to be unused"
+        errorLine1="    &lt;string name=&quot;teacher_back&quot;>رجوع إلى القائمة&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="330"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.teacher_no_note_yet` appears to be unused"
+        errorLine1="    &lt;string name=&quot;teacher_no_note_yet&quot;>لا توجد ملاحظة بعد.&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="332"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.verify_done` appears to be unused"
+        errorLine1="    &lt;string name=&quot;verify_done&quot;>تم تفعيل بريدك.&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="337"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.teacher_exam_score_label` appears to be unused"
+        errorLine1="    &lt;string name=&quot;teacher_exam_score_label&quot;>درجة الاختبار من %1$s&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="358"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.teacher_exam_score_expect` appears to be unused"
+        errorLine1="    &lt;string name=&quot;teacher_exam_score_expect&quot;>اكتب الدرجة اللي توافق عليها، ولو مش عايز تغيرها سيبها زي ما"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="359"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.teacher_exam_score_invalid` appears to be unused"
+        errorLine1="    &lt;string name=&quot;teacher_exam_score_invalid&quot;>درجة الاختبار لازم تكون من صفر إلى %1$s&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="361"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.profile_button` appears to be unused"
+        errorLine1="    &lt;string name=&quot;profile_button&quot;>الملف الشخصي&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="366"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.profile_email` appears to be unused"
+        errorLine1="    &lt;string name=&quot;profile_email&quot;>البريد الإلكتروني:&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="370"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.teacher_note_verified` appears to be unused"
+        errorLine1="    &lt;string name=&quot;teacher_note_verified&quot;>حساب المعلم مؤكد، ولوحة المتابعة ظاهرة في الشريط السفلي باسم لوحة المتابعة.&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="389"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.rec_button` appears to be unused"
+        errorLine1="    &lt;string name=&quot;rec_button&quot;>تسجيل المحاضرات&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="407"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.rec_denoise_btn` appears to be unused"
+        errorLine1="    &lt;string name=&quot;rec_denoise_btn&quot;>تنقية الصوت: %1$s&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="434"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.rec_denoise_undo` appears to be unused"
+        errorLine1="    &lt;string name=&quot;rec_denoise_undo&quot;>استرجاع الصوت الأصلي: %1$s&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="435"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.rec_published` appears to be unused"
+        errorLine1="    &lt;string name=&quot;rec_published&quot;>%1$s — منشور بالفعل. الإجراء متاح تاني لو اتحذف من المنشورات.&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="437"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.rec_act_stop` appears to be unused"
+        errorLine1="    &lt;string name=&quot;rec_act_stop&quot;>إيقاف&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="444"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.rec_act_delete` appears to be unused"
+        errorLine1="    &lt;string name=&quot;rec_act_delete&quot;>حذف&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="449"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.rec_play` appears to be unused"
+        errorLine1="    &lt;string name=&quot;rec_play&quot;>تشغيل: %1$s&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="450"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.share_app_desc` appears to be unused"
+        errorLine1="    &lt;string name=&quot;share_app_desc&quot;>مشاركة التطبيق: يفتح قائمة المشاركة برابط أحدث نسخة&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="474"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.mode_heading` appears to be unused"
+        errorLine1="    &lt;string name=&quot;mode_heading&quot;>وضع الإضاءة&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="477"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.mode_system_desc` appears to be unused"
+        errorLine1="    &lt;string name=&quot;mode_system_desc&quot;>وضع الإضاءة حسب إعداد النظام، وهو الاختيار الافتراضي&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="481"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.mode_light_desc` appears to be unused"
+        errorLine1="    &lt;string name=&quot;mode_light_desc&quot;>وضع الإضاءة فاتح دائمًا&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="482"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.mode_dark_desc` appears to be unused"
+        errorLine1="    &lt;string name=&quot;mode_dark_desc&quot;>وضع الإضاءة داكن دائمًا&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="483"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.mode_selected_announce` appears to be unused"
+        errorLine1="    &lt;string name=&quot;mode_selected_announce&quot;>تم اختيار وضع الإضاءة: %1$s&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="484"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.theme_row` appears to be unused"
+        errorLine1="    &lt;string name=&quot;theme_row&quot;>السمة: %1$s. اضغط لعرض قائمة السمات&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="485"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.theme_list_title` appears to be unused"
+        errorLine1="    &lt;string name=&quot;theme_list_title&quot;>اختر السمة&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="486"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.theme_classic` appears to be unused"
+        errorLine1="    &lt;string name=&quot;theme_classic&quot;>كلاسيكية&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="491"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.theme_classic_desc` appears to be unused"
+        errorLine1="    &lt;string name=&quot;theme_classic_desc&quot;>سمة كلاسيكية بألوان ماعت الأساسية&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="492"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.admin_open` appears to be unused"
+        errorLine1="    &lt;string name=&quot;admin_open&quot;>لوحة المدير: طلبات المعلمين والطلاب&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="502"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.auth_birthdate` appears to be unused"
+        errorLine1="    &lt;string name=&quot;auth_birthdate&quot;>تاريخ الميلاد&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="551"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.last_read_none` appears to be unused"
+        errorLine1="    &lt;string name=&quot;last_read_none&quot;>لم تقرأ مادة بعد.&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="585"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.lec_button` appears to be unused"
+        errorLine1="    &lt;string name=&quot;lec_button&quot;>التسجيلات&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="706"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.lec_play` appears to be unused"
+        errorLine1="    &lt;string name=&quot;lec_play&quot;>تشغيل: %1$s&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="712"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.lec_download` appears to be unused"
+        errorLine1="    &lt;string name=&quot;lec_download&quot;>تنزيل: %1$s، الحجم %2$s&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="713"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.lec_resume` appears to be unused"
+        errorLine1="    &lt;string name=&quot;lec_resume&quot;>متابعة التنزيل: %1$s، تم %2$s من %3$s&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="714"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.lec_delete` appears to be unused"
+        errorLine1="    &lt;string name=&quot;lec_delete&quot;>حذف: %1$s&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="724"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.lec_local_delete` appears to be unused"
+        errorLine1="    &lt;string name=&quot;lec_local_delete&quot;>حذف التسجيل من الجهاز: %1$s&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="733"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.lec_local_deleted` appears to be unused"
+        errorLine1="    &lt;string name=&quot;lec_local_deleted&quot;>حُ ذف من الجهاز.&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="734"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.pub_button` appears to be unused"
+        errorLine1="    &lt;string name=&quot;pub_button&quot;>نشر كمحاضرة&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="735"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.player_heading` appears to be unused"
+        errorLine1="    &lt;string name=&quot;player_heading&quot;>مشغل المحاضرة&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="748"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.err_close` appears to be unused"
+        errorLine1="    &lt;string name=&quot;err_close&quot;>إغلاق&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="771"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.leave_heading` appears to be unused"
+        errorLine1="    &lt;string name=&quot;leave_heading&quot;>عند مغادرة التطبيق&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="783"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.dev_contact_desc` appears to be unused"
+        errorLine1="    &lt;string name=&quot;dev_contact_desc&quot;>يفتح رسالة بريد إلى المطور لتكتب اقتراحًا أو مشكلة&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="790"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.more_button` appears to be unused"
+        errorLine1="    &lt;string name=&quot;more_button&quot;>المزيد&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="826"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.more_button_desc` appears to be unused"
+        errorLine1="    &lt;string name=&quot;more_button_desc&quot;>المزيد: الملف الشخصي، أعمل إيه؟، الإعدادات، حول التطبيق&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="827"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.search_bar_desc` appears to be unused"
+        errorLine1="    &lt;string name=&quot;search_bar_desc&quot;>ابحث باسم المادة أو رقمها. البحث في نفس الصفحة&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="831"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.drawer_open_desc` appears to be unused"
+        errorLine1="    &lt;string name=&quot;drawer_open_desc&quot;>القائمة: الأقسام والملف الشخصي والإعدادات&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="833"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.case_number_line` appears to be unused"
+        errorLine1="    &lt;string name=&quot;case_number_line&quot;>رقم القضية: %1$s لسنة %2$s قضائية دستورية&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="850"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.back_home_desc` appears to be unused"
+        errorLine1="    &lt;string name=&quot;back_home_desc&quot;>رجوع إلى الرئيسية&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="859"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.smart_no_definition` appears to be unused"
+        errorLine1="    &lt;string name=&quot;smart_no_definition&quot;>المحتوى المضمّن في التطبيق مافيهوش تعريف للمصطلح ده. جرّب كلمة تانية، أو ابحث برقم مادة. مش هعرض مواد قوانين مالهاش علاقة.&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="871"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.settings_pick_none` appears to be unused"
+        errorLine1="    &lt;string name=&quot;settings_pick_none&quot;>مفيش اختيار&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="916"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.settings_faculty_not_needed_short` appears to be unused"
+        errorLine1="    &lt;string name=&quot;settings_faculty_not_needed_short&quot;>مش مطلوبة للخريج&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="920"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.style.Theme_Maat_ContrastLight` appears to be unused"
+        errorLine1="    &lt;style name=&quot;Theme.Maat.ContrastLight&quot; parent=&quot;Theme.MaterialComponents.Light.NoActionBar&quot;>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/themes.xml"
+            line="148"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.style.Theme_Maat_OceanLight` appears to be unused"
+        errorLine1="    &lt;style name=&quot;Theme.Maat.OceanLight&quot; parent=&quot;Theme.MaterialComponents.Light.NoActionBar&quot;>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/themes.xml"
+            line="222"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.style.Theme_Maat_ForestLight` appears to be unused"
+        errorLine1="    &lt;style name=&quot;Theme.Maat.ForestLight&quot; parent=&quot;Theme.MaterialComponents.Light.NoActionBar&quot;>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/themes.xml"
+            line="296"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.style.Theme_Maat_SepiaDark` appears to be unused"
+        errorLine1="    &lt;style name=&quot;Theme.Maat.SepiaDark&quot; parent=&quot;Theme.MaterialComponents.NoActionBar&quot;>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/themes.xml"
+            line="370"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.style.Maat_Button_Tonal` appears to be unused"
+        errorLine1="    &lt;style name=&quot;Maat.Button.Tonal&quot; parent=&quot;Maat.Button&quot;>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/themes.xml"
+            line="426"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.style.Maat_Button_Text` appears to be unused"
+        errorLine1="    &lt;style name=&quot;Maat.Button.Text&quot; parent=&quot;Widget.MaterialComponents.Button.TextButton&quot;>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/themes.xml"
+            line="505"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.style.Maat_Empty_Title` appears to be unused"
+        errorLine1="    &lt;style name=&quot;Maat.Empty.Title&quot; parent=&quot;Maat.Subtitle&quot;>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/themes.xml"
+            line="517"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.style.Maat_Empty_Body` appears to be unused"
+        errorLine1="    &lt;style name=&quot;Maat.Empty.Body&quot; parent=&quot;Maat.Caption&quot;>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/themes.xml"
+            line="523"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.style.Maat_NavLabel` appears to be unused"
+        errorLine1="    &lt;style name=&quot;Maat.NavLabel&quot; parent=&quot;TextAppearance.MaterialComponents.Caption&quot;>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/themes.xml"
+            line="543"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.style.Maat_Row` appears to be unused"
+        errorLine1="    &lt;style name=&quot;Maat.Row&quot; parent=&quot;Widget.AppCompat.Button.Borderless&quot;>"
+        errorLine2="           ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/themes.xml"
+            line="562"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UselessParent"
+        message="This `LinearLayout` layout or its `FrameLayout` parent is possibly unnecessary; transfer the `background` attribute to the other view"
+        errorLine1="    &lt;LinearLayout"
+        errorLine2="     ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/item_square.xml"
+            line="10"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))"
+        errorLine2="                                                     ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/ui/AboutActivity.kt"
+            line="31"
+            column="54"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="        if (gender.isNotEmpty()) prefs(c).edit().putString(&quot;gender_last&quot;, gender).apply()"
+        errorLine2="                                 ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/lessons/Accounts.kt"
+            line="71"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="        prefs(c).edit()"
+        errorLine2="        ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/lessons/Accounts.kt"
+            line="78"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="            context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)))"
+        errorLine2="                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/ui/ArticleActions.kt"
+            line="57"
+            column="62"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SQLiteDatabase.transaction` instead?"
+        errorLine1="        db.beginTransaction()"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/data/AssetJsonLoader.kt"
+            line="108"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="            try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(d.sourceUrl)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }"
+        errorLine2="                                                               ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/ui/CaseSheet.kt"
+            line="136"
+            column="64"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="                try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(mk)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }"
+        errorLine2="                                                                   ~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/ui/CaseSheet.kt"
+            line="152"
+            column="68"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))"
+        errorLine2="                                                     ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/ui/DefinitionActivity.kt"
+            line="55"
+            column="54"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="            data = Uri.parse(&quot;mailto:&quot; + Uri.encode(contactEmail(context)))"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/util/ErrorLog.kt"
+            line="162"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="            data = Uri.parse(&quot;mailto:&quot; + Uri.encode(contactEmail(context)))"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/util/ErrorLog.kt"
+            line="162"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="        prefs.edit().putString(&quot;day&quot;, today).putInt(&quot;count&quot;, count + 1).apply()"
+        errorLine2="        ~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/util/ErrorLog.kt"
+            line="193"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="    private fun save(o: JSONObject) { prefs.edit().putString(key, o.toString()).apply() }"
+        errorLine2="                                      ~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/lessons/ExamModels.kt"
+            line="157"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SQLiteDatabase.transaction` instead?"
+        errorLine1="        db.beginTransaction()"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/data/LegalDatabaseHelper.kt"
+            line="624"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SQLiteDatabase.transaction` instead?"
+        errorLine1="        db.beginTransaction()"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/data/LegalDatabaseHelper.kt"
+            line="693"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `ViewGroup.isEmpty` instead?"
+        errorLine1="        if (modelBox.childCount == 0) {"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/ui/LessonActivity.kt"
+            line="568"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="        if (::lesson.isInitialized) prefs.edit().putString(&quot;essay_&quot; + lesson.lessonId, input.text.toString()).apply()"
+        errorLine2="                                    ~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/ui/LessonActivity.kt"
+            line="642"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="                        prefs.edit().putString(cacheKey(u.uid), JSONObject().put(&quot;essay&quot;, s.essay ?: &quot;&quot;).put(&quot;feedback&quot;, s.feedback ?: JSONObject.NULL).toString()).apply()"
+        errorLine2="                        ~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/ui/LessonActivity.kt"
+            line="686"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `Canvas.withTranslation` instead?"
+        errorLine1="                c.save()"
+        errorLine2="                ~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/util/PdfExport.kt"
+            line="66"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="        set(value) = prefs.edit().putInt(KEY_CONTENT_VERSION, value).apply()"
+        errorLine2="                     ~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/data/PreferencesManager.kt"
+            line="17"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="        set(value) = prefs.edit().putBoolean(KEY_AD_FREE, value).apply()"
+        errorLine2="                     ~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/data/PreferencesManager.kt"
+            line="22"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="        set(value) = prefs.edit().putString(KEY_FONT_SCALE, value).apply()"
+        errorLine2="                     ~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/data/PreferencesManager.kt"
+            line="27"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="        set(value) = prefs.edit().putString(&quot;last_read&quot;, value).apply()"
+        errorLine2="                     ~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/data/PreferencesManager.kt"
+            line="40"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="        set(value) = prefs.edit().putInt(KEY_LAW_UPDATE_VERSION, value).apply()"
+        errorLine2="                     ~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/data/PreferencesManager.kt"
+            line="45"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="        set(value) = prefs.edit().putBoolean(KEY_SEEDED, value).apply()"
+        errorLine2="                     ~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/data/PreferencesManager.kt"
+            line="49"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="        set(value) = prefs.edit().putString(KEY_SEED_MANIFEST, value).apply()"
+        errorLine2="                     ~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/data/PreferencesManager.kt"
+            line="58"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="        prefs(c).edit().putString(recordingKey, lectureId).apply()"
+        errorLine2="        ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/lessons/RecordingPublishLog.kt"
+            line="25"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="        val edit = prefs(c).edit()"
+        errorLine2="                   ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/lessons/RecordingPublishLog.kt"
+            line="31"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="    fun clearAll(c: Context) { prefs(c).edit().clear().apply() }"
+        errorLine2="                               ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/lessons/RecordingPublishLog.kt"
+            line="36"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension property `View.isVisible` instead?"
+        errorLine1="        get() = avatarButton.visibility == android.view.View.VISIBLE"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/ui/ScreenBar.kt"
+            line="36"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `Context.withStyledAttributes` instead?"
+        errorLine1="            val a = ctx.obtainStyledAttributes(attrs, R.styleable.ScreenBar)"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/ui/ScreenBar.kt"
+            line="105"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="        ctx.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).edit().putBoolean(KEY_HOME, home).apply()"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/ui/SessionGuard.kt"
+            line="20"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="            data = android.net.Uri.parse(&quot;mailto:&quot; +android.net.Uri.encode(com.maat.legal.util.ErrorLog.contactEmail(this@SettingsActivity)))"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/ui/SettingsActivity.kt"
+            line="433"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="            data = android.net.Uri.parse(&quot;mailto:&quot; +android.net.Uri.encode(com.maat.legal.util.ErrorLog.contactEmail(this@SettingsActivity)))"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/ui/SettingsActivity.kt"
+            line="433"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, android.net.Uri.parse(&quot;package:$packageName&quot;)))"
+        errorLine2="                                                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/ui/SettingsActivity.kt"
+            line="571"
+            column="99"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="        prefs(c).edit()"
+        errorLine2="        ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/data/SettingsStore.kt"
+            line="52"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="        prefs(c).edit().putBoolean(K_LISTED, listed).apply()"
+        errorLine2="        ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/data/SettingsStore.kt"
+            line="78"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="    fun clear(c: Context) = prefs(c).edit().clear().apply()"
+        errorLine2="                            ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/data/SettingsStore.kt"
+            line="82"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))"
+        errorLine2="                                                     ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/ui/SourcesActivity.kt"
+            line="65"
+            column="54"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="    fun setThemeKey(c: Context, key: String) { prefs(c).edit().putString(KEY_THEME, &quot;maat&quot;).apply() }"
+        errorLine2="                                               ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/util/ThemeManager.kt"
+            line="92"
+            column="48"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="    fun setMode(c: Context, mode: String) { prefs(c).edit().putString(KEY_MODE, mode).apply() }"
+        errorLine2="                                            ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/util/ThemeManager.kt"
+            line="101"
+            column="45"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="    fun setColour(c: Context, key: String) { prefs(c).edit().putString(KEY_COLOUR, key).apply() }"
+        errorLine2="                                             ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/util/ThemeManager.kt"
+            line="116"
+            column="46"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="    fun setFontStep(c: Context, step: Int) { prefs(c).edit().putInt(KEY_STEP, step.coerceIn(0, fontSteps.size - 1)).apply() }"
+        errorLine2="                                             ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/util/ThemeManager.kt"
+            line="130"
+            column="46"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="    fun setFontFamily(c: Context, key: String) { prefs(c).edit().putString(KEY_FONT_FAMILY, key).apply() }"
+        errorLine2="                                                 ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/util/ThemeManager.kt"
+            line="145"
+            column="50"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="    fun setFontWeight(c: Context, key: String) { prefs(c).edit().putString(KEY_FONT_WEIGHT, key).apply() }"
+        errorLine2="                                                 ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/util/ThemeManager.kt"
+            line="153"
+            column="50"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="    fun clearForTests(c: Context) { c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().commit() }"
+        errorLine2="                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/update/UpdateNotifier.kt"
+            line="30"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="            val open = Intent(Intent.ACTION_VIEW, Uri.parse(releasePageUrl(info))).apply {"
+        errorLine2="                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/update/UpdateNotifier.kt"
+            line="58"
+            column="51"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="            c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/update/UpdateNotifier.kt"
+            line="77"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        errorLine1="        prefs(c).edit().putLong(&quot;verify_sent_at&quot;, now).apply()"
+        errorLine2="        ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/lessons/VerifyResend.kt"
+            line="26"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AccessibilityFocus"
+        message="Do not force accessibility focus, as this interferes with screen readers and gives an inconsistent user experience, especially across apps"
+        errorLine1="            target.performAccessibilityAction("
+        errorLine2="            ^">
+        <location
+            file="src/main/java/com/maat/legal/util/AccessibilityHelper.kt"
+            line="48"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
+        errorLine1="        examStatus?.text = getString(R.string.exam_locked, toArabicDigitsOf(qi + 1)) + &quot; &quot; +"
+        errorLine2="                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/ui/LessonActivity.kt"
+            line="414"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
+        errorLine1="        examStatus?.text = getString(R.string.exam_locked, toArabicDigitsOf(qi + 1)) + &quot; &quot; +"
+        errorLine2="                           ^">
+        <location
+            file="src/main/java/com/maat/legal/ui/LessonActivity.kt"
+            line="414"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
+        errorLine1="                r.fold({ store.synced = true; sync.text = getString(R.string.exam_sync_done) }, { sync.text = getString(R.string.exam_sync_failed) + &quot; (&quot; + failureCode(it) + &quot;)&quot; })"
+        errorLine2="                                                                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/ui/LessonActivity.kt"
+            line="487"
+            column="111"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
+        errorLine1="                r.fold({ store.synced = true; sync.text = getString(R.string.exam_sync_done) }, { sync.text = getString(R.string.exam_sync_failed) + &quot; (&quot; + failureCode(it) + &quot;)&quot; })"
+        errorLine2="                                                                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/ui/LessonActivity.kt"
+            line="487"
+            column="111"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
+        errorLine1="                r.fold({ store.synced = true; sync.text = getString(R.string.exam_sync_done) }, { sync.text = getString(R.string.exam_sync_failed) + &quot; (&quot; + failureCode(it) + &quot;)&quot; })"
+        errorLine2="                                                                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/ui/LessonActivity.kt"
+            line="487"
+            column="111"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
+        errorLine1="                            tv.text = getString(R.string.verify_failed) + &quot; (&quot; +failureCode(e) + &quot;)&quot;"
+        errorLine2="                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/ui/LessonActivity.kt"
+            line="535"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
+        errorLine1="                            tv.text = getString(R.string.verify_failed) + &quot; (&quot; +failureCode(e) + &quot;)&quot;"
+        errorLine2="                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/ui/LessonActivity.kt"
+            line="535"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
+        errorLine1="                            tv.text = getString(R.string.verify_failed) + &quot; (&quot; +failureCode(e) + &quot;)&quot;"
+        errorLine2="                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/ui/LessonActivity.kt"
+            line="535"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="RtlHardcoded"
+        message="Use &quot;`Gravity.END`&quot; instead of &quot;`Gravity.RIGHT`&quot; to ensure correct behavior in right-to-left locales"
+        errorLine1="        top.addView(close, FrameLayout.LayoutParams(dp(56), dp(56), Gravity.RIGHT or Gravity.CENTER_VERTICAL))"
+        errorLine2="                                                                            ~~~~~">
+        <location
+            file="src/main/java/com/maat/legal/ui/CaseSheet.kt"
+            line="70"
+            column="77"/>
+    </issue>
+
+    <issue
+        id="RtlHardcoded"
+        message="Use &quot;`end`&quot; instead of &quot;`right`&quot; to ensure correct behavior in right-to-left locales"
+        errorLine1="        android:layout_gravity=&quot;right&quot;"
+        errorLine2="                                ~~~~~">
+        <location
+            file="src/main/res/layout/activity_main.xml"
+            line="48"
+            column="33"/>
+    </issue>
+
+</issues>
