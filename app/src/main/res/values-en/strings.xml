@@ -153,9 +153,9 @@
     <string name="smart_button">Smart search</string>
     <string name="tab_lessons">Legal Language</string>
     <string name="heading_lessons">Legal Language</string>
-    <string name="lessons_hint">A curriculum split into units and lessons. The open lessons are available to registered accounts. Opening lessons needs signing in, and the rest of the app needs no account.</string>
-    <string name="lessons_hint_all">A curriculum of %1$s lessons in %2$s units, and every lesson is open now. Opening a lesson needs signing in, and the rest of the app needs no account.</string>
-    <string name="lessons_hint_counts">A curriculum of %1$s lessons in %2$s units. %3$s of them are open now and the rest are coming. Opening lessons needs signing in, and the rest of the app needs no account.</string>
+    <string name="lessons_hint">A curriculum split into units and lessons. The open lessons are available to registered accounts, and opening lessons needs signing in.</string>
+    <string name="lessons_hint_all">A curriculum of %1$s lessons in %2$s units, and every lesson is open now. Opening a lesson needs signing in.</string>
+    <string name="lessons_hint_counts">A curriculum of %1$s lessons in %2$s units. %3$s of them are open now and the rest are coming. Opening lessons needs signing in.</string>
     <string name="lesson_status_open">Open, needs signing in, tap to open the lesson</string>
     <string name="lesson_status_soon">Coming soon, not open yet</string>
     <string name="lesson_load_failed">Could not open the lesson.</string>
@@ -178,7 +178,7 @@
     <string name="essay_rubric_heading">Self-review checklist</string>
     <string name="essay_send">Send the essay to the teacher</string>
     <string name="account_heading">Account</string>
-    <string name="account_hint">Signing in is needed to open lessons and send results to the teacher. The rest of the app works with no account and no internet.</string>
+    <string name="account_hint">An account is required to use the app: it keeps your progress and grades and counts towards the user total. Laws, search and memos work after signing in, even with no internet.</string>
     <string name="account_signed_out">Not signed in.</string>
     <string name="account_signed_in">Signed in with %1$s.</string>
     <string name="account_sign_in">Sign in or create an account</string>
@@ -191,6 +191,7 @@
     <string name="auth_register">Create a new account</string>
     <string name="auth_cancel">Cancel</string>
     <string name="auth_need_fields">Type the email and the password.</string>
+    <string name="auth_offline_first">The first sign-in needs an internet connection. After that, laws, search and memos work with no internet.</string>
     <string name="auth_need_network">Signing in needs an internet connection. Try when the connection is back.</string>
     <string name="auth_bad_credentials">The email or the password is wrong.</string>
     <string name="auth_weak_password">The password is weak. Use at least six characters.</string>
@@ -210,7 +211,7 @@
     <string name="feedback_teacher">Teacher\'s note: %1$s</string>
     <string name="feedback_none_yet">The teacher\'s note has not arrived yet.</string>
     <string name="gate_heading">Signing in is needed</string>
-    <string name="gate_text">To open the lesson, sign in or create an account. The first sign-in needs an internet connection. The rest of the app works with no account.</string>
+    <string name="gate_text">To open the lesson, sign in or create an account. An account is required to use the app, and the first sign-in needs an internet connection.</string>
     <string name="exam_heading">The exam</string>
     <string name="exam_rules">The exam has %1$s questions. An answer locks on the first choice and cannot be changed. The result and the correct answers show after the last question.</string>
     <string name="exam_kind_mcq">Multiple choice</string>
@@ -266,7 +267,7 @@
     <string name="theme_contrast_light_desc">High contrast light theme: black text on a white background</string>
     <string name="theme_sepia_desc">Warm paper theme: a paper-coloured background and dark brown text</string>
     <string name="theme_selected_announce">Theme chosen: %1$s</string>
-    <string name="settings_note">Settings are saved on this device only, and need no account.</string>
+    <string name="settings_note">Settings are saved on this device only.</string>
     <string name="settings_close">Back</string>
     <string name="settings_close_desc">Close settings</string>
     <string name="app_header_name">Maat</string>
@@ -337,7 +338,7 @@
     <string name="teacher_exam_score_label">Exam mark out of %1$s</string>
     <string name="teacher_exam_score_expect">Type the mark you agree with, and leave it as it is if you do not want to change it</string>
     <string name="teacher_exam_score_invalid">The exam mark must be from zero to %1$s</string>
-    <string name="signin_required">The app needs an account before use. Sign in or create an account to continue; the follow-up board then shows to the teacher account\'s owner.</string>
+    <string name="signin_required">An account is required to use the app. Sign in or create an account to continue. Laws, search and memos work after signing in, even with no internet.</string>
     <string name="profile_line">%1$s %2$s. Lessons done: %3$s of %4$s. Average: %5$s. Level:%6$s.</string>
     <string name="role_teacher">Teacher</string>
     <string name="role_student">Student</string>

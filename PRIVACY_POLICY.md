@@ -8,9 +8,9 @@
 
 ## باختصار · In short
 
-ماعت لا يجمع بيانات عنك لأغراض تجارية، ولا يتتبّعك، ولا يعرض إعلانات. تقرأ القوانين وتبحث وتحفظ وتكتب مذكرات دون حساب. الحساب مطلوب في قسم الدروس فقط، لأنه يحفظ درجاتك ويسمح باستئناف الدرس من جهاز آخر. الصوت الذي تسجّله أو تنطق به لا يخرج من هاتفك: التعرّف على الكلام والتسجيل يعملان داخل الجهاز.
+ماعت لا يجمع بيانات عنك لأغراض تجارية، ولا يتتبّعك، ولا يعرض إعلانات. الحساب مطلوب لاستخدام التطبيق: وجود الحساب هو ما يُحصى في إحصاء عدد المستخدمين، وهو ما يحفظ تقدّمك ودرجاتك ويسمح باستئناف الدرس من جهاز آخر. بعد تسجيل الدخول تقرأ القوانين وتبحث وتحفظ وتكتب مذكرات حتى بدون إنترنت. الصوت الذي تسجّله أو تنطق به لا يخرج من هاتفك: التعرّف على الكلام والتسجيل يعملان داخل الجهاز.
 
-Maat does not collect data about you for commercial purposes, does not track you, and shows no ads. Reading, searching, saving and writing memos work with no account. An account is needed only in the lessons section, because it keeps your grades and lets you resume a lesson on another device. Audio you record or speak never leaves your phone: recognition and recording run on the device.
+Maat does not collect data about you for commercial purposes, does not track you, and shows no ads. An account is required to use the app: having an account is what is counted in the user total, and it keeps your progress and grades and lets you resume a lesson on another device. After signing in you can read the laws, search, save and write memos even with no internet. Audio you record or speak never leaves your phone: recognition and recording run on the device.
 
 ---
 
@@ -61,9 +61,9 @@ Maat is a reference app for Egyptian law, developed and run by the project owner
 
 Laws, articles, definitions, saved articles, memos, notes and audio recordings are stored inside the app on the device and are never sent anywhere. Uninstalling or clearing the app's data deletes them. Android backup is disabled (`allowBackup=false`).
 
-**٢) حساب الطالب، في قسم الدروس وحده**
+**٢) حساب المستخدم**
 
-**2) Student account, in the lessons section only**
+**2) User account**
 
 | البيانات<br>Data | الغرض<br>Purpose |
 | --- | --- |
@@ -73,6 +73,10 @@ Laws, articles, definitions, saved articles, memos, notes and audio recordings a
 | إجابات الاختبارات<br>Multiple-choice and true/false answers | حساب الدرجة وحفظ التقدّم<br>scoring and progress |
 | نص الإجابة المقالية<br>Essay text | تصحيحها وإضافة ملاحظات المدرّس<br>grading and teacher feedback |
 | الدرجة والملاحظات<br>Grade and feedback | عرض النتيجة ومراجعة التقدّم<br>showing results and progress |
+
+يُحصى وجود الحساب نفسه في عدد المستخدمين، وهذا هو سبب اشتراطه لاستخدام التطبيق.
+
+Having an account is itself counted in the user total, which is why it is required to use the app.
 
 كل ما سبق يُخزَّن في Google Cloud Firestore داخل مشروع Firebase الخاص بالتطبيق.
 

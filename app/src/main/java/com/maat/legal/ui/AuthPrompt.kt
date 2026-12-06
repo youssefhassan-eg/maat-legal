@@ -21,9 +21,10 @@ import com.maat.legal.lessons.SignedInUser
     fun require(activity: AppCompatActivity, onSignedIn: () -> Unit) {
         val backend = SubmissionService.backend
         if (backend.currentUser() != null) { onSignedIn(); return }
-        // No connection: the laws, the search and the memos stay readable without an account.
-        // The lessons, the exams and the submissions still ask for a signed-in account.
-        if (!SubmissionService.isOnline(activity)) { onSignedIn(); return }
+        // الحساب إجباري: مفيش أي مسار بيدخل التطبيق من غير حساب، ولا حتى والإنترنت مقطوع.
+        // الشاشة بتفضل مفتوحة وبتقول إن أول تسجيل دخول محتاج إنترنت.
+        // The account is mandatory: no path enters the app without one, not even when the phone is
+        // offline. The screen stays open and says the first sign-in needs the internet.
         val density = activity.resources.displayMetrics.density
         fun dp(v: Int) = (v * density).toInt()
         val col = LinearLayout(activity).apply {
@@ -121,6 +122,12 @@ import com.maat.legal.lessons.SignedInUser
             .create()
         dlg.setCancelable(false)
         dlg.show()
+        // الإنترنت مقطوع: رسالة واضحة مقروءة بالصوت، والشاشة مش بتتخطى.
+        // Offline: a clear line, read aloud, and the screen is never skipped.
+        if (!SubmissionService.isOnline(activity)) {
+            msg.text = activity.getString(R.string.auth_offline_first)
+            com.maat.legal.util.AccessibilityHelper.announce(activity, msg.text.toString())
+        }
         fun go(register: Boolean) {
             val e = email.text.toString().trim(); val p = pass.text.toString()
             if (e.isEmpty() || p.isEmpty()) { msg.text =activity.getString(R.string.auth_need_fields); return }

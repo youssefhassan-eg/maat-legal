@@ -798,10 +798,11 @@ com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("
 
     override fun onResume() {
         super.onResume()
-        // The account is required once a connection is back, not only at the first launch.
-        if (com.maat.legal.lessons.SubmissionService.backend.currentUser() == null &&
-            com.maat.legal.lessons.SubmissionService.isOnline(this)
-        ) {
+        // الحساب مطلوب دايمًا، مش بس أول ما يكون فيه اتصال: الشاشة بتظهر حتى والإنترنت مقطوع،
+        // وهي اللي بتقول إن أول تسجيل دخول محتاج إنترنت.
+        // The account is always required, not only while there is a connection: the screen shows even
+        // offline, and it is the one that says the first sign-in needs the internet.
+        if (com.maat.legal.lessons.SubmissionService.backend.currentUser() == null) {
             com.maat.legal.ui.AuthPrompt.require(this) { refreshMenu() }
         }
         buildMenu()

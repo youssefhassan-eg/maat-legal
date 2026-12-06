@@ -163,10 +163,10 @@
     <string name="smart_button">بحث ذكي</string>
     <string name="tab_lessons">اللغة القانونية</string>
     <string name="heading_lessons">اللغة القانونية</string>
-    <string name="lessons_hint">منهج مقسم إلى وحدات ودروس. الدروس المتاحة مفتوحة للحسابات المسجلة. فتح الدروس يتطلب تسجيل الدخول، وبقية التطبيق لا يحتاج حسابًا.</string>
+    <string name="lessons_hint">منهج مقسم إلى وحدات ودروس. الدروس المتاحة مفتوحة للحسابات المسجلة، وفتح الدروس يتطلب تسجيل الدخول.</string>
     <string name="lessons_hint_all">منهج من %1$s درسً ا في %2$s وحدات، وكل الدروس متاحة الآن. فتح الدرس
 يتطلب تسجيل الدخول، وبقية التطبيق لا يحتاج حسابًا.</string>
-    <string name="lessons_hint_counts">منهج من %1$s درسً ا في %2$s وحدات. المتاح الآن %3$s منها، والباقي قريبًا.فتح الدروس يتطلب تسجيل الدخول، وبقية التطبيق لا يحتاج حسابًا.</string>
+    <string name="lessons_hint_counts">منهج من %1$s درسًا في %2$s وحدات. المتاح الآن %3$s منها، والباقي قريبًا. فتح الدروس يتطلب تسجيل الدخول.</string>
     <string name="lesson_status_open">متاح، يتطلب تسجيل الدخول، اضغط لفتح الدرس</string>
     <string name="lesson_status_soon">قريبًا، غير متاح بعد</string>
     <string name="lesson_load_failed">تعذر فتح الدرس.</string>
@@ -191,7 +191,7 @@
     <string name="essay_rubric_heading">قائمة المراجعة الذاتية</string>
     <string name="essay_send">أرسل المقال إلى المعلم</string>
     <string name="account_heading">الحساب</string>
-    <string name="account_hint">تسجيل الدخول مطلوب لفتح الدروس وإرسال النتائج إلى المعلم. بقية التطبيق يعمل بدون حساب وبدون إنترنت.</string>
+    <string name="account_hint">الحساب مطلوب لاستخدام التطبيق: بيحفظ تقدّمك ودرجاتك، وبيتحسب في إحصاء عدد المستخدمين. القوانين والبحث والمذكرات بتشتغل بعد الدخول حتى بدون إنترنت.</string>
     <string name="account_signed_out">لم يسجّل الدخول.</string>
     <string name="account_signed_in">مسجل الدخول بالبريد %1$s.</string>
     <string name="account_sign_in">تسجيل الدخول أو إنشاء حساب</string>
@@ -204,6 +204,7 @@
     <string name="auth_register">إنشاء حساب جديد</string>
     <string name="auth_cancel">إلغاء</string>
     <string name="auth_need_fields">اكتب البريد الإلكتروني وكلمة المرور.</string>
+    <string name="auth_offline_first">محتاج إنترنت عشان تسجل الدخول أول مرة. بعد كده القوانين والبحث والمذكرات بتشتغل بدون إنترنت.</string>
     <string name="auth_need_network">تسجيل الدخول يحتاج اتصالًا بالإنترنت. حاول عندما يتوفر الاتصال.</string>
     <string name="auth_bad_credentials">البريد الإلكتروني أو كلمة المرور غير صحيحة.</string>
     <string name="auth_weak_password">كلمة المرور ضعيفة. استخدم ستة أحرف على الأقل.</string>
@@ -223,7 +224,7 @@
     <string name="feedback_teacher">ملاحظة المعلم: %1$s</string>
     <string name="feedback_none_yet">لم تصل ملاحظة المعلم بعد.</string>
     <string name="gate_heading">تسجيل الدخول مطلوب</string>
-    <string name="gate_text">لفتح الدرس سجل الدخول أو أنشئ حسابًا. يحتاج تسجيل الدخول لأول مرة إلى اتصال بالإنترنت. بقية التطبيق يعمل بدون حساب.</string>
+    <string name="gate_text">لفتح الدرس سجل الدخول أو أنشئ حسابًا. الحساب مطلوب لاستخدام التطبيق، وأول تسجيل دخول بيحتاج اتصالًا بالإنترنت.</string>
     <string name="exam_heading">الاختبار</string>
     <string name="exam_rules">الاختبار من %1$s أسئلة. الإجابة تُقفل عند أول اختيار ولا يمكن تغييرها. النتيجة والإجابات الصحيحة تظهر بعد آخر سؤال.</string>
     <string name="exam_kind_mcq">اختيار من متعدد</string>
@@ -284,7 +285,7 @@
     <string name="theme_contrast_light_desc">سمة تباين عالٍ فاتحة: نص أسود على خلفية بيضاء</string>
     <string name="theme_sepia_desc">سمة ورقية دافئة: خلفية بلون الورق ونص بني داكن</string>
     <string name="theme_selected_announce">تم اختيار السمة: %1$s</string>
-    <string name="settings_note">الإعدادات محفوظة على هذا الجهاز فقط، ولا تحتاج إلى حساب.</string>
+    <string name="settings_note">الإعدادات محفوظة على هذا الجهاز فقط.</string>
     <string name="settings_close">رجوع</string>
     <string name="settings_close_desc">إغلاق الإعدادات</string>
     <string name="app_header_name">ماعت</string>
@@ -359,7 +360,7 @@
     <string name="teacher_exam_score_expect">اكتب الدرجة اللي توافق عليها، ولو مش عايز تغيرها سيبها زي ما
 هي</string>
     <string name="teacher_exam_score_invalid">درجة الاختبار لازم تكون من صفر إلى %1$s</string>
-    <string name="signin_required">التطبيق يحتاج حسابًا قبل الاستخدام. سجل الدخول أو أنشئ حسابًا للمتابعة، ثم تظهر لوحة المتابعة لصاحب حساب المعلم.</string>
+    <string name="signin_required">الحساب مطلوب لاستخدام التطبيق. سجل الدخول أو أنشئ حسابًا للمتابعة. القوانين والبحث والمذكرات بتشتغل بعد الدخول حتى بدون إنترنت.</string>
     <string name="profile_line">%1$s %2$s. دروس مكتملة: %3$s من %4$s. المتوسط: %5$s. المستوى: %6$s.</string>
     <string name="role_teacher">المعلم</string>
     <string name="role_student">الطالب</string>
