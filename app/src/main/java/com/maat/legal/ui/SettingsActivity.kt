@@ -35,7 +35,7 @@ class SettingsActivity : BaseActivity(), SettingsActions {
             university = "",
             faculty = "",
             modeLabel = "",
-            colourLabel = "",
+            isNavy = ThemeManager.isDark(this),
             fontStatus = "",
             fontStep = 1f,
             fontSizeLabel = "",
@@ -65,7 +65,7 @@ class SettingsActivity : BaseActivity(), SettingsActions {
             university = settings.university,
             faculty = settings.faculty,
             modeLabel = modeLine(),
-            colourLabel = colourLine(),
+            isNavy = ThemeManager.isDark(this),
             fontStatus = fontLine(ThemeManager.fontStep(this)),
             fontStep = ThemeManager.fontStep(this).toFloat(),
             fontSizeLabel = fontSizeLine(ThemeManager.fontStep(this)),
@@ -265,30 +265,25 @@ class SettingsActivity : BaseActivity(), SettingsActions {
         }
     )
 
-    /** سطر لون التطبيق: كحلي أو ذهبي. / The app-colour line: navy or gold. */
-    private fun colourLine(): String = getString(ThemeManager.colour(this).nameRes)
-
     /**
-     * اختيار لون التطبيق. اللون منفصل عن وضع الإضاءة، فكل لون له نسخة فاتحة وداكنة، والشاشة
-     * بتتعاد علشان الستايل الجديد يتطبق.
-     * Picking the app colour. The colour is apart from the lighting mode, so every colour has a
-     * light and a dark version, and the screen is recreated so the new style applies.
+     * اختيار السمة من الخيارين: «أبيض وذهبي» بيفتح الوضع الفاتح بلون الذهبي، و«كحلي» بيفتح الوضع
+     * الداكن بلون الكحلي. الشاشة بتتعاد علشان الستايل الجديد يتطبق، والاختيار بيتقال بالصوت.
+     *
+     * Picking one of the two themes: "white and gold" opens the light mode with the gold colour, and
+     * "navy" opens the dark mode with the navy colour. The screen is recreated so the new style
+     * applies, and the choice is announced.
      */
-    override fun onColourPick() {
-        val names = ThemeManager.colours.map { getString(it.nameRes) }.toTypedArray()
-        val checked = ThemeManager.colours.indexOf(ThemeManager.colour(this)).coerceAtLeast(0)
-        androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle(R.string.theme_color_label)
-            .setSingleChoiceItems(names, checked) { dialog, which ->
-                val key = ThemeManager.colours[which].key
-                dialog.dismiss()
-                if (ThemeManager.colourKey(this) == key) return@setSingleChoiceItems
-                ThemeManager.setColour(this, key)
-                AccessibilityHelper.announce(this, getString(R.string.theme_selected_announce, getString(ThemeManager.colours[which].nameRes)))
-                recreate()
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+    override fun onThemeOption(navy: Boolean) {
+        val mode = if (navy) ThemeManager.MODE_DARK else ThemeManager.MODE_LIGHT
+        val colour = if (navy) ThemeManager.COLOUR_NAVY else ThemeManager.COLOUR_GOLD
+        val same = ThemeManager.mode(this) == mode && ThemeManager.colourKey(this) == colour
+        ThemeManager.setMode(this, mode)
+        ThemeManager.setColour(this, colour)
+        settings = settings.copy(appTheme = mode)
+        com.maat.legal.data.SettingsStore.saveLocal(this, settings)
+        pushCloudSettings()
+        AccessibilityHelper.announce(this, getString(R.string.theme_selected_announce, getString(if (navy) R.string.theme_navy else R.string.theme_gold)))
+        if (!same) recreate()
     }
 
     /** اختيار السمة: فاتح أو داكن، وبعدها الشاشة بتتعاد علشان الألوان تتطبق. */

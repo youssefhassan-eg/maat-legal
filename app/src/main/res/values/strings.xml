@@ -484,9 +484,10 @@
     <string name="mode_selected_announce">تم اختيار وضع الإضاءة: %1$s</string>
     <string name="theme_row">السمة: %1$s. اضغط لعرض قائمة السمات</string>
     <string name="theme_list_title">اختر السمة</string>
-    <string name="theme_gold">ذهبي</string>
+    <string name="theme_gold">أبيض وذهبي</string>
     <string name="theme_gold_desc">السمة الذهبية: ذهبي دافئ على ورق فاتح</string>
     <string name="theme_navy">كحلي</string>
+    <string name="theme_selected_short">مختار</string>
     <string name="theme_navy_desc">السمة الكحلية: درجات الكحلي والأزرق الهادئ، وهي سمة التطبيق</string>
     <string name="theme_classic">كلاسيكية</string>
     <string name="theme_classic_desc">سمة كلاسيكية بألوان ماعت الأساسية</string>

@@ -459,9 +459,10 @@
     <string name="mode_selected_announce">Lighting mode chosen: %1$s</string>
     <string name="theme_row">Theme: %1$s. Tap to see the themes list</string>
     <string name="theme_list_title">Choose the theme</string>
-    <string name="theme_gold">Gold</string>
+    <string name="theme_gold">White and gold</string>
     <string name="theme_gold_desc">The gold theme: warm gold on light paper</string>
     <string name="theme_navy">Navy</string>
+    <string name="theme_selected_short">selected</string>
     <string name="theme_navy_desc">The navy theme: shades of navy and calm blue, and it is the app\'s theme</string>
     <string name="theme_classic">Classic</string>
     <string name="theme_classic_desc">A classic theme in Maat\'s core colours</string>

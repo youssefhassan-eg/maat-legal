@@ -1,55 +1,67 @@
 package com.maat.legal.ui.compose
 
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.RadioButtonDefaults
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.sp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.testTag
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.maat.legal.R
 import com.maat.legal.data.UserSettings
+import kotlin.math.roundToInt
 
 /** القسمين اللي الدكتور طلبهم: عام، وتخصيص شكل التطبيق. */
 /** The two sections the doctor asked for: general, and customising the app's look. */
@@ -66,7 +78,8 @@ class SettingsUiState(
     university: String,
     faculty: String,
     modeLabel: String,
-    colourLabel: String,
+    /** الوضع الحالي كحلي ولا أبيض وذهبي. / Whether the current look is navy or white and gold. */
+    isNavy: Boolean,
     fontStatus: String,
     fontStep: Float,
     fontSizeLabel: String,
@@ -87,8 +100,7 @@ class SettingsUiState(
     var university by mutableStateOf(university)
     var faculty by mutableStateOf(faculty)
     var modeLabel by mutableStateOf(modeLabel)
-    /** لون التطبيق المختار، منفصل عن وضع الإضاءة. / The chosen app colour, apart from the lighting mode. */
-    var colourLabel by mutableStateOf(colourLabel)
+    var isNavy by mutableStateOf(isNavy)
     var fontStatus by mutableStateOf(fontStatus)
     var fontStep by mutableStateOf(fontStep)
     var fontSizeLabel by mutableStateOf(fontSizeLabel)
@@ -114,7 +126,8 @@ interface SettingsActions {
     fun onFontPreview(step: Int)
     fun onFontSet(step: Int)
     fun onModePick()
-    fun onColourPick()
+    /** اختيار السمة: أبيض وذهبي، أو كحلي. / Pick the theme: white and gold, or navy. */
+    fun onThemeOption(navy: Boolean)
     fun onFontSizePick()
     fun onFontFamilyPick()
     fun onFontWeightPick()
@@ -233,34 +246,47 @@ private fun LookSection(state: SettingsUiState, actions: SettingsActions, fontSt
     Heading(stringResource(R.string.settings_section_look))
 
     Heading(stringResource(R.string.settings_theme_heading))
-    ActionRow(state.modeLabel, actions::onModePick)
-    // اللون صف مستقل عن وضع الإضاءة: كحلي أو ذهبي، وكل لون له نسخة فاتحة وداكنة.
-    // The colour is its own row, apart from the lighting mode: navy or gold, each light and dark.
-    Heading(stringResource(R.string.theme_color_label))
-    ActionRow(state.colourLabel, actions::onColourPick)
+    // خياران بس: «أبيض وذهبي» و«كحلي»، وكل خيار بيعرض لونه هو من الثيم نفسه،
+    // والمحدد بحد ذهبي 1.6 وعلامة صح 13. / Only two options, each showing its own theme colour;
+    // the chosen one carries a 1.6 gold edge and a 13 check.
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(11.dp)
+    ) {
+        ThemeOptionCard(
+            selected = !state.isNavy,
+            label = stringResource(R.string.theme_gold),
+            surface = Color(0xFFFFFDF8),
+            dot = Color(0xFFB08A2E),
+            tag = "theme_option_light",
+            modifier = Modifier.weight(1f)
+        ) { actions.onThemeOption(false) }
+        ThemeOptionCard(
+            selected = state.isNavy,
+            label = stringResource(R.string.theme_navy),
+            surface = Color(0xFF1E3A6B),
+            dot = Color(0xFF2C4F8C),
+            tag = "theme_option_navy",
+            modifier = Modifier.weight(1f)
+        ) { actions.onThemeOption(true) }
+    }
+
     Heading(stringResource(R.string.settings_font_heading))
     ActionRow(state.fontSizeLabel, actions::onFontSizePick)
-    Slider(
-        value = state.fontStep,
-        onValueChange = { actions.onFontPreview(it.toInt()) },
-        onValueChangeFinished = { actions.onFontSet(state.fontStep.toInt()) },
-        valueRange = 0f..(fontSteps - 1).toFloat(),
-        steps = fontSteps - 2,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 8.dp)
-            .semantics {
-                // العنوان فوق الشريط بيسمّيه، فالشريط بيعلن قيمته بس من غير ما يكرر الاسم.
-                // The heading above names it, so the slider announces only its value, not the name again.
-                stateDescription = state.fontStatus
-            }
+    FontSizeSlider(
+        step = state.fontStep,
+        max = fontSteps - 1,
+        statusLine = state.fontStatus,
+        name = stringResource(R.string.settings_font_heading),
+        onPreview = { actions.onFontPreview(it.toInt()) },
+        onCommit = { actions.onFontSet(it) }
     )
     // معاينة حجم الخط: السطر ده نفسه بيتكتب بالحجم المختار، عشان المستخدم يشوفه قبل ما يحفظ.
     // A font-size preview: this line itself is drawn at the chosen size, so it is seen before saving.
     Text(
         text = state.fontStatus,
-        color = LocalMaatColors.current.text,
-        fontSize = (14 + state.fontStep).sp,
+        color = Color(0xFF6B675C),
+        fontSize = 14.5.sp,
         modifier = Modifier.padding(top = 6.dp)
     )
 
@@ -271,6 +297,168 @@ private fun LookSection(state: SettingsUiState, actions: SettingsActions, fontSt
     ActionRow(state.fontWeightLabel, actions::onFontWeightPick)
 
     ActionRow(stringResource(R.string.settings_back), actions::onBackToSections)
+}
+
+/**
+ * خيار سمة واحد: معاينة 40×40 بنصف قطر 10 بلون السطح ونقطة اللون، والاسم تحتها،
+ * والمحدد بحد ذهبي 1.6 وعلامة صح 13. مساحة اللمس 48 على الأقل، وبيتقري خيار اختيار واحد.
+ *
+ * One theme option: a 40x40 preview with a 10 radius showing the surface and the dot colour, the
+ * name under it, and the chosen one carries a 1.6 gold edge and a 13 check. At least a 48 touch
+ * area, read as a single-choice option.
+ */
+@Composable
+private fun ThemeOptionCard(
+    selected: Boolean,
+    label: String,
+    surface: Color,
+    dot: Color,
+    tag: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val c = LocalMaatColors.current
+    val spoken = if (selected) label + "، " + stringResource(R.string.theme_selected_short) else label
+    Column(
+        modifier
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(c.card)
+            .border(
+                width = if (selected) 1.6.dp else 1.dp,
+                color = if (selected) Color(0xFFB08A2E) else c.stroke,
+                shape = RoundedCornerShape(14.dp)
+            )
+            .clickable { onClick() }
+            .padding(10.dp)
+            .testTag(tag)
+            .semantics {
+                role = Role.RadioButton
+                this.selected = selected
+                contentDescription = spoken
+            },
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(
+            Modifier
+                .size(40.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(surface)
+                .border(1.dp, Color(0x33B08A2E), RoundedCornerShape(10.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(Modifier.size(12.dp).clip(CircleShape).background(dot))
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
+            Text(label, color = c.text, fontSize = 13.sp)
+            if (selected) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_check),
+                    contentDescription = null,
+                    tint = Color(0xFFB08A2E),
+                    modifier = Modifier.padding(start = 4.dp).size(13.dp)
+                )
+            }
+        }
+    }
+}
+
+/**
+ * مؤشر حجم الخط: مسار 6 كريمي والممتلئ ذهبي والمقبض 24 أبيض بحد ذهبي 1.6، و«أ» صغيرة على اليمين
+ * و«أ» كبيرة على الشمال. بيتسحب بالإصبع، وقارئ الشاشة بيزوّد وينقص من غير ما يشوف الشاشة،
+ * لأن الشريط معلن كـadjustable بقيمته وحدوده.
+ *
+ * The text-size slider: a 6 cream track with a gold filled part and a 24 white handle edged in
+ * gold, a small "أ" on the right and a large one on the left. It drags with a finger, and a screen
+ * reader raises and lowers it without seeing the screen, because the bar is declared adjustable
+ * with its value and range.
+ */
+@Composable
+private fun FontSizeSlider(
+    step: Float,
+    max: Int,
+    statusLine: String,
+    name: String,
+    onPreview: (Float) -> Unit,
+    onCommit: (Int) -> Unit
+) {
+    val c = LocalMaatColors.current
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val gold = Color(0xFFB08A2E)
+    val cream = Color(0xFFEFE6CB)
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // أول عنصر في العربي هو اليمين، فالألف الصغيرة بتتكتب الأول والكبيرة الآخر.
+        // The first child is the right in Arabic, so the small alef comes first and the large last.
+        Text("أ", color = c.textSecondary, fontSize = 12.sp)
+        Box(
+            Modifier
+                .weight(1f)
+                .padding(horizontal = 10.dp)
+                .height(48.dp)
+                .testTag("font_slider")
+                .semantics {
+                    contentDescription = name
+                    stateDescription = statusLine
+                    progressBarRangeInfo = ProgressBarRangeInfo(step, 0f..max.toFloat(), max - 1)
+                    setProgress { target ->
+                        val v = target.roundToInt().coerceIn(0, max)
+                        onPreview(v.toFloat())
+                        onCommit(v)
+                        true
+                    }
+                }
+                .pointerInput(max, rtl) {
+                    fun pick(x: Float) {
+                        val f = (x / size.width).coerceIn(0f, 1f)
+                        val fraction = if (rtl) 1f - f else f
+                        val v = (fraction * max).roundToInt().coerceIn(0, max)
+                        onPreview(v.toFloat())
+                    }
+                    detectTapGestures { off -> pick(off.x); onCommit(((if (rtl) 1f - (off.x / size.width).coerceIn(0f, 1f) else (off.x / size.width).coerceIn(0f, 1f)) * max).roundToInt().coerceIn(0, max)) }
+                }
+                .pointerInput(max, rtl) {
+                    detectDragGestures(
+                        onDragStart = { off ->
+                            val f = (off.x / size.width).coerceIn(0f, 1f)
+                            onPreview(((if (rtl) 1f - f else f) * max).roundToInt().coerceIn(0, max).toFloat())
+                        },
+                        onDrag = { change, _ ->
+                            val f = (change.position.x / size.width).coerceIn(0f, 1f)
+                            onPreview(((if (rtl) 1f - f else f) * max).roundToInt().coerceIn(0, max).toFloat())
+                        },
+                        onDragEnd = { onCommit(step.roundToInt().coerceIn(0, max)) }
+                    )
+                }
+        ) {
+            Canvas(Modifier.fillMaxSize()) {
+                val midY = size.height / 2f
+                val inset = 12.dp.toPx()
+                val usable = size.width - inset * 2
+                val f = (step / max).coerceIn(0f, 1f)
+                val handleX = if (rtl) inset + usable * (1f - f) else inset + usable * f
+                drawRoundRect(
+                    color = cream,
+                    topLeft = androidx.compose.ui.geometry.Offset(inset, midY - 3.dp.toPx()),
+                    size = androidx.compose.ui.geometry.Size(usable, 6.dp.toPx()),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(3.dp.toPx(), 3.dp.toPx())
+                )
+                val startX = if (rtl) handleX else inset
+                val endX = if (rtl) inset + usable else handleX
+                drawRoundRect(
+                    color = gold,
+                    topLeft = androidx.compose.ui.geometry.Offset(minOf(startX, endX), midY - 3.dp.toPx()),
+                    size = androidx.compose.ui.geometry.Size(kotlin.math.abs(endX - startX), 6.dp.toPx()),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(3.dp.toPx(), 3.dp.toPx())
+                )
+                drawCircle(color = Color.White, radius = 12.dp.toPx(), center = androidx.compose.ui.geometry.Offset(handleX, midY))
+                drawCircle(color = gold, radius = 12.dp.toPx(), center = androidx.compose.ui.geometry.Offset(handleX, midY), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.6.dp.toPx()))
+            }
+        }
+        Text("أ", color = c.textSecondary, fontSize = 20.sp)
+    }
 }
 
 /** عنوان قسم: ذهبي صغير زي الملف، وبيتقري عنوان عند قارئ الشاشة. */

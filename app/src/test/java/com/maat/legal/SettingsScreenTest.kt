@@ -1,6 +1,7 @@
 package com.maat.legal
 
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -80,9 +81,11 @@ class SettingsScreenTest {
      */
     @Test fun theLookSectionHasEveryAppearanceControl() {
         rule.onNodeWithText(s(R.string.settings_section_look)).performClick()
-        // اللون صف مستقل عن وضع الإضاءة: كحلي أو ذهبي، وكل لون له نسخة فاتحة وداكنة.
-        // The colour is its own row, apart from the lighting mode: navy or gold, each light and dark.
-        rule.onNodeWithText(s(R.string.theme_color_label)).assertExists()
+        // صف «لون التطبيق» اتشال من الواجهة والكود، وبقى فيه خيارين سمة بس.
+        // The app-colour row is gone from the screen and the code, and there are only two themes.
+        rule.onNodeWithText(s(R.string.theme_color_label)).assertDoesNotExist()
+        rule.onNodeWithTag("theme_option_light").assertExists()
+        rule.onNodeWithTag("theme_option_navy").assertExists()
         rule.onNodeWithText(s(R.string.settings_theme_heading)).assertExists()
         rule.onNodeWithText(s(R.string.settings_font_heading)).assertExists()
         rule.onNodeWithText(s(R.string.settings_font_family_heading)).assertExists()
