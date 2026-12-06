@@ -78,7 +78,9 @@ class V24Test {
         val bottom = a.findViewById<android.view.ViewGroup>(R.id.drawerBottom)
         val bottomLabels = (0 until bottom.childCount).map { bottom.getChildAt(it).contentDescription?.toString().orEmpty() }
             .filter { it.isNotEmpty() }
-        assertEquals(listOf("الملف الشخصي", "الإعدادات", "حول التطبيق"), bottomLabels)
+        // صفحة المصادر اتضافت في الصندوق تحت القائمة، فالسطور بقت أربعة بالترتيب ده.
+        // The sources page joined the bottom box, so the rows are four in this order.
+        assertEquals(listOf("الملف الشخصي", "الإعدادات", "المصادر", "حول التطبيق"), bottomLabels)
         assertTrue(a.findViewById<android.view.View> (R.id.drawerAccount).hasOnClickListeners())
     }
 }

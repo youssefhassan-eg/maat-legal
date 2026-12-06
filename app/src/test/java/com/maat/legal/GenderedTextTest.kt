@@ -20,7 +20,11 @@ import androidx.test.core.app.ApplicationProvider
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class GenderedTextTest {
-    private val base get() = ApplicationProvider.getApplicationContext<Context>()
+    // التطبيق بيشتغل بلغته المختارة (عربي افتراضيًا)، والاختبار لازم يقرا من نفس الملف.
+    // The app runs in its chosen language (Arabic by default); the test reads the same file.
+    private val base get() = com.maat.legal.util.AppLanguage.wrap(
+        ApplicationProvider.getApplicationContext<Context>()
+    )
 
     @Test fun theStoredGenderPicksTheForm() {
         Accounts.setGenderLast(base, GenderText.FEMALE)
