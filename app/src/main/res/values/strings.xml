@@ -989,6 +989,7 @@
     <string name="contacts_message_female">أرسلي رسالة</string>
     <string name="qbank_title">بنك الأسئلة</string>
     <string name="qbank_intro">ابحث في صيغ الأسئلة اللي اتجمعت من المواد. كل نتيجة بتفتح المادة اللي السؤال بيشير لها، والمحتوى هو نص المادة نفسه.</string>
+    <string name="qbank_field_hint">اكتب سؤالك هنا</string>
     <string name="qbank_search_hint">ابحث بكلمة من السؤال أو بموضوعه</string>
     <string name="qbank_search_hint_female">ابحثي بكلمة من السؤال أو بموضوعه</string>
     <string name="qbank_empty">مفيش سؤال مطابق. جرّب كلمة أعم أو كلمة تانية.</string>

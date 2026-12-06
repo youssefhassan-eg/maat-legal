@@ -946,6 +946,7 @@
     <string name="contacts_message_female">Send a message</string>
     <string name="qbank_title">Question bank</string>
     <string name="qbank_intro">Search the question wordings collected from the articles. Every result opens the article the question points at, and the content is that article\'s own text.</string>
+    <string name="qbank_field_hint">Type your question here</string>
     <string name="qbank_search_hint">Search with a word from the question or its subject</string>
     <string name="qbank_search_hint_female">Search with a word from the question or its subject</string>
     <string name="qbank_empty">No matching question. Try a broader word, or another one.</string>

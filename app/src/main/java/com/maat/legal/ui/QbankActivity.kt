@@ -51,6 +51,7 @@ class QbankActivity : BaseActivity() {
             heading = getString(R.string.qbank_title),
             intro = getString(R.string.qbank_intro),
             hint = getString(R.string.qbank_search_hint),
+            fieldHint = getString(R.string.qbank_field_hint),
             countLine = "",
             emptyLine = getString(R.string.qbank_empty)
         )

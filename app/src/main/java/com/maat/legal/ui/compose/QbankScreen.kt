@@ -1,23 +1,34 @@
 package com.maat.legal.ui.compose
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -45,6 +56,8 @@ class QbankUiState(
     val heading: String,
     val intro: String,
     hint: String,
+    /** النص النائب جوه الحقل الظاهر. / The placeholder inside the visible field. */
+    val fieldHint: String,
     countLine: String,
     val emptyLine: String
 ) {
@@ -71,29 +84,57 @@ interface QbankActions {
 fun QbankScreen(state: QbankUiState, actions: QbankActions) {
     val c = LocalMaatColors.current
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        // حقل البحث أول عنصر تحت الشريط العلوي، ظاهر بصندوق: ارتفاع 46، نصف قطر 30، حد 1.3 ذهبي شفاف،
+        // والنص النائب جواه، وأيقونة بحث 23 على اليمين.
+        // The search field is the first thing under the top bar, a visible box: 46 tall, 30 radius,
+        // a 1.3 translucent gold edge, the placeholder inside it, and a 23 search mark on the right.
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp)
+                .height(46.dp)
+                .clip(RoundedCornerShape(30.dp))
+                .border(1.3.dp, Color(0x61B08A2E), RoundedCornerShape(30.dp))
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            BasicTextField(
+                value = state.query,
+                onValueChange = actions::onQueryChange,
+                singleLine = true,
+                textStyle = TextStyle(color = c.text, fontSize = 16.sp),
+                cursorBrush = SolidColor(c.accent),
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("qbank_search")
+                    .semantics { contentDescription = state.fieldHint },
+                decorationBox = { inner ->
+                    Box(contentAlignment = Alignment.CenterStart) {
+                        if (state.query.isBlank()) {
+                            Text(state.fieldHint, color = c.textSecondary, fontSize = 15.sp)
+                        }
+                        inner()
+                    }
+                }
+            )
+            Icon(
+                painter = painterResource(R.drawable.ic_search),
+                contentDescription = null,
+                tint = Color(0xFF8E6E1E),
+                modifier = Modifier.size(23.dp)
+            )
+        }
         Text(
             text = state.intro,
             color = c.textSecondary,
             fontSize = 15.sp,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 8.dp, bottom = 6.dp)
+                .padding(top = 10.dp, bottom = 6.dp)
                 .semantics { heading() }
         )
-        BasicTextField(
-            value = state.query,
-            onValueChange = actions::onQueryChange,
-            singleLine = true,
-            textStyle = TextStyle(color = c.text, fontSize = 18.sp),
-            cursorBrush = SolidColor(c.accent),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 6.dp)
-                .testTag("qbank_search")
-                .semantics { contentDescription = state.hint }
-        )
         Text(
-            text = if (state.query.isBlank()) state.hint else state.countLine,
+            text = if (state.query.isBlank()) "" else state.countLine,
             color = c.textSecondary,
             fontSize = 14.sp,
             modifier = Modifier.padding(bottom = 6.dp).testTag("qbank_count")
