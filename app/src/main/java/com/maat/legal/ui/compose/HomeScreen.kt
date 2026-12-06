@@ -288,6 +288,7 @@ private fun HomeChip(
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
             .clickable { onClick() }
+            .heightIn(min = 48.dp)
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -309,47 +310,51 @@ private fun HomeChip(
     }
 }
 /**
- * أعلى الرئيسية: صورة الحساب وأيقونة القائمة على الشمال، ومن غير شريط عنوان زي ملف التصميم.
- * The top of the home page: the account picture and the menu button on the left, and no title bar,
- * as the design file says.
+ * أعلى الرئيسية: صورة الحساب على اليمين 18 وأيقونة القائمة على الشمال، ومن غير شريط عنوان.
+ * الصورة شكلها 34 جوه مساحة لمس 48، والقائمة بتتفتح من زرارها هي بس.
+ *
+ * The top of the home page: the account picture 18dp from the right and the menu button on the
+ * left, and no title bar. The picture looks 34dp inside a 48dp touch area, and the drawer opens
+ * from its own button only.
  */
 @Composable
 private fun Header(colors: MaatColors, onMenu: () -> Unit, onProfile: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = 8.dp),
+            .padding(start = 11.dp, end = 16.dp, top = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        // في العربي Arrangement.End هو الشمال، فالأيقونتين بيروحوا الشمال زي ملف التصميم.
-        // In Arabic Arrangement.End is the left, so both icons sit on the left as the design file says.
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween
     ) {
+        // الصورة الرمزية: الدائرة 34 على 22 من فوق و18 من اليمين، واللمس 48 حوالين الشكل.
+        // The avatar: the 34dp circle sits 22dp from the top and 18dp from the right, with a 48dp
+        // touch area around the visual.
+        Box(
+            Modifier
+                .padding(top = 7.dp)
+                .size(48.dp)
+                .clip(CircleShape)
+                .clickable { onProfile() }
+                .testTag("home_avatar"),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(
+                Modifier.size(34.dp).clip(CircleShape).background(colors.card),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_person),
+                    contentDescription = stringResource(R.string.home_avatar_desc),
+                    tint = colors.accent2,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
         IconButton(onClick = onMenu, modifier = Modifier.testTag("home_menu")) {
             Icon(
                 painter = painterResource(R.drawable.ic_menu),
                 contentDescription = stringResource(R.string.menu_desc),
                 tint = colors.accent2
-            )
-        }
-        // الصورة الرمزية: دائرة 34، 22 من أعلى الشاشة و18 من اليمين (8+14 فوق و16+2 يمين)،
-        // وبتفتح الملف الشخصي وحده. القائمة بتتفتح من زرار القائمة بس.
-        // The avatar: a 34dp circle, 22dp from the top and 18dp from the right (8+14 and 16+2),
-        // opening the profile alone. The drawer opens from the menu button only.
-        Box(
-            Modifier
-                .padding(top = 14.dp, end = 2.dp)
-                .size(34.dp)
-                .clip(CircleShape)
-                .background(colors.card)
-                .clickable { onProfile() }
-                .testTag("home_avatar"),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_person),
-                contentDescription = stringResource(R.string.home_avatar_desc),
-                tint = colors.accent2,
-                modifier = Modifier.size(20.dp)
             )
         }
     }
