@@ -148,7 +148,7 @@ dependencies {
     implementation("com.google.firebase:firebase-messaging-ktx")
     // Firebase AI Logic: النداء على Gemini بيعدي على الخدمة، والمفتاح مش في الكود.
     // Firebase AI Logic: the Gemini call goes through the service, and no key sits in the code.
-    implementation("com.google.firebase:firebase-ai")
+    implementation("com.google.firebase:firebase-ai:16.2.0")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
