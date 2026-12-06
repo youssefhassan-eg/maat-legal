@@ -86,10 +86,10 @@ jobs:
       - name: Unit tests
         env:
           ROBOLECTRIC_OFFLINE_DIR: ${{ runner.temp }}/robolectric
-        run: ./gradlew testDebugUnitTest --stacktrace
+        run: ./gradlew testDebugUnitTest -PMAAT_APP_CHECK_DEBUG_TOKEN="${{ secrets.MAAT_APP_CHECK_DEBUG_TOKEN }}" --stacktrace
 
       - name: Debug APK and unsigned release bundle
-        run: ./gradlew assembleDebug bundleRelease --stacktrace
+        run: ./gradlew assembleDebug bundleRelease -PMAAT_APP_CHECK_DEBUG_TOKEN="${{ secrets.MAAT_APP_CHECK_DEBUG_TOKEN }}" --stacktrace
 
       - name: Checksums
         if: always()

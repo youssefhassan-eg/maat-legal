@@ -12,6 +12,11 @@ class MaatApp : Application() {
     private var started = 0
 
     override fun onCreate() {
+        // App Check قبل أي استخدام لـFirebase، في الإصدار كمان مش الـdebug بس. توكن فاضي معناه
+        // مفيش تثبيت ومفيش انتظار، والتطبيق بيكمل عادي.
+        // App Check before any Firebase use, in release as well, not only debug. An empty token means
+        // no install and no waiting, and the app carries on.
+        com.maat.legal.ai.AppCheckSetup.install()
         SessionGuard.enabled = SessionGuard.goesHome(this)
         super.onCreate()
         com.maat.legal.util.ErrorLog.install(this)

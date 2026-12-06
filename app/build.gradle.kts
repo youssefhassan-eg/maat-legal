@@ -20,6 +20,15 @@ android {
         versionCode = 29
         versionName = "0.1." + versionCode
 
+        // توكن App Check بييجي من خاصية البناء (secret عند الناشر)، ومش مكتوب في الكود خالص.
+        // The App Check token comes from a build property (a secret on the publisher's side) and is
+        // never written in the code.
+        buildConfigField(
+            "String",
+            "MAAT_APP_CHECK_DEBUG_TOKEN",
+            "\"${project.findProperty("MAAT_APP_CHECK_DEBUG_TOKEN") ?: ""}\""
+        )
+
         ndk {
             // Both phone ABIs: a family member's device is 32-bit, so armeabi-v7a must ship.
             // x86/x86_64 are dropped (~57 MB unpacked); no phone uses them.
@@ -149,6 +158,9 @@ dependencies {
     // Firebase AI Logic: النداء على Gemini بيعدي على الخدمة، والمفتاح مش في الكود.
     // Firebase AI Logic: the Gemini call goes through the service, and no key sits in the code.
     implementation("com.google.firebase:firebase-ai:16.2.0")
+    // App Check: التوكن بيتبعت مع كل نداء للخدمة، وقيمته بتجيله من البناء مش من الكود.
+    // App Check: the token rides with every service call, and its value comes from the build, not the code.
+    implementation("com.google.firebase:firebase-appcheck")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")

@@ -99,8 +99,8 @@ class QbankActivity : BaseActivity() {
         uiState.rows = rows
         uiState.countLine = getString(
             R.string.qbank_count,
-            toArabicDigits(rows.size.toString()),
-            toArabicDigits(found.size.toString())
+            rows.size.toArabicDigits(),
+            found.size.toArabicDigits()
         )
     }
 
