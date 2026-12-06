@@ -78,9 +78,12 @@ class V24Test {
         val bottom = a.findViewById<android.view.ViewGroup>(R.id.drawerBottom)
         val bottomLabels = (0 until bottom.childCount).map { bottom.getChildAt(it).contentDescription?.toString().orEmpty() }
             .filter { it.isNotEmpty() }
-        // صفحة المصادر اتضافت في الصندوق تحت القائمة، فالسطور بقت أربعة بالترتيب ده.
-        // The sources page joined the bottom box, so the rows are four in this order.
-        assertEquals(listOf("الملف الشخصي", "الإعدادات", "المصادر", "حول التطبيق"), bottomLabels)
+        // الملف الشخصي اتشال من تحت القائمة كمان (بيفتحه صورة الحساب فوق)، وصفحة المصادر في
+        // الصندوق، فالسطور بقت تلاتة بالترتيب ده.
+        // Profile left the bottom box too (the account picture above opens it), and the sources page
+        // sits in the box, so the rows are three in this order.
+        assertEquals(listOf("الإعدادات", "المصادر", "حول التطبيق"), bottomLabels)
+        assertTrue("no profile row at the foot either", bottomLabels.none { it.startsWith("الملف الشخصي") })
         assertTrue(a.findViewById<android.view.View> (R.id.drawerAccount).hasOnClickListeners())
     }
 }

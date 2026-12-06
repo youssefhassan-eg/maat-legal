@@ -1,6 +1,7 @@
 package com.maat.legal
 
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
@@ -21,7 +22,7 @@ class AboutScreenTest {
 
     @Test fun showsEverySectionAndTheBuildVersion() {
         val texts = listOf(
-            R.string.about_screen_title, R.string.about_app_name, R.string.about_app_tagline,
+            R.string.about_screen_title, R.string.about_app_tagline,
             R.string.about_what_h, R.string.about_idea_h, R.string.about_who_h,
             R.string.about_access_h, R.string.about_story_h, R.string.about_credit_h,
             R.string.about_content_h, R.string.about_rulings_h, R.string.about_version_h
@@ -33,6 +34,11 @@ class AboutScreenTest {
             R.string.about_version_b, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toString()
         )
         rule.onNodeWithText(version).assertExists()
+        // العالمة بقت في لوحة فوق، وسطر اسم التطبيق اتشال (بقى في الشاشة الافتتاحية وفي الوصف الصوتي للعالمة).
+        // The logo now sits in a panel above, and the app-name line is gone (it lives on the splash
+        // screen and in the logo's spoken description).
+        rule.onNodeWithContentDescription(rule.activity.getString(R.string.about_logo_desc)).assertExists()
+        rule.onNodeWithText(rule.activity.getString(R.string.about_app_name)).assertDoesNotExist()
         // السطر الحرفي لمصدر الأحكام والرابط بتاعه، والاتنين بيتقروا كنص.
         // The exact rulings-source line and its link, both read as text.
         rule.onNodeWithText(rule.activity.getString(R.string.rulings_source_line)).assertExists()

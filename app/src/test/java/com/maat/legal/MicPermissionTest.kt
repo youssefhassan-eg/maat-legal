@@ -136,8 +136,8 @@ class MicPermissionTest {
                 t.contains("MediaRecorder(") || t.contains("AudioRecord(") || t.contains("RecognizerIntent.ACTION_RECOGNIZE_SPEECH")
             }.map { it.name }.toSet()
         assertEquals(
-            "only the capture class and voice search touch the microphone: " + users,
-            setOf("Recording.kt", "MainActivity.kt"),
+            "only the capture class and the two voice screens touch the microphone: " + users,
+            setOf("Recording.kt", "MainActivity.kt", "AiChatActivity.kt"),
             users
         )
         // والمسجّل بيسأل قبل ما ينادي على الالتقاط، والبحث بالصوت بيسأل قبل ما يفتح الميكروفون.
@@ -147,5 +147,9 @@ class MicPermissionTest {
         assertTrue(rec.contains("MicPermission.granted") || rec.contains("checkSelfPermission(Manifest.permission.RECORD_AUDIO)"))
         val main = java.io.File("src/main/java/com/maat/legal/MainActivity.kt").readText()
         assertTrue(main.contains("MicPermission.granted(this)"))
+        // شاشة المساعد بقت بتفتح ميكروفون الكلام كمان، وبرضه عن طريق نفس الإذن.
+        // The assistant screen opens the speech microphone too, also through the same permission.
+        val chat = java.io.File("src/main/java/com/maat/legal/ui/AiChatActivity.kt").readText()
+        assertTrue("the assistant asks before it opens the microphone", chat.contains("MicPermission.granted"))
     }
 }

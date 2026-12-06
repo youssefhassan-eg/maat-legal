@@ -28,7 +28,11 @@ class SearchIndexRotationTest {
     @Test
     fun theIndexSurvivesADoubleRotation() {
         com.maat.legal.data.AssetJsonLoader(ctx).seedIfNeeded()
+        // الفهرس بيتعمل أول بحث (مرة واحدة في عمر العملية)، فالبحث ده هو اللي بيبنيه.
+        // The index is built by the first search, once in the process's life, so this search builds it.
+        SearchIndex.reset()
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        controller.get().searchAsTypedForTest("المحاماة")
         await("the first index build") { SearchIndex.builds >= 1 }
         val built = SearchIndex.builds
         val firstEngine = SearchIndex.engine(ctx)

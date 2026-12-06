@@ -141,7 +141,7 @@ class HomeSearchTest {
 
     /**
      * الرئيسية بعد ملف التصميم: تحية باسم صاحب الحساب فوق «كيف أساعدك؟»، والشعار بيتقري
-     * «شعار ماعت»، والاقتراحات والبطاقتان موجودين، وخانة البحث مثبتة تحت.
+     * «شعار ماعت» بقت مش موجودة (مكانها الافتتاحية وحول التطبيق)، والاقتراحات والبطاقتان موجودين، وخانة البحث مثبتة تحت.
      *
      * The home page after the design file: the greeting with the account holder's name above the
      * question, the logo read as "the Maat logo", the suggestions and the two cards, and the search
@@ -150,7 +150,9 @@ class HomeSearchTest {
     @Test fun theGreetingTheLogoTheSuggestionsAndTheCardsAreOnTheHomePage() {
         withHome { rule ->
             rule.onNodeWithText("مرحبا مريم").assertExists()
-            rule.onNodeWithContentDescription("شعار ماعت").assertExists()
+            // العالمة اتشالت من الرئيسية وبقت في الشاشة الافتتاحية وفي «حول التطبيق» بس.
+            // The logo left the home page; it lives on the splash screen and in "About" only.
+            rule.onNodeWithContentDescription("شعار ماعت").assertDoesNotExist()
             rule.onNodeWithTag("home_suggestion_1").assertExists()
             rule.onNodeWithTag("home_card_guided").assertExists()
             rule.onNodeWithTag("home_card_smart").assertExists()
