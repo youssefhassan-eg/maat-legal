@@ -20,9 +20,9 @@ In the repository: Settings → Secrets and variables → Actions → New reposi
 
   Value: the output of `base64 -w0 app/google-services.json`
 
-بدون هذا السرّ يظل البناء ناجحًا، لكن قسم الطالب لا يعمل في النسخة الناتجة.
+بدون هذا السرّ يفشل البناء في خطوة `assembleDebug`، لأن إضافة `com.google.gms.google-services` تحتاج الملف. لا تعطّله في المستودع.
 
-Without this secret the build still succeeds, but the student section does not work in the resulting APK.
+Without this secret the build fails at `assembleDebug`, because the `com.google.gms.google-services` plugin needs the file. Do not remove it from the repository.
 
 ---
 
@@ -57,7 +57,7 @@ The convention in use:
 | الوسم<br>Tag | `vNN` | `v27` |
 | العنوان<br>Title | «ماعت NN · Maat NN (0.1.NN)» | «ماعت ٢٧ · Maat 27 (0.1.27)» |
 | الملف<br>Asset | `maat-vNN.apk` | `maat-v27.apk` |
-| الملاحظات<br>Notes | قسمان بعنوان «الجديد · What's new» و«التثبيت · Install»<br>Two sections headed "الجديد · What's new" and "التثبيت · Install" | — |
+| الملاحظات<br>Notes | ثلاثة أقسام: «الجديد · What's new»، و«التثبيت · Install»، وسطر `SHA-256` لبصمة الـAPK<br>Three sections: "What's new", "Install", and a `SHA-256` line with the APK fingerprint | — |
 
 من سطر الأوامر:
 
@@ -90,6 +90,10 @@ Or in the browser: Releases → Draft a new release → choose or create the tag
 - راجع الـ README: جدول الإصدارات وأرقام المحتوى تتغيّر مع كل نشرة.
 
   Revisit the README: the release status and content figures change with each publication.
+
+- لو الإصدار غيّر المحتوى أو أضاف تحققًا جديدًا، حدّث `CONTENT_SOURCES.md` في نفس الإصدار: المصدر، وهل رسمي، وعدد المواد المقابَلة، والتاريخ.
+
+  If the release changed content or added verification, update `CONTENT_SOURCES.md` in the same release: source, official or not, articles compared, and the date.
 
 ---
 
