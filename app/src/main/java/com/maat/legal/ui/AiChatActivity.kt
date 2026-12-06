@@ -51,7 +51,8 @@ class AiChatActivity : BaseActivity() {
         uiState = AiChatUiState(
             banner = getString(R.string.ai_banner),
             intro = getString(R.string.ai_intro),
-            hint = getString(R.string.ai_hint),
+            hint = getString(R.string.ai_field_hint),
+            micLabel = getString(R.string.ai_mic),
             sendLabel = getString(R.string.ai_send),
             clearLabel = getString(R.string.ai_clear),
             thinkingLine = getString(R.string.ai_thinking),
@@ -117,10 +118,43 @@ class AiChatActivity : BaseActivity() {
         }
     }
 
+    /** مُعرّف الكلام بيرجّع نص، والنص بيملا الحقل. / The recogniser returns words; the words fill the field. */
+    private val micVoice = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { r ->
+        val said = r.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.trim().orEmpty()
+        if (r.resultCode == android.app.Activity.RESULT_OK && said.isNotEmpty()) {
+            uiState.input = said
+            AccessibilityHelper.announce(this, said)
+        } else if (r.resultCode == android.app.Activity.RESULT_OK) {
+            uiState.status = getString(R.string.smart_voice_empty)
+        }
+    }
+
+    private val micPermission = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) launchMic() else uiState.status = getString(R.string.voice_permission_denied)
+    }
+
+    private fun launchMic() {
+        val i = android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "ar-EG")
+            .putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, getString(R.string.smart_voice_prompt))
+        try { micVoice.launch(i) } catch (e: Exception) { uiState.status = getString(R.string.smart_voice_unavailable) }
+    }
+
     private inner class Actions : AiChatActions {
         override fun onInputChange(text: String) { uiState.input = text }
 
         override fun onSend() = send()
+
+        /** الميكروفون: إذن، وبعده مُعرّف الكلام العربي، والكلام بيملا الحقل من غير إرسال. */
+        /** The mic: permission first, then the Arabic recogniser; the words fill the field and never send. */
+        override fun onMic() {
+            if (!com.maat.legal.util.MicPermission.granted(this@AiChatActivity)) {
+                micPermission.launch(android.Manifest.permission.RECORD_AUDIO)
+                return
+            }
+            launchMic()
+        }
 
         override fun onClear() {
             uiState.turns = emptyList()

@@ -960,6 +960,8 @@
     <string name="ai_title">Assistant</string>
     <string name="ai_banner">The conversation is sent to Google</string>
     <string name="ai_intro">Ask about an article or a ruling that is in the app. The answer comes from the texts of those articles and rulings only, and if it is not there I will say it is not found.</string>
+    <string name="ai_field_hint">Type here</string>
+    <string name="ai_mic">Microphone</string>
     <string name="ai_hint">Write your question</string>
     <string name="ai_hint_female">Write your question</string>
     <string name="ai_send">Send</string>

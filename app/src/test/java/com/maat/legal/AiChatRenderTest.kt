@@ -61,6 +61,7 @@ class AiChatRenderTest {
         banner = activity.getString(R.string.ai_banner),
         intro = activity.getString(R.string.ai_intro),
         hint = activity.getString(R.string.ai_hint),
+        micLabel = activity.getString(R.string.ai_mic),
         sendLabel = activity.getString(R.string.ai_send),
         clearLabel = activity.getString(R.string.ai_clear),
         thinkingLine = activity.getString(R.string.ai_thinking),
@@ -72,6 +73,7 @@ class AiChatRenderTest {
         override fun onInputChange(text: String) {}
         override fun onSend() {}
         override fun onClear() {}
+        override fun onMic() {}
     }
 
     /** بيبني شاشة فاضية بحالة معيّنة، وبيرسمها، وبيرجّع الصورة. / Builds a screen on a given state, draws it, returns the picture. */

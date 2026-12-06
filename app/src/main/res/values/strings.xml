@@ -1003,6 +1003,8 @@
     <string name="ai_title">المساعد</string>
     <string name="ai_banner">المحادثة بتتبعت لجوجل</string>
     <string name="ai_intro">اسأل عن مادة أو حكم من اللي في التطبيق. الإجابة بتيجي من نصوص المواد والأحكام بس، ولو مش موجودة هقولك مش لاقيها.</string>
+    <string name="ai_field_hint">اكتب هنا</string>
+    <string name="ai_mic">الميكروفون</string>
     <string name="ai_hint">اكتب سؤالك</string>
     <string name="ai_hint_female">اكتبي سؤالك</string>
     <string name="ai_send">أرسل</string>
