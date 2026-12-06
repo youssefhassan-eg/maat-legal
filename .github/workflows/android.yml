@@ -67,7 +67,22 @@ jobs:
           [ "${#KEY}" -ge 30 ] || { echo "::error::api key is too short (${#KEY} chars)"; exit 1; }
           echo "Firebase client config OK: project $PROJECT, package $PKG"
 
+      # Robolectric downloads the Android 14 runtime jar from Maven while the tests run; a network
+      # drop there failed 269 of 278 tests with an IOException that had nothing to do with the code.
+      # Stage the exact jar once here, verify it, and let Robolectric read it from disk.
+      # Robolectric بينزّل جرة أندرويد ١٤ وقت تشغيل الاختبارات. بننزّلها مرة واحدة هنا ونتحقق منها،
+      # والاختبارات بتقراها من القرص بدل الشبكة.
+      - name: Stage the Robolectric Android runtime
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/robolectric"
+          JAR=android-all-instrumented-14-robolectric-10818077-i7.jar
+          curl -fsSL -o "$RUNNER_TEMP/robolectric/$JAR" "https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/14-robolectric-10818077-i7/$JAR"
+          echo "3fdac2d463f431c6b8d83b9d0ca739e795de75fffedee648c6761bd4bd864701  $RUNNER_TEMP/robolectric/$JAR" | sha256sum -c -
+
       - name: Unit tests
+        env:
+          ROBOLECTRIC_OFFLINE_DIR: ${{ runner.temp }}/robolectric
         run: ./gradlew testDebugUnitTest --stacktrace
 
       - name: Debug APK and unsigned release bundle

@@ -73,6 +73,18 @@ android {
             it.forkEvery = 1
             it.maxHeapSize = "320m"
             it.jvmArgs("-XX:MaxMetaspaceSize=160m", "-XX:+UseSerialGC")
+            // Robolectric بينزّل جرة أندرويد ١٤ من Maven وقت تشغيل الاختبارات. لو الشبكة وقعت
+            // في اللحظة دي، الطقم كله بيفشل بـIOException مش عشان الكود. الـCI بينزّل الجرة
+            // مرة واحدة ويحدد مكانها هنا، فRobolectric بيقراها من القرص.
+            // Robolectric downloads the Android 14 runtime jar from Maven while the tests run. If
+            // the network drops at that moment the whole suite fails with an IOException that has
+            // nothing to do with the code. CI stages the jar once and points here, so Robolectric
+            // reads it from disk instead.
+            val robolectricDir = System.getenv("ROBOLECTRIC_OFFLINE_DIR")
+            if (!robolectricDir.isNullOrBlank()) {
+                it.systemProperty("robolectric.offline", "true")
+                it.systemProperty("robolectric.dependency.dir", robolectricDir)
+            }
         }
     }
 

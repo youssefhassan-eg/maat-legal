@@ -8,6 +8,7 @@ import com.maat.legal.ui.AboutActivity
 import com.maat.legal.lessons.SignedInUser
 import com.maat.legal.lessons.SubmissionService
 import com.maat.legal.ui.SettingsActivity
+import com.maat.legal.ui.SourcesActivity
 import com.maat.legal.util.ThemeManager
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -36,6 +37,19 @@ class ThemeRenderTest {
         while (System.currentTimeMillis() < end) { org.robolectric.shadows.ShadowLooper.idleMainLooper(); Thread.sleep(50) }
     }
     private val ctx get() =androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+
+    /**
+     * صفحة المصادر الجديدة، في الوضعين، عشان تتراجع بالعين زي باقي الشاشات.
+     * The new sources page, in both modes, so it can be reviewed by eye like the other screens.
+     */
+    @Test fun sourcesPage() {
+        for (m in listOf(ThemeManager.MODE_DARK, ThemeManager.MODE_LIGHT)) {
+            ThemeManager.setMode(ctx, m); ThemeManager.setFontStep(ctx, 1)
+            val s = Robolectric.buildActivity(SourcesActivity::class.java).setup().get(); settle(300)
+            shot(s, "sources_" + m)
+        }
+        ThemeManager.setMode(ctx, ThemeManager.MODE_DARK)
+    }
 
     /**
      * سمة واحدة بمتغيرين: الداكنة (كحلي وذهبي) والفاتحة (ذهبي وأبيض)، والرئيسية والإعدادات
