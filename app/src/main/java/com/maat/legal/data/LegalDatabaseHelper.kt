@@ -4,7 +4,6 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
-import android.database.sqlite.SQLiteOpenHelper
 import com.maat.legal.model.LawArticle
 import com.maat.legal.model.LawDocument
 import com.maat.legal.model.LawSection
@@ -24,150 +23,22 @@ import com.maat.legal.util.ArabicTextNormalizer
  * ("تظلم" must find "التظلمات"), which token-based FTS cannot do. Do not add an
  * index on normalized_text, a leading-wildcard LIKE will not use it.
  */
-class LegalDatabaseHelper private constructor(context: Context) :
-    SQLiteOpenHelper(context.applicationContext, DB_NAME, null, DB_VERSION) {
+class LegalDatabaseHelper private constructor(context: Context) {
 
     private val appContext: Context = context.applicationContext
 
-    init {
-        // WAL: القراءة مش بتاخد قفل الكتابة، فالقراءة اللي بتعملها الشاشة مش بتستنى كتابة طويلة.
-        // WAL: a read no longer takes the write lock, so a screen's read does not wait behind a long
-        // write.
-        try { setWriteAheadLoggingEnabled(true) } catch (e: Throwable) { }
-    }
+    /** الاتصال والمخطط في [MaatDatabase]؛ الكلاس ده بقى قراءة وكتابة بس. */
+    /** The connection and the schema live in [MaatDatabase]; this class is reads and writes only. */
+    private val db: MaatDatabase = MaatDatabase.getInstance(appContext)
 
-    // أي فتح لقاعدة البيانات بيمر من هنا، فده المكان الوحيد اللي محتاج الحارس.
-    // Every database open passes through here, so this is the one place the guard needs.
-    override fun getReadableDatabase(): SQLiteDatabase {
-        com.maat.legal.util.DbThreadGuard.check()
-        return super.getReadableDatabase()
-    }
+    // نفس الاسمين اللي كانوا جايين من SQLiteOpenHelper، فكل الاستعلامات تحت مابتغيرتش، والحارس
+    // بيفضل في مكان واحد جوه MaatDatabase.
+    // The same two names SQLiteOpenHelper used to give, so every query below stays untouched, and
+    // the guard stays in one place inside MaatDatabase.
+    val readableDatabase: SQLiteDatabase get() = db.readableDatabase
+    val writableDatabase: SQLiteDatabase get() = db.writableDatabase
 
-    override fun getWritableDatabase(): SQLiteDatabase {
-        com.maat.legal.util.DbThreadGuard.check()
-        return super.getWritableDatabase()
-    }
-
-    override fun onConfigure(db: SQLiteDatabase) {
-        super.onConfigure(db)
-        db.setForeignKeyConstraintsEnabled(true)
-    }
-
-    override fun onCreate(db: SQLiteDatabase) {
-        createSchema(db)
-    }
-
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // User data is migrated, never dropped.
-        if (oldVersion < 2) {
-            db.execSQL("ALTER TABLE saved_memos ADD COLUMN sender_capacity TEXT NOT NULL DEFAULT ''")
-        }
-        // Only the static tables are dropped. favorites and saved_memos are user
-        // data and are re-pointed at the new article rows after the re-seed.
-        db.execSQL("DROP TABLE IF EXISTS articles")
-        db.execSQL("DROP TABLE IF EXISTS laws")
-        db.execSQL("DROP TABLE IF EXISTS memo_templates")
-        db.execSQL("DROP TABLE IF EXISTS legal_cases")
-        createSchema(db)
-    }
-
-    private fun createSchema(db: SQLiteDatabase) {
-        db.execSQL(
-            "CREATE TABLE IF NOT EXISTS laws (" +
-                "law_id TEXT PRIMARY KEY, " +
-                "law_title TEXT NOT NULL, " +
-                "hierarchy_level INTEGER NOT NULL, " +
-                "hierarchy_label TEXT NOT NULL, " +
-                "last_updated TEXT NOT NULL, " +
-                "instrument TEXT NOT NULL DEFAULT '', " +
-                "section TEXT NOT NULL DEFAULT '', " +
-                "section_order INTEGER NOT NULL DEFAULT 99, " +
-                "total_articles INTEGER NOT NULL DEFAULT 0, " +
-                "source_note TEXT NOT NULL DEFAULT '', " +
-                "source_url TEXT NOT NULL DEFAULT '', " +
-                "source_official INTEGER NOT NULL DEFAULT -1, " +
-                "last_verified_at TEXT NOT NULL DEFAULT '', " +
-                "status_line TEXT NOT NULL DEFAULT '', " +
-                "status_warn INTEGER NOT NULL DEFAULT 0, " +
-                "notices TEXT NOT NULL DEFAULT '', " +
-                "verification TEXT NOT NULL DEFAULT '')"
-        )
-
-        db.execSQL(
-            "CREATE TABLE IF NOT EXISTS articles (" +
-                "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                "law_id TEXT NOT NULL, " +
-                "article_number TEXT NOT NULL, " +
-                "article_number_search TEXT NOT NULL, " +
-                "chapter TEXT NOT NULL, " +
-                "text TEXT NOT NULL, " +
-                "normalized_text TEXT NOT NULL, " +
-                "normalized_chapter TEXT NOT NULL, " +
-                "sort_order INTEGER NOT NULL, " +
-                "footnotes TEXT NOT NULL DEFAULT '', " +
-                "marker TEXT NOT NULL DEFAULT '', " +
-                "note TEXT NOT NULL DEFAULT '', " +
-                "amendment_text TEXT NOT NULL DEFAULT '', " +
-                "amend_history TEXT NOT NULL DEFAULT '', " +
-                "FOREIGN KEY(law_id) REFERENCES laws(law_id) ON DELETE CASCADE)"
-        )
-        db.execSQL("CREATE INDEX IF NOT EXISTS idx_articles_law_id ON articles(law_id)")
-        db.execSQL("CREATE INDEX IF NOT EXISTS idx_articles_number ON articles(article_number_search)")
-
-        db.execSQL(
-            "CREATE TABLE IF NOT EXISTS favorites (" +
-                "law_id TEXT NOT NULL, " +
-                "article_number TEXT NOT NULL, " +
-                "saved_at INTEGER NOT NULL, " +
-                "PRIMARY KEY(law_id, article_number))"
-        )
-
-        db.execSQL(
-            "CREATE TABLE IF NOT EXISTS memo_templates (" +
-                "template_id TEXT PRIMARY KEY, " +
-                "category TEXT NOT NULL, " +
-                "title TEXT NOT NULL, " +
-                "default_recipient_hint TEXT NOT NULL, " +
-                "header_formula TEXT NOT NULL, " +
-                "body_structure TEXT NOT NULL, " +
-                "closing_formula TEXT NOT NULL)"
-        )
-
-        db.execSQL(
-            "CREATE TABLE IF NOT EXISTS saved_memos (" +
-                "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                "template_id TEXT NOT NULL, " +
-                "title TEXT NOT NULL, " +
-                "sender_name TEXT NOT NULL, " +
-                "sender_capacity TEXT NOT NULL DEFAULT '', " +
-                "organization TEXT NOT NULL, " +
-                "recipient TEXT NOT NULL, " +
-                "facts TEXT NOT NULL, " +
-                "attached_articles TEXT NOT NULL, " +
-                "date_prefix TEXT NOT NULL, " +
-                "date_day TEXT NOT NULL, " +
-                "date_month TEXT NOT NULL, " +
-                "date_year TEXT NOT NULL, " +
-                "full_rendered_text TEXT NOT NULL, " +
-                "pdf_file_path TEXT, " +
-                "created_at INTEGER NOT NULL, " +
-                "updated_at INTEGER NOT NULL)"
-        )
-
-        db.execSQL(
-            "CREATE TABLE IF NOT EXISTS legal_cases (" +
-                "case_id TEXT PRIMARY KEY, " +
-                "court TEXT NOT NULL, " +
-                "year TEXT NOT NULL, " +
-                "category TEXT NOT NULL, " +
-                "title TEXT NOT NULL, " +
-                "facts TEXT NOT NULL, " +
-                "defenses TEXT NOT NULL, " +
-                "legal_basis TEXT NOT NULL, " +
-                "ruling TEXT NOT NULL, " +
-                "normalized_search TEXT NOT NULL)"
-        )
-    }
+    fun close() = db.close()
 
     // ---------------------------------------------------------------- laws
 

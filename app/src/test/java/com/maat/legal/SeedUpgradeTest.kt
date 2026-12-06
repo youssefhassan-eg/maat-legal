@@ -19,12 +19,22 @@ class SeedUpgradeTest {
 
     private val ctx: Context get() = ApplicationProvider.getApplicationContext()
 
-    /** The helper is a process-wide singleton; tests must not share a handle to a previous test's file. */
+    /**
+     * الاثنين singletons على مستوى العملية: الكلاس اللي بيقرا ويكتب، والاتصال نفسه في MaatDatabase.
+     * الاختبارات مينفعش تشارك مقبض على ملف اختبار قديم، فالاتنين بيتصفّروا هنا.
+     *
+     * Both are process-wide singletons: the read/write class, and the connection itself in
+     * MaatDatabase. Tests must not share a handle to a previous test's file, so both are reset here.
+     */
     @org.junit.Before fun resetSingleton() {
         val f = LegalDatabaseHelper::class.java.getDeclaredField("instance")
         f.isAccessible = true
         (f.get(null) as? LegalDatabaseHelper)?.close()
         f.set(null, null)
+        val g = com.maat.legal.data.MaatDatabase::class.java.getDeclaredField("instance")
+        g.isAccessible = true
+        (g.get(null) as? com.maat.legal.data.MaatDatabase)?.close()
+        g.set(null, null)
     }
 
     /** Builds the on-disk state an installed build 2 leaves behind (DB v2, content version 2). */

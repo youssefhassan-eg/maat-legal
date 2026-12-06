@@ -1,0 +1,175 @@
+package com.maat.legal.data
+
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteOpenHelper
+
+/**
+ * الاتصال بقاعدة البيانات المحلية والمخطط، في مكان واحد. قبل كده كان الاتصال والمخطط والبحث
+ * والمفضلة والمذكرات كلهم في كلاس واحد ٩٠٠ سطر؛ دلوقتي ده الملف الوحيد اللي بيعرف اسم الملف
+ * وإصداره وجداوله، والقراءة والكتابة بيفضلوا عليه هو.
+ *
+ * The local database connection and its schema, in one place. The connection, the schema, the search,
+ * the favourites and the memos used to share one 900-line class; this file is now the only one that
+ * knows the file name, the version and the tables, and every read and write still goes through it.
+ */
+class MaatDatabase private constructor(context: Context) :
+    SQLiteOpenHelper(context.applicationContext, DB_NAME, null, DB_VERSION) {
+
+    init {
+        // WAL: القراءة مش بتاخد قفل الكتابة، فالقراءة اللي بتعملها الشاشة مش بتستنى كتابة طويلة.
+        // WAL: a read no longer takes the write lock, so a screen's read does not wait behind a long
+        // write.
+        try { setWriteAheadLoggingEnabled(true) } catch (e: Throwable) { }
+    }
+
+    // أي فتح لقاعدة البيانات بيمر من هنا، فده المكان الوحيد اللي محتاج الحارس.
+    // Every database open passes through here, so this is the one place the guard needs.
+    override fun getReadableDatabase(): SQLiteDatabase {
+        com.maat.legal.util.DbThreadGuard.check()
+        return super.getReadableDatabase()
+    }
+
+    override fun getWritableDatabase(): SQLiteDatabase {
+        com.maat.legal.util.DbThreadGuard.check()
+        return super.getWritableDatabase()
+    }
+
+    override fun onConfigure(db: SQLiteDatabase) {
+        super.onConfigure(db)
+        db.setForeignKeyConstraintsEnabled(true)
+    }
+
+    override fun onCreate(db: SQLiteDatabase) {
+        createSchema(db)
+    }
+
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        // User data is migrated, never dropped.
+        if (oldVersion < 2) {
+            db.execSQL("ALTER TABLE saved_memos ADD COLUMN sender_capacity TEXT NOT NULL DEFAULT ''")
+        }
+        // Only the static tables are dropped. favorites and saved_memos are user
+        // data and are re-pointed at the new article rows after the re-seed.
+        db.execSQL("DROP TABLE IF EXISTS articles")
+        db.execSQL("DROP TABLE IF EXISTS laws")
+        db.execSQL("DROP TABLE IF EXISTS memo_templates")
+        db.execSQL("DROP TABLE IF EXISTS legal_cases")
+        createSchema(db)
+    }
+
+    private fun createSchema(db: SQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS laws (" +
+                "law_id TEXT PRIMARY KEY, " +
+                "law_title TEXT NOT NULL, " +
+                "hierarchy_level INTEGER NOT NULL, " +
+                "hierarchy_label TEXT NOT NULL, " +
+                "last_updated TEXT NOT NULL, " +
+                "instrument TEXT NOT NULL DEFAULT '', " +
+                "section TEXT NOT NULL DEFAULT '', " +
+                "section_order INTEGER NOT NULL DEFAULT 99, " +
+                "total_articles INTEGER NOT NULL DEFAULT 0, " +
+                "source_note TEXT NOT NULL DEFAULT '', " +
+                "source_url TEXT NOT NULL DEFAULT '', " +
+                "source_official INTEGER NOT NULL DEFAULT -1, " +
+                "last_verified_at TEXT NOT NULL DEFAULT '', " +
+                "status_line TEXT NOT NULL DEFAULT '', " +
+                "status_warn INTEGER NOT NULL DEFAULT 0, " +
+                "notices TEXT NOT NULL DEFAULT '', " +
+                "verification TEXT NOT NULL DEFAULT '')"
+        )
+
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS articles (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "law_id TEXT NOT NULL, " +
+                "article_number TEXT NOT NULL, " +
+                "article_number_search TEXT NOT NULL, " +
+                "chapter TEXT NOT NULL, " +
+                "text TEXT NOT NULL, " +
+                "normalized_text TEXT NOT NULL, " +
+                "normalized_chapter TEXT NOT NULL, " +
+                "sort_order INTEGER NOT NULL, " +
+                "footnotes TEXT NOT NULL DEFAULT '', " +
+                "marker TEXT NOT NULL DEFAULT '', " +
+                "note TEXT NOT NULL DEFAULT '', " +
+                "amendment_text TEXT NOT NULL DEFAULT '', " +
+                "amend_history TEXT NOT NULL DEFAULT '', " +
+                "FOREIGN KEY(law_id) REFERENCES laws(law_id) ON DELETE CASCADE)"
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_articles_law_id ON articles(law_id)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_articles_number ON articles(article_number_search)")
+
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS favorites (" +
+                "law_id TEXT NOT NULL, " +
+                "article_number TEXT NOT NULL, " +
+                "saved_at INTEGER NOT NULL, " +
+                "PRIMARY KEY(law_id, article_number))"
+        )
+
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS memo_templates (" +
+                "template_id TEXT PRIMARY KEY, " +
+                "category TEXT NOT NULL, " +
+                "title TEXT NOT NULL, " +
+                "default_recipient_hint TEXT NOT NULL, " +
+                "header_formula TEXT NOT NULL, " +
+                "body_structure TEXT NOT NULL, " +
+                "closing_formula TEXT NOT NULL)"
+        )
+
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS saved_memos (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "template_id TEXT NOT NULL, " +
+                "title TEXT NOT NULL, " +
+                "sender_name TEXT NOT NULL, " +
+                "sender_capacity TEXT NOT NULL DEFAULT '', " +
+                "organization TEXT NOT NULL, " +
+                "recipient TEXT NOT NULL, " +
+                "facts TEXT NOT NULL, " +
+                "attached_articles TEXT NOT NULL, " +
+                "date_prefix TEXT NOT NULL, " +
+                "date_day TEXT NOT NULL, " +
+                "date_month TEXT NOT NULL, " +
+                "date_year TEXT NOT NULL, " +
+                "full_rendered_text TEXT NOT NULL, " +
+                "pdf_file_path TEXT, " +
+                "created_at INTEGER NOT NULL, " +
+                "updated_at INTEGER NOT NULL)"
+        )
+
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS legal_cases (" +
+                "case_id TEXT PRIMARY KEY, " +
+                "court TEXT NOT NULL, " +
+                "year TEXT NOT NULL, " +
+                "category TEXT NOT NULL, " +
+                "title TEXT NOT NULL, " +
+                "facts TEXT NOT NULL, " +
+                "defenses TEXT NOT NULL, " +
+                "legal_basis TEXT NOT NULL, " +
+                "ruling TEXT NOT NULL, " +
+                "normalized_search TEXT NOT NULL)"
+        )
+
+    }
+
+
+    companion object {
+        const val DB_NAME = "maat_legal.db"
+
+        /** 2: saved_memos.sender_capacity added. */
+        const val DB_VERSION = 6
+
+        @Volatile
+        private var instance: MaatDatabase? = null
+
+        fun getInstance(context: Context): MaatDatabase =
+            instance ?: synchronized(this) {
+                instance ?: MaatDatabase(context).also { instance = it }
+            }
+    }
+}
