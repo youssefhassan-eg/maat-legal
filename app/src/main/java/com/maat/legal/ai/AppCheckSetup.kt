@@ -115,24 +115,83 @@ object AppCheckSetup {
     fun noteRejection(t: Throwable) {
         val ctx = appContext ?: return
         if (rejectionReported) return
-        val message = t.message.orEmpty()
-        val denied = message.contains("PERMISSION_DENIED") ||
-            message.contains("Missing or insufficient permissions")
-        if (!denied) return
+        if (!isRejection(t)) return
         rejectionReported = true
-        val line = if (status == Status.NO_TOKEN) {
-            // مفيش توكن أصلاً، فالسطر بيقول إزاي يتبعت البناء بالتوكن.
-            // There is no token at all, so the line says how to send a build with one.
-            "مفيش توكن App Check في البناء، فكل طلب للسحابة هيترفض. ابعت البناء بـ-PMAAT_APP_CHECK_DEBUG_TOKEN=<token>."
-        } else {
-            // التوكن كامل في الـdebug عشان يتسجل، ومقنّع في الإصدار.
-            // The token is whole in a debug build so it can be registered, and masked in a release.
-            val value = token()
-            val shown = if (BuildConfig.DEBUG && value.isNotEmpty()) value else masked(value)
+        // التوكن كامل في الـdebug عشان يتسجل، ومقنّع في الإصدار.
+        // The token is whole in a debug build so it can be registered, and masked in a release.
+        val value = token()
+        val shown = if (BuildConfig.DEBUG && value.isNotEmpty()) value else masked(value)
+        com.maat.legal.util.ErrorLog.note(ctx, "appcheck", rejectionLine(status, shown))
+    }
+
+    /**
+     * هل الخطأ رفض من الخدمة (صلاحيات أو App Check) مش مشكلة شبكة؟ بيدوّر في سلسلة الأسباب كلها،
+     * لأن الـSDK بيلف الخطأ الأصلي جوه واحد تاني، والرسالة الخام عمرها ما بتوصل للمستخدم.
+     *
+     * Is the failure a refusal from the service (permissions or App Check) rather than a network
+     * problem? It walks the whole cause chain, because the SDK wraps the original error inside
+     * another one, and the raw message never reaches the user.
+     */
+    fun isRejection(t: Throwable): Boolean {
+        var c: Throwable? = t
+        var depth = 0
+        while (c != null && depth < 8) {
+            val m = c.message.orEmpty()
+            if (m.contains("PERMISSION_DENIED") ||
+                m.contains("Missing or insufficient permissions") ||
+                m.contains("UNAUTHENTICATED") ||
+                m.contains("App Check", true) ||
+                m.contains("AppCheck", true)
+            ) return true
+            c = c.cause
+            depth++
+        }
+        return false
+    }
+
+    /**
+     * المساعد مقفول في البناء ده؟ بيحصل لما App Check متوقف في نسخة الإصدار: مفيش توكن، فالسيرفر
+     * هيرفض كل طلب، والشاشة بتقول الكلام ده قبل ما تبعت أي حاجة.
+     *
+     * Is the assistant switched off in this build? That happens when App Check is off in a release:
+     * with no token the server refuses every call, so the screen says so before sending anything.
+     */
+    fun assistantBlocked(): Boolean = status == Status.RELEASE_OFF
+
+    /**
+     * سطر «سجل الأخطاء» لما الشاشة تمنع الطلب بنفسها: بيقول إن الطلب ماتبعتش أصلاً وإن السبب إن
+     * App Check متوقف في الإصدار — مختلف عن سطر «الطلب اترفض» اللي بيتكتب لما السيرفر يرد.
+     *
+     * The "سجل الأخطاء" line for when the screen blocks the request itself: it says the request was
+     * never sent and that App Check is off in the release — different from the "request refused" line
+     * written when the server answers.
+     */
+    fun noteAssistantOff(context: android.content.Context) {
+        com.maat.legal.util.ErrorLog.note(
+            context, "appcheck",
+            "المساعد مقفول في النسخة دي: App Check متوقف في نسخة الإصدار (مفيش توكن)، والطلب ماتبعتش. " +
+                "القوانين والبحث والمذكرات شغالين."
+        )
+    }
+
+    /**
+     * سطر الرفض حسب الحالة: «متوقف في الإصدار» و«مفيش توكن في البناء» و«توكن مش مسجّل» تلاتة
+     * مختلفين، عشان اللي بيقرا السجل يعرف المشكلة من غير تخمين.
+     *
+     * The refusal line by state: "off in the release", "no token in the build" and "token not
+     * registered" are three different lines, so whoever reads the log knows the problem without
+     * guessing.
+     */
+    internal fun rejectionLine(s: Status, shown: String): String = when (s) {
+        Status.RELEASE_OFF ->
+            "الطلب اترفض وApp Check متوقف في نسخة الإصدار: مفيش توكن في البناء، فالمساعد مش شغال " +
+                "في النسخة دي. القوانين والبحث والمذكرات شغالين."
+        Status.NO_TOKEN ->
+            "مفيش توكن App Check في البناء، فكل طلب للسحابة هيترفض. " +
+                "ابعت البناء بـ-PMAAT_APP_CHECK_DEBUG_TOKEN=<token>."
+        else ->
             "الطلب اترفض (PERMISSION_DENIED) والسبب على الأغلب App Check: التوكن $shown مش مسجّل. " +
                 "سجّله في Firebase console ← App Check ← Apps ← Manage debug tokens، وبعدها اقفل التطبيق وافتحه."
-        }
-        com.maat.legal.util.ErrorLog.note(ctx, "appcheck", line)
     }
 
     /**

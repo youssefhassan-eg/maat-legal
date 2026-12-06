@@ -5,6 +5,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.lifecycleScope
 import com.maat.legal.R
 import com.maat.legal.ai.AiAnswerer
+import com.maat.legal.ai.AppCheckSetup
 import com.maat.legal.ai.AiConfig
 import com.maat.legal.ai.AiGrounding
 import com.maat.legal.ai.AiPrompt
@@ -83,6 +84,17 @@ class AiChatActivity : BaseActivity() {
             AccessibilityHelper.announce(this, getString(R.string.ai_limit_done))
             return
         }
+        // App Check متوقف في نسخة الإصدار، فالسيرفر هيرفض كل طلب. الشاشة بتقول ده قبل ما تبعت
+        // أي حاجة، والسؤال بيفضل في الحقل عشان مايتوهش.
+        // App Check is off in a release, so the server would refuse every call. The screen says so
+        // before sending anything, and the question stays in the field so it is not lost.
+        if (AppCheckSetup.assistantBlocked()) {
+            uiState.busy = false
+            uiState.status = getString(R.string.ai_not_in_release)
+            AccessibilityHelper.announce(this, uiState.status)
+            AppCheckSetup.noteAssistantOff(this)
+            return
+        }
         uiState.input = ""
         uiState.busy = true
         uiState.status = ""
@@ -92,10 +104,21 @@ class AiChatActivity : BaseActivity() {
             val answer = try {
                 answerer.answer(question, grounded.context)
             } catch (e: Throwable) {
-                // فشل الشبكة أو الخدمة: رسالة عربية واضحة وكود الخطأ، مش رسالة خام.
-                // A network or service failure: a clear Arabic line and the code, never a raw error.
                 uiState.busy = false
-                uiState.status = getString(R.string.ai_failed, failureCode(e))
+                if (AppCheckSetup.isRejection(e)) {
+                    // رفض من الخدمة (App Check): رسالة عربية بتقول إن المساعد مش متاح وباقي التطبيق
+                    // شغال، والتفاصيل بتتكتب في «سجل الأخطاء» بس — مفيش رسالة Firebase خام للمستخدم.
+                    // A refusal from the service (App Check): an Arabic line saying the assistant is
+                    // unavailable and the rest of the app works; the details go to "سجل الأخطاء" only,
+                    // and no raw Firebase message reaches the user.
+                    AppCheckSetup.noteRejection(e)
+                    uiState.status = getString(R.string.ai_rejected)
+                    AccessibilityHelper.announce(this, uiState.status)
+                } else {
+                    // فشل الشبكة أو الخدمة: رسالة عربية واضحة وكود الخطأ، مش رسالة خام.
+                    // A network or service failure: a clear Arabic line and the code, never a raw error.
+                    uiState.status = getString(R.string.ai_failed, failureCode(e))
+                }
                 return@launch
             }
             askedThisSession += 1

@@ -1017,6 +1017,8 @@
     <string name="ai_empty_female">مفيش رسايل لسه. اكتبي سؤالك تحت.</string>
     <string name="ai_limit_done">خلص حدك النهاردة، جرّب بكرة</string>
     <string name="ai_remaining">فاضل لك %1$s سؤال النهاردة</string>
+    <string name="ai_not_in_release">المساعد مش متاح في النسخة دي حاليًا. كل باقي التطبيق شغال عادي.</string>
+    <string name="ai_rejected">المساعد مش متاح دلوقتي: الخدمة رفضت الطلب. باقي التطبيق شغال عادي، وجرّب تاني بعد شوية.</string>
     <string name="ai_failed">تعذر الوصول للمساعد دلوقتي (%1$s). جرّب تاني.</string>
     <string name="ai_no_source">مش لاقي ده في المصادر</string>
     <string name="ai_sources">المصادر: %1$s</string>

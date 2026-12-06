@@ -61,6 +61,35 @@ class AppCheckSetupTest {
         assertEquals("****", AppCheckSetup.masked("abc"))
     }
 
+    @Test fun aRefusalIsToldApartFromANetworkFailure() {
+        // الرفض ممكن ييجي ملفوف جوه خطأ تاني، والقاعدة بتدوّر في السلسلة كلها.
+        // A refusal can arrive wrapped inside another error, so the rule walks the whole chain.
+        val wrapped = RuntimeException("call failed", IllegalStateException("PERMISSION_DENIED: App Check token invalid"))
+        assertTrue(AppCheckSetup.isRejection(wrapped))
+        assertTrue(AppCheckSetup.isRejection(IllegalStateException("App Check failed")))
+        // والشبكة مش رفض: بتفضل رسالة الشبكة العادية بكودها.
+        // A network problem is not a refusal: it keeps the ordinary network line with its code.
+        assertFalse(AppCheckSetup.isRejection(java.io.IOException("timeout")))
+        assertFalse(AppCheckSetup.isRejection(RuntimeException("Unable to resolve host")))
+    }
+
+    @Test fun theThreeRefusalLinesSayThreeDifferentThings() {
+        val off = AppCheckSetup.rejectionLine(AppCheckSetup.Status.RELEASE_OFF, "****")
+        val noToken = AppCheckSetup.rejectionLine(AppCheckSetup.Status.NO_TOKEN, "****")
+        val notRegistered = AppCheckSetup.rejectionLine(AppCheckSetup.Status.INSTALLED, "4E93****FCBE")
+        // «متوقف في الإصدار» مش زي «الطلب اترفض»: كل واحد بيقول حاجة مختلفة.
+        // "Off in the release" is not the same as "the request was refused": each says something else.
+        assertTrue(off.contains("متوقف في نسخة الإصدار"))
+        assertTrue(noToken.contains("مفيش توكن"))
+        assertTrue(notRegistered.contains("الطلب اترفض"))
+        assertFalse(off == noToken)
+        assertFalse(off == notRegistered)
+        assertFalse(noToken == notRegistered)
+        // والرفض العادي بيقنّع التوكن زي ما هو.
+        // The ordinary refusal keeps the token masked as it is.
+        assertTrue(notRegistered.contains("4E93****FCBE"))
+    }
+
     @Test fun aMissingTokenSaysSoInTheErrorLogLines() {
         AppCheckSetup.install("")
         val lines = AppCheckSetup.diagnosticLines()

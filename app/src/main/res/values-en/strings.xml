@@ -974,6 +974,8 @@
     <string name="ai_empty_female">Nothing here yet. Write your question below.</string>
     <string name="ai_limit_done">Your limit is done for today, try again tomorrow</string>
     <string name="ai_remaining">%1$s questions left for you today</string>
+    <string name="ai_not_in_release">The assistant is not available in this build for now. Everything else in the app works.</string>
+    <string name="ai_rejected">The assistant is not available right now: the service refused the request. The rest of the app works; try again in a while.</string>
     <string name="ai_failed">The assistant could not be reached just now (%1$s). Try again.</string>
     <string name="ai_no_source">Not found in the sources</string>
     <string name="ai_sources">Sources: %1$s</string>
