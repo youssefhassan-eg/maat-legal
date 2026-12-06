@@ -397,6 +397,10 @@ Publishing steps are in [PUBLISH.md](PUBLISH.md).
 
 Tag note: the tags `v19` through `v25` all pointed at commit `7860597`, which is the version 17 code, so those tags were deleted and each release now sits on a tag from `v19-apk` to `v25-apk`, with its download under the new tag, such as `releases/download/v19-apk/maat-v19.apk`. The file attached to each release is the real build of that version. The v23 and v27 sources also sit inside bundle files on the `v23-source` and `v27-source` branches. Version 29 is published in Releases, `main` holds the code that is published now, and the `v29` tag is the published version. The `v17` tag is accurate because it really points at the 0.1.16 code. The `v26` tag points at the same commit `7860597`, that is the 0.1.16 code and not the 0.1.26 code, and it has been left as it is rather than corrected. The `v27` tag points at a documentation commit on `main`, not at the 27 code; the complete 27 source is in `1-maat-v27-source.bundle` on the `v27-source` branch, opened with the two commands above.
 
+**القاعدة من `v30` ورايح:** تاج واحد لكل إصدار على كوميت البناء نفسه، والوسوم اللي قبل `v30` تاريخية ومش بتشاور بالضرورة على كود نسختها.
+
+**From `v30` on:** one tag per release, on the commit that built it. Tags before `v30` are historical and do not necessarily point at their version's code.
+
 ---
 
 ## الخصوصية · Privacy
