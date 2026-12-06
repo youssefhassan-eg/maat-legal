@@ -22,10 +22,16 @@ class ArticleActivity : BaseActivity() {
     /** Whether this article is in the reader's favorites; the button follows it. */
     private val favorite = mutableStateOf(false)
 
-    /** للاختبارات: أجزاء المادة اللي الشاشة بترسمها، عشان الاختبار يقرا اللي بيتعرض مش الـviews. */
-    /** For tests: the article parts the screen draws, so a test reads what is shown, not the views. */
-    val renderedParts: List<String>
-        get() = article?.let { ArticleActions.articleParts(this, it).map { p -> p.text } }.orEmpty()
+    /**
+     * أجزاء المادة اللي الشاشة بترسمها، محسوبة بره الخيط الرئيسي مرة واحدة ومحفوظة. قبل كده
+     * كانت بتتحسب وقت القراءة، فكانت بتقرا قاعدة البيانات على الخيط الرئيسي.
+     *
+     * The article parts the screen draws, worked out off the main thread once and kept. They used to
+     * be computed on read, which read the database on the main thread.
+     */
+    internal var renderedParts: List<String> = emptyList()
+        private set
+    private var parts: List<ArticleActions.ArticlePart> = emptyList()
 
     /** صح لما المادة وحالة التفضيل يوصلوا من قاعدة البيانات. / True once the article and its favourite state are in. */
     internal var loaded: Boolean = false
@@ -45,6 +51,12 @@ class ArticleActivity : BaseActivity() {
             val isFavorite = found?.let {
                 runCatching { db.isFavorite(it.lawId, it.articleNumber) }.getOrDefault(false)
             } ?: false
+            // أجزاء المادة (الملاحظة، الحالة، النص، الهوامش، التعديل، المصدر، التنبيه، رابط الجريدة)
+            // بتتحسب هنا بره الخيط الرئيسي، والشاشة بترسمها زي ما هي.
+            // The article parts (note, status, text, footnotes, amendment, provenance, disclaimer,
+            // gazette link) are worked out here off the main thread, and the screen draws them as is.
+            val builtParts = found?.let { runCatching { ArticleActions.articleParts(this, it) }.getOrDefault(emptyList()) }
+                ?: emptyList()
             com.maat.legal.util.AppExecutors.main {
                 if (isFinishing || isDestroyed) return@main
                 if (found == null) {
@@ -55,12 +67,15 @@ class ArticleActivity : BaseActivity() {
                 article = found
                 title = found.displayNumber
                 favorite.value = isFavorite
+                parts = builtParts
+                renderedParts = builtParts.map { it.text }
                 setContentView(ComposeView(this).apply {
                     setContent {
                         MaatTheme {
                             ArticleScreen(
                                 context = this@ArticleActivity,
                                 article = found,
+                                parts = parts,
                                 isFavorite = favorite.value,
                                 onFavorite = { toggleFavorite() },
                                 onMore = { ArticleActions.showSheet(this@ArticleActivity, found) }

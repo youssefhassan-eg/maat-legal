@@ -14,11 +14,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -32,8 +27,6 @@ import androidx.compose.ui.unit.sp
 import com.maat.legal.R
 import com.maat.legal.model.LawArticle
 import com.maat.legal.ui.ArticleActions
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 /**
  * One article, full screen: the heading, then every part of the article as its own readable
@@ -45,20 +38,16 @@ import kotlinx.coroutines.withContext
 fun ArticleScreen(
     context: Context,
     article: LawArticle,
+    parts: List<ArticleActions.ArticlePart>,
     isFavorite: Boolean,
     onFavorite: () -> Unit,
     onMore: () -> Unit
 ) {
     val c = LocalMaatColors.current
-    // أجزاء المادة بتتقرا من قاعدة البيانات بره الخيط الرئيسي، والشاشة بترسم أول ما توصل.
-    // The article parts are read from the database off the main thread, and the screen draws when
-    // they arrive.
-    var parts by remember(article.lawId, article.articleNumber) {
-        mutableStateOf<List<ArticleActions.ArticlePart>>(emptyList())
-    }
-    LaunchedEffect(article.lawId, article.articleNumber) {
-        parts = withContext(Dispatchers.IO) { ArticleActions.articleParts(context, article) }
-    }
+    // أجزاء المادة بتيجي جاهزة من الشاشة اللي قرأتها بره الخيط الرئيسي، فمفيش أي قراءة لقاعدة
+    // البيانات وقت الرسم.
+    // The article parts arrive ready from the screen that read them off the main thread, so nothing
+    // touches the database while drawing.
     val gazetteDesc = stringResource(R.string.gazette_link_desc)
     Column(Modifier.fillMaxSize()) {
         LazyColumn(
