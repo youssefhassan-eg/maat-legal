@@ -37,16 +37,16 @@ class QbankActivity : BaseActivity() {
     internal var rows: List<QbankRow> = emptyList()
         private set
 
+    /** صح لما الفهرس والأسماء يبقوا جاهزين. / True once the index and the titles are in. */
+    internal var loaded: Boolean = false
+        private set
+
     internal lateinit var uiState: QbankUiState
     internal lateinit var actions: com.maat.legal.ui.compose.QbankActions
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         title = getString(R.string.qbank_title)
-        entries = loadEntries()
-        titles = runCatching {
-            LegalDatabaseHelper.getInstance(this).getLaws().associate { it.lawId to it.lawTitle }
-        }.getOrDefault(emptyMap())
         uiState = QbankUiState(
             heading = getString(R.string.qbank_title),
             intro = getString(R.string.qbank_intro),
@@ -60,6 +60,21 @@ class QbankActivity : BaseActivity() {
             view.setContent { MaatTheme { QbankScreen(uiState, actions) } }
         })
         render("")
+        // الفهرس وأسماء القوانين بيتقروا بره الخيط الرئيسي، والشاشة بتترسم فاضية وبعدين تتملى.
+        // The index and the law titles are read off the main thread; the screen draws empty first
+        // and fills in when the work is back.
+        com.maat.legal.util.AppExecutors.diskIO.execute {
+            val loadedEntries = loadEntries()
+            val loadedTitles = runCatching {
+                LegalDatabaseHelper.getInstance(this).getLaws().associate { it.lawId to it.lawTitle }
+            }.getOrDefault(emptyMap())
+            com.maat.legal.util.AppExecutors.main {
+                entries = loadedEntries
+                titles = loadedTitles
+                render(uiState.query)
+                loaded = true
+            }
+        }
     }
 
     /** الفهرس زي ما هو في الملف، ولو الملف مكسور الشاشة بتفضل فاضية مش بتقع. */

@@ -19,8 +19,23 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34])
 class QbankScreenTest {
 
+    /** بينتظر لحد ما الفهرس والأسماء يوصلوا، وبيرجع بعد 10 ثواني لو ما وصلوش. */
+    /** Waits until the index and the titles are in, giving up after ten seconds. */
+    private fun awaitLoad(a: QbankActivity) {
+        val end = System.currentTimeMillis() + 10_000
+        while (!a.loaded && System.currentTimeMillis() < end) {
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            Thread.sleep(20)
+        }
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        org.junit.Assert.assertTrue("the question index loaded", a.loaded)
+    }
+
     @Test fun searchFindsQuestionsAndEveryResultNamesItsArticle() {
         val a = Robolectric.buildActivity(QbankActivity::class.java).setup().get()
+        // الفهرس بيتقري بره الخيط الرئيسي، فبنستنى لحد ما يوصل قبل ما نسأل.
+        // The index is read off the main thread, so we wait for it before asking.
+        awaitLoad(a)
         a.actions.onQueryChange("المحاماة")
         val rows = a.rows
         assertTrue("a common word returns results", rows.isNotEmpty())
@@ -33,6 +48,7 @@ class QbankScreenTest {
 
     @Test fun aQueryThatMatchesNothingLeavesTheScreenEmpty() {
         val a = Robolectric.buildActivity(QbankActivity::class.java).setup().get()
+        awaitLoad(a)
         a.actions.onQueryChange("زززززززز")
         assertEquals(0, a.rows.size)
         // والشاشة لسه شغالة، مش واقعة.
