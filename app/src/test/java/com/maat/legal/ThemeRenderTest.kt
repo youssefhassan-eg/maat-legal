@@ -140,7 +140,10 @@ class ThemeRenderTest {
         shot(a, "th_main_dark_2x")
         val s = Robolectric.buildActivity(SettingsActivity::class.java).setup().get(); settle(300)
         shot(s, "th_settings_dark_2x")
-        assertEquals(2.0f, s.resources.configuration.fontScale /s.applicationContext.resources.configuration.fontScale, 0.01f)
+        // أكبر درجة بتوصل لأعلى سقف، والسقف ده تحت الضعف بعد ملاحظة الدكتور.
+        // The top step reaches the highest cap, and that cap stays under double after the doctor's note.
+        assertEquals(ThemeManager.fontSteps.last(), s.resources.configuration.fontScale /s.applicationContext.resources.configuration.fontScale, 0.01f)
+        assertTrue("the top text size stays under double", ThemeManager.fontSteps.last() < 2.0f)
         ThemeManager.setFontStep(ctx, 1); ThemeManager.setMode(ctx, ThemeManager.MODE_SYSTEM)
     }
 
@@ -194,5 +197,69 @@ class ThemeRenderTest {
     @Test fun aboutWithLogo() {
         val a = Robolectric.buildActivity(AboutActivity::class.java).setup().get()
         shot(a, "th_about")
+    }
+
+    /**
+     * لون التطبيق منفصل عن وضع الإضاءة: كل لون له ستايل فاتح وستايل داكن مختلفين، فالاختيارين مع
+     * بعض بيدّوا أربع توليفات، واختيار اللون بيتحفظ ويغيّر الستايل اللي بيتطبق.
+     *
+     * The app colour is separate from the lighting mode: every colour has a distinct light and dark
+     * style, so the two choices together give four combinations; the choice is stored and it changes
+     * the style that gets applied.
+     */
+    @Test fun theColourIsSeparateFromTheModeAndGivesFourCombinations() {
+        ThemeManager.setColour(ctx, ThemeManager.COLOUR_NAVY)
+        ThemeManager.setMode(ctx, ThemeManager.MODE_DARK)
+        val navyDark = ThemeManager.theme(ctx).style
+        ThemeManager.setMode(ctx, ThemeManager.MODE_LIGHT)
+        val navyLight = ThemeManager.theme(ctx).style
+        ThemeManager.setColour(ctx, ThemeManager.COLOUR_GOLD)
+        val goldLight = ThemeManager.theme(ctx).style
+        ThemeManager.setMode(ctx, ThemeManager.MODE_DARK)
+        val goldDark = ThemeManager.theme(ctx).style
+
+        // الأربع توليفات أربع ستايلات مختلفة، مش ستايل واحد بأربع أسماء.
+        // The four combinations are four different styles, not one style under four names.
+        assertEquals(4, setOf(navyDark, navyLight, goldLight, goldDark).size)
+        assertEquals(ThemeManager.COLOUR_GOLD, ThemeManager.colourKey(ctx))
+
+        // مفتاح قديم أو غلط بيرجع للكحلي، لون التطبيق، مش لسمة عشوائية.
+        // An old or wrong stored key falls back to navy, the app's own colour, never to a random style.
+        ThemeManager.setColour(ctx, "not-a-colour")
+        assertEquals(ThemeManager.COLOUR_NAVY, ThemeManager.colourKey(ctx))
+
+        // البصمة بتتغير مع اللون، وإلا الشاشة مش هتعيد بناء نفسها لما اللون يتغير.
+        // The signature changes with the colour, or the screen would not rebuild when it changes.
+        ThemeManager.setColour(ctx, ThemeManager.COLOUR_NAVY)
+        val navySig = ThemeManager.signature(ctx)
+        ThemeManager.setColour(ctx, ThemeManager.COLOUR_GOLD)
+        assertTrue(navySig != ThemeManager.signature(ctx))
+
+        ThemeManager.setColour(ctx, ThemeManager.COLOUR_NAVY)
+        ThemeManager.setMode(ctx, ThemeManager.MODE_DARK)
+    }
+
+    /**
+     * الأربع توليفات: كحلي وذهبي، كل واحد فاتح وداكن، الرئيسية والإعدادات في كل واحدة. الصور دي هي
+     * اللي تتراجع بالعين، لأن الدكتور أعمى والتأكد من الشكل مسؤولية المراجع.
+     * The four combinations: navy and gold, each light and dark, with the home screen and settings in
+     * each. These pictures are what gets reviewed by eye, since the doctor is blind and checking the
+     * look falls to the reviewer.
+     */
+    @Test fun theFourColourAndModeCombinations() {
+        com.maat.legal.data.AssetJsonLoader(ctx).seedIfNeeded()
+        for (colour in ThemeManager.colours) {
+            for (mode in listOf(ThemeManager.MODE_DARK, ThemeManager.MODE_LIGHT)) {
+                ThemeManager.setColour(ctx, colour.key)
+                ThemeManager.setMode(ctx, mode)
+                ThemeManager.setFontStep(ctx, 1)
+                val a = Robolectric.buildActivity(MainActivity::class.java).setup().get(); settle(2500)
+                shot(a, "combo_" + colour.key + "_" + mode + "_main")
+                val s = Robolectric.buildActivity(SettingsActivity::class.java).setup().get(); settle(300)
+                shot(s, "combo_" + colour.key + "_" + mode + "_settings")
+            }
+        }
+        ThemeManager.setColour(ctx, ThemeManager.COLOUR_NAVY)
+        ThemeManager.setMode(ctx, ThemeManager.MODE_DARK)
     }
 }

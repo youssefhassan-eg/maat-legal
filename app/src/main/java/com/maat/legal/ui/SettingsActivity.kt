@@ -48,6 +48,7 @@ class SettingsActivity : BaseActivity(), SettingsActions {
             university = settings.university,
             faculty = settings.faculty,
             modeLabel = modeLine(),
+            colourLabel = colourLine(),
             fontStatus = fontLine(ThemeManager.fontStep(this)),
             fontStep = ThemeManager.fontStep(this).toFloat(),
             fontSizeLabel = fontSizeLine(ThemeManager.fontStep(this)),
@@ -246,6 +247,32 @@ class SettingsActivity : BaseActivity(), SettingsActions {
             else -> R.string.mode_dark
         }
     )
+
+    /** سطر لون التطبيق: كحلي أو ذهبي. / The app-colour line: navy or gold. */
+    private fun colourLine(): String = getString(ThemeManager.colour(this).nameRes)
+
+    /**
+     * اختيار لون التطبيق. اللون منفصل عن وضع الإضاءة، فكل لون له نسخة فاتحة وداكنة، والشاشة
+     * بتتعاد علشان الستايل الجديد يتطبق.
+     * Picking the app colour. The colour is apart from the lighting mode, so every colour has a
+     * light and a dark version, and the screen is recreated so the new style applies.
+     */
+    override fun onColourPick() {
+        val names = ThemeManager.colours.map { getString(it.nameRes) }.toTypedArray()
+        val checked = ThemeManager.colours.indexOf(ThemeManager.colour(this)).coerceAtLeast(0)
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.theme_color_label)
+            .setSingleChoiceItems(names, checked) { dialog, which ->
+                val key = ThemeManager.colours[which].key
+                dialog.dismiss()
+                if (ThemeManager.colourKey(this) == key) return@setSingleChoiceItems
+                ThemeManager.setColour(this, key)
+                AccessibilityHelper.announce(this, getString(R.string.theme_selected_announce, getString(ThemeManager.colours[which].nameRes)))
+                recreate()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
 
     /** اختيار السمة: فاتح أو داكن، وبعدها الشاشة بتتعاد علشان الألوان تتطبق. */
     /** Pick the theme: light or dark; the screen is recreated so the colours apply. */

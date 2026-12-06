@@ -908,4 +908,37 @@
     <string name="home_avatar_desc">Profile</string>
     <string name="drawer_no_name">A registered account with no name</string>
 
+    <string name="sources_title">Sources</string>
+    <string name="sources_intro">Every text in Maat comes from a published source. This page lists each source with its name and link, so you can go back to the original whenever you want.</string>
+    <string name="sources_open_desc">Open the source for %1$s in the browser</string>
+    <string name="sources_articles">Articles: %1$s</string>
+    <string name="sources_official">Official source</string>
+    <string name="sources_unofficial">Non-official source</string>
+    <string name="sources_link_row">Open the source</string>
+    <string name="sources_footer">The Official Gazette is the final reference. Check it before relying on any text.</string>
+    <string name="search_empty_female">Type a word or an article number to search, or browse the list.</string>
+    <string name="smart_voice_unavailable_female">Voice input could not start on this device. Type your question.</string>
+    <string name="smart_voice_empty_female">No speech came through. Try again or type your question.</string>
+    <string name="smart_enter_query_female">Type your question, then press search.</string>
+    <string name="smart_none_female">I found no articles matching your question in the bundled laws.Try simpler or different words, or type the article number. The law you mean may not be in the current content.</string>
+    <string name="smart_count_female">Found %1$s articles, ordered from the most relevant. Tap any result to open the article\'s full text.</string>
+    <string name="lesson_status_open_female">Open, needs signing in, tap to open the lesson</string>
+    <string name="lesson_status_open_signed_female">Open, tap to start the lesson</string>
+    <string name="lesson_status_locked_female">Locked, you need to pass the previous lesson first</string>
+    <string name="lesson_locked_low_female">The previous lesson is %1$s: %2$s. You need at least %3$s percent and your result there is %4$s percent. Review the previous lesson and try its exam again.</string>
+    <string name="essay_hint_female">Write your answer here</string>
+    <string name="essay_need_text_female">Write your answer first, then show the model answer.</string>
+    <string name="send_need_text_female">Write your answer first, then send it.</string>
+    <string name="exam_all_answered_female">You answered every question. Press finish to see the result.</string>
+    <string name="auth_need_fields_female">Type the email and the password.</string>
+    <string name="auth_email_taken_female">An account already has this email. Press sign in instead of creating one.</string>
+    <string name="settings_theme_hint_female">Choose the lighting mode, then open the themes list to pick the colours. Every theme has high contrast.</string>
+    <string name="sources_intro_female">Every text in Maat comes from a published source. This page lists each source with its name and link, so you can go back to the original whenever you want.</string>
+    <string name="sources_footer_female">The Official Gazette is the final reference. Check it before relying on any text.</string>
+    <string name="sources_link_row_female">Open the source</string>
+    <string name="disclaimer_female">Note: the text is published as it appears in its source. Check the Official Gazette before relying on it.</string>
+    <string name="review_advice_female">Check the Official Gazette before relying on it.</string>
+    <string name="memo_templates_hint_female">Ready-made memo templates. Tap a template to open the memo editor.</string>
+    <string name="cases_hint_female">Real judgments of the Supreme Constitutional Court, taken from its official site as they are. Tap a judgment to read the ruling, the reasoning and the source.</string>
+    <string name="choose_template_female">Choose a memo template</string>
 </resources>

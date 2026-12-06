@@ -66,6 +66,7 @@ class SettingsUiState(
     university: String,
     faculty: String,
     modeLabel: String,
+    colourLabel: String,
     fontStatus: String,
     fontStep: Float,
     fontSizeLabel: String,
@@ -86,6 +87,8 @@ class SettingsUiState(
     var university by mutableStateOf(university)
     var faculty by mutableStateOf(faculty)
     var modeLabel by mutableStateOf(modeLabel)
+    /** لون التطبيق المختار، منفصل عن وضع الإضاءة. / The chosen app colour, apart from the lighting mode. */
+    var colourLabel by mutableStateOf(colourLabel)
     var fontStatus by mutableStateOf(fontStatus)
     var fontStep by mutableStateOf(fontStep)
     var fontSizeLabel by mutableStateOf(fontSizeLabel)
@@ -111,6 +114,7 @@ interface SettingsActions {
     fun onFontPreview(step: Int)
     fun onFontSet(step: Int)
     fun onModePick()
+    fun onColourPick()
     fun onFontSizePick()
     fun onFontFamilyPick()
     fun onFontWeightPick()
@@ -230,6 +234,10 @@ private fun LookSection(state: SettingsUiState, actions: SettingsActions, fontSt
 
     Heading(stringResource(R.string.settings_theme_heading))
     ActionRow(state.modeLabel, actions::onModePick)
+    // اللون صف مستقل عن وضع الإضاءة: كحلي أو ذهبي، وكل لون له نسخة فاتحة وداكنة.
+    // The colour is its own row, apart from the lighting mode: navy or gold, each light and dark.
+    Heading(stringResource(R.string.theme_color_label))
+    ActionRow(state.colourLabel, actions::onColourPick)
     Heading(stringResource(R.string.settings_font_heading))
     ActionRow(state.fontSizeLabel, actions::onFontSizePick)
     Slider(

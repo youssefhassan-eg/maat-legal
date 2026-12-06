@@ -41,6 +41,14 @@
             android:label="@string/about_screen_title" />
 
         <activity
+
+            android:name=".ui.SourcesActivity"
+
+            android:exported="false"
+
+            android:label="@string/sources_title" />
+
+        <activity
             android:name=".ui.SettingsActivity"
             android:exported="false"
             android:label="@string/settings_title" />

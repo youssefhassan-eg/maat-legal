@@ -26,4 +26,20 @@ object GenderText {
      */
     fun pick(context: Context, uid: String?, maleRes: Int, femaleRes: Int): String =
         context.getString(if (isFemale(context, uid)) femaleRes else maleRes)
+
+    /**
+     * سياق بيقرا النصوص بصيغة المؤنث لو صاحب الجهاز أنثى، وبنفس النص المذكر لو مفيش صيغة مؤنث مسجلة.
+     * كل `getString` في الشاشات بيمشي من هنا، فمش محتاجين نغيّر كل سطر في كل شاشة.
+     *
+     * A context that reads strings in the feminine when the person on this device is female, and the
+     * same masculine text when no feminine form is registered. Every `getString` on a screen goes
+     * through it, so no screen has to change line by line.
+     */
+    fun gendered(base: Context): Context {
+        if (Accounts.genderLast(base) != FEMALE) return base
+        return object : android.content.ContextWrapper(base) {
+            override fun getString(id: Int): String = super.getString(GenderedStrings.pairs[id] ?: id)
+            override fun getText(id: Int): CharSequence = super.getText(GenderedStrings.pairs[id] ?: id)
+        }
+    }
 }

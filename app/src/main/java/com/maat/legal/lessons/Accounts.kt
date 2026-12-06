@@ -39,6 +39,19 @@ object Accounts {
         }
     }
 
+    /**
+     * آخر نوع معروف على الجهاز، لأي حساب كان. بيتقرا في طبقة النصوص قبل ما الحساب يتحمّل من السحابة،
+     * فالشاشة بتفتح بالصيغة الصح من أول رسم.
+     * The last gender known on this device, for whichever account it was. The text layer reads it
+     * before the account loads from the cloud, so a screen opens with the right form from the first draw.
+     */
+    fun genderLast(c: Context): String =
+        when (prefs(c).getString("gender_last", null)) { "female" -> "female"; else -> "male" }
+
+    fun setGenderLast(c: Context, gender: String) {
+        if (gender.isNotEmpty()) prefs(c).edit().putString("gender_last", gender).apply()
+    }
+
     /** "pending", "rejected", "approved" or null when no request was filed. */
     fun requestStatus(c: Context, uid: String): String? = prefs(c).getString("request_$uid", null)
 
@@ -51,7 +64,14 @@ object Accounts {
             // النوع بيتكتب بس لما المستند فيه قيمة، عشان مستند قديم من غير النوع ميمسحش آخر قيمة معروفة.
             // The gender is written only when the document carries one, so an old document without it
             // never wipes the last known value.
-            .apply { if (s.gender.isNotEmpty()) putString("gender_${user.uid}", s.gender) }
+            .apply {
+                if (s.gender.isNotEmpty()) {
+                    putString("gender_${user.uid}", s.gender)
+                    // آخر نوع معروف، عشان طبقة النصوص تشتغل قبل ما الحساب يتحمّل.
+                    // The last known gender, so the text layer works before the account loads.
+                    putString("gender_last", s.gender)
+                }
+            }
             .apply { if (s.requestStatus == null) remove("request_${user.uid}") else putString("request_${user.uid}", s.requestStatus) }
             .apply()
     }

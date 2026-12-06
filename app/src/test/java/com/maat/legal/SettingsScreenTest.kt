@@ -80,7 +80,9 @@ class SettingsScreenTest {
      */
     @Test fun theLookSectionHasEveryAppearanceControl() {
         rule.onNodeWithText(s(R.string.settings_section_look)).performClick()
-        rule.onNodeWithText(s(R.string.theme_color_label)).assertDoesNotExist()
+        // اللون صف مستقل عن وضع الإضاءة: كحلي أو ذهبي، وكل لون له نسخة فاتحة وداكنة.
+        // The colour is its own row, apart from the lighting mode: navy or gold, each light and dark.
+        rule.onNodeWithText(s(R.string.theme_color_label)).assertExists()
         rule.onNodeWithText(s(R.string.settings_theme_heading)).assertExists()
         rule.onNodeWithText(s(R.string.settings_font_heading)).assertExists()
         rule.onNodeWithText(s(R.string.settings_font_family_heading)).assertExists()

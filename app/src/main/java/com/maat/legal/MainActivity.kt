@@ -405,6 +405,11 @@ com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("
             MenuRow(getString(R.string.settings_button), R.drawable.ic_settings, muted = true) {
                 startActivity(Intent(this, com.maat.legal.ui.SettingsActivity::class.java))
             },
+            // صفحة المصادر: كل مصدر باسمه ورابطه في مكان واحد، مش متكرر في كل شاشة.
+            // The sources page: every source with its name and link in one place, not repeated per screen.
+            MenuRow(getString(R.string.sources_title), R.drawable.ic_book, muted = true) {
+                startActivity(Intent(this, com.maat.legal.ui.SourcesActivity::class.java))
+            },
             MenuRow(getString(R.string.about_button), R.drawable.ic_info, muted = true) {
                 startActivity(Intent(this, com.maat.legal.ui.AboutActivity::class.java))
             }

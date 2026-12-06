@@ -11,6 +11,7 @@ import com.maat.legal.R
 object ThemeManager {
     private const val PREFS = "maat_look"
     private const val KEY_THEME = "theme"
+    private const val KEY_COLOUR = "colour"
     private const val KEY_MODE = "mode"
     private const val KEY_STEP = "font_step"
     private const val KEY_FONT_FAMILY = "font_family"
@@ -60,7 +61,24 @@ object ThemeManager {
     )
 
     /** Text size steps, as a multiple of the phone's own font size. */
-    val fontSteps = floatArrayOf(0.9f, 1.0f, 1.15f, 1.3f, 1.5f, 1.75f, 2.0f)
+    // سقف حجم الخط تحت الضعف: ملاحظة الدكتور إن السقف كان مبالغًا فيه.
+    // The top text size stays under double: the doctor's note was that the cap was too much.
+    val fontSteps = floatArrayOf(0.9f, 1.0f, 1.15f, 1.3f, 1.45f, 1.6f, 1.75f)
+
+    // لون التطبيق منفصل عن وضع الإضاءة: كحلي أو ذهبي، وكل لون له نسخة فاتحة ونسخة داكنة،
+    // فالمستخدم عنده أربع توليفات، وده اللي في ملفي التصميم.
+    // The app colour is separate from the lighting mode: navy or gold, and each colour has a light
+    // and a dark version, so the user has four combinations, which is what the two design files show.
+    const val COLOUR_NAVY = "navy"
+    const val COLOUR_GOLD = "gold"
+
+    /** A colour: one style for the light mode and one for the dark mode. */
+    data class ColourOption(val key: String, val light: Int, val dark: Int, val nameRes: Int, val descRes: Int)
+
+    val colours = listOf(
+        ColourOption(COLOUR_NAVY, R.style.Theme_Maat_NavyLight, R.style.Theme_Maat_NavyDark, R.string.theme_navy, R.string.theme_navy_desc),
+        ColourOption(COLOUR_GOLD, R.style.Theme_Maat_GoldLight, R.style.Theme_Maat_GoldDark, R.string.theme_gold, R.string.theme_gold_desc)
+    )
     const val DEFAULT_STEP = 1
 
     private fun prefs(c: Context) = c.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -88,10 +106,23 @@ object ThemeManager {
         else -> (c.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==Configuration.UI_MODE_NIGHT_YES
     }
 
-    /** The chosen colour theme, with [ThemeOption.style] set to its light or dark style. */
+    /** اللون المختار؛ أي مفتاح قديم مش معروف بيرجع للكحلي، لون التطبيق. */
+    /** The chosen colour; an unknown old key falls back to navy, the app's own colour. */
+    fun colourKey(c: Context): String {
+        val raw = prefs(c).getString(KEY_COLOUR, COLOUR_NAVY) ?: COLOUR_NAVY
+        return if (colours.any { it.key == raw }) raw else COLOUR_NAVY
+    }
+
+    fun setColour(c: Context, key: String) { prefs(c).edit().putString(KEY_COLOUR, key).apply() }
+
+    fun colour(c: Context): ColourOption = colours.firstOrNull { it.key == colourKey(c) } ?: colours[0]
+
+    /** الستايل اللي بيتطبق: نسخة اللون المختار، فاتحة أو داكنة حسب وضع الإضاءة. */
+    /** The style to apply: the chosen colour's light or dark version, per the lighting mode. */
     fun theme(c: Context): ThemeOption {
         val t = themes.firstOrNull { it.key == themeKey(c) } ?: themes[0]
-        t.style = if (isDark(c)) t.dark else t.light
+        val col = colour(c)
+        t.style = if (isDark(c)) col.dark else col.light
         return t
     }
 
@@ -99,7 +130,7 @@ object ThemeManager {
     fun setFontStep(c: Context, step: Int) { prefs(c).edit().putInt(KEY_STEP, step.coerceIn(0, fontSteps.size - 1)).apply() }
 
     /** One string that changes whenever the look changes; activities compare it to know when to recreate. */
-    fun signature(c: Context): String = themeKey(c) + "|" + mode(c) + "|" + isDark(c) + "|" +fontStep(c)
+    fun signature(c: Context): String = themeKey(c) + "|" + colourKey(c) + "|" + mode(c) + "|" + isDark(c) + "|" +fontStep(c)
 
     fun percent(step: Int): Int = Math.round(fontSteps[step] * 100f)
 

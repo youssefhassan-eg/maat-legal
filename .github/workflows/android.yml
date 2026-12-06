@@ -94,3 +94,12 @@ jobs:
           name: unit-test-report
           path: app/build/reports/tests/testDebugUnitTest
           if-no-files-found: warn
+
+      # صور الشاشات اللي اختبار الرسم بيكتبها في /tmp، عشان الشكل يتراجع بالعين بعد كل بناء.
+      # The screens the render test writes to /tmp, so the look can be reviewed by eye after each build.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: theme-screenshots
+          path: /tmp/*.png
+          if-no-files-found: warn

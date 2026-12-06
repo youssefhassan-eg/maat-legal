@@ -34,7 +34,14 @@ open class BaseActivity : AppCompatActivity() {
         // Language first, then text size, so the words come from the right language file at the
         // chosen size.
 
-super.attachBaseContext(ThemeManager.wrap(com.maat.legal.util.AppLanguage.wrap(newBase)))
+        // النوع بعد اللغة، فالنص المختار من ملف اللغة الصح بيتحوّل لصيغة المؤنث لو المستخدمة أنثى.
+        // Gender after language, so the text picked from the right language file is turned into the
+        // feminine form when the user is female.
+        super.attachBaseContext(
+            com.maat.legal.util.GenderText.gendered(
+                ThemeManager.wrap(com.maat.legal.util.AppLanguage.wrap(newBase))
+            )
+        )
     }
 
     /** اللغة اللي الشاشة اتفتحت بيها، عشان نعرف لو اتغيرت وهي في الخلفية. */
