@@ -35,11 +35,23 @@ object GenderText {
      * same masculine text when no feminine form is registered. Every `getString` on a screen goes
      * through it, so no screen has to change line by line.
      */
+    @Suppress("DEPRECATION")
     fun gendered(base: Context): Context {
         if (Accounts.genderLast(base) != FEMALE) return base
+        // getString وgetText على Context نهائية ومينفعش تتغطى، فالتغطية بتحصل على Resources
+        // اللي Context.getString بيقرا منها أصلًا.
+        // Context.getString and getText are final and cannot be overridden, so the mapping happens
+        // on the Resources object that Context.getString reads from.
+        val baseRes = base.resources
+        val mapped = object : android.content.res.Resources(
+            baseRes.assets, baseRes.displayMetrics, baseRes.configuration
+        ) {
+            private fun real(id: Int): Int = GenderedStrings.pairs[id] ?: id
+            override fun getString(id: Int): String = super.getString(real(id))
+            override fun getText(id: Int): CharSequence = super.getText(real(id))
+        }
         return object : android.content.ContextWrapper(base) {
-            override fun getString(id: Int): String = super.getString(GenderedStrings.pairs[id] ?: id)
-            override fun getText(id: Int): CharSequence = super.getText(GenderedStrings.pairs[id] ?: id)
+            override fun getResources(): android.content.res.Resources = mapped
         }
     }
 }

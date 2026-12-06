@@ -28,7 +28,24 @@ class SettingsActivity : BaseActivity(), SettingsActions {
 
     private var settings = com.maat.legal.data.UserSettings()
     internal var state by mutableStateOf(
-        SettingsUiState(null, "", "", "", "", "", "", 1f, "", "", "", "", "", null, "")
+        SettingsUiState(
+            section = null,
+            language = "",
+            governorate = "",
+            university = "",
+            faculty = "",
+            modeLabel = "",
+            colourLabel = "",
+            fontStatus = "",
+            fontStep = 1f,
+            fontSizeLabel = "",
+            fontFamilyLabel = "",
+            fontWeightLabel = "",
+            savedMessage = "",
+            updateStatus = "",
+            updateInstallLabel = null,
+            leaveText = ""
+        )
     )
     private var pendingAnnounce: String? = null
     private var pendingRelease: ReleaseInfo? = null
