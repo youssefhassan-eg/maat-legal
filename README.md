@@ -7,6 +7,7 @@ An Egyptian legal reference app for Android. Fully Arabic and right-to-left, off
 [![آخر إصدار متاح](https://img.shields.io/github/v/release/youssefhassan-eg/maat-legal?label=latest)](https://github.com/youssefhassan-eg/maat-legal/releases/latest)
 [![الرخصة](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![أندرويد](https://img.shields.io/badge/Android-API%2024%2B-green)]()
+[![الاختبارات والبناء](https://github.com/youssefhassan-eg/maat-legal/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/youssefhassan-eg/maat-legal/actions/workflows/android.yml)
 
 [تحميل آخر نسخة](https://github.com/youssefhassan-eg/maat-legal/releases/latest) · [سياسة الخصوصية](PRIVACY_POLICY.md) · [الرخصة](LICENSE)
 
@@ -16,19 +17,18 @@ An Egyptian legal reference app for Android. Fully Arabic and right-to-left, off
 
 ## حالة الإصدار · Release status
 
-**النسخة المتاحة للتحميل الآن هي v27.**
+**النسخة المتاحة للتحميل الآن هي v29.**
 
-**The version available to download today is v27.**
+**The version available to download today is v29.**
 
-| | v26 — السابقة | v27 — متاحة |
+| | v28 — السابقة | v29 — متاحة |
 | --- | --- | --- |
-| الشاشات<br>Screens | التصميم السابق<br>The previous design | ١٧ شاشة، ١٢ منهم على Compose و٥ لسه على التصميم القديم<br>17 screens, 12 of them on Compose, 5 still on the old design |
 | الحالة<br>State | منشورة على صفحة الإصدارات<br>Published on the Releases page | منشورة على صفحة الإصدارات<br>Published on the Releases page |
 | المحتوى<br>Content | ٢٤ قانونًا و٤٧٩٩ مادة<br>24 laws and 4,799 articles | ٣٢ قانونًا و٥٦٣٠ مادة<br>32 laws and 5,630 articles |
 
-ما يوصَف في هذا الملف عن الشاشات والميزات هو ما تحتويه v27. وما لم يُكتمل منها مذكور صراحةً.
+ما يوصَف في هذا الملف عن الشاشات والميزات هو ما تحتويه v29. وما لم يُكتمل منها مذكور صراحةً.
 
-What this file describes about screens and features is what v27 contains. Whatever is not finished is stated plainly.
+What this file describes about screens and features is what v29 contains. Whatever is not finished is stated plainly.
 
 ---
 
@@ -372,6 +372,10 @@ Requirements: JDK 17, Android SDK 36, Gradle 8.11.1 or `./gradlew`.
 الناتج: `app/build/outputs/apk/debug/app-debug.apk`
 
 Output: `app/build/outputs/apk/debug/app-debug.apk`
+
+الاختبارات تُشغَّل على GitHub Actions مع كل دفع إلى `main`: ٥٠ ملف اختبار و٢٩٥ اختبارًا.
+
+Tests run on GitHub Actions on every push to `main`: 50 test files, 295 tests.
 
 ملف `app/google-services.json` غير مرفوع في المستودع لأنه إعداد عميل Firebase. لبناء قسم الطالب محليًا، ضع ملفك الخاص للباقة `com.maat.legal`. البناء في GitHub Actions يأخذ الملف من السرّ `GOOGLE_SERVICES_JSON_BASE64`. وبدونه يفشل البناء في خطوة `assembleDebug`، لأن إضافة `com.google.gms.google-services` تحتاجه، فلا تعطّل هذا السرّ في المستودع.
 
