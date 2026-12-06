@@ -52,7 +52,7 @@ A reference app for Egyptian law. It gathers statute texts in one place instead 
 
 ---
 
-## الشاشات السبعة عشر · The seventeen screens
+## الشاشات · The screens
 
 هذا القسم يصف الشاشات بوصف نصي، لمن لا يرى الشاشة: ما فيها، وما يفعله المستخدم فيها، وكيف ينتقل منها. الأرقام هي ترتيب البنود وليست عدد الشاشات: بعض البنود تاب داخل الشاشة الرئيسية وليس شاشة مستقلة (الأقسام والقوانين، والتعريفات، والسوابق، والمحفوظات، وقوالب المذكرات، واللغة القانونية)، وبعضها بند واحد يغطي أكثر من شاشة.
 
@@ -447,7 +447,7 @@ app/src/main/assets/
   memos/       memo templates
   search/      search synonyms
   denoise/     voice cleanup model
-.github/workflows/build-apk.yml   APK build on every push
+.github/workflows/android.yml     APK build on every push
 ```
 
 | المجلد<br>Folder | الغرض<br>Purpose |
