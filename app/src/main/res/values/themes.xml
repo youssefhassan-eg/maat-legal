@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- شاشة البداية: نافذة بيضاء واللوجو في نصها، وبعدها الرئيسية. مفيش أي عنصر تاني عليها. -->
+    <!-- The launch screen: a white window with the logo in the middle, then the home screen. Nothing else on it. -->
+    <style name="Theme.Maat.Splash" parent="Theme.Maat">
+        <item name="android:windowBackground">@drawable/splash_background</item>
+    </style>
     <style name="Theme.Maat.Light" parent="Theme.MaterialComponents.Light.NoActionBar">
         <item name="colorPrimary">@color/t_light_accent</item>
         <item name="colorOnPrimary">@color/t_light_onaccent</item>
