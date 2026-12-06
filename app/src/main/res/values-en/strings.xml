@@ -972,4 +972,16 @@
     <string name="ai_no_source">Not found in the sources</string>
     <string name="ai_sources">Sources: %1$s</string>
     <string name="ai_cleared">The conversation was cleared</string>
+    <string name="about_credit_h">Idea and visual identity</string>
+    <string name="about_credit_b">Original idea by Samira. The visual identity of the whole app, the logo (the feather), the shapes and the files she contributed, is her work.</string>
+    <string name="about_rulings_h">Source of the rulings</string>
+    <string name="rulings_source_line">Rulings source: the Memory and Knowledge Center for Studies website</string>
+    <string name="rulings_site_url">https://mksegypt.org</string>
+    <string name="rulings_site_desc">Open the Memory and Knowledge Center for Studies website in the browser</string>
+    <string name="rulings_site_desc_female">Open the Memory and Knowledge Center for Studies website in the browser</string>
+    <string name="case_mksegypt_line">Source: the Memory and Knowledge Center for Studies website</string>
+    <string name="case_mksegypt_desc">Open the ruling\'s source on the Memory and Knowledge Center for Studies website</string>
+    <string name="case_mksegypt_desc_female">Open the ruling\'s source on the Memory and Knowledge Center for Studies website</string>
+    <string name="sources_cases_h">Rulings</string>
+    <string name="contacts_file">Student file</string>
 </resources>
