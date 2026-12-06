@@ -1,0 +1,67 @@
+package com.maat.legal
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import com.maat.legal.util.SearchIndex
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/**
+ * فهرس البحث بيتعمل مرة واحدة في عمر العملية: لفّتين ورا بعض مش بيعملوه من أول وجديد، والبحث
+ * لسه بيرجع نتايج بعدهم. قبل كده كل لفّة كانت بتقرا ٥٦٣٠ مادة من قاعدة البيانات تاني.
+ *
+ * The search index is built once in the process's life: two rotations in a row do not rebuild it,
+ * and search still returns results after them. Every rotation used to read the whole corpus out of
+ * SQLite again.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class SearchIndexRotationTest {
+
+    private val ctx get() = ApplicationProvider.getApplicationContext<Context>()
+
+    @Test
+    fun theIndexSurvivesADoubleRotation() {
+        com.maat.legal.data.AssetJsonLoader(ctx).seedIfNeeded()
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        await("the first index build") { SearchIndex.builds >= 1 }
+        val built = SearchIndex.builds
+        val firstEngine = SearchIndex.engine(ctx)
+
+        controller.recreate()
+        settle(400)
+        controller.recreate()
+        settle(400)
+
+        assertEquals("the index is not rebuilt on a rotation", built, SearchIndex.builds)
+        assertTrue("the same index is still in hand", firstEngine === SearchIndex.engine(ctx))
+        // البحث لسه شغال بعد اللفّتين. / Search still works after the two rotations.
+        assertTrue(
+            "search still returns results after a double rotation",
+            SearchIndex.engine(ctx).search("المحاماة", 5).isNotEmpty()
+        )
+    }
+
+    /** بينتظر شرط مع تدوير الخيط الرئيسي. / Waits for a condition while idling the main looper. */
+    private fun await(what: String, cond: () -> Boolean) {
+        val end = System.currentTimeMillis() + 30_000
+        while (!cond() && System.currentTimeMillis() < end) {
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            Thread.sleep(20)
+        }
+        assertTrue(what, cond())
+    }
+
+    private fun settle(ms: Long) {
+        val end = System.currentTimeMillis() + ms
+        while (System.currentTimeMillis() < end) {
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            Thread.sleep(20)
+        }
+    }
+}
