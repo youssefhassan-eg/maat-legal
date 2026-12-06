@@ -113,7 +113,7 @@ class AiChatActivity : BaseActivity() {
                     // and no raw Firebase message reaches the user.
                     AppCheckSetup.noteRejection(e)
                     uiState.status = getString(R.string.ai_rejected)
-                    AccessibilityHelper.announce(this, uiState.status)
+                    AccessibilityHelper.announce(this@AiChatActivity, uiState.status)
                 } else {
                     // فشل الشبكة أو الخدمة: رسالة عربية واضحة وكود الخطأ، مش رسالة خام.
                     // A network or service failure: a clear Arabic line and the code, never a raw error.
