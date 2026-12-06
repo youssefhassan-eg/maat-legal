@@ -21,6 +21,9 @@ object AuthMessages {
     }
 
     fun describe(activity: Context, t: Throwable): String {
+        // نفس السطر بيتسجل من مسار الدخول كمان، والحارس جوه بيمنع التكرار.
+        // The same line is recorded from the sign-in path too; the guard inside stops a repeat.
+        com.maat.legal.ai.AppCheckSetup.noteRejection(t)
         val n = t.javaClass.simpleName
         val res = when {
             n.contains("Network") -> R.string.auth_need_network

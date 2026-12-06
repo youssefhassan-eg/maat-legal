@@ -37,8 +37,15 @@ object AppCheckSetup {
     var status: Status = Status.NOT_TRIED
         private set
 
-    /** أول أربع حروف وآخر أربع من التوكن، والوسط مقنّع. التوكن الكامل مش بيتخزن هنا ولا بيتطبع. */
-    /** The token's first and last four characters with the middle masked; the full token is never kept or logged. */
+    /**
+     * أول أربع حروف وآخر أربع من التوكن، والوسط مقنّع. التوكن الكامل بيتطبع في سطر الرفض في نسخة
+     * الـdebug بس، عشان يتسجل في الكونسول؛ وفي نسخة الإصدار المقنّع بس، والتوكن الكامل مابيوصلش
+     * لا لتقرير الأخطاء ولا لسجل الانهيار.
+     *
+     * The token's first and last four characters with the middle masked. The full token appears in the
+     * rejection line in a debug build only, so it can be registered in the console; a release build
+     * gets the masked form, and the full token never reaches the error report or the crash trace.
+     */
     @Volatile
     private var maskedToken: String = ""
 
@@ -82,6 +89,50 @@ object AppCheckSetup {
         val t = clean(token)
         if (t.length < 9) return "****"
         return t.take(4) + "****" + t.takeLast(4)
+    }
+
+    /** سياق التطبيق للتسجيل في «سجل الأخطاء»؛ بيتظبط مرة واحدة في MaatApp.onCreate. */
+    /** The application context used to write into "سجل الأخطاء"; set once in MaatApp.onCreate. */
+    @Volatile
+    private var appContext: android.content.Context? = null
+
+    /** حارس: سطر الرفض بيتكتب مرة واحدة في الجلسة، ومش بيتصفّر لما التوكن يتجدّد. */
+    /** A guard: the rejection line is written once per session and is not reset when the token refreshes. */
+    @Volatile
+    private var rejectionReported = false
+
+    fun bind(context: android.content.Context) {
+        appContext = context.applicationContext
+    }
+
+    /**
+     * سطر واحد في «سجل الأخطاء» لما طلب للسحابة يترفض: بيقول إن السبب الأغلب App Check، والتوكن
+     * اللي محتاج يتسجل. بيتكتب مرة واحدة في الجلسة، وبس لما الرفض يكون رفض صلاحيات.
+     *
+     * One line in "سجل الأخطاء" when a cloud request is refused: it says the likely cause is App Check
+     * and which token has to be registered. Written once per session, and only for a permission denial.
+     */
+    fun noteRejection(t: Throwable) {
+        val ctx = appContext ?: return
+        if (rejectionReported) return
+        val message = t.message.orEmpty()
+        val denied = message.contains("PERMISSION_DENIED") ||
+            message.contains("Missing or insufficient permissions")
+        if (!denied) return
+        rejectionReported = true
+        val line = if (status == Status.NO_TOKEN) {
+            // مفيش توكن أصلاً، فالسطر بيقول إزاي يتبعت البناء بالتوكن.
+            // There is no token at all, so the line says how to send a build with one.
+            "مفيش توكن App Check في البناء، فكل طلب للسحابة هيترفض. ابعت البناء بـ-PMAAT_APP_CHECK_DEBUG_TOKEN=<token>."
+        } else {
+            // التوكن كامل في الـdebug عشان يتسجل، ومقنّع في الإصدار.
+            // The token is whole in a debug build so it can be registered, and masked in a release.
+            val value = token()
+            val shown = if (BuildConfig.DEBUG && value.isNotEmpty()) value else masked(value)
+            "الطلب اترفض (PERMISSION_DENIED) والسبب على الأغلب App Check: التوكن $shown مش مسجّل. " +
+                "سجّله في Firebase console ← App Check ← Apps ← Manage debug tokens، وبعدها اقفل التطبيق وافتحه."
+        }
+        com.maat.legal.util.ErrorLog.note(ctx, "appcheck", line)
     }
 
     /**

@@ -15,6 +15,9 @@ class MaatApp : Application() {
         // App Check before any Firebase use, in release as well, not only debug. An empty token means
         // no install and no waiting, and the app carries on.
         com.maat.legal.ai.AppCheckSetup.install()
+        // السياق بيتظبط هنا عشان سطر رفض App Check يتكتب في «سجل الأخطاء» من غير ما الكلاس يشيل Context.
+        // The context is set here so the App Check rejection line can reach "سجل الأخطاء" without the class holding a Context.
+        com.maat.legal.ai.AppCheckSetup.bind(this)
         SessionGuard.enabled = SessionGuard.goesHome(this)
         super.onCreate()
         com.maat.legal.util.ErrorLog.install(this)
