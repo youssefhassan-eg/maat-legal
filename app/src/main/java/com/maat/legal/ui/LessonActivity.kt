@@ -3,7 +3,6 @@ package com.maat.legal.ui
 import android.content.Context
 import android.content.Intent
 import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -49,9 +48,11 @@ class LessonActivity : BaseActivity() {
     private lateinit var exam: List<ExamQuestion>
     private lateinit var store: ExamStore
     private val optionButtons = HashMap<Int, List<ChoiceCard>>()
-    /** شريط تقدم التمارين والجزء الممتد منه. / The exam's progress track and its filled part. */
-    private var examTrack: LinearLayout? = null
-    private var examFill: View? = null
+    /**
+     * مؤشر تقدّم التمارين: شرطة قصيرة لكل سؤال. / The exam's progress: one short dash per question.
+     */
+    private var examDashes: LinearLayout? = null
+    private val examDashViews = ArrayList<View>()
     private var examStatus: TextView? = null
     private var syncStatus: TextView? = null
     /** The "still sending" message, so it can be dropped if the screen closes first. */
@@ -343,21 +344,35 @@ class LessonActivity : BaseActivity() {
         // شرح الاختبار مرة واحدة فوق، وبعده شريط تقدم وسطره «أجبت عن ١ من ٠١ والنسبة».
         // The exam's explanation once at the top, then a progress bar and its "answered 1 of 10 // with the percentage" line.
         addText(getString(R.string.exam_rules, toArabicDigitsOf(n)), TextStyle.SECONDARY).tag = "exam_rules"
-        val track = LinearLayout(this)
-        track.orientation = LinearLayout.HORIZONTAL
-        track.background = GradientDrawable().apply {
-            cornerRadius = dp(3).toFloat()
-            setColor(Tiles.color(this@LessonActivity, R.attr.maatStroke))
+        // شرطة قصيرة لكل سؤال بدل شريط متصل: العرض للشرطة 26.7 والفجوة بينها 5، فالمجموع نفس
+        // امتداد الشريط القديم. الأوزان بالنسبة دي بالظبط، فالامتداد بيتوزع على أي عدد أسئلة.
+        // One short dash per question instead of a continuous bar: the dash is 26.7 wide and the gap
+        // between dashes is 5, so the row spans what the old bar did. The weights carry that ratio
+        // exactly, so any number of questions spreads over the same span.
+        val dashes = LinearLayout(this)
+        dashes.orientation = LinearLayout.HORIZONTAL
+        dashes.tag = "exam_dashes"
+        // المؤشر مقروء بالـTalkBack: «السؤال ٣ من ١٠»، فالتقدم مش معتمد على اللون لوحده.
+        // The indicator is readable by TalkBack: "question 3 of 10", so progress never rests on colour alone.
+        dashes.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+        dashes.isFocusable = true
+        val thick = Math.round(1.6f * resources.displayMetrics.density).coerceAtLeast(1)
+        examDashViews.clear()
+        for (i in 0 until n) {
+            if (i > 0) {
+                val gap = View(this)
+                gap.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                dashes.addView(gap, LinearLayout.LayoutParams(0, 1, DASH_GAP_WEIGHT))
+            }
+            val dash = View(this)
+            dash.setBackgroundColor(DASH_EMPTY)
+            dash.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            dashes.addView(dash, LinearLayout.LayoutParams(0, thick, DASH_WEIGHT))
+            examDashViews.add(dash)
         }
-        val fill = View(this)
-        fill.setBackgroundColor(Tiles.color(this, R.attr.maatHeading))
-        val spacer = View(this)
-        track.addView(fill, LinearLayout.LayoutParams(0, dp(6), 1f))
-        track.addView(spacer, LinearLayout.LayoutParams(0, dp(6), 1f))
-        examTrack = track
-        examFill = fill
+        examDashes = dashes
         val trackWrap = LinearLayout(this)
-        trackWrap.addView(track, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(6)))
+        trackWrap.addView(dashes, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, thick))
         trackWrap.setPadding(0, dp(4), 0, dp(6))
         binding.content.addView(trackWrap, Tiles.lp(this, 6))
         // سطر التقدم نص عادي تحت الشريط، مش بطاقة، عشان يقرا مع الشريط كسطر واحد.
@@ -403,17 +418,14 @@ class LessonActivity : BaseActivity() {
         optionButton(getString(R.string.exam_finish), getString(R.string.exam_finish)) { finishExam() }.tag = "exam_finish"
     }
 
-    /** شريط التقدم وسطره: بيمتلئ بعدد الأسئلة المجابة، والنسبة بتتحسب منها. */
-    /** The progress bar and its line: it fills with the answered questions, and the percentage comes from them. */
+    /** الشرطات وسطره: كل شرطة تتملى لما سؤالها يتحل، بالترتيب، والنسبة بتتحسب من المجاب. */
+    /** The dashes and their line: each dash fills as its question is answered, in order, and the percentage comes from the answered count. */
     private fun setExamProgress(done: Int, n: Int) {
-        val track = examTrack
-        if (track != null && track.childCount == 2) {
-            val d = done.coerceIn(0, n).toFloat()
-            val rest = (n - d).coerceAtLeast(0f)
-            (track.getChildAt(0).layoutParams as LinearLayout.LayoutParams).weight = if (d ==0f) 0.0001f else d
-            (track.getChildAt(1).layoutParams as LinearLayout.LayoutParams).weight = if (rest == 0f) 0.0001f else rest
-            track.requestLayout()
-        }
+        val d = done.coerceIn(0, n)
+        examDashViews.forEachIndexed { i, dash -> dash.setBackgroundColor(if (i < d) DASH_FILLED else DASH_EMPTY) }
+        examDashes?.contentDescription = getString(
+            R.string.exam_dashes_a11y, toArabicDigitsOf(d), toArabicDigitsOf(n)
+        )
         val percent = if (n <= 0) 0 else (done * 100) / n
         examStatus?.text = getString(
             R.string.exam_progress_percent,
@@ -732,6 +744,18 @@ class LessonActivity : BaseActivity() {
     }
 
     companion object {
+        /**
+         * الشرطة والفجوة كأوزان: 26.7 للشرطة و5 للفجوة، بنفس نسبة الملف، فالامتداد الكلي بيتوزع
+         * على أي عدد أسئلة. والممتلئة B08A2E والفاضية EFE6CB.
+         *
+         * The dash and the gap as weights: 26.7 for a dash and 5 for a gap, the file's own ratio, so
+         * the whole span spreads over any number of questions. Filled is B08A2E and empty is EFE6CB.
+         */
+        private const val DASH_WEIGHT = 26.7f
+        private const val DASH_GAP_WEIGHT = 5f
+        private val DASH_FILLED = 0xFFB08A2E.toInt()
+        private val DASH_EMPTY = 0xFFEFE6CB.toInt()
+
         const val EXTRA_LESSON_ID = "lesson_id"
         const val EXTRA_EXAM = "lesson_exam_mode"
         var PENDING_MS = 20000L

@@ -365,6 +365,37 @@ assertFalse(t.contains("الإجابة الصحيحة")); assertFalse(t.contains
         assertTrue(b.v<TextView>("exam_status").text.contains("أجبت عن"))
     }
 
+    @Test fun theProgressIsOneDashPerQuestionAndFillsInOrder() {
+        fake.user = me
+        val a = open()
+        val n = ExamBuilder.build(LessonRepository.lesson(ctx, "ll-09-parties")!!.bank, me.uid, "ll-09-parties").size
+        val row = a.v<android.view.ViewGroup>("exam_dashes")
+        // شرطة لكل سؤال وفجوة بينها: ٢ن-١ عنصر، والمؤشر مقروء بالـTalkBack.
+        // One dash per question with a gap between them: 2n-1 children, and the indicator is read by TalkBack.
+        assertEquals(n * 2 - 1, row.childCount)
+        assertTrue(row.contentDescription.toString().contains("السؤال ٠ من"))
+        assertEquals(
+            "المؤشر لازم يكون مقروء / the indicator has to be readable",
+            android.view.View.IMPORTANT_FOR_ACCESSIBILITY_YES, row.importantForAccessibility
+        )
+        fun dash(i: Int) = row.getChildAt(i * 2)
+        fun colour(v: android.view.View) = (v.background as android.graphics.drawable.ColorDrawable).color
+        // ولا شرطة ممتلئة قبل أي إجابة.
+        // No dash is filled before any answer.
+        for (i in 0 until n) assertEquals(0xFFEFE6CB.toInt(), colour(dash(i)))
+        // بعد أول إجابة الشرطة الأولى بس هي اللي بتمتلي، والوصف بيتغير معاها.
+        // After the first answer only the first dash fills, and the description changes with it.
+        a.v<View>("exam_o_0_0").performClick()
+        assertEquals(0xFFB08A2E.toInt(), colour(dash(0)))
+        for (i in 1 until n) assertEquals(0xFFEFE6CB.toInt(), colour(dash(i)))
+        assertTrue(row.contentDescription.toString().contains("السؤال ١ من"))
+        // وبعد إجابة تانية الشرطة التانية، بالترتيب.
+        // After a second answer the second dash fills, in order.
+        a.v<View>("exam_o_1_0").performClick()
+        assertEquals(0xFFB08A2E.toInt(), colour(dash(1)))
+        for (i in 2 until n) assertEquals(0xFFEFE6CB.toInt(), colour(dash(i)))
+    }
+
     @Test fun cannotFinishUntilEveryQuestionIsAnswered() {
         fake.user = me
         val a = open()

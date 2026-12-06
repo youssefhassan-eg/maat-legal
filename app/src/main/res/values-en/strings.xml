@@ -217,6 +217,7 @@
     <string name="exam_kind_mcq">Multiple choice</string>
     <string name="exam_kind_tf">True or false</string>
     <string name="exam_progress">You answered %1$s of %2$s.</string>
+    <string name="exam_dashes_a11y">Question %1$s of %2$s</string>
     <string name="exam_progress_percent">You answered %1$s of %2$s (%3$s%%).</string>
     <string name="exam_question_number">Question %1$s of %2$s (%3$s)</string>
     <string name="exam_option_desc">Option %1$s: %2$s</string>
