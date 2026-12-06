@@ -32,6 +32,18 @@ What this file describes about screens and features is what v27 contains. Whatev
 
 ---
 
+## من يقف وراء المشروع · Who is behind the project
+
+ماعت يطوّره ويشغّله **يوسف حسن**، طالب في كلية الحقوق بجامعة القاهرة. الفكرة الأصلية للتطبيق من سميرة، والتصميم والهيكل البصري والشعار من عملها. الميزات والتطوير والبرمجة وقصة المشروع والتخطيط الهندسي من يوسف. المشروع مستقل وليس تابعًا لجهة ولا لشركة، والتواصل المباشر على **yousefjooa70@gmail.com**.
+
+التطبيق ليس منشورًا على Google Play حتى الآن؛ النسخ تُنزَّل من صفحة الإصدارات وتُثبَّت يدويًا. ومصدر الإصدار الحالي محفوظ في `1-maat-v27-source.bundle` على فرع `v27-source`، وفرع `main` متأخر عنه؛ التفاصيل في قسم الإصدارات.
+
+Maat is developed and run by **Yousef Hassan**, a law student at Cairo University. The original idea for the app came from Samira, and the design, the visual structure and the logo are her work. The features, the development, the programming, the project's story and the engineering plan are Yousef's. The project is independent and not affiliated with any organisation or company; direct contact is **yousefjooa70@gmail.com**.
+
+The app is not on Google Play yet; builds are downloaded from the Releases page and installed manually. The source of the current release is kept in `1-maat-v27-source.bundle` on the `v27-source` branch, and `main` lags behind it; details under Releases.
+
+---
+
 ## ما ماعت · What Maat is
 
 تطبيق مرجعي للقوانين المصرية. يجمع نصوص التشريعات في مكان واحد بدلًا من تفرّقها بين تطبيقات وملفات ومستندات، ويمكّن المستخدم من الوصول إلى نص المادة ورقمها في وقت قصير، ومن إعداد مذكرة قانونية استنادًا إلى النص ومصدره. موجّه لطلبة الحقوق، للرجوع السريع إلى نص المادة قبل المحاضرة أو الامتحان، وللمحامين، للتحقق من النص ورقم المادة أثناء العمل.
@@ -42,9 +54,9 @@ A reference app for Egyptian law. It gathers statute texts in one place instead 
 
 ## الشاشات السبعة عشر · The seventeen screens
 
-هذا القسم يصف كل شاشة بوصف نصي، لمن لا يرى الشاشة: ما فيها، وما يفعله المستخدم فيها، وكيف ينتقل منها. الأرقام هي ترتيب البنود في هذا الملف، وبعض البنود تجمع أكثر من شاشة، فعدد الشاشات في v27 سبعة عشر: اثنتا عشرة على Compose وخمس على التصميم القديم.
+هذا القسم يصف الشاشات بوصف نصي، لمن لا يرى الشاشة: ما فيها، وما يفعله المستخدم فيها، وكيف ينتقل منها. الأرقام هي ترتيب البنود وليست عدد الشاشات: بعض البنود تاب داخل الشاشة الرئيسية وليس شاشة مستقلة (الأقسام والقوانين، والتعريفات، والسوابق، والمحفوظات، وقوالب المذكرات، واللغة القانونية)، وبعضها بند واحد يغطي أكثر من شاشة. وعدد الشاشات في v27 سبعة عشر: اثنتا عشرة على Compose وخمس على التصميم القديم.
 
-This section describes every screen in words, for someone who does not see the screen: what it holds, what the user does there, and how they move on. The numbers are the order of the items in this file, and some items cover more than one screen, so v27 has seventeen screens: twelve on Compose and five on the old design.
+This section describes the screens in words, for someone who does not see them: what each holds, what the user does there, and how they move on. The numbers are the order of the items, not the number of screens: some items are tabs inside the home screen rather than separate screens (sections and laws, definitions, precedents, saved, memo templates, legal language), and some items cover more than one screen. v27 has seventeen screens: twelve on Compose and five on the old design.
 
 **١. الرئيسية**
 
@@ -173,6 +185,14 @@ The student section: lessons and questions, their file and grades, and the assig
 **16. Teacher and admin** — *(available)*
 
 The teacher's profile, and managing codes and students.
+
+**١٧. مشغّل المحاضرة والملف الشخصي والتكليف الجديد** — *(متاحة بتصميم قديم)*
+
+تشغيل المحاضرة المسجّلة، وبيانات الطالب وحالته، وإنشاء تكليف جديد من المعلم.
+
+**17. Lecture player, profile and new assignment** — *(available, old design)*
+
+Playing a recorded lecture, the student's details and status, and a teacher creating a new assignment.
 
 ---
 
@@ -353,9 +373,9 @@ Requirements: JDK 17, Android SDK 36, Gradle 8.11.1 or `./gradlew`.
 
 Output: `app/build/outputs/apk/debug/app-debug.apk`
 
-ملف `app/google-services.json` غير مرفوع في المستودع لأنه إعداد عميل Firebase. لبناء قسم الطالب محليًا، ضع ملفك الخاص للباقة `com.maat.legal`. البناء في GitHub Actions يأخذ الملف من السرّ `GOOGLE_SERVICES_JSON_BASE64`، وبدونه يظل البناء ممكنًا لكن قسم الطالب لا يعمل.
+ملف `app/google-services.json` غير مرفوع في المستودع لأنه إعداد عميل Firebase. لبناء قسم الطالب محليًا، ضع ملفك الخاص للباقة `com.maat.legal`. البناء في GitHub Actions يأخذ الملف من السرّ `GOOGLE_SERVICES_JSON_BASE64`. وبدونه يفشل البناء في خطوة `assembleDebug`، لأن إضافة `com.google.gms.google-services` تحتاجه، فلا تعطّل هذا السرّ في المستودع.
 
-`app/google-services.json` is not committed because it is Firebase client configuration. To build the student section locally, add your own file for the package `com.maat.legal`. CI reads it from the `GOOGLE_SERVICES_JSON_BASE64` secret; without it the build still succeeds but the student section does not work.
+`app/google-services.json` is not committed because it is Firebase client configuration. To build the student section locally, add your own file for the package `com.maat.legal`. CI reads it from the `GOOGLE_SERVICES_JSON_BASE64` secret. Without it the build fails at `assembleDebug`, because the `com.google.gms.google-services` plugin needs the file, so do not disable that secret in the repository.
 
 ---
 
@@ -369,9 +389,9 @@ Each version is built and published from the [Releases](https://github.com/youss
 
 Publishing steps are in [PUBLISH.md](PUBLISH.md).
 
-ملاحظة عن الوسوم: الوسوم من `v19` إلى `v25` كانت تشير كلها إلى الـcommit `700db6a`، وهو كود الإصدار 17، فحُذفت هذه الوسوم وبقي كل إصدار بوسم من `v19-apk` إلى `v25-apk`، وروابط تحميله صارت تحت الوسم الجديد مثل `releases/download/v19-apk/maat-v19.apk`. الملف المرفق بكل إصدار هو البناء الحقيقي لتلك النسخة، كود المصدر للنسخ بعد ١٧ ليس على الفرع `main`؛ مصدر ٢٣ ومصدر ٢٧ محفوظان داخل ملفات `bundle` على الفرعين `v23-source` و`v27-source`. النسخة ٢٧ منشورة في الإصدارات، وكودها سيُنقل إلى `main` لاحقًا. وسم `v17` سليم لأنه يشير فعلًا إلى كود 0.1.16، ووسم `v26` باقٍ كما هو لأنه الإصدار الحالي.
+ملاحظة عن الوسوم: الوسوم من `v19` إلى `v25` كانت تشير كلها إلى الـcommit `700db6a`، وهو كود الإصدار 17، فحُذفت هذه الوسوم وبقي كل إصدار بوسم من `v19-apk` إلى `v25-apk`، وروابط تحميله صارت تحت الوسم الجديد مثل `releases/download/v19-apk/maat-v19.apk`. الملف المرفق بكل إصدار هو البناء الحقيقي لتلك النسخة، كود المصدر للنسخ بعد ١٧ ليس على الفرع `main`؛ مصدر ٢٣ ومصدر ٢٧ محفوظان داخل ملفات `bundle` على الفرعين `v23-source` و`v27-source`. النسخة ٢٧ منشورة في الإصدارات، وكودها سيُنقل إلى `main` لاحقًا. وسم `v17` سليم لأنه يشير فعلًا إلى كود 0.1.16. أما `v26` فيشير إلى الكوميت `700db6a` نفسه، أي كود 0.1.16 لا كود 0.1.26، وقد تُرك كما هو ولم يُصحَّح. والوسم `v27` يشير إلى كوميت توثيق على `main` لا إلى كود 27؛ كود 27 كامل في `1-maat-v27-source.bundle` على فرع `v27-source`، ويُفتح بأمرين: `curl -L -o 1-maat-v27-source.bundle https://github.com/youssefhassan-eg/maat-legal/raw/refs/heads/v27-source/1-maat-v27-source.bundle` ثم `git clone -b main 1-maat-v27-source.bundle maat-v27-source`.
 
-Tag note: the tags `v19` through `v25` all pointed at commit `700db6a`, which is the version 17 code, so those tags were deleted and each release now sits on a tag from `v19-apk` to `v25-apk`, with its download under the new tag, such as `releases/download/v19-apk/maat-v19.apk`. The file attached to each release is the real build of that version. Source for versions after 17 is not on `main`: the v23 and v27 sources sit inside bundle files on the `v23-source` and `v27-source` branches. Version 27 is published in Releases, and its code will be moved to `main` later. The `v17` tag is accurate because it really points at the 0.1.16 code, and the `v26` tag stays as it is because it is the current release.
+Tag note: the tags `v19` through `v25` all pointed at commit `700db6a`, which is the version 17 code, so those tags were deleted and each release now sits on a tag from `v19-apk` to `v25-apk`, with its download under the new tag, such as `releases/download/v19-apk/maat-v19.apk`. The file attached to each release is the real build of that version. Source for versions after 17 is not on `main`: the v23 and v27 sources sit inside bundle files on the `v23-source` and `v27-source` branches. Version 27 is published in Releases, and its code will be moved to `main` later. The `v17` tag is accurate because it really points at the 0.1.16 code. The `v26` tag points at the same commit `700db6a`, that is the 0.1.16 code and not the 0.1.26 code, and it has been left as it is rather than corrected. The `v27` tag points at a documentation commit on `main`, not at the 27 code; the complete 27 source is in `1-maat-v27-source.bundle` on the `v27-source` branch, opened with the two commands above.
 
 ---
 
@@ -389,9 +409,9 @@ Apache-2.0؛ راجع [LICENSE](LICENSE) و[NOTICE](NOTICE). اسم «ماعت»
 
 Apache-2.0; see [LICENSE](LICENSE) and [NOTICE](NOTICE). The name "ماعت" / "Maat" and the feather logo belong to the project owner and are not covered by the license.
 
-الفكرة من اقتراح قدّمته سميرة، وهي أيضًا من رسم الشعار. التطبيق من تطوير يوسف حسن: كتابة الشيفرة، وتخطيط المشروع، والتخطيط الهندسي، وكل مراحل التنفيذ حتى هذه النسخة.
+الفكرة الأصلية للتطبيق من سميرة، والتصميم والهيكل البصري والشعار من عملها. الميزات والتطوير والبرمجة وقصة المشروع والتخطيط الهندسي من يوسف حسن.
 
-The idea came from a suggestion by Samira, who also drew the logo. The app is developed by Yousef Hassan: the code, the project plan, the engineering plan and every stage of implementation through this version.
+The original idea for the app came from Samira, and the design, the visual structure and the logo are her work. The features, the development, the programming, the project's story and the engineering plan are Yousef Hassan's.
 
 ---
 
@@ -450,3 +470,4 @@ app/src/main/assets/
 | `PUBLISH.md` | خطوات النشر وبناء الإصدارات<br>publishing and release steps |
 | `progress_tracker.md` | حالة المشروع وما هو قادم<br>project status and what comes next |
 | `NOTICE` | الإسناد وحدود الرخصة<br>attribution and license limits |
+| `CONTENT_SOURCES.md` | مصادر المحتوى وحالة التحقق من كل قانون<br>content sources and verification status per law |
