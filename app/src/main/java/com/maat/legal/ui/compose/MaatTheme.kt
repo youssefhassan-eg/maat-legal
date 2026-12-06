@@ -111,9 +111,6 @@ fun maatColors(context: Context): MaatColors {
  */
 fun maatPageBrush(isDark: Boolean): androidx.compose.ui.graphics.Brush {
     val stops = if (isDark) listOf(
-        // الكحلي بيفضل كحلي لآخر الصفحة، والذهب لمعة خفيفة جدًا عند الحرف بس — مفيش بنّي في ثيم كحلي.
-        // The navy stays navy to the last of the page, with only a very faint gold glint at the very
-        // edge: there is no brown in a navy theme.
         // تدرّج ملف سميرة للكحلي: 132A4C فوق، وبعده 16304F و1A3757 و1C3A5C، والتوهج الذهبي
         // بيتضاف فوقه في PageBackdrop. / Samira's navy gradient, with the gold glow added on top in
         // PageBackdrop.
