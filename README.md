@@ -221,7 +221,7 @@ Playing a recorded lecture, the student's details and status, and a teacher crea
 
 Every law screen states its verification status: whether the text was compared against an official copy, how many articles were compared, and which were not. Some laws are transcribed from secondary copies, and the app says so plainly on the law screen instead of hiding it.
 
-**بنك الأسئلة.** يوجد بنك من ٧٨٧٤ سؤالًا جاهزًا، وربطه بالتطبيق جارٍ. لا يُعرض في التطبيق بعد، ولا يُقرأ كرقم شغّال.
+**بنك الأسئلة.** يوجد بنك من ٧٨٧٤ سؤالًا جاهزًا، وربطه بالتطبيق جارٍ. لا يُعرض في التطبيق بعد، ولا يُعتمد رقمًا فعليًا.
 
 **Question bank.** A bank of 7,874 questions is prepared and its integration into the app is in progress. It is not live in the app yet and is not to be read as a working figure.
 
@@ -235,11 +235,11 @@ Legislative texts are not legal advice; the Official Gazette remains the referen
 
 **بحث ذكي يعمل دون إنترنت**
 
-يقبل السؤال بالعامية أو بالفصحى، ويرجّع المادة نفسها لا قائمة عناوين، ويقرأ مترادفات قانونية من ملف داخل التطبيق، ويقبل رقم المادة، وبحثًا بالصوت يتعرّف على الكلام داخل الجهاز.
+يقبل السؤال بالعامية أو بالفصحى، ويعيد المادة نفسها لا قائمة عناوين، ويقرأ مترادفات قانونية من ملف داخل التطبيق، ويقبل رقم المادة، ويدعم البحث بالصوت مع تعرّف على الكلام داخل الجهاز.
 
 **Search that works offline**
 
-It accepts a question in colloquial or formal Arabic and returns the article itself rather than a list of headings, reads legal synonyms from a file inside the app, and accepts an article number and voice search recognised on the device.
+It accepts a question in colloquial or formal Arabic and returns the article itself rather than a list of headings, reads legal synonyms from a file inside the app, accepts an article number, and supports voice search with speech recognised on the device.
 
 **المحفوظات والملاحظات**
 
@@ -283,7 +283,7 @@ Recording a lecture on the device, a recordings list, a player, and voice cleanu
 
 **التكليفات وملف الطالب**
 
-المدرّس يكلّف دروسًا أو مواد بموعد أخير، والطالب يرى المطلوب وحالته ودرجاته.
+المعلم يكلّف دروسًا أو مواد بموعد أخير، والطالب يرى المطلوب وحالته ودرجاته.
 
 **Assignments and the student file**
 
@@ -299,7 +299,7 @@ Navy by default and gold as an option, with text up to twice the phone's own siz
 
 **تحديث داخلي**
 
-التطبيق يقرأ آخر إصدار من صفحة Releases ويقارنه بنسخته، وينزّل الـ APK ويثبّته.
+التطبيق يقرأ آخر إصدار من صفحة Releases ويقارنه بنسخته، وينزّل الـAPK ويثبّته.
 
 **In-app updates**
 
@@ -333,7 +333,7 @@ The app reads the latest release from the Releases page, compares it with its ow
 
 ## التقنيات · Tech stack
 
-- Kotlin. الشاشات الأقدم XML مع ViewBinding، والشاشات الجديدة تُرسم بـ Jetpack Compose.
+- Kotlin؛ الشاشات الأقدم XML مع ViewBinding، والشاشات الجديدة تُرسم بـ Jetpack Compose.
 
   Kotlin; the older screens are XML with ViewBinding and the newer ones are drawn in Jetpack Compose.
 
@@ -393,7 +393,7 @@ Each version is built and published from the [Releases](https://github.com/youss
 
 Publishing steps are in [PUBLISH.md](PUBLISH.md).
 
-ملاحظة عن الوسوم: الوسوم من `v19` إلى `v25` كانت تشير كلها إلى الـcommit `7860597`، وهو كود الإصدار 17، فحُذفت هذه الوسوم وبقي كل إصدار بوسم من `v19-apk` إلى `v25-apk`، وروابط تحميله صارت تحت الوسم الجديد مثل `releases/download/v19-apk/maat-v19.apk`. الملف المرفق بكل إصدار هو البناء الحقيقي لتلك النسخة، مصدر ٢٣ ومصدر ٢٧ محفوظان أيضًا داخل ملفات `bundle` على الفرعين `v23-source` و`v27-source`. النسخة ٢٩ منشورة في الإصدارات، والفرع `main` يحمل الكود المنشور الآن، والوسم `v29` هو النسخة المنشورة. وسم `v17` سليم لأنه يشير فعلًا إلى كود 0.1.16. أما `v26` فيشير إلى الكوميت `7860597` نفسه، أي كود 0.1.16 لا كود 0.1.26، وقد تُرك كما هو ولم يُصحَّح. والوسم `v27` يشير إلى كوميت توثيق على `main` لا إلى كود 27؛ كود 27 كامل في `1-maat-v27-source.bundle` على فرع `v27-source`، ويُفتح بأمرين: `curl -L -o 1-maat-v27-source.bundle https://github.com/youssefhassan-eg/maat-legal/raw/refs/heads/v27-source/1-maat-v27-source.bundle` ثم `git clone -b main 1-maat-v27-source.bundle maat-v27-source`.
+ملاحظة عن الوسوم: الوسوم من `v19` إلى `v25` كانت تشير كلها إلى الـcommit `7860597`، وهو كود الإصدار 17، فحُذفت هذه الوسوم وبقي كل إصدار بوسم من `v19-apk` إلى `v25-apk`، وروابط تحميله صارت تحت الوسم الجديد مثل `releases/download/v19-apk/maat-v19.apk`. الملف المرفق بكل إصدار هو البناء الحقيقي لتلك النسخة. مصدر ٢٣ ومصدر ٢٧ محفوظان أيضًا داخل ملفات `bundle` على الفرعين `v23-source` و`v27-source`. النسخة ٢٩ منشورة في الإصدارات، والفرع `main` يحمل الكود المنشور الآن، والوسم `v29` هو النسخة المنشورة. وسم `v17` سليم لأنه يشير فعلًا إلى كود 0.1.16. أما `v26` فيشير إلى الكوميت `7860597` نفسه، أي كود 0.1.16 لا كود 0.1.26، وقد تُرك كما هو ولم يُصحَّح. والوسم `v27` يشير إلى كوميت توثيق على `main` لا إلى كود 27؛ كود 27 كامل في `1-maat-v27-source.bundle` على فرع `v27-source`، ويُفتح بأمرين: `curl -L -o 1-maat-v27-source.bundle https://github.com/youssefhassan-eg/maat-legal/raw/refs/heads/v27-source/1-maat-v27-source.bundle` ثم `git clone -b main 1-maat-v27-source.bundle maat-v27-source`.
 
 Tag note: the tags `v19` through `v25` all pointed at commit `7860597`, which is the version 17 code, so those tags were deleted and each release now sits on a tag from `v19-apk` to `v25-apk`, with its download under the new tag, such as `releases/download/v19-apk/maat-v19.apk`. The file attached to each release is the real build of that version. The v23 and v27 sources also sit inside bundle files on the `v23-source` and `v27-source` branches. Version 29 is published in Releases, `main` holds the code that is published now, and the `v29` tag is the published version. The `v17` tag is accurate because it really points at the 0.1.16 code. The `v26` tag points at the same commit `7860597`, that is the 0.1.16 code and not the 0.1.26 code, and it has been left as it is rather than corrected. The `v27` tag points at a documentation commit on `main`, not at the 27 code; the complete 27 source is in `1-maat-v27-source.bundle` on the `v27-source` branch, opened with the two commands above.
 
