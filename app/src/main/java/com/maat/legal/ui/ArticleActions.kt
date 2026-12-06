@@ -124,19 +124,29 @@ import com.maat.legal.model.LawArticle
     }
 
     fun showSheet(context: Context, article: LawArticle) {
+        // الحواشي بتتقرا من قاعدة البيانات مرة واحدة قبل ما الورقة تفتح، مش عند كل ضغطة نسخ أو مشاركة.
+        // The footnotes are read from the database once before the sheet opens, not on every copy or
+        // share press.
+        com.maat.legal.util.AppExecutors.diskIO.execute {
+            val footnotes = runCatching { footnoteBlock(context, article) }.getOrDefault("")
+            com.maat.legal.util.AppExecutors.main { showSheetWith(context, article, footnotes) }
+        }
+    }
+
+    private fun showSheetWith(context: Context, article: LawArticle, footnotes: String) {
         val sheet = BottomSheetDialog(context)
         val b = SheetArticleActionsBinding.inflate(android.view.LayoutInflater.from(context))
         sheet.setContentView(b.root)
         b.actCopy.setOnClickListener {
             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            cm.setPrimaryClip(ClipData.newPlainText(article.displayNumber, article.statusBlock() + article.toCitation() + footnoteBlock(context, article) + "\n\n" +article.provenanceLines() + "\n\n" + context.getString(R.string.disclaimer)))
+            cm.setPrimaryClip(ClipData.newPlainText(article.displayNumber, article.statusBlock() + article.toCitation() + footnotes + "\n\n" +article.provenanceLines() + "\n\n" + context.getString(R.string.disclaimer)))
             Toast.makeText(context, R.string.copied, Toast.LENGTH_SHORT).show()
             sheet.dismiss()
         }
         b.actShare.setOnClickListener {
             val send = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
-                putExtra(Intent.EXTRA_TEXT, article.statusBlock() + article.toCitation() +footnoteBlock(context, article) + "\n\n" + article.provenanceLines() + "\n\n" +context.getString(R.string.disclaimer))
+                putExtra(Intent.EXTRA_TEXT, article.statusBlock() + article.toCitation() +footnotes + "\n\n" + article.provenanceLines() + "\n\n" +context.getString(R.string.disclaimer))
             }
             context.startActivity(
                 Intent.createChooser(send, context.getString(R.string.share_chooser))
@@ -158,13 +168,24 @@ import com.maat.legal.model.LawArticle
 
     /** A personal note on one article, kept on the device. Saving an empty note removes it.*/
     fun editNote(context: Context, article: LawArticle, onSaved: () -> Unit = {}) {
+        // الملاحظة المحفوظة بتتقرا بره الخيط الرئيسي، والحوار بيفتح عليها.
+        // The saved note is read off the main thread, and the dialog opens with it.
+        com.maat.legal.util.AppExecutors.diskIO.execute {
+            val existing = runCatching {
+                LegalDatabaseHelper.getInstance(context).getNote(article.lawId, article.articleNumber)
+            }.getOrDefault("")
+            com.maat.legal.util.AppExecutors.main { showNoteDialog(context, article, existing, onSaved) }
+        }
+    }
+
+    private fun showNoteDialog(context: Context, article: LawArticle, existing: String, onSaved: () -> Unit) {
         val db = LegalDatabaseHelper.getInstance(context)
         val dp = context.resources.displayMetrics.density
         val field = android.widget.EditText(context).apply {
             tag = "note_field"
             hint = context.getString(R.string.note_hint)
             contentDescription = context.getString(R.string.note_field_desc, article.lawTitle, article.displayNumber)
-            setText(db.getNote(article.lawId, article.articleNumber))
+            setText(existing)
             minLines = 4
             minHeight = (56 * dp).toInt()
             gravity = android.view.Gravity.TOP or android.view.Gravity.START
@@ -176,16 +197,30 @@ import com.maat.legal.model.LawArticle
             .setView(box)
             .setPositiveButton(R.string.note_save) { _, _ ->
                 val text = field.text.toString()
-                db.setNote(article.lawId, article.articleNumber, text)
-                Toast.makeText(context, if (text.isBlank()) R.string.note_removed else R.string.note_saved, Toast.LENGTH_SHORT).show()
-                onSaved()
+                // الحفظ بره الخيط الرئيسي، والرسالة والحدث بعد ما يرجع.
+                // The save runs off the main thread; the toast and the callback follow when it returns.
+                com.maat.legal.util.AppExecutors.diskIO.execute {
+                    runCatching { db.setNote(article.lawId, article.articleNumber, text) }
+                    com.maat.legal.util.AppExecutors.main {
+                        Toast.makeText(context, if (text.isBlank()) R.string.note_removed else R.string.note_saved, Toast.LENGTH_SHORT).show()
+                        onSaved()
+                    }
+                }
             }
             .setNegativeButton(R.string.close, null)
             .show()
     }
 
     private fun chooseTemplate(context: Context, article: LawArticle) {
-        val templates = LegalDatabaseHelper.getInstance(context).getTemplates(null)
+        // قايمة القوالب بتتقرا بره الخيط الرئيسي، والحوار بيفتح عليها.
+        // The template list is read off the main thread, and the dialog opens with it.
+        com.maat.legal.util.AppExecutors.diskIO.execute {
+            val templates = runCatching { LegalDatabaseHelper.getInstance(context).getTemplates(null) }.getOrDefault(emptyList())
+            com.maat.legal.util.AppExecutors.main { showTemplateDialog(context, article, templates) }
+        }
+    }
+
+    private fun showTemplateDialog(context: Context, article: LawArticle, templates: List<com.maat.legal.model.MemoTemplate>) {
         if (templates.isEmpty()) {
             Toast.makeText(context, R.string.no_templates, Toast.LENGTH_SHORT).show()
             return

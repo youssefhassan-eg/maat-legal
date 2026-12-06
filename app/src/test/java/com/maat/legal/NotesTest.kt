@@ -57,13 +57,31 @@ class NotesTest {
         val a = firstArticle(); val db = LegalDatabaseHelper.getInstance(ctx)
         val act = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         ArticleActions.editNote(act, a)
-        val d = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
-        val f = d.window!!.decorView.findViewWithTag<EditText>("note_field")
+        // الحوار بيفتح بعد ما الملاحظة المحفوظة تتقرا بره الخيط الرئيسي، فبنستنى لحد ما يظهر.
+        // The dialog opens after the saved note is read off the main thread, so we wait for it.
+        var d: androidx.appcompat.app.AlertDialog? = null
+        val dialogEnd = System.currentTimeMillis() + 10_000
+        while (System.currentTimeMillis() < dialogEnd) {
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            d = org.robolectric.shadows.ShadowDialog.getLatestDialog() as? androidx.appcompat.app.AlertDialog
+            if (d?.window?.decorView?.findViewWithTag<EditText>("note_field") != null) break
+            Thread.sleep(20)
+        }
+        org.junit.Assert.assertNotNull("the note dialog opened", d)
+        val f = d!!.window!!.decorView.findViewWithTag<EditText>("note_field")
         assertTrue(f.contentDescription.isNotBlank())
         f.setText("من المحرر")
         d.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).performClick()
-        org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        assertEquals("من المحرر", db.getNote(a.lawId, a.articleNumber))
+        // الحفظ كمان بره الخيط الرئيسي، فبنستنى لحد ما يوصل للقاعدة.
+        // The save is off the main thread too, so we wait for it to reach the database.
+        var saved = db.getNote(a.lawId, a.articleNumber)
+        val saveEnd = System.currentTimeMillis() + 10_000
+        while (saved != "من المحرر" && System.currentTimeMillis() < saveEnd) {
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            Thread.sleep(20)
+            saved = db.getNote(a.lawId, a.articleNumber)
+        }
+        assertEquals("من المحرر", saved)
         db.setNote(a.lawId, a.articleNumber, "")
         ArticleActions.showArticle(act, a)
         assertEquals(a.lawId + "|" + a.articleNumber, PreferencesManager(ctx).lastRead)
