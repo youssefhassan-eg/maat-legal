@@ -353,7 +353,6 @@ class LecturePlayerActivity : BaseActivity() {
         positionLine(ms).let { positionText.text = it.first; positionText.contentDescription =it.second }
         val fraction = if (durationSeconds > 0) (ms / 1000f / durationSeconds).coerceIn(0f, 1f) else 0f
         if (::wave.isInitialized) wave.progress = fraction
-        }
     }
 
     private fun say(s: String) { status.text = s; status.visibility = if (s.isBlank()) View.GONE else View.VISIBLE }
