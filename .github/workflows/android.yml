@@ -31,9 +31,9 @@ jobs:
 
       - name: Fetch native speech-denoising files (see app/libs/README.md)
         run: |
+          mkdir -p app/libs app/src/main/assets/denoise
           curl -fsSL -o app/libs/sherpa-onnx-2.0.3.aar https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-static-link-onnxruntime-2.0.3.aar
           echo "7744a3a8f08f017d59c2d8ed8d9b700345561f5abe9f4e06dc6eaef3a0b977b4 app/libs/sherpa-onnx-2.0.3.aar" | sha256sum -c -
-          mkdir -p app/src/main/assets/denoise
           curl -fsSL -o app/src/main/assets/denoise/dpdfnet2_48khz_hr.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/speech-enhancement-models/dpdfnet2_48khz_hr.onnx
           echo "0b399f8a58dc4d70d8cd97541f5c39869406145193b957d00a03b66070944928 app/src/main/assets/denoise/dpdfnet2_48khz_hr.onnx" | sha256sum -c -
 
