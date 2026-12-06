@@ -1,7 +1,6 @@
 name: Test and build (unsigned)
 
 on:
-  workflow_dispatch:
   push:
     branches: [ main ]
     paths-ignore:
