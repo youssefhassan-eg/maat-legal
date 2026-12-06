@@ -47,7 +47,7 @@ class ArticleActivity : BaseActivity() {
         // empty for a moment and then draws. Both reads used to sit on the main thread.
         com.maat.legal.util.AppExecutors.diskIO.execute {
             val db = LegalDatabaseHelper.getInstance(this)
-            val found = runCatching { db.getArticleByNumber(lawId, number) }.getOrNull()
+            val found = runCatching { com.maat.legal.data.Db.content(this).getArticleByNumber(lawId, number) }.getOrNull()
             val isFavorite = found?.let {
                 runCatching { db.isFavorite(it.lawId, it.articleNumber) }.getOrDefault(false)
             } ?: false

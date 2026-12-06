@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.compose.ui.platform.ComposeView
 import com.maat.legal.R
-import com.maat.legal.data.LegalDatabaseHelper
 import com.maat.legal.ui.compose.MaatTheme
 import com.maat.legal.ui.compose.QbankRow
 import com.maat.legal.ui.compose.QbankScreen
@@ -66,7 +65,7 @@ class QbankActivity : BaseActivity() {
         com.maat.legal.util.AppExecutors.diskIO.execute {
             val loadedEntries = loadEntries()
             val loadedTitles = runCatching {
-                LegalDatabaseHelper.getInstance(this).getLaws().associate { it.lawId to it.lawTitle }
+                com.maat.legal.data.Db.content(this).getLaws().associate { it.lawId to it.lawTitle }
             }.getOrDefault(emptyMap())
             com.maat.legal.util.AppExecutors.main {
                 entries = loadedEntries
@@ -132,7 +131,7 @@ class QbankActivity : BaseActivity() {
             // it arrives.
             com.maat.legal.util.AppExecutors.diskIO.execute {
                 val article = runCatching {
-                    LegalDatabaseHelper.getInstance(this@QbankActivity).getArticleByNumber(row.lawId, row.number)
+                    com.maat.legal.data.Db.content(this@QbankActivity).getArticleByNumber(row.lawId, row.number)
                 }.getOrNull()
                 com.maat.legal.util.AppExecutors.main {
                     if (isFinishing || isDestroyed) return@main

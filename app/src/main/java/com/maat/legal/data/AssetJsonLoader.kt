@@ -34,7 +34,7 @@ class AssetJsonLoader(private val context: Context) {
         // A version bump on the database side wipes the static tables. Check the
         // tables themselves as well, so a forgotten CONTENT_VERSION bump cannot
         // leave the app running on an empty encyclopedia.
-        val contentPresent = LegalDatabaseHelper.getInstance(context).getLaws().isNotEmpty()
+        val contentPresent = com.maat.legal.data.Db.content(context).getLaws().isNotEmpty()
         // Cheap path, taken on every launch after the first: the tables must match the
         // fingerprint recorded by the last seed of THIS build. One small query, no JSON.
         if (versionMatches && contentPresent && storedMatchesManifest()) return null
@@ -68,7 +68,7 @@ class AssetJsonLoader(private val context: Context) {
 
     /** "v<versionCode>|law_id=rows:section|..." for every law row on disk, ordered. */
     private fun storedFingerprint(): String {
-        val state = LegalDatabaseHelper.getInstance(context).storedLawState()
+        val state = com.maat.legal.data.Db.content(context).storedLawState()
         val sb = StringBuilder("v").append(BuildConfig.VERSION_CODE)
         for (lawId in state.keys.sorted()) {
             val (rows, section) = state.getValue(lawId)
@@ -79,7 +79,7 @@ class AssetJsonLoader(private val context: Context) {
 
     private fun storedMatchesAssets(): Boolean {
         return try {
-            val stored = LegalDatabaseHelper.getInstance(context).storedLawState()
+            val stored = com.maat.legal.data.Db.content(context).storedLawState()
             val files = listJson("laws")
             if (stored.size != files.size) return false
             for (fileName in files) {

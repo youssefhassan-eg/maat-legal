@@ -8,7 +8,6 @@ import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextDirectionHeuristics
 import android.text.TextPaint
-import com.maat.legal.data.LegalDatabaseHelper
 import com.maat.legal.model.LawArticle
 import java.io.File
 import java.io.FileOutputStream
@@ -25,7 +24,7 @@ object PdfExport {
     data class Entry(val title: String, val body: String)
 
     fun entries(context: Context, articles: List<LawArticle>): List<Entry> {
-        val db = LegalDatabaseHelper.getInstance(context)
+        val db = com.maat.legal.data.Db.content(context)
         return articles.map { a ->
             val notes = db.getFootnotes(a.lawId, a.articleNumber)
             val foot = if (notes.isEmpty()) "" else "\n\n" +context.getString(com.maat.legal.R.string.footnotes_heading, toArabicDigitsOf(notes.size)) +":\n" + notes.joinToString("\n")

@@ -11,7 +11,6 @@ import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import androidx.activity.OnBackPressedCallback
 import com.maat.legal.R
-import com.maat.legal.data.LegalDatabaseHelper
 import com.maat.legal.databinding.FragmentSearchBinding
 import com.maat.legal.model.LawArticle
 import com.maat.legal.model.LawDocument
@@ -131,26 +130,27 @@ class SearchFragment : BaseFragment(), Resettable {
         val sec = section
         val lw = law
         io.execute {
-            val db = LegalDatabaseHelper.getInstance(ctx)
+            val content = com.maat.legal.data.Db.content(ctx)
+            val search = com.maat.legal.data.Db.search(ctx)
             val result: () -> Unit = try {
                 when {
                     query.isNotBlank() -> {
-                        val found = db.searchArticles(query, null)
+                        val found = search.searchArticles(query, null)
                         // A law whose text is not in the app yet says so, and other laws' articles
                         // are not offered as if they were its text.
-                        val missing = com.maat.legal.util.LawPresence.missingTextLaw(query, db.getAllLaws())
+                        val missing = com.maat.legal.util.LawPresence.missingTextLaw(query, content.getAllLaws())
                         ({ showSearch(query, found, missing) })
                     }
                     sec == null -> {
-                        val sections = db.getSections()
+                        val sections = content.getSections()
                         ({ showSections(sections) })
                     }
                     lw == null -> {
-                        val laws = db.getLawsInSection(sec)
+                        val laws = content.getLawsInSection(sec)
                         ({ showLaws(sec, laws) })
                     }
                     else -> {
-                        val arts = db.searchArticles(null, lw.lawId, 100000)
+                        val arts = search.searchArticles(null, lw.lawId, 100000)
                         ({ showArticles(lw, arts) })
                     }
                 }

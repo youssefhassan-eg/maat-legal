@@ -64,7 +64,7 @@ class FavoritesFragment : BaseFragment() {
             val notes = try { db.getNotedArticles() } catch (e: Exception) { emptyList() }
             val lr = com.maat.legal.data.PreferencesManager(ctx).lastRead.split("|")
             val noteTexts = notes.associate { (it.lawId + "|" + it.articleNumber) to db.getNote(it.lawId, it.articleNumber) }
-            val last = if (lr.size == 2) try { db.getArticleByNumber(lr[0], lr[1]) } catch (e:Exception) { null } else null
+            val last = if (lr.size == 2) try { com.maat.legal.data.Db.content(ctx).getArticleByNumber(lr[0], lr[1]) } catch (e:Exception) { null } else null
             main.post {
                 if (_binding == null) return@post
                 lastReadArticle = last

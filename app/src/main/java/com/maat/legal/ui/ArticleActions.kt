@@ -118,7 +118,7 @@ import com.maat.legal.model.LawArticle
 
     /** Footnotes as separate lines after the article text, never mixed into it. */
     private fun footnoteBlock(context: Context, article: LawArticle): String {
-        val notes = LegalDatabaseHelper.getInstance(context).getFootnotes(article.lawId, article.articleNumber)
+        val notes = com.maat.legal.data.Db.content(context).getFootnotes(article.lawId, article.articleNumber)
         if (notes.isEmpty()) return ""
         return "\n\n" + context.getString(R.string.footnotes_heading, com.maat.legal.util.toArabicDigitsOf(notes.size)) + ":\n" + notes.joinToString("\n")
     }

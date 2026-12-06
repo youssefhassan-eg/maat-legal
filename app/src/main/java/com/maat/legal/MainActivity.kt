@@ -669,7 +669,7 @@ com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("
             // only when nothing was found: articles of a similarly named law are not the answer to
             // a question about the law that is missing.
             val missing = try {
-                com.maat.legal.util.LawPresence.missingTextLaw(q, LegalDatabaseHelper.getInstance(ctx).getAllLaws())
+                com.maat.legal.util.LawPresence.missingTextLaw(q, com.maat.legal.data.Db.content(ctx).getAllLaws())
             } catch (e: Exception) { null }
             runOnUiThread {
                 if (isFinishing || isDestroyed || id != requestId) return@runOnUiThread

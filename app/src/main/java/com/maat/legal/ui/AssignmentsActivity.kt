@@ -10,7 +10,6 @@ import com.maat.legal.ui.compose.AssignCard
 import com.maat.legal.ui.compose.AssignmentsScreen
 import com.maat.legal.ui.compose.MaatTheme
 import com.maat.legal.R
-import com.maat.legal.data.LegalDatabaseHelper
 import com.maat.legal.lessons.*
 import com.maat.legal.util.toArabicDigits
 import com.maat.legal.util.toArabicDigitsOf
@@ -174,7 +173,7 @@ setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDes
             .distinct()
         if (keys.isEmpty()) { renderTeacherNow(items, doneMarks, users, subs, emptyMap()); return }
         com.maat.legal.util.AppExecutors.diskIO.execute {
-            val db = LegalDatabaseHelper.getInstance(this)
+            val db = com.maat.legal.data.Db.content(this)
             val found = HashMap<String, com.maat.legal.model.LawArticle?>()
             keys.forEach { key ->
                 val p = key.split("|")

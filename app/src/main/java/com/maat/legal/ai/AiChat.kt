@@ -1,7 +1,6 @@
 package com.maat.legal.ai
 
 import android.content.Context
-import com.maat.legal.data.LegalDatabaseHelper
 
 /**
  * إعدادات المساعد في مكان واحد: الموديل والحد اليومي. تغيير الموديل أو إضافة مفتاح مدفوع بعدين
@@ -51,7 +50,7 @@ object AiGrounding {
 
     fun find(context: Context, question: String): Grounded {
         val articles = try {
-            LegalDatabaseHelper.getInstance(context).searchArticles(question, null, AiConfig.MAX_CONTEXT_ARTICLES)
+            com.maat.legal.data.Db.search(context).searchArticles(question, null, AiConfig.MAX_CONTEXT_ARTICLES)
         } catch (e: Throwable) {
             emptyList()
         }

@@ -1,7 +1,6 @@
 package com.maat.legal.util
 
 import android.content.Context
-import com.maat.legal.data.LegalDatabaseHelper
 
 /**
  * فهرس البحث وفهرس التعريفات: بيتعملوا مرة واحدة في عمر العملية، مش مرة كل شاشة ولا كل لفّة.
@@ -27,7 +26,7 @@ object SearchIndex {
         synchronized(this) {
             engine?.let { return it }
             val ctx = context.applicationContext
-            val all = LegalDatabaseHelper.getInstance(ctx).searchArticles(null, null, 100000)
+            val all = com.maat.legal.data.Db.search(ctx).searchArticles(null, null, 100000)
             val built = SmartSearch(all, SynonymExpander.get(ctx), QuestionIndex.load(ctx))
             builds++
             engine = built
