@@ -197,19 +197,13 @@ class ContactsScreenTest {
         compose.onNodeWithTag("contact_empty").assertExists()
     }
 
-    @Test fun theDirectoryStaysOffUntilTheStudentTurnsItOn() {
-        // الافتراضي: مفيش بطاقة بتتنشر، والاختيار مكتوب إنه مقفول.
-        // By default nothing is published, and the choice reads as off.
-        assertTrue("no card went up", fake.published.isEmpty())
-        assertFalse(SettingsStore.listedInDirectory(ctx))
+    @Test fun theCardGoesUpOnOpenAndTheStudentCanTakeItDown() {
+        // قرار الدكتور في ٢٩: البطاقة بتتنشر تلقائيًا (الاسم والكلية والجامعة بس) والطالب يقدر يشيلها.
+        // The doctor's v29 decision: the card is published on open (name, faculty, university only),
+        // and the student can take it down.
+        assertEquals("my card went up on open", listOf("s1"), fake.published)
         compose.onNodeWithTag("contact_listed").assertExists()
 
-        compose.onNodeWithTag("contact_listed").performClick()
-        assertEquals("my card went up", listOf("s1"), fake.published)
-        assertTrue("the choice is saved", SettingsStore.listedInDirectory(ctx))
-
-        // ولما يقفلها، البطاقة بتتشال من الدليل.
-        // Turning it off takes the card down again.
         compose.onNodeWithTag("contact_listed").performClick()
         assertEquals("my card came down", listOf("s1"), fake.removed)
         assertFalse(SettingsStore.listedInDirectory(ctx))

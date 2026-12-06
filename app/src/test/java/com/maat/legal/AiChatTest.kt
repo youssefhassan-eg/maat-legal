@@ -22,7 +22,7 @@ import org.robolectric.annotation.Config
  * sources from the app's own content or none at all.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [34], qualifiers = "ar-rEG")
 class AiChatTest {
     private val ctx get() = ApplicationProvider.getApplicationContext<Context>()
 
