@@ -1,16 +1,30 @@
 package com.maat.legal.ui.compose
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -18,6 +32,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.maat.legal.R
@@ -35,11 +50,43 @@ fun AboutScreen(versionText: String, onOpen: (String) -> Unit) {
             .padding(24.dp)
     ) {
         Heading(stringResource(R.string.about_screen_title))
+        // العالمة في وسط أعلى الشاشة: لوحة 96×96 بنصف قطر 26 وتدرّج 158 درجة من D8B463 لـA8852B،
+        // والعالمة بيضاء بعرض 26 من غير ظل، وتحتها سطر الإصدار 13 بلون A9A395 بمسافة 14.
+        // لا سطر اسم بعد.
+        // The logo sits centred at the top: a 96x96 panel with a 26 radius and a 158 degree gradient
+        // from D8B463 to A8852B, the logo white 26 wide with no shadow, and the 13 version line in
+        // A9A395 14 below it. No name line any more.
+        Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier
+                    .size(96.dp)
+                    .clip(RoundedCornerShape(26.dp))
+                    .background(
+                        Brush.linearGradient(
+                            colors = listOf(Color(0xFFD8B463), Color(0xFFA8852B)),
+                            start = Offset(0f, 0f),
+                            end = Offset(96f, 96f)
+                        )
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.maat_logo_mark),
+                    contentDescription = stringResource(R.string.about_logo_desc),
+                    colorFilter = ColorFilter.tint(Color.White),
+                    modifier = Modifier.width(26.dp).height(81.dp)
+                )
+            }
+        }
         Text(
-            text = stringResource(R.string.about_app_name),
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(top = 4.dp)
+            text = versionText,
+            color = Color(0xFFA9A395),
+            fontSize = 13.sp,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 14.dp)
+                .semantics { contentDescription = versionText }
         )
         Text(
             text = stringResource(R.string.about_app_tagline),
