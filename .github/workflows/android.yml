@@ -79,6 +79,9 @@ jobs:
           JAR=android-all-instrumented-14-robolectric-10818077-i7.jar
           curl -fsSL -o "$RUNNER_TEMP/robolectric/$JAR" "https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/14-robolectric-10818077-i7/$JAR"
           echo "3fdac2d463f431c6b8d83b9d0ca739e795de75fffedee648c6761bd4bd864701  $RUNNER_TEMP/robolectric/$JAR" | sha256sum -c -
+          JAR15=android-all-instrumented-15-robolectric-12650502-i7.jar
+          curl -fsSL -o "$RUNNER_TEMP/robolectric/$JAR15" "https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/15-robolectric-12650502-i7/$JAR15"
+          echo "33c2d7cc4186d4605269d5d411fa1818972c5b30a9f70bfbbd3d430b076af52f  $RUNNER_TEMP/robolectric/$JAR15" | sha256sum -c -
 
       - name: Unit tests
         env:
