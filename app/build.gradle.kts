@@ -28,14 +28,12 @@ android {
             "\"${project.findProperty("MAAT_OWNER_EMAILS") ?: ""}\""
         )
 
-        // توكن App Check بييجي من خاصية البناء (secret عند الناشر)، ومش مكتوب في الكود خالص.
-        // The App Check token comes from a build property (a secret on the publisher's side) and is
-        // never written in the code.
-        buildConfigField(
-            "String",
-            "MAAT_APP_CHECK_DEBUG_TOKEN",
-            "\"${project.findProperty("MAAT_APP_CHECK_DEBUG_TOKEN") ?: ""}\""
-        )
+        // توكن App Check مالوش وجود في نسخة الإصدار: الحقل بيتولد فاضي هناك، والقيمة بتتحط في
+        // بناء الـdebug بس (تحت في buildTypes). توكن ديبج في الإصدار معناه توكن بيتوزّع مع التطبيق.
+        // The App Check token has no place in a release: the field is empty there, and the value is
+        // set for debug builds only (in buildTypes below). A debug token in a release is a token
+        // shipped with the app.
+        buildConfigField("String", "MAAT_APP_CHECK_DEBUG_TOKEN", "\"\"")
 
         ndk {
             // Both phone ABIs: a family member's device is 32-bit, so armeabi-v7a must ship.
@@ -61,6 +59,15 @@ android {
     }
 
     buildTypes {
+        debug {
+            // التوكن بيتقرا من خاصية البناء (secret عند الناشر) في الـdebug بس.
+            // The token is read from the build property (a secret on the publisher's side) in debug only.
+            buildConfigField(
+                "String",
+                "MAAT_APP_CHECK_DEBUG_TOKEN",
+                "\"${project.findProperty("MAAT_APP_CHECK_DEBUG_TOKEN") ?: ""}\""
+            )
+        }
         release {
             // R8: تصغير الكود وإخفاء الأسماء، مع قواعد حفظ للي بيتنادى من الكود الأصلي أو بالانعكاس.
             // R8: smaller code and obfuscation, with keep rules for what native code or reflection calls by name.

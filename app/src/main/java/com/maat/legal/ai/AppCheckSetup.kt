@@ -31,7 +31,7 @@ object AppCheckSetup {
     internal const val LIFETIME_MS = 50L * 60L * 1000L
 
     /** حالة آخر تثبيت، عشان سطر التشخيص يقول الحقيقة. / The last install's state, so the diagnosis is truthful. */
-    enum class Status { NOT_TRIED, INSTALLED, NO_TOKEN, FAILED }
+    enum class Status { NOT_TRIED, INSTALLED, NO_TOKEN, FAILED, RELEASE_OFF }
 
     @Volatile
     var status: Status = Status.NOT_TRIED
@@ -143,6 +143,16 @@ object AppCheckSetup {
      * and the app carries on. Returns true when it was installed.
      */
     fun install(token: String = token()): Boolean {
+        // نسخة الإصدار مالهاش توكن ديبج ومش بتثبت مزوّد App Check خالص. تثبيت توكن ديبج في
+        // الإصدار معناه إن التوكن بيتوزع مع التطبيق لكل اللي ينزّله.
+        // A release has no debug token and never installs an App Check provider at all. Installing a
+        // debug token in a release would ship that token to everyone who downloads the app.
+        if (!BuildConfig.DEBUG) {
+            status = Status.RELEASE_OFF
+            failure = ""
+            Log.i(TAG, "release build: App Check provider is not installed")
+            return false
+        }
         val value = clean(token)
         maskedToken = masked(value)
         if (value.isEmpty()) {
@@ -203,6 +213,12 @@ object AppCheckSetup {
             "App Check: التثبيت فشل",
             "السبب: " + failure,
             "مفيش توكن — التطبيق هيستخدم توكن عشوائي"
+        )
+        // نسخة إصدار: مفيش توكن ومفيش تثبيت، والسطر بيقول ده بصراحة.
+        // A release: no token and no install, and the line says so plainly.
+        Status.RELEASE_OFF -> listOf(
+            "App Check: متوقف في نسخة الإصدار",
+            "مفيش توكن ديبج في الإصدار"
         )
         // لسه مااتجرّبش أو التوكن فاضي: الحالتين معناهم إن مفيش توكن بيتكتب في السجل.
         // Not tried yet, or the token is empty: either way the log says there is no token.

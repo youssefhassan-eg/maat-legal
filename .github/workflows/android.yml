@@ -112,8 +112,14 @@ jobs:
           ROBOLECTRIC_OFFLINE_DIR: ${{ runner.temp }}/robolectric
         run: ./gradlew testDebugUnitTest -PMAAT_APP_CHECK_DEBUG_TOKEN="${{ secrets.MAAT_APP_CHECK_DEBUG_TOKEN }}" -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
 
-      - name: Debug APK and unsigned release bundle
-        run: ./gradlew assembleDebug bundleRelease -PMAAT_APP_CHECK_DEBUG_TOKEN="${{ secrets.MAAT_APP_CHECK_DEBUG_TOKEN }}" -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
+      # التوكن بيروح لبناء الـdebug بس. bundleRelease بيتعمل من غير التوكن، عشان توكن ديبج
+      # مايتوزعش أبدًا جوه حزمة إصدار. / The token goes to the debug build only; the release bundle
+      # is built without it, so a debug token is never shipped inside a release.
+      - name: Debug APK
+        run: ./gradlew assembleDebug -PMAAT_APP_CHECK_DEBUG_TOKEN="${{ secrets.MAAT_APP_CHECK_DEBUG_TOKEN }}" -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
+
+      - name: Unsigned release bundle
+        run: ./gradlew bundleRelease -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
 
       # الوسم لازم يساوي versionCode في نفس الكوميت، وإلا التطبيق بيقارن رقم الوسم برقم نسخته
       # والتحديث بيسكت من غير ما يقول.
@@ -157,7 +163,8 @@ jobs:
           for v in MAAT_KEYSTORE_PASSWORD MAAT_KEY_ALIAS MAAT_KEY_PASSWORD; do
             if [ -z "${!v:-}" ]; then echo "::error::$v is missing"; exit 1; fi
           done
-          ./gradlew assembleRelease -PMAAT_APP_CHECK_DEBUG_TOKEN="${{ secrets.MAAT_APP_CHECK_DEBUG_TOKEN }}" -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
+          # من غير توكن App Check: الإصدار مالوش توكن ديبج. / No App Check token: a release carries no debug token.
+          ./gradlew assembleRelease -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
           APK=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
           test -n "$APK" || { echo "::error::no release APK was produced"; exit 1; }
           APKSIGNER=$(ls -d "${ANDROID_SDK_ROOT:-$ANDROID_HOME}"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)
