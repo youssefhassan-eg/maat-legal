@@ -1,14 +1,14 @@
 # حالة المشروع · Project status
 
-آخر تحديث: ٥ ديسمبر ٢٠٢٦
+آخر تحديث: ٦ ديسمبر ٢٠٢٦
 
-Last updated: 5 December 2026
+Last updated: 6 December 2026
 
 ## الآن · Now
 
-**النسخة المتاحة للتحميل: v27** على [صفحة الإصدارات](https://github.com/youssefhassan-eg/maat-legal/releases). تحتوي الموسوعة والبحث والمحفوظات والمذكرات والسوابق والتعريفات و«أعمل إيه؟» والإعدادات، بـ٣٢ قانونًا و٥٦٣٠ مادة و٤٢ تعريفًا.
+**النسخة المتاحة للتحميل: v29** على [صفحة الإصدارات](https://github.com/youssefhassan-eg/maat-legal/releases). تحتوي الموسوعة والبحث والمحفوظات والمذكرات والسوابق والتعريفات و«أعمل إيه؟» والإعدادات، بـ٣٢ قانونًا و٥٦٣٠ مادة و٤٢ تعريفًا.
 
-**The version available to download is v27** on the [Releases page](https://github.com/youssefhassan-eg/maat-legal/releases): the encyclopedia, search, saved articles, memos, precedents, definitions, "what should I do?", and settings, with 32 laws, 5,630 articles and 42 definitions.
+**The version available to download is v29** on the [Releases page](https://github.com/youssefhassan-eg/maat-legal/releases): the encyclopedia, search, saved articles, memos, precedents, definitions, "what should I do?", and settings, with 32 laws, 5,630 articles and 42 definitions.
 
 ## الشاشات · Screens
 
