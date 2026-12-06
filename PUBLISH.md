@@ -64,12 +64,18 @@ The convention in use:
 From the command line:
 
 ```bash
-cp app/build/outputs/apk/debug/app-debug.apk /tmp/maat-v27.apk
-gh release create v27 /tmp/maat-v27.apk \
-  --title "ماعت ٢٧ · Maat 27 (0.1.27)" \
-  --notes-file /tmp/v27-notes.md \
-  --latest
+# الـCI هو اللي بيبني الملف الموقّع ويرفعه مع الوسم، فمفيش نسخ يدوي لملف debug.
+# CI builds the signed file and uploads it with the tag, so nothing is copied by hand from a debug build.
+git tag v27 && git push origin v27
 ```
+
+الملف اللي بينشر هو `app/build/outputs/apk/release/app-release.apk` الموقّع بمفتاح الإصدار، ومرفوع تلقائيًا كـasset على الإصدار مع سطر `SHA-256` بتاعه.
+
+The published file is `app/build/outputs/apk/release/app-release.apk`, signed with the release key and uploaded automatically as the release asset together with its `SHA-256` line.
+
+ولو حبيت تعمل الإصدار بنفسك من المتصفح، انزّل الملف من artifacts البناء اللي اشتغل على الوسم، وبصمته لازم تساوي السطر اللي في الملاحظات.
+
+If you create the release yourself in the browser, take the file from the build artifacts of the run on that tag; its fingerprint must match the line in the notes.
 
 أو من المتصفح: Releases ← Draft a new release ← اختر الوسم أو أنشئه ← ارفع ملف `maat-v27.apk` ← اكتب العنوان والملاحظات ← Publish release، وتأكد أنه معلَّم كـ Latest.
 
