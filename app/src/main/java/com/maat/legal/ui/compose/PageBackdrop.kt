@@ -23,7 +23,30 @@ import androidx.compose.ui.platform.ComposeView
 @Composable
 fun PageBackdrop() {
     val c = LocalMaatColors.current
-    Box(Modifier.fillMaxSize().background(maatPageBrush(c.isDark)))
+    Box(Modifier.fillMaxSize().background(maatPageBrush(c.isDark))) {
+        // في الكحلي بس: توهج ذهبي بيطلع من الحد السفلي، أقوى عند الحافة وبيتلاشى عند تلتي الشاشة
+        // عشان النص يفضل مقروء. القطع ناقص في العرض وطويل في الارتفاع زي ملف سميرة.
+        // In the navy mode only: a gold glow rising from the bottom edge, strongest at the edge and
+        // gone by two thirds up so the text stays readable. The ellipse is wider than the screen and
+        // taller than it, as Samira's file has it.
+        if (c.isDark) {
+            androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                val w = size.width
+                val h = size.height
+                val shader = android.graphics.RadialGradient(
+                    w * 0.5f, h * 1.04f, 1f,
+                    intArrayOf(0x66D6B05C.toInt(), 0x26D6B05C, 0x00D6B05C),
+                    floatArrayOf(0f, 0.4f, 0.7f),
+                    android.graphics.Shader.TileMode.CLAMP
+                )
+                val m = android.graphics.Matrix()
+                m.setScale(w * 1.5f, h * 0.58f)
+                shader.setLocalMatrix(m)
+                val paint = android.graphics.Paint().apply { this.shader = shader }
+                drawContext.canvas.nativeCanvas.drawRect(0f, 0f, w, h, paint)
+            }
+        }
+    }
 }
 
 /**

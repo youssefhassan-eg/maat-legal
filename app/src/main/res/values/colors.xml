@@ -38,12 +38,12 @@
     <color name="t_gold_dark_selected">#3A2F14</color>
     <!-- الكحلي والذهبي (السمة الداكنة) — القيم من ملف التصميم، صفحة الألوان. -->
     <!-- Navy and gold (the dark theme) — the values from the design file's colour page. -->
-    <color name="t_dark_bg">#0F1D36</color>
-    <color name="t_dark_card">#B821365C</color>
-    <color name="t_dark_stroke">#59BE9B46</color>
-    <color name="t_dark_text">#F6EDD6</color>
-    <color name="t_dark_text2">#DCCFA8</color>
-    <color name="t_dark_heading">#DDB955</color>
+    <color name="t_dark_bg">#132A4C</color>
+    <color name="t_dark_card">#FF22375C</color>
+    <color name="t_dark_stroke">#529DBEEA</color>
+    <color name="t_dark_text">#FFD7E1F1</color>
+    <color name="t_dark_text2">#FF9FB2CF</color>
+    <color name="t_dark_heading">#FFF4F7FD</color>
     <color name="t_dark_accent">#C99A2E</color>
     <color name="t_dark_onaccent">#2B2410</color>
     <color name="t_dark_accent2">#D3A445</color>
@@ -140,8 +140,8 @@
     <color name="t_sepia_dark_divider">#6B5842</color>
     <color name="t_light_surface">#F7EDCF</color>
     <color name="t_light_cardline">#4DBE9B46</color>
-    <color name="t_dark_surface">#B821365C</color>
-    <color name="t_dark_cardline">#59BE9B46</color>
+    <color name="t_dark_surface">#FF24395F</color>
+    <color name="t_dark_cardline">#1AFFFFFF</color>
     <color name="t_contrast_dark_surface">#000000</color>
     <color name="t_contrast_dark_cardline">#FFE600</color>
     <color name="t_contrast_light_surface">#FFFFFF</color>

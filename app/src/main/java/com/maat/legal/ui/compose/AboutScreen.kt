@@ -2,6 +2,7 @@ package com.maat.legal.ui.compose
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,18 +57,18 @@ fun AboutScreen(versionText: String, onOpen: (String) -> Unit) {
         // The logo sits centred at the top: a 96x96 panel with a 26 radius and a 158 degree gradient
         // from D8B463 to A8852B, the logo white 26 wide with no shadow, and the 13 version line in
         // A9A395 14 below it. No name line any more.
+        // في الكحلي اللوحة كحلية متدرجة بحد أزرق شفاف، والعالمة بتفضل بيضاء — مش سودة على الكحلي.
+        // In navy the panel is a navy gradient edged in translucent blue, and the logo stays white,
+        // never black on navy.
+        val navy = LocalMaatColors.current.isDark
+        val panel = if (navy) listOf(Color(0xFF2E5185), Color(0xFF1B3357)) else listOf(Color(0xFFD8B463), Color(0xFFA8852B))
         Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
             Box(
                 Modifier
                     .size(96.dp)
                     .clip(RoundedCornerShape(26.dp))
-                    .background(
-                        Brush.linearGradient(
-                            colors = listOf(Color(0xFFD8B463), Color(0xFFA8852B)),
-                            start = Offset(0f, 0f),
-                            end = Offset(96f, 96f)
-                        )
-                    ),
+                    .background(Brush.linearGradient(colors = panel, start = Offset(0f, 0f), end = Offset(96f, 96f)))
+                    .border(1.dp, if (navy) Color(0x4D9DBEEA) else Color(0x00000000), RoundedCornerShape(26.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Image(

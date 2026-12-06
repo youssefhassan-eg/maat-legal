@@ -420,16 +420,18 @@ private fun FontSizeSlider(
                     detectTapGestures { off -> pick(off.x); onCommit(((if (rtl) 1f - (off.x / size.width).coerceIn(0f, 1f) else (off.x / size.width).coerceIn(0f, 1f)) * max).roundToInt().coerceIn(0, max)) }
                 }
                 .pointerInput(max, rtl) {
+                    // آخر قيمة وصلها السحب هي اللي بتتحفظ عند رفع الإصبع، مش قيمة أول الرسم.
+                    // The value the drag last reached is the one saved on lift, not the one from the
+                    // first composition.
+                    var last = step.roundToInt().coerceIn(0, max)
+                    fun valueAt(x: Float): Int {
+                        val f = (x / size.width).coerceIn(0f, 1f)
+                        return ((if (rtl) 1f - f else f) * max).roundToInt().coerceIn(0, max)
+                    }
                     detectDragGestures(
-                        onDragStart = { off ->
-                            val f = (off.x / size.width).coerceIn(0f, 1f)
-                            onPreview(((if (rtl) 1f - f else f) * max).roundToInt().coerceIn(0, max).toFloat())
-                        },
-                        onDrag = { change, _ ->
-                            val f = (change.position.x / size.width).coerceIn(0f, 1f)
-                            onPreview(((if (rtl) 1f - f else f) * max).roundToInt().coerceIn(0, max).toFloat())
-                        },
-                        onDragEnd = { onCommit(step.roundToInt().coerceIn(0, max)) }
+                        onDragStart = { off -> last = valueAt(off.x); onPreview(last.toFloat()) },
+                        onDrag = { change, _ -> last = valueAt(change.position.x); onPreview(last.toFloat()) },
+                        onDragEnd = { onCommit(last) }
                     )
                 }
         ) {
