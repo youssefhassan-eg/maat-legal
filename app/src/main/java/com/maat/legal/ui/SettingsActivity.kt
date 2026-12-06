@@ -27,6 +27,10 @@ import com.maat.legal.util.toArabicDigitsOf
 class SettingsActivity : BaseActivity(), SettingsActions {
 
     private var settings = com.maat.legal.data.UserSettings()
+    // الحالة الأولى فاضية تمامًا: أي قراءة محتاجة Context هنا بتحصل قبل attachBaseContext
+    // فبتضرب NPE. القيم الحقيقية بتتقرا في onCreate بعد super.onCreate.
+    // The first state is empty: any Context read here happens before attachBaseContext and crashes
+    // with an NPE. The real values are read in onCreate, after super.onCreate.
     internal var state by mutableStateOf(
         SettingsUiState(
             section = null,
@@ -35,7 +39,7 @@ class SettingsActivity : BaseActivity(), SettingsActions {
             university = "",
             faculty = "",
             modeLabel = "",
-            isNavy = ThemeManager.isDark(this),
+            isNavy = false,
             fontStatus = "",
             fontStep = 1f,
             fontSizeLabel = "",
