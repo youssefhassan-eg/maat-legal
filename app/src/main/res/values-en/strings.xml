@@ -554,6 +554,7 @@
     <string name="note_shown">Your note: %1$s</string>
     <string name="section_notes">My notes</string>
     <string name="notes_empty">No notes yet. Open an article, then more actions, then my note on this article.</string>
+    <string name="saved_continue_title">Continue reading</string>
     <string name="last_read_row">Go back to the last article you read: %1$s, %2$s</string>
     <string name="last_read_none">You have not read an article yet.</string>
     <string name="pdf_export_row">Export the favourite articles (%1$s) as a PDF file and share it</string>

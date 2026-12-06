@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -85,29 +86,48 @@ fun FavoritesScreen(
             .padding(horizontal = 14.dp, vertical = 10.dp)
     ) {
         if (!lastRead.isNullOrBlank()) {
-            // الشريط الضيق اللي فوق. / The narrow bar on top.
+            // بطاقة «متابعة القراءة»: صندوق كبير (104 على الأقل) مش شريط رفيع، حشوة 20 رأسيًا
+            // و18 أفقيًا، دايرة 46 كريمي فاتح، عنوان صغير 11 بوزن 600 ذهبي، والنص 14.5.
+            // The "continue reading" card: a big box (104 at least), not a narrow bar, with 20dp
+            // vertical and 18dp horizontal padding, a 46dp pale cream circle, an 11/600 gold small
+            // title, and the 14.5 text.
+            val disc = if (c.isDark) c.selected else Color(0xFFFAF3DF)
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .heightIn(min = 104.dp)
                     .clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
-                    .background(c.selected)
+                    .background(c.card)
                     .clickable { onLastRead() }
-                    .padding(horizontal = 14.dp, vertical = 12.dp)
+                    .padding(horizontal = 18.dp, vertical = 20.dp)
                     .semantics { contentDescription = lastRead; role = Role.Button }
             ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_book),
-                    contentDescription = null,
-                    tint = c.accent2,
-                    modifier = Modifier.size(20.dp)
-                )
-                Text(
-                    text = lastRead,
-                    color = c.text,
-                    fontSize = 15.sp,
-                    modifier = Modifier.weight(1f).padding(start = 10.dp)
-                )
+                Box(
+                    Modifier.size(46.dp).clip(CircleShape).background(disc),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_book),
+                        contentDescription = null,
+                        tint = c.accent2,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+                Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                    Text(
+                        text = stringResource(R.string.saved_continue_title),
+                        color = c.accent2,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        text = lastRead,
+                        color = c.text,
+                        fontSize = 14.5.sp,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                }
             }
         }
         cards.forEach { card ->

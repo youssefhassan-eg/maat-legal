@@ -581,6 +581,7 @@
     <string name="note_shown">ملاحظتك: %1$s</string>
     <string name="section_notes">ملاحظاتي</string>
     <string name="notes_empty">لا توجد ملاحظات بعد. افتح مادة، ثم إجراءات إضافية، ثم ملاحظتي على هذه المادة.</string>
+    <string name="saved_continue_title">متابعة القراءة</string>
     <string name="last_read_row">العودة إلى آخر مادة قرأتها: %1$s، %2$s</string>
     <string name="last_read_none">لم تقرأ مادة بعد.</string>
     <string name="pdf_export_row">تصدير المواد المفضلة (%1$s) كملف PDF ومشاركته</string>
