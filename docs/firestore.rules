@@ -157,11 +157,13 @@ service cloud.firestore {
       allow delete: if admin();
     }
 
-    // دليل الطلبة: الاسم والكلية والجامعة بس، بيقراه أي حساب داخل، وصاحبه بس بيكتبه.
-    // The student directory: name, faculty and university only, read by any signed-in account and
-    // written by its owner alone.
+    // دليل الطلبة: الاسم والكلية والجامعة بس. القراءة مفتوحة لأي حساب داخل، طالب أو معلم، لأن
+    // الطالب محتاج يلاقي زميله يضيفه، والمعلم محتاج يفتح الدليل من حسابه. الكتابة لصاحب البطاقة بس.
+    // The student directory: name, faculty and university only. Reading is open to any signed-in
+    // account, student or teacher, because a student needs to find a colleague to add and a teacher
+    // needs the directory from their own account. Writing stays with the card's owner.
     match /directory/{uid} {
-      allow read: if signedIn();
+      allow get, list: if signedIn();
       allow create, update: if signedIn() && request.auth.uid == uid
         && request.resource.data.uid == uid
         && request.resource.data.keys().hasOnly(['uid', 'name', 'faculty', 'university']);

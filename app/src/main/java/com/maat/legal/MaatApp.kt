@@ -20,6 +20,16 @@ class MaatApp : Application() {
         SessionGuard.enabled = SessionGuard.goesHome(this)
         super.onCreate()
         com.maat.legal.util.ErrorLog.install(this)
+        // سطر تشخيص App Check بيتكتب في «سجل الأخطاء» مرة واحدة عند كل بدء، عشان اللي بيستخدم
+        // قارئ الشاشة يقرا حالة التثبيت وأول أربع حروف وآخر أربع من التوكن من غير كمبيوتر ولا logcat.
+        // The App Check diagnosis goes into "سجل الأخطاء" once per start, so a screen-reader user can
+        // read the install state and the token's first and last four characters without a computer or logcat.
+        try {
+            com.maat.legal.ai.AppCheckSetup.diagnosticLines().forEach {
+                com.maat.legal.util.ErrorLog.note(this, "appcheck", it)
+            }
+        } catch (e: Throwable) {
+        }
         // التسجيلات بتتمسح بعد ثلاثين يوم من تاريخ التسجيل، والمسح بيشتغل عند فتح التطبيق مش بمؤقت في الخلفية.
         // Recordings expire thirty days after they were recorded; the sweep runs at app open, not on a background timer.
         Thread {

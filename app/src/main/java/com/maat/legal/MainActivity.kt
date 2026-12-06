@@ -383,9 +383,11 @@ com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("
         if (user != null && !isTeacher) rows +=MenuRow(getString(R.string.drawer_notifications), R.drawable.ic_bookmark) {
             startActivity(Intent(this, com.maat.legal.ui.NotificationsActivity::class.java))
         }
-        // تواصل الطلاب: قسم الطلبة، فمش بيبان للمعلم.
-        // Student contact: a students' section, so a teacher does not see it.
-        if (user != null && !isTeacher) rows += MenuRow(getString(R.string.drawer_contacts), R.drawable.ic_list) {
+        // تواصل الطلاب: بيبان للطالب والمعلم. المعلم بيدخل يشوف الدليل ويفتح ملف الطالب ويراسله،
+        // والطالب بيضيف زمايله ويتابعهم.
+        // Student contact: shown to a student and to a teacher. A teacher opens the directory, the
+        // student's file and a message to them; a student adds and follows classmates.
+        if (user != null) rows += MenuRow(getString(R.string.drawer_contacts), R.drawable.ic_list) {
             startActivity(Intent(this, com.maat.legal.ui.ContactsActivity::class.java))
         }
         // The two dashboards stay reachable for the accounts that own them; nobody else sees them.

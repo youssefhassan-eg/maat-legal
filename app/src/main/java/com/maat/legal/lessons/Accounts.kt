@@ -21,8 +21,27 @@ object Accounts {
     private fun isAdminEmail(c: Context, email: String?): Boolean =
         email != null && prefs(c).getBoolean("admin_email_" + email.lowercase(), false)
 
+    /**
+     * مالكا التطبيق بيعرفوا من قائمة إيميلات في البناء (`MAAT_OWNER_EMAILS`)، مش من مستند في
+     * السحابة، عشان الحساب يبان «معلم» من أول تسجيل من غير ما حد يفتح الكونسول. مفيش إيميل مكتوب
+     * في الكود، والقايمة الفاضية معناها مفيش مالكين مضافين.
+     *
+     * The app's owners are known from an email list in the build (`MAAT_OWNER_EMAILS`), not from a
+     * cloud document, so the account reads as "teacher" from its first sign-in without anyone opening
+     * the console. No email is written in the code, and an empty list adds no owners.
+     */
+    internal fun isOwnerIn(list: String, email: String?): Boolean {
+        if (email.isNullOrBlank() || list.isBlank()) return false
+        val mine = email.trim().lowercase()
+        return list.split(',', ';').any { it.trim().lowercase() == mine }
+    }
+
+    private fun isOwnerEmail(email: String?): Boolean =
+        isOwnerIn(com.maat.legal.BuildConfig.MAAT_OWNER_EMAILS, email)
+
     fun isTeacher(c: Context, email: String?): Boolean =
-        isAdminEmail(c, email) || (email != null && prefs(c).getBoolean("teacher_" +email.lowercase(), false))
+        isOwnerEmail(email) || isAdminEmail(c, email) ||
+            (email != null && prefs(c).getBoolean("teacher_" +email.lowercase(), false))
 
     fun isSuspended(c: Context, uid: String): Boolean = prefs(c).getBoolean("suspended_$uid", false)
 

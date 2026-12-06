@@ -1,6 +1,10 @@
 package com.maat.legal.ui
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.widget.Toast
 import androidx.compose.ui.platform.ComposeView
 import com.maat.legal.BuildConfig
 import com.maat.legal.R
@@ -16,7 +20,17 @@ class AboutActivity : BaseActivity() {
         // The content is Compose; the top bar stays the shared ScreenBar so back, title
         // and menu behave exactly as on every other screen.
         setContentView(ComposeView(this).apply {
-            setContent { MaatTheme { AboutScreen(version) } }
+            setContent { MaatTheme { AboutScreen(version, ::open) } }
         })
+    }
+
+    /** الرابط بيتفتح في المتصفح، ولو مفيش متصفح بيتقال للمستخدم بوضوح. */
+    /** The link opens in the browser; when there is no browser the user is told plainly. */
+    private fun open(url: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(this, R.string.link_failed, Toast.LENGTH_SHORT).show()
+        }
     }
 }

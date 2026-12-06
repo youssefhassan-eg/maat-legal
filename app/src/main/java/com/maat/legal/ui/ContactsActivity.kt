@@ -53,7 +53,11 @@ class ContactsActivity : BaseActivity() {
             listedOnLabel = getString(R.string.contacts_listed_on),
             messageLabel = getString(R.string.contacts_message),
             listedOffLabel = getString(R.string.contacts_listed_off),
-            emptyNoSearch = getString(R.string.contacts_empty_all)
+            emptyNoSearch = getString(R.string.contacts_empty_all),
+            // الدور من الكاش المحفوظ عند تسجيل الدخول؛ الشاشة بتفتح بيه أدوات المعلم.
+            // The role comes from the cache saved at sign-in; the screen opens a teacher's tools with it.
+            isTeacher = com.maat.legal.lessons.Accounts.isTeacher(this, SubmissionService.backend.currentUser()?.email),
+            fileLabel = getString(R.string.contacts_file)
         )
         actions = Actions()
         setContentView(ComposeView(this).also { view ->
@@ -188,6 +192,16 @@ class ContactsActivity : BaseActivity() {
                     "" // البريد مش في الدليل، والرسالة بتوصل بالمعرّف.
                 )
             )
+        }
+
+        override fun onOpenFile(uid: String) {
+            val card = card(uid)
+            // ملف الطالب ونتايجه للمعلم؛ البريد مش في الدليل، فالملف بيتفتح بالمعرّف والاسم.
+            // The student's file and results for a teacher; the directory carries no address, so the
+            // file opens by id and name.
+            startActivity(android.content.Intent(this@ContactsActivity, com.maat.legal.ui.StudentFileActivity::class.java)
+                .putExtra(com.maat.legal.ui.StudentFileActivity.EXTRA_UID, uid)
+                .putExtra(com.maat.legal.ui.StudentFileActivity.EXTRA_NAME, card?.name.orEmpty()))
         }
 
         override fun onListedChange(listed: Boolean) {

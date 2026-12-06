@@ -100,6 +100,29 @@ object ErrorLog {
         }
     }
 
+    /**
+     * سطر معلومات مش خطأ، بيتكتب مرة واحدة عند بدء التطبيق، وبيتخطى لو آخر سطر في نفس القسم
+     * بيقول نفس الكلام، عشان السجل ميتملاش بنفس السطر كل مرة.
+     *
+     * An information line, not a failure. It is written once at app start and skipped when the newest
+     * line of the same area already says the same thing, so the log does not fill with repeats.
+     */
+    fun note(context: Context, area: String, text: String) {
+        try {
+            val body = text.replace('\n', ' ').take(MAX_MESSAGE)
+            val f = file(context)
+            val kept = if (f.exists()) f.readLines().filter { it.isNotBlank() } else emptyList()
+            val prefix = " | " + area + " | "
+            val same = kept.lastOrNull { it.contains(prefix) }?.substringAfter(prefix) == body
+            if (same) return
+            val line = stamp.format(Date()) + prefix + body
+            f.writeText((kept.takeLast(MAX_LINES - 1) + line).joinToString("\n"))
+            Log.i("MaatErrorLog", line)
+        } catch (e: Throwable) {
+            Log.w("MaatErrorLog", "could not write the note", e)
+        }
+    }
+
     fun recent(context: Context): List<String> = try {
         val f = file(context)
         if (!f.exists()) emptyList() else f.readLines().filter { it.isNotBlank() }.takeLast(MAX_LINES)

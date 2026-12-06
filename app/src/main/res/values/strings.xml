@@ -132,6 +132,16 @@
 
     <string name="about_content_h">المحتوى والمصادر</string>
     <string name="about_content_b">تُجمَّع نصوص القوانين من مصادر منشورة، ويُرفَق بكل قانون مصدره وتاريخ آخر تحقق منه. وأي نص لم يستوفِ المراجعة البشرية يظهر بعلامة واضحة.</string>
+    <string name="about_credit_h">الفكرة والهوية البصرية</string>
+    <string name="about_credit_b">صاحبة الفكرة الأصلية: سميرة. والهوية البصرية للتطبيق كله، الشعار (الريشة) والأشكال والملفات اللي ساهمت بيها، من عملها.</string>
+    <string name="about_rulings_h">مصدر الأحكام</string>
+    <string name="rulings_source_line">مصدر الأحكام: موقع مركز الذاكرة والمعرفة للدراسات</string>
+    <string name="rulings_site_url">https://mksegypt.org</string>
+    <string name="rulings_site_desc">افتح موقع مركز الذاكرة والمعرفة للدراسات في المتصفح</string>
+    <string name="rulings_site_desc_female">افتحي موقع مركز الذاكرة والمعرفة للدراسات في المتصفح</string>
+    <string name="case_mksegypt_line">المصدر: موقع مركز الذاكرة والمعرفة للدراسات</string>
+    <string name="case_mksegypt_desc">افتح مصدر الحكم على موقع مركز الذاكرة والمعرفة للدراسات</string>
+    <string name="case_mksegypt_desc_female">افتحي مصدر الحكم على موقع مركز الذاكرة والمعرفة للدراسات</string>
 
     <string name="about_version_h">النسخة</string>
     <string name="about_logo_desc">شعار التطبيق</string>
@@ -940,6 +950,7 @@
     <string name="home_avatar_desc">الملف الشخصي</string>
     <string name="drawer_no_name">حساب مسجل بدون اسم</string>
     <string name="sources_title">المصادر</string>
+    <string name="sources_cases_h">الأحكام</string>
     <string name="sources_intro">نصوص ماعت كلها من مصادر منشورة. هنا كل مصدر باسمه ورابطه، عشان ترجع للأصل وقت ما تحب.</string>
     <string name="sources_open_desc">افتح مصدر %1$s في المتصفح</string>
     <string name="sources_articles">عدد المواد: %1$s</string>
@@ -973,6 +984,7 @@
     <string name="cases_hint_female">أحكام حقيقية من المحكمة الدستورية العليا، منقولة من موقعها الرسمي كما هي. اضغطي على الحكم لقراءة المنطوق والشرح والمصدر.</string>
     <string name="choose_template_female">اختاري نموذج المذكرة</string>
     <string name="contacts_message">أرسل رسالة</string>
+    <string name="contacts_file">ملف الطالب</string>
     <string name="contacts_message_female">أرسلي رسالة</string>
     <string name="qbank_title">بنك الأسئلة</string>
     <string name="qbank_intro">ابحث في صيغ الأسئلة اللي اتجمعت من المواد. كل نتيجة بتفتح المادة اللي السؤال بيشير لها، والمحتوى هو نص المادة نفسه.</string>

@@ -226,6 +226,16 @@ class AdminTest {
         assertNotNull(a.v("admin_denied")); assertNull(a.v("admin_refresh"))
     }
 
+    @Test fun anOwnerEmailInTheBuildListReadsAsTeacher() {
+        // قايمة المالكين جاية من البناء، والفحص هنا على القايمة نفسها مش على قيمة البناء.
+        // The owner list comes from the build; this checks the list itself, not the build's value.
+        assertTrue(Accounts.isOwnerIn("doc@example.com,mariam@example.com", "Doc@Example.com"))
+        assertTrue(Accounts.isOwnerIn(" doc@example.com ; mariam@example.com ", "mariam@example.com"))
+        assertFalse(Accounts.isOwnerIn("", "doc@example.com"))
+        assertFalse(Accounts.isOwnerIn("doc@example.com", null))
+        assertFalse(Accounts.isOwnerIn("doc@example.com", "student@example.com"))
+    }
+
     @Test fun accountCacheDrivesRoleAndSuspension() {
         val u = SignedInUser("u9", "T@Example.com")
         assertFalse(Accounts.isTeacher(ctx, u.email))

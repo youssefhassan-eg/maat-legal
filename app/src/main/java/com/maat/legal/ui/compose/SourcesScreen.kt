@@ -62,6 +62,44 @@ fun SourcesScreen(rows: List<SourceRow>, onOpen: (String) -> Unit) {
                     .semantics { heading() }
             )
         }
+        // قسم الأحكام: نفس السطر الحرفي اللي في «حول التطبيق»، وتحته الرابط كعنصر لوحده.
+        // The rulings section: the same exact line as on "About", with the link under it as its own element.
+        item {
+            Text(
+                text = stringResource(R.string.sources_cases_h),
+                color = c.heading,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 6.dp)
+                    .semantics { heading() }
+            )
+            Text(
+                text = stringResource(R.string.rulings_source_line),
+                color = c.text,
+                fontSize = 16.sp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp)
+            )
+            val rulingsUrl = stringResource(R.string.rulings_site_url)
+            val rulingsDesc = stringResource(R.string.rulings_site_desc)
+            Text(
+                text = rulingsUrl,
+                color = c.heading,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 6.dp, bottom = 6.dp)
+                    .clickable { onOpen(rulingsUrl) }
+                    .semantics {
+                        contentDescription = rulingsDesc
+                        role = Role.Button
+                    }
+            )
+        }
         items(rows) { row ->
             val openLine = stringResource(R.string.sources_open_desc, row.title)
             MaatCard(

@@ -67,7 +67,12 @@ class ContactsUiState(
     /** نص زرار المحادثة. / The conversation button label. */
     val messageLabel: String,
     val listedOffLabel: String,
-    val emptyNoSearch: String
+    val emptyNoSearch: String,
+    /** الحساب معلم ولا طالب؛ بيغيّر أدوات كل بطاقة في الدليل. */
+    /** Whether the account is a teacher or a student; it decides the tools on each directory card. */
+    val isTeacher: Boolean = false,
+    /** نص زرار ملف الطالب، للمعلم بس. / The student-file button label, for a teacher only. */
+    val fileLabel: String = ""
 ) {
     /** طلبات الصداقة اللي جاتلي. / Friend requests that came to me. */
     var requests by mutableStateOf<List<PersonRowUi>>(emptyList())
@@ -105,6 +110,9 @@ interface ContactsActions {
     fun onListedChange(listed: Boolean)
     /** فتح محادثة مع زميل. / Open a conversation with a classmate. */
     fun onMessage(uid: String)
+
+    /** فتح ملف طالب ونتايجه، للمعلم. / Open a student's file and results, for a teacher. */
+    fun onOpenFile(uid: String) {}
 }
 
 @Composable
@@ -267,12 +275,24 @@ fun ContactsScreen(state: ContactsUiState, actions: ContactsActions) {
         state.results.forEachIndexed { i, p ->
             PersonCard(p, "contact_result_$i")
             Box(Modifier.padding(top = 8.dp)) {
-                ActionRow(
-                    left = state.addLabel to "contact_add_$i",
-                    right = state.followLabel to "contact_follow_$i",
-                    onLeft = { actions.onAddFriend(p.uid) },
-                    onRight = { actions.onFollow(p.uid) }
-                )
+                if (state.isTeacher) {
+                    // أدوات المعلم: ملف الطالب ونتايجه، ومراسلته. الزرارين جوه كارت الطالب نفسه.
+                    // A teacher's tools: the student's file and results, and a message to them. Both
+                    // sit inside the student's own card.
+                    ActionRow(
+                        left = state.fileLabel to "contact_file_$i",
+                        right = state.messageLabel to "contact_message_$i",
+                        onLeft = { actions.onOpenFile(p.uid) },
+                        onRight = { actions.onMessage(p.uid) }
+                    )
+                } else {
+                    ActionRow(
+                        left = state.addLabel to "contact_add_$i",
+                        right = state.followLabel to "contact_follow_$i",
+                        onLeft = { actions.onAddFriend(p.uid) },
+                        onRight = { actions.onFollow(p.uid) }
+                    )
+                }
             }
         }
 

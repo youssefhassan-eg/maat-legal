@@ -42,7 +42,10 @@ class CasesFragment : BaseFragment() {
         val correction: String?,
         val explanation: String?,
         val sourceUrl: String,
-        val sourceLabel: String
+        val sourceLabel: String,
+        /** صفحة الحكم على موقع مركز الذاكرة والمعرفة، أو نص فاضي لما لسه مفيش رابط. */
+        /** The ruling's page on the Knowledge and Memory Centre site, or empty when there is no link yet. */
+        val mksegyptUrl: String
     )
 
     override val headingView: View? get() = _binding?.heading
@@ -129,13 +132,14 @@ class CasesFragment : BaseFragment() {
                 correction = o.optString("correction_note").takeIf { it.isNotBlank() },
                 explanation = o.optString("explanation").takeIf { it.isNotBlank() },
                 sourceUrl = o.optString("source_url"),
-                sourceLabel = o.optString("source_label")
+                sourceLabel = o.optString("source_label"),
+                mksegyptUrl = o.optString("mksegypt_url")
             )
         }
     }
     private fun show(c: Case) {
         CaseSheet.show(requireContext(), CaseSheet.Data(
-            c.title, c.court, c.number, c.year, c.sessionDate, c.ruling, c.correction, c.explanation, c.sourceUrl, c.sourceLabel
+            c.title, c.court, c.number, c.year, c.sessionDate, c.ruling, c.correction, c.explanation, c.sourceUrl, c.sourceLabel, c.mksegyptUrl
         ))
     }
 

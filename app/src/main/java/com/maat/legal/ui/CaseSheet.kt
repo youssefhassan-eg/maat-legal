@@ -30,7 +30,8 @@ object CaseSheet {
 
     class Data(
         val title: String, val court: String, val number: String, val year: String, val session: String,
-        val ruling: String, val correction: String?, val explanation: String?, val sourceUrl:String, val sourceLabel: String
+        val ruling: String, val correction: String?, val explanation: String?, val sourceUrl:String, val sourceLabel: String,
+        val mksegyptUrl: String
     )
 
     /** عنوان قسم صغير ذهبي جوه الورقة، بيتقري كعنوان. / A small gold section title inside the sheet, read as a heading. */
@@ -137,6 +138,25 @@ object CaseSheet {
         }
         link.background = ContextCompat.getDrawable(ctx, R.drawable.bg_tile_gold_ripple)
         body.addView(link, Tiles.lp(ctx, 12))
+
+        // مصدر الحكم على موقع مركز الذاكرة والمعرفة: لو السجل معاه رابط صفحته، بيظهر سطر ذهبي بيفتح؛
+        // ولو مش معاه، بيظهر السطر العام في مكانه، مش كأن فيه حاجة ناقصة.
+        // The ruling's page on the Knowledge and Memory Centre site: when the record carries its own link
+        // a gold row opens it; when it does not, the general line stands in its place without looking
+        // like something is missing.
+        val mk = d.mksegyptUrl.trim()
+        if (mk.startsWith("http")) {
+            val mkTile = Tiles.tile(ctx, ctx.getString(R.string.case_mksegypt_line), Tiles.Tone.SOFT, 18f, gold = true, bold = true, tag = "case_source_mksegypt")
+            mkTile.contentDescription = ctx.getString(R.string.case_mksegypt_desc)
+            Tiles.asLink(mkTile) {
+                try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(mk)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                catch (e: Exception) { Toast.makeText(ctx, R.string.link_failed, Toast.LENGTH_SHORT).show() }
+            }
+            mkTile.background = ContextCompat.getDrawable(ctx, R.drawable.bg_tile_gold_ripple)
+            body.addView(mkTile, Tiles.lp(ctx, 12))
+        } else {
+            body.addView(Tiles.tile(ctx, ctx.getString(R.string.rulings_source_line), Tiles.Tone.PLAIN, 17f, tag = "case_source_note"), Tiles.lp(ctx, 12))
+        }
 
         val scroll = NestedScrollView(ctx)
         scroll.addView(body)

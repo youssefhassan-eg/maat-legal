@@ -17,8 +17,18 @@ android {
         targetSdk = 36
         // رقم الإصدار هو المصدر الوحيد، والاسم بيتولد منه فمش ممكن يتفرقوا.
         // The version code is the only source; the name is derived from it so they cannot drift.
-        versionCode = 29
+        versionCode = 30
         versionName = "0.1." + versionCode
+
+        // إيميلات مالكي التطبيق (مفصولة بفواصل) بتيجي من متغيّر في المستودع، عشان حساباتهم تبان
+        // «معلم» من غير مستند في الكونسول. القيمة الفاضية معناها مفيش مالكين مضافين.
+        // The app owners' emails (comma-separated) come from a repository variable, so their accounts
+        // read as "teacher" without a console document. An empty value adds no owners.
+        buildConfigField(
+            "String",
+            "MAAT_OWNER_EMAILS",
+            "\"${project.findProperty("MAAT_OWNER_EMAILS") ?: ""}\""
+        )
 
         // توكن App Check بييجي من خاصية البناء (secret عند الناشر)، ومش مكتوب في الكود خالص.
         // The App Check token comes from a build property (a secret on the publisher's side) and is

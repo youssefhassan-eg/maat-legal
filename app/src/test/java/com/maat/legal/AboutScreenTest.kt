@@ -23,8 +23,8 @@ class AboutScreenTest {
         val texts = listOf(
             R.string.about_screen_title, R.string.about_app_name, R.string.about_app_tagline,
             R.string.about_what_h, R.string.about_idea_h, R.string.about_who_h,
-            R.string.about_access_h, R.string.about_story_h, R.string.about_content_h,
-            R.string.about_version_h
+            R.string.about_access_h, R.string.about_story_h, R.string.about_credit_h,
+            R.string.about_content_h, R.string.about_rulings_h, R.string.about_version_h
         ).map { rule.activity.getString(it) }
         // Exists, not displayed: sections below the fold are still in the semantics tree,
         // and that tree is what TalkBack reads.
@@ -33,5 +33,9 @@ class AboutScreenTest {
             R.string.about_version_b, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toString()
         )
         rule.onNodeWithText(version).assertExists()
+        // السطر الحرفي لمصدر الأحكام والرابط بتاعه، والاتنين بيتقروا كنص.
+        // The exact rulings-source line and its link, both read as text.
+        rule.onNodeWithText(rule.activity.getString(R.string.rulings_source_line)).assertExists()
+        rule.onNodeWithText(rule.activity.getString(R.string.rulings_site_url)).assertExists()
     }
 }
