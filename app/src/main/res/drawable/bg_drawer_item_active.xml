@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- البند المحدد: شريط بزوايا ٤١ بلون ناعم بيتدرج مع خلفية القائمة، مش غامق بشكل حاد زي الملف. -->
-<!-- The current row: a 14dp rounded band in the soft selection colour that blends with the menu
-     background, never sharply dark, as the design file says. -->
+<!-- البند المحدد: تعبئة كريمي من الثيم، وحّد داخلي ذهبي شفاف 1.2، وزوايا 14.
+     الشريط 20×3 بيتضاف من الكود عشان يقف على 5 من الحافة اليسرى.
+     The current row: the theme's cream fill, a 1.2dp translucent gold inner edge, 14dp corners.
+     The 20x3 bar is added from code so it can stand 5dp from the left edge. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="?attr/maatSelected" />
     <corners android:radius="14dp" />
+    <stroke android:width="1.2dp" android:color="#66B08A2E" />
 </shape>

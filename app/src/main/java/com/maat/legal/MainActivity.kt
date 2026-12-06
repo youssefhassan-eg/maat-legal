@@ -1,6 +1,7 @@
 package com.maat.legal
 
 import android.content.Intent
+import android.graphics.Typeface
 import android.os.Bundle
 import android.speech.RecognizerIntent
 import android.view.Gravity
@@ -349,9 +350,9 @@ com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("
         rows += MenuRow(getString(R.string.drawer_memo), R.drawable.ic_note, tab = 1)
         rows += MenuRow(getString(R.string.drawer_lessons), R.drawable.ic_lesson, tab = 3)
         rows += MenuRow(getString(R.string.drawer_defs), R.drawable.ic_book, tab = 5)
-        // البحث الذكي: بيرجّع للرئيسية وينقل المؤشر لخانة البحث، لأن دي خانة البحث الوحيدة في التطبيق.
-        // Smart search: back to the home page with the cursor in the search box, the app's one search box.
-        rows += MenuRow(getString(R.string.drawer_smart), R.drawable.ic_search) { openSmartSearch() }
+        // «بحث ذكي» اتشال من القائمة: خانة البحث في الرئيسية هي الباب الوحيد للبحث، وبنك الأسئلة
+        // والمساعد ليهم بنودهم. / "Smart search" is gone from the menu: the home search box is the
+        // one way in, and the question bank and the assistant have rows of their own.
         // بنك الأسئلة: بحث في صيغ الأسئلة المربوطة بالمواد، وكل نتيجة بتفتح المادة.
         // The question bank: search the question wordings linked to articles; a result opens the article.
         rows += MenuRow(getString(R.string.qbank_title), R.drawable.ic_search) {
@@ -415,10 +416,9 @@ com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("
         bottom.addView(divider, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)).also {
             it.topMargin = dp(16); it.bottomMargin = dp(8)
         })
+        // «الملف الشخصي» اتشال من تحت اللوحة كمان؛ مكانه صورة الحساب في أعلى الرئيسية.
+        // "Profile" is gone from the foot of the panel too; its door is the account picture on home.
         listOf(
-            MenuRow(getString(R.string.profile_title), R.drawable.ic_person, muted = true) {
-                startActivity(Intent(this, com.maat.legal.ui.ProfileActivity::class.java))
-            },
             MenuRow(getString(R.string.settings_button), R.drawable.ic_settings, muted = true) {
                 startActivity(Intent(this, com.maat.legal.ui.SettingsActivity::class.java))
             },
@@ -454,42 +454,65 @@ com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("
     }
 
     /**
-     * One menu row. The current section is a filled row in the second accent colour with the text
-     * that belongs on it, so which section the person is in can be seen at a glance (the cream
-     * pill it used to be left light text on a light fill).
+     * بند واحد في القائمة. البند اللي إحنا فيه بيتحدد من الشاشة الحالية نفسها (r.tab == current)،
+     * مش من آخر نقرة، فمفيش صف بيتحدد غلط بعد إغلاق وفتح. شكله: خلفية كريمي F4E7C6 من الثيم،
+     * وحّد داخلي 1.2 ذهبي شفاف، وشريط 20×3 على 5 من اليسار، والنص بلون النص بوزن عريض.
+     *
+     * One menu row. The row we are in comes from the current screen itself (r.tab == current), not
+     * from the last tap, so closing and opening never marks the wrong row. Its look: the theme's
+     * cream fill, a 1.2dp translucent gold inner edge, a 20x3 bar 5dp from the left, and the label
+     * in the text colour in bold.
      */
     private fun menuRowView(r: MenuRow, active: Boolean): View {
         val row = LinearLayout(this)
         row.orientation = LinearLayout.HORIZONTAL
         row.gravity = Gravity.CENTER_VERTICAL
-        // البنود بارتفاع ٨٤ زي الملف، عشان الأحداشر بند كلهم يبانوا من غير تمرير.
-        // The rows are 48dp as the design file has them, so all eleven rows show without scrolling.
+        // مساحة اللمس 48 على الأقل، والشكل زي ما سميرة كتبته.
+        // A 48dp touch area at least, with the visual exactly as Samira wrote it.
         row.minimumHeight = dp(48)
-        row.setPadding(dp(16), dp(6), dp(16), dp(6))
         row.background = if (active) androidx.core.content.ContextCompat.getDrawable(this, R.drawable.bg_drawer_item_active) else null
+        row.isFocusable = true
+        row.isClickable = true
+        row.contentDescription = if (active) getString(R.string.drawer_current_line, r.label) else r.label
+
+        // المحتوى جوه حشوة 14 أفقيًا و11 رأسيًا، عشان شريط البند المحدد يعدي على الحشوة ويقف على 5 من اليسار.
+        // The content sits in 14dp horizontal and 11dp vertical padding, so the current-row bar can
+        // reach the edge and stand 5dp from the left.
+        val content = LinearLayout(this)
+        content.orientation = LinearLayout.HORIZONTAL
+        content.gravity = Gravity.CENTER_VERTICAL
+        content.setPadding(dp(14), dp(11), dp(14), dp(11))
         // Icon first so it sits on the right in Arabic, then the label.
         val icon = ImageView(this)
         icon.setImageResource(r.icon)
         icon.imageTintList = android.content.res.ColorStateList.valueOf(
-            themeColor(
-                when {
-                    r.muted -> R.attr.maatTextSecondary
-                    else -> R.attr.maatAccent2
-                }
-            )
+            themeColor(if (r.muted) R.attr.maatTextSecondary else R.attr.maatAccent2)
         )
         icon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        row.addView(icon, LinearLayout.LayoutParams(dp(24), dp(24)).also { it.marginEnd =dp(16) })
+        // الأيقونة 23 في البنود و20 في اللي تحت، والنص 15 في البنود و12.5 تحت.
+        // The icon is 23dp in the rows and 20dp at the foot, the label 15 in the rows and 12.5 below.
+        val iconSize = if (r.muted) 20 else 23
+        content.addView(icon, LinearLayout.LayoutParams(dp(iconSize), dp(iconSize)).also { it.marginEnd = dp(14) })
         val label = TextView(this)
         label.setTextAppearance(if (r.muted) R.style.Maat_Caption else R.style.Maat_Subtitle)
         label.text = r.label
-        // الشريط بقى لون ناعم، فالنص بيقعد بلون النص العادي في الوضعين، والأيقونة ذهبي.
-        // The band is soft now, so the label keeps the normal text colour in both modes and the icon stays gold.
+        label.textSize = if (r.muted) 12.5f else 15f
         label.setTextColor(themeColor(if (r.muted) R.attr.maatTextSecondary else R.attr.maatText))
-        row.addView(label, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        row.isFocusable = true
-        row.isClickable = true
-        row.contentDescription = if (active) getString(R.string.drawer_current_line, r.label) else r.label
+        if (active) label.setTypeface(label.typeface, Typeface.BOLD)
+        content.addView(label, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(content, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+
+        if (active) {
+            // الشريط في أقصى اليسار فعليًا: آخر عنصر في الصف، وفي العربي آخر عنصر هو الأيسر.
+            // The bar at the physical far left: the last child of the row, which is the left in Arabic.
+            val bar = View(this)
+            bar.setBackgroundColor(themeColor(R.attr.maatAccent2))
+            val barLp = LinearLayout.LayoutParams(dp(20), dp(3))
+            barLp.marginEnd = dp(5)
+            barLp.gravity = Gravity.CENTER_VERTICAL
+            row.addView(bar, barLp)
+        }
+
         row.setOnClickListener {
             closeDrawer()
             if (r.tab != null) select(r.tab) else r.open?.invoke()

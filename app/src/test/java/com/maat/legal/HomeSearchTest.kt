@@ -254,36 +254,37 @@ it.contains("حدث خطأ") }
         }
     }
 
-    @Test fun theMenuHasTheSmartSearchRowAndMarksTheCurrentSection() {
+    @Test fun theMenuHasNoSmartSearchRowAndMarksTheCurrentSection() {
         withHome { rule ->
             val activity = rule.activity
             activity.openMenu()
             org.robolectric.shadows.ShadowLooper.idleMainLooper()
             val box = activity.findViewById<android.view.ViewGroup>(R.id.drawerItems)
             val labels = (0 until box.childCount).map { box.getChildAt(it).contentDescription?.toString().orEmpty() }
-            // ملف التصميم بيحط «البحث الذكي» في القائمة، وبيعمل اللي بيعمله كارت الرئيسية:
-            // يرجع للرئيسية والمؤشر في خانة البحث، مش شاشة بحث تانية.
-            // The design file puts smart search in the menu, and it does what the home card does:
-            // back to the home page with the cursor in the search box, not a second search screen.
+            // ملف سميرة شال «البحث الذكي» من القائمة، فخانة البحث في الرئيسية هي الباب الوحيد.
+            // Samira's file removes "smart search" from the menu, so the home search box is the one way in.
             val smart = labels.indexOfFirst { it.contains(activity.getString(R.string.drawer_smart)) }
-            assertTrue("the menu offers smart search", smart >= 0)
-            assertTrue(
-                "smart search is not marked as the current section",
-                !labels[smart].contains(activity.getString(R.string.drawer_current))
-            )
-            box.getChildAt(smart).performClick()
-            org.robolectric.shadows.ShadowLooper.idleMainLooper()
-            assertEquals(
-                "smart search lands on the home page",
-                android.view.View.VISIBLE,
-                activity.findViewById<android.view.View>(R.id.homeContent).visibility
-            )
-            rule.onNodeWithTag("home_search_field").assertExists()
+            assertTrue("the menu no longer offers smart search", smart < 0)
             val home = activity.getString(R.string.drawer_home) + "، " +activity.getString(R.string.drawer_current)
             assertEquals("the home row says it is the current section", home, labels.firstOrNull { it.startsWith(activity.getString(R.string.drawer_home)) })
+            // صف واحد بس هو المحدد، ومشتق من الشاشة الحالية نفسها.
+            // One row only is marked, derived from the current screen itself.
+            assertEquals("one row only is marked", 1, labels.count { it.contains(activity.getString(R.string.drawer_current)) })
             // Every row still says what it is, for TalkBack.
             assertTrue(labels.any { it.startsWith(activity.getString(R.string.drawer_sections)) })
             assertTrue(labels.any { it.startsWith(activity.getString(R.string.drawer_cases)) })
+            assertTrue(labels.any { it.startsWith(activity.getString(R.string.drawer_favorites)) })
+            // البروفايل مش بند في القائمة، وبابه صورة الحساب في الرئيسية.
+            // Profile is not a menu row; its door is the account picture on home.
+            assertTrue("profile is not a menu row", labels.none { it.startsWith(activity.getString(R.string.profile_title)) })
+            val foot = activity.findViewById<android.view.ViewGroup>(R.id.drawerBottom)
+            val footLabels = (0 until foot.childCount).map { foot.getChildAt(it).contentDescription?.toString().orEmpty() }
+            assertTrue("profile is gone from the foot of the panel", footLabels.none { it.contains(activity.getString(R.string.profile_title)) })
+            assertTrue("settings is still at the foot", footLabels.any { it.contains(activity.getString(R.string.settings_button)) })
+            assertTrue("about is still at the foot", footLabels.any { it.contains(activity.getString(R.string.about_button)) })
+            assertTrue("sources is still at the foot", footLabels.any { it.contains(activity.getString(R.string.sources_title)) })
+            rule.onNodeWithTag("home_search_field").assertExists()
+            rule.onNodeWithTag("home_avatar").assertExists()
         }
     }
 
