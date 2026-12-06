@@ -165,6 +165,38 @@ class LectureTest {
         assertTrue(act.renderedLines["lec_detail_${first.id}"].orEmpty().contains("ميجابايت"))
     }
 
+    @Test fun thePlayCircleIsBlueInTheNavyLookAndGoldInTheLight() {
+        val f = java.io.File(ctx.filesDir, "lecture_navy.m4a").apply { writeBytes(bytes(1000)) }
+        fun openPlayer(): Button {
+            val act = Robolectric.buildActivity(
+                LecturePlayerActivity::class.java,
+                android.content.Intent(ctx, LecturePlayerActivity::class.java)
+                    .putExtra(LecturePlayerActivity.EXTRA_FILE, f.absolutePath)
+                    .putExtra(LecturePlayerActivity.EXTRA_TITLE, "محاضرة")
+                    .putExtra(LecturePlayerActivity.EXTRA_DURATION, 600)
+            ).setup().get()
+            return act.findViewById<View>(android.R.id.content).findViewWithTag<Button>("player_play")!!
+        }
+        fun circle(b: Button): Int =
+            ((b.background as? android.graphics.drawable.GradientDrawable)?.color?.defaultColor) ?: 0
+
+        // الثيم الكحلي: أزرق 7FA6DA، والزرارين الجانبيين 58 بحد 1.4.
+        // The navy look: 7FA6DA blue, and the two side buttons are 58 with a 1.4 edge.
+        com.maat.legal.util.ThemeManager.setColour(ctx, com.maat.legal.util.ThemeManager.COLOUR_NAVY)
+        com.maat.legal.util.ThemeManager.setMode(ctx, com.maat.legal.util.ThemeManager.MODE_DARK)
+        assertEquals(0xFF7FA6DA.toInt(), circle(openPlayer()))
+
+        // الفاتح: زي ما هو، D2B26A.
+        // The light look: unchanged, D2B26A.
+        com.maat.legal.util.ThemeManager.setMode(ctx, com.maat.legal.util.ThemeManager.MODE_LIGHT)
+        assertEquals(0xFFD2B26A.toInt(), circle(openPlayer()))
+
+        // ونرجع الافتراضي (كحلي داكن) عشان التيستات اللي بعده.
+        // Back to the default (navy, dark) so the tests after this one see it.
+        com.maat.legal.util.ThemeManager.setColour(ctx, com.maat.legal.util.ThemeManager.COLOUR_NAVY)
+        com.maat.legal.util.ThemeManager.setMode(ctx, com.maat.legal.util.ThemeManager.MODE_DARK)
+    }
+
     @Test fun thePlayerHasFourNamedControlsAndAWorkingSpeedCycle() {
         val f = java.io.File(ctx.filesDir, "lecture_test.m4a").apply { writeBytes(bytes(1000)) }
         val act = Robolectric.buildActivity(

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- دايرة زرار التشغيل في الثيم الكحلي: أزرق 7FA6DA ورمز 152B4E. / The play circle in the navy theme: 7FA6DA blue with a 152B4E mark. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="#FF7FA6DA" />
+</shape>

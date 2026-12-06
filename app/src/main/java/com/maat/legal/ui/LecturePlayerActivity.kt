@@ -182,6 +182,18 @@ class LecturePlayerActivity : BaseActivity() {
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
     /**
+     * الثيم الكحلي (كحلي وداكن): زرار التشغيل بيتقلب أزرق 7FA6DA برمز 152B4E. الفاتح والذهبي
+     * بيفضلوا زي ما هما: D2B26A ورمز FFFDF8.
+     *
+     * The navy theme (navy colour, dark mode): the play button turns 7FA6DA blue with a 152B4E mark.
+     * The light and gold looks stay as they are: D2B26A with a FFFDF8 mark.
+     */
+    private val navyPlay: Boolean by lazy {
+        com.maat.legal.util.ThemeManager.isDark(this) &&
+            com.maat.legal.util.ThemeManager.colourKey(this) == com.maat.legal.util.ThemeManager.COLOUR_NAVY
+    }
+
+    /**
      * زرار دايرة: أيقونة في النص واسم قصير تحتها، والاسم المسموع في وصف الزرار.
      * A round button: an icon in the middle and a short label under it; the spoken name is the
      * button's description.
@@ -194,10 +206,23 @@ class LecturePlayerActivity : BaseActivity() {
         b.textSize = 12f
         b.gravity = Gravity.CENTER
         b.setPadding(0, dp(4), 0, dp(4))
-        b.background = androidx.core.content.ContextCompat.getDrawable(this, if (gold) R.drawable.bg_circle_play else R.drawable.bg_circle_side)
-        b.setTextColor(Tiles.color(this, if (gold) R.attr.maatOnAccent else R.attr.maatText))
+        val navy = gold && navyPlay
+        b.background = androidx.core.content.ContextCompat.getDrawable(this, when {
+            navy -> R.drawable.bg_circle_play_navy
+            gold -> R.drawable.bg_circle_play
+            else -> R.drawable.bg_circle_side
+        })
+        // في الكحلي الرمز والنص بنفس اللون الغامق 152B4E عشان يبانوا على الأزرق الفاتح.
+        // In the navy look the mark and the label share the dark 152B4E so both read on the light blue.
+        b.setTextColor(if (navy) 0xFF152B4E.toInt() else Tiles.color(this, if (gold) R.attr.maatOnAccent else R.attr.maatText))
         val mark = androidx.core.content.ContextCompat.getDrawable(this, icon)?.mutate()
-        mark?.setTint(if (gold) 0xFFFFFDF8.toInt() else Tiles.color(this, R.attr.maatAccent2))
+        mark?.setTint(
+            when {
+                navy -> 0xFF152B4E.toInt()
+                gold -> 0xFFFFFDF8.toInt()
+                else -> Tiles.color(this, R.attr.maatAccent2)
+            }
+        )
         mark?.setBounds(0, 0, dp(24), dp(24))
         b.setCompoundDrawables(null, mark, null, null)
         b.compoundDrawablePadding = dp(2)
