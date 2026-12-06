@@ -1,0 +1,415 @@
+package com.maat.legal
+
+import android.content.Context
+import android.content.Intent
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.test.core.app.ApplicationProvider
+import com.maat.legal.data.AssetJsonLoader
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * The TalkBack gate every Compose screen has to pass, checked from the screen's own semantics
+ * tree rather than from the picture: what a screen reader would actually say, in order.
+ *
+ * The checks are the ones a person would make by hand: nothing you can press is nameless, the
+ * same name is not spoken twice in a row, the screen says what it is with a real heading, and a
+ * state the person must know (a law not in force, no results, a source that is not available) is
+ * spoken as part of the thing it belongs to.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "ar-rEG-w360dp-h800dp-xxhdpi")
+class TalkBackTest {
+
+    // الدور بقى من مستند صلاحية في Firestore، فالكاش بيتظبط قبل كل فحص زي ما بيتظبط عند تسجيل الدخول.
+    // The role now comes from a permission document in Firestore, so the cache is seeded before each test the way sign-in seeds it.
+    @org.junit.Before fun seedAdminRole() {
+        val c =androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        c.getSharedPreferences("maat_account", android.content.Context.MODE_PRIVATE).edit()
+            .putBoolean("admin_email_" + TEST_ADMIN_EMAIL, true).apply()
+    }
+    @get:Rule val compose = createEmptyComposeRule()
+
+    private val ctx get() = ApplicationProvider.getApplicationContext<Context>()
+
+    private fun seed() = AssetJsonLoader(ctx).seedIfNeeded()
+
+    /** Everything a screen reader would say on this screen, in reading order, one line per node. */
+    private fun dump(name: String): List<NodeLine> {
+        val out = ArrayList<NodeLine>()
+        fun walk(n: SemanticsNode) {
+            val cfg = n.config
+            val text = cfg.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text }.orEmpty()
+            val desc = cfg.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ").orEmpty()
+            val clickable = cfg.getOrNull(SemanticsActions.OnClick) != null
+            val heading = cfg.getOrNull(SemanticsProperties.Heading) != null
+            val stateDesc = cfg.getOrNull(SemanticsProperties.StateDescription).orEmpty()
+            val role = cfg.getOrNull(SemanticsProperties.Role)?.toString().orEmpty()
+            if (text.isNotBlank() || desc.isNotBlank() || stateDesc.isNotBlank()) {
+                // A content description wins: when it is set, that is the name the reader hears
+                // instead of the visible words, which is how a screen can rename a button.
+                out += NodeLine(desc.ifBlank { text }, clickable, heading, stateDesc, role)
+            }
+            n.children.forEach(::walk)
+        }
+        compose.onAllNodes(androidx.compose.ui.test.isRoot(), useUnmergedTree =false).fetchSemanticsNodes()
+            .forEach(::walk)
+        java.io.File("/tmp/talkback_$name.txt").writeText(
+            out.joinToString("\n") { line ->
+                (if (line.clickable) "[button] " else if (line.heading) "[heading] " else "") +
+                    line.name + (if (line.state.isNotBlank()) " {state: ${line.state}}" else "")
+            }
+        )
+        return out
+    }
+
+    /** The XML part of the screen (screen bar, count, search box), read the way the reader gets it. */
+    private fun viewLines(activity: android.app.Activity?): List<NodeLine> {
+        if (activity == null) return emptyList()
+        val out = ArrayList<NodeLine>()
+        fun walk(v: android.view.View) {
+            // Only what is actually on screen: the tabs keep their other screens alive in the
+            // same window, and a screen reader never reaches a page the person is not on.
+            if (v !== activity.window.decorView && !v.isShown) return
+            val desc = v.contentDescription?.toString().orEmpty()
+            val text = (v as? android.widget.TextView)?.text?.toString().orEmpty()
+            val name = desc.ifBlank { text }
+            if (name.isNotBlank()) {
+                out += NodeLine(
+                    name = name,
+                    clickable = v.isClickable,
+                    heading = androidx.core.view.ViewCompat.isAccessibilityHeading(v),
+                    state = "",
+                    role = v.javaClass.simpleName
+                )
+                // A view that carries its own description speaks for its children: the row is one
+                // stop for the reader, so the children are not read again here.
+                if (desc.isNotBlank()) return
+            }
+            if (v is android.view.ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+        }
+        walk(activity.window.decorView)
+        return out
+    }
+
+    private data class NodeLine(val name: String, val clickable: Boolean, val heading:Boolean, val state: String, val role: String)
+
+    /** The gate. Returns the problems found so a screen can be reported pass or fail by name.*/
+    private fun audit(name: String, mustSay: List<String> = emptyList(), activity:android.app.Activity? = null): List<String> {
+        val lines = dump(name) + viewLines(activity)
+        // The dump is the whole screen as the reader gets it, XML chrome included.
+        java.io.File("/tmp/talkback_$name.txt").writeText(
+            lines.joinToString("\n") { l ->
+                (if (l.clickable) "[button] " else if (l.heading) "[heading] " else "") +l.name
+            }
+        )
+        val problems = ArrayList<String>()
+        lines.filter { it.clickable && it.name.isBlank() }.forEach { problems += "عنصر قابل للنقر بدون اسم" }
+        val spoken = lines.map { it.name.trim() }
+        // One way back per screen: the top bar's arrow. A second back or close control at the
+        // bottom of the same screen is the same thing twice for someone who hears it.
+        // Only a control counts: a sentence that happens to mention الرجوع إلى الجريدة is text,
+        // not a way out of the screen.
+        val waysBack = lines.count { it.clickable && (it.name.contains("رجوع") ||
+it.name.startsWith("إغلاق")) }
+        if (waysBack > 1) problems += "أكثر من طريقة للرجوع في نفس الشاشة: $waysBack"
+        spoken.zipWithNext().forEach { (a, b) -> if (a == b && a.isNotBlank()) problems +="اسم متكرر مرتين ورا بعض: $a" }
+        if (lines.none { it.heading }) problems += "الشاشة مالهاش عنوان معّلَم كعنوان"
+        mustSay.forEach { want -> if (spoken.none { it.contains(want) }) problems += "ناقص:$want" }
+        java.io.File("/tmp/talkback_${name}_result.txt").writeText(
+            if (problems.isEmpty()) "PASS" else problems.joinToString("\n")
+        )
+        return problems
+    }
+
+    /** Opens a drawer row by its spoken label, the way a reader reaches the screen. */
+    private fun openMenuTab(a: android.app.Activity, label: String) {
+        val box = a.findViewById<android.view.ViewGroup>(R.id.drawerItems)
+        for (i in 0 until box.childCount) {
+            val v = box.getChildAt(i)
+            if (v.contentDescription?.toString()?.startsWith(label) == true) {
+                v.performClick()
+                org.robolectric.shadows.ShadowLooper.idleMainLooper()
+                return
+            }
+        }
+        throw AssertionError("no menu row for $label")
+    }
+
+    @Test fun home() {
+        seed()
+        val home = Robolectric.buildActivity(MainActivity::class.java, Intent(ctx, MainActivity::class.java)).setup().get()
+        Thread.sleep(1500)
+        assertEquals(emptyList<String>(), audit("home", activity = home))
+    }
+
+    @Test fun sectionsAndLaws() {
+        seed()
+        val a = Robolectric.buildActivity(MainActivity::class.java, Intent(ctx, MainActivity::class.java)).setup().get()
+        Thread.sleep(1500)
+        // the sections live in the encyclopedia tab
+        openMenuTab(a, "الأقسام")
+        Thread.sleep(800)
+        assertEquals(emptyList<String>(), audit("sections", mustSay = listOf("عدد الأقسام"), activity = a))
+        val frag = a.supportFragmentManager.findFragmentByTag("search") as com.maat.legal.ui.SearchFragment
+        assertTrue(frag.clickRowForTest("القانون الجنائي"))
+        Thread.sleep(800)
+        assertEquals(emptyList<String>(), audit("laws", mustSay = listOf("عدد القوانين", "مادة بحسب ترقيم المصدر"), activity = a))
+        // the new code, the one that has not come into force yet
+        assertTrue(frag.clickRowForTest("الجديد"))
+        Thread.sleep(800)
+        assertEquals(emptyList<String>(), audit("articles", mustSay = listOf("لم يبدأ سريانه"), activity = a))
+    }
+
+    @Test fun article() {
+        seed()
+        val art = com.maat.legal.data.LegalDatabaseHelper.getInstance(ctx)
+            .searchArticles("1", "eg_labour_14_2025").first { it.articleNumber == "1" }
+        val intent = Intent(ctx, com.maat.legal.ui.ArticleActivity::class.java)
+            .putExtra("law_id", art.lawId).putExtra("article_number", art.articleNumber)
+        val a = Robolectric.buildActivity(com.maat.legal.ui.ArticleActivity::class.java, intent).setup().get()
+        Thread.sleep(800)
+        assertEquals(emptyList<String>(), audit("article", mustSay =listOf(art.bodyText.take(20)), activity = a))
+    }
+
+    @Test fun definitions() {
+        seed()
+        val a = Robolectric.buildActivity(MainActivity::class.java, Intent(ctx, MainActivity::class.java)).setup().get()
+        Thread.sleep(1500)
+        openMenuTab(a, "التعريفات")
+        Thread.sleep(1000)
+        assertEquals(emptyList<String>(), audit("definitions", mustSay = listOf("عدد التعريفات"), activity = a))
+    }
+
+    @Test fun definitionDetail() {
+        seed()
+        val i = Intent(ctx, com.maat.legal.ui.DefinitionActivity::class.java)
+            .putExtra("definition_id", "def-049")
+        val a = Robolectric.buildActivity(com.maat.legal.ui.DefinitionActivity::class.java, i).setup().get()
+        Thread.sleep(800)
+        assertEquals(emptyList<String>(), audit("definition_detail", activity = a))
+    }
+
+    @Test fun cases() {
+        seed()
+        val a = Robolectric.buildActivity(MainActivity::class.java, Intent(ctx, MainActivity::class.java)).setup().get()
+        Thread.sleep(1500)
+        openMenuTab(a, "السوابق القضائية")
+        Thread.sleep(1500)
+        assertEquals(emptyList<String>(), audit("cases", mustSay = listOf("حكم"), activity =a))
+    }
+
+    @Test fun favorites() {
+        seed()
+        val a = Robolectric.buildActivity(MainActivity::class.java, Intent(ctx, MainActivity::class.java)).setup().get()
+        Thread.sleep(1500)
+        openMenuTab(a, "المحفوظات")
+        Thread.sleep(1200)
+        assertEquals(emptyList<String>(), audit("favorites", mustSay = listOf("المفضلة"), activity = a))
+    }
+
+    @Test fun memos() {
+        seed()
+        val a = Robolectric.buildActivity(MainActivity::class.java, Intent(ctx, MainActivity::class.java)).setup().get()
+        Thread.sleep(1500)
+        openMenuTab(a, "منشئ المذكرات")
+        Thread.sleep(1200)
+        assertEquals(emptyList<String>(), audit("memos", activity = a))
+    }
+
+    @Test fun adminDashboard() {
+        seed()
+        val previous = com.maat.legal.lessons.SubmissionService.backend
+        try {
+            val fb = AdminFake(com.maat.legal.lessons.SignedInUser("adm", TEST_ADMIN_EMAIL))
+            com.maat.legal.lessons.SubmissionService.backend = fb
+            // الدور من مستند الصلاحية، فالكاش بياخده قبل فتح الشاشة.
+            // The role comes from the permission document, so the cache takes it before the screen opens.
+            com.maat.legal.lessons.Accounts.store(ctx, fb.user!!, com.maat.legal.lessons.AccountState(false, false, null, true))
+            val a =Robolectric.buildActivity(com.maat.legal.ui.AdminActivity::class.java).setup().get()
+            Thread.sleep(1000)
+            assertEquals(
+                emptyList<String>(),
+                audit("admin", mustSay = listOf(ctx.getString(R.string.admin_refresh)), activity = a)
+            )
+        } finally {
+            com.maat.legal.lessons.SubmissionService.backend = previous
+        }
+    }
+
+    @Test fun teacherPanel() {
+        seed()
+        val previous = com.maat.legal.lessons.SubmissionService.backend
+        val previousOnline = com.maat.legal.lessons.SubmissionService.onlineOverride
+        try {
+            com.maat.legal.lessons.SubmissionService.onlineOverride = true
+            val fake = FakeBackend()
+            fake.user = com.maat.legal.lessons.SignedInUser("uid-t", TEST_ADMIN_EMAIL)
+            fake.verified = true
+            val docId = "uid-1_ll-09-parties"
+            val bank = com.maat.legal.lessons.LessonRepository.lesson(ctx, "ll-09-parties")!!.bank.take(2)
+            fake.docs[docId] = linkedMapOf(
+                "userId" to "uid-1",
+                "lessonId" to "ll-09-parties",
+                "email" to "maryam@example.com",
+                "answers" to bank.map { q -> mapOf("questionId" to q.id, "type" to "mcq", "question" to q.text, "chosen" to q.options[q.correctIndex]) },
+                "essay" to "إجابة الطالبة في الاختبار المقالي",
+                "createdAt" to "TS"
+            )
+            com.maat.legal.lessons.SubmissionService.backend = fake
+            val a =Robolectric.buildActivity(com.maat.legal.ui.TeacherActivity::class.java).setup().get()
+            Thread.sleep(1000)
+            assertEquals(
+                emptyList<String>(),
+                audit("teacher_panel", mustSay =listOf(ctx.getString(R.string.teacher_refresh)), activity = a)
+            )
+            // وفتح التسليم نفسه: نفس الفحص على الخانات والأزرار.
+            // And the open submission itself: the same check on its fields and buttons.
+            a.openRow(docId)
+            Thread.sleep(600)
+            assertEquals(
+                emptyList<String>(),
+                audit("teacher_detail", mustSay = listOf(
+                    ctx.getString(R.string.teacher_essay_heading),
+                    ctx.getString(R.string.teacher_save)
+                ), activity = a)
+            )
+        } finally {
+            com.maat.legal.lessons.SubmissionService.backend = previous
+            com.maat.legal.lessons.SubmissionService.onlineOverride = previousOnline
+        }
+    }
+    @Test fun assignments() {
+        seed()
+        val previous = com.maat.legal.lessons.SubmissionService.backend
+        val previousOnline = com.maat.legal.lessons.SubmissionService.onlineOverride
+        try {
+            com.maat.legal.lessons.SubmissionService.onlineOverride = true
+            val fb = AdminFake(com.maat.legal.lessons.SignedInUser("adm", TEST_ADMIN_EMAIL))
+            val lid = com.maat.legal.lessons.LessonGate.curriculumLessons(ctx).first { it.available }.lessonId!!
+            fb.assignments += com.maat.legal.lessons.Assignment(
+                "a1", "واجب أول", com.maat.legal.lessons.Assignment.KIND_LESSON, lid, emptyList(),
+                System.currentTimeMillis() + 86400000, listOf("u1")
+            )
+            com.maat.legal.lessons.SubmissionService.backend = fb
+            com.maat.legal.lessons.Accounts.store(ctx, fb.user!!, com.maat.legal.lessons.AccountState(false, false, null, true))
+            val a =Robolectric.buildActivity(com.maat.legal.ui.AssignmentsActivity::class.java).setup().get()
+            Thread.sleep(1000)
+            assertEquals(
+                emptyList<String>(),
+                audit("assignments", mustSay = listOf(ctx.getString(R.string.assign_new)), activity = a)
+            )
+        } finally {
+            com.maat.legal.lessons.SubmissionService.backend = previous
+            com.maat.legal.lessons.SubmissionService.onlineOverride = previousOnline
+        }
+    }
+
+    @Test fun studentFile() {
+        seed()
+        val admin = com.maat.legal.lessons.SignedInUser("a1", TEST_ADMIN_EMAIL, "يوسف")
+        val lessonId = "ll-09-parties"
+        val bank = com.maat.legal.lessons.LessonRepository.lesson(ctx, lessonId)!!.bank
+        val q = bank.first()
+        val row = com.maat.legal.lessons.SubmissionRow(
+            "u1_$lessonId", "u1", lessonId, "m@example.com", null, null,
+            listOf(
+                com.maat.legal.lessons.SubmittedAnswer(q.id, "", q.options[q.correctIndex]),
+                com.maat.legal.lessons.SubmittedAnswer(q.id, "", "غلط")
+            ),
+            null, 1_700_000_000_000L, null
+        )
+        val previous = com.maat.legal.lessons.SubmissionService.backend
+        try {
+            com.maat.legal.lessons.SubmissionService.backend = object : AdminFake(admin) {
+                override fun listSubmissions(cb:(Result<List<com.maat.legal.lessons.SubmissionRow>>) -> Unit) =
+                    cb(Result.success(listOf(row)))
+                override fun listAllDone(cb: (Result<Set<String>>) -> Unit) =cb(Result.success(setOf("as1|u1")))
+            }
+            val intent = Intent(ctx, com.maat.legal.ui.StudentFileActivity::class.java)
+                .putExtra(com.maat.legal.ui.StudentFileActivity.EXTRA_UID, "u1")
+                .putExtra(com.maat.legal.ui.StudentFileActivity.EXTRA_NAME, "مريم")
+                .putExtra(com.maat.legal.ui.StudentFileActivity.EXTRA_EMAIL, "m@example.com")
+            val a =Robolectric.buildActivity(com.maat.legal.ui.StudentFileActivity::class.java, intent).setup().get()
+            Thread.sleep(1000)
+            assertEquals(
+                emptyList<String>(),
+                audit("student_file", mustSay = listOf(
+                    ctx.getString(R.string.student_file_title),
+                    ctx.getString(R.string.student_file_who, "مريم"),
+                    ctx.getString(R.string.student_file_lessons_heading)
+                ), activity = a)
+            )
+        } finally {
+            com.maat.legal.lessons.SubmissionService.backend = previous
+        }
+    }
+
+    @Test fun curriculum() {
+        seed()
+        val a = Robolectric.buildActivity(MainActivity::class.java, Intent(ctx, MainActivity::class.java)).setup().get()
+        Thread.sleep(1500)
+        openMenuTab(a, "اللغة القانونية")
+        Thread.sleep(1200)
+        assertEquals(emptyList<String>(), audit("curriculum", activity = a))
+    }
+
+    @Test fun lectures() {
+        seed()
+        val a =Robolectric.buildActivity(com.maat.legal.ui.LecturesActivity::class.java).setup().get()
+        Thread.sleep(1200)
+        assertEquals(
+            emptyList<String>(),
+            audit("lectures", mustSay = listOf(ctx.getString(R.string.lec_title)), activity =a)
+        )
+    }
+
+    @Test fun memoEditor() {
+        seed()
+        val intent = com.maat.legal.ui.MemoEditorActivity.intent(ctx, "univ_exam_grievance")
+        val ed = Robolectric.buildActivity(com.maat.legal.ui.MemoEditorActivity::class.java, intent).setup().get()
+        Thread.sleep(1000)
+        assertEquals(
+            emptyList<String>(),
+            audit("memo_editor", mustSay = listOf(
+                ctx.getString(R.string.field_recipient),
+                ctx.getString(R.string.field_facts),
+                ctx.getString(R.string.preview_heading),
+                ctx.getString(R.string.save_memo)
+            ), activity = ed)
+        )
+    }
+
+    @Test fun about() {
+        seed()
+        val about =Robolectric.buildActivity(com.maat.legal.ui.AboutActivity::class.java).setup().get()
+        Thread.sleep(800)
+        assertEquals(emptyList<String>(), audit("about", activity = about))
+    }
+
+    @Test fun settings() {
+        seed()
+        val set =Robolectric.buildActivity(com.maat.legal.ui.SettingsActivity::class.java).setup().get()
+        Thread.sleep(800)
+        assertEquals(emptyList<String>(), audit("settings", activity = set))
+    }
+
+    @Test fun whatToDo() {
+        seed()
+        val wtd =Robolectric.buildActivity(com.maat.legal.ui.WhatToDoActivity::class.java).setup().get()
+        Thread.sleep(800)
+        assertEquals(emptyList<String>(), audit("wtd", activity = wtd))
+    }
+}

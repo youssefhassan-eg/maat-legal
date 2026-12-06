@@ -1,14 +1,18 @@
 package com.maat.legal.ui
 
 import android.os.Bundle
-import android.view.View
-import android.view.ViewGroup
-import android.widget.RadioButton
-import android.widget.RadioGroup
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
 import com.maat.legal.BuildConfig
 import com.maat.legal.R
-import com.maat.legal.databinding.ActivitySettingsBinding
+import com.maat.legal.lessons.SubmissionService
 import com.maat.legal.lessons.failureCode
+import com.maat.legal.ui.compose.MaatTheme
+import com.maat.legal.ui.compose.SettingsActions
+import com.maat.legal.ui.compose.SettingsScreen
+import com.maat.legal.ui.compose.SettingsUiState
 import com.maat.legal.update.ReleaseInfo
 import com.maat.legal.update.UpdateChecker
 import com.maat.legal.update.UpdateDownloader
@@ -16,9 +20,16 @@ import com.maat.legal.util.AccessibilityHelper
 import com.maat.legal.util.ThemeManager
 import com.maat.legal.util.toArabicDigitsOf
 
-class SettingsActivity : BaseActivity() {
+/**
+ * Settings in Compose. One navy look, so there is no theme picker; text size is a slider;
+ * the update check, share, error log and developer contact behave exactly as before.
+ */
+class SettingsActivity : BaseActivity(), SettingsActions {
 
-    private lateinit var binding: ActivitySettingsBinding
+    private var settings = com.maat.legal.data.UserSettings()
+    internal var state by mutableStateOf(
+        SettingsUiState(null, "", "", "", "", "", "", 1f, "", "", "", "", "", null, "")
+    )
     private var pendingAnnounce: String? = null
     private var pendingRelease: ReleaseInfo? = null
     private var checking = false
@@ -26,88 +37,433 @@ class SettingsActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivitySettingsBinding.inflate(layoutInflater)
-        setContentView(binding.root)
         title = getString(R.string.settings_title)
         pendingAnnounce = savedInstanceState?.getString(KEY_ANNOUNCE)
 
-        listOf(binding.settingsTitle, binding.fontHeading, binding.themeHeading, binding.updateHeading).forEach { AccessibilityHelper.markHeading(it) }
+        settings = com.maat.legal.data.SettingsStore.load(this)
+        state = SettingsUiState(
+            section = null,
+            language = settings.language,
+            governorate = settings.governorate,
+            university = settings.university,
+            faculty = settings.faculty,
+            modeLabel = modeLine(),
+            fontStatus = fontLine(ThemeManager.fontStep(this)),
+            fontStep = ThemeManager.fontStep(this).toFloat(),
+            fontSizeLabel = fontSizeLine(ThemeManager.fontStep(this)),
+            fontFamilyLabel = fontFamilyLine(settings.fontFamily),
+            fontWeightLabel = fontWeightLine(settings.fontWeight),
+            savedMessage = "",
+            updateStatus = getString(R.string.update_current, toArabicDigitsOf(BuildConfig.VERSION_CODE)),
+            updateInstallLabel = null,
+            leaveText = leaveText()
+        )
 
-        buildThemeRadios()
-        renderFont()
+        setContentView(ComposeView(this).apply {
+            setContent { MaatTheme { SettingsScreen(state, this@SettingsActivity, ThemeManager.fontSteps.size) } }
+        })
 
-        binding.fontSmaller.setOnClickListener { changeStep(-1) }
-        binding.fontLarger.setOnClickListener { changeStep(+1) }
-        binding.settingsClose.setOnClickListener { finish() }
-        binding.updateStatus.text = getString(R.string.update_current, toArabicDigitsOf(BuildConfig.VERSION_CODE))
-        binding.updateInstall.visibility = View.GONE
-        binding.updateCheck.setOnClickListener { checkForUpdate() }
-        binding.updateInstall.setOnClickListener { startDownload() }
-
-        pendingAnnounce?.let { msg ->
-            binding.fontStatus.contentDescription = msg
-            binding.fontStatus.post { binding.fontStatus.contentDescription = null }
-            if (msg.isNotEmpty()) AccessibilityHelper.focusFor(binding.fontStatus)
-        }
+        if (intent.getBooleanExtra(EXTRA_AUTO_UPDATE, false)) checkForUpdate()
+        pullCloudSettings()
     }
 
-    private fun renderFont() {
-        val step = ThemeManager.fontStep(this)
+    private fun leaveText() = getString(
+        if (SessionGuard.goesHome(this)) R.string.leave_row_home else R.string.leave_row_same
+    )
+
+    private fun fontLine(step: Int): String {
         var line = getString(R.string.font_status, ThemeManager.percent(step))
         if (step == 0) line += ". " + getString(R.string.font_at_min)
-        if (step == ThemeManager.fontSteps.size - 1) line += ". " + getString(R.string.font_at_max)
-        binding.fontStatus.text = line
-        // A button at its limit is still reachable, and says so; it just does nothing.
+        if (step == ThemeManager.fontSteps.size - 1) line += ". " +getString(R.string.font_at_max)
+        return line
     }
 
-    private fun changeStep(delta: Int) {
-        val now = ThemeManager.fontStep(this)
-        val next = (now + delta).coerceIn(0, ThemeManager.fontSteps.size - 1)
-        if (next == now) {
-            renderFont()
-            binding.fontStatus.announceForAccessibility(binding.fontStatus.text)
+    // ------------------------------------------------------------ SettingsActions
+
+    /** While the finger drags, only the spoken percentage follows; the screen rebuilds on release. */
+    override fun onFontPreview(step: Int) {
+        val s = step.coerceIn(0, ThemeManager.fontSteps.size - 1)
+        state.fontStep = s.toFloat()
+        state.fontStatus = fontLine(s)
+    }
+
+    override fun onFontSet(step: Int) {
+        val s = step.coerceIn(0, ThemeManager.fontSteps.size - 1)
+        if (s == ThemeManager.fontStep(this)) {
+            state.fontStatus = fontLine(s)
             return
         }
-        ThemeManager.setFontStep(this, next)
-        var msg = getString(R.string.font_status, ThemeManager.percent(next))
-        if (next == 0) msg += ". " + getString(R.string.font_at_min)
-        if (next == ThemeManager.fontSteps.size - 1) msg += ". " + getString(R.string.font_at_max)
-        pendingAnnounce = msg
+        ThemeManager.setFontStep(this, s)
+        pendingAnnounce = fontLine(s)
         recreate()
     }
 
-    private fun buildThemeRadios() {
-        val group = binding.themeGroup
-        val current = ThemeManager.themeKey(this)
-        ThemeManager.themes.forEach { opt ->
-            val rb = RadioButton(this)
-            rb.id = View.generateViewId()
-            rb.text = getString(opt.nameRes)
-            rb.contentDescription = getString(opt.descRes)
-            rb.textSize = 18f
-            rb.minHeight = resources.getDimensionPixelSize(R.dimen.touch_min)
-            rb.setPadding(16, 12, 16, 12)
-            rb.setBackgroundResource(R.drawable.bg_card_ripple)
-            rb.setTextColor(themeColor(R.attr.maatText))
-            rb.isChecked = opt.key == current
-            val lp = RadioGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            lp.setMargins(0, 6, 0, 6)
-            group.addView(rb, lp)
-            rb.setOnClickListener {
-                if (ThemeManager.themeKey(this) == opt.key) return@setOnClickListener
-                ThemeManager.setThemeKey(this, opt.key)
-                pendingAnnounce = getString(R.string.theme_selected_announce, getString(opt.nameRes))
+    override fun onLeaveToggle() {
+        SessionGuard.setGoesHome(this, !SessionGuard.goesHome(this))
+        state.leaveText = leaveText()
+    }
+
+    override fun onCheckUpdate() = checkForUpdate()
+
+    override fun onInstallUpdate() = startDownload()
+
+    override fun onShareApp() {
+        val send = android.content.Intent(android.content.Intent.ACTION_SEND)
+            .setType("text/plain")
+            .putExtra(android.content.Intent.EXTRA_TEXT, getString(R.string.share_app_text, SHARE_URL))
+        startActivity(android.content.Intent.createChooser(send, getString(R.string.share_app_chooser)))
+    }
+
+    override fun onErrorLog() = showErrorLog()
+
+    override fun onContactDeveloper() = contactDeveloper()
+
+    override fun onClose() = finish()
+
+    // ------------------------------------------------------------ cloud
+
+    /**
+     * إعدادات المستخدم على Firebase هي المصدر، والمحلي كاش بيشتغل أوفلاين.
+     * The user's Firebase settings are the source; the local copy is the offline cache.
+     *
+     * السحب بيحصل مرة عند فتح الشاشة، ولو السحابة فيها حاجة مختلفة الشاشة بتتبني بيها. مفيش سحب
+     * بيعيد الشاشة على نفس القيمة، وإلا الشاشة كانت هتفضل تعيد بناء نفسها.
+     * The pull runs once when the screen opens, and the screen rebuilds only when the cloud holds
+     * something different; otherwise it would keep rebuilding on its own value.
+     */
+    private fun pullCloudSettings() {
+        val user = SubmissionService.backend.currentUser() ?: return
+        SubmissionService.backend.getUserSettings(user) { r ->
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                val map = r.getOrNull() ?: return@runOnUiThread
+                val merged = com.maat.legal.data.SettingsStore.fromMap(map, settings)
+                if (merged == settings) return@runOnUiThread
+                settings = merged
+                com.maat.legal.data.SettingsStore.saveLocal(this, settings)
                 recreate()
             }
         }
     }
 
-    private fun themeColor(attr: Int): Int {
-        val tv = android.util.TypedValue()
-        theme.resolveAttribute(attr, tv, true)
-        return tv.data
+    /** بيرفع الإعدادات لمستند المستخدم؛ فشل الرفع مش بيمنع الحفظ المحلي. */
+    /** Pushes the settings to the user's document; a failed push never blocks the local save.*/
+    private fun pushCloudSettings() {
+        val user = SubmissionService.backend.currentUser() ?: return
+        SubmissionService.backend.saveUserSettings(
+            user,
+            com.maat.legal.data.SettingsStore.toMap(settings)
+        ) { }
     }
 
+    // ------------------------------------------------------------ sections and general
+
+    override fun onOpenSection(section: String) { state.section = section; state.savedMessage = "" }
+
+    override fun onBackToSections() { state.section = null; state.savedMessage = "" }
+
+    override fun onLanguage(language: String) { state.language = language }
+
+    override fun onPickGovernorate() {
+        pick(getString(R.string.settings_governorate_heading), com.maat.legal.data.Governorates.ALL, state.governorate) { chosen ->
+            state.governorate = chosen
+            // الجامعة بتتبع المحافظة، فلو المحافظة اتغيرت والجامعة مش فيها، الاختيار بيتشال.
+            // The university follows the governorate: a university outside the new one is dropped.
+            val uni = com.maat.legal.data.Universities.named(state.university)
+            if (uni != null && chosen.isNotEmpty() && uni.governorate != chosen) {
+                state.university = ""
+                state.faculty = ""
+            }
+        }
+    }
+
+    override fun onPickUniversity() {
+        pick(getString(R.string.settings_university_heading), com.maat.legal.data.Universities.choices(), state.university) { chosen ->
+            state.university = chosen
+            val faculties = com.maat.legal.data.Universities.facultiesOf(chosen)
+            if (state.faculty.isNotEmpty() && state.faculty !in faculties) state.faculty = ""
+        }
+    }
+
+    override fun onPickFaculty() {
+        // الخريج مالوش كلية حالية، فالكلية مش مطلوبة منه ومفيش حاجة تقفله.
+        // A graduate has no current faculty, so the faculty is not asked of them and nothing blocks
+        // them.
+        if (com.maat.legal.data.Universities.isGraduate(state.university)) {
+            state.faculty = ""
+            state.savedMessage = getString(R.string.settings_faculty_not_needed)
+            return
+        }
+        if (state.university.isEmpty()) {
+            state.savedMessage = getString(R.string.settings_faculty_needs_university)
+            return
+        }
+        pick(getString(R.string.settings_faculty_heading), com.maat.legal.data.Universities.facultiesOf(state.university), state.faculty) { chosen ->
+            state.faculty = chosen
+        }
+    }
+
+    /**
+     * «حفظ» بيحفظ القسم العام كله مرة واحدة، وبيقول «تم حفظ التغييرات» بصوت مسموع.
+     * "Save" stores the whole general section at once and says the changes were saved, aloud.
+     *
+     * الشكل بيتطبق على طول زي ما الدكتور طلب (شريط الحجم بيعاين وهو بيتسحب)، فمفيش زرار حفظ ليه.
+     * The look applies immediately, as the doctor asked (the size slider previews while it is dragged),
+     * so that section has no save button.
+     */
+    override fun onSaveGeneral() {
+        val languageBefore = com.maat.legal.util.AppLanguage.current(this)
+        settings = settings.copy(
+            language = state.language,
+            governorate = state.governorate,
+            university = state.university,
+            faculty = state.faculty
+        )
+        com.maat.legal.data.SettingsStore.saveLocal(this, settings)
+        pushCloudSettings()
+        // المحافظة والجامعة والكلية بيظهروا في ملف الطالب عند المدرّس، فبيتكتبوا على مستند المستخدم كمان.
+        // The governorate, university and faculty show in the student file for a teacher, so they go on the user document too.
+        SubmissionService.backend.saveStudyPlace(settings.governorate, settings.university, settings.faculty) {}
+        state.savedMessage = getString(R.string.settings_saved)
+        AccessibilityHelper.announce(this, state.savedMessage)
+        // اللغة الجديدة بتتطبق أول ما تفتح أي شاشة، والشاشة دي بتفضل زي ما هي علشان رسالة الحفظ
+        // تفضل مقروءة. لو المستخدم رجع لنفس الشاشة بعد ما يخرج، بتتعاد باللغة الجديدة.
+        // The new language applies as soon as any screen opens; this screen stays as it is so the
+        // saved message stays readable. If the user comes back to it after leaving, it reopens in
+        // the new language.
+        if (com.maat.legal.util.AppLanguage.normalise(state.language) != languageBefore) {
+            AccessibilityHelper.announce(this, getString(R.string.settings_language_applies))
+        }
+    }
+
+    // ------------------------------------------------------------ look
+
+    /** الوضع الحالي: حسب النظام، فاتح، أو داكن. / The current mode: system, light, or dark. */
+    private fun modeLine(): String = getString(
+        when (ThemeManager.mode(this)) {
+            ThemeManager.MODE_LIGHT -> R.string.mode_light
+            ThemeManager.MODE_SYSTEM -> R.string.mode_system
+            else -> R.string.mode_dark
+        }
+    )
+
+    /** اختيار السمة: فاتح أو داكن، وبعدها الشاشة بتتعاد علشان الألوان تتطبق. */
+    /** Pick the theme: light or dark; the screen is recreated so the colours apply. */
+    override fun onModePick() {
+        val names = ThemeManager.modes.map {
+            getString(
+                when (it) {
+                    ThemeManager.MODE_LIGHT -> R.string.mode_light
+                    ThemeManager.MODE_SYSTEM -> R.string.mode_system
+                    else -> R.string.mode_dark
+                }
+            )
+        }.toTypedArray()
+        val checked = ThemeManager.modes.indexOf(ThemeManager.mode(this)).coerceAtLeast(0)
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.settings_theme_heading)
+            .setSingleChoiceItems(names, checked) { dialog, which ->
+                val mode = ThemeManager.modes[which]
+                if (ThemeManager.mode(this) == mode) {
+                    dialog.dismiss()
+                    return@setSingleChoiceItems
+                }
+                ThemeManager.setMode(this, mode)
+                settings = settings.copy(appTheme = mode)
+                com.maat.legal.data.SettingsStore.saveLocal(this, settings)
+                pushCloudSettings()
+                dialog.dismiss()
+                recreate()
+            }
+            .show()
+    }
+
+    private fun fontFamilyLine(key: String): String = getString(
+        when (key) {
+            com.maat.legal.data.UserSettings.FONT_AMIRI -> R.string.font_family_amiri
+            com.maat.legal.data.UserSettings.FONT_NASKH -> R.string.font_family_naskh
+            else -> R.string.font_family_default
+        }
+    )
+
+    private fun fontWeightLine(key: String): String = getString(
+        when (key) {
+            com.maat.legal.data.UserSettings.WEIGHT_LIGHT -> R.string.font_weight_light
+            com.maat.legal.data.UserSettings.WEIGHT_BOLD -> R.string.font_weight_bold
+            else -> R.string.font_weight_normal
+        }
+    )
+
+    /** ثلاث درجات مسمّاة فوق الشريط، والشريط نفسه بيمشي على السبع درجات كلها. */
+    /** Three named sizes above the slider, while the slider itself walks all seven steps. */
+    private fun fontSizeLine(step: Int): String {
+        val n = ThemeManager.fontSteps.size
+        val res = when {
+            step <= n / 3 -> R.string.settings_size_small
+            step <= (n * 2) / 3 -> R.string.settings_size_medium
+            else -> R.string.settings_size_large
+        }
+        return getString(R.string.settings_size_label, getString(res))
+    }
+
+    override fun onFontSizePick() {
+        val small = getString(R.string.settings_size_small)
+        val medium = getString(R.string.settings_size_medium)
+        val large = getString(R.string.settings_size_large)
+        val n = ThemeManager.fontSteps.size
+        val currentLabel = when {
+            ThemeManager.fontStep(this) <= n / 3 -> small
+            ThemeManager.fontStep(this) <= (n * 2) / 3 -> medium
+            else -> large
+        }
+        pick(getString(R.string.settings_font_heading), listOf(small, medium, large), currentLabel) { chosen ->
+            val step = when (chosen) {
+                small -> 0
+                medium -> n / 2
+                else -> n - 1
+            }
+            onFontSet(step)
+            state.fontSizeLabel = fontSizeLine(ThemeManager.fontStep(this))
+        }
+    }
+
+    override fun onFontFamilyPick() {
+        val labels = listOf(
+            getString(R.string.font_family_default),
+            getString(R.string.font_family_amiri),
+            getString(R.string.font_family_naskh)
+        )
+        pick(getString(R.string.settings_font_family_heading), labels, state.fontFamilyLabel) { chosen ->
+            val key = when (chosen) {
+                labels[1] -> com.maat.legal.data.UserSettings.FONT_AMIRI
+                labels[2] -> com.maat.legal.data.UserSettings.FONT_NASKH
+                else -> com.maat.legal.data.UserSettings.FONT_DEFAULT
+            }
+            settings = settings.copy(fontFamily = key)
+            com.maat.legal.data.SettingsStore.saveLocal(this, settings)
+            pushCloudSettings()
+            state.fontFamilyLabel = fontFamilyLine(key)
+            recreate()
+        }
+    }
+
+    override fun onFontWeightPick() {
+        val labels = listOf(
+            getString(R.string.font_weight_light),
+            getString(R.string.font_weight_normal),
+            getString(R.string.font_weight_bold)
+        )
+        pick(getString(R.string.settings_font_weight_heading), labels, state.fontWeightLabel) { chosen ->
+            val key = when (chosen) {
+                labels[0] -> com.maat.legal.data.UserSettings.WEIGHT_LIGHT
+                labels[2] -> com.maat.legal.data.UserSettings.WEIGHT_BOLD
+                else -> com.maat.legal.data.UserSettings.WEIGHT_NORMAL
+            }
+            settings = settings.copy(fontWeight = key)
+            com.maat.legal.data.SettingsStore.saveLocal(this, settings)
+            pushCloudSettings()
+            state.fontWeightLabel = fontWeightLine(key)
+            recreate()
+        }
+    }
+    /** نافذة اختيار واحد: قارئ الشاشة بيقرا الاختيارات واحد واحد وبيعلن المختار. */
+    /** A single-choice picker: a screen reader reads the options one by one and announces the pick. */
+    private fun pick(title: String, options: List<String>, current: String, onChosen: (String) -> Unit) {
+        if (options.isEmpty()) return
+        val checked = options.indexOf(current).coerceAtLeast(0)
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(getString(R.string.settings_pick_title, title))
+            .setSingleChoiceItems(options.toTypedArray(), checked) { d, which ->
+                d.dismiss()
+                onChosen(options[which])
+            }
+            .setNegativeButton(R.string.settings_close, null)
+            .show()
+    }
+
+    // ------------------------------------------------------------ help
+
+    /** A message to the developer: the phone's mail app opens with the address and a subject.*/
+    private fun contactDeveloper() {
+        val intent = android.content.Intent(android.content.Intent.ACTION_SENDTO).apply {
+            data = android.net.Uri.parse("mailto:" +android.net.Uri.encode(com.maat.legal.util.ErrorLog.contactEmail(this@SettingsActivity)))
+            putExtra(android.content.Intent.EXTRA_SUBJECT, getString(R.string.dev_contact_subject))
+        }
+        try {
+            startActivity(intent)
+        } catch (e: Throwable) {
+            com.maat.legal.util.ErrorLog.record(this, "dev_contact", e)
+            android.widget.Toast.makeText(this, R.string.err_no_mail_app, android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
+
+    /** What went wrong, on this device only, with two ways to send it to the teacher. */
+    private fun showErrorLog() {
+        val lines = com.maat.legal.util.ErrorLog.recent(this)
+        val text = if (lines.isEmpty()) getString(R.string.err_empty) else com.maat.legal.util.ErrorLog.reportText(this)
+        val dp = resources.displayMetrics.density
+        val box = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding((20 * dp).toInt(), (8 * dp).toInt(), (20 * dp).toInt(), 0)
+        }
+        val view = android.widget.TextView(this).apply {
+            setTextAppearance(R.style.Maat_Body)
+            this.text = text
+            tag = "err_text"
+            isFocusable = true
+            minHeight = (56 * dp).toInt()
+            gravity = android.view.Gravity.CENTER_VERTICAL
+        }
+        val scroll = android.widget.ScrollView(this).apply { addView(view) }
+        box.addView(scroll, android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, (240 * dp).toInt()))
+        val status = android.widget.TextView(this).apply {
+            setTextAppearance(R.style.Maat_Body)
+            tag = "err_status"
+            isFocusable = true
+            minHeight = (56 * dp).toInt()
+            accessibilityLiveRegion = android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE
+        }
+        box.addView(status, android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT))
+
+        val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.err_dialog_title)
+            .setView(box)
+            .setPositiveButton(R.string.err_send_mail) { _, _ ->
+                try {
+                    startActivity(com.maat.legal.util.ErrorLog.mailIntent(this))
+                } catch (e: Throwable) {
+                    com.maat.legal.util.ErrorLog.record(this, "error_mail", e)
+                    android.widget.Toast.makeText(this, R.string.err_no_mail_app, android.widget.Toast.LENGTH_LONG).show()
+                }
+            }
+            .setNeutralButton(R.string.err_send_report, null)
+            .setNegativeButton(R.string.err_clear) { _, _ ->
+                com.maat.legal.util.ErrorLog.clear(this)
+                android.widget.Toast.makeText(this, R.string.err_cleared, android.widget.Toast.LENGTH_SHORT).show()
+            }
+            .create()
+        dialog.setOnShowListener {
+            AccessibilityHelper.focusFor(view)
+
+dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+                if (lines.isEmpty()) {
+                    status.text = getString(R.string.err_empty)
+                    return@setOnClickListener
+                }
+                status.text = getString(R.string.loading)
+                com.maat.legal.util.ErrorLog.upload(this, "manual", lines.last()) { r ->
+                    runOnUiThread {
+                        status.text = when {
+                            r.isSuccess -> getString(R.string.err_sent)
+                            r.exceptionOrNull()?.message == "LIMIT" -> getString(R.string.err_limit)
+                            else -> getString(R.string.err_send_failed)
+                        }
+                    }
+                }
+            }
+        }
+        dialog.show()
+    }
 
     // ------------------------------------------------------------- app update
 
@@ -115,8 +471,8 @@ class SettingsActivity : BaseActivity() {
         if (checking || downloading) return
         checking = true
         pendingRelease = null
-        binding.updateInstall.visibility = View.GONE
-        binding.updateStatus.text = getString(R.string.update_checking)
+        state.updateInstallLabel = null
+        state.updateStatus = getString(R.string.update_checking)
         UpdateChecker.fetchLatest { r ->
             runOnUiThread {
                 checking = false
@@ -125,15 +481,14 @@ class SettingsActivity : BaseActivity() {
                     if (UpdateChecker.isNewer(info, BuildConfig.VERSION_CODE)) {
                         pendingRelease = info
                         val v = toArabicDigitsOf(info!!.versionCode)
-                        binding.updateStatus.text = getString(R.string.update_available, v)
-                        binding.updateInstall.text = getString(R.string.update_download, v)
-                        binding.updateInstall.visibility = View.VISIBLE
-                        AccessibilityHelper.focusFor(binding.updateStatus)
+                        state.updateStatus = getString(R.string.update_available, v)
+                        state.updateInstallLabel = getString(R.string.update_download, v)
+                        if (intent.getBooleanExtra(EXTRA_AUTO_UPDATE, false)) { intent.removeExtra(EXTRA_AUTO_UPDATE); startDownload() }
                     } else {
-                        binding.updateStatus.text = getString(R.string.update_none, toArabicDigitsOf(BuildConfig.VERSION_CODE))
+                        state.updateStatus = getString(R.string.update_none, toArabicDigitsOf(BuildConfig.VERSION_CODE))
                     }
                 }, { e ->
-                    binding.updateStatus.text = getString(R.string.update_failed) + " (" + failureCode(e) + ")"
+                    state.updateStatus = getString(R.string.update_failed) + " (" +failureCode(e) + ")"
                 })
             }
         }
@@ -143,32 +498,35 @@ class SettingsActivity : BaseActivity() {
         val info = pendingRelease ?: return
         if (downloading) return
         downloading = true
-        binding.updateInstall.visibility = View.GONE
-        binding.updateStatus.text = getString(R.string.update_downloading, toArabicDigitsOf(0))
+        state.updateInstallLabel = null
+        state.updateStatus = getString(R.string.update_downloading, toArabicDigitsOf(0))
         val dest = java.io.File(cacheDir, "updates/maat-${info.versionCode}.apk")
+        // Keep only the installer about to be downloaded; older ones used to pile up in the cache.
+        dest.parentFile?.listFiles()?.forEach { old -> if (old.name != dest.name) old.delete() }
         UpdateDownloader.download(info.apkUrl, dest, { pct ->
             runOnUiThread {
-                if (!isFinishing && !isDestroyed) binding.updateStatus.text = getString(R.string.update_downloading, toArabicDigitsOf(pct))
+                if (!isFinishing && !isDestroyed) state.updateStatus =getString(R.string.update_downloading, toArabicDigitsOf(pct))
             }
         }, { r ->
             runOnUiThread {
                 downloading = false
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 r.fold({ file -> installApk(file, info.versionCode) }, { e ->
-                    binding.updateStatus.text = getString(R.string.update_download_failed) + " (" + failureCode(e) + ")"
+                    state.updateStatus = getString(R.string.update_download_failed) + " (" +failureCode(e) + ")"
                 })
             }
         })
     }
 
     private fun installApk(file: java.io.File, version: Int) {
-        binding.updateStatus.text = getString(R.string.update_downloaded, toArabicDigitsOf(version))
-        if (android.os.Build.VERSION.SDK_INT >= 26 && !packageManager.canRequestPackageInstalls()) {
-            binding.updateStatus.text = getString(R.string.update_need_permission)
+        state.updateStatus = getString(R.string.update_downloaded, toArabicDigitsOf(version))
+        if (android.os.Build.VERSION.SDK_INT >= 26 &&!packageManager.canRequestPackageInstalls()) {
+            state.updateStatus = getString(R.string.update_need_permission)
             try {
-                startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, android.net.Uri.parse("package:$packageName")))
+
+startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, android.net.Uri.parse("package:$packageName")))
             } catch (e: Throwable) {
-                binding.updateStatus.text = getString(R.string.update_need_permission)
+                state.updateStatus = getString(R.string.update_need_permission)
             }
             return
         }
@@ -179,7 +537,7 @@ class SettingsActivity : BaseActivity() {
                 .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
             startActivity(i)
         } catch (e: Throwable) {
-            binding.updateStatus.text = getString(R.string.update_install_failed) + " (" + failureCode(e) + ")"
+            state.updateStatus = getString(R.string.update_install_failed) + " (" +failureCode(e) + ")"
         }
     }
 
@@ -188,5 +546,5 @@ class SettingsActivity : BaseActivity() {
         outState.putString(KEY_ANNOUNCE, pendingAnnounce)
     }
 
-    private companion object { const val KEY_ANNOUNCE = "announce" }
+    companion object { private const val KEY_ANNOUNCE = "announce"; const val EXTRA_AUTO_UPDATE = "auto_update"; const val SHARE_URL = "https://github.com/youssefhassan-eg/maat-legal/releases/latest" }
 }

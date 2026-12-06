@@ -31,7 +31,7 @@ class SynonymExpander(json: String) {
         groups = list
     }
 
-    /** Normalized formal terms for the colloquial wording found in [query]; empty when none. */
+    /** Normalized formal terms for the colloquial wording found in [query]; empty when none.*/
     fun expand(query: String?): List<String> {
         val q = words(query)
         if (q.isEmpty()) return emptyList()
@@ -41,7 +41,6 @@ class SynonymExpander(json: String) {
         }
         return out.toList()
     }
-
     private fun contains(q: List<String>, p: List<String>): Boolean {
         outer@ for (i in 0..q.size - p.size) {
             for (j in p.indices) {
@@ -68,7 +67,8 @@ class SynonymExpander(json: String) {
 
         fun get(context: Context): SynonymExpander = synchronized(this) {
             cached ?: try {
-                SynonymExpander(context.applicationContext.assets.open("search/synonyms.json").bufferedReader().use { it.readText() })
+
+SynonymExpander(context.applicationContext.assets.open("search/synonyms.json").bufferedReader( ).use { it.readText() })
             } catch (e: Exception) { SynonymExpander("{}") }.also { cached = it }
         }
     }

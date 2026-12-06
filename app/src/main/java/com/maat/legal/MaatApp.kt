@@ -1,0 +1,42 @@
+package com.maat.legal
+
+import android.app.Activity
+import android.app.Application
+import android.os.Bundle
+import com.maat.legal.ui.SessionGuard
+import dagger.hilt.android.HiltAndroidApp
+
+/** Installs the crash log before any screen exists, so a crash during launch is written down too. */
+@HiltAndroidApp
+class MaatApp : Application() {
+    private var started = 0
+
+    override fun onCreate() {
+        SessionGuard.enabled = SessionGuard.goesHome(this)
+        super.onCreate()
+        com.maat.legal.util.ErrorLog.install(this)
+        // التسجيلات بتتمسح بعد ثلاثين يوم من تاريخ التسجيل، والمسح بيشتغل عند فتح التطبيق مش بمؤقت في الخلفية.
+        // Recordings expire thirty days after they were recorded; the sweep runs at app open, not on a background timer.
+        Thread {
+            try { com.maat.legal.record.RecordingStore.pruneExpired(this) }
+            catch (e: Throwable) { com.maat.legal.util.ErrorLog.record(this, "rec_expiry", e) }
+        }.start()
+        // The app counts as "in the background" only when no screen of it is started.
+        registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
+            override fun onActivityStarted(activity: Activity) {
+                if (started == 0) SessionGuard.appCameToForeground()
+                started++
+            }
+            override fun onActivityStopped(activity: Activity) {
+                if (started > 0) started--
+                // A rotation stops and restarts a screen; only a real stop starts the clock.
+                if (started == 0 && !activity.isChangingConfigurations) SessionGuard.appWentToBackground()
+            }
+            override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
+            override fun onActivityResumed(activity: Activity) {}
+            override fun onActivityPaused(activity: Activity) {}
+            override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
+            override fun onActivityDestroyed(activity: Activity) {}
+        })
+    }
+}

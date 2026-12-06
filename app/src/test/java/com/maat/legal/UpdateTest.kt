@@ -14,32 +14,50 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "ar-rEG-w360dp-h800dp-xxhdpi")
 class UpdateTest {
+    // الشاشة بقت Compose، فالفحص بيقرا اللي الشاشة بترسمه زي ما TalkBack بيشوفه.
+    // The screen is Compose now, so the test reads what the screen draws, the way TalkBack sees it.
+    @get:Rule val rule = createAndroidComposeRule<SettingsActivity>()
+
 
     @After fun tearDown() { UpdateChecker.sourceOverride = null }
 
     private fun shot(a: Activity, name: String) {
         val decor = a.window.decorView
         val w = 1080
-        val h = 2200
-        decor.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
-        decor.layout(0, 0, w, h)
+        decor.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        val sv = findScroll(decor)
+        val target: View = sv?.getChildAt(0) ?: decor
+        target.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        target.layout(0, 0, w, target.measuredHeight)
+        val h = target.measuredHeight
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-        decor.draw(Canvas(bmp))
+        val c = Canvas(bmp)
+        c.drawColor(android.graphics.Color.WHITE)
+        target.draw(c)
         java.io.FileOutputStream("/tmp/$name.png").use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    private val release = """{"tag_name":"v18","body":"إصلاح الإرسال","assets":[{"name":"notes.txt","browser_download_url":"https://example.invalid/n.txt","size":1},{"name":"maat-v18.apk","browser_download_url":"https://example.invalid/maat-v18.apk","size":11809369}]}"""
+    private fun findScroll(v: View): android.widget.ScrollView? {
+        if (v is android.widget.ScrollView) return v
+        if (v is android.view.ViewGroup) for (i in 0 until v.childCount) findScroll(v.getChildAt(i))?.let { return it }
+        return null
+    }
+
+    private val release = """{"tag_name":"v18","body":"إصلاح الإرسال","assets":[{"name":"notes.txt","browser_download_url":"https://example.invalid/n.txt","size":1}, {"name":"maat-v18.apk","browser_download_url":"https://example.invalid/maat-v18.apk","size":11809369}]}"""
 
     @Test fun readsTheApkAssetAndItsVersion() {
         val info = UpdateChecker.parse(release)!!
@@ -62,36 +80,31 @@ class UpdateTest {
         assertTrue(!UpdateChecker.isNewer(null, 17))
     }
 
+    private fun s(id: Int, vararg args: Any) = rule.activity.getString(id, *args)
+
+    private fun check() {
+        rule.onNodeWithText(s(R.string.update_check)).performClick()
+        rule.waitForIdle()
+    }
+
     @Test fun settingsSaysYouAreOnTheLatestVersion() {
-        UpdateChecker.sourceOverride = { Result.success(ReleaseInfo(17, "v17", "https://example.invalid/maat-v17.apk", "", 1)) }
-        val a = Robolectric.buildActivity(SettingsActivity::class.java).setup().get()
-        a.findViewById<Button>(R.id.updateCheck).performClick()
-        org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        assertEquals(a.getString(R.string.update_none, toArabicDigitsOf(17)), a.findViewById<TextView>(R.id.updateStatus).text.toString())
-        assertEquals(View.GONE, a.findViewById<Button>(R.id.updateInstall).visibility)
-        shot(a, "settings_update_latest")
+        UpdateChecker.sourceOverride = { Result.success(ReleaseInfo(BuildConfig.VERSION_CODE, "v", "https://example.invalid/maat.apk", "", 1)) }
+        check()
+        rule.onNodeWithText(s(R.string.update_none, toArabicDigitsOf(BuildConfig.VERSION_CODE))).assertExists()
+        // مفيش صف تنزيل لما مفيش نسخة أحدث.
+        // There is no download row when there is no newer version.
+        rule.onNodeWithText(s(R.string.update_download, toArabicDigitsOf(BuildConfig.VERSION_CODE + 1))).assertDoesNotExist()
     }
 
     @Test fun settingsOffersTheNewerVersionWithADownloadButton() {
-        UpdateChecker.sourceOverride = { Result.success(ReleaseInfo(18, "v18", "https://example.invalid/maat-v18.apk", "", 11809369)) }
-        val a = Robolectric.buildActivity(SettingsActivity::class.java).setup().get()
-        a.findViewById<Button>(R.id.updateCheck).performClick()
-        org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        val install = a.findViewById<Button>(R.id.updateInstall)
-        assertEquals(View.VISIBLE, install.visibility)
-        assertTrue(a.findViewById<TextView>(R.id.updateStatus).text.toString().contains("١٨"))
-        assertTrue(install.text.toString().contains("١٨"))
-        assertTrue(install.isFocusable)
-        shot(a, "settings_update_available")
+        UpdateChecker.sourceOverride = { Result.success(ReleaseInfo(BuildConfig.VERSION_CODE +1, "v", "https://example.invalid/maat.apk", "", 11809369)) }
+        check()
+        rule.onNodeWithText(s(R.string.update_download, toArabicDigitsOf(BuildConfig.VERSION_CODE + 1))).assertExists()
     }
 
     @Test fun aFailedCheckSaysWhy() {
         UpdateChecker.sourceOverride = { Result.failure(IllegalStateException("HTTP 404")) }
-        val a = Robolectric.buildActivity(SettingsActivity::class.java).setup().get()
-        a.findViewById<Button>(R.id.updateCheck).performClick()
-        org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        val text = a.findViewById<TextView>(R.id.updateStatus).text.toString()
-        assertTrue(text, text.contains("HTTP 404"))
-        assertTrue(text, text.startsWith(a.getString(R.string.update_failed)))
+        check()
+        rule.onNodeWithText(s(R.string.update_failed) + " (HTTP 404)", substring =true).assertExists()
     }
 }

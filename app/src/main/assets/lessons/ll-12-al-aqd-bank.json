@@ -1,0 +1,1746 @@
+{
+ "lesson_id": "ll-12-al-aqd",
+ "title": "الدرس الثاني عشر: العقد: إيجاب، قبول، أركان، انعقاد",
+ "question_bank": [
+  {
+   "id": "ll-12-mcq-01",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "المادة التي بينت تمام العقد بتبادل إرادتين متطابقتين:",
+   "options": [
+    "المادة ٨٩",
+    "المادة ٩٠",
+    "المادة ٩١",
+    "المادة ٩٦"
+   ],
+   "correct_index": 0,
+   "explanation": "هي المادة ٨٩."
+  },
+  {
+   "id": "ll-12-mcq-02",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "التعبير عن الإرادة بحسب المادة ٩٠ يكون:",
+   "options": [
+    "باللفظ فقط",
+    "باللفظ أو الكتابة أو الإشارة المتداولة عرفًا",
+    "بالكتابة فقط",
+    "بالإشارة فقط"
+   ],
+   "correct_index": 1,
+   "explanation": "نص المادة."
+  },
+  {
+   "id": "ll-12-mcq-03",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "يجوز أن يكون التعبير عن الإرادة:",
+   "options": [
+    "صريحًا فقط",
+    "ضمنيًا فقط",
+    "ضمنيًا ما لم يشترط القانون أو الاتفاق أن يكون صريحًا",
+    "لا يجوز"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ٩٠ فقرة ٢."
+  },
+  {
+   "id": "ll-12-mcq-04",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ينتج التعبير عن الإرادة أثره:",
+   "options": [
+    "حين يصدر",
+    "حين يكتب",
+    "حين يوقع",
+    "حين يتصل بعلم من وجه إليه"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ٩١."
+  },
+  {
+   "id": "ll-12-mcq-05",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "وصول التعبير بحسب المادة ٩١ يعتبر:",
+   "options": [
+    "قرينة على العلم به",
+    "دليلًا قاطعًا",
+    "لا أثر له",
+    "شرطًا للصحة"
+   ],
+   "correct_index": 0,
+   "explanation": "قرينة تقبل إثبات العكس."
+  },
+  {
+   "id": "ll-12-mcq-06",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "الإيجاب هو:",
+   "options": [
+    "الموافقة على العرض",
+    "التعبير الجازم الأول الذي يدعو الآخر للتعاقد",
+    "دفع الثمن",
+    "تسليم المبيع"
+   ],
+   "correct_index": 1,
+   "explanation": "هذا تعريف فقهي."
+  },
+  {
+   "id": "ll-12-mcq-07",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "القبول هو:",
+   "options": [
+    "الإيجاب",
+    "الوعد",
+    "الموافقة على الإيجاب",
+    "الرفض"
+   ],
+   "correct_index": 2,
+   "explanation": "تعريف القبول."
+  },
+  {
+   "id": "ll-12-mcq-08",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "إذا زاد القبول على الإيجاب أو قيده أو عدل فيه:",
+   "options": [
+    "اعتبر قبولًا",
+    "اعتبر عقدًا",
+    "لا أثر له",
+    "اعتبر رفضًا يتضمن إيجابًا جديدًا"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ٩٦."
+  },
+  {
+   "id": "ll-12-mcq-09",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "الإيجاب في مجلس العقد دون ميعاد للقبول، يتحلل منه الموجب إذا:",
+   "options": [
+    "لم يصدر القبول فورًا",
+    "مضى شهر",
+    "كتب",
+    "وقع"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ٩٤ فقرة ١."
+  },
+  {
+   "id": "ll-12-mcq-10",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "الإيجاب بالتليفون بحسب المادة ٩٤ يأخذ حكم:",
+   "options": [
+    "الإيجاب بين غائبين",
+    "الإيجاب في مجلس العقد",
+    "الوعد",
+    "العربون"
+   ],
+   "correct_index": 1,
+   "explanation": "نصت المادة على ذلك."
+  },
+  {
+   "id": "ll-12-mcq-11",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "يتم التعاقد بين غائبين:",
+   "options": [
+    "عند صدور القبول",
+    "عند صدور الإيجاب",
+    "في المكان والزمان اللذين يعلم فيهما الموجب بالقبول",
+    "عند التسليم"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ٩٧."
+  },
+  {
+   "id": "ll-12-mcq-12",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "يفترض علم الموجب بالقبول:",
+   "options": [
+    "عند كتابته",
+    "عند إرساله",
+    "عند فتحه",
+    "في المكان والزمان اللذين وصل إليه فيهما القبول"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ٩٧ فقرة ٢."
+  },
+  {
+   "id": "ll-12-mcq-13",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "لا يتم العقد في المزايدات إلا:",
+   "options": [
+    "برسو المزاد",
+    "بالعطاء الأول",
+    "بالإعلان",
+    "بالتسجيل"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ٩٩."
+  },
+  {
+   "id": "ll-12-mcq-14",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "يسقط العطاء في المزاد:",
+   "options": [
+    "بالقبول",
+    "بعطاء يزيد عليه ولو كان باطلًا",
+    "بالسكوت",
+    "بالغياب"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ٩٩."
+  },
+  {
+   "id": "ll-12-mcq-15",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "القبول في عقود الإذعان:",
+   "options": [
+    "يقبل المناقشة",
+    "لا يلزم",
+    "يقتصر على التسليم بشروط مقررة لا تقبل المناقشة",
+    "مؤقت"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ١٠٠."
+  },
+  {
+   "id": "ll-12-mcq-16",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "العربون يفيد:",
+   "options": [
+    "الإلزام بالعقد",
+    "الإبطال",
+    "الوعد",
+    "حق كل متعاقد في العدول ما لم يقض الاتفاق بغيره"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ١٠٣."
+  },
+  {
+   "id": "ll-12-mcq-17",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "إذا عدل من دفع العربون:",
+   "options": [
+    "فقده",
+    "رده",
+    "ضاعفه",
+    "لا شيء"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ١٠٣ فقرة ٢."
+  },
+  {
+   "id": "ll-12-mcq-18",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "إذا عدل من قبض العربون:",
+   "options": [
+    "رد مثله",
+    "رد ضعفه",
+    "لا شيء",
+    "حبسه"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ١٠٣ فقرة ٢."
+  },
+  {
+   "id": "ll-12-mcq-19",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "عيوب الإرادة هي:",
+   "options": [
+    "الولادة والموت",
+    "الذمة والموطن",
+    "الغلط والتدليس والإكراه والاستغلال",
+    "الولي والوصي"
+   ],
+   "correct_index": 2,
+   "explanation": "هذه العيوب الأربعة."
+  },
+  {
+   "id": "ll-12-mcq-20",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "العقد المشوب بعيب في الإرادة يكون:",
+   "options": [
+    "باطلًا دائمًا",
+    "صحيحًا دائمًا",
+    "موقوفًا",
+    "قابلًا للإبطال"
+   ],
+   "correct_index": 3,
+   "explanation": "يترتب عليه الإبطال."
+  },
+  {
+   "id": "ll-12-mcq-21",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "الغلط الجوهري بحسب المادة ١٢١:",
+   "options": [
+    "ما يمتنع معه المتعاقد عن إبرام العقد لو لم يقع فيه",
+    "أي غلط",
+    "غلط الحساب",
+    "غلطات القلم"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ١٢١ فقرة ١."
+  },
+  {
+   "id": "ll-12-mcq-22",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "الإكراه بحسب المادة ١٢٧:",
+   "options": [
+    "أي طلب",
+    "رهبة بثها المتعاقد الآخر بغير حق وكانت قائمة على أساس",
+    "اقتراح",
+    "نصيحة"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ١٢٧."
+  },
+  {
+   "id": "ll-12-mcq-23",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "التدليس بحسب المادة ١٢٥:",
+   "options": [
+    "أي كذب",
+    "أي سكوت",
+    "حيل جسيمة لولاها لما أبرم الطرف الثاني العقد",
+    "أي عرض"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ١٢٥."
+  },
+  {
+   "id": "ll-12-mcq-24",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "أركان العقد كما شرحنا:",
+   "options": [
+    "الدائن والمدين",
+    "الولي والوصي",
+    "الاسم والموطن",
+    "التراضي والمحل والسبب"
+   ],
+   "correct_index": 3,
+   "explanation": "هذا ما استنبطناه من النصوص."
+  },
+  {
+   "id": "ll-12-mcq-25",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الفرق بين الصريح والضمني من التعبير؟",
+   "options": [
+    "الصريح باللفظ أو الكتابة أو الإشارة، والضمني باتخاذ موقف لا يدع الحال شكًا في دلالته",
+    "لا فرق",
+    "الضمني باللفظ",
+    "الصريح بالسكوت"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ٩٠."
+  },
+  {
+   "id": "ll-12-mcq-26",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "راكب أشار لسائق الأجرة فتوقف. هذا:",
+   "options": [
+    "لا تعبير",
+    "تعبير بإشارة متداولة عرفًا",
+    "سكوت",
+    "وعد"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ٩٠."
+  },
+  {
+   "id": "ll-12-mcq-27",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "إذا قال خالد قبلت بتسعين ألفًا ردًا على إيجاب بمائة ألف:",
+   "options": [
+    "قبول",
+    "عقد",
+    "رفض وإيجاب جديد",
+    "وعد"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ٩٦."
+  },
+  {
+   "id": "ll-12-mcq-28",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما حكم الإيجاب في مجلس العقد الذي يعين فيه ميعاد للقبول؟",
+   "options": [
+    "يتحلل فورًا",
+    "يلزم",
+    "يسقط",
+    "لا تحكمه المادة ٩٤ فقرة ١ لأنها تتناول الإيجاب بلا ميعاد"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ٩٤ حددت الحالة بإيجاب دون ميعاد."
+  },
+  {
+   "id": "ll-12-mcq-29",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "يتم العقد في مجلس العقد ولو لم يصدر القبول فورًا إذا:",
+   "options": [
+    "لم يعدل الموجب وصدر القبول قبل انفضاض المجلس",
+    "مضى يوم",
+    "وقع الطرفان",
+    "حضر شاهد"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ٩٤ فقرة ٢."
+  },
+  {
+   "id": "ll-12-mcq-30",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "السكوت يعد قبولًا إذا:",
+   "options": [
+    "كان الموجب مسافرًا",
+    "كان هناك تعامل سابق واتصل به الإيجاب",
+    "مر شهر",
+    "صمت الطرف"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ٩٨ فقرة ٢."
+  },
+  {
+   "id": "ll-12-mcq-31",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "السكوت يعد قبولًا أيضًا إذا:",
+   "options": [
+    "كان الإيجاب كتابيًا",
+    "كان الموجب غنيًا",
+    "تمحض الإيجاب لمنفعة من وجه إليه",
+    "حضر شهود"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ٩٨ فقرة ٢."
+  },
+  {
+   "id": "ll-12-mcq-32",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "إذا دلت طبيعة المعاملة على أن الموجب لا ينتظر تصريحًا بالقبول:",
+   "options": [
+    "لا يتم",
+    "يتم برضا القاضي",
+    "يتم بالتسليم",
+    "يتم العقد إن لم يرفض الإيجاب في وقت مناسب"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ٩٨ فقرة ١."
+  },
+  {
+   "id": "ll-12-mcq-33",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "اتفق الطرفان على المسائل الجوهرية واحتفظا بمسائل تفصيلية، ولم يشترطا أن العقد لا يتم عند عدم الاتفاق:",
+   "options": [
+    "اعتبر العقد قد تم",
+    "لا يتم العقد",
+    "يلغى",
+    "يؤجل"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ٩٥."
+  },
+  {
+   "id": "ll-12-mcq-34",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "إذا اختلف الطرفان على المسائل التفصيلية:",
+   "options": [
+    "يبطل العقد",
+    "تقضي المحكمة طبقًا لطبيعة المعاملة والقانون والعرف والعدالة",
+    "يعاد التفاوض",
+    "يختار الدائن"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ٩٥."
+  },
+  {
+   "id": "ll-12-mcq-35",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "الوعد بإبرام عقد في المستقبل لا ينعقد إلا إذا:",
+   "options": [
+    "وقع شاهدان",
+    "دفع عربون",
+    "عينت جميع المسائل الجوهرية والمدة",
+    "كتب"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ١٠١ فقرة ١."
+  },
+  {
+   "id": "ll-12-mcq-36",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "إذا اشترط القانون شكلًا لتمام العقد:",
+   "options": [
+    "لا يجب",
+    "يجب في العقد فقط",
+    "يجب مرتين",
+    "يجب مراعاته أيضًا في الوعد بإبرامه"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ١٠١ فقرة ٢."
+  },
+  {
+   "id": "ll-12-mcq-37",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "إذا نكل الواعد عن الوعد وقاضاه الآخر:",
+   "options": [
+    "قام الحكم الحائز لقوة الأمر المقضي مقام العقد إن توافرت شروط تمامه",
+    "يسقط الوعد",
+    "يلزم بالتعويض فقط",
+    "لا أثر"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ١٠٢."
+  },
+  {
+   "id": "ll-12-mcq-38",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "دفع العربون وقت إبرام العقد يفيد:",
+   "options": [
+    "الإلزام",
+    "حق العدول لكل متعاقد ما لم يقض الاتفاق بغيره",
+    "الإبطال",
+    "الوفاء"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ١٠٣ فقرة ١."
+  },
+  {
+   "id": "ll-12-mcq-39",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "عدل من دفع العربون بعد ألف جنيه. ماذا فقد؟",
+   "options": [
+    "ألفين",
+    "لا شيء",
+    "ألف جنيه",
+    "خمسمائة"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ١٠٣ فقرة ٢."
+  },
+  {
+   "id": "ll-12-mcq-40",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "عدل من قبض عربونًا قدره ألف جنيه. ماذا يرد؟",
+   "options": [
+    "ألفًا",
+    "لا شيء",
+    "خمسمائة",
+    "ألفي جنيه"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ١٠٣ فقرة ٢."
+  },
+  {
+   "id": "ll-12-mcq-41",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "الغلط يجيز طلب الإبطال إذا كان المتعاقد الآخر:",
+   "options": [
+    "وقع في مثله أو علم به أو كان من السهل عليه أن يتبينه",
+    "غنيًا",
+    "غائبًا",
+    "مسافرًا"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ١٢٠."
+  },
+  {
+   "id": "ll-12-mcq-42",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "الغلط في صفة الشيء يكون جوهريًا إذا:",
+   "options": [
+    "لم تذكر",
+    "كانت جوهرية في اعتبار المتعاقدين أو يجب اعتبارها كذلك",
+    "ذكرت",
+    "كانت صغيرة"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ١٢١ فقرة ٢ (أ)."
+  },
+  {
+   "id": "ll-12-mcq-43",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "الغلط في ذات المتعاقد يكون جوهريًا إذا:",
+   "options": [
+    "لم يعرف الطرف الآخر",
+    "عرفه",
+    "كانت الذات أو الصفة السبب الرئيسي في التعاقد",
+    "كان بعيدًا"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ١٢١ فقرة ٢ (ب)."
+  },
+  {
+   "id": "ll-12-mcq-44",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "الغلط في القانون:",
+   "options": [
+    "لا أثر له",
+    "يبطل العقد",
+    "لا يقبل",
+    "يجعل العقد قابلًا للإبطال إذا توافرت شروط الغلط في الواقع ما لم يقض القانون بغيره"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ١٢٢."
+  },
+  {
+   "id": "ll-12-mcq-45",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "لا يؤثر في صحة العقد:",
+   "options": [
+    "مجرد الغلط في الحساب وغلطات القلم",
+    "الغلط في ذات المتعاقد",
+    "الغلط في صفة جوهرية",
+    "التدليس"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ١٢٣، لكن يجب تصحيح الغلط."
+  },
+  {
+   "id": "ll-12-mcq-46",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "لا يتمسك بالغلط على وجه:",
+   "options": [
+    "يتعلق بالحساب",
+    "يتعارض مع حسن النية",
+    "يتعلق بالقانون",
+    "يتعلق بالإكراه"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ١٢٤."
+  },
+  {
+   "id": "ll-12-mcq-47",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "السكوت عمدًا عن واقعة يعد تدليسًا إذا:",
+   "options": [
+    "كان الساكت غنيًا",
+    "كان الساكت غائبًا",
+    "ثبت أن المدلس عليه ما كان ليبرم العقد لو علم بها",
+    "مضى شهر"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ١٢٥ فقرة ٢."
+  },
+  {
+   "id": "ll-12-mcq-48",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "التدليس الصادر من غير المتعاقدين:",
+   "options": [
+    "يطلب به الإبطال دائمًا",
+    "لا يطلب به أبدًا",
+    "يبطل",
+    "لا يطلب به الإبطال إلا إذا علم المتعاقد الآخر به أو كان من المفروض حتمًا أن يعلم"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ١٢٦."
+  },
+  {
+   "id": "ll-12-mcq-49",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "يراعى في تقدير الإكراه:",
+   "options": [
+    "جنس من وقع عليه وسنه وحالته الاجتماعية والصحية وكل ظرف",
+    "سنه فقط",
+    "جنسه فقط",
+    "حالته المالية فقط"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ١٢٧ فقرة ٣."
+  },
+  {
+   "id": "ll-12-mcq-50",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "الرهبة قائمة على أساس إذا:",
+   "options": [
+    "هدد بكلام فقط",
+    "صورت ظروف الحال خطرًا جسيمًا محدقًا يهدده أو غيره في النفس أو الجسم أو الشرف أو المال",
+    "كان مجرد خوف",
+    "كان بعيدًا"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ١٢٧ فقرة ٢."
+  },
+  {
+   "id": "ll-12-mcq-51",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "الإكراه الصادر من غير المتعاقدين:",
+   "options": [
+    "يطلب به دائمًا",
+    "لا يطلب",
+    "لا يطلب به الإبطال إلا إذا علم المتعاقد الآخر أو كان من المفروض حتمًا أن يعلم",
+    "يبطل"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ١٢٨."
+  },
+  {
+   "id": "ll-12-mcq-52",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "مدة رفع دعوى الاستغلال:",
+   "options": [
+    "ثلاث سنوات",
+    "ستة أشهر",
+    "خمس عشرة سنة",
+    "سنة من تاريخ العقد"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ١٢٩ فقرة ٢."
+  },
+  {
+   "id": "ll-12-mcq-53",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "للقاضي في الاستغلال:",
+   "options": [
+    "أن يبطل العقد أو ينقص التزامات المغبون",
+    "أن يبطل فقط",
+    "أن ينقص فقط",
+    "لا شيء"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ١٢٩ فقرة ١."
+  },
+  {
+   "id": "ll-12-mcq-54",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "قال محمد: أبيعك سيارتي بمائة ألف. فرد خالد: قبلت بمائة وعشرين. هل يتم العقد؟",
+   "options": [
+    "نعم",
+    "لا، قبول خالد رفض وإيجاب جديد",
+    "نعم بمائة ألف",
+    "نعم بمائة وعشرين"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ٩٦."
+  },
+  {
+   "id": "ll-12-mcq-55",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "أرسل تاجر لزبونه المعتاد بضاعة بناء على طلب سابق وسكت الزبون. الحكم؟",
+   "options": [
+    "لا قبول",
+    "يرد",
+    "يعتبر السكوت قبولًا لوجود تعامل سابق",
+    "يبطل"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ٩٨ فقرة ٢."
+  },
+  {
+   "id": "ll-12-mcq-56",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "وجه شخص إيجابًا بالتليفون ولم يقبل الآخر فورًا ثم قبل بعد ساعة. الحكم؟",
+   "options": [
+    "يتم العقد حتمًا",
+    "لا يتم أبدًا",
+    "يتم بعد يوم",
+    "يتحلل الموجب إلا إذا لم يعدل وصدر القبول قبل انفضاض المجلس"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ٩٤."
+  },
+  {
+   "id": "ll-12-mcq-57",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "وقع أحدهم عقدًا بين غائبين وعلم الموجب بالقبول في القاهرة يوم الأحد. أين ومتى يتم العقد؟",
+   "options": [
+    "في القاهرة يوم الأحد",
+    "في مكان القبول",
+    "عند الإرسال",
+    "عند التسليم"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ٩٧."
+  },
+  {
+   "id": "ll-12-mcq-58",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "اتفق متعاقدان على الثمن والمبيع وتركا ميعاد التسليم لوقت لاحق ولم يشترطا عدم تمام العقد. الحكم؟",
+   "options": [
+    "لم يتم",
+    "اعتبر العقد قد تم",
+    "يؤجل",
+    "يبطل"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ٩٥."
+  },
+  {
+   "id": "ll-12-mcq-59",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "وعد شخص ببيع شقة ولم يعين الثمن ولا المدة. الحكم؟",
+   "options": [
+    "ينعقد",
+    "ينعقد بحكم",
+    "لا ينعقد الوعد لعدم تعيين المسائل الجوهرية والمدة",
+    "ينعقد بالسكوت"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ١٠١."
+  },
+  {
+   "id": "ll-12-mcq-60",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "وعد شخص ببيع عقار ثم نكل، والقانون يشترط الشكل. متى يقوم الحكم مقام العقد؟",
+   "options": [
+    "دائمًا",
+    "بمجرد الدعوى",
+    "بالصلح",
+    "إذا توافرت شروط تمام العقد وخاصة الشكل وحاز الحكم قوة الشيء المقضي به"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ١٠٢."
+  },
+  {
+   "id": "ll-12-mcq-61",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "دفع محمد ألف جنيه عربونًا ثم عدل هو عن الشراء. ما الأثر؟",
+   "options": [
+    "يفقد العربون ولو لم يلحق البائع ضرر",
+    "يسترده",
+    "يسترد نصفه",
+    "يدفع ضعفه"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ١٠٣ فقرة ٢ تقول ولو لم يترتب على العدول أي ضرر."
+  },
+  {
+   "id": "ll-12-mcq-62",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "دفع مشتر عربونًا واشترطا في العقد أن لا عدول. الحكم؟",
+   "options": [
+    "يجوز العدول",
+    "لا عدول لأن الاتفاق قضى بغير الأصل",
+    "يبطل العقد",
+    "يسترد العربون"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ١٠٣ فقرة ١ إلا إذا قضى الاتفاق بغير ذلك."
+  },
+  {
+   "id": "ll-12-mcq-63",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "اشترى محمد غرفة على أنها من خشب زان وهي مغلفة. أي عيب محتمل؟",
+   "options": [
+    "الإكراه",
+    "الاستغلال",
+    "الغلط في صفة جوهرية أو التدليس",
+    "لا عيب"
+   ],
+   "correct_index": 2,
+   "explanation": "المادتان ١٢١ و١٢٥."
+  },
+  {
+   "id": "ll-12-mcq-64",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "اشترى سيارة فتبين أنه أخطأ في عملية حسابية في الثمن. أثره؟",
+   "options": [
+    "يبطل العقد",
+    "يبطل الثمن",
+    "يعاد التعاقد",
+    "لا يؤثر في صحة العقد ويجب تصحيح الغلط"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ١٢٣."
+  },
+  {
+   "id": "ll-12-mcq-65",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "تمسك شخص بغلطه رغم أن الطرف الآخر أبدى استعداده لتنفيذ العقد الذي قصده. الأثر؟",
+   "options": [
+    "يبقى ملزمًا بالعقد الذي قصد إبرامه",
+    "يبطل",
+    "ينفسخ",
+    "يعاد"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ١٢٤ فقرة ٢."
+  },
+  {
+   "id": "ll-12-mcq-66",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "باع شخص لآخر سيارة صدمتها حادثة كبيرة وسكت عمدًا عن ذلك. الحكم؟",
+   "options": [
+    "صحيح",
+    "التدليس بالسكوت عمدًا قد يجيز الإبطال إذا ثبت أن المشتري ما كان ليبرم",
+    "باطل",
+    "لا أثر"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ١٢٥ فقرة ٢."
+  },
+  {
+   "id": "ll-12-mcq-67",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "صدر تدليس من أجنبي عن العقد ولم يعلم به المتعاقد الآخر. الحكم؟",
+   "options": [
+    "يطلب",
+    "يبطل",
+    "لا يطلب الإبطال بحسب المادة ١٢٦",
+    "ينفسخ"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ١٢٦."
+  },
+  {
+   "id": "ll-12-mcq-68",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "هدد رجل آخر بخطر جسيم محدق في نفسه ليوقع عقدًا. الحكم؟",
+   "options": [
+    "باطل",
+    "صحيح",
+    "موقوف",
+    "قابل للإبطال للإكراه"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ١٢٧."
+  },
+  {
+   "id": "ll-12-mcq-69",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "عقد بيع بسعر لا يتعادل البتة مع الفائدة، بعدما استغل الطرف الآخر طيشًا بينًا. الحكم؟",
+   "options": [
+    "يجوز للقاضي إبطاله أو إنقاص التزامات المغبون بشرط رفع الدعوى خلال سنة",
+    "يبطل",
+    "يصح",
+    "لا شيء"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ١٢٩."
+  },
+  {
+   "id": "ll-12-mcq-70",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "يتوقى الطرف الآخر دعوى الإبطال في عقود المعاوضة إذا:",
+   "options": [
+    "اعتذر",
+    "عرض ما يراه القاضي كافيًا لرفع الغبن",
+    "وقع",
+    "حلف"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ١٢٩ فقرة ٣."
+  },
+  {
+   "id": "ll-12-mcq-71",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "رفع المغبون دعوى الاستغلال بعد سنتين من العقد. الحكم؟",
+   "options": [
+    "مقبولة",
+    "مقبولة بنصف",
+    "غير مقبولة",
+    "مقبولة بإذن"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ١٢٩ فقرة ٢."
+  },
+  {
+   "id": "ll-12-mcq-72",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "عند الاستغلال والغبن في بعض العقود:",
+   "options": [
+    "تلغيها",
+    "تحل محلها",
+    "لا علاقة",
+    "لا تخل المادة ١٢٩ بالأحكام الخاصة بالغبن في بعض العقود أو بسعر الفائدة"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ١٣٠."
+  },
+  {
+   "id": "ll-12-mcq-73",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أي هذه من شروط الغلط الجوهري؟",
+   "options": [
+    "أن يمتنع المتعاقد عن إبرام العقد لو لم يقع فيه",
+    "أي خطأ",
+    "خطأ في العنوان",
+    "خطأ في الاسم فقط"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ١٢١."
+  },
+  {
+   "id": "ll-12-mcq-74",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "أي هذه حالات يتم فيها العقد بالسكوت؟",
+   "options": [
+    "إذا غاب الموجب",
+    "إذا تمحض الإيجاب لمنفعة من وجه إليه",
+    "إذا مات",
+    "إذا كان الإيجاب بالتليفون"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ٩٨ فقرة ٢."
+  },
+  {
+   "id": "ll-12-mcq-75",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أي عبارة صحيحة في شأن المادة ٩٦؟",
+   "options": [
+    "القبول المعدل عقد",
+    "القبول المعدل وعد",
+    "القبول المعدل رفض وإيجاب جديد",
+    "القبول المعدل باطل"
+   ],
+   "correct_index": 2,
+   "explanation": "نص المادة."
+  },
+  {
+   "id": "ll-12-mcq-76",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "أي الجمل صحيحة؟",
+   "options": [
+    "يتم بالإيجاب وحده",
+    "لا يشترط تطابق",
+    "لا شكل أبدًا",
+    "يتم العقد بتطابق إرادتين، ويراعى الشكل إن اشترطه القانون، والقبول المعدل رفض وإيجاب جديد"
+   ],
+   "correct_index": 3,
+   "explanation": "المواد ٨٩ و٩٦."
+  },
+  {
+   "id": "ll-12-mcq-77",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "أي الجمل خاطئة؟",
+   "options": [
+    "السكوت قبول دائمًا",
+    "السكوت يعد قبولًا في استثناءات المادة ٩٨",
+    "العربون يفيد حق العدول",
+    "القبول المعدل رفض"
+   ],
+   "correct_index": 0,
+   "explanation": "الأولى خاطئة."
+  },
+  {
+   "id": "ll-12-mcq-78",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "اتفق على بيع مع دفع عربون ألف جنيه، وعدل البائع. وعدل في عقد آخر المشتري. ما الحكم في كل منهما؟",
+   "options": [
+    "البائع يرد ألفًا، والمشتري يفقد ألفين",
+    "البائع يرد ألفين، والمشتري يفقد الألف",
+    "كلاهما يفقد ألفًا",
+    "كلاهما يرد ألفين"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ١٠٣."
+  },
+  {
+   "id": "ll-12-mcq-79",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "أي الحالات تجمع بين الغلط والتدليس والإكراه والاستغلال بوصفها عيوبًا؟",
+   "options": [
+    "تبطل العقد",
+    "تصححه",
+    "عيوب إرادة تجعل العقد قابلًا للإبطال",
+    "لا أثر لها"
+   ],
+   "correct_index": 2,
+   "explanation": "هذا الأثر الموحد."
+  },
+  {
+   "id": "ll-12-mcq-80",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "أي عبارة تصف الإكراه من غير المتعاقدين؟",
+   "options": [
+    "يطلب دائمًا",
+    "لا أثر له",
+    "يبطل",
+    "لا يطلب الإبطال إلا إذا علم المتعاقد الآخر أو كان من المفروض حتمًا أن يعلم"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ١٢٨."
+  },
+  {
+   "id": "ll-12-mcq-81",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "أي حالات الإيجاب في مجلس العقد يتم فيها العقد ولو لم يصدر القبول فورًا؟",
+   "options": [
+    "إذا لم يوجد ما يدل على عدول الموجب وصدر القبول قبل انفضاض المجلس",
+    "دائمًا",
+    "أبدًا",
+    "إذا سكت"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ٩٤ فقرة ٢."
+  },
+  {
+   "id": "ll-12-mcq-82",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "ما العلاقة بين المادة ١٠١ والمادة ١٠٢؟",
+   "options": [
+    "لا علاقة",
+    "الأولى في شروط الوعد، والثانية في أثر النكول عنه بحكم يقوم مقام العقد",
+    "كلتاهما في العربون",
+    "كلتاهما في الغلط"
+   ],
+   "correct_index": 1,
+   "explanation": "مضمون المادتين."
+  },
+  {
+   "id": "ll-12-mcq-83",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "ما العلاقة بين المادة ١٠٣ والمادة ٨٩؟",
+   "options": [
+    "لا علاقة",
+    "كلتاهما في الإكراه",
+    "المادة ١٠٣ تتحدث عن عدول لكل متعاقد بالعربون في العقد الذي تم، والمادة ٨٩ في تمامه",
+    "كلتاهما في التدليس"
+   ],
+   "correct_index": 2,
+   "explanation": "مضمون المادتين."
+  },
+  {
+   "id": "ll-12-mcq-84",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "أي الأحوال يعد السكوت فيها تدليسًا؟",
+   "options": [
+    "كل سكوت",
+    "لا سكوت",
+    "السكوت عن الغلط",
+    "السكوت عمدًا عن واقعة لو علم بها المدلس عليه ما أبرم العقد"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ١٢٥ فقرة ٢."
+  },
+  {
+   "id": "ll-12-mcq-85",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "أي الجمل صحيحة في الاستغلال؟",
+   "options": [
+    "ترفع الدعوى خلال سنة ويجوز للقاضي إبطال العقد أو إنقاص الالتزامات",
+    "ترفع خلال ثلاث سنوات",
+    "يبطل دائمًا",
+    "لا دعوى"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ١٢٩."
+  },
+  {
+   "id": "ll-12-mcq-86",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أي المواد تتناول الإكراه؟",
+   "options": [
+    "٩٤ و٩٥",
+    "١٢٧ و١٢٨",
+    "١٠١ و١٠٢",
+    "١٢٠ و١٢١"
+   ],
+   "correct_index": 1,
+   "explanation": "هما المادتان في الإكراه."
+  },
+  {
+   "id": "ll-12-mcq-87",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أي المواد تتناول التدليس؟",
+   "options": [
+    "١٢٧ و١٢٨",
+    "٩٧ و٩٨",
+    "١٢٥ و١٢٦",
+    "٩٤ و٩٥"
+   ],
+   "correct_index": 2,
+   "explanation": "هما المادتان في التدليس."
+  },
+  {
+   "id": "ll-12-mcq-88",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "المادة التي تتناول المزايدات:",
+   "options": [
+    "٩٦",
+    "١٠٠",
+    "١٠١",
+    "٩٩"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ٩٩."
+  },
+  {
+   "id": "ll-12-mcq-89",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "المادة التي تتناول عقود الإذعان:",
+   "options": [
+    "١٠٠",
+    "٩٩",
+    "١٠١",
+    "١٠٣"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ١٠٠."
+  },
+  {
+   "id": "ll-12-mcq-90",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "المادة التي تتناول العربون:",
+   "options": [
+    "١٠١",
+    "١٠٣",
+    "١٠٢",
+    "٩٩"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ١٠٣."
+  },
+  {
+   "id": "ll-12-tf-01",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "يتم العقد بتبادل التعبير عن إرادتين متطابقتين.",
+   "correct": true,
+   "explanation": "المادة ٨٩."
+  },
+  {
+   "id": "ll-12-tf-02",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "التعبير عن الإرادة يكون باللفظ والكتابة والإشارة المتداولة عرفًا.",
+   "correct": true,
+   "explanation": "المادة ٩٠."
+  },
+  {
+   "id": "ll-12-tf-03",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "ينتج التعبير أثره حين يتصل بعلم من وجه إليه.",
+   "correct": true,
+   "explanation": "المادة ٩١."
+  },
+  {
+   "id": "ll-12-tf-04",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "القبول المعدل للإيجاب يعد رفضًا يتضمن إيجابًا جديدًا.",
+   "correct": true,
+   "explanation": "المادة ٩٦."
+  },
+  {
+   "id": "ll-12-tf-05",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "لا يتم العقد في المزايدات إلا برسو المزاد.",
+   "correct": true,
+   "explanation": "المادة ٩٩."
+  },
+  {
+   "id": "ll-12-tf-06",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "القبول في عقود الإذعان يقتصر على التسليم بالشروط.",
+   "correct": true,
+   "explanation": "المادة ١٠٠."
+  },
+  {
+   "id": "ll-12-tf-07",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "دفع العربون يفيد حق العدول ما لم يقض الاتفاق بغيره.",
+   "correct": true,
+   "explanation": "المادة ١٠٣."
+  },
+  {
+   "id": "ll-12-tf-08",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "من دفع العربون وعدل فقده.",
+   "correct": true,
+   "explanation": "المادة ١٠٣ فقرة ٢."
+  },
+  {
+   "id": "ll-12-tf-09",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "من قبض العربون وعدل رد ضعفه.",
+   "correct": true,
+   "explanation": "المادة ١٠٣ فقرة ٢."
+  },
+  {
+   "id": "ll-12-tf-10",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "الغلط من عيوب الإرادة.",
+   "correct": true,
+   "explanation": "المادة ١٢٠."
+  },
+  {
+   "id": "ll-12-tf-11",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "التدليس من عيوب الإرادة.",
+   "correct": true,
+   "explanation": "المادة ١٢٥."
+  },
+  {
+   "id": "ll-12-tf-12",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "الإكراه من عيوب الإرادة.",
+   "correct": true,
+   "explanation": "المادة ١٢٧."
+  },
+  {
+   "id": "ll-12-tf-13",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "الاستغلال من عيوب الإرادة.",
+   "correct": true,
+   "explanation": "المادة ١٢٩."
+  },
+  {
+   "id": "ll-12-tf-14",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "الولادة من عيوب الإرادة.",
+   "correct": false,
+   "explanation": "ليست منها."
+  },
+  {
+   "id": "ll-12-tf-15",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "يتم العقد بالإيجاب وحده.",
+   "correct": false,
+   "explanation": "لا بد من قبول."
+  },
+  {
+   "id": "ll-12-tf-16",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "للقانون أن يشترط شكلًا معينًا لانعقاد العقد.",
+   "correct": true,
+   "explanation": "المادة ٨٩."
+  },
+  {
+   "id": "ll-12-tf-17",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "السكوت يعد قبولًا دائمًا.",
+   "correct": false,
+   "explanation": "استثناءات المادة ٩٨."
+  },
+  {
+   "id": "ll-12-tf-18",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "يعد السكوت قبولًا إذا تمحض الإيجاب لمنفعة من وجه إليه.",
+   "correct": true,
+   "explanation": "المادة ٩٨ فقرة ٢."
+  },
+  {
+   "id": "ll-12-tf-19",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "يعد السكوت قبولًا إذا كان هناك تعامل سابق واتصل الإيجاب به.",
+   "correct": true,
+   "explanation": "المادة ٩٨ فقرة ٢."
+  },
+  {
+   "id": "ll-12-tf-20",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "يتم التعاقد بين غائبين حين يصدر القبول.",
+   "correct": false,
+   "explanation": "حين يعلم الموجب بالقبول."
+  },
+  {
+   "id": "ll-12-tf-21",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "يفترض علم الموجب بالقبول حين يصل إليه.",
+   "correct": true,
+   "explanation": "المادة ٩٧ فقرة ٢."
+  },
+  {
+   "id": "ll-12-tf-22",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "إذا اتفق الطرفان على المسائل الجوهرية واحتفظا بالتفصيلية، اعتبر العقد قد تم.",
+   "correct": true,
+   "explanation": "المادة ٩٥."
+  },
+  {
+   "id": "ll-12-tf-23",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "تقضي المحكمة فيما لم يتفقا عليه من المسائل التفصيلية بحسب طبيعة المعاملة والقانون والعرف والعدالة.",
+   "correct": true,
+   "explanation": "المادة ٩٥."
+  },
+  {
+   "id": "ll-12-tf-24",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الوعد بالتعاقد لا ينعقد إلا إذا عينت المسائل الجوهرية والمدة.",
+   "correct": true,
+   "explanation": "المادة ١٠١."
+  },
+  {
+   "id": "ll-12-tf-25",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الحكم الذي يقوم مقام العقد عند نكول الواعد يشترط له حيازة قوة الشيء المقضي به.",
+   "correct": true,
+   "explanation": "المادة ١٠٢."
+  },
+  {
+   "id": "ll-12-tf-26",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "يتحلل الموجب من إيجابه في مجلس العقد إذا لم يصدر القبول فورًا، دون ميعاد.",
+   "correct": true,
+   "explanation": "المادة ٩٤ فقرة ١."
+  },
+  {
+   "id": "ll-12-tf-27",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الغلط الجوهري ما يمتنع معه المتعاقد عن إبرام العقد لو لم يقع فيه.",
+   "correct": true,
+   "explanation": "المادة ١٢١."
+  },
+  {
+   "id": "ll-12-tf-28",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "لا يؤثر في صحة العقد مجرد الغلط في الحساب.",
+   "correct": true,
+   "explanation": "المادة ١٢٣."
+  },
+  {
+   "id": "ll-12-tf-29",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "للمتمسك بالغلط أن يتمسك به ولو عارض حسن النية.",
+   "correct": false,
+   "explanation": "المادة ١٢٤ فقرة ١."
+  },
+  {
+   "id": "ll-12-tf-30",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "يجوز إبطال العقد للتدليس إذا كانت الحيل جسيمة.",
+   "correct": true,
+   "explanation": "المادة ١٢٥."
+  },
+  {
+   "id": "ll-12-tf-31",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "التدليس الصادر من غير المتعاقدين يجيز الإبطال دائمًا.",
+   "correct": false,
+   "explanation": "المادة ١٢٦ تقيده."
+  },
+  {
+   "id": "ll-12-tf-32",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الإكراه الصادر من غير المتعاقدين يجيز الإبطال دائمًا.",
+   "correct": false,
+   "explanation": "المادة ١٢٨ تقيده."
+  },
+  {
+   "id": "ll-12-tf-33",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "تقدر جسامة الإكراه بجنس من وقع عليه وسنه وحالته.",
+   "correct": true,
+   "explanation": "المادة ١٢٧ فقرة ٣."
+  },
+  {
+   "id": "ll-12-tf-34",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "ترفع دعوى الاستغلال خلال سنة من تاريخ العقد.",
+   "correct": true,
+   "explanation": "المادة ١٢٩ فقرة ٢."
+  },
+  {
+   "id": "ll-12-tf-35",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "يجوز في عقود المعاوضة أن يتوقى الطرف الآخر دعوى الإبطال إذا عرض ما يراه القاضي كافيًا.",
+   "correct": true,
+   "explanation": "المادة ١٢٩ فقرة ٣."
+  },
+  {
+   "id": "ll-12-tf-36",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "للقاضي في الاستغلال أن يبطل العقد أو أن ينقص التزامات المغبون.",
+   "correct": true,
+   "explanation": "المادة ١٢٩ فقرة ١."
+  },
+  {
+   "id": "ll-12-tf-37",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "العقد المعيب بعيب إرادة قابل للإبطال.",
+   "correct": true,
+   "explanation": "الأثر الموحد."
+  },
+  {
+   "id": "ll-12-tf-38",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "يتم العقد بمجرد الإيجاب في مجلس العقد.",
+   "correct": false,
+   "explanation": "لا بد من قبول."
+  },
+  {
+   "id": "ll-12-tf-39",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "المادة ٩٦ تعتبر القبول المقيد رفضًا.",
+   "correct": true,
+   "explanation": "نصها."
+  },
+  {
+   "id": "ll-12-tf-40",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "العقد في المزاد يتم بالعطاء الأول.",
+   "correct": false,
+   "explanation": "يتم برسو المزاد."
+  },
+  {
+   "id": "ll-12-tf-41",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "يسقط العطاء بعطاء أعلى منه ولو كان باطلًا.",
+   "correct": true,
+   "explanation": "المادة ٩٩."
+  },
+  {
+   "id": "ll-12-tf-42",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "للمغبون أن يرفع دعوى الاستغلال بعد سنتين.",
+   "correct": false,
+   "explanation": "المادة ١٢٩ فقرة ٢."
+  },
+  {
+   "id": "ll-12-tf-43",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "العربون لا يفيد حق العدول بل الإلزام دائمًا.",
+   "correct": false,
+   "explanation": "المادة ١٠٣."
+  },
+  {
+   "id": "ll-12-tf-44",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "ينتج التعبير أثره قبل أن يتصل بعلم من وجه إليه.",
+   "correct": false,
+   "explanation": "المادة ٩١."
+  },
+  {
+   "id": "ll-12-tf-45",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "وصول التعبير قرينة قاطعة على العلم.",
+   "correct": false,
+   "explanation": "قرينة تقبل إثبات العكس."
+  },
+  {
+   "id": "ll-12-tf-46",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "التعبير الضمني جائز ما لم ينص القانون أو الاتفاق على الصراحة.",
+   "correct": true,
+   "explanation": "المادة ٩٠ فقرة ٢."
+  },
+  {
+   "id": "ll-12-tf-47",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "الغلط في ذات المتعاقد يجعل العقد قابلًا للإبطال دائمًا.",
+   "correct": false,
+   "explanation": "يشترط أن تكون ذاته السبب الرئيسي في التعاقد."
+  },
+  {
+   "id": "ll-12-tf-48",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "الإكراه يشترط فيه أن تكون الرهبة قائمة على أساس.",
+   "correct": true,
+   "explanation": "المادة ١٢٧."
+  },
+  {
+   "id": "ll-12-tf-49",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "التدليس بالسكوت عمدًا قد يوجد في بعض الأحوال.",
+   "correct": true,
+   "explanation": "المادة ١٢٥ فقرة ٢."
+  },
+  {
+   "id": "ll-12-tf-50",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "يجوز الوعد بعقد شكلي دون مراعاة الشكل.",
+   "correct": false,
+   "explanation": "المادة ١٠١ فقرة ٢."
+  },
+  {
+   "id": "ll-12-tf-51",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "إذا نكل الواعد فالحكم يقوم مقام العقد بشروطه.",
+   "correct": true,
+   "explanation": "المادة ١٠٢."
+  },
+  {
+   "id": "ll-12-tf-52",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "لم يعالج القانون الغلط في القانون.",
+   "correct": false,
+   "explanation": "المادة ١٢٢ عالجته."
+  },
+  {
+   "id": "ll-12-tf-53",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "تتفق المواد ٨٩ و٩٠ و٩١ على أن للإرادة تعبيرًا وللعقد تطابقًا وللأثر علمًا.",
+   "correct": true,
+   "explanation": "مضمون المواد."
+  },
+  {
+   "id": "ll-12-tf-54",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "لا يؤثر في صحة العقد أي غلط مهما كان جوهريًا.",
+   "correct": false,
+   "explanation": "المادة ١٢٠."
+  },
+  {
+   "id": "ll-12-tf-55",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "تقدير الإكراه موضوعي بحت لا يراعى فيه حال المكره.",
+   "correct": false,
+   "explanation": "المادة ١٢٧ فقرة ٣."
+  },
+  {
+   "id": "ll-12-tf-56",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "القبول المعدل يجعل العقد قد تم بالشروط المعدلة بحسب المادة ٩٦.",
+   "correct": false,
+   "explanation": "رفض وإيجاب جديد."
+  },
+  {
+   "id": "ll-12-tf-57",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "الإبطال في عيوب الإرادة الأربعة هو الأثر الموحد مع خصوصية في الاستغلال.",
+   "correct": true,
+   "explanation": "الشرح."
+  },
+  {
+   "id": "ll-12-tf-58",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "المادة ١٠٠ تتناول عقود الإذعان.",
+   "correct": true,
+   "explanation": "نصها."
+  },
+  {
+   "id": "ll-12-tf-59",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "المادة ٩٩ تتناول المزايدات.",
+   "correct": true,
+   "explanation": "نصها."
+  },
+  {
+   "id": "ll-12-tf-60",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "المادة ١٠٣ تتناول العربون.",
+   "correct": true,
+   "explanation": "نصها."
+  }
+ ]
+}

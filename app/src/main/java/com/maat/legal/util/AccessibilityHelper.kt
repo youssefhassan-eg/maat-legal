@@ -22,6 +22,25 @@ object AccessibilityHelper {
     }
 
     /** Moves TalkBack focus to [target], for example the heading after a tab switch. */
+    /**
+     * يعلن نص للمستخدم على طول، من غير ما يحتاج عنصر على الشاشة يتغيّر.
+     * Announces text at once, without needing a view on the screen to change.
+     */
+    fun announce(activity: android.app.Activity, text: String) {
+        try {
+            val am = activity.getSystemService(android.content.Context.ACCESSIBILITY_SERVICE)
+                as? android.view.accessibility.AccessibilityManager ?: return
+            if (!am.isEnabled) return
+            val ev = android.view.accessibility.AccessibilityEvent.obtain(
+                android.view.accessibility.AccessibilityEvent.TYPE_ANNOUNCEMENT
+            )
+            ev.text.add(text)
+            ev.className = "android.widget.TextView"
+            ev.packageName = activity.packageName
+            am.sendAccessibilityEvent(ev)
+        } catch (e: Throwable) { }
+    }
+
     fun focusFor(target: View?) {
         target ?: return
         target.post {

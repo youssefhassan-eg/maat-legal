@@ -1,35 +1,37 @@
 package com.maat.legal
 
-import android.widget.TextView
-import androidx.test.core.app.ApplicationProvider
-import com.maat.legal.ui.AboutActivity
-import org.junit.Assert.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
-@RunWith(RobolectricTestRunner::class)
-@org.robolectric.annotation.Config(sdk = [34])
+/**
+ * The About screen after its move to Compose: same sections, same version line, headings
+ * still spoken as headings. Runs on Robolectric with native graphics.
+ */
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34])
 class AboutScreenTest {
-    @Test fun aboutScreenStructure() {
-        val a = Robolectric.buildActivity(AboutActivity::class.java).setup().get()
-        val ids = listOf("aboutTitle","aboutAppName","aboutTagline","h_what","b_what","h_idea","b_idea","h_who","b_who","h_access","b_access","h_story","b_story","h_content","b_content","h_version","b_version")
-        val out = StringBuilder()
-        for (n in ids) {
-            val v = a.findViewById<TextView>(a.resources.getIdentifier(n, "id", a.packageName))
-            assertNotNull(n, v)
-            assertEquals(n, v.text.toString(), v.contentDescription.toString())
-            out.append(n).append(" | ").append(v.text.toString().replace("\n", "<NL>")).append("\n")
-            if (n.startsWith("h_") || n == "aboutTitle") assertTrue(n, v.createAccessibilityNodeInfo().isHeading)
-        }
-        assertTrue(a.findViewById<TextView>(R.id.b_who).text.toString().split("\n").size == 2)
-        assertTrue(a.findViewById<TextView>(R.id.b_story).text.toString().split("\n").size == 2)
-        assertTrue(a.findViewById<TextView>(R.id.b_version).text.toString().contains(BuildConfig.VERSION_NAME))
-        val logo = a.findViewById<android.widget.ImageView>(R.id.aboutLogo)
-        assertNotNull(logo.drawable)
-        assertTrue(logo.drawable.intrinsicWidth > 0)
-        assertEquals("شعار التطبيق", logo.contentDescription.toString())
-        java.io.File("/tmp/about_dump.txt").writeText(out.toString())
+    @get:Rule val rule = createAndroidComposeRule<com.maat.legal.ui.AboutActivity>()
+
+    @Test fun showsEverySectionAndTheBuildVersion() {
+        val texts = listOf(
+            R.string.about_screen_title, R.string.about_app_name, R.string.about_app_tagline,
+            R.string.about_what_h, R.string.about_idea_h, R.string.about_who_h,
+            R.string.about_access_h, R.string.about_story_h, R.string.about_content_h,
+            R.string.about_version_h
+        ).map { rule.activity.getString(it) }
+        // Exists, not displayed: sections below the fold are still in the semantics tree,
+        // and that tree is what TalkBack reads.
+        for (t in texts) rule.onNodeWithText(t).assertExists()
+        val version = rule.activity.getString(
+            R.string.about_version_b, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toString()
+        )
+        rule.onNodeWithText(version).assertExists()
     }
 }

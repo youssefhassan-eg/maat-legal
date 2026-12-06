@@ -4,6 +4,11 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <queries>
         <intent>
@@ -12,6 +17,7 @@
     </queries>
 
     <application
+        android:name=".MaatApp"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -30,12 +36,6 @@
         </activity>
 
         <activity
-            android:name=".ui.SmartSearchActivity"
-            android:exported="false"
-            android:label="@string/smart_title"
-            android:windowSoftInputMode="adjustResize" />
-
-        <activity
             android:name=".ui.AboutActivity"
             android:exported="false"
             android:label="@string/about_screen_title" />
@@ -44,7 +44,6 @@
             android:name=".ui.SettingsActivity"
             android:exported="false"
             android:label="@string/settings_title" />
-
         <activity
             android:name=".ui.LessonActivity"
             android:exported="false"
@@ -55,6 +54,85 @@
             android:name=".ui.MemoEditorActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.WhatToDoActivity"
+            android:exported="false"
+            android:label="@string/wtd_title" />
+
+        <activity
+            android:name=".ui.ContactsActivity"
+            android:exported="false"
+            android:label="@string/contacts_title"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.NotificationsActivity"
+            android:exported="false"
+            android:label="@string/notice_title" />
+        <activity
+            android:name=".ui.MessagesActivity"
+            android:exported="false"
+            android:label="@string/msg_title"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.LecturesActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.LecturePlayerActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity
+            android:name=".ui.RecorderActivity"
+            android:exported="false"
+            android:label="@string/rec_title" />
+
+        <activity
+            android:name=".ui.ProfileActivity"
+            android:exported="false"
+            android:label="@string/profile_title" />
+
+        <activity
+            android:name=".ui.TeacherActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.AdminActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.ArticleActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.DefinitionActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.StudentFileActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.AssignmentsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.NewAssignmentActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <service
+            android:name=".record.RecordingService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+
+        <service
+            android:name=".update.UpdateMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="maat_updates" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

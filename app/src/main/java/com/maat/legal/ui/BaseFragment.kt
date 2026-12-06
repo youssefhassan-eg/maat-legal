@@ -16,7 +16,7 @@ abstract class BaseFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        headingView?.let { AccessibilityHelper.markHeading(it) }
+        (headingView as? ScreenBar)?.let { it.titleView.let { t -> AccessibilityHelper.markHeading(t) } } ?: headingView?.let { AccessibilityHelper.markHeading(it) }
         AccessibilityHelper.setSubtreeVisibleToScreenReader(view, !isHidden)
     }
 
@@ -25,7 +25,7 @@ abstract class BaseFragment : Fragment() {
         AccessibilityHelper.setSubtreeVisibleToScreenReader(view, !hidden)
         if (!hidden) {
             onShown()
-            AccessibilityHelper.focusFor(headingView)
+            AccessibilityHelper.focusFor((headingView as? ScreenBar)?.titleView ?:headingView)
         }
     }
 

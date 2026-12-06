@@ -1,7 +1,6 @@
 package com.maat.legal.model
 
-/** One article of one law. [lawTitle] is filled by joins so the UI can show the source. */
-data class LawArticle(
+/** One article of one law. [lawTitle] is filled by joins so the UI can show the source. */data class LawArticle(
     val id: Long = 0L,
     val lawId: String,
     val articleNumber: String,
@@ -13,15 +12,17 @@ data class LawArticle(
     val marker: String = "",
     val note: String = "",
     val amendmentText: String = "",
-    /** Set only for a law that is not current law (for example issued but not yet in force). */
+    /** Set only for a law that is not current law (for example issued but not yet in force).*/
     val lawWarning: String = "",
     val lawSourceOfficial: Int = -1,
     val lawVerification: String = "",
     val lastVerifiedAt: String = "",
     /** Amendment records taken from the source data, one per line; empty when the source records none. */
-    val amendmentHistory: String = ""
+    val amendmentHistory: String = "",
+    /** The official page this law was read from; empty when the file records none. */
+    val lawSourceUrl: String = ""
 ) {
-    /** What to show as the article body: the text, or a plain statement when there is none. */
+    /** What to show as the article body: the text, or a plain statement when there is none.*/
     val bodyText: String
         get() = when {
             text.isNotBlank() -> text

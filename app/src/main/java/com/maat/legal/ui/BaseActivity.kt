@@ -1,26 +1,117 @@
 package com.maat.legal.ui
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import com.maat.legal.R
 import com.maat.legal.util.ThemeManager
 
-/** Every screen applies the chosen theme and text size, and rebuilds itself when they change. */
+/**
+ * Every screen applies the chosen theme and text size, and rebuilds itself when they change.
+ * Every screen except the home screen also gets the same top bar: a back arrow that is always
+ * there, and the screen's name as a large title. The arrow does what the phone's back button does.
+ */
+@dagger.hilt.android.AndroidEntryPoint
 open class BaseActivity : AppCompatActivity() {
     private var appliedSignature = ""
+    private var topTitle: TextView? = null
+
+    /** The home screen draws its own header. */
+    protected open val showTopBar: Boolean = true
+
+    /** A screen that must not be left by the "come back after a while" rule (the recorder).*/
+    protected open val resetsToHome: Boolean = true
 
     override fun attachBaseContext(newBase: Context) {
-        super.attachBaseContext(ThemeManager.wrap(newBase))
+        // اللغة الأول، وبعدها حجم الخط، فالنصوص بتتقري من ملف اللغة الصح بالحجم المختار.
+        // Language first, then text size, so the words come from the right language file at the
+        // chosen size.
+
+super.attachBaseContext(ThemeManager.wrap(com.maat.legal.util.AppLanguage.wrap(newBase)))
     }
+
+    /** اللغة اللي الشاشة اتفتحت بيها، عشان نعرف لو اتغيرت وهي في الخلفية. */
+    /** The language this screen opened in, so a change made while it was away is noticed. */
+    private var openedLanguage = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(ThemeManager.theme(this).style)
+        // الخط المختار بيتطبق قبل أي رسم، وإلا الشاشة هتبني بالخط القديم.
+        // The chosen font is applied before anything draws, or the screen builds with the old one.
+        ThemeManager.applyFontOverlay(this)
         appliedSignature = ThemeManager.signature(this)
+        openedLanguage = com.maat.legal.util.AppLanguage.current(this)
         super.onCreate(savedInstanceState)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (SessionGuard.consumeHomeRequest() && resetsToHome && this !is com.maat.legal.MainActivity) {
+            startActivity(
+                Intent(this, com.maat.legal.MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    .putExtra(com.maat.legal.MainActivity.EXTRA_GO_HOME, true)
+            )
+            finish()
+        }
     }
 
     override fun onResume() {
         super.onResume()
-        if (appliedSignature != ThemeManager.signature(this)) recreate()
+        if (appliedSignature != ThemeManager.signature(this)) return recreate()
+        // لو اللغة اتغيرت والشاشة دي رجعت للمقدمة، بتتعاد باللغة الجديدة.
+        // When the language changed and this screen is back in front, it reopens in the new one.
+        val languageNow = com.maat.legal.util.AppLanguage.current(this)
+        if (openedLanguage.isNotEmpty() && openedLanguage != languageNow) {
+            openedLanguage = languageNow
+            recreate()
+        }
+    }
+
+    // ---------------------------------------------------------------- top bar
+
+    override fun setContentView(layoutResID: Int) {
+        setContentView(layoutInflater.inflate(layoutResID, null))
+    }
+
+    override fun setContentView(view: View?) {
+        // كل شاشة بتقعد على تدرّج الصفحة، سواء كان ليها شريط علوي أو لأ.
+        // Every screen sits on the page gradient, with a top bar or without one.
+        super.setContentView(if (view != null) com.maat.legal.ui.compose.maatPage(this, if (showTopBar) wrap(view) else view) else view)
+    }
+    override fun setContentView(view: View?, params: ViewGroup.LayoutParams?) {
+        setContentView(view)
+    }
+
+    override fun onTitleChanged(title: CharSequence?, color: Int) {
+        super.onTitleChanged(title, color)
+        topTitle?.text = title
+    }
+
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+
+    private fun wrap(content: View): View {
+        val root = LinearLayout(this)
+        root.orientation = LinearLayout.VERTICAL
+        root.id = R.id.screenRoot
+        val bar = ScreenBar(this)
+        bar.text = title
+        topTitle = bar.titleView
+        root.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        root.addView(content, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            v.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
+            insets
+        }
+        return root
     }
 }

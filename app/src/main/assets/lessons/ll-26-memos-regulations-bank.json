@@ -1,0 +1,1746 @@
+{
+ "lesson_id": "ll-26-memos-regulations",
+ "title": "الدرس السادس والعشرون: صياغة المذكرات واللوائح",
+ "question_bank": [
+  {
+   "id": "ll-26-mcq-001",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "بحسب المادة ٦٣ مرافعات ترفع الدعوى إلى المحكمة بناء على طلب المدعي بـ:",
+   "options": [
+    "صحيفة تودع قلم كتاب المحكمة",
+    "طلب شفهي في الجلسة",
+    "إخطار إداري",
+    "عريضة إلى النيابة"
+   ],
+   "correct_index": 0,
+   "explanation": "نص المادة ٦٣."
+  },
+  {
+   "id": "ll-26-mcq-002",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "تودع صحيفة الدعوى في:",
+   "options": [
+    "مكتب المحضرين",
+    "الشهر العقاري",
+    "مكتب الوزير",
+    "قلم كتاب المحكمة"
+   ],
+   "correct_index": 3,
+   "explanation": "مكان الإيداع."
+  },
+  {
+   "id": "ll-26-mcq-003",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "عدد البيانات التي يجب أن تشتمل عليها صحيفة الدعوى بحسب المادة ٦٣:",
+   "options": [
+    "ثلاثة",
+    "أربعة",
+    "ستة",
+    "ثمانية"
+   ],
+   "correct_index": 2,
+   "explanation": "من ١ إلى ٦."
+  },
+  {
+   "id": "ll-26-mcq-004",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "البيان الخامس من بيانات صحيفة الدعوى هو:",
+   "options": [
+    "تاريخ تقديم الصحيفة",
+    "بيان موطن مختار للمدعي في البلدة التي بها مقر المحكمة",
+    "اسم المدعى عليه",
+    "المحكمة المرفوعة أمامها الدعوى"
+   ],
+   "correct_index": 1,
+   "explanation": "نص البيان الخامس."
+  },
+  {
+   "id": "ll-26-mcq-005",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "البيان السادس من بيانات صحيفة الدعوى هو:",
+   "options": [
+    "وقائع الدعوى وطلبات المدعي وأسانيدها",
+    "اسم المدعي ولقبه",
+    "موطن المدعى عليه",
+    "تاريخ الجلسة"
+   ],
+   "correct_index": 0,
+   "explanation": "نص البيان السادس."
+  },
+  {
+   "id": "ll-26-mcq-006",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "يقيد قلم الكتاب الدعوى في السجل الخاص في:",
+   "options": [
+    "آخر يوم من الشهر",
+    "يوم الجلسة",
+    "بعد الإعلان",
+    "يوم تقديم الصحيفة"
+   ],
+   "correct_index": 3,
+   "explanation": "نص المادة ٦٧."
+  },
+  {
+   "id": "ll-26-mcq-007",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "على قلم الكتاب أن يسلم أصل الصحيفة وصورها إلى قلم المحضرين في:",
+   "options": [
+    "أسبوع",
+    "شهر",
+    "اليوم التالي على الأكثر",
+    "فور رفع الدعوى دون ميعاد"
+   ],
+   "correct_index": 2,
+   "explanation": "نص المادة ٦٧."
+  },
+  {
+   "id": "ll-26-mcq-008",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "الإعلان بصحيفة الدعوى يقوم به:",
+   "options": [
+    "المدعي بنفسه",
+    "قلم المحضرين",
+    "قلم الكتاب",
+    "المحكمة"
+   ],
+   "correct_index": 1,
+   "explanation": "تسلم الصحيفة للمحضرين لإعلانها."
+  },
+  {
+   "id": "ll-26-mcq-009",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "المذكرة ورقة مكتوبة تعرض:",
+   "options": [
+    "وقائع مرتبة وأسانيد قانونية وطلبات محددة",
+    "رأيًا شخصيًا فقط",
+    "سيرة ذاتية",
+    "محضر جلسة"
+   ],
+   "correct_index": 0,
+   "explanation": "وصف عملي للمذكرة."
+  },
+  {
+   "id": "ll-26-mcq-010",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "طلبات المذكرة توضع عادة في:",
+   "options": [
+    "العنوان",
+    "الحاشية",
+    "المقدمة فقط",
+    "نهاية المذكرة"
+   ],
+   "correct_index": 3,
+   "explanation": "القارئ يجد المطلوب في النهاية."
+  },
+  {
+   "id": "ll-26-mcq-011",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "الوقائع في المذكرة تسرد:",
+   "options": [
+    "رأي الكاتب في الخصم",
+    "نصوص المواد فقط",
+    "ما حدث مرتبًا بالتاريخ",
+    "الطلبات"
+   ],
+   "correct_index": 2,
+   "explanation": "السرد بلا تعليق."
+  },
+  {
+   "id": "ll-26-mcq-012",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "الأسانيد في المذكرة هي:",
+   "options": [
+    "أسماء الشهود",
+    "النصوص والمبادئ التي تسند الطلب",
+    "أرقام النسخ",
+    "الرسوم"
+   ],
+   "correct_index": 1,
+   "explanation": "ربط بدرس الأسانيد."
+  },
+  {
+   "id": "ll-26-mcq-013",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "اللائحة التنفيذية تصدر من أجل:",
+   "options": [
+    "تنفيذ قانون وبيان كيفية تطبيقه",
+    "فتح دعوى",
+    "إصدار حكم",
+    "إبرام عقد"
+   ],
+   "correct_index": 0,
+   "explanation": "اللائحة تنظيم."
+  },
+  {
+   "id": "ll-26-mcq-014",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "اللائحة الداخلية تنظم:",
+   "options": [
+    "علاقة الدولة بدولة أخرى",
+    "صحيفة الدعوى",
+    "الثمن في البيع",
+    "العمل داخل جهة أو هيئة"
+   ],
+   "correct_index": 3,
+   "explanation": "تنظيم داخلي."
+  },
+  {
+   "id": "ll-26-mcq-015",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "«لائحة دعوى» في الاستعمال السعودي تعني:",
+   "options": [
+    "لائحة تنفيذية",
+    "لائحة داخلية",
+    "صحيفة الدعوى",
+    "قرار وزاري"
+   ],
+   "correct_index": 2,
+   "explanation": "استعمال مختلف عن المصري."
+  },
+  {
+   "id": "ll-26-mcq-016",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "كلمة لائحة في الاستعمال المصري تعني:",
+   "options": [
+    "صحيفة الدعوى",
+    "مجموعة قواعد تنظيمية تصدرها جهة في حدود اختصاصها",
+    "حكمًا قضائيًا",
+    "عقد بيع"
+   ],
+   "correct_index": 1,
+   "explanation": "تنظيم لا دعوى."
+  },
+  {
+   "id": "ll-26-mcq-017",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "التوقيع على المذكرة يقوم به:",
+   "options": [
+    "المحامي أو صاحب الشأن",
+    "قلم الكتاب",
+    "الخصم",
+    "شاهد من المحكمة"
+   ],
+   "correct_index": 0,
+   "explanation": "المذكرة تعبر عن مقدمها."
+  },
+  {
+   "id": "ll-26-mcq-018",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ذكر التاريخ على المذكرة يفيد في:",
+   "options": [
+    "تحديد الثمن",
+    "تحديد المحكمة",
+    "إلغاء التوقيع",
+    "تعيين وقت تقديمها"
+   ],
+   "correct_index": 3,
+   "explanation": "التاريخ يثبت التقديم."
+  },
+  {
+   "id": "ll-26-mcq-019",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "عنوان المذكرة ينبغي أن يبين:",
+   "options": [
+    "اسم الشاهد",
+    "الثمن",
+    "نوعها والجهة المقدمة إليها",
+    "الرسوم"
+   ],
+   "correct_index": 2,
+   "explanation": "العنوان يعرف بالورقة."
+  },
+  {
+   "id": "ll-26-mcq-020",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "رقم الدعوى في عنوان المذكرة يفيد في:",
+   "options": [
+    "تحديد الرسوم",
+    "تعيين الدعوى التي تتعلق بها",
+    "تحديد الشهود",
+    "تحديد مدة الإيجار"
+   ],
+   "correct_index": 1,
+   "explanation": "تعيين لا غنى عنه."
+  },
+  {
+   "id": "ll-26-mcq-021",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "مواد اللائحة تبدأ عادة بكلمة:",
+   "options": [
+    "مادة",
+    "بند",
+    "فقرة فقط",
+    "ملحق"
+   ],
+   "correct_index": 0,
+   "explanation": "شكل اللائحة."
+  },
+  {
+   "id": "ll-26-mcq-022",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "مواد اللائحة ترقم:",
+   "options": [
+    "بالحروف فقط",
+    "بلا ترقيم",
+    "بأسماء الأشخاص",
+    "بأرقام متسلسلة"
+   ],
+   "correct_index": 3,
+   "explanation": "الترقيم للرجوع."
+  },
+  {
+   "id": "ll-26-mcq-023",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "المذكرة تخاطب:",
+   "options": [
+    "الجمهور",
+    "الصحافة",
+    "المحكمة أو الجهة المقدمة إليها",
+    "الخصم وحده"
+   ],
+   "correct_index": 2,
+   "explanation": "خطاب إلى جهة."
+  },
+  {
+   "id": "ll-26-mcq-024",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "خاتمة المذكرة تشمل عادة:",
+   "options": [
+    "قائمة المراجع",
+    "الطلبات والتوقيع",
+    "سيرة المحامي",
+    "فهرس"
+   ],
+   "correct_index": 1,
+   "explanation": "الخاتمة عملية."
+  },
+  {
+   "id": "ll-26-mcq-025",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "مذكرة سردت الوقائع ولم تذكر الطلبات، فالعيب أنها:",
+   "options": [
+    "لا تحدد ما يطلبه مقدمها من الجهة",
+    "طويلة",
+    "بلا تاريخ",
+    "بلا رقم دعوى"
+   ],
+   "correct_index": 0,
+   "explanation": "المطلوب هو غاية المذكرة."
+  },
+  {
+   "id": "ll-26-mcq-026",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "الوقائع المختلطة بالرأي في المذكرة تعيبها لأن:",
+   "options": [
+    "تزيد الرسوم",
+    "تلغي التوقيع",
+    "تغير المحكمة",
+    "السرد يتحول إلى جدال فيختلط الواقع بالحجة"
+   ],
+   "correct_index": 3,
+   "explanation": "الوقائع حقائق والأسانيد حجج."
+  },
+  {
+   "id": "ll-26-mcq-027",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "سند ذُكر بلا نص ولا مصدر، فالعيب أنه:",
+   "options": [
+    "طويل",
+    "مكتوب بالفصحى",
+    "لا يمكن التحقق منه ولا الرد عليه",
+    "مرقم"
+   ],
+   "correct_index": 2,
+   "explanation": "السند يحتاج مصدرًا."
+  },
+  {
+   "id": "ll-26-mcq-028",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "البيان الثاني في صحيفة الدعوى يخص:",
+   "options": [
+    "المحكمة",
+    "المدعى عليه وموطنه أو آخر موطن كان له",
+    "تاريخ التقديم",
+    "الطلبات"
+   ],
+   "correct_index": 1,
+   "explanation": "نص البيان الثاني."
+  },
+  {
+   "id": "ll-26-mcq-029",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "إذا لم يكن موطن المدعى عليه معلومًا فالمادة ٦٣ توجب ذكر:",
+   "options": [
+    "آخر موطن كان له",
+    "موطن المدعي",
+    "عنوان المحكمة",
+    "عنوان الشهود"
+   ],
+   "correct_index": 0,
+   "explanation": "نص البيان الثاني."
+  },
+  {
+   "id": "ll-26-mcq-030",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "الموطن المختار في البلدة التي بها مقر المحكمة يفيد في:",
+   "options": [
+    "زيادة الرسوم",
+    "تغيير الاختصاص",
+    "إلغاء الجلسة",
+    "تسهيل إعلان المدعي وتحديد مرجعه"
+   ],
+   "correct_index": 3,
+   "explanation": "غاية عملية."
+  },
+  {
+   "id": "ll-26-mcq-031",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "تاريخ تقديم الصحيفة مطلوب في البيان الثالث لأنه:",
+   "options": [
+    "يحدد الثمن",
+    "يحدد الشهود",
+    "يعين وقت رفع الدعوى",
+    "يلغي الإعلان"
+   ],
+   "correct_index": 2,
+   "explanation": "التاريخ أثر إجرائي."
+  },
+  {
+   "id": "ll-26-mcq-032",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "المحكمة المرفوعة أمامها الدعوى مطلوبة في البيان الرابع لأن:",
+   "options": [
+    "الثمن يعتمد عليها",
+    "تعيين الجهة شرط لصحة الورقة",
+    "الشهود يطلبونها",
+    "المحضر يحتاجها"
+   ],
+   "correct_index": 1,
+   "explanation": "تعيين الجهة."
+  },
+  {
+   "id": "ll-26-mcq-033",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ترتيب عمل قلم الكتاب بعد الإيداع بحسب المادة ٦٧:",
+   "options": [
+    "قيد الدعوى في السجل ثم تسليم الصحيفة للمحضرين",
+    "إعلان الخصم ثم القيد",
+    "إصدار الحكم ثم القيد",
+    "تحديد الجلسة بعد الإعلان فقط"
+   ],
+   "correct_index": 0,
+   "explanation": "القيد فالتسليم."
+  },
+  {
+   "id": "ll-26-mcq-034",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "تاريخ الجلسة يثبت بحسب المادة ٦٧ في:",
+   "options": [
+    "سجل المحضرين فقط",
+    "ملف الخصم",
+    "إيصال الرسوم",
+    "أصل الصحيفة وصورها"
+   ],
+   "correct_index": 3,
+   "explanation": "نص المادة."
+  },
+  {
+   "id": "ll-26-mcq-035",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "القيد يكون في حضور:",
+   "options": [
+    "الخصم",
+    "الشهود",
+    "المدعي أو من يمثله",
+    "القاضي"
+   ],
+   "correct_index": 2,
+   "explanation": "نص المادة ٦٧."
+  },
+  {
+   "id": "ll-26-mcq-036",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "مذكرة تعقيبية وظيفتها:",
+   "options": [
+    "فتح الدعوى",
+    "الرد على مذكرة الخصم",
+    "إصدار الحكم",
+    "تنفيذ الحكم"
+   ],
+   "correct_index": 1,
+   "explanation": "نوع من المذكرات."
+  },
+  {
+   "id": "ll-26-mcq-037",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "مذكرة أسباب الطعن تقدم في:",
+   "options": [
+    "مرحلة الطعن على الحكم",
+    "مرحلة التحقيق الإداري",
+    "مرحلة التنفيذ",
+    "مرحلة التسوية الودية"
+   ],
+   "correct_index": 0,
+   "explanation": "نوع من المذكرات."
+  },
+  {
+   "id": "ll-26-mcq-038",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "مذكرة إدارية تعرض أمرًا على رئيس الجهة، فالأصل فيها أن:",
+   "options": [
+    "تكون بلا طلبات",
+    "تكون شفهية",
+    "تكون بلا تاريخ",
+    "تحدد الموضوع والطلبات كما في المذكرة القضائية"
+   ],
+   "correct_index": 3,
+   "explanation": "البنية واحدة في الجوهر."
+  },
+  {
+   "id": "ll-26-mcq-039",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "الفرق بين المذكرة والالتماس أن الالتماس:",
+   "options": [
+    "يعرض موقفًا في نزاع قائم",
+    "يحدد الثمن",
+    "يطلب إعادة النظر في أمر صدر",
+    "يعلن صحيفة الدعوى"
+   ],
+   "correct_index": 2,
+   "explanation": "ربط بدرس المذكرة والالتماس."
+  },
+  {
+   "id": "ll-26-mcq-040",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "لائحة تنفيذية بدأت بمادة تعريفات، فذلك:",
+   "options": [
+    "ممنوع دائمًا",
+    "مقبول لأنها تستعمل ألفاظًا لها معنى خاص",
+    "يعني أنها صحيفة دعوى",
+    "يعني بطلانها"
+   ],
+   "correct_index": 1,
+   "explanation": "التعريفات في اللوائح شائعة."
+  },
+  {
+   "id": "ll-26-mcq-041",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "لائحة أضافت التزامًا جديدًا لم يقرره القانون، فالعيب أنها:",
+   "options": [
+    "خرجت عن وظيفتها لأن اللائحة تنفذ ولا تنشئ التزامات",
+    "طويلة",
+    "بلا ترقيم",
+    "بلا تعريفات"
+   ],
+   "correct_index": 0,
+   "explanation": "مبدأ مستقر عليه."
+  },
+  {
+   "id": "ll-26-mcq-042",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "مادة لائحية واحدة حملت خمس أفكار، فالعيب أن:",
+   "options": [
+    "اللائحة تصبح عقدًا",
+    "تلغى التوقيعات",
+    "يزيد عدد المواد",
+    "التطبيق يختلط لعدم إمكان تعيين الحكم"
+   ],
+   "correct_index": 3,
+   "explanation": "مادة واحدة لفكرة واحدة."
+  },
+  {
+   "id": "ll-26-mcq-043",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ورقة كتبها محام لموكله تشرح له موقفه في القضية، فهي:",
+   "options": [
+    "مذكرة دفاع",
+    "صحيفة دعوى",
+    "ليست مذكرة بالمعنى الإجرائي لأنها لا تخاطب جهة",
+    "لائحة تنفيذية"
+   ],
+   "correct_index": 2,
+   "explanation": "المذكرة تخاطب جهة."
+  },
+  {
+   "id": "ll-26-mcq-044",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "صحيفة دعوى خلت من وقائع الدعوى، فالعيب أنها:",
+   "options": [
+    "أغفلت الموطن المختار",
+    "أغفلت البيان السادس المطلوب في المادة ٦٣",
+    "أغفلت تاريخ التقديم",
+    "أغفلت اسم المحكمة"
+   ],
+   "correct_index": 1,
+   "explanation": "البيان السادس."
+  },
+  {
+   "id": "ll-26-mcq-045",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "صحيفة دعوى لم تذكر موطنًا مختارًا مع أن للمدعي موطنًا في بلدة المحكمة، فالحكم:",
+   "options": [
+    "لا حاجة إلى الموطن المختار لأن الشرط مقيد بعدم وجود موطن",
+    "الصحيفة باطلة",
+    "يجب ذكر موطنين",
+    "تلغى الدعوى"
+   ],
+   "correct_index": 0,
+   "explanation": "نص البيان الخامس."
+  },
+  {
+   "id": "ll-26-mcq-046",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "إعلان الخصم بالصحيفة قبل قيدها في السجل، فالمخالف للمادة ٦٧ هو:",
+   "options": [
+    "الإعلان نفسه",
+    "ذكر المحكمة",
+    "تاريخ التقديم",
+    "ترتيب الإجراء لأن القيد يسبق التسليم للمحضرين"
+   ],
+   "correct_index": 3,
+   "explanation": "الترتيب الإجرائي."
+  },
+  {
+   "id": "ll-26-mcq-047",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "بنية المذكرة تبدأ عادة بـ:",
+   "options": [
+    "الطلبات ثم الوقائع",
+    "التوقيع ثم العنوان",
+    "العنوان ثم المقدمة",
+    "الأسانيد ثم الوقائع"
+   ],
+   "correct_index": 2,
+   "explanation": "الترتيب المعتاد."
+  },
+  {
+   "id": "ll-26-mcq-048",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ذكر الطلبات في مقدمة المذكرة فقط دون خاتمة، فالأفضل:",
+   "options": [
+    "حذفها",
+    "إعادتها في الخاتمة لأن القارئ يبحث عنها هناك",
+    "نقلها إلى الحاشية",
+    "إفراد ورقة لها"
+   ],
+   "correct_index": 1,
+   "explanation": "الخاتمة موضع الطلبات."
+  },
+  {
+   "id": "ll-26-mcq-049",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "سرد الوقائع بترتيب زمني يفيد في:",
+   "options": [
+    "إظهار تتابع الأفعال بلا لبس",
+    "زيادة عدد الصفحات",
+    "تغيير الطلبات",
+    "إلغاء الأسانيد"
+   ],
+   "correct_index": 0,
+   "explanation": "الترتيب يخدم الوضوح."
+  },
+  {
+   "id": "ll-26-mcq-050",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "المذكرة التي تنقل نص المادة دون ربطها بالواقعة، فالعيب أنها:",
+   "options": [
+    "لم تذكر التاريخ",
+    "لم توقع",
+    "لم تذكر رقم الدعوى",
+    "لم تبين كيف ينطبق النص على الوقائع"
+   ],
+   "correct_index": 3,
+   "explanation": "السند يحتاج ربطًا."
+  },
+  {
+   "id": "ll-26-mcq-051",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "اللائحة التنفيذية تنشر عادة في:",
+   "options": [
+    "صحيفة الدعوى",
+    "محضر الجلسة",
+    "الجريدة الرسمية",
+    "عقد الشركة"
+   ],
+   "correct_index": 2,
+   "explanation": "النشر شرط العلم."
+  },
+  {
+   "id": "ll-26-mcq-052",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "مادة العمل في اللائحة تحدد:",
+   "options": [
+    "الثمن",
+    "تاريخ سريانها",
+    "الشهود",
+    "المحكمة"
+   ],
+   "correct_index": 1,
+   "explanation": "مادة ختامية."
+  },
+  {
+   "id": "ll-26-mcq-053",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "لائحة داخلية لهيئة تنظمان:",
+   "options": [
+    "اجتماعاتها وأعمال موظفيها",
+    "صحف الدعاوى",
+    "عقود البيع",
+    "أحكام الطعن"
+   ],
+   "correct_index": 0,
+   "explanation": "تنظيم داخلي."
+  },
+  {
+   "id": "ll-26-mcq-054",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "الخلط بين لائحة وصحيفة دعوى يرجع غالبًا إلى:",
+   "options": [
+    "خطأ في الطباعة",
+    "عدم التوقيع",
+    "عدم الترقيم",
+    "اختلاف الاستعمال بين مصر وغيرها"
+   ],
+   "correct_index": 3,
+   "explanation": "استعمال سعودي."
+  },
+  {
+   "id": "ll-26-mcq-055",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "مذكرة قدمت إلى جهة إدارية بلا رقم دعوى لأن لا دعوى، فذلك:",
+   "options": [
+    "يعيبها دائمًا",
+    "يجعلها التماسًا",
+    "مقبول لأن رقم الدعوى يذكر حيث توجد دعوى",
+    "يجعلها لائحة"
+   ],
+   "correct_index": 2,
+   "explanation": "الرقم بحسب المقام."
+  },
+  {
+   "id": "ll-26-mcq-056",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "التوقيع على المذكرة بلا اسم الموقع، فالعيب أن:",
+   "options": [
+    "تطول المذكرة",
+    "لا يعرف من يعتمد الورقة",
+    "تقل الرسوم",
+    "تتغير المحكمة"
+   ],
+   "correct_index": 1,
+   "explanation": "التوقيع والاسم."
+  },
+  {
+   "id": "ll-26-mcq-057",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "إذا كان للمدعي موطن في بلدة المحكمة فذكر موطن مختار آخر:",
+   "options": [
+    "ليس شرطًا لكنه جائز",
+    "يوجب البطلان",
+    "يمنع الإعلان",
+    "يلغي الاختصاص"
+   ],
+   "correct_index": 0,
+   "explanation": "الشرط مقيد بالحاجة."
+  },
+  {
+   "id": "ll-26-mcq-058",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "مذكرة بلا مقدمة تعرف بالطرفين، فالأثر العملي:",
+   "options": [
+    "تبطل الدعوى",
+    "تلغى الجلسة",
+    "تزيد الرسوم",
+    "يصعب على القارئ تعيين من يتكلم ولماذا"
+   ],
+   "correct_index": 3,
+   "explanation": "المقدمة تعيين."
+  },
+  {
+   "id": "ll-26-mcq-059",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "الأصل في صياغة المادة اللائحية أن:",
+   "options": [
+    "تحمل كل الأحكام",
+    "تكون بلا رقم",
+    "تحمل فكرة واحدة قابلة للتطبيق",
+    "تكون بلا نص"
+   ],
+   "correct_index": 2,
+   "explanation": "فكرة واحدة لكل مادة."
+  },
+  {
+   "id": "ll-26-mcq-060",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "أثبت قلم الكتاب تاريخ الجلسة في صور الصحيفة دون أصلها، فالمخالف:",
+   "options": [
+    "نص المادة ٦٣",
+    "نص المادة ٦٧ الذي يوجب إثباته في أصل الصحيفة وصورها",
+    "العرف",
+    "قرار المحكمة"
+   ],
+   "correct_index": 1,
+   "explanation": "نص المادة ٦٧."
+  },
+  {
+   "id": "ll-26-mcq-061",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "صحيفة دعوى ذكرت اسم المدعي وموطنه ولم تذكر من يمثله مع أن له ممثلًا، فالإشكال في:",
+   "options": [
+    "البيان الأول الذي يوجب ذكر الممثل ولقبه وصفته وموطنه",
+    "البيان الثاني",
+    "البيان الرابع",
+    "البيان الخامس"
+   ],
+   "correct_index": 0,
+   "explanation": "نص البيان الأول."
+  },
+  {
+   "id": "ll-26-mcq-062",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "صحيفة دعوى لم تذكر المحكمة المرفوعة أمامها الدعوى، فالعيب أنها:",
+   "options": [
+    "أغفلت البيان الثالث",
+    "أغفلت البيان السادس",
+    "أغفلت البيان الثاني",
+    "أغفلت البيان الرابع"
+   ],
+   "correct_index": 3,
+   "explanation": "تعيين المحكمة."
+  },
+  {
+   "id": "ll-26-mcq-063",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "مذكرة دفاع ذكرت الأسانيد قبل الوقائع، فأثر ذلك:",
+   "options": [
+    "يبطل المذكرة",
+    "يلغي التوقيع",
+    "يصعب على القارئ متابعة الحجة لأن السند يسبق ما يسنده",
+    "يغير الاختصاص"
+   ],
+   "correct_index": 2,
+   "explanation": "الترتيب يخدم الفهم."
+  },
+  {
+   "id": "ll-26-mcq-064",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "مذكرة قدمت طلباتها بلا ترقيم، فأثر ذلك العملي:",
+   "options": [
+    "تبطل الدعوى",
+    "يصعب الفصل في كل طلب على حدة",
+    "تزيد الرسوم",
+    "تلغى الجلسة"
+   ],
+   "correct_index": 1,
+   "explanation": "الترقيم يسهل الفصل."
+  },
+  {
+   "id": "ll-26-mcq-065",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "مذكرة اعتمدت على مبدأ قضائي بلا رقم حكم ولا جهة، فالعيب أن:",
+   "options": [
+    "السند غير قابل للتحقق",
+    "المبدأ لا يجوز الاستناد إليه أبدًا",
+    "المذكرة تصبح لائحة",
+    "الطلب يسقط"
+   ],
+   "correct_index": 0,
+   "explanation": "السند يحتاج تعيينًا."
+  },
+  {
+   "id": "ll-26-mcq-066",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "لائحة تنفيذية عارضت نص القانون الذي تنفذه، فالأثر الأرجح:",
+   "options": [
+    "تصبح قانونًا جديدًا",
+    "تلغي القانون",
+    "توقف المحاكم",
+    "عدم الاعتداد بها في حدود المخالفة لأنها لا تعلو على القانون"
+   ],
+   "correct_index": 3,
+   "explanation": "مبدأ عدم الخروج على القانون."
+  },
+  {
+   "id": "ll-26-mcq-067",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "صحيفة دعوى ذكرت آخر موطن للمدعى عليه دون بيان أنه غير معلوم، فالإشكال في:",
+   "options": [
+    "عدم ذكر الشهود",
+    "عدم ذكر الرسوم",
+    "عدم بيان سبب اللجوء إلى آخر موطن",
+    "عدم ذكر الطلبات"
+   ],
+   "correct_index": 2,
+   "explanation": "البيان يحتاج تبريرًا."
+  },
+  {
+   "id": "ll-26-mcq-068",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "في مذكرة تعقيبية، الأنسب أن تبدأ بـ:",
+   "options": [
+    "سرد الوقائع من أولها",
+    "بيان ما ورد في مذكرة الخصم ثم الرد عليه",
+    "الطلبات",
+    "التوقيع"
+   ],
+   "correct_index": 1,
+   "explanation": "التعقيب رد على ما قيل."
+  },
+  {
+   "id": "ll-26-mcq-069",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "صحيفة دعوى قدمت في يوم ثم قيدت في اليوم التالي، فالمخالف للمادة ٦٧ هو:",
+   "options": [
+    "القيد في غير يوم التقديم",
+    "الإعلان",
+    "تحديد الجلسة",
+    "ذكر التاريخ"
+   ],
+   "correct_index": 0,
+   "explanation": "القيد في يوم التقديم."
+  },
+  {
+   "id": "ll-26-mcq-070",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "مذكرة تخلط بين المدعي والمدعى عليه في السرد، فأثر ذلك:",
+   "options": [
+    "بطلان التوكيل",
+    "إلغاء الخصومة",
+    "تغيير المحكمة",
+    "اللبس في نسبة الوقائع إلى أصحابها"
+   ],
+   "correct_index": 3,
+   "explanation": "تعيين الأشخاص شرط الفهم."
+  },
+  {
+   "id": "ll-26-mcq-071",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "لائحة داخلية نظمت علاقة الهيئة بالأفراد خارجها، فالأرجح أنها:",
+   "options": [
+    "لائحة تنفيذية صحيحة",
+    "صحيفة دعوى",
+    "خرجت عن نطاق التنظيم الداخلي",
+    "عقد إداري"
+   ],
+   "correct_index": 2,
+   "explanation": "لكل لائحة نطاق."
+  },
+  {
+   "id": "ll-26-mcq-072",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "مذكرة قدمت بلا تاريخ تقديم، فالإشكال العملي:",
+   "options": [
+    "بطلان الدعوى",
+    "تعذر تعيين وقت تقديمها عند الحاجة",
+    "إلغاء الطلبات",
+    "سقوط التوقيع"
+   ],
+   "correct_index": 1,
+   "explanation": "التاريخ يثبت الوقت."
+  },
+  {
+   "id": "ll-26-mcq-073",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "صحيفة دعوى طلباتها غير محددة مثل «إلزام المدعى عليه بما يلزم»، فالعيب أن:",
+   "options": [
+    "الطلب غير معين فلا يمكن الحكم به",
+    "الطلب طويل",
+    "الطلب بلا رقم",
+    "الطلب بلا تاريخ"
+   ],
+   "correct_index": 0,
+   "explanation": "تعيين الطلب شرط."
+  },
+  {
+   "id": "ll-26-mcq-074",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "الأسانيد في المذكرة يجب أن تربط بين النص والواقعة، فإذا اقتصرت على النص:",
+   "options": [
+    "صحّت المذكرة",
+    "صارت لائحة",
+    "سقطت الطلبات",
+    "بقي على الخصم والقاضي استنباط وجه الانطباق"
+   ],
+   "correct_index": 3,
+   "explanation": "الربط عمل الكاتب."
+  },
+  {
+   "id": "ll-26-mcq-075",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "مذكرة إدارية طلبت من رئيس الجهة إلغاء قرار صادر منه، فالأصل أن تبين:",
+   "options": [
+    "اسم الشهود",
+    "رقم الدعوى القضائية",
+    "القرار المطلوب إلغاؤه ورقمه وتاريخه وسبب الطلب",
+    "الثمن"
+   ],
+   "correct_index": 2,
+   "explanation": "تعيين المطلوب إلغاؤه."
+  },
+  {
+   "id": "ll-26-mcq-076",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "لائحة تنفيذية بلا مادة عمل، فالأثر:",
+   "options": [
+    "بطلان القانون",
+    "الغموض في تاريخ سريانها",
+    "إلغاء اللائحة كلها",
+    "تغيير الجهة"
+   ],
+   "correct_index": 1,
+   "explanation": "مادة العمل ضرورية."
+  },
+  {
+   "id": "ll-26-mcq-077",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "مذكرة قدمت من غير أن يذكر فيها من يمثل مقدمها، فالإشكال في:",
+   "options": [
+    "تعيين الصفة التي يخاطب بها الجهة",
+    "طول المذكرة",
+    "نوع الورق",
+    "عدد النسخ"
+   ],
+   "correct_index": 0,
+   "explanation": "الصفة والتمثيل."
+  },
+  {
+   "id": "ll-26-mcq-078",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "صحيفة دعوى ذكرت تاريخ تقديمها بلا تحديد اليوم، فالأفضل:",
+   "options": [
+    "تركه",
+    "ذكر الشهر فقط",
+    "ذكر السنة فقط",
+    "تعيين التاريخ تعيينًا كاملًا"
+   ],
+   "correct_index": 3,
+   "explanation": "التعيين يمنع النزاع."
+  },
+  {
+   "id": "ll-26-mcq-079",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "تعددت صور صحيفة الدعوى ولم يوقّع الأصل منها، فالإشكال في:",
+   "options": [
+    "الرسوم",
+    "الاختصاص",
+    "نسبة الورقة إلى مقدمها",
+    "الطلبات"
+   ],
+   "correct_index": 2,
+   "explanation": "التوقيع إثبات."
+  },
+  {
+   "id": "ll-26-mcq-080",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "مذكرة طويلة بلا عناوين داخلية، فأثرها على قارئ يستمع بالبرنامج الناطق:",
+   "options": [
+    "تصبح باطلة",
+    "يصعب عليه التنقل بين الأقسام",
+    "تزيد الرسوم",
+    "تلغى الطلبات"
+   ],
+   "correct_index": 1,
+   "explanation": "العناوين تسهل التنقل."
+  },
+  {
+   "id": "ll-26-mcq-081",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "اللائحة التنفيذية تصدر عادة عن:",
+   "options": [
+    "الجهة الإدارية المختصة",
+    "محكمة",
+    "مجلس النواب",
+    "نقابة المحامين"
+   ],
+   "correct_index": 0,
+   "explanation": "جهة إدارية تنفيذًا للقانون."
+  },
+  {
+   "id": "ll-26-mcq-082",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "الفرق الجوهري بين صحيفة الدعوى والمذكرة أن الصحيفة:",
+   "options": [
+    "ورقة دفاع في النزاع",
+    "ورقة تنفيذ قانون",
+    "ورقة داخلية للجهة",
+    "ورقة تفتح الدعوى وتخضع لبيانات المادة ٦٣"
+   ],
+   "correct_index": 3,
+   "explanation": "الصحيفة إجراء افتتاحي."
+  },
+  {
+   "id": "ll-26-mcq-083",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "إذا نص القانون على طريق غير الصحيفة لرفع الدعوى، فالمادة ٦٣:",
+   "options": [
+    "تمنعه",
+    "تشترط الصحيفة دائمًا",
+    "تجيز ذلك بعبارة ما لم ينص القانون على غير ذلك",
+    "تلغي الدعوى"
+   ],
+   "correct_index": 2,
+   "explanation": "الاستثناء في النص."
+  },
+  {
+   "id": "ll-26-mcq-084",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "اللائحة التنفيذية لا تنشئ التزامات جديدة لأن:",
+   "options": [
+    "لأنها تصدر من الوزير",
+    "وظيفتها تنفيذ القانون لا التشريع",
+    "لأنها تنشر",
+    "لأنها مرقمة"
+   ],
+   "correct_index": 1,
+   "explanation": "مبدأ مستقر عليه."
+  },
+  {
+   "id": "ll-26-mcq-085",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "الموطن المختار في البيان الخامس شرطه:",
+   "options": [
+    "أن يكون في البلدة التي بها مقر المحكمة",
+    "أن يكون في بلد آخر",
+    "أن يكون موطنًا أصليًا",
+    "أن يكون مقر عمل"
+   ],
+   "correct_index": 0,
+   "explanation": "نص البيان."
+  },
+  {
+   "id": "ll-26-mcq-086",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "مذكرة اعتمدت على عرف لم تثبته، فالأثر في الميزان:",
+   "options": [
+    "تصبح نصًا قانونيًا",
+    "تصبح لائحة",
+    "تسقط الدعوى",
+    "تبقى حجة تحتاج إثباتًا لا سندًا مسلمًا به"
+   ],
+   "correct_index": 3,
+   "explanation": "العرف يحتاج إثباتًا."
+  },
+  {
+   "id": "ll-26-mcq-087",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "ذكر «لائحة دعوى» في ورقة مصرية يعني عادة:",
+   "options": [
+    "صحيفة دعوى صحيحة التسمية",
+    "لائحة تنفيذية",
+    "خطأ في المصطلح نشأ من استعمال غير مصري",
+    "لائحة داخلية"
+   ],
+   "correct_index": 2,
+   "explanation": "المصطلح يختلف بين الدول."
+  },
+  {
+   "id": "ll-26-mcq-088",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "البيان الثالث في صحيفة الدعوى هو تاريخ تقديم الصحيفة، وليس:",
+   "options": [
+    "تاريخ العقد",
+    "تاريخ الجلسة",
+    "تاريخ الإعلان",
+    "تاريخ الميلاد"
+   ],
+   "correct_index": 1,
+   "explanation": "التمييز بين التواريخ."
+  },
+  {
+   "id": "ll-26-mcq-089",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "مذكرة بلا طلبات ولا توقيع، فالأثر العملي:",
+   "options": [
+    "ورقة غير قابلة للتعويل عليها لأنها لا تعبر عن مطلوب معتمد",
+    "مذكرة صحيحة",
+    "لائحة تنفيذية",
+    "صحيفة دعوى"
+   ],
+   "correct_index": 0,
+   "explanation": "غياب عنصرين جوهريين."
+  },
+  {
+   "id": "ll-26-mcq-090",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "الأصل في المذكرة أن تخاطب جهة محددة لأن:",
+   "options": [
+    "لأنها تطول",
+    "لأنها تنشر",
+    "لأنها ترقم",
+    "خطابها هو ما يجعلها ورقة إجرائية"
+   ],
+   "correct_index": 3,
+   "explanation": "المخاطب يحدد طبيعة الورقة."
+  },
+  {
+   "id": "ll-26-tf-01",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "ترفع الدعوى بصحيفة تودع قلم كتاب المحكمة ما لم ينص القانون على غير ذلك.",
+   "correct": true,
+   "explanation": "المادة ٦٣."
+  },
+  {
+   "id": "ll-26-tf-02",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "صحيفة الدعوى تشتمل على ستة بيانات على الأقل بحسب المادة ٦٣.",
+   "correct": true,
+   "explanation": "من ١ إلى ٦."
+  },
+  {
+   "id": "ll-26-tf-03",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "البيان السادس هو وقائع الدعوى وطلبات المدعي وأسانيدها.",
+   "correct": true,
+   "explanation": "نص البيان."
+  },
+  {
+   "id": "ll-26-tf-04",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "يقيد قلم الكتاب الدعوى في يوم تقديم الصحيفة.",
+   "correct": true,
+   "explanation": "المادة ٦٧."
+  },
+  {
+   "id": "ll-26-tf-05",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "على قلم الكتاب تسليم الصحيفة لقلم المحضرين في اليوم التالي على الأكثر.",
+   "correct": true,
+   "explanation": "المادة ٦٧."
+  },
+  {
+   "id": "ll-26-tf-06",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "اللائحة التنفيذية في مصر هي صحيفة الدعوى.",
+   "correct": false,
+   "explanation": "اللائحة تنظيم."
+  },
+  {
+   "id": "ll-26-tf-07",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "المذكرة تنتهي عادة بالطلبات.",
+   "correct": true,
+   "explanation": "الطلبات غاية المذكرة."
+  },
+  {
+   "id": "ll-26-tf-08",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "الوقائع في المذكرة تسرد مرتبة بالتاريخ.",
+   "correct": true,
+   "explanation": "السرد بلا تعليق."
+  },
+  {
+   "id": "ll-26-tf-09",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "الأسانيد هي النصوص والمبادئ التي تسند الطلب.",
+   "correct": true,
+   "explanation": "ربط بدرس الأسانيد."
+  },
+  {
+   "id": "ll-26-tf-10",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "«لائحة دعوى» استعمال سعودي بمعنى صحيفة الدعوى.",
+   "correct": true,
+   "explanation": "يختلف عن المصري."
+  },
+  {
+   "id": "ll-26-tf-11",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "اللائحة الداخلية تنظم العمل داخل جهة.",
+   "correct": true,
+   "explanation": "تنظيم داخلي."
+  },
+  {
+   "id": "ll-26-tf-12",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "مواد اللائحة ترقم بأرقام متسلسلة.",
+   "correct": true,
+   "explanation": "للرجوع."
+  },
+  {
+   "id": "ll-26-tf-13",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "عنوان المذكرة يبين نوعها والجهة المقدمة إليها.",
+   "correct": true,
+   "explanation": "تعريف بالورقة."
+  },
+  {
+   "id": "ll-26-tf-14",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "التوقيع على المذكرة غير لازم.",
+   "correct": false,
+   "explanation": "التوقيع إثبات لنسبتها."
+  },
+  {
+   "id": "ll-26-tf-15",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "تاريخ تقديم الصحيفة من بيانات المادة ٦٣.",
+   "correct": true,
+   "explanation": "البيان الثالث."
+  },
+  {
+   "id": "ll-26-tf-16",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "المذكرة تعرض موقف طرف في نزاع قائم.",
+   "correct": true,
+   "explanation": "بخلاف الالتماس."
+  },
+  {
+   "id": "ll-26-tf-17",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الإعلان بصحيفة الدعوى يقوم به قلم المحضرين.",
+   "correct": true,
+   "explanation": "نص المادة ٦٧."
+  },
+  {
+   "id": "ll-26-tf-18",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "القيد في السجل يكون في حضور المدعي أو من يمثله.",
+   "correct": true,
+   "explanation": "نص المادة ٦٧."
+  },
+  {
+   "id": "ll-26-tf-19",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "تاريخ الجلسة يثبت في أصل الصحيفة وصورها.",
+   "correct": true,
+   "explanation": "نص المادة ٦٧."
+  },
+  {
+   "id": "ll-26-tf-20",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الموطن المختار مطلوب دائمًا ولو كان للمدعي موطن في بلدة المحكمة.",
+   "correct": false,
+   "explanation": "الشرط مقيد بعدم وجود موطن."
+  },
+  {
+   "id": "ll-26-tf-21",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "إذا لم يكن موطن المدعى عليه معلومًا ذكر آخر موطن كان له.",
+   "correct": true,
+   "explanation": "البيان الثاني."
+  },
+  {
+   "id": "ll-26-tf-22",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "البيان الأول يشمل اسم من يمثل المدعي وصفته وموطنه.",
+   "correct": true,
+   "explanation": "نص البيان الأول."
+  },
+  {
+   "id": "ll-26-tf-23",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "المحكمة المرفوعة أمامها الدعوى من بيانات الصحيفة.",
+   "correct": true,
+   "explanation": "البيان الرابع."
+  },
+  {
+   "id": "ll-26-tf-24",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "مذكرة بلا طلبات تبقى مذكرة صحيحة.",
+   "correct": false,
+   "explanation": "الطلبات غايتها."
+  },
+  {
+   "id": "ll-26-tf-25",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "المذكرة التعقيبية ترد على مذكرة الخصم.",
+   "correct": true,
+   "explanation": "نوع من المذكرات."
+  },
+  {
+   "id": "ll-26-tf-26",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "مذكرة أسباب الطعن تقدم في مرحلة الطعن على الحكم.",
+   "correct": true,
+   "explanation": "نوع من المذكرات."
+  },
+  {
+   "id": "ll-26-tf-27",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "اللائحة التنفيذية يجوز أن تنشئ التزامات جديدة لم يقررها القانون.",
+   "correct": false,
+   "explanation": "تنفذ ولا تنشئ."
+  },
+  {
+   "id": "ll-26-tf-28",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "المادة اللائحية تحمل فكرة واحدة قابلة للتطبيق.",
+   "correct": true,
+   "explanation": "قاعدة صياغة."
+  },
+  {
+   "id": "ll-26-tf-29",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "مادة التعريفات في اللائحة غير جائزة.",
+   "correct": false,
+   "explanation": "جائزة عند الحاجة."
+  },
+  {
+   "id": "ll-26-tf-30",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "لائحة تنفيذية بلا مادة عمل تظل واضحة في تاريخ سريانها.",
+   "correct": false,
+   "explanation": "تاريخ السريان يحتاج نصًا."
+  },
+  {
+   "id": "ll-26-tf-31",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "المذكرة الإدارية تخاطب رئيس الجهة.",
+   "correct": true,
+   "explanation": "خطاب إلى جهة."
+  },
+  {
+   "id": "ll-26-tf-32",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الوقائع المختلطة بالرأي تعيب المذكرة.",
+   "correct": true,
+   "explanation": "السرد يتحول جدالًا."
+  },
+  {
+   "id": "ll-26-tf-33",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "السند بلا نص ولا مصدر يبقى سندًا مسلمًا به.",
+   "correct": false,
+   "explanation": "يحتاج تحققًا."
+  },
+  {
+   "id": "ll-26-tf-34",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الطلبات يفضل أن تكون مرقمة.",
+   "correct": true,
+   "explanation": "تسهل الفصل في كل طلب."
+  },
+  {
+   "id": "ll-26-tf-35",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "مذكرة قدمت بلا مقدمة تعرف بالطرفين تبقى واضحة.",
+   "correct": false,
+   "explanation": "يصعب تعيين المتكلم."
+  },
+  {
+   "id": "ll-26-tf-36",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "لائحة داخلية نظمت علاقة الهيئة بالأفراد خارجها فهي في نطاقها.",
+   "correct": false,
+   "explanation": "خرجت عن التنظيم الداخلي."
+  },
+  {
+   "id": "ll-26-tf-37",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الخلط بين لائحة وصحيفة دعوى سببه اختلاف الاستعمال بين الدول.",
+   "correct": true,
+   "explanation": "استعمال سعودي."
+  },
+  {
+   "id": "ll-26-tf-38",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "رقم الدعوى يذكر في المذكرة حيث توجد دعوى.",
+   "correct": true,
+   "explanation": "بحسب المقام."
+  },
+  {
+   "id": "ll-26-tf-39",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "تسلسل العمل بعد الإيداع: قيد ثم تسليم للمحضرين.",
+   "correct": true,
+   "explanation": "المادة ٦٧."
+  },
+  {
+   "id": "ll-26-tf-40",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "مذكرة دفاع يقدمها المدعى عليه.",
+   "correct": true,
+   "explanation": "نوع من المذكرات."
+  },
+  {
+   "id": "ll-26-tf-41",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "صحيفة دعوى خلت من الوقائع والطلبات أغفلت البيان السادس.",
+   "correct": true,
+   "explanation": "نص البيان."
+  },
+  {
+   "id": "ll-26-tf-42",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "صحيفة دعوى لم تذكر المحكمة أغفلت البيان الرابع.",
+   "correct": true,
+   "explanation": "تعيين الجهة."
+  },
+  {
+   "id": "ll-26-tf-43",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "تقديم الأسانيد قبل الوقائع يسهل المتابعة.",
+   "correct": false,
+   "explanation": "السند يسبق ما يسنده."
+  },
+  {
+   "id": "ll-26-tf-44",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "الطلب غير المعين يمكن الحكم به.",
+   "correct": false,
+   "explanation": "لا يمكن الحكم بغير معين."
+  },
+  {
+   "id": "ll-26-tf-45",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "الموطن المختار يجب أن يكون في البلدة التي بها مقر المحكمة.",
+   "correct": true,
+   "explanation": "نص البيان الخامس."
+  },
+  {
+   "id": "ll-26-tf-46",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "لائحة عارضت القانون الذي تنفذه يعتد بها في حدود المخالفة.",
+   "correct": false,
+   "explanation": "لا تعلو على القانون."
+  },
+  {
+   "id": "ll-26-tf-47",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "مذكرة اعتمدت على مبدأ قضائي بلا رقم حكم تبقى قابلة للتحقق.",
+   "correct": false,
+   "explanation": "السند يحتاج تعيينًا."
+  },
+  {
+   "id": "ll-26-tf-48",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "القيد في غير يوم التقديم مخالف للمادة ٦٧.",
+   "correct": true,
+   "explanation": "القيد في يوم التقديم."
+  },
+  {
+   "id": "ll-26-tf-49",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "مذكرة إدارية تطلب إلغاء قرار يجب أن تعين القرار ورقمه وتاريخه.",
+   "correct": true,
+   "explanation": "تعيين المطلوب."
+  },
+  {
+   "id": "ll-26-tf-50",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "صحيفة دعوى بلا توقيع تبقى منسوبة إلى مقدمها.",
+   "correct": false,
+   "explanation": "التوقيع إثبات النسبة."
+  },
+  {
+   "id": "ll-26-tf-51",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "تاريخ الصحيفة يكفي فيه ذكر السنة.",
+   "correct": false,
+   "explanation": "التعيين الكامل أفضل."
+  },
+  {
+   "id": "ll-26-tf-52",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "الربط بين النص والواقعة عمل يقع على القارئ لا على الكاتب.",
+   "correct": false,
+   "explanation": "الربط عمل الكاتب."
+  },
+  {
+   "id": "ll-26-tf-53",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "مذكرة بلا عناوين داخلية تصعب على المستمع بالبرنامج الناطق.",
+   "correct": true,
+   "explanation": "العناوين تسهل التنقل."
+  },
+  {
+   "id": "ll-26-tf-54",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "البيان الثالث هو تاريخ الجلسة.",
+   "correct": false,
+   "explanation": "هو تاريخ تقديم الصحيفة."
+  },
+  {
+   "id": "ll-26-tf-55",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "المادة ٦٣ تجيز طريقًا غير الصحيفة إذا نص القانون على ذلك.",
+   "correct": true,
+   "explanation": "بعبارة ما لم ينص على غير ذلك."
+  },
+  {
+   "id": "ll-26-tf-56",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "اللائحة التنفيذية تعلو على القانون لأنها أحدث.",
+   "correct": false,
+   "explanation": "تنفذ القانون."
+  },
+  {
+   "id": "ll-26-tf-57",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "الموطن المختار شرطه أن يكون في البلدة التي بها مقر المحكمة.",
+   "correct": true,
+   "explanation": "نص البيان."
+  },
+  {
+   "id": "ll-26-tf-58",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "مذكرة بلا طلبات ولا توقيع تصلح ورقة إجرائية.",
+   "correct": false,
+   "explanation": "غياب عنصرين جوهريين."
+  },
+  {
+   "id": "ll-26-tf-59",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "«لائحة دعوى» في ورقة مصرية خطأ في المصطلح غالبًا.",
+   "correct": true,
+   "explanation": "استعمال غير مصري."
+  },
+  {
+   "id": "ll-26-tf-60",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "الأصل في المذكرة أن تخاطب جهة محددة.",
+   "correct": true,
+   "explanation": "خطابها يجعلها إجرائية."
+  }
+ ]
+}

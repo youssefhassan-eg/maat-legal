@@ -1,0 +1,1746 @@
+{
+ "lesson_id": "ll-27-cumulative-review",
+ "title": "الدرس السابع والعشرون: مراجعة تراكمية شاملة",
+ "question_bank": [
+  {
+   "id": "ll-27-mcq-001",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "من رفع الدعوى يسمى:",
+   "options": [
+    "المدَّعِي",
+    "المدَّعَى عليه",
+    "الشاكي",
+    "المبلغ"
+   ],
+   "correct_index": 0,
+   "explanation": "اسم فاعل بالياء."
+  },
+  {
+   "id": "ll-27-mcq-002",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "من رفعت عليه الدعوى يسمى:",
+   "options": [
+    "المدَّعِي",
+    "الطاعن",
+    "المستأنف",
+    "المدَّعَى عليه"
+   ],
+   "correct_index": 3,
+   "explanation": "اسم مفعول بالألف المقصورة."
+  },
+  {
+   "id": "ll-27-mcq-003",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "الانفساخ يحدث في العقود الملزمة للجانبين عند:",
+   "options": [
+    "تأخر السداد يومًا",
+    "تغير عنوان المدين",
+    "استحالة التنفيذ",
+    "زيادة الثمن"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ١٥٩."
+  },
+  {
+   "id": "ll-27-mcq-004",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "الفسخ في المادة ١٥٧ يطلبه المتعاقد الآخر بعد:",
+   "options": [
+    "حكم التحكيم",
+    "إعذار المدين",
+    "موافقة الشهود",
+    "تسجيل العقد"
+   ],
+   "correct_index": 1,
+   "explanation": "الإعذار شرط سابق."
+  },
+  {
+   "id": "ll-27-mcq-005",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "لا يستحق التعويض إلا بعد:",
+   "options": [
+    "إعذار المدين",
+    "إنذار المحكمة",
+    "تسجيل العقد",
+    "إشهار القرار"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ٢١٨."
+  },
+  {
+   "id": "ll-27-mcq-006",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "الشرط الجزائي هو اتفاق على:",
+   "options": [
+    "تحديد المحكمة",
+    "تعيين الشهود",
+    "تسجيل العقد",
+    "تقدير التعويض مقدمًا"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ٢٢٣."
+  },
+  {
+   "id": "ll-27-mcq-007",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "اللائحة التنفيذية في مصر:",
+   "options": [
+    "تفتح دعوى",
+    "تصدر من المحكمة",
+    "تنفذ قانونًا",
+    "تعادل حكمًا"
+   ],
+   "correct_index": 2,
+   "explanation": "اللائحة تنظيم."
+  },
+  {
+   "id": "ll-27-mcq-008",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "التماس إعادة النظر يقدم إلى:",
+   "options": [
+    "المحكمة الدستورية",
+    "الجهة التي أصدرت الأمر",
+    "النيابة العامة",
+    "الشهر العقاري"
+   ],
+   "correct_index": 1,
+   "explanation": "الجهة صاحبة الأمر."
+  },
+  {
+   "id": "ll-27-mcq-009",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "المذكرة تنتهي عادة بـ:",
+   "options": [
+    "الطلبات",
+    "المقدمة",
+    "العنوان",
+    "الحاشية"
+   ],
+   "correct_index": 0,
+   "explanation": "الطلبات غايتها."
+  },
+  {
+   "id": "ll-27-mcq-010",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "السند في المذكرة هو:",
+   "options": [
+    "اسم الشاهد",
+    "رقم النسخة",
+    "التاريخ",
+    "النص أو المبدأ الذي تستند إليه الحجة"
+   ],
+   "correct_index": 3,
+   "explanation": "السند يحتاج مصدرًا."
+  },
+  {
+   "id": "ll-27-mcq-011",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "البيع بحسب المادة ٤١٨ نقل ملكية شيء مقابل:",
+   "options": [
+    "خدمة",
+    "إيجار",
+    "ثمن نقدي",
+    "هبة"
+   ],
+   "correct_index": 2,
+   "explanation": "نص المادة."
+  },
+  {
+   "id": "ll-27-mcq-012",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "سن الرشد في القانون المدني:",
+   "options": [
+    "ثماني عشرة سنة",
+    "إحدى وعشرون سنة ميلادية كاملة",
+    "ست عشرة سنة",
+    "خمس وعشرون سنة"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ٤٤."
+  },
+  {
+   "id": "ll-27-mcq-013",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "يتم العقد بحسب المادة ٨٩ بـ:",
+   "options": [
+    "تبادل إرادتين متطابقتين",
+    "تسجيله",
+    "إشهاره",
+    "حضور شاهدين"
+   ],
+   "correct_index": 0,
+   "explanation": "نص المادة."
+  },
+  {
+   "id": "ll-27-mcq-014",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "العقد شريعة المتعاقدين نصت عليه المادة:",
+   "options": [
+    "٨٩",
+    "٢١٨",
+    "٤١٨",
+    "١٤٧"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ١٤٧."
+  },
+  {
+   "id": "ll-27-mcq-015",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "الظرف الطارئ يجيز للقاضي:",
+   "options": [
+    "إلغاء العقد",
+    "رفع الثمن تلقائيًا",
+    "رد الالتزام المرهق إلى الحد المعقول",
+    "تغيير المحكمة"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ١٤٧ فقرة ثانية."
+  },
+  {
+   "id": "ll-27-mcq-016",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "صحيفة الدعوى تودع:",
+   "options": [
+    "مكتب المحضرين",
+    "قلم كتاب المحكمة",
+    "الشهر العقاري",
+    "مكتب الوزير"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ٦٣."
+  },
+  {
+   "id": "ll-27-mcq-017",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "عدد بيانات صحيفة الدعوى في المادة ٦٣:",
+   "options": [
+    "ستة",
+    "أربعة",
+    "ثمانية",
+    "ثلاثة"
+   ],
+   "correct_index": 0,
+   "explanation": "من ١ إلى ٦."
+  },
+  {
+   "id": "ll-27-mcq-018",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "الإعلان بصحيفة الدعوى يقوم به:",
+   "options": [
+    "المدعي",
+    "قلم الكتاب",
+    "المحكمة",
+    "قلم المحضرين"
+   ],
+   "correct_index": 3,
+   "explanation": "تسلم الصحيفة للمحضرين."
+  },
+  {
+   "id": "ll-27-mcq-019",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "الخطأ المرفقي ينسب إلى:",
+   "options": [
+    "الخصم",
+    "الشاهد",
+    "المرفق العام",
+    "الكاتب العدل"
+   ],
+   "correct_index": 2,
+   "explanation": "خطأ المرفق."
+  },
+  {
+   "id": "ll-27-mcq-020",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "صيغة المخاطبة تختلف بحسب:",
+   "options": [
+    "لون الورق",
+    "مرتبة المخاطب",
+    "عدد النسخ",
+    "اليوم"
+   ],
+   "correct_index": 1,
+   "explanation": "الخطاب الرسمي."
+  },
+  {
+   "id": "ll-27-mcq-021",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "الموطن المختار يجب أن يكون في:",
+   "options": [
+    "البلدة التي بها مقر المحكمة",
+    "أي بلدة",
+    "بلدة الخصم",
+    "بلدة الشهود"
+   ],
+   "correct_index": 0,
+   "explanation": "البيان الخامس."
+  },
+  {
+   "id": "ll-27-mcq-022",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "تاريخ تقديم الصحيفة هو البيان:",
+   "options": [
+    "الأول",
+    "الخامس",
+    "السادس",
+    "الثالث"
+   ],
+   "correct_index": 3,
+   "explanation": "نص البيان."
+  },
+  {
+   "id": "ll-27-mcq-023",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "التعويض الاتفاقي المبالغ فيه يجوز للقاضي:",
+   "options": [
+    "رفعه",
+    "إلغاء العقد",
+    "تخفيضه",
+    "إحالته للتحكيم"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ٢٢٤."
+  },
+  {
+   "id": "ll-27-mcq-024",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "الاتفاق الكامل في العقد يحد من:",
+   "options": [
+    "التوقيع",
+    "الاعتماد على وعود سابقة",
+    "عدد النسخ",
+    "اللغة"
+   ],
+   "correct_index": 1,
+   "explanation": "بند ختامي."
+  },
+  {
+   "id": "ll-27-mcq-025",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "الفرق بين المذكرة والالتماس:",
+   "options": [
+    "المذكرة تعرض موقفًا في نزاع، والالتماس يعيد النظر في أمر صدر",
+    "الاثنان يعيدان النظر",
+    "الالتماس يعرض موقفًا",
+    "المذكرة تصدر من الجهة"
+   ],
+   "correct_index": 0,
+   "explanation": "فرق جوهري."
+  },
+  {
+   "id": "ll-27-mcq-026",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "الفرق بين الفسخ والانفساخ:",
+   "options": [
+    "الانفساخ يحتاج حكمًا",
+    "الفسخ تلقائي",
+    "الاثنان بحكم إداري",
+    "الفسخ يطلبه الطرف بعد الإعذار، والانفساخ تلقائي"
+   ],
+   "correct_index": 3,
+   "explanation": "الفسخ فعل والانفساخ أثر."
+  },
+  {
+   "id": "ll-27-mcq-027",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "الفرق بين الإعذار والإخطار:",
+   "options": [
+    "لا فرق",
+    "الإخطار شرط للتعويض",
+    "الإعذار له أثر في استحقاق التعويض، والإخطار إبلاغ عام",
+    "الإعذار للمحكمة"
+   ],
+   "correct_index": 2,
+   "explanation": "الإعذار أثر قانوني."
+  },
+  {
+   "id": "ll-27-mcq-028",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "الفرق بين الظرف الطارئ والاستحالة:",
+   "options": [
+    "الأول ينهي العقد",
+    "الأول يرهق التنفيذ والثاني ينهيه",
+    "الثاني يزيد الثمن",
+    "لا فرق"
+   ],
+   "correct_index": 1,
+   "explanation": "المادتان ١٤٧ و١٥٩."
+  },
+  {
+   "id": "ll-27-mcq-029",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "الفرق بين الوقائع والأسانيد:",
+   "options": [
+    "الوقائع سرد والأسانيد حجة",
+    "الاثنان سرد",
+    "الأسانيد أسماء",
+    "الوقائع نصوص"
+   ],
+   "correct_index": 0,
+   "explanation": "الوقائع حقائق."
+  },
+  {
+   "id": "ll-27-mcq-030",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "الفرق بين الموطن الأصلي والموطن المختار:",
+   "options": [
+    "لا فرق",
+    "المختار أصلي دائمًا",
+    "الأصلي للمحكمة فقط",
+    "الأول محل الإقامة والثاني يختاره الشخص للإعلان"
+   ],
+   "correct_index": 3,
+   "explanation": "الموطن المختار تعيين."
+  },
+  {
+   "id": "ll-27-mcq-031",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "الفرق بين الشرط الجزائي والتعويض القضائي:",
+   "options": [
+    "الأول غير ملزم",
+    "الثاني محظور",
+    "الأول مقدّر في العقد والثاني يقدّره القاضي",
+    "لا فرق"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ٢٢٣."
+  },
+  {
+   "id": "ll-27-mcq-032",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "الفرق بين صحيفة الدعوى واللائحة التنفيذية:",
+   "options": [
+    "الاثنان تنظيم",
+    "الصحيفة إجراء افتتاحي واللائحة تنظيم",
+    "الصحيفة تنظيم",
+    "اللائحة تفتح الدعوى"
+   ],
+   "correct_index": 1,
+   "explanation": "فرق في الطبيعة."
+  },
+  {
+   "id": "ll-27-mcq-033",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "في عقد بيع أثاث تأخر البائع، فالتسلسل الصحيح:",
+   "options": [
+    "إخلال فإعذار فتنفيذ أو فسخ فتعويض",
+    "فسخ فإعذار",
+    "تعويض فإعذار",
+    "إعذار فتعويض فإخلال"
+   ],
+   "correct_index": 0,
+   "explanation": "ترتيب المادتين ١٥٧ و٢١٨."
+  },
+  {
+   "id": "ll-27-mcq-034",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "شركة توريد تأخرت شهرًا فأصدرت الجهة قرارًا بالفسخ دون إعذار، فالعيب:",
+   "options": [
+    "ذكر الغرامة",
+    "توقيع القرار",
+    "إخطار الشركة",
+    "الفسخ قبل الإعذار"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ١٥٧."
+  },
+  {
+   "id": "ll-27-mcq-035",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "غرامة وقعتها الجهة بلا نص في العقد ولا سند، فالعيب:",
+   "options": [
+    "الغرامة ممنوعة دائمًا",
+    "الغرامة من سلطة المحضر",
+    "الغرامة تحتاج سندًا اتفاقيًا أو نصًا",
+    "الغرامة رسم قضائي"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ٢٢٣."
+  },
+  {
+   "id": "ll-27-mcq-036",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "إذا استندت الجهة إلى لائحة تنفيذية تخالف القانون، فالأرجح:",
+   "options": [
+    "تصبح قانونًا",
+    "عدم الاعتداد بها في حدود المخالفة",
+    "تلغي العقد",
+    "توقف المحكمة"
+   ],
+   "correct_index": 1,
+   "explanation": "اللائحة لا تعلو على القانون."
+  },
+  {
+   "id": "ll-27-mcq-037",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ورقة سعودية عنوانها «لائحة دعوى»، فالمقصود:",
+   "options": [
+    "صحيفة الدعوى",
+    "لائحة تنفيذية",
+    "لائحة داخلية",
+    "قرار إداري"
+   ],
+   "correct_index": 0,
+   "explanation": "استعمال غير مصري."
+  },
+  {
+   "id": "ll-27-mcq-038",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "قرار إداري صدر بالفسخ، فالطريق الأول أمام الشركة:",
+   "options": [
+    "الاستئناف أمام محكمة الجنايات",
+    "الشكوى إلى النقابة",
+    "إعادة التسجيل",
+    "التماس إعادة النظر إلى الجهة"
+   ],
+   "correct_index": 3,
+   "explanation": "التماس إلى الجهة."
+  },
+  {
+   "id": "ll-27-mcq-039",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "مذكرة سردت الوقائع ونسيت الطلبات، فالأثر:",
+   "options": [
+    "تبطل الدعوى",
+    "تلغى الجلسة",
+    "لا يعرف القارئ المطلوب",
+    "تزيد الرسوم"
+   ],
+   "correct_index": 2,
+   "explanation": "الطلبات غاية المذكرة."
+  },
+  {
+   "id": "ll-27-mcq-040",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "بيانات صحيفة الدعوى الستة تشمل:",
+   "options": [
+    "اسم الشهود",
+    "الوقائع والطلبات والأسانيد",
+    "الرسوم",
+    "مدة الإيجار"
+   ],
+   "correct_index": 1,
+   "explanation": "البيان السادس."
+  },
+  {
+   "id": "ll-27-mcq-041",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "القيد في السجل يكون في:",
+   "options": [
+    "يوم تقديم الصحيفة",
+    "يوم الجلسة",
+    "آخر الشهر",
+    "بعد الإعلان"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ٦٧."
+  },
+  {
+   "id": "ll-27-mcq-042",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "العلم الكافي بالمبيع يتحقق بحسب المادة ٤١٩ بـ:",
+   "options": [
+    "رؤية المبيع فقط",
+    "سماع الوصف",
+    "توقيع شاهدين",
+    "بيان المبيع وأوصافه الأساسية بيانًا يمكن من تعرفه"
+   ],
+   "correct_index": 3,
+   "explanation": "نص المادة."
+  },
+  {
+   "id": "ll-27-mcq-043",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أهلية التعاقد الكاملة تحتاج:",
+   "options": [
+    "البلوغ فقط",
+    "شهادة",
+    "الرشد والعقل وعدم الحجر",
+    "موافقة الوالد"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ٤٤."
+  },
+  {
+   "id": "ll-27-mcq-044",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "تنفيذ العقد يجب أن يكون طبقًا لما اشتمل عليه وبطريقة تتفق مع:",
+   "options": [
+    "رأي البائع",
+    "حسن النية",
+    "العرف وحده",
+    "الشهود"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ١٤٨."
+  },
+  {
+   "id": "ll-27-mcq-045",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "اتفاق الطرفين على الفسخ التلقائي دون نص صريح على الإعفاء من الإعذار، فالأثر:",
+   "options": [
+    "الاتفاق صحيح لكن الإعذار يبقى لازمًا",
+    "الإعفاء يثبت ضمنًا",
+    "الاتفاق باطل",
+    "الفسخ لا يقع أبدًا"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ١٥٨."
+  },
+  {
+   "id": "ll-27-mcq-046",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "إذا أثبت المدين أن الدائن لم يلحقه ضرر، فالتعويض الاتفاقي:",
+   "options": [
+    "مستحق كاملًا",
+    "يضاعف",
+    "يحال للتحكيم",
+    "غير مستحق"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ٢٢٤."
+  },
+  {
+   "id": "ll-27-mcq-047",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "نفذ المدين جزءًا من الالتزام، فبحسب المادة ٢٢٤:",
+   "options": [
+    "التعويض كامل",
+    "التعويض يضاعف",
+    "يجوز للقاضي تخفيض التعويض",
+    "العقد باطل"
+   ],
+   "correct_index": 2,
+   "explanation": "الفقرة الثانية."
+  },
+  {
+   "id": "ll-27-mcq-048",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "الفرق بين صيغة المخاطبة والمذكرة:",
+   "options": [
+    "لا فرق",
+    "الأولى ألفاظ افتتاح الخطاب والثانية ورقة كاملة",
+    "المذكرة ألفاظ",
+    "الصيغة ورقة"
+   ],
+   "correct_index": 1,
+   "explanation": "فرق في المستوى."
+  },
+  {
+   "id": "ll-27-mcq-049",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "المذكرة التي تنقل النص دون ربطه بالواقعة، فالعيب:",
+   "options": [
+    "لم تبين وجه الانطباق",
+    "لم تذكر التاريخ",
+    "لم توقع",
+    "لم تذكر رقم الدعوى"
+   ],
+   "correct_index": 0,
+   "explanation": "الربط عمل الكاتب."
+  },
+  {
+   "id": "ll-27-mcq-050",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "صحيفة دعوى لم تذكر المحكمة، فالعيب أنها أغفلت:",
+   "options": [
+    "البيان الأول",
+    "البيان الثاني",
+    "البيان الخامس",
+    "البيان الرابع"
+   ],
+   "correct_index": 3,
+   "explanation": "تعيين الجهة."
+  },
+  {
+   "id": "ll-27-mcq-051",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "لائحة داخلية نظمت علاقة الهيئة بالأفراد خارجها، فالأرجح:",
+   "options": [
+    "لائحة تنفيذية صحيحة",
+    "صحيفة دعوى",
+    "خرجت عن نطاق التنظيم الداخلي",
+    "عقد إداري"
+   ],
+   "correct_index": 2,
+   "explanation": "لكل لائحة نطاق."
+  },
+  {
+   "id": "ll-27-mcq-052",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "العبارة «لا تعويض إلا بعد إعذار» تفيد أن الإعذار:",
+   "options": [
+    "شرط آمر",
+    "شرط قابل للاتفاق على خلافه",
+    "غير لازم أبدًا",
+    "للمحكمة وحدها"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ٢١٨."
+  },
+  {
+   "id": "ll-27-mcq-053",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "التعويض الاتفاقي يجوز تحديده في:",
+   "options": [
+    "العقد أو اتفاق لاحق",
+    "العقد فقط",
+    "حكم المحكمة",
+    "إقرار شاهد"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ٢٢٣."
+  },
+  {
+   "id": "ll-27-mcq-054",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "صحيفة دعوى ذكرت آخر موطن للمدعى عليه، فالمطلوب أن تبين:",
+   "options": [
+    "أنه مسافر",
+    "أنه مريض",
+    "أنه موظف",
+    "أن موطنه غير معلوم"
+   ],
+   "correct_index": 3,
+   "explanation": "البيان الثاني."
+  },
+  {
+   "id": "ll-27-mcq-055",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "مذكرة بلا توقيع، فالعيب في:",
+   "options": [
+    "الرسوم",
+    "الاختصاص",
+    "نسبة الورقة إلى مقدمها",
+    "الطلبات"
+   ],
+   "correct_index": 2,
+   "explanation": "التوقيع إثبات."
+  },
+  {
+   "id": "ll-27-mcq-056",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "الفرق بين الاتفاق الكامل وقابلية الفصل:",
+   "options": [
+    "لا فرق",
+    "الأول يحد الوعود السابقة والثاني يحفظ بقية العقد من بطلان بند",
+    "الأول يحفظ العقد",
+    "الثاني يحد الوعود"
+   ],
+   "correct_index": 1,
+   "explanation": "بندان مختلفان."
+  },
+  {
+   "id": "ll-27-mcq-057",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "الفرق بين القرار الإداري والحكم القضائي:",
+   "options": [
+    "الأول تصدره جهة إدارة والثاني محكمة",
+    "الاثنان من المحكمة",
+    "القرار من المحضر",
+    "الحكم من الوزير"
+   ],
+   "correct_index": 0,
+   "explanation": "جهة الإصدار."
+  },
+  {
+   "id": "ll-27-mcq-058",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "الفرق بين المذكرة التعقيبية ومذكرة الدفاع:",
+   "options": [
+    "لا فرق",
+    "التعقيبية تفتح الدعوى",
+    "الدفاع يرد على الخصم",
+    "التعقيبية ترد على مذكرة الخصم"
+   ],
+   "correct_index": 3,
+   "explanation": "نوعان من المذكرات."
+  },
+  {
+   "id": "ll-27-mcq-059",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "الفرق بين البيان الثالث والخامس في الصحيفة:",
+   "options": [
+    "الثالث الموطن",
+    "الخامس التاريخ",
+    "الثالث تاريخ التقديم والخامس الموطن المختار",
+    "لا فرق"
+   ],
+   "correct_index": 2,
+   "explanation": "تمييز البيانات."
+  },
+  {
+   "id": "ll-27-mcq-060",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "طلب غير معين في المذكرة مثل «بما يلزم»، فالعيب:",
+   "options": [
+    "طويل",
+    "لا يمكن الحكم به",
+    "بلا رقم",
+    "بلا تاريخ"
+   ],
+   "correct_index": 1,
+   "explanation": "تعيين الطلب."
+  },
+  {
+   "id": "ll-27-mcq-061",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "تأخرت شركة توريد شهرًا فأعذرتها الجهة ثم فسخت العقد ووقعت غرامة، فالخطوة السليمة:",
+   "options": [
+    "الفسخ بعد الإعذار مع مراعاة نص الشرط الجزائي",
+    "الفسخ قبل الإعذار",
+    "الغرامة بلا نص",
+    "إحالة الأمر للمحضرين"
+   ],
+   "correct_index": 0,
+   "explanation": "المادتان ١٥٧ و٢٢٣."
+  },
+  {
+   "id": "ll-27-mcq-062",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "شرط جزائي بمائة ألف عن كل يوم تأخير وأجر شهري خمسة آلاف، فبحسب المادة ٢٢٤:",
+   "options": [
+    "مستحق كاملًا",
+    "باطل دائمًا",
+    "يضاعف",
+    "يجوز للقاضي تخفيضه إن كان مبالغًا فيه"
+   ],
+   "correct_index": 3,
+   "explanation": "التخفيض القضائي."
+  },
+  {
+   "id": "ll-27-mcq-063",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "اتفاق لاحق يمنع القاضي من تخفيض الشرط الجزائي، فالحكم:",
+   "options": [
+    "صحيح",
+    "قابل للإبطال",
+    "باطل",
+    "يحتاج تصديقًا"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ٢٢٤ فقرة أخيرة."
+  },
+  {
+   "id": "ll-27-mcq-064",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "احترق المبيع قبل التسليم بلا فعل من البائع، فبحسب المادة ١٥٩:",
+   "options": [
+    "يبقى العقد",
+    "ينفسخ العقد تلقائيًا وتنقضي الالتزامات المقابلة",
+    "يزيد الثمن",
+    "يحل القاضي محله"
+   ],
+   "correct_index": 1,
+   "explanation": "الاستحالة."
+  },
+  {
+   "id": "ll-27-mcq-065",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "ارتفعت أسعار مواد البناء ارتفاعًا استثنائيًا عامًا غير متوقع، فالأثر:",
+   "options": [
+    "يجوز للقاضي رد الالتزام المرهق إلى الحد المعقول",
+    "ينفسخ العقد",
+    "يبطل السعر",
+    "تلغى اللائحة"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ١٤٧ فقرة ثانية."
+  },
+  {
+   "id": "ll-27-mcq-066",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "شركة أقامت دعوى بلا بيان وقائع ولا طلبات، فالعيب:",
+   "options": [
+    "إغفال البيان الثالث",
+    "إغفال البيان الرابع",
+    "إغفال البيان الأول",
+    "إغفال البيان السادس من المادة ٦٣"
+   ],
+   "correct_index": 3,
+   "explanation": "البيان السادس."
+  },
+  {
+   "id": "ll-27-mcq-067",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "قدمت الصحيفة يومًا وقيدت في اليوم التالي، فالمخالف:",
+   "options": [
+    "المادة ٦٣",
+    "المادة ٢١٨",
+    "المادة ٦٧ التي توجب القيد في يوم التقديم",
+    "المادة ٤١٩"
+   ],
+   "correct_index": 2,
+   "explanation": "القيد في يوم التقديم."
+  },
+  {
+   "id": "ll-27-mcq-068",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "مذكرة دفاع قدمت أسانيدها قبل وقائعها، فالأثر:",
+   "options": [
+    "تبطل المذكرة",
+    "يصعب متابعة الحجة",
+    "تلغى الجلسة",
+    "تزيد الرسوم"
+   ],
+   "correct_index": 1,
+   "explanation": "الترتيب يخدم الفهم."
+  },
+  {
+   "id": "ll-27-mcq-069",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "قرار إداري بالغرامة بلا نص في العقد ولا في لائحة منشورة، فالأرجح:",
+   "options": [
+    "القرار يحتاج سندًا قانونيًا",
+    "القرار صحيح دائمًا",
+    "الغرامة رسم",
+    "الغرامة تعويض قضائي"
+   ],
+   "correct_index": 0,
+   "explanation": "السند شرط."
+  },
+  {
+   "id": "ll-27-mcq-070",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "لائحة تنفيذية أضافت التزامًا جديدًا لم يقرره القانون، فالأثر الأرجح:",
+   "options": [
+    "تصبح قانونًا",
+    "تلغي القانون",
+    "توقف المحكمة",
+    "عدم الاعتداد بها في حدود المخالفة"
+   ],
+   "correct_index": 3,
+   "explanation": "اللائحة تنفذ لا تنشئ."
+  },
+  {
+   "id": "ll-27-mcq-071",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "مذكرة اعتمدت على مبدأ قضائي بلا رقم حكم، فالعيب:",
+   "options": [
+    "المبدأ ممنوع",
+    "المذكرة تصبح لائحة",
+    "السند غير قابل للتحقق",
+    "الطلب يسقط"
+   ],
+   "correct_index": 2,
+   "explanation": "السند يحتاج تعيينًا."
+  },
+  {
+   "id": "ll-27-mcq-072",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "موظف وقع عقد توريد باسم الشركة بغير تفويض، فالإشكال:",
+   "options": [
+    "الثمن",
+    "نسبة العقد إلى غير من أراده",
+    "المدة",
+    "التحكيم"
+   ],
+   "correct_index": 1,
+   "explanation": "بند الأطراف."
+  },
+  {
+   "id": "ll-27-mcq-073",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "باع شخص سيارة ووصفها «بحالة جيدة» فقط، فالإشكال:",
+   "options": [
+    "قد لا يحقق العلم الكافي بالمادة ٤١٩",
+    "العقد باطل",
+    "البيع ممنوع",
+    "الثمن يجب أن يكون نقديًا"
+   ],
+   "correct_index": 0,
+   "explanation": "الأوصاف الأساسية."
+  },
+  {
+   "id": "ll-27-mcq-074",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "صحيفة دعوى لم تذكر من يمثل المدعي مع أن له ممثلًا، فالعيب في:",
+   "options": [
+    "البيان الثاني",
+    "البيان الرابع",
+    "البيان السادس",
+    "البيان الأول"
+   ],
+   "correct_index": 3,
+   "explanation": "نص البيان الأول."
+  },
+  {
+   "id": "ll-27-mcq-075",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "مذكرة طلبت من رئيس الجهة إلغاء قرار، فالأصل أن تعين:",
+   "options": [
+    "الشهود",
+    "الرسوم",
+    "القرار ورقمه وتاريخه وسبب الطلب",
+    "المحكمة"
+   ],
+   "correct_index": 2,
+   "explanation": "تعيين المطلوب."
+  },
+  {
+   "id": "ll-27-mcq-076",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "حالة: مدين أثبت أن الدائن لم يلحقه ضرر من التأخير، فالتعويض الاتفاقي:",
+   "options": [
+    "يستحق كاملًا",
+    "لا يستحق",
+    "يستحق نصفه",
+    "يضاعف"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ٢٢٤ فقرة أولى."
+  },
+  {
+   "id": "ll-27-mcq-077",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "حالة: مشترٍ يبلغ تسعة عشر عامًا أبرم بيعًا كبيرًا، فالإشكال في:",
+   "options": [
+    "أهليته لأن سن الرشد إحدى وعشرون سنة",
+    "محل العقد",
+    "الثمن",
+    "التحكيم"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ٤٤."
+  },
+  {
+   "id": "ll-27-mcq-078",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "حالة: عقد بيع أثاث ذكر الثمن والتسليم ولم يذكر شرطًا جزائيًا فتأخر البائع، فالتعويض:",
+   "options": [
+    "غير مستحق أبدًا",
+    "مستحق تلقائيًا",
+    "يبطل العقد",
+    "يقدّره القاضي ولا يستحق إلا بعد الإعذار"
+   ],
+   "correct_index": 3,
+   "explanation": "المادتان ٢١٨ و٢٢٤."
+  },
+  {
+   "id": "ll-27-mcq-079",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "حالة: عقد بلغتين ونصان مختلفان في الميعاد، فأول ما يرجع إليه:",
+   "options": [
+    "بند التعريفات",
+    "بند التوقيعات",
+    "بند اللغة والنص المعتمد",
+    "بند المدة"
+   ],
+   "correct_index": 2,
+   "explanation": "بند ختامي."
+  },
+  {
+   "id": "ll-27-mcq-080",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "حالة: عرض فني بمدة ستين يومًا ونص رئيسي بثلاثين، فأول مرجع:",
+   "options": [
+    "بند الفحص",
+    "بند ترتيب الأولوية",
+    "بند التحكيم",
+    "بند الإخطار"
+   ],
+   "correct_index": 1,
+   "explanation": "الأولوية تحسم."
+  },
+  {
+   "id": "ll-27-mcq-081",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "حالة: موكل يريد إعادة النظر في قرار إداري صدر ضده، فالأقرب:",
+   "options": [
+    "التماس إلى الجهة التي أصدرت القرار",
+    "مذكرة تعقيبية",
+    "صحيفة دعوى جديدة",
+    "لائحة داخلية"
+   ],
+   "correct_index": 0,
+   "explanation": "طبيعة الالتماس."
+  },
+  {
+   "id": "ll-27-mcq-082",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "عبارة «يُكتب المدَّعِي بالألف المقصورة لأنه من رُفعت عليه الدعوى»:",
+   "options": [
+    "صحيحة",
+    "خطأ في الكتابة فقط",
+    "خطأ في المعنى فقط",
+    "خطأ مرتين: الكتابة بالياء والصواب أنه من رفع الدعوى"
+   ],
+   "correct_index": 3,
+   "explanation": "المدَّعِي اسم فاعل بالياء."
+  },
+  {
+   "id": "ll-27-mcq-083",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "المادة ٢١٨ بعبارة «ما لم ينص على غير ذلك» تجعل الإعذار:",
+   "options": [
+    "شرطًا آمرًا",
+    "غير لازم",
+    "شرطًا قابلًا للاتفاق على خلافه",
+    "من سلطة المحكمة"
+   ],
+   "correct_index": 2,
+   "explanation": "النص يترك المجال."
+  },
+  {
+   "id": "ll-27-mcq-084",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "بطلان الاتفاق المخالف للمادتين ٢٢٤/١ و٢٢٤/٢ يعني:",
+   "options": [
+    "التعويض الاتفاقي محظور",
+    "لا يجوز منع التخفيض القضائي بالاتفاق",
+    "التخفيض إلزامي",
+    "العقد باطل"
+   ],
+   "correct_index": 1,
+   "explanation": "الفقرة الأخيرة."
+  },
+  {
+   "id": "ll-27-mcq-085",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "الانفساخ في المادة ١٥٩ لا يحتاج حكمًا لأنه:",
+   "options": [
+    "أثر تلقائي لاستحالة التنفيذ",
+    "إجراء إداري",
+    "قرار تحكيمي",
+    "اتفاق لاحق"
+   ],
+   "correct_index": 0,
+   "explanation": "بخلاف الفسخ."
+  },
+  {
+   "id": "ll-27-mcq-086",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "في غير حالة المادة ١٤٧ فقرة ثانية:",
+   "options": [
+    "يجوز دائمًا",
+    "يجوز بطلب الخصم",
+    "يجوز بطلب الشهود",
+    "لا يجوز للقاضي تعديل العقد لمجرد تغير الظروف"
+   ],
+   "correct_index": 3,
+   "explanation": "التعديل استثناء."
+  },
+  {
+   "id": "ll-27-mcq-087",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "بنود العقد الشائعة التي عرضناها (التعريفات، الأولوية، الاتفاق الكامل) مصدرها:",
+   "options": [
+    "قانون مدني",
+    "قرار وزاري",
+    "عرف صياغة من دليل منشور لا نص قانوني",
+    "حكم دستوري"
+   ],
+   "correct_index": 2,
+   "explanation": "التمييز بين العرف والنص."
+  },
+  {
+   "id": "ll-27-mcq-088",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "إحالة المادة ٢٢٣ في النص المنشور إلى المواد من ٢١٥ إلى ٢٢٠ تستوجب:",
+   "options": [
+    "الاعتماد كما هي",
+    "التحقق من النسخة الرسمية قبل الاعتماد",
+    "تصحيحها بصمت",
+    "إهمالها"
+   ],
+   "correct_index": 1,
+   "explanation": "احتمال خطأ مطبعي."
+  },
+  {
+   "id": "ll-27-mcq-089",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "مذكرة بلا طلبات ولا توقيع:",
+   "options": [
+    "لا تصلح ورقة إجرائية لغياب عنصرين جوهريين",
+    "صحيحة",
+    "لائحة تنفيذية",
+    "صحيفة دعوى"
+   ],
+   "correct_index": 0,
+   "explanation": "غياب جوهري."
+  },
+  {
+   "id": "ll-27-mcq-090",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "مراجعة هذا الدرس تغطي:",
+   "options": [
+    "المنهج كله",
+    "دروس النظرية فقط",
+    "دروس المرافعات فقط",
+    "الدروس من العشرين إلى السادس والعشرين والمواد المتحقق منها"
+   ],
+   "correct_index": 3,
+   "explanation": "حدود المراجعة مصرح بها."
+  },
+  {
+   "id": "ll-27-tf-01",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "المدَّعِي يكتب بالياء لأنه من رفع الدعوى.",
+   "correct": true,
+   "explanation": "اسم فاعل."
+  },
+  {
+   "id": "ll-27-tf-02",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "المدَّعَى عليه يكتب بالألف المقصورة.",
+   "correct": true,
+   "explanation": "اسم مفعول."
+  },
+  {
+   "id": "ll-27-tf-03",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "لا تعويض إلا بعد إعذار ما لم ينص على غير ذلك.",
+   "correct": true,
+   "explanation": "المادة ٢١٨."
+  },
+  {
+   "id": "ll-27-tf-04",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "الشرط الجزائي اتفاق على تقدير التعويض مقدمًا.",
+   "correct": true,
+   "explanation": "المادة ٢٢٣."
+  },
+  {
+   "id": "ll-27-tf-05",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "الفسخ يطلبه الطرف بعد الإعذار.",
+   "correct": true,
+   "explanation": "المادة ١٥٧."
+  },
+  {
+   "id": "ll-27-tf-06",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "الانفساخ أثر تلقائي لاستحالة التنفيذ.",
+   "correct": true,
+   "explanation": "المادة ١٥٩."
+  },
+  {
+   "id": "ll-27-tf-07",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "اللائحة التنفيذية في مصر صحيفة دعوى.",
+   "correct": false,
+   "explanation": "تنظيم."
+  },
+  {
+   "id": "ll-27-tf-08",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "الالتماس يعيد النظر في أمر صدر.",
+   "correct": true,
+   "explanation": "طبيعته."
+  },
+  {
+   "id": "ll-27-tf-09",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "المذكرة تنتهي بالطلبات.",
+   "correct": true,
+   "explanation": "غايتها."
+  },
+  {
+   "id": "ll-27-tf-10",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "صحيفة الدعوى تودع قلم كتاب المحكمة.",
+   "correct": true,
+   "explanation": "المادة ٦٣."
+  },
+  {
+   "id": "ll-27-tf-11",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "عدد بيانات صحيفة الدعوى ستة.",
+   "correct": true,
+   "explanation": "من ١ إلى ٦."
+  },
+  {
+   "id": "ll-27-tf-12",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "سن الرشد ثماني عشرة سنة.",
+   "correct": false,
+   "explanation": "إحدى وعشرون."
+  },
+  {
+   "id": "ll-27-tf-13",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "العقد شريعة المتعاقدين في المادة ١٤٧.",
+   "correct": true,
+   "explanation": "نص المادة."
+  },
+  {
+   "id": "ll-27-tf-14",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "الخطأ المرفقي ينسب إلى المرفق العام.",
+   "correct": true,
+   "explanation": "خطأ المرفق."
+  },
+  {
+   "id": "ll-27-tf-15",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "بند الاتفاق الكامل يحد من الاعتماد على وعود سابقة.",
+   "correct": true,
+   "explanation": "بند ختامي."
+  },
+  {
+   "id": "ll-27-tf-16",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "قلم المحضرين هو من يعلن صحيفة الدعوى.",
+   "correct": true,
+   "explanation": "المادة ٦٧."
+  },
+  {
+   "id": "ll-27-tf-17",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "المذكرة والالتماس يؤديان الوظيفة نفسها.",
+   "correct": false,
+   "explanation": "المذكرة تعرض والالتماس يعيد النظر."
+  },
+  {
+   "id": "ll-27-tf-18",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الظرف الطارئ ينهي العقد كالاستحالة.",
+   "correct": false,
+   "explanation": "يرهق التنفيذ فقط."
+  },
+  {
+   "id": "ll-27-tf-19",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الإعذار والإخطار لفظان لمعنى واحد.",
+   "correct": false,
+   "explanation": "الإعذار له أثر في التعويض."
+  },
+  {
+   "id": "ll-27-tf-20",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الوقائع سرد والأسانيد حجة.",
+   "correct": true,
+   "explanation": "فرق جوهري."
+  },
+  {
+   "id": "ll-27-tf-21",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الموطن المختار يختاره الشخص للإعلان.",
+   "correct": true,
+   "explanation": "تعيين."
+  },
+  {
+   "id": "ll-27-tf-22",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الشرط الجزائي والتعويض القضائي شيء واحد.",
+   "correct": false,
+   "explanation": "الأول مقدّر والثاني يقدّره القاضي."
+  },
+  {
+   "id": "ll-27-tf-23",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "«لائحة دعوى» استعمال سعودي بمعنى صحيفة الدعوى.",
+   "correct": true,
+   "explanation": "غير مصري."
+  },
+  {
+   "id": "ll-27-tf-24",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "صحيفة الدعوى تشتمل على الوقائع والطلبات والأسانيد.",
+   "correct": true,
+   "explanation": "البيان السادس."
+  },
+  {
+   "id": "ll-27-tf-25",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "القيد في السجل يكون في يوم تقديم الصحيفة.",
+   "correct": true,
+   "explanation": "المادة ٦٧."
+  },
+  {
+   "id": "ll-27-tf-26",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "العلم الكافي بالمبيع يتحقق بذكر أوصافه الأساسية.",
+   "correct": true,
+   "explanation": "المادة ٤١٩."
+  },
+  {
+   "id": "ll-27-tf-27",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "تنفيذ العقد يجب أن يتفق مع حسن النية.",
+   "correct": true,
+   "explanation": "المادة ١٤٨."
+  },
+  {
+   "id": "ll-27-tf-28",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "اتفاق الفسخ التلقائي يعفي من الإعذار دون نص صريح.",
+   "correct": false,
+   "explanation": "الصراحة مطلوبة."
+  },
+  {
+   "id": "ll-27-tf-29",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "إذا أثبت المدين عدم الضرر فلا تعويض اتفاقي.",
+   "correct": true,
+   "explanation": "المادة ٢٢٤."
+  },
+  {
+   "id": "ll-27-tf-30",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "نفاذ جزء من الالتزام يجيز تخفيض التعويض.",
+   "correct": true,
+   "explanation": "المادة ٢٢٤."
+  },
+  {
+   "id": "ll-27-tf-31",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الموطن المختار مطلوب دائمًا.",
+   "correct": false,
+   "explanation": "مقيد بعدم وجود موطن."
+  },
+  {
+   "id": "ll-27-tf-32",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "البيان الثالث هو تاريخ تقديم الصحيفة.",
+   "correct": true,
+   "explanation": "نص البيان."
+  },
+  {
+   "id": "ll-27-tf-33",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "التعويض الاتفاقي لا يجوز تحديده في اتفاق لاحق.",
+   "correct": false,
+   "explanation": "المادة ٢٢٣ تجيزه."
+  },
+  {
+   "id": "ll-27-tf-34",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "اللائحة الداخلية تنظم العمل داخل جهة.",
+   "correct": true,
+   "explanation": "تنظيم داخلي."
+  },
+  {
+   "id": "ll-27-tf-35",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "مذكرة بلا توقيع تبقى منسوبة إلى مقدمها.",
+   "correct": false,
+   "explanation": "التوقيع إثبات."
+  },
+  {
+   "id": "ll-27-tf-36",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "طلب غير معين يمكن الحكم به.",
+   "correct": false,
+   "explanation": "لا بد من التعيين."
+  },
+  {
+   "id": "ll-27-tf-37",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "القرار الإداري تصدره جهة إدارة.",
+   "correct": true,
+   "explanation": "جهة الإصدار."
+  },
+  {
+   "id": "ll-27-tf-38",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "المذكرة التعقيبية ترد على مذكرة الخصم.",
+   "correct": true,
+   "explanation": "نوع من المذكرات."
+  },
+  {
+   "id": "ll-27-tf-39",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "بند قابلية الفصل يحفظ بقية العقد إذا بطل بند.",
+   "correct": true,
+   "explanation": "حماية الاستمرار."
+  },
+  {
+   "id": "ll-27-tf-40",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الإحالة في المادة ٢٢٣ إلى المواد من ٢١٥ إلى ٢٢٠ موضع تحقق.",
+   "correct": true,
+   "explanation": "احتمال خطأ مطبعي."
+  },
+  {
+   "id": "ll-27-tf-41",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "الفسخ قبل الإعذار صحيح.",
+   "correct": false,
+   "explanation": "المادة ١٥٧."
+  },
+  {
+   "id": "ll-27-tf-42",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "غرامة توقعها جهة إدارية بلا سند في العقد ولا نص صحيحة.",
+   "correct": false,
+   "explanation": "تحتاج سندًا."
+  },
+  {
+   "id": "ll-27-tf-43",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "لائحة تنفيذية تخالف القانون يعتد بها في حدود المخالفة.",
+   "correct": false,
+   "explanation": "لا تعلو على القانون."
+  },
+  {
+   "id": "ll-27-tf-44",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "إغفال البيان السادس عيب في صحيفة الدعوى.",
+   "correct": true,
+   "explanation": "الوقائع والطلبات والأسانيد."
+  },
+  {
+   "id": "ll-27-tf-45",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "تقديم الأسانيد قبل الوقائع يسهل المتابعة.",
+   "correct": false,
+   "explanation": "السند يسبق ما يسنده."
+  },
+  {
+   "id": "ll-27-tf-46",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "مذكرة اعتمدت على مبدأ بلا رقم حكم تبقى قابلة للتحقق.",
+   "correct": false,
+   "explanation": "تحتاج تعيينًا."
+  },
+  {
+   "id": "ll-27-tf-47",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "الاستحالة المؤقتة تنفسخ بها العقد نهائيًا.",
+   "correct": false,
+   "explanation": "الأصل توقف التنفيذ."
+  },
+  {
+   "id": "ll-27-tf-48",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "اتفاق لاحق يمنع تخفيض الشرط الجزائي صحيح.",
+   "correct": false,
+   "explanation": "باطل."
+  },
+  {
+   "id": "ll-27-tf-49",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "وصف المبيع «بحالة جيدة» يحقق العلم الكافي دائمًا.",
+   "correct": false,
+   "explanation": "قد لا يحقق الأوصاف."
+  },
+  {
+   "id": "ll-27-tf-50",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "من يبلغ تسعة عشر عامًا كامل الأهلية.",
+   "correct": false,
+   "explanation": "سن الرشد إحدى وعشرون."
+  },
+  {
+   "id": "ll-27-tf-51",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "تعارض النص الرئيسي والعرض الفني يحسمه بند الأولوية.",
+   "correct": true,
+   "explanation": "أول مرجع."
+  },
+  {
+   "id": "ll-27-tf-52",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "مذكرة إدارية تطلب إلغاء قرار يجب أن تعينه برقمه وتاريخه.",
+   "correct": true,
+   "explanation": "تعيين المطلوب."
+  },
+  {
+   "id": "ll-27-tf-53",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "قلم الكتاب يثبت تاريخ الجلسة في أصل الصحيفة وصورها.",
+   "correct": true,
+   "explanation": "المادة ٦٧."
+  },
+  {
+   "id": "ll-27-tf-54",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "مراجعة هذا الدرس تغطي بنوك أسئلة الدروس من الأول إلى التاسع عشر.",
+   "correct": false,
+   "explanation": "لم تراجع."
+  },
+  {
+   "id": "ll-27-tf-55",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "عبارة «المدَّعِي بالألف المقصورة لأنه من رفعت عليه الدعوى» صحيحة.",
+   "correct": false,
+   "explanation": "خطأ في الكتابة والمعنى."
+  },
+  {
+   "id": "ll-27-tf-56",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "الإعذار شرط آمر لا يجوز الاتفاق على مخالفته.",
+   "correct": false,
+   "explanation": "المادة ٢١٨ تفتح الباب."
+  },
+  {
+   "id": "ll-27-tf-57",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "الانفساخ يحتاج حكمًا قضائيًا كالفسخ.",
+   "correct": false,
+   "explanation": "تلقائي."
+  },
+  {
+   "id": "ll-27-tf-58",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "للقاضي تعديل العقد لمجرد تغير الظروف خارج المادة ١٤٧ فقرة ثانية.",
+   "correct": false,
+   "explanation": "التعديل استثناء."
+  },
+  {
+   "id": "ll-27-tf-59",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "بنود العقد الشائعة في الدرس الخامس والعشرين نص قانوني ملزم.",
+   "correct": false,
+   "explanation": "عرف صياغة."
+  },
+  {
+   "id": "ll-27-tf-60",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "حدود هذه المراجعة مصرح بها في الدرس نفسه.",
+   "correct": true,
+   "explanation": "تغطي ٢٠ إلى ٢٦."
+  }
+ ]
+}

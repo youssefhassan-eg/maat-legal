@@ -7,13 +7,13 @@ package com.maat.legal.util
  * and on the user's query, so both sides are always compared in the same form.
  *
  * Rules:
- *  - remove tashkeel (harakat), Quranic marks and tatweel
- *  - unify alef forms  أ إ آ ٱ  -> ا
- *  - unify hamza carriers  ؤ -> و ,  ئ -> ي
- *  - unify alef maqsura  ى -> ي
- *  - unify ta marbuta  ة -> ه
- *  - convert Arabic-Indic digits ٠-٩ and Persian digits ۰-۹ to ASCII 0-9
- *  - collapse whitespace
+ * - remove tashkeel (harakat), Quranic marks and tatweel
+ * - unify alef forms أ إ آ ٱ -> ا
+ * - unify hamza carriers ؤ -> و , ئ -> ي
+ * - unify alef maqsura ى -> ي
+ * - unify ta marbuta ة -> ه
+ * - convert Arabic-Indic digits ٩-٠ and Persian digits ۰-۹ to ASCII 0-9
+ * - collapse whitespace
  */
 object ArabicTextNormalizer {
 
@@ -34,15 +34,15 @@ object ArabicTextNormalizer {
     }
 
     private fun normalizeChar(c: Char): Char = when (c) {
-        '\u0623', '\u0625', '\u0622', '\u0671' -> '\u0627'      // أ إ آ ٱ -> ا
-        '\u0624' -> '\u0648'                                     // ؤ -> و
-        '\u0626', '\u0649' -> '\u064A'                           // ئ ى -> ي
-        '\u0629' -> '\u0647'                                     // ة -> ه
-        in '\u0660'..'\u0669' -> ('0' + (c - '\u0660'))          // ٠-٩
-        in '\u06F0'..'\u06F9' -> ('0' + (c - '\u06F0'))          // ۰-۹
+        '\u0623', '\u0625', '\u0622', '\u0671' -> '\u0627' // أ إ آ ٱ -> ا
+        '\u0624' -> '\u0648' // ؤ -> و
+        '\u0626', '\u0649', '\u06CC' -> '\u064A' // ئ ى ی -> ي
+        '\u06A9' -> '\u0643' // ک -> ك
+        '\u0629' -> '\u0647' // ة -> ه
+        in '\u0660'..'\u0669' -> ('0' + (c - '\u0660')) // ٩-٠
+        in '\u06F0'..'\u06F9' -> ('0' + (c - '\u06F0')) // ۰-۹
         else -> c
     }
-
     /** ASCII digits only, so "٥٣" and "53" both become "53". */
     fun digitsOnly(input: String?): String {
         if (input.isNullOrEmpty()) return ""
@@ -86,7 +86,60 @@ object ArabicTextNormalizer {
         if (key.isEmpty()) return false
         if (key.none { it in '0'..'9' }) return false
         val rest = key.filter { it !in '0'..'9' }
-        return rest.isEmpty() || rest == "\u0645\u0643\u0631\u0631"   // "مكرر"
+        // «50 مكرر» و«05 مكررًا» و«05 مكررا» رقم مادة واحد: التنوين بيتشال في التطبيع،
+        // والألف اللي بعده بتفضل، فبتتشال هنا كمان.
+        // "50 مكرر", "05 مكررًا" and "50 مكررا" are one article number: normalization drops the
+        // tanween but keeps the alef that follows it, so the alef is dropped here too.
+        return rest.isEmpty() || rest.trimEnd('\u0627') == "\u0645\u0643\u0631\u0631" //
+"مكرر"
+    }
+
+    /**
+     * A run of the same letter read once: "الموووت" -> "الموت", "قتتل" -> "قتل".
+     * A common typing slip is holding a letter too long; the stored text holds the
+     * letter once, so the query's extra copies are collapsed before matching.
+     */
+    fun collapseRepeatedLetters(word: String): String {
+        if (word.length < 2) return word
+        val sb = StringBuilder(word.length)
+        var last = '\u0000'
+        for (c in word) {
+            if (c != last) sb.append(c)
+            last = c
+        }
+        return sb.toString()
+    }
+
+    /**
+     * The plausible intended spellings behind a held-too-long letter, the word itself
+     * not included. "محرررا" could be "محررا" (one ر held) and "الموووت" could be
+     * "الموت" (the whole run held), so the list carries the full collapse plus the
+     * word with each run shortened by one letter, and nothing that changes nothing.
+     * A legal double letter ("الاعتباريين" with يي) survives because its runs are
+     * shortened one at a time, never all at once.
+     */
+    fun repeatedLetterVariants(word: String): List<String> {
+        if (word.length < 2) return emptyList()
+        val runs = ArrayList<Int>() // start index of each run of 2+
+        var i = 0
+        while (i < word.length) {
+            var j = i + 1
+            while (j < word.length && word[j] == word[i]) j++
+            if (j - i >= 2) runs.add(i)
+            i = j
+        }
+        if (runs.isEmpty()) return emptyList()
+        val out = LinkedHashSet<String>()
+        val collapsed = collapseRepeatedLetters(word)
+        if (collapsed.length >= 2) out.add(collapsed)
+        for (start in runs.take(3)) {
+            var end = start + 1
+            while (end < word.length && word[end] == word[start]) end++
+            val v = word.substring(0, start) + word.substring(start + 1)
+            if (v.length >= 2) out.add(v)
+        }
+        out.remove(word)
+        return out.take(4)
     }
 
     /** Fills {{PLACEHOLDER}} slots. Unknown keys are left untouched so nothing silently disappears. */

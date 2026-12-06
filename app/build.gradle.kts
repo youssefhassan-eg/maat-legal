@@ -2,6 +2,9 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("com.google.gms.google-services")
+    id("org.jetbrains.kotlin.plugin.compose")
+    id("com.google.devtools.ksp")
+    id("com.google.dagger.hilt.android")
 }
 
 android {
@@ -12,23 +15,71 @@ android {
         applicationId = "com.maat.legal"
         minSdk = 24
         targetSdk = 36
-        versionCode = 17
-        versionName = "0.1.16-debug"
+        // رقم الإصدار هو المصدر الوحيد، والاسم بيتولد منه فمش ممكن يتفرقوا.
+        // The version code is the only source; the name is derived from it so they cannot drift.
+        versionCode = 29
+        versionName = "0.1." + versionCode
+
+        ndk {
+            // Both phone ABIs: a family member's device is 32-bit, so armeabi-v7a must ship.
+            // x86/x86_64 are dropped (~57 MB unpacked); no phone uses them.
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        }
+    }
+
+    // التوقيع بيجي من متغيرات بيئة وقت النشر، ومفيش أي مفتاح في المستودع.
+    // The release is signed from environment variables at publish time; no key lives in the repo.
+    // لما MAAT_KEYSTORE_PATH يكون فاضي، نسخة الإصدار بتتبني غير موقّعة ولا بيفشل البناء.
+    // When MAAT_KEYSTORE_PATH is empty the release builds unsigned and nothing fails.
+    signingConfigs {
+        create("publish") {
+            val storePath = System.getenv("MAAT_KEYSTORE_PATH")
+            if (!storePath.isNullOrBlank()) {
+                storeFile = file(storePath)
+                storePassword = System.getenv("MAAT_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("MAAT_KEY_ALIAS")
+                keyPassword = System.getenv("MAAT_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8: تصغير الكود وإخفاء الأسماء، مع قواعد حفظ للي بيتنادى من الكود الأصلي أو بالانعكاس.
+            // R8: smaller code and obfuscation, with keep rules for what native code or reflection calls by name.
+            // R8 بيتشغل افتراضيًا، وبيتقفل بـ-Pmaat.noMinify لما جهاز البناء ميكونش عنده ذاكرة كفاية.
+            // R8 runs by default and is switched off with -Pmaat.noMinify on a low-memory builder.
+            isMinifyEnabled = !project.hasProperty("maat.noMinify")
+            isShrinkResources = !project.hasProperty("maat.noMinify")
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // التوقيع بيتطبق بس لما المفتاح يكون موجود في البيئة.
+            // Signing is applied only when the key is present in the environment.
+            if (!System.getenv("MAAT_KEYSTORE_PATH").isNullOrBlank()) {
+                signingConfig = signingConfigs.getByName("publish")
+            }
         }
     }
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        // جرة الاختبارات بتشتغل جوه ذاكرة محدودة، وبلا حدود واضحة بتتقتل (731) في نص الطقم.
+        // The test JVM runs inside a small memory box; with no explicit limits it gets killed (137)
+        // halfway through the suite.
+        unitTests.all {
+            // كل كلاس اختبار في جرة لوحده: الشاشات اللي بتسيب أنيميشن أو مؤقت شغال بتخلّي
+            // إسبريسو ما يوصلش للسكون، وده بيفصل الكلاسات عن بعض من غير ما نلمس تأكيدات.
+            // One JVM per test class: a screen that leaves an animation or timer running keeps
+            // Espresso from ever idling, and this separates the classes without touching assertions.
+            it.forkEvery = 1
+            it.maxHeapSize = "320m"
+            it.jvmArgs("-XX:MaxMetaspaceSize=160m", "-XX:+UseSerialGC")
+        }
     }
 
     buildFeatures {
         viewBinding = true
         buildConfig = true
+        compose = true
     }
 
     compileOptions {
@@ -51,9 +102,38 @@ dependencies {
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.recyclerview:recyclerview:1.3.2")
 
+    // Screens move to Jetpack Compose one at a time; the XML versions stay until each is proven.
+    implementation(platform("androidx.compose:compose-bom:2024.12.01"))
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("androidx.activity:activity-compose:1.9.3")
+    debugImplementation("androidx.compose.ui:ui-tooling")
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
+
+    // A once-a-day update check in the background, so a user who never opens the app still hears
+    // about a release. WorkManager only runs it when the phone has a network.
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
+
+    // Coroutines: الشغل في الخلفية بقى بـsuspend بدل Thread وHandler.
+    // Coroutines: background work is suspend-based instead of Thread and Handler.
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+
+    // Hilt: حقن التبعيات.
+    // Hilt: dependency injection.
+    implementation("com.google.dagger:hilt-android:2.52")
+    ksp("com.google.dagger:hilt-android-compiler:2.52")
+
+    // On-device speech denoising (DPDFNet2 48 kHz HR). Local AAR, see NOTICE.
+    implementation(files("libs/sherpa-onnx-2.0.3.aar"))
+
     implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
     implementation("com.google.firebase:firebase-auth-ktx")
     implementation("com.google.firebase:firebase-firestore-ktx")
+    implementation("com.google.firebase:firebase-messaging-ktx")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")

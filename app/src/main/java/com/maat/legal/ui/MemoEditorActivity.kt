@@ -5,30 +5,39 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
-import android.widget.EditText
 import android.widget.Toast
-import com.maat.legal.ui.BaseActivity
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.maat.legal.R
 import com.maat.legal.data.LegalDatabaseHelper
-import com.maat.legal.databinding.ActivityMemoEditorBinding
 import com.maat.legal.model.MemoTemplate
 import com.maat.legal.model.SavedMemo
-import com.maat.legal.util.AccessibilityHelper
+import com.maat.legal.ui.compose.MaatTheme
+import com.maat.legal.ui.compose.MemoEditorScreen
+import com.maat.legal.ui.compose.MemoForm
 import com.maat.legal.util.MemoText
 import java.util.Calendar
 
-/** Pick-a-template form with real input fields and a live preview. */
+/**
+ * محرر المذكرة بقى Compose: الخانات والقيم بتتكتب في نفس الشاشة، والمعاينة بتتحدث مع كل حرف،
+ * والحفظ والنسخ زي ما كانوا. النص القانوني والتمبلتات ما اتلمسوش، الشكل بس اللي اتغير.
+ *
+ * The memo editor is Compose now: the fields and their values live in the same screen, the preview
+ * follows every keystroke, and save and copy behave as before. The legal wording and the templates
+ * are untouched; only the screen changed.
+ */
 class MemoEditorActivity : BaseActivity() {
 
-    private lateinit var binding: ActivityMemoEditorBinding
     private var template: MemoTemplate? = null
+
+    /** خانة خانة في حالة واحدة، والمعاينة بتتبني منها هي كمان. */
+    /** The fields in one state, and the preview is built from that same state. */
+    private val form = mutableStateOf(MemoForm())
+    private val preview = mutableStateOf("")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityMemoEditorBinding.inflate(layoutInflater)
-        setContentView(binding.root)
 
         val id = intent.getStringExtra(EXTRA_TEMPLATE_ID).orEmpty()
         val tpl = LegalDatabaseHelper.getInstance(this).getTemplate(id)
@@ -38,53 +47,58 @@ class MemoEditorActivity : BaseActivity() {
         }
         template = tpl
         title = tpl.title
-        binding.editorHeading.text = getString(R.string.editor_heading) + ": " + tpl.title
-        AccessibilityHelper.markHeading(binding.editorHeading)
-        AccessibilityHelper.markHeading(binding.previewHeading)
 
         if (savedInstanceState == null) {
-            binding.etRecipient.setText(tpl.defaultRecipientHint)
-            binding.etDatePrefix.setText(R.string.default_date_prefix)
             val c = Calendar.getInstance()
-            binding.etDate.setText("${c.get(Calendar.DAY_OF_MONTH)}/${c.get(Calendar.MONTH) + 1}/${c.get(Calendar.YEAR)}")
+            var f = MemoForm(
+                recipient = tpl.defaultRecipientHint,
+                datePrefix = getString(R.string.default_date_prefix),
+                date = "${c.get(Calendar.DAY_OF_MONTH)}/${c.get(Calendar.MONTH) +1}/${c.get(Calendar.YEAR)}"
+            )
             val article = intent.getStringExtra(EXTRA_ARTICLE_TEXT).orEmpty()
             if (article.isNotEmpty()) {
-                if (intent.getStringExtra(EXTRA_SLOT) == SLOT_FACTS) binding.etFacts.setText(article)
-                else binding.etArticles.setText(article)
+                f = if (intent.getStringExtra(EXTRA_SLOT) == SLOT_FACTS) f.copy(facts =article)
+                else f.copy(articles = article)
+            }
+            form.value = f
+        }
+        preview.value = render()
+
+        val root = ComposeView(this).apply {
+
+setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                MaatTheme {
+                    MemoEditorScreen(
+                        heading = getString(R.string.editor_heading) + ": " + tpl.title,
+                        form = form.value,
+                        preview = preview.value,
+                        onFormChange = {
+                            form.value = it
+                            preview.value = render()
+                        },
+                        onSave = { save() },
+                        onCopy = { copy() }
+                    )
+                }
             }
         }
-
-        val watcher = object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-            override fun afterTextChanged(s: Editable?) = updatePreview()
-        }
-        allFields().forEach { it.addTextChangedListener(watcher) }
-        binding.btnSave.setOnClickListener { save() }
-        binding.btnCopy.setOnClickListener {
-            val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            cm.setPrimaryClip(ClipData.newPlainText(getString(R.string.preview_heading), render()))
-            Toast.makeText(this, R.string.memo_copied, Toast.LENGTH_SHORT).show()
-        }
-        updatePreview()
-        AccessibilityHelper.focusFor(binding.editorHeading)
+        setContentView(root)
     }
 
-    private fun allFields(): List<EditText> = listOf(
-        binding.etRecipient, binding.etOrg, binding.etSenderName, binding.etCapacity,
-        binding.etFacts, binding.etArticles, binding.etDatePrefix, binding.etDate
-    )
-
-    private fun values(): Map<String, String> = mapOf(
-        "RECIPIENT" to binding.etRecipient.text.toString(),
-        "ORGANIZATION" to binding.etOrg.text.toString(),
-        "SENDER_NAME" to binding.etSenderName.text.toString(),
-        "SENDER_CAPACITY" to binding.etCapacity.text.toString(),
-        "FACTS" to binding.etFacts.text.toString(),
-        "LEGAL_ARTICLES" to binding.etArticles.text.toString(),
-        "DATE_PREFIX" to binding.etDatePrefix.text.toString(),
-        "DATE_FULL" to binding.etDate.text.toString()
-    )
+    private fun values(): Map<String, String> {
+        val f = form.value
+        return mapOf(
+            "RECIPIENT" to f.recipient,
+            "ORGANIZATION" to f.organization,
+            "SENDER_NAME" to f.senderName,
+            "SENDER_CAPACITY" to f.capacity,
+            "FACTS" to f.facts,
+            "LEGAL_ARTICLES" to f.articles,
+            "DATE_PREFIX" to f.datePrefix,
+            "DATE_FULL" to f.date
+        )
+    }
 
     private fun render(): String {
         val t = template ?: return ""
@@ -93,8 +107,10 @@ class MemoEditorActivity : BaseActivity() {
             .joinToString("\n\n") { MemoText.fill(this, it, v) }
     }
 
-    private fun updatePreview() {
-        binding.tvPreview.text = render()
+    private fun copy() {
+        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        cm.setPrimaryClip(ClipData.newPlainText(getString(R.string.preview_heading), render()))
+        Toast.makeText(this, R.string.memo_copied, Toast.LENGTH_SHORT).show()
     }
 
     private fun save() {
@@ -117,13 +133,13 @@ class MemoEditorActivity : BaseActivity() {
             dateYear = parts.getOrElse(2) { "" },
             fullRenderedText = render()
         )
-        Thread {
+        com.maat.legal.util.AppExecutors.diskIO.execute {
             LegalDatabaseHelper.getInstance(applicationContext).saveMemo(memo)
             runOnUiThread {
                 Toast.makeText(this, R.string.memo_saved, Toast.LENGTH_SHORT).show()
                 finish()
             }
-        }.start()
+        }
     }
 
     companion object {
@@ -133,7 +149,7 @@ class MemoEditorActivity : BaseActivity() {
         const val SLOT_ARTICLES = "articles"
         const val SLOT_FACTS = "facts"
 
-        fun intent(context: Context, templateId: String, articleText: String? = null, slot: String = SLOT_ARTICLES): Intent =
+        fun intent(context: Context, templateId: String, articleText: String? = null, slot:String = SLOT_ARTICLES): Intent =
             Intent(context, MemoEditorActivity::class.java)
                 .putExtra(EXTRA_TEMPLATE_ID, templateId)
                 .putExtra(EXTRA_ARTICLE_TEXT, articleText)

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- القالب القوي: الذهبي، للحكم وعنوان القسم وأي حاجة لازم تبان. -->
+<!-- The strong tile: the gold, for the ruling, a section title, anything that must stand out.-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="?attr/maatAccent" />
+    <stroke android:width="1.5dp" android:color="?attr/maatAccent2" />
+    <corners android:radius="18dp" />
+</shape>

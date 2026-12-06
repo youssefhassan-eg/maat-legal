@@ -52,19 +52,15 @@ class TaxRenderTest {
 
     @Test
     fun taxScreens() {
-        com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.getApplicationContext()).seedIfNeeded()
+
+com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.getApplicationContext()).seedIfNeeded()
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         settle(3000)
         val frag = a.supportFragmentManager.findFragmentByTag("search") as com.maat.legal.ui.SearchFragment
+        // The list is drawn in Compose; the click goes through the row action it invokes.
         fun clickRow(text: String) {
-            val rv = frag.view!!.findViewById<RecyclerView>(R.id.list)
-            rv.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(2000, View.MeasureSpec.EXACTLY))
-            rv.layout(0, 0, 1080, 2000)
-            for (i in 0 until rv.childCount) {
-                val tv = rv.getChildAt(i).findViewById<android.widget.TextView>(R.id.rowText)
-                if (tv.text.toString().contains(text)) { tv.performClick(); settle(1500); return }
-            }
-            throw AssertionError("row not found: " + text)
+            if (!frag.clickRowForTest(text)) throw AssertionError("row not found: " + text + " rows=" + frag.rowTextsForTest().map { it.take(25) })
+            settle(1500)
         }
         clickRow("القوانين الضريبية")
         shot(a, "tax_laws")
@@ -72,15 +68,8 @@ class TaxRenderTest {
         shot(a, "tax_income_articles")
         // the header text the screen actually shows for this law
         val headerTexts = StringBuilder()
-        val root = a.window.decorView
-        fun walk(v: View) {
-            if (v is android.widget.TextView) {
-                val t = v.text.toString()
-                if (t.contains("حالة التحقق") || t.contains("ثانوية تجارية")) headerTexts.append(t).append("\n===\n")
-            }
-            if (v is android.view.ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
-        }
-        walk(root)
+        frag.rowTextsForTest().filter { it.contains("حالة التحقق") || it.contains("ثانوية تجارية") }
+            .forEach { headerTexts.append(it).append("\n===\n") }
         java.io.File("/tmp/tax_header.txt").writeText(headerTexts.toString())
 
         val db = com.maat.legal.data.LegalDatabaseHelper.getInstance(a)
@@ -89,7 +78,7 @@ class TaxRenderTest {
             ArticleActions.showArticle(a, art)
             settle(300)
             java.io.File("/tmp/$name.txt").writeText(
-                "marker=" + art.marker + "\n" + art.statusBlock() + "\n---\n" + art.bodyText.take(240) + "\n---\n" + art.provenanceLines()
+                "marker=" + art.marker + "\n" + art.statusBlock() + "\n---\n" +art.bodyText.take(240) + "\n---\n" + art.provenanceLines()
             )
             dialogShot(name)
         }

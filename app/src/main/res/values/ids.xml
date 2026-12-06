@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="screenRoot" type="id" />
+    <item name="topBack" type="id" />
+    <item name="topTitle" type="id" />
+    <item name="topAvatar" type="id" />
+    <item name="topMenu" type="id" />
+    <item name="sheetClose" type="id" />
+</resources>

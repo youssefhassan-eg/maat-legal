@@ -1,0 +1,32 @@
+# ٢٨ مؤقت: بيعلم إيميل حساب واحد إنه متأكد، عشان لوحة المعلم تفتح من غير انتظار.
+# Temporary: marks one account's address as verified so the teacher dashboard opens before v28.
+# بيتشغّل بالإيد بس (workflow_dispatch)، والسكربت نفسه بيرفض أي uid غير المسموح.
+# It runs by hand only, and the script itself refuses any uid other than the one allowed.
+# لازم يتمسح بعد ما ينجح. / It must be deleted once it succeeds.
+name: Mark one account's email as verified (temporary)
+
+on:
+  workflow_dispatch:
+    inputs:
+      uid:
+        description: 'The account uid (only T66x6nzN4Id5fZ0Wo0O0CGdBQi42 is accepted)'
+        required: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install the Admin SDK
+        run: npm install --no-save firebase-admin@12
+
+      - name: Mark the address verified
+        env:
+          FCM_SERVICE_ACCOUNT_JSON: ${{ secrets.FCM_SERVICE_ACCOUNT_JSON }}
+          TARGET_UID: ${{ inputs.uid }}
+        run: node tools/set_email_verified.mjs

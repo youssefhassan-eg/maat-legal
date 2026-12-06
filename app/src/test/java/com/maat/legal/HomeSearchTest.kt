@@ -1,0 +1,331 @@
+package com.maat.legal
+
+import android.content.Context
+import android.content.Intent
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.AndroidComposeTestRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performTextInput
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.rules.ActivityScenarioRule
+import com.maat.legal.data.AssetJsonLoader
+import com.maat.legal.lessons.FirebaseSubmissionBackend
+import com.maat.legal.lessons.SignedInUser
+import com.maat.legal.lessons.SubmissionService
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.Description
+import org.junit.runners.model.Statement
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * The home screen after the move to Compose, judged against the visual review that governs it:
+ * the one search box lives on the home page itself, the mic is on the left and the search mark on
+ * the right, the mark goes away while something is typed, an article-number question puts that
+ * article at the top, and the menu offers no separate smart-search screen.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "ar-rEG-w360dp-h800dp-xxhdpi")
+class HomeSearchTest {
+    private val ctx get() = ApplicationProvider.getApplicationContext<Context>()
+
+    @After fun tearDown() {
+        SubmissionService.backend = FirebaseSubmissionBackend()
+    }
+
+    /** Each test needs its own activity, so the rule is applied by hand around the body. */
+    private fun withHome(body: (AndroidComposeTestRule<ActivityScenarioRule<MainActivity>, MainActivity>) -> Unit) {
+        // الطقم بيسيب مهام مجدولة على اللوبي، وإسبريسو بيستنى سكون ما بيجييش طول ما هي موجودة،
+        // فبنفضّي اللوبي قبل ما الشاشة تفتح.
+        // The suite leaves tasks scheduled on the looper, and Espresso waits for an idle that never
+        // comes while they sit there, so the looper is drained before the screen opens.
+        org.robolectric.shadows.ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
+        AssetJsonLoader(ctx).seedIfNeeded()
+        SubmissionService.backend = LectureFake(SignedInUser("s1", "maryam@example.com",
+"مريم"))
+        val scenarioRule = ActivityScenarioRule<MainActivity>(Intent(ctx, MainActivity::class.java))
+        val rule = AndroidComposeTestRule(scenarioRule) { r ->
+            // الشاشة ممكن تكون لسه بتقوم لما الاختبارات اللي قبله تسيب اللوبي مشغول، فبنستنى
+            // لحد ما تكون موجودة بدل ما نقع على null.
+            // The activity may still be coming up when earlier tests left the looper busy, so we
+            // wait for it instead of crashing on null.
+            var a: MainActivity? = null
+            repeat(50) {
+                if (a == null) {
+                    try { r.scenario.onActivity { a = it } } catch (e: Throwable) { }
+                    if (a == null) org.robolectric.shadows.ShadowLooper.idleMainLooper()
+                }
+            }
+            a ?: error("MainActivity did not start")
+        }
+        try {
+            rule.apply(object : Statement() {
+                override fun evaluate() = body(rule)
+            }, Description.EMPTY).evaluate()
+        } finally {
+            // كل اختبار يقفل شاشته، وإلا الشاشات بتتراكم وبيبقى في الدورة أكتر من جذر واحد.
+            // Each test closes its own screen; otherwise the screens pile up and one root becomes many.
+            try { scenarioRule.scenario.close() } catch (e: Throwable) { }
+        }
+    }
+
+    /** Every text and content description in the semantics tree, in reading order. */
+    private fun semanticsTexts(rule: AndroidComposeTestRule<*, *>): List<String> {
+        val out = ArrayList<String>()
+        fun walk(n: SemanticsNode) {
+            val text = n.config.getOrNull(SemanticsProperties.Text)?.joinToString("\n") { t -> t.text }
+            if (text != null) out += text
+            else n.config.getOrNull(SemanticsProperties.ContentDescription)?.let { out +=it.joinToString(" ") }
+            n.children.forEach(::walk)
+        }
+        walk(screenRoot(rule))
+        return out
+    }
+
+    /**
+     * جذر الشاشة الحالية. كل اختبار بيفتح شاشة جديدة، والشاشات اللي فاتت بتسيب جذور بحجم صفر،
+     * فبناخد الجذر اللي له مساحة على الشاشة.
+     * The current screen's root. Each test opens a new screen, and earlier screens leave zero-sized
+     * roots behind, so we take the root that actually has area on the screen.
+     */
+    private fun screenRoot(rule: AndroidComposeTestRule<*, *>): SemanticsNode {
+        // الشاشة الحالية هي الجذر اللي عليه نصوص وله مساحة. في أكتر من جذر بنفس مساحة النافذة،
+        // والشاشات القديمة بتسيب جذور بحجم صفر عليها نصوص قديمة، فبنستبعدها الأول.
+        // The current screen is the root that has area and carries text: several roots share the
+        // window's size and earlier screens leave zero-sized roots that still hold their old text.
+        fun textCount(n: SemanticsNode): Int {
+            var c = 0
+            fun walk(x: SemanticsNode) {
+                if (x.config.getOrNull(SemanticsProperties.Text) != null) c++
+                x.children.forEach(::walk)
+            }
+            walk(n)
+            return c
+        }
+        val roots = rule.onAllNodes(androidx.compose.ui.test.isRoot(), useUnmergedTree = true)
+            .fetchSemanticsNodes()
+        val onScreen = roots.filter { it.boundsInRoot.width > 0f && it.boundsInRoot.height > 0f }
+        val pool = if (onScreen.isNotEmpty()) onScreen else roots
+        return pool.maxWithOrNull(compareBy({ textCount(it) }, { it.boundsInRoot.width * it.boundsInRoot.height }))
+            ?: error("no semantics root on the screen")
+    }
+
+    @Test fun theBoxIsOnTheHomePageWithTheMicLeftAndTheSearchMarkRight() {
+        withHome { rule ->
+            rule.onNodeWithTag("home_search_field").assertExists()
+            rule.onNodeWithTag("home_mic").assertExists()
+            rule.onNodeWithTag("home_search_icon").assertExists()
+            val field =rule.onNodeWithTag("home_search_field").fetchSemanticsNode().boundsInRoot
+            val mic = rule.onNodeWithTag("home_mic").fetchSemanticsNode().boundsInRoot
+            val mark =rule.onNodeWithTag("home_search_icon").fetchSemanticsNode().boundsInRoot
+            // The mic sits before the box on the left, the mark after it on the right.
+            assertTrue("mic is on the left of the box", mic.center.x < field.center.x)
+            assertTrue("the search mark is on the right of the box", mark.center.x > field.center.x)
+        }
+    }
+
+    /**
+     * الرئيسية بعد ملف التصميم: تحية باسم صاحب الحساب فوق «كيف أساعدك؟»، والشعار بيتقري
+     * «شعار ماعت»، والاقتراحات والبطاقتان موجودين، وخانة البحث مثبتة تحت.
+     *
+     * The home page after the design file: the greeting with the account holder's name above the
+     * question, the logo read as "the Maat logo", the suggestions and the two cards, and the search
+     * box pinned at the bottom.
+     */
+    @Test fun theGreetingTheLogoTheSuggestionsAndTheCardsAreOnTheHomePage() {
+        withHome { rule ->
+            rule.onNodeWithText("مرحبا مريم").assertExists()
+            rule.onNodeWithContentDescription("شعار ماعت").assertExists()
+            rule.onNodeWithTag("home_suggestion_1").assertExists()
+            rule.onNodeWithTag("home_card_guided").assertExists()
+            rule.onNodeWithTag("home_card_smart").assertExists()
+            // الخانة تحت السؤال والاقتراحات، مش فوقهم.
+            // The box sits below the question and the suggestions, not above them.
+            val box =rule.onNodeWithTag("home_search_field").fetchSemanticsNode().boundsInRoot
+            val headline = rule.onNodeWithText("كيف أساعدك؟").fetchSemanticsNode().boundsInRoot
+            assertTrue("the search box is below the question", box.top > headline.bottom)
+
+            // لقطة للرئيسية وفيها التحية، عشان تتراجع بالعين مش بالكود بس.
+            // A picture of the home page with the greeting, so it can be looked at and not only
+            // asserted in code.
+            val activity = rule.activity
+            val view = activity.window.decorView
+            val bmp = android.graphics.Bitmap.createBitmap(
+                view.width.coerceAtLeast(1), view.height.coerceAtLeast(1), android.graphics.Bitmap.Config.ARGB_8888
+            )
+            view.draw(android.graphics.Canvas(bmp))
+            java.io.FileOutputStream("/tmp/home_greeting.png").use {
+                bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+            }
+        }
+    }
+
+    @Test fun aSuggestionFillsTheBoxAndSearchesIt() {
+        withHome { rule ->
+            rule.onNodeWithTag("home_suggestion_1").performClick()
+            // الاقتراح بقى هو نص الخانة نفسها، مش مجرد سطر تاني على الشاشة.
+            // The suggestion became the box's own text, not just another line on the screen.
+            rule.onNodeWithTag("home_search_field").assert(hasText("مدة الطعن في الحكم"))
+        }
+    }
+
+    @Test fun theSearchMarkGoesAwayWhileSomethingIsTyped() {
+        withHome { rule ->
+            rule.onNodeWithTag("home_search_icon").assertExists()
+            rule.onNodeWithTag("home_search_field").performTextInput("المادة")
+            rule.onNodeWithTag("home_search_icon").assertDoesNotExist()
+            rule.onNodeWithTag("home_mic").assertExists()
+        }
+    }
+
+    @Test fun anArticleNumberComesFirstInTheResults() {
+        withHome { rule ->
+            rule.onNodeWithTag("home_search_field").performTextInput("المادة 14 قانون عقوبات")
+            rule.onNodeWithTag("home_search_field").performImeAction()
+            rule.waitUntil(timeoutMillis = 60_000) {
+                semanticsTexts(rule).count { it.contains("المادة 14") } > 0
+            }
+            // Only the result rows count: each one reads "<law>، المادة <n>. <opening>".
+            val resultRows = semanticsTexts(rule).filter { it.contains("، المادة") }
+            val firstNumbered = resultRows.indexOfFirst { it.contains("المادة 14.") }
+            val firstOther = resultRows.indexOfFirst { !it.contains("المادة 14.") }
+            assertTrue("article 14 is in the results", firstNumbered >= 0)
+            assertTrue(
+                "article 14 is the first article in the list",
+                firstOther < 0 || firstNumbered < firstOther
+            )
+        }
+    }
+
+    @Test fun aQuestionWithNoMatchSaysSoOnTheSamePage() {
+        withHome { rule ->
+            rule.onNodeWithTag("home_search_field").performTextInput("ظظظظ")
+            rule.onNodeWithTag("home_search_field").performImeAction()
+            // Wait for the search to answer, whatever the answer is.
+            val deadline = System.currentTimeMillis() + 60_000
+            var texts = emptyList<String>()
+            while (System.currentTimeMillis() < deadline) {
+                org.robolectric.shadows.ShadowLooper.idleMainLooper()
+                rule.waitForIdle()
+                texts = semanticsTexts(rule)
+                if (texts.any { it.contains("لم أجد مواد") || it.contains("مافيهوش تعريف") ||
+it.contains("حدث خطأ") }) break
+                Thread.sleep(200)
+            }
+            java.io.File("/tmp/home_none_texts.txt").writeText(texts.joinToString("\n---\n"))
+            assertTrue(
+                "the search says what it found, on the page: " + texts.joinToString(" | "),
+                texts.any { it.contains("لم أجد مواد") || it.contains("مافيهوش تعريف") ||
+it.contains("حدث خطأ") }
+            )
+            // Nothing opened: the question and the box are still on the page behind the answer.
+            rule.onNodeWithTag("home_search_field").assertExists()
+            assertTrue("the headline is still there", texts.any { it.contains("كيف أساعدك") })
+        }
+    }
+
+    @Test fun theNewCriminalProcedureLawAnswersWithItsOwnText() {
+        withHome { rule ->
+            rule.onNodeWithTag("home_search_field").performTextInput("قانون الإجراءات الجنائية الجديد")
+            rule.onNodeWithTag("home_search_field").performImeAction()
+            rule.waitUntil(timeoutMillis = 60_000) {
+                semanticsTexts(rule).any { it.contains("، المادة") }
+            }
+            val texts = semanticsTexts(rule)
+            assertTrue("the text is no longer reported missing",
+                texts.none { it.contains("نص القانون ده لسه مش موجود") })
+            assertTrue("the answer comes from the new code itself",
+                texts.any { it.contains("الإجراءات الجنائية الجديد") && it.contains("، المادة") })
+        }
+    }
+
+    @Test fun theMenuHasTheSmartSearchRowAndMarksTheCurrentSection() {
+        withHome { rule ->
+            val activity = rule.activity
+            activity.openMenu()
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            val box = activity.findViewById<android.view.ViewGroup>(R.id.drawerItems)
+            val labels = (0 until box.childCount).map { box.getChildAt(it).contentDescription?.toString().orEmpty() }
+            // ملف التصميم بيحط «البحث الذكي» في القائمة، وبيعمل اللي بيعمله كارت الرئيسية:
+            // يرجع للرئيسية والمؤشر في خانة البحث، مش شاشة بحث تانية.
+            // The design file puts smart search in the menu, and it does what the home card does:
+            // back to the home page with the cursor in the search box, not a second search screen.
+            val smart = labels.indexOfFirst { it.contains(activity.getString(R.string.drawer_smart)) }
+            assertTrue("the menu offers smart search", smart >= 0)
+            assertTrue(
+                "smart search is not marked as the current section",
+                !labels[smart].contains(activity.getString(R.string.drawer_current))
+            )
+            box.getChildAt(smart).performClick()
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            assertEquals(
+                "smart search lands on the home page",
+                android.view.View.VISIBLE,
+                activity.findViewById<android.view.View>(R.id.homeContent).visibility
+            )
+            rule.onNodeWithTag("home_search_field").assertExists()
+            val home = activity.getString(R.string.drawer_home) + "، " +activity.getString(R.string.drawer_current)
+            assertEquals("the home row says it is the current section", home, labels.firstOrNull { it.startsWith(activity.getString(R.string.drawer_home)) })
+            // Every row still says what it is, for TalkBack.
+            assertTrue(labels.any { it.startsWith(activity.getString(R.string.drawer_sections)) })
+            assertTrue(labels.any { it.startsWith(activity.getString(R.string.drawer_cases)) })
+        }
+    }
+
+    /**
+     * حساب أنثى: خانة البحث بتقول «ابحثي»، والاسم اللي بيتقري على الخانة هو نفسه.
+     * A female account: the search box says "ابحثي", and that is the name TalkBack reads on the box.
+     */
+    @Test fun aFemaleAccountHearsTheFeminineWordingInTheSearchBox() {
+        com.maat.legal.lessons.Accounts.store(
+            ctx,
+            SignedInUser("s1", "maryam@example.com", "مريم"),
+            com.maat.legal.lessons.AccountState(false, false, null, false, "female")
+        )
+        withHome { rule ->
+            val hint = ctx.getString(R.string.search_bar_hint_female)
+            rule.onNodeWithTag("home_search_field")
+                .assert(androidx.compose.ui.test.hasContentDescription(hint))
+        }
+    }
+
+    /**
+     * مستند قديم من غير نوع: الكلام بيرجع للمذكر زي ما الدكتور طلب.
+     * An old document without a gender: the wording falls back to the masculine, as the doctor asked.
+     */
+    @Test fun anAccountWithNoGenderFallsBackToTheMasculineWording() {
+        ctx.getSharedPreferences("maat_account", Context.MODE_PRIVATE).edit().clear().apply()
+        withHome { rule ->
+            val hint = ctx.getString(R.string.search_bar_hint)
+            rule.onNodeWithTag("home_search_field")
+                .assert(androidx.compose.ui.test.hasContentDescription(hint))
+        }
+    }
+
+    @Test fun everyResultIsOneSpokenSentence() {
+        withHome { rule ->
+            rule.onNodeWithTag("home_search_field").performTextInput("المادة 14 قانون عقوبات")
+            rule.onNodeWithTag("home_search_field").performImeAction()
+            rule.waitUntil(timeoutMillis = 60_000) {
+                rule.onAllNodes(hasText("، المادة", substring =true)).fetchSemanticsNodes().isNotEmpty()
+            }
+            val sentences = rule.onAllNodes(hasText("، المادة", substring =true)).fetchSemanticsNodes()
+            assertTrue("results carry the law and the article", sentences.isNotEmpty())
+        }
+    }
+}

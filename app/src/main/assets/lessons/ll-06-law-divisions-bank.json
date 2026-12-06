@@ -1,0 +1,1746 @@
+{
+ "lesson_id": "ll-06-law-divisions",
+ "title": "الدرس السادس: تقسيمات القانون، عام وخاص وفروعهما",
+ "question_bank": [
+  {
+   "id": "ll-06-mcq-01",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما القانون العام؟",
+   "options": [
+    "قواعد تنظم علاقات الدولة بوصفها صاحبة سلطة وسيادة",
+    "قواعد تنظم علاقات الأفراد فقط",
+    "عادات الناس",
+    "أحكام المحاكم"
+   ],
+   "correct_index": 0,
+   "explanation": "هذا تعريفه."
+  },
+  {
+   "id": "ll-06-mcq-02",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما القانون الخاص؟",
+   "options": [
+    "قواعد تنظم سيادة الدولة",
+    "قواعد تنظم علاقات الأفراد بعضهم ببعض",
+    "قواعد الدستور",
+    "قواعد الجريدة"
+   ],
+   "correct_index": 1,
+   "explanation": "هذا تعريفه."
+  },
+  {
+   "id": "ll-06-mcq-03",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "أي مما يلي من فروع القانون العام؟",
+   "options": [
+    "القانون المدني",
+    "القانون التجاري",
+    "عقد البيع",
+    "القانون الدستوري"
+   ],
+   "correct_index": 3,
+   "explanation": "الدستوري عام."
+  },
+  {
+   "id": "ll-06-mcq-04",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "أي فرع من فروع القانون العام يبين الجرائم والعقوبات؟",
+   "options": [
+    "القانون المدني",
+    "القانون الجنائي",
+    "القانون التجاري",
+    "عقد الإيجار"
+   ],
+   "correct_index": 1,
+   "explanation": "الجنائي عام."
+  },
+  {
+   "id": "ll-06-mcq-05",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "أي فرع من فروع القانون العام ينظم نشاط الإدارة؟",
+   "options": [
+    "القانون المدني",
+    "القانون الإداري",
+    "القانون التجاري",
+    "عقد الشراكة"
+   ],
+   "correct_index": 1,
+   "explanation": "الإداري عام."
+  },
+  {
+   "id": "ll-06-mcq-06",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "أي مما يلي من فروع القانون الخاص؟",
+   "options": [
+    "القانون الدستوري",
+    "القانون الجنائي",
+    "القانون المدني",
+    "القانون الإداري"
+   ],
+   "correct_index": 2,
+   "explanation": "المدني خاص."
+  },
+  {
+   "id": "ll-06-mcq-07",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "أي فرع من فروع القانون الخاص ينظم الأعمال التجارية؟",
+   "options": [
+    "القانون الدستوري",
+    "القانون التجاري",
+    "القانون الجنائي",
+    "القانون المالي"
+   ],
+   "correct_index": 1,
+   "explanation": "التجاري خاص."
+  },
+  {
+   "id": "ll-06-mcq-08",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما الذي ينظمه القانون الدولي العام؟",
+   "options": [
+    "علاقات الجيران",
+    "عقود البيع",
+    "الميراث",
+    "علاقات الدول"
+   ],
+   "correct_index": 3,
+   "explanation": "هو عام."
+  },
+  {
+   "id": "ll-06-mcq-09",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما الذي ينظمه القانون الدستوري؟",
+   "options": [
+    "عقود البيع",
+    "التجارة",
+    "شكل الدولة ونظام الحكم وحقوق الأفراد",
+    "الإيجار"
+   ],
+   "correct_index": 2,
+   "explanation": "هذا موضوعه."
+  },
+  {
+   "id": "ll-06-mcq-10",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما الذي يبينه القانون الجنائي؟",
+   "options": [
+    "الجرائم والعقوبات",
+    "عقود البيع",
+    "التجارة",
+    "الميراث"
+   ],
+   "correct_index": 0,
+   "explanation": "هذا موضوعه."
+  },
+  {
+   "id": "ll-06-mcq-11",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما الذي ينظمه القانون المالي؟",
+   "options": [
+    "مال الأفراد في عقودهم",
+    "مالية الدولة",
+    "الميراث",
+    "الطلاق"
+   ],
+   "correct_index": 1,
+   "explanation": "هذا موضوعه."
+  },
+  {
+   "id": "ll-06-mcq-12",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما المعيار الراجح للتفرقة بين العام والخاص بحسب الدرس؟",
+   "options": [
+    "لون الغلاف",
+    "عدد المواد",
+    "تاريخ القانون",
+    "تدخل الدولة بوصفها صاحبة سلطة"
+   ],
+   "correct_index": 3,
+   "explanation": "ما ذكرته المطبوعة."
+  },
+  {
+   "id": "ll-06-mcq-13",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "عقد البيع بين محمد السيد وشركة النور للأثاث من أي قسم؟",
+   "options": [
+    "القانون العام",
+    "القانون الدستوري",
+    "القانون الجنائي",
+    "القانون الخاص"
+   ],
+   "correct_index": 3,
+   "explanation": "علاقة بين فردين."
+  },
+  {
+   "id": "ll-06-mcq-14",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "من اشترى مكتبًا من شركة النور للأثاث؟",
+   "options": [
+    "محمد السيد",
+    "رجل المرور",
+    "المحافظ",
+    "القاضي"
+   ],
+   "correct_index": 0,
+   "explanation": "من المشهد."
+  },
+  {
+   "id": "ll-06-mcq-15",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما الذي سأله محمد السيد أستاذه؟",
+   "options": [
+    "كم مادة في الدستور",
+    "هل العقدان من فرع واحد من القانون",
+    "متى ينشر القانون",
+    "ما اسم القاضي"
+   ],
+   "correct_index": 1,
+   "explanation": "من المشهد."
+  },
+  {
+   "id": "ll-06-mcq-16",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "لمن العلاقة في القانون الخاص غالبًا؟",
+   "options": [
+    "للدولة بسلطتها",
+    "للأفراد",
+    "للدول فقط",
+    "للمحاكم فقط"
+   ],
+   "correct_index": 1,
+   "explanation": "علاقات الأفراد."
+  },
+  {
+   "id": "ll-06-mcq-17",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "من تتدخل بوصفها صاحبة سلطة في القانون العام؟",
+   "options": [
+    "الفرد",
+    "الدولة",
+    "الجار",
+    "التاجر"
+   ],
+   "correct_index": 1,
+   "explanation": "السلطة والسيادة."
+  },
+  {
+   "id": "ll-06-mcq-18",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "هل كل علاقة تكون الدولة طرفًا فيها خاضعة للقانون العام؟",
+   "options": [
+    "نعم",
+    "دائمًا",
+    "لا، فقد تتعامل كالأفراد",
+    "في المدارس فقط"
+   ],
+   "correct_index": 2,
+   "explanation": "المعيار صفة الدولة."
+  },
+  {
+   "id": "ll-06-mcq-19",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "أي القانونين فرع عن الآخر في التصنيف المعتاد؟",
+   "options": [
+    "الجنائي من الخاص",
+    "الدستوري من الخاص",
+    "التجاري من العام",
+    "الجنائي من العام"
+   ],
+   "correct_index": 3,
+   "explanation": "تصنيف الدرس."
+  },
+  {
+   "id": "ll-06-mcq-20",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما رقم المادة التي تنص على أن لا جريمة ولا عقوبة إلا بناء على قانون؟",
+   "options": [
+    "٩٥ من الدستور",
+    "٢ من المدني",
+    "١٣٥ من المدني",
+    "١ من المدني"
+   ],
+   "correct_index": 0,
+   "explanation": "من الدرس."
+  },
+  {
+   "id": "ll-06-mcq-21",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "من أي قسم نص مجلس النواب يتولى سلطة التشريع؟",
+   "options": [
+    "القانون الدستوري",
+    "القانون المدني",
+    "القانون التجاري",
+    "القانون الخاص"
+   ],
+   "correct_index": 0,
+   "explanation": "من الدستور."
+  },
+  {
+   "id": "ll-06-mcq-22",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "من أي قسم عقد الإيجار بين فردين؟",
+   "options": [
+    "القانون العام",
+    "القانون الخاص",
+    "القانون الدولي",
+    "القانون الجنائي"
+   ],
+   "correct_index": 1,
+   "explanation": "فردان."
+  },
+  {
+   "id": "ll-06-mcq-23",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "من أي قسم ينظم القاضي العلاقة بين الدول؟",
+   "options": [
+    "القانون الدولي العام",
+    "المدني",
+    "التجاري",
+    "الجنائي"
+   ],
+   "correct_index": 0,
+   "explanation": "الدول."
+  },
+  {
+   "id": "ll-06-mcq-24",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "من أي قسم تنظيم أجهزة الإدارة العامة؟",
+   "options": [
+    "القانون الإداري",
+    "المدني",
+    "التجاري",
+    "الجنائي"
+   ],
+   "correct_index": 0,
+   "explanation": "الإدارة العامة."
+  },
+  {
+   "id": "ll-06-mcq-25",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الفرق بين القانون العام والخاص؟",
+   "options": [
+    "لا فرق",
+    "الخاص للدول",
+    "العام لعقود البيع",
+    "العام للدولة بوصفها سلطة والخاص للأفراد"
+   ],
+   "correct_index": 3,
+   "explanation": "الفرق في الأطراف والصفة."
+  },
+  {
+   "id": "ll-06-mcq-26",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "لماذا لا يكفي أن تكون الدولة طرفًا لنصنف القانون عامًا؟",
+   "options": [
+    "لأن الدولة لا تتعامل",
+    "لأن الأفراد أقوى",
+    "لأنها قد تتعامل كالأفراد",
+    "لأن القانون خاص دائمًا"
+   ],
+   "correct_index": 2,
+   "explanation": "فيخضع التعامل للقانون الخاص."
+  },
+  {
+   "id": "ll-06-mcq-27",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما عيب القول بأن العام آمر والخاص مكمل؟",
+   "options": [
+    "لأنه صحيح دائمًا",
+    "لأن العام كله مكمل",
+    "للخاص قواعد آمرة كالمادتين ١٣٥ و١٣٦",
+    "لأنه بلا مثال"
+   ],
+   "correct_index": 2,
+   "explanation": "الإطلاق غير صحيح."
+  },
+  {
+   "id": "ll-06-mcq-28",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما معنى «صفة الدولة» كمعيار؟",
+   "options": [
+    "أن تكون طرفًا بأي صفة",
+    "أن تدفع ثمنًا",
+    "أن تتدخل بوصفها صاحبة سلطة",
+    "أن تستأجر"
+   ],
+   "correct_index": 2,
+   "explanation": "هذا المعيار."
+  },
+  {
+   "id": "ll-06-mcq-29",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الغاية في القانون العام؟",
+   "options": [
+    "مصلحة فرد",
+    "مصلحة شركة",
+    "مصلحة جيران",
+    "تحقيق مصلحة عامة"
+   ],
+   "correct_index": 3,
+   "explanation": "كمعيار الغاية."
+  },
+  {
+   "id": "ll-06-mcq-30",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الغاية في القانون الخاص؟",
+   "options": [
+    "مصلحة الدولة وحدها",
+    "السيادة",
+    "الدفاع",
+    "حماية مصالح الأفراد"
+   ],
+   "correct_index": 3,
+   "explanation": "كمعيار الغاية."
+  },
+  {
+   "id": "ll-06-mcq-31",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما موضوع القانون الدستوري؟",
+   "options": [
+    "عقود البيع",
+    "التجارة",
+    "السلطات العامة وحقوق الأفراد",
+    "الإيجار"
+   ],
+   "correct_index": 2,
+   "explanation": "هو أساس الدولة."
+  },
+  {
+   "id": "ll-06-mcq-32",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أي من المواد المذكورة تنتمي إلى القانون الدستوري؟",
+   "options": [
+    "المادة ١٣٥",
+    "المادة ٩٥",
+    "المادة ٢١٧",
+    "المادة ١"
+   ],
+   "correct_index": 1,
+   "explanation": "من الدستور."
+  },
+  {
+   "id": "ll-06-mcq-33",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أي من المواد المذكورة تنتمي إلى القانون المدني؟",
+   "options": [
+    "المادة ٩٥",
+    "المادة ١٠١",
+    "المادة ١٣٥",
+    "المادة ٢٢٥"
+   ],
+   "correct_index": 2,
+   "explanation": "من المدني."
+  },
+  {
+   "id": "ll-06-mcq-34",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما المراد بالقانون المدني بأنه الشريعة العامة للقانون الخاص؟",
+   "options": [
+    "أنه دستور",
+    "أنه قانون جنائي",
+    "أنه لوائح",
+    "أنه الأصل الذي يرجع إليه ما لم يوجد نص خاص"
+   ],
+   "correct_index": 3,
+   "explanation": "كما ورد في الدرس."
+  },
+  {
+   "id": "ll-06-mcq-35",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الذي يميز القانون التجاري؟",
+   "options": [
+    "ينظم الجرائم",
+    "ينظم السلطات",
+    "ينظم الأعمال التجارية والتجار",
+    "ينظم الدول"
+   ],
+   "correct_index": 2,
+   "explanation": "موضوعه."
+  },
+  {
+   "id": "ll-06-mcq-36",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "هل يجزم الدرس بموضع قانون العمل بين العام والخاص؟",
+   "options": [
+    "نعم عام",
+    "نعم خاص",
+    "نعم دستوري",
+    "لا، لاختلاف الكتب"
+   ],
+   "correct_index": 3,
+   "explanation": "نبه الدرس."
+  },
+  {
+   "id": "ll-06-mcq-37",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "هل يجزم الدرس بموضع القانون الدولي الخاص؟",
+   "options": [
+    "نعم عام",
+    "لا، لاختلاف الكتب",
+    "نعم جنائي",
+    "نعم دستوري"
+   ],
+   "correct_index": 1,
+   "explanation": "نبه الدرس."
+  },
+  {
+   "id": "ll-06-mcq-38",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما أثر أن القانون الخاص تتسع فيه إرادة الأفراد؟",
+   "options": [
+    "يمنع الاتفاق",
+    "يلغي العقد",
+    "يترك للأطراف حرية أوسع في الاتفاق",
+    "يجعل القواعد كلها آمرة"
+   ],
+   "correct_index": 2,
+   "explanation": "كما ورد."
+  },
+  {
+   "id": "ll-06-mcq-39",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما أثر أن القانون العام يتسع فيه دور الدولة؟",
+   "options": [
+    "تنعدم السلطة",
+    "تتدخل الدولة بسلطتها",
+    "يتحكم الأفراد",
+    "تلغى القواعد"
+   ],
+   "correct_index": 1,
+   "explanation": "كما ورد."
+  },
+  {
+   "id": "ll-06-mcq-40",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "من يختص غالبًا بمنازعات قرارات الإدارة؟",
+   "options": [
+    "محكمة الأسرة",
+    "النقابة",
+    "الجريدة",
+    "القضاء الإداري"
+   ],
+   "correct_index": 3,
+   "explanation": "كما ورد في مراجع التدرج."
+  },
+  {
+   "id": "ll-06-mcq-41",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الأصل في عقد بيع بين فردين؟",
+   "options": [
+    "يخضع للدستور",
+    "يخضع للقانون الدولي",
+    "يخضع للقانون الخاص",
+    "لا قانون له"
+   ],
+   "correct_index": 2,
+   "explanation": "علاقة أفراد."
+  },
+  {
+   "id": "ll-06-mcq-42",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الأدق في عقد بين محافظة وشركة أثاث؟",
+   "options": [
+    "خاص دائمًا",
+    "يختلف الحكم بحسب نوع العقد وصفة الإدارة",
+    "عام دائمًا",
+    "دولي"
+   ],
+   "correct_index": 1,
+   "explanation": "قد يكون عقدًا إداريًا أو عاديًا."
+  },
+  {
+   "id": "ll-06-mcq-43",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما موقف الدرس من تفصيل العقد الإداري؟",
+   "options": [
+    "يفصله كله",
+    "ينفيه",
+    "يؤجله إلى موضع لاحق",
+    "يخلطه بالمدني"
+   ],
+   "correct_index": 2,
+   "explanation": "ذكر الدرس ذلك."
+  },
+  {
+   "id": "ll-06-mcq-44",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أي معيار لا يكفي وحده؟",
+   "options": [
+    "صفة الدولة بوصفها سلطة",
+    "الغاية",
+    "كون الدولة طرفًا",
+    "نوع العلاقة"
+   ],
+   "correct_index": 2,
+   "explanation": "لأنها قد تتعامل كالأفراد."
+  },
+  {
+   "id": "ll-06-mcq-45",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما صلة القانون الدولي العام بالقانون العام؟",
+   "options": [
+    "هو فرع الخاص",
+    "هو الدستور",
+    "هو أحد فروعه في التصنيف المذكور",
+    "هو لائحة"
+   ],
+   "correct_index": 2,
+   "explanation": "ذكرته المطبوعة."
+  },
+  {
+   "id": "ll-06-mcq-46",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما أثر التقسيم في فهم الأحكام؟",
+   "options": [
+    "لا أثر",
+    "يلغي القوانين",
+    "مدخل لمعرفة الأحكام والقضاء المختص",
+    "يعدل الدستور"
+   ],
+   "correct_index": 2,
+   "explanation": "الأهمية."
+  },
+  {
+   "id": "ll-06-mcq-47",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "هل بين القانونين العام والخاص جدار لا يتخطى؟",
+   "options": [
+    "لا، فالقواعد تتداخل وتوجد فروع مختلطة",
+    "نعم",
+    "في المدني فقط",
+    "في الجنائي فقط"
+   ],
+   "correct_index": 0,
+   "explanation": "كما ورد."
+  },
+  {
+   "id": "ll-06-mcq-48",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما موضوع القانون الجنائي من حيث الأثر؟",
+   "options": [
+    "الجرائم والعقوبات",
+    "العقود",
+    "الميراث",
+    "الإيجارات"
+   ],
+   "correct_index": 0,
+   "explanation": "هذا موضوعه."
+  },
+  {
+   "id": "ll-06-mcq-49",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما موقع المادة ٩٥ من الدستور في التقسيم؟",
+   "options": [
+    "قاعدة دستورية في القانون العام",
+    "قاعدة مدنية",
+    "قاعدة تجارية",
+    "لائحة"
+   ],
+   "correct_index": 0,
+   "explanation": "في الدستور."
+  },
+  {
+   "id": "ll-06-mcq-50",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما اسم الفرع الذي ينظم الإدارة العامة ومرافقها؟",
+   "options": [
+    "القانون التجاري",
+    "القانون المدني",
+    "القانون الإداري",
+    "القانون الدولي الخاص"
+   ],
+   "correct_index": 2,
+   "explanation": "كما ورد."
+  },
+  {
+   "id": "ll-06-mcq-51",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أي الفروع التالية يعد من القانون العام؟",
+   "options": [
+    "القانون التجاري",
+    "القانون المدني",
+    "قانون الأسرة الخاص",
+    "القانون المالي"
+   ],
+   "correct_index": 3,
+   "explanation": "ينظم مالية الدولة."
+  },
+  {
+   "id": "ll-06-mcq-52",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "هل تعد المطبوعة الجزائرية مصدرًا للنصوص المصرية؟",
+   "options": [
+    "نعم",
+    "لا، للتقسيم النظري فقط",
+    "كليًا",
+    "للمواد"
+   ],
+   "correct_index": 1,
+   "explanation": "كما ورد."
+  },
+  {
+   "id": "ll-06-mcq-53",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما موضوع المادة ٢ من القانون المدني؟",
+   "options": [
+    "إلغاء النص التشريعي",
+    "العقوبة",
+    "السلطات",
+    "الجريدة"
+   ],
+   "correct_index": 0,
+   "explanation": "ذكرتها الفقرة في القسم الثالث."
+  },
+  {
+   "id": "ll-06-mcq-54",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "لماذا اقتصر الدرس على فروع محددة؟",
+   "options": [
+    "لأن غيرها مختلف في تصنيفه",
+    "لأن غيرها لا وجود له",
+    "لقصر الوقت فقط",
+    "لأنها لا تنفع"
+   ],
+   "correct_index": 0,
+   "explanation": "نبه الدرس."
+  },
+  {
+   "id": "ll-06-mcq-55",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الذي يرجع إليه القاضي إذا لم يجد نصًا تشريعيًا وفق المادة ١ فقرة ٢؟",
+   "options": [
+    "الدستور فقط",
+    "رأي الإدارة",
+    "لا شيء",
+    "العرف ثم مبادئ الشريعة ثم القانون الطبيعي وقواعد العدالة"
+   ],
+   "correct_index": 3,
+   "explanation": "النص."
+  },
+  {
+   "id": "ll-06-mcq-56",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "هل تبطل المادة ١٣٥ العقد المخالف للنظام العام؟",
+   "options": [
+    "نعم",
+    "لا",
+    "تؤجله",
+    "تعدله"
+   ],
+   "correct_index": 0,
+   "explanation": "نصها."
+  },
+  {
+   "id": "ll-06-mcq-57",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما حكم القول: العام كله آمر والخاص كله مكمل؟",
+   "options": [
+    "صحيح",
+    "صحيح في المدني",
+    "صحيح في الجنائي",
+    "غير صحيح"
+   ],
+   "correct_index": 3,
+   "explanation": "للخاص آمرة."
+  },
+  {
+   "id": "ll-06-mcq-58",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما المعيار الذي يربط الغاية بالتقسيم؟",
+   "options": [
+    "لا ارتباط",
+    "العكس",
+    "العام لمصلحة عامة والخاص لمصلحة الأفراد",
+    "كلاهما لمصلحة الدولة"
+   ],
+   "correct_index": 2,
+   "explanation": "كما ورد."
+  },
+  {
+   "id": "ll-06-mcq-59",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما مثال العلاقة الخاضعة للقانون الدولي العام؟",
+   "options": [
+    "بين تاجرين",
+    "علاقة بين دولتين",
+    "بين جارين",
+    "بين بائع ومشتر"
+   ],
+   "correct_index": 1,
+   "explanation": "الدول."
+  },
+  {
+   "id": "ll-06-mcq-60",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما مثال العلاقة الخاضعة للقانون المدني؟",
+   "options": [
+    "علاقة بين دولتين",
+    "عقد بيع بين فردين",
+    "عقوبة جنائية",
+    "اختصاص مجلس النواب"
+   ],
+   "correct_index": 1,
+   "explanation": "عقد بين أفراد."
+  },
+  {
+   "id": "ll-06-mcq-61",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "اشترت جهة إدارية أثاثًا من شركة النور بعقد عادي لا تستعمل فيه سلطتها. ما الأرجح؟",
+   "options": [
+    "دستوري دائمًا",
+    "قد يخضع للقانون الخاص",
+    "جنائي",
+    "دولي"
+   ],
+   "correct_index": 1,
+   "explanation": "المعيار صفة الدولة."
+  },
+  {
+   "id": "ll-06-mcq-62",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "إذا مارست الدولة سلطتها بقرار إداري فأي قسم؟",
+   "options": [
+    "الخاص",
+    "القانون العام",
+    "المدني",
+    "التجاري"
+   ],
+   "correct_index": 1,
+   "explanation": "تدخلت بوصفها سلطة."
+  },
+  {
+   "id": "ll-06-mcq-63",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "قال طالب: كل علاقة تكون الدولة طرفًا فيها من القانون العام. ما التعليق؟",
+   "options": [
+    "صحيح",
+    "صحيح في المدني",
+    "صحيح للتجاريين",
+    "خطأ، قد تتعامل كالأفراد"
+   ],
+   "correct_index": 3,
+   "explanation": "المعيار صفة الدولة."
+  },
+  {
+   "id": "ll-06-mcq-64",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "أي العبارات أدق في وصف معيار الأطراف؟",
+   "options": [
+    "لا يكفي وحده",
+    "كاف دائمًا",
+    "لا قيمة له",
+    "هو الراجح"
+   ],
+   "correct_index": 0,
+   "explanation": "الراجح صفة الدولة."
+  },
+  {
+   "id": "ll-06-mcq-65",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "لماذا لا يصح القول بأن العام آمر والخاص مكمل؟",
+   "options": [
+    "لأن في الخاص قواعد آمرة كالمادة ١٣٥",
+    "لأن العام مكمل",
+    "لأن الخاص بلا قواعد",
+    "لأنهما سواء"
+   ],
+   "correct_index": 0,
+   "explanation": "المثال من المدني."
+  },
+  {
+   "id": "ll-06-mcq-66",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "ما أقرب وصف للمادة ١٣٥ من حيث القسم والنوع؟",
+   "options": [
+    "مكملة في العام",
+    "دستورية",
+    "جنائية",
+    "قاعدة آمرة في القانون الخاص"
+   ],
+   "correct_index": 3,
+   "explanation": "تبطل العقد المخالف."
+  },
+  {
+   "id": "ll-06-mcq-67",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "ما أقرب وصف للمادة ٩٥ من الدستور؟",
+   "options": [
+    "قاعدة مدنية",
+    "قاعدة تجارية",
+    "لائحة تنفيذية",
+    "قاعدة في القانون العام تتصل بحقوق الأفراد"
+   ],
+   "correct_index": 3,
+   "explanation": "من الدستور."
+  },
+  {
+   "id": "ll-06-mcq-68",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "إذا خلا النص من معيار قاطع، فكيف تصنفه؟",
+   "options": [
+    "بالنظر إلى تدخل الدولة بسلطتها ثم بقية المعايير",
+    "بعدد كلماته",
+    "بتاريخه",
+    "بلونه"
+   ],
+   "correct_index": 0,
+   "explanation": "المعيار الراجح."
+  },
+  {
+   "id": "ll-06-mcq-69",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "ما أثر الغاية كمعيار؟",
+   "options": [
+    "قد تتداخل فيصعب الاعتماد عليها وحدها",
+    "حاسمة",
+    "لا تذكر",
+    "هي الدستور"
+   ],
+   "correct_index": 0,
+   "explanation": "الدرس رأى أن الراجح صفة الدولة."
+  },
+  {
+   "id": "ll-06-mcq-70",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "ما الذي يقوله الدرس عن موقع قانون العمل؟",
+   "options": [
+    "عام قطعًا",
+    "تختلف الكتب في وضعه فلا يجزم",
+    "خاص قطعًا",
+    "دستوري"
+   ],
+   "correct_index": 1,
+   "explanation": "نبه الدرس."
+  },
+  {
+   "id": "ll-06-mcq-71",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "لماذا نبه الدرس إلى قانون الإجراءات الجنائية دون الدخول فيه؟",
+   "options": [
+    "لأنه غير موجود",
+    "لأنه مدني",
+    "لأنه باطل",
+    "لأنه موضوع لاحق ولا يلزم هنا"
+   ],
+   "correct_index": 3,
+   "explanation": "ذكره الدرس."
+  },
+  {
+   "id": "ll-06-mcq-72",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "عقد بين فردين بشأن بيع مكتب. هل يتغير قسمه لأن الدولة هي التي أنشأت المحكمة؟",
+   "options": [
+    "نعم",
+    "لا، يبقى من القانون الخاص",
+    "يصير دستوريًا",
+    "يصير جنائيًا"
+   ],
+   "correct_index": 1,
+   "explanation": "العلاقة بين فردين."
+  },
+  {
+   "id": "ll-06-mcq-73",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "كيف يرتبط التقسيم بالقضاء المختص؟",
+   "options": [
+    "منازعات الإدارة غالبًا للقضاء الإداري",
+    "كلها للقضاء المدني",
+    "لا ارتباط",
+    "للنقابة"
+   ],
+   "correct_index": 0,
+   "explanation": "كما ورد."
+  },
+  {
+   "id": "ll-06-mcq-74",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "ما أدق وصف للقانون المدني في التقسيم؟",
+   "options": [
+    "قانون عام",
+    "قانون دستوري",
+    "لائحة",
+    "الأصل العام للقانون الخاص"
+   ],
+   "correct_index": 3,
+   "explanation": "الشريعة العامة."
+  },
+  {
+   "id": "ll-06-mcq-75",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "أي الجمل تعد جمعًا صحيحًا؟",
+   "options": [
+    "دستوري وإداري وجنائي من العام، ومدني وتجاري من الخاص",
+    "جنائي وتجاري من العام",
+    "مدني ودستوري من الخاص",
+    "إداري ومدني من العام"
+   ],
+   "correct_index": 0,
+   "explanation": "التصنيف المتفق."
+  },
+  {
+   "id": "ll-06-mcq-76",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "أي الخلطات التالية خطأ؟",
+   "options": [
+    "اعتبار الجنائي من العام",
+    "اعتبار المدني من الخاص",
+    "اعتبار القانون التجاري من القانون العام",
+    "اعتبار الإداري من العام"
+   ],
+   "correct_index": 2,
+   "explanation": "التجاري خاص."
+  },
+  {
+   "id": "ll-06-mcq-77",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "ماذا يستنتج من أن للقانون الخاص قواعد آمرة؟",
+   "options": [
+    "أن الخاص عام",
+    "أن الآمرة كلها عامة",
+    "أن معيار نوع القاعدة لا يصلح وحده للتفرقة",
+    "أن المكملة عامة"
+   ],
+   "correct_index": 2,
+   "explanation": "الاستنتاج المنطقي."
+  },
+  {
+   "id": "ll-06-mcq-78",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "إذا تعاقد الشخص مع جهة عامة بعقد يمنح الجهة سلطة استثنائية، فما الاحتمال؟",
+   "options": [
+    "خاص دائمًا",
+    "جنائي",
+    "قد يكون عقدًا إداريًا خاضعًا للقانون الإداري",
+    "دولي"
+   ],
+   "correct_index": 2,
+   "explanation": "ورد في الدرس بإيجاز."
+  },
+  {
+   "id": "ll-06-mcq-79",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "ما الذي يسوغ اعتبار القانون الدولي العام من العام؟",
+   "options": [
+    "ينظم الأفراد",
+    "ينظم العقود",
+    "ينظم الميراث",
+    "ينظم علاقات الدول بسيادتها"
+   ],
+   "correct_index": 3,
+   "explanation": "السيادة."
+  },
+  {
+   "id": "ll-06-mcq-80",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "ما الفرق بين القانون الدستوري والقانون الإداري؟",
+   "options": [
+    "الأول للسلطات العامة والحقوق والثاني لنشاط الإدارة",
+    "لا فرق",
+    "الأول للعقود",
+    "الثاني للجرائم"
+   ],
+   "correct_index": 0,
+   "explanation": "كما ورد."
+  },
+  {
+   "id": "ll-06-mcq-81",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "ما القول الأدق في تصنيف الفروع المختلف فيها؟",
+   "options": [
+    "يجزم بأحدها",
+    "يراجع الطالب كتاب مادته",
+    "يهملها",
+    "يعتبرها كلها عامة"
+   ],
+   "correct_index": 1,
+   "explanation": "نبه الدرس."
+  },
+  {
+   "id": "ll-06-mcq-82",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "كل ما يلي صحيح عن المعايير ما عدا:",
+   "options": [
+    "أن كون الدولة طرفًا كاف دائمًا لاعتبار القانون عامًا",
+    "أن صفة الدولة بوصفها سلطة هي الراجح",
+    "أن نوع القاعدة لا يكفي وحده",
+    "أن الغاية معيار مذكور"
+   ],
+   "correct_index": 0,
+   "explanation": "الدولة قد تتعامل كالأفراد."
+  },
+  {
+   "id": "ll-06-mcq-83",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "أي العبارات تحتوي خطأين؟",
+   "options": [
+    "القانون الجنائي عام والمدني خاص",
+    "الدستوري عام والتجاري خاص",
+    "العام كله آمر، والمدني فرع من العام",
+    "المعيار الراجح صفة الدولة"
+   ],
+   "correct_index": 2,
+   "explanation": "كلاهما خطأ."
+  },
+  {
+   "id": "ll-06-mcq-84",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "عقد يبرم بين شركة النور وهيئة عامة بشروط عادية. ما أنسب تحليل؟",
+   "options": [
+    "هو عام قطعًا",
+    "ننظر إلى صفة الهيئة وسلطتها، فقد يخضع للخاص أو الإداري",
+    "هو خاص قطعًا",
+    "هو دستوري"
+   ],
+   "correct_index": 1,
+   "explanation": "المعيار صفة الدولة."
+  },
+  {
+   "id": "ll-06-mcq-85",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "لماذا لا يغني تحليل نوع القاعدة عن تحليل صفة الدولة؟",
+   "options": [
+    "لأن آمرة الخاص كالمادة ١٣٥ تبين أن القاعدة الآمرة ليست علامة العام",
+    "لأنهما واحد",
+    "لأن الآمرة عامة",
+    "لأن المكملة عامة"
+   ],
+   "correct_index": 0,
+   "explanation": "الاستدلال بالمثال."
+  },
+  {
+   "id": "ll-06-mcq-86",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "قال طالب: القانون المدني هو الشريعة العامة للقانون الخاص، فلا يرجع إلى قانون آخر مطلقًا. ما التعليق؟",
+   "options": [
+    "خطأ، فهو يرجع إليه ما لم يوجد نص خاص",
+    "صحيح",
+    "صحيح في التجاري",
+    "صحيح في الجنائي"
+   ],
+   "correct_index": 0,
+   "explanation": "المدني عند غياب النص الخاص."
+  },
+  {
+   "id": "ll-06-mcq-87",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "ما سبب أن الدرس لم يجزم بتصنيف قوانين الإجراءات؟",
+   "options": [
+    "لأنها غير قوانين",
+    "لأنها دستورية",
+    "لأنها لوائح",
+    "لاختلاف الكتب في وضعها"
+   ],
+   "correct_index": 3,
+   "explanation": "نبه الدرس."
+  },
+  {
+   "id": "ll-06-mcq-88",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "ما أدق وصف لنص يعلن أن مجلس النواب يتولى التشريع؟",
+   "options": [
+    "قاعدة مدنية",
+    "قاعدة دستورية من القانون العام",
+    "قاعدة تجارية",
+    "قرار فردي"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ١٠١."
+  },
+  {
+   "id": "ll-06-mcq-89",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "هل تعني كلمة «فرع مختلط» أن القواعد لا تنتمي لأي قسم؟",
+   "options": [
+    "نعم",
+    "تنتمي للدستور",
+    "لا، بل تتداخل فيها خصائص القسمين",
+    "تنتمي للجريدة"
+   ],
+   "correct_index": 2,
+   "explanation": "كما ورد."
+  },
+  {
+   "id": "ll-06-mcq-90",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "أي تحليل أدق للمشهد الافتتاحي؟",
+   "options": [
+    "كلاهما عام",
+    "كلاهما دولي",
+    "كلاهما جنائي",
+    "اختلاف الحكم يرجع إلى هل تدخلت الدولة بسلطتها"
+   ],
+   "correct_index": 3,
+   "explanation": "هذا مفتاح الدرس."
+  },
+  {
+   "id": "ll-06-tf-01",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "القانون العام ينظم الدولة بوصفها صاحبة سلطة.",
+   "correct": true,
+   "explanation": "هذا تعريفه."
+  },
+  {
+   "id": "ll-06-tf-02",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "القانون الخاص ينظم علاقات الأفراد.",
+   "correct": true,
+   "explanation": "هذا تعريفه."
+  },
+  {
+   "id": "ll-06-tf-03",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "القانون الجنائي من القانون الخاص.",
+   "correct": false,
+   "explanation": "هو عام."
+  },
+  {
+   "id": "ll-06-tf-04",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "القانون الدستوري من القانون العام.",
+   "correct": true,
+   "explanation": "ينظم السلطات والحقوق."
+  },
+  {
+   "id": "ll-06-tf-05",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "القانون المدني من القانون العام.",
+   "correct": false,
+   "explanation": "هو خاص."
+  },
+  {
+   "id": "ll-06-tf-06",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "القانون التجاري من القانون الخاص.",
+   "correct": true,
+   "explanation": "ينظم الأعمال التجارية."
+  },
+  {
+   "id": "ll-06-tf-07",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "القانون الإداري من القانون العام.",
+   "correct": true,
+   "explanation": "ينظم الإدارة."
+  },
+  {
+   "id": "ll-06-tf-08",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "القانون الدولي العام ينظم علاقات الدول.",
+   "correct": true,
+   "explanation": "هذا موضوعه."
+  },
+  {
+   "id": "ll-06-tf-09",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "عقد البيع بين محمد السيد وشركة النور للأثاث من القانون الخاص.",
+   "correct": true,
+   "explanation": "بين فردين."
+  },
+  {
+   "id": "ll-06-tf-10",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "القانون المالي ينظم مالية الدولة.",
+   "correct": true,
+   "explanation": "فرع عام."
+  },
+  {
+   "id": "ll-06-tf-11",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "المعيار الراجح هو تدخل الدولة بوصفها صاحبة سلطة.",
+   "correct": true,
+   "explanation": "ما ورد."
+  },
+  {
+   "id": "ll-06-tf-12",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "لا يوجد فرق بين القانون العام والخاص.",
+   "correct": false,
+   "explanation": "الفرق في الصفة والأطراف."
+  },
+  {
+   "id": "ll-06-tf-13",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "المادة ٩٥ من الدستور من القانون الدستوري.",
+   "correct": true,
+   "explanation": "من الدستور."
+  },
+  {
+   "id": "ll-06-tf-14",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "كل علاقة تكون الدولة طرفًا فيها تخضع للعام.",
+   "correct": false,
+   "explanation": "قد تتعامل كالأفراد."
+  },
+  {
+   "id": "ll-06-tf-15",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "المطبوعة الجزائرية مصدر للتقسيم النظري في الدرس.",
+   "correct": true,
+   "explanation": "ذكرت."
+  },
+  {
+   "id": "ll-06-tf-16",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "القانون الجنائي يبين الجرائم والعقوبات.",
+   "correct": true,
+   "explanation": "هذا موضوعه."
+  },
+  {
+   "id": "ll-06-tf-17",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "قد تخضع الدولة للقانون الخاص إذا تعاملت كالأفراد.",
+   "correct": true,
+   "explanation": "المعيار صفتها."
+  },
+  {
+   "id": "ll-06-tf-18",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "قواعد القانون العام كلها آمرة وقواعد الخاص كلها مكملة.",
+   "correct": false,
+   "explanation": "في الخاص آمرة."
+  },
+  {
+   "id": "ll-06-tf-19",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "المادة ١٣٥ المدنية مثال لقاعدة آمرة في القانون الخاص.",
+   "correct": true,
+   "explanation": "تبطل العقد."
+  },
+  {
+   "id": "ll-06-tf-20",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "القانون المدني هو الشريعة العامة للقانون الخاص.",
+   "correct": true,
+   "explanation": "الأصل العام."
+  },
+  {
+   "id": "ll-06-tf-21",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "يجزم الدرس بأن قانون العمل من القانون العام.",
+   "correct": false,
+   "explanation": "لا يجزم."
+  },
+  {
+   "id": "ll-06-tf-22",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "يجزم الدرس بأن القانون الدولي الخاص من الخاص.",
+   "correct": false,
+   "explanation": "لا يجزم."
+  },
+  {
+   "id": "ll-06-tf-23",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الغاية معيار لتمييز القانونين.",
+   "correct": true,
+   "explanation": "مصلحة عامة أو خاصة."
+  },
+  {
+   "id": "ll-06-tf-24",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "معيار الأطراف وحده كاف للتفرقة.",
+   "correct": false,
+   "explanation": "لا يكفي."
+  },
+  {
+   "id": "ll-06-tf-25",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "منازعات قرارات الإدارة غالبًا للقضاء الإداري.",
+   "correct": true,
+   "explanation": "ما ورد."
+  },
+  {
+   "id": "ll-06-tf-26",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "لا تتداخل القواعد بين العام والخاص.",
+   "correct": false,
+   "explanation": "قد تتداخل."
+  },
+  {
+   "id": "ll-06-tf-27",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "عقد بين محافظة وشركة أثاث قد يخضع للقانون الإداري إذا كان عقدًا إداريًا.",
+   "correct": true,
+   "explanation": "ما ورد."
+  },
+  {
+   "id": "ll-06-tf-28",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "عقد بين فردين لا يكون إلا من القانون الخاص.",
+   "correct": true,
+   "explanation": "علاقة أفراد."
+  },
+  {
+   "id": "ll-06-tf-29",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "القانون الدستوري ينظم عقود البيع.",
+   "correct": false,
+   "explanation": "ينظم السلطات والحقوق."
+  },
+  {
+   "id": "ll-06-tf-30",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "في القانون الخاص يتسع دور إرادة الأفراد.",
+   "correct": true,
+   "explanation": "كما ورد."
+  },
+  {
+   "id": "ll-06-tf-31",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "في القانون العام يتسع دور الدولة.",
+   "correct": true,
+   "explanation": "كما ورد."
+  },
+  {
+   "id": "ll-06-tf-32",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "المادة ١ من المدني تتحدث عن الإيجار.",
+   "correct": false,
+   "explanation": "عن مصادر القاضي عند غياب النص."
+  },
+  {
+   "id": "ll-06-tf-33",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "المادة ٢ من المدني تنظم إلغاء النص التشريعي.",
+   "correct": true,
+   "explanation": "ذكرت."
+  },
+  {
+   "id": "ll-06-tf-34",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "كتب القانون تختلف في تصنيف بعض الفروع.",
+   "correct": true,
+   "explanation": "نبه الدرس."
+  },
+  {
+   "id": "ll-06-tf-35",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "يراجع الطالب كتاب مادته في الفروع المختلف فيها.",
+   "correct": true,
+   "explanation": "كما ورد."
+  },
+  {
+   "id": "ll-06-tf-36",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "مجلس النواب يتولى التشريع نص دستوري.",
+   "correct": true,
+   "explanation": "المادة ١٠١."
+  },
+  {
+   "id": "ll-06-tf-37",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "يدخل الدرس في تفاصيل قانون الإجراءات الجنائية.",
+   "correct": false,
+   "explanation": "يتركه لموضعه."
+  },
+  {
+   "id": "ll-06-tf-38",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الغاية معيار حاسم وحده.",
+   "correct": false,
+   "explanation": "تتداخل."
+  },
+  {
+   "id": "ll-06-tf-39",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "القانون الدولي العام فرع من فروع الخاص.",
+   "correct": false,
+   "explanation": "من العام."
+  },
+  {
+   "id": "ll-06-tf-40",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "قد يرجع القاضي للعرف إذا لم يجد نصًا تشريعيًا في المدني.",
+   "correct": true,
+   "explanation": "المادة ١ فقرة ٢."
+  },
+  {
+   "id": "ll-06-tf-41",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "صفة الدولة بوصفها سلطة هي المعيار الراجح بحسب المطبوعة المذكورة.",
+   "correct": true,
+   "explanation": "كما ورد."
+  },
+  {
+   "id": "ll-06-tf-42",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "اشتراء جهة إدارية أثاثًا بعقد عادي ينقل القانون إلى العام بالضرورة.",
+   "correct": false,
+   "explanation": "قد يخضع للخاص."
+  },
+  {
+   "id": "ll-06-tf-43",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "المادة ١٣٥ تدل على أن آمرية القاعدة لا تجعلها عامة.",
+   "correct": true,
+   "explanation": "هي خاصة وآمرة."
+  },
+  {
+   "id": "ll-06-tf-44",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "القانون التجاري فرع من العام.",
+   "correct": false,
+   "explanation": "من الخاص."
+  },
+  {
+   "id": "ll-06-tf-45",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "القانون المالي ينظم عقود الأفراد.",
+   "correct": false,
+   "explanation": "ينظم مالية الدولة."
+  },
+  {
+   "id": "ll-06-tf-46",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "المادة ٩٥ تجعل العقوبة جائزة بقرار إداري.",
+   "correct": false,
+   "explanation": "لا عقوبة إلا بقانون."
+  },
+  {
+   "id": "ll-06-tf-47",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "قد يكون العقد الإداري عقدًا تكون الدولة طرفًا فيه بسلطة.",
+   "correct": true,
+   "explanation": "كما ورد."
+  },
+  {
+   "id": "ll-06-tf-48",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "يقتصر الدرس على الفروع المتفق عليها تفاديًا للخلاف.",
+   "correct": true,
+   "explanation": "نبه."
+  },
+  {
+   "id": "ll-06-tf-49",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "تقسيم القانون يفيد في معرفة القضاء المختص.",
+   "correct": true,
+   "explanation": "كما ورد."
+  },
+  {
+   "id": "ll-06-tf-50",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "كون أحد العقدين مع جهة حكومية يجعل الاثنين من القانون العام.",
+   "correct": false,
+   "explanation": "قد يختلف."
+  },
+  {
+   "id": "ll-06-tf-51",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "المدني يرجع إليه عند عدم وجود نص خاص.",
+   "correct": true,
+   "explanation": "الشريعة العامة."
+  },
+  {
+   "id": "ll-06-tf-52",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "الغاية والأطراف ونوع القاعدة وصفة الدولة معايير مذكورة.",
+   "correct": true,
+   "explanation": "في الدرس."
+  },
+  {
+   "id": "ll-06-tf-53",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "اعتبر الدرس صفة الدولة معيارًا مرجوحًا.",
+   "correct": false,
+   "explanation": "هي الراجحة."
+  },
+  {
+   "id": "ll-06-tf-54",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "القانون الجنائي يتصل بالمادة ٩٥ من الدستور.",
+   "correct": true,
+   "explanation": "لا جريمة ولا عقوبة إلا بقانون."
+  },
+  {
+   "id": "ll-06-tf-55",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "تصنيف قانون العمل غير محسوم في الكتب فلا يجزم به الدرس.",
+   "correct": true,
+   "explanation": "نبه الدرس."
+  },
+  {
+   "id": "ll-06-tf-56",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "يصح استنتاج أن القانون الخاص كله مكمل من مثال المادة ١٣٥.",
+   "correct": false,
+   "explanation": "المادة آمرة."
+  },
+  {
+   "id": "ll-06-tf-57",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "تتحدد قسمة العقد بين العام والخاص بشكله لا بصفة الدولة.",
+   "correct": false,
+   "explanation": "بصفة الدولة."
+  },
+  {
+   "id": "ll-06-tf-58",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "قد يجتمع في عقد واحد طرف عام وقواعد خاصة.",
+   "correct": true,
+   "explanation": "إذا تعامل كالأفراد."
+  },
+  {
+   "id": "ll-06-tf-59",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "القانون الدستوري لا علاقة له بحقوق الأفراد.",
+   "correct": false,
+   "explanation": "يتناولها."
+  },
+  {
+   "id": "ll-06-tf-60",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "الأصح أن مجرد وجود الدولة في العلاقة لا يحسم قسم القانون.",
+   "correct": true,
+   "explanation": "المعيار صفتها."
+  }
+ ]
+}

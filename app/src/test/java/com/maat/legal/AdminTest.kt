@@ -1,0 +1,253 @@
+package com.maat.legal
+
+
+import android.content.Context
+import android.view.View
+import android.widget.Button
+import android.widget.TextView
+import androidx.test.core.app.ApplicationProvider
+import com.maat.legal.lessons.*
+import com.maat.legal.ui.AdminActivity
+import com.maat.legal.ui.ProfileActivity
+import org.junit.After
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+open class AdminFake(user: SignedInUser?) : FakeBackend(user) {
+    val users = mutableListOf(
+        UserRow("u1", "a@example.com", "أحمد", false, null),
+        UserRow("u2", "b@example.com", "", true, null),
+        UserRow("u3", "c@example.com", "سارة", false, null))
+    val requests = mutableListOf(TeacherRequest("u3", "c@example.com", "سارة"))
+    val approved = mutableListOf<String>(); val rejected = mutableListOf<String>()
+    val deleted = mutableListOf<String>(); val suspendCalls = mutableListOf<Pair<String, Boolean>>()
+    var requestFiled = false; var savedName: String? = null
+    override fun adminListUsers(done: (Result<List<UserRow>>) -> Unit) =done(Result.success(users.toList()))
+    override fun adminListRequests(done: (Result<List<TeacherRequest>>) -> Unit) =done(Result.success(requests.toList()))
+    /** التسليمات اللي الشاشة بتشوفها؛ الفحص بيغيّرها. / The submissions the screen sees; a test can change them. */
+    var subs = listOf(SubmissionRow("u1_x", "u1", "x", "a@example.com", null, null, listOf(SubmittedAnswer("q", "q", "a")), null))
+    override fun listSubmissions(done: (Result<List<SubmissionRow>>) -> Unit) =done(Result.success(subs))
+    /** إيميلات المعلمين المعتمدين، زي ما بتيجي من مستندات teachers. / Approved teacher emails. */
+    val teacherEmails = mutableSetOf<String>()
+    override fun adminListTeacherEmails(done: (Result<Set<String>>) -> Unit) =done(Result.success(teacherEmails.toSet()))
+
+    // مستمعات الشاشة: كل واحد بيتسجل، وpush() بيدفع نسخة جديدة لكلهم زي Firestore.
+    // The screen's listeners: each registers itself, and push() sends a fresh copy to all of them,
+    // the way Firestore does when the data changes.
+    private val watchers = mutableListOf<() -> Unit>()
+    fun push() { watchers.toList().forEach { it() } }
+    override fun watchAdminUsers(onData: (Result<List<UserRow>>) -> Unit): () -> Unit {
+        val f = { onData(Result.success(users.toList())) }
+        f(); watchers += f; return { watchers -= f }
+    }
+    override fun watchAdminRequests(onData: (Result<List<TeacherRequest>>) -> Unit): () -> Unit {
+        val f = { onData(Result.success(requests.toList())) }
+        f(); watchers += f; return { watchers -= f }
+    }
+    override fun watchAdminSubmissions(onData: (Result<List<SubmissionRow>>) -> Unit): () -> Unit {
+        val f = { onData(Result.success(subs)) }
+        f(); watchers += f; return { watchers -= f }
+    }
+    override fun watchAdminTeacherEmails(onData: (Result<Set<String>>) -> Unit): () -> Unit {
+        val f = { onData(Result.success(teacherEmails.toSet())) }
+        f(); watchers += f; return { watchers -= f }
+    }
+    override fun adminDecide(req: TeacherRequest, approve: Boolean, adminEmail: String, done:(Result<Unit>) -> Unit) {
+        (if (approve) approved else rejected).add(req.email); requests.remove(req); done(Result.success(Unit))
+    }
+    override fun adminSetSuspended(uid: String, suspended: Boolean, done: (Result<Unit>) -> Unit) {
+        suspendCalls += uid to suspended
+        val i = users.indexOfFirst { it.uid == uid }; users[i] = users[i].copy(suspended =suspended); done(Result.success(Unit))
+    }
+    override fun adminDeleteStudent(uid: String, email: String, done: (Result<Unit>) -> Unit) { deleted += uid; users.removeAll { it.uid == uid }; done(Result.success(Unit)) }
+    val assignments = mutableListOf<Assignment>(); val doneMarks = mutableSetOf<String>()
+    override fun createAssignment(a: Assignment, teacherEmail: String, done: (Result<Unit>) -> Unit) { assignments += a.copy(id = "a" + assignments.size); done(Result.success(Unit)) }
+    override fun listAssignments(done: (Result<List<Assignment>>) -> Unit) =done(Result.success(assignments.toList()))
+    override fun deleteAssignment(id: String, done: (Result<Unit>) -> Unit) { assignments.removeAll { it.id == id }; done(Result.success(Unit)) }
+    override fun listMyAssignments(user: SignedInUser, done: (Result<List<Assignment>>) -> Unit) = done(Result.success(assignments.filter { user.uid in it.assignedTo }))
+    override fun markAssignmentDone(a: Assignment, user: SignedInUser, done: (Result<Unit>) -> Unit) { doneMarks += a.id + "|" + user.uid; done(Result.success(Unit)) }
+    override fun listMyDone(user: SignedInUser, done: (Result<Set<String>>) -> Unit) =done(Result.success(doneMarks.filter { it.endsWith("|" + user.uid) }.map { it.substringBefore("|") }.toSet()))
+    override fun listAllDone(done: (Result<Set<String>>) -> Unit) =done(Result.success(doneMarks.toSet()))
+    override fun requestTeacher(user: SignedInUser, done: (Result<Unit>) -> Unit) { requestFiled = true; done(Result.success(Unit)) }
+    override fun setDisplayName(name: String, done: (Result<Unit>) -> Unit) { savedName =name; done(Result.success(Unit)) }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "ar-rEG-w360dp-h800dp-xxhdpi")
+class AdminTest {
+
+    // الدور بقى من مستند صلاحية في Firestore، فالكاش بيتظبط قبل كل فحص زي ما بيتظبط عند تسجيل الدخول.
+    // The role now comes from a permission document in Firestore, so the cache is seeded before each test the way sign-in seeds it.
+    @org.junit.Before fun seedAdminRole() {
+        val c =androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        c.getSharedPreferences("maat_account", android.content.Context.MODE_PRIVATE).edit()
+            .putBoolean("admin_email_" + TEST_ADMIN_EMAIL, true).apply()
+    }
+    private val ctx get() = ApplicationProvider.getApplicationContext<Context>()
+    @After fun tearDown() {
+        SubmissionService.backend = FirebaseSubmissionBackend()
+        ctx.getSharedPreferences("maat_account", Context.MODE_PRIVATE).edit().clear().commit()
+    }
+    private fun admin(): Pair<AdminFake, AdminActivity> {
+        val fb = AdminFake(SignedInUser("adm", TEST_ADMIN_EMAIL)); SubmissionService.backend =fb
+        // الدور بقى من مستند الصلاحية في Firestore، والكاش بياخد نفس الإجابة قبل فتح الشاشة.
+        // The role now comes from the Firestore permission document; the cache takes that answer before the screen opens.
+        Accounts.store(ctx, fb.user!!, AccountState(false, false, null, true))
+        return fb to Robolectric.buildActivity(AdminActivity::class.java).setup().get()
+    }
+    /**
+     * السطر أو الزرار اللي الشاشة رسمته تحت الاسم ده. الشاشة بقت Compose، فبنقرا من اللي رسمته
+     * ومن الأزرار اللي عندها بدل ما ندوّر في شجرة الـViews القديمة.
+     *
+     * The line or button the screen drew under this name. The screen is Compose now, so this reads
+     * from what it rendered and from the buttons it holds instead of the old view tree.
+     */
+    private fun AdminActivity.v(tag: String): View? =
+        if (renderedLines.containsKey(tag) || renderedActions.containsKey(tag)) android.view.View(this) else null
+    private fun AdminActivity.txt(tag: String) = renderedLines[tag].orEmpty()
+    private fun AdminActivity.press(tag: String) { renderedActions[tag]?.onClick?.invoke() }
+
+    @Test fun dashboardListsRequestsAndStudentsWithExamState() {
+        val (_, a) = admin()
+        assertTrue(a.txt("req_line_u3").contains("c@example.com"))
+        assertTrue(a.txt("stu_line_u1").contains("أدّى اختبارًا"))
+        assertTrue(a.txt("stu_line_u2").contains(" لم يؤّدِ"))
+        assertTrue(a.txt("stu_line_u2").contains("موقوف"))
+        assertTrue(a.txt("admin_students_count").contains("موقوف"))
+        // every control has a spoken label
+        // كل زرار ليه اسم بيتقال: الوصف اللي الشاشة بتحمله هو اللي قارئ الشاشة بينطقه.
+        // Every control has a spoken name: the description the screen carries is what TalkBack says.
+        for (t in listOf("req_approve_u3", "req_reject_u3", "stu_suspend_u1", "stu_unsuspend_u2", "stu_delete_u1")) {
+            val desc = a.renderedActions[t]?.description.orEmpty()
+            assertTrue(t, desc.isNotBlank())
+        }
+        assertTrue(a.txt("admin_note").contains("لا يحذف حسابه"))
+    }
+
+    /**
+     * العيب اللي لقاه الدكتور: حساب سلّم الامتحان وبعدين بقى معلم، فكان بيفضل في قايمة الطلاب
+     * وفي عدّ التسليمات. المفروض يختفي من الاتنين، والعدّ ينزل.
+     *
+     * The defect the doctor found: an account that submitted the exam and then became a teacher
+     * stayed in the students list and in the submission count. It must leave both, and the count
+     * must drop.
+     */
+    @Test fun anAccountThatBecameATeacherLeavesTheStudentsListAndTheCount() {
+        val fake = AdminFake(SignedInUser("me", TEST_ADMIN_EMAIL, "يوسف"))
+        fake.users.add(UserRow("u9", "mrymalbrbyr7@gmail.com", "مريم", false, null))
+        fake.subs = listOf(
+            SubmissionRow("s1", "u1", "x", "a@example.com", null, null, listOf(SubmittedAnswer("q", "q", "a")), null),
+            SubmissionRow("s9", "u9", "x", "mrymalbrbyr7@gmail.com", null, null, listOf(SubmittedAnswer("q", "q", "a")), null)
+        )
+        SubmissionService.backend = fake
+        // نفس اللي admin() بيعمله: الدور من مستند الصلاحية في الكاش قبل فتح الشاشة.
+        // What admin() does: the role from the permission document, in the cache, before the screen opens.
+        Accounts.store(ctx, fake.user!!, AccountState(false, false, null, true))
+        var a = Robolectric.buildActivity(AdminActivity::class.java).setup().get()
+        // قبل ما تبقى معلم: ظاهرة في القايمة وفي العدّ.
+        // Before becoming a teacher: in the list and in the count.
+        assertTrue(a.txt("stu_line_u9").contains("مريم"))
+        assertTrue("four students, one of them took the exam",
+            a.txt("admin_students_count").contains("٤"))
+
+        // وبعد ما اتضافت في teachers: بتختفي، والعدّ ينزل، وتسليمها مش بيتعدّ.
+        // After the teachers document exists: she is gone, the count drops, and her submission is
+        // not counted.
+        fake.teacherEmails.add("mrymalbrbyr7@gmail.com")
+        a = Robolectric.buildActivity(AdminActivity::class.java).setup().get()
+        assertEquals("", a.txt("stu_line_u9"))
+        assertTrue("the count drops to three students",
+            a.txt("admin_students_count").contains("٣"))
+        // «أدّى الاختبار: ١» مش ٢: تسليمها مش بيتعدّ بعد ما بقت معلم.
+        // "took the exam: 1", not 2: her submission is not counted once she is a teacher.
+        assertTrue(a.txt("admin_students_count").contains("أدّى الاختبار: ١"))
+    }
+
+    /**
+     * الشاشة بتسمع مش بتقرا مرة واحدة: الحساب لما بيبقى معلم وهو مفتوح على الشاشة،
+     * القايمة والعدّ بيتحدّ ثوا لوحدهم من غير ما المستخدم يعمل تحديث.
+     *
+     * The screen listens rather than reading once: when an account becomes a teacher while the
+     * screen is open, the list and the count update on their own with no refresh from the user.
+     */
+    @Test fun aRoleChangeArrivesWhileTheScreenIsOpen() {
+        val fake = AdminFake(SignedInUser("me", TEST_ADMIN_EMAIL, "يوسف"))
+        fake.users.add(UserRow("u9", "mrymalbrbyr7@gmail.com", "مريم", false, null))
+        SubmissionService.backend = fake
+        Accounts.store(ctx, fake.user!!, AccountState(false, false, null, true))
+        val a = Robolectric.buildActivity(AdminActivity::class.java).setup().get()
+        assertTrue(a.txt("stu_line_u9").contains("مريم"))
+
+        // الدور اتغيّر في Firestore والشاشة مفتوحة: مفيش refresh، والمفروض تتحدّث لوحدها.
+        // The role changed in Firestore with the screen open: no refresh, and it must update itself.
+        fake.teacherEmails.add("mrymalbrbyr7@gmail.com")
+        fake.push()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        assertEquals("", a.txt("stu_line_u9"))
+        assertTrue(a.txt("admin_students_count").contains("٣"))
+    }
+
+    @Test fun approveRejectSuspendAndDeleteWork() {
+        val (fb, a) = admin()
+        a.press("req_approve_u3")
+        assertEquals(listOf("c@example.com"), fb.approved)
+        assertNull(a.v("req_line_u3"))
+        a.press("stu_suspend_u1")
+        assertEquals(listOf("u1" to true), fb.suspendCalls)
+        assertNotNull(a.v("stu_unsuspend_u1"))
+        a.press("stu_delete_u1")
+        assertTrue(fb.deleted.isEmpty()) // needs the confirmation first
+        val d = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
+        assertTrue(d.findViewById<TextView>(android.R.id.message)!!.text.contains("لن يُحذف"))
+        d.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).performClick()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        assertEquals(listOf("u1"), fb.deleted)
+        assertTrue(a.txt("admin_status").contains("لم يُحذف"))
+    }
+
+    @Test fun cancelOnDeleteDeletesNothing() {
+        val (fb, a) = admin()
+        a.press("stu_delete_u2")
+        (org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog)
+            .getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEGATIVE).performClick()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        assertTrue(fb.deleted.isEmpty())
+    }
+
+    @Test fun aStudentCannotUseTheDashboard() {
+        SubmissionService.backend = AdminFake(SignedInUser("u1", "a@example.com"))
+        val a = Robolectric.buildActivity(AdminActivity::class.java).setup().get()
+        assertNotNull(a.v("admin_denied")); assertNull(a.v("admin_refresh"))
+    }
+
+    @Test fun accountCacheDrivesRoleAndSuspension() {
+        val u = SignedInUser("u9", "T@Example.com")
+        assertFalse(Accounts.isTeacher(ctx, u.email))
+        Accounts.store(ctx, u, AccountState(true, true, "approved"))
+        assertTrue(Accounts.isTeacher(ctx, u.email)); assertTrue(Accounts.isSuspended(ctx, "u9"))
+        assertEquals("المعلم", StudentProfile.roleName(ctx, u.email))
+        Accounts.store(ctx, u, AccountState(false, false, null))
+        assertFalse(Accounts.isTeacher(ctx, u.email)); assertNull(Accounts.requestStatus(ctx, "u9"))
+        // الدور بقى بالمعرّف: الكاش بيقول أدمن ولا لأ.
+        // The role is keyed by id now: the cache says whether this account is the admin.
+        assertFalse(Accounts.isAdmin(ctx, "u9"))
+        Accounts.store(ctx, u, AccountState(false, false, null, true))
+        assertTrue(Accounts.isAdmin(ctx, "u9"))
+    }
+    @Test fun suspendedStudentCannotOpenALesson() {
+        val fb = AdminFake(SignedInUser("u7", "s@example.com")); SubmissionService.backend =fb
+        Accounts.store(ctx, fb.user!!, AccountState(true, false, null))
+        com.maat.legal.data.AssetJsonLoader(ctx).seedIfNeeded()
+        val first = LessonGate.curriculumLessons(ctx).first { it.available }.lessonId!!
+        val i = android.content.Intent(ctx, com.maat.legal.ui.LessonActivity::class.java).putExtra(com.maat.legal.ui.LessonActivity.EXTRA_LESSON_ID, first)
+        val a = Robolectric.buildActivity(com.maat.legal.ui.LessonActivity::class.java, i).setup().get()
+        assertNotNull(a.window.decorView.findViewWithTag<View>("account_suspended"))
+    }
+
+}

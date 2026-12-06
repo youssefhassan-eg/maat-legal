@@ -8,24 +8,36 @@ import com.google.firebase.firestore.SetOptions
 /** Firebase Auth (email and password) and Firestore. Every call is guarded: a failure becomes a Result, never a crash. */
 class FirebaseSubmissionBackend : SubmissionBackend {
 
-    private fun auth(): FirebaseAuth? = try { FirebaseAuth.getInstance() } catch (e: Throwable) { null }
-    private fun db(): FirebaseFirestore? = try { FirebaseFirestore.getInstance() } catch (e: Throwable) { null }
+    private companion object {
+        /** مستند واحد لإعدادات المستخدم تحت users/{uid}/settings. */
+        /** One document for the user's settings under users/{uid}/settings. */
+        const val SETTINGS_DOC = "main"
+        /** مجموعة الرسائل: كل رسالة فيها طرفيها، فالطالب والمعلم بيشوفوا نفس المحادثة. */
+        /** The messages collection: each message carries both sides, so student and teacher see one conversation. */
+        const val MESSAGES = "messages"
+    }
+
+    private fun auth(): FirebaseAuth? = try { FirebaseAuth.getInstance() } catch (e:Throwable) { null }
+    private fun db(): FirebaseFirestore? = try { FirebaseFirestore.getInstance() } catch (e:Throwable) { null }
 
     override fun currentUser(): SignedInUser? = try {
         val u = auth()?.currentUser
-        if (u == null) null else SignedInUser(u.uid, u.email.orEmpty())
+        if (u == null) null else SignedInUser(u.uid, u.email.orEmpty(), u.displayName.orEmpty())
     } catch (e: Throwable) { null }
 
     override fun signIn(email: String, password: String, done: (Result<SignedInUser>) -> Unit) = sign(true, email, password, done)
     override fun signUp(email: String, password: String, done: (Result<SignedInUser>) -> Unit) = sign(false, email, password, done)
 
-    private fun sign(existing: Boolean, email: String, password: String, done: (Result<SignedInUser>) -> Unit) {
+    private fun sign(existing: Boolean, email: String, password: String, done:(Result<SignedInUser>) -> Unit) {
         try {
             val a = auth() ?: return done(Result.failure(IllegalStateException("no auth")))
             val task = if (existing) a.signInWithEmailAndPassword(email, password) else a.createUserWithEmailAndPassword(email, password)
             task.addOnCompleteListener { t ->
                 val u = a.currentUser
-                if (t.isSuccessful && u != null) done(Result.success(SignedInUser(u.uid, u.email.orEmpty())))
+                if (t.isSuccessful && u != null) {
+                    if (!existing) try { u.sendEmailVerification() } catch (e: Throwable) { }
+                    done(Result.success(SignedInUser(u.uid, u.email.orEmpty(), u.displayName.orEmpty())))
+                }
                 else done(Result.failure(t.exception ?: IllegalStateException("failed")))
             }
         } catch (e: Throwable) { done(Result.failure(e)) }
@@ -33,15 +45,52 @@ class FirebaseSubmissionBackend : SubmissionBackend {
 
     override fun signOut() { try { auth()?.signOut() } catch (e: Throwable) { } }
 
-    override fun upsert(user: SignedInUser, lessonId: String, fields: Map<String, Any>, done: (Result<Unit>) -> Unit) {
+    override fun isEmailVerified(): Boolean = try {
+        auth()?.currentUser?.isEmailVerified == true
+    } catch (e: Throwable) {
+        false
+    }
+
+    override fun sendVerification(done: (Result<Unit>) -> Unit) {
+        try {
+            val u = auth()?.currentUser ?: return done(Result.failure(IllegalStateException("no user")))
+            u.sendEmailVerification().addOnCompleteListener { t ->
+                if (t.isSuccessful) done(Result.success(Unit))
+                else done(Result.failure(t.exception ?: IllegalStateException("failed")))
+            }
+        } catch (e: Throwable) {
+            done(Result.failure(e))
+        }
+    }
+
+    override fun reloadUser(done: (Result<SignedInUser>) -> Unit) {
+        try {
+            val u = auth()?.currentUser ?: return done(Result.failure(IllegalStateException("no user")))
+            // Reload the account, then force a fresh ID token: the Firestore rules read email_verified
+            // from the token, which keeps its old value until it is refreshed.
+            u.reload().addOnCompleteListener { t ->
+                if (!t.isSuccessful) { done(Result.failure(t.exception ?:IllegalStateException("failed"))); return@addOnCompleteListener }
+                val cur = auth()?.currentUser
+                if (cur == null) { done(Result.failure(IllegalStateException("no user"))); return@addOnCompleteListener }
+                cur.getIdToken(true).addOnCompleteListener { k ->
+                    if (k.isSuccessful) done(Result.success(SignedInUser(cur.uid, cur.email.orEmpty())))
+                    else done(Result.failure(k.exception ?: IllegalStateException("failed")))
+                }
+            }
+        } catch (e: Throwable) {
+            done(Result.failure(e))
+        }
+    }
+
+    override fun upsert(user: SignedInUser, lessonId: String, fields: Map<String, Any>, done:(Result<Unit>) -> Unit) {
         try {
             val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
-            val ref = d.collection(SubmissionPayload.COLLECTION).document(SubmissionPayload.docId(user.uid, lessonId))
+            val ref =d.collection(SubmissionPayload.COLLECTION).document(SubmissionPayload.docId(user.uid, lessonId))
             ref.get().addOnCompleteListener { g ->
                 try {
                     val data = HashMap<String, Any>(fields)
                     if (g.isSuccessful) {
-                        if (g.result?.exists() != true) data["createdAt"] = FieldValue.serverTimestamp()
+                        if (g.result?.exists() != true) data["createdAt"] =FieldValue.serverTimestamp()
                     } else {
                         // A read the rules deny must not block the write. Try the merge anyway and keep
                         // createdAt, since in that case the document is almost certainly new.
@@ -58,7 +107,8 @@ class FirebaseSubmissionBackend : SubmissionBackend {
     override fun fetch(user: SignedInUser, lessonId: String, done: (Result<RemoteSubmission?>) -> Unit) {
         try {
             val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
-            d.collection(SubmissionPayload.COLLECTION).document(SubmissionPayload.docId(user.uid, lessonId)).get()
+
+d.collection(SubmissionPayload.COLLECTION).document(SubmissionPayload.docId(user.uid, lessonId)).get()
                 .addOnCompleteListener { t ->
                     try {
                         if (!t.isSuccessful) return@addOnCompleteListener done(Result.failure(t.exception ?: IllegalStateException("failed")))
@@ -67,6 +117,853 @@ class FirebaseSubmissionBackend : SubmissionBackend {
                         else done(Result.success(RemoteSubmission(doc.getString("essay"), doc.getString("feedback")?.takeIf { it.isNotBlank() })))
                     } catch (e: Throwable) { done(Result.failure(e)) }
                 }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    /** بيقرا تسليم من مستند. / Reads one submission from a document. */
+    private fun readSubmission(doc: com.google.firebase.firestore.DocumentSnapshot) =SubmissionRow(
+        docId = doc.id,
+        userId = doc.getString("userId").orEmpty(),
+        lessonId = doc.getString("lessonId").orEmpty(),
+        email = doc.getString("email").orEmpty(),
+        essay = doc.getString("essay"),
+        note = doc.getString("feedback"),
+        answers = (doc.get("answers") as? List<*>).orEmpty().mapNotNull { it as? Map<*, *> }.map {
+            SubmittedAnswer(it["questionId"]?.toString().orEmpty(), it["question"]?.toString().orEmpty(), it["chosen"]?.toString().orEmpty())
+        },
+        essayScore = doc.getLong("essayScore")?.toInt(),
+        createdAtMillis = doc.getTimestamp("createdAt")?.toDate()?.time,
+        gradedAtMillis = doc.getTimestamp("gradedAt")?.toDate()?.time
+    )
+
+    override fun listMySubmissions(user: SignedInUser, done: (Result<List<SubmissionRow>>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            d.collection(SubmissionPayload.COLLECTION).whereEqualTo("userId", user.uid).get().addOnCompleteListener { t ->
+                if (!t.isSuccessful) {
+                    done(Result.failure(t.exception ?: IllegalStateException("failed")))
+                    return@addOnCompleteListener
+                }
+                done(Result.success(t.result?.documents?.map { doc -> readSubmission(doc) }.orEmpty()))
+            }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    override fun listSubmissions(done: (Result<List<SubmissionRow>>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            d.collection(SubmissionPayload.COLLECTION).get().addOnCompleteListener { t ->
+                if (!t.isSuccessful) {
+                    done(Result.failure(t.exception ?: IllegalStateException("failed")))
+                    return@addOnCompleteListener
+                }
+                done(Result.success(t.result?.documents?.map { doc -> readSubmission(doc) }.orEmpty()))
+            }
+        } catch (e: Throwable) {
+            done(Result.failure(e))
+        }
+    }
+
+    override fun saveGrade(row: SubmissionRow, note: String, essayScore: Int?, teacherEmail:String, done: (Result<Unit>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            val data = HashMap<String, Any>()
+            data["feedback"] = note
+            data["gradedBy"] = teacherEmail
+            data["gradedAt"] = FieldValue.serverTimestamp()
+            if (essayScore != null) data["essayScore"] = essayScore
+            d.collection(SubmissionPayload.COLLECTION).document(row.docId)
+                .update(data as Map<String, Any>)
+                .addOnCompleteListener { t ->
+                    if (t.isSuccessful) done(Result.success(Unit))
+                    else done(Result.failure(t.exception ?: IllegalStateException("failed")))
+                }
+        } catch (e: Throwable) {
+            done(Result.failure(e))
+        }
+    }
+
+    private fun fail(t: com.google.android.gms.tasks.Task<*>) = Result.failure<Unit> (t.exception ?: IllegalStateException("failed"))
+
+    override fun setDisplayName(name: String, done: (Result<Unit>) -> Unit) {
+        try {
+            val u = auth()?.currentUser ?: return done(Result.failure(IllegalStateException("no user")))
+            val req =com.google.firebase.auth.UserProfileChangeRequest.Builder().setDisplayName(name).build()
+            u.updateProfile(req).addOnCompleteListener { t -> done(if (t.isSuccessful) Result.success(Unit) else fail(t)) }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    override fun saveProfile(gender: String, birthdate: String, blind: String, done:(Result<Unit>) -> Unit) {
+        try {
+            val u = auth()?.currentUser ?: return done(Result.failure(IllegalStateException("no user")))
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            val data = HashMap<String, Any>()
+            data["gender"] = gender
+            data["birthdate"] = birthdate
+            data["blind"] = blind
+            data["lastSeen"] = FieldValue.serverTimestamp()
+            d.collection("users").document(u.uid).set(data, com.google.firebase.firestore.SetOptions.merge())
+                .addOnCompleteListener { t -> done(if (t.isSuccessful) Result.success(Unit) else fail(t)) }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    override fun saveStudyPlace(governorate: String, university: String, faculty: String, done: (Result<Unit>) -> Unit) {
+        try {
+            val u = auth()?.currentUser ?: return done(Result.failure(IllegalStateException("no user")))
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            val data = HashMap<String, Any>()
+            data["governorate"] = governorate
+            data["university"] = university
+            data["faculty"] = faculty
+            d.collection("users").document(u.uid).set(data, com.google.firebase.firestore.SetOptions.merge())
+                .addOnCompleteListener { t -> done(if (t.isSuccessful) Result.success(Unit) else fail(t)) }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    override fun registerUser(user: SignedInUser, done: (Result<Unit>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            val ref = d.collection("users").document(user.uid)
+            ref.get().addOnCompleteListener { g ->
+                try {
+                    val data = HashMap<String, Any>()
+                    data["email"] = user.email
+                    data["name"] = user.name
+                    data["lastSeen"] = FieldValue.serverTimestamp()
+                    if (user.gender.isNotEmpty()) data["gender"] = user.gender
+                    if (user.birthdate.isNotEmpty()) data["birthdate"] = user.birthdate
+                    if (user.blind.isNotEmpty()) data["blind"] = user.blind
+                    if (!g.isSuccessful || g.result?.exists() != true) {
+                        data["uid"] = user.uid
+                        data["createdAt"] = FieldValue.serverTimestamp()
+                    }
+                    ref.set(data, SetOptions.merge()).addOnCompleteListener { t -> done(if (t.isSuccessful) Result.success(Unit) else fail(t)) }
+                } catch (e: Throwable) { done(Result.failure(e)) }
+            }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+    override fun fetchAccount(user: SignedInUser, done: (Result<AccountState>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            d.collection("users").document(user.uid).get().addOnCompleteListener { u ->
+                if (!u.isSuccessful) return@addOnCompleteListener done(Result.failure(u.exception ?: IllegalStateException("failed")))
+                val suspended = u.result?.getBoolean("suspended") == true
+                // النوع بيتقرا من نفس مستند الحساب، وفاضي لو المستند قديم.
+                // The gender is read from the same account document, empty when the document is old.
+                val gender = u.result?.getString("gender").orEmpty()
+
+d.collection("teachers").document(user.email.lowercase()).get().addOnCompleteListener { t ->
+                    val approved = t.isSuccessful && t.result?.exists() == true
+
+d.collection("teacherRequests").document(user.uid).get().addOnCompleteListener { r ->
+                        val status = if (r.isSuccessful && r.result?.exists() == true) r.result?.getString("status") else null
+                        // مستند الصلاحية: بيتقرا بصمت، ولو مش موجود الدور مش أدمن.
+                        // The permission document: read quietly; when it is absent the role is not admin.
+                        d.collection("roles").document(user.uid).get().addOnCompleteListener { ro ->
+                            val isAdmin = ro.isSuccessful && adminRoleOf(ro.result?.data)
+                            done(Result.success(AccountState(suspended, approved, status, isAdmin, gender)))
+                        }
+                    }
+                }
+            }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    override fun getUserSettings(user: SignedInUser, done: (Result<Map<String, Any>?>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+
+d.collection("users").document(user.uid).collection("settings").document(SETTINGS_DOC).get()
+                .addOnCompleteListener { r ->
+                    if (!r.isSuccessful) return@addOnCompleteListener done(Result.failure(r.exception ?: IllegalStateException("failed")))
+                    val doc = r.result
+                    if (doc == null || !doc.exists()) return@addOnCompleteListener done(Result.success(null))
+                    done(Result.success(doc.data))
+                }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+    override fun saveUserSettings(user: SignedInUser, values: Map<String, Any>, done:(Result<Unit>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            val data = HashMap<String, Any>(values)
+            data["updatedAt"] = FieldValue.serverTimestamp()
+
+d.collection("users").document(user.uid).collection("settings").document(SETTINGS_DOC)
+                .set(data, SetOptions.merge())
+                .addOnCompleteListener { r -> done(if (r.isSuccessful) Result.success(Unit) else Result.failure(r.exception ?: IllegalStateException("failed"))) }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    override fun requestTeacher(user: SignedInUser, done: (Result<Unit>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            val data = HashMap<String, Any>()
+            data["uid"] = user.uid; data["email"] = user.email; data["name"] = user.name
+            data["status"] = "pending"; data["createdAt"] = FieldValue.serverTimestamp()
+            d.collection("teacherRequests").document(user.uid).set(data).addOnCompleteListener { t -> done(if (t.isSuccessful) Result.success(Unit) else fail(t)) }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    /**
+     * الأدمن بس: إيميلات المعلمين المعتمدين من مجموعة teachers (معرّف المستند = الإيميل بحروف صغيرة).
+     * Admin only: the approved teacher emails from the teachers collection (document id =lower-case email).
+     */
+    override fun adminListTeacherEmails(done: (Result<Set<String>>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            d.collection("teachers").get().addOnCompleteListener { t ->
+                if (!t.isSuccessful) return@addOnCompleteListener done(Result.failure(t.exception ?: IllegalStateException("failed")))
+                done(Result.success(t.result?.documents?.map { it.id.lowercase() }?.toSet().orEmpty()))
+            }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    /**
+     * مستمعات لوحة الأدمن: addSnapshotListener على الأربع مجموعات، وكل تغيير بيوصل لوحده.
+     * Admin dashboard listeners: addSnapshotListener on the four collections, and every change
+     * arrives on its own.
+     */
+    override fun watchAdminUsers(onData: (Result<List<UserRow>>) -> Unit): () -> Unit = watch(
+        "users", null, onData
+    ) { doc ->
+        UserRow(doc.id, doc.getString("email").orEmpty(), doc.getString("name").orEmpty(),
+            doc.getBoolean("suspended") == true, doc.getTimestamp("lastSeen")?.toDate()?.time,
+            doc.getString("governorate").orEmpty(), doc.getString("university").orEmpty(),
+            doc.getString("faculty").orEmpty())
+    }
+
+    override fun watchAdminRequests(onData: (Result<List<TeacherRequest>>) -> Unit): () -> Unit = watch(
+        "teacherRequests", "pending", onData
+    ) { doc ->
+        TeacherRequest(doc.id, doc.getString("email").orEmpty(), doc.getString("name").orEmpty())
+    }
+
+    /** مجموعة teachers معرّف مستندها هو الإيميل، فالنتيجة بترجع Set من الإيميلات. */
+    /** In the teachers collection the document id is the email, so the result is a set of emails. */
+    override fun watchAdminTeacherEmails(onData: (Result<Set<String>>) -> Unit): () -> Unit {
+        try {
+            val d = db() ?: run { onData(Result.failure(IllegalStateException("no db"))); return { } }
+            val reg = d.collection("teachers").addSnapshotListener { snap, err ->
+                if (err != null) { onData(Result.failure(err)); return@addSnapshotListener }
+                onData(Result.success(snap?.documents?.map { it.id.lowercase() }?.toSet().orEmpty()))
+            }
+            return { try { reg.remove() } catch (e: Throwable) { } }
+        } catch (e: Throwable) { onData(Result.failure(e)); return { } }
+    }
+
+    override fun watchAdminSubmissions(onData: (Result<List<SubmissionRow>>) -> Unit): () -> Unit = watch(
+        "submissions", null, onData
+    ) { doc ->
+        SubmissionRow(
+            doc.id, doc.getString("userId").orEmpty(), doc.getString("lessonId").orEmpty(),
+            doc.getString("email").orEmpty(), doc.getString("essay"), doc.getString("feedback"),
+            (doc.get("answers") as? List<*>)?.mapNotNull { it as? Map<*, *> }?.map {
+                SubmittedAnswer(it["questionId"]?.toString().orEmpty(), it["question"]?.toString().orEmpty(), it["chosen"]?.toString().orEmpty())
+            }.orEmpty(),
+            (doc.get("essayScore") as? Number)?.toInt()
+        )
+    }
+    /**
+     * مستمع واحد على مجموعة، وبيرجّع دالة تفصله. [statusFilter] بيقصر المستمع على حالة واحدة.
+     * One listener on a collection, returning its detach function. [statusFilter] narrows it to one status.
+     */
+    private fun <T> watch(collection: String, statusFilter: String?, onData: (Result<List<T>>) -> Unit,
+                          map: (com.google.firebase.firestore.DocumentSnapshot) -> T): () -> Unit {
+        try {
+            val d = db() ?: run { onData(Result.failure(IllegalStateException("no db"))); return { } }
+            val ref = if (statusFilter == null) d.collection(collection)
+                      else d.collection(collection).whereEqualTo("status", statusFilter)
+            val reg = ref.addSnapshotListener { snap, err ->
+                if (err != null) { onData(Result.failure(err)); return@addSnapshotListener }
+                onData(Result.success(snap?.documents?.map { map(it) }.orEmpty()))
+            }
+            return { try { reg.remove() } catch (e: Throwable) { } }
+        } catch (e: Throwable) { onData(Result.failure(e)); return { } }
+    }
+
+    override fun adminListUsers(done: (Result<List<UserRow>>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            d.collection("users").get().addOnCompleteListener { t ->
+                if (!t.isSuccessful) return@addOnCompleteListener done(Result.failure(t.exception ?: IllegalStateException("failed")))
+                done(Result.success(t.result?.documents?.map { doc ->
+                    UserRow(doc.id, doc.getString("email").orEmpty(), doc.getString("name").orEmpty(),
+                        doc.getBoolean("suspended") == true, doc.getTimestamp("lastSeen")?.toDate()?.time,
+                        doc.getString("governorate").orEmpty(), doc.getString("university").orEmpty(),
+                        doc.getString("faculty").orEmpty())
+                }.orEmpty()))
+            }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    /** مجموعة دليل الطلبة. / The student directory collection. */
+    private val directory get() = "directory"
+
+    override fun publishDirectoryCard(user: SignedInUser, faculty: String, university: String, done: (Result<Unit>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            // البطاقة فيها الاسم والكلية والجامعة بس: مفيش بريد ولا تاريخ ميلاد ولا أي حاجة تانية.
+            // The card holds name, faculty and university only: no address, no birthdate, nothing else.
+            val data = mapOf("uid" to user.uid, "name" to user.name, "faculty" to faculty, "university" to university)
+            d.collection(directory).document(user.uid).set(data, SetOptions.merge())
+                .addOnCompleteListener { t -> done(if (t.isSuccessful) Result.success(Unit) else fail(t)) }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    override fun removeDirectoryCard(uid: String, done: (Result<Unit>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            d.collection(directory).document(uid).delete()
+                .addOnCompleteListener { t -> done(if (t.isSuccessful) Result.success(Unit) else fail(t)) }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    override fun listDirectory(done: (Result<List<StudentCard>>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            d.collection(directory).get().addOnCompleteListener { t ->
+                if (!t.isSuccessful) return@addOnCompleteListener done(Result.failure(t.exception ?: IllegalStateException("failed")))
+                done(Result.success(t.result?.documents?.map { doc ->
+                    StudentCard(
+                        uid = doc.getString("uid").orEmpty().ifEmpty { doc.id },
+                        name = doc.getString("name").orEmpty(),
+                        faculty = doc.getString("faculty").orEmpty(),
+                        university = doc.getString("university").orEmpty()
+                    )
+                }.orEmpty()))
+            }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    override fun watchMyConnections(uid: String, onData: (Result<List<Connection>>) -> Unit):() -> Unit {
+        val d = db()
+        if (d == null) { onData(Result.success(emptyList())); return { } }
+        val byA = java.util.concurrent.ConcurrentHashMap<String, Connection>()
+        val byB = java.util.concurrent.ConcurrentHashMap<String, Connection>()
+        fun publish() {
+            val all = LinkedHashMap<String, Connection>()
+            byA.forEach { (k, v) -> all[k] = v }
+            byB.forEach { (k, v) -> all[k] = v }
+            onData(Result.success(all.values.sortedByDescending { it.createdAt }))
+        }
+        val regA = d.collection("connections").whereEqualTo("a", uid).addSnapshotListener { snap, err ->
+            if (err != null) { onData(Result.failure(err)); return@addSnapshotListener }
+            byA.clear(); snap?.documents?.forEach { doc -> readConnection(doc)?.let { byA[it.id] = it } }; publish()
+        }
+        val regB = d.collection("connections").whereEqualTo("b", uid).addSnapshotListener { snap, err ->
+            if (err != null) { onData(Result.failure(err)); return@addSnapshotListener }
+            byB.clear(); snap?.documents?.forEach { doc -> readConnection(doc)?.let { byB[it.id] = it } }; publish()
+        }
+        return {
+            try { regA.remove() } catch (e: Throwable) { }
+            try { regB.remove() } catch (e: Throwable) { }
+        }
+    }
+
+    private fun readConnection(doc: com.google.firebase.firestore.DocumentSnapshot):Connection? = try {
+        Connection(
+            id = doc.id,
+            a = doc.getString("a").orEmpty(),
+            b = doc.getString("b").orEmpty(),
+            status = doc.getString("status").orEmpty(),
+            requestedBy = doc.getString("requestedBy").orEmpty(),
+            createdAt = doc.getLong("createdAt") ?: 0L
+        )
+    } catch (e: Throwable) { null }
+
+    override fun sendFriendRequest(fromUid: String, toUid: String, done: (Result<Unit>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            // رقم المستند = الطرفين مرتبين، فمستحيل يبقى لنفس الاتنين مستندين.
+            // The document id is the two sides sorted, so one pair can never have two documents.
+            val id = listOf(fromUid, toUid).sorted().joinToString("_")
+            val data = mapOf(
+                "a" to minOf(fromUid, toUid),
+                "b" to maxOf(fromUid, toUid),
+                "status" to Connection.PENDING,
+                "requestedBy" to fromUid,
+                "createdAt" to System.currentTimeMillis()
+            )
+            d.collection("connections").document(id).set(data)
+                .addOnCompleteListener { t -> done(if (t.isSuccessful) Result.success(Unit) else fail(t)) }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    override fun respondToConnection(id: String, accept: Boolean, done: (Result<Unit>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            val ref = d.collection("connections").document(id)
+            val task = if (accept) ref.set(mapOf("status" to Connection.FRIENDS), SetOptions.merge()) else ref.delete()
+            task.addOnCompleteListener { t -> done(if (t.isSuccessful) Result.success(Unit) else fail(t)) }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    override fun setFollowing(followerUid: String, followeeUid: String, following: Boolean, done: (Result<Unit>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            val ref = d.collection("follows").document(followerUid + "_" + followeeUid)
+            val task = if (following) ref.set(mapOf("follower" to followerUid, "followee" to followeeUid, "createdAt" to System.currentTimeMillis()))
+                       else ref.delete()
+            task.addOnCompleteListener { t -> done(if (t.isSuccessful) Result.success(Unit) else fail(t)) }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    override fun watchFollowing(uid: String, onData: (Result<Set<String>>) -> Unit): () -> Unit {
+        val d = db()
+        if (d == null) { onData(Result.success(emptySet())); return { } }
+        val reg = d.collection("follows").whereEqualTo("follower", uid).addSnapshotListener { snap, err ->
+            if (err != null) { onData(Result.failure(err)); return@addSnapshotListener }
+            onData(Result.success(snap?.documents?.mapNotNull { it.getString("followee") }?.toSet().orEmpty()))
+        }
+        return { try { reg.remove() } catch (e: Throwable) { } }
+    }
+
+    /** بيقرا رسالة من مستند. / Reads one message from a document. */
+    private fun readMessage(doc: com.google.firebase.firestore.DocumentSnapshot):TeacherMessage? = try {
+        TeacherMessage(
+            id = doc.id,
+            threadId = doc.getString("threadId").orEmpty().ifEmpty { doc.id },
+            fromUid = doc.getString("fromUid").orEmpty(),
+            fromEmail = doc.getString("fromEmail").orEmpty(),
+            fromName = doc.getString("fromName").orEmpty(),
+            toUid = doc.getString("toUid").orEmpty(),
+            toEmail = doc.getString("toEmail").orEmpty(),
+            lessonId = doc.getString("lessonId").orEmpty(),
+            body = doc.getString("body").orEmpty(),
+            sentAt = doc.getLong("sentAt") ?: 0L,
+            readAt = doc.getLong("readAt"),
+            fromTeacher = doc.getBoolean("fromTeacher") == true,
+            toRole = doc.getString("toRole").orEmpty()
+        )
+    } catch (e: Throwable) { null }
+
+    override fun sendMessage(m: TeacherMessage, done: (Result<String>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            val col = d.collection(MESSAGES)
+            val ref = if (m.id.isNotBlank()) col.document(m.id) else col.document()
+            // أول رسالة بتفتح محادثة جديدة برقمها، والرد بياخد رقم المحادثة اللي جاي منه.
+            // The first message opens a conversation under its own id, and a reply keeps the thread it answers.
+            val threadId = m.threadId.ifEmpty { ref.id }
+            val data = mutableMapOf<String, Any>(
+                "threadId" to threadId,
+                "participants" to listOf(m.fromUid, m.toUid),
+                "fromUid" to m.fromUid,
+                "fromEmail" to m.fromEmail,
+                "fromName" to m.fromName,
+                "toUid" to m.toUid,
+                "toEmail" to m.toEmail,
+                "lessonId" to m.lessonId,
+                "body" to m.body,
+                "sentAt" to m.sentAt,
+                "fromTeacher" to m.fromTeacher,
+                "toRole" to m.toRole
+            )
+            ref.set(data).addOnCompleteListener { t ->
+                if (t.isSuccessful) done(Result.success(threadId))
+                else done(Result.failure(t.exception ?: IllegalStateException("failed")))
+            }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    override fun watchMyMessages(user: SignedInUser, teacherInbox: Boolean, onData:(Result<List<TeacherMessage>>) -> Unit): () -> Unit {
+        val d = db()
+        if (d == null) { onData(Result.success(emptyList())); return { } }
+        // محادثاتي (أنا طرف فيها) + صندوق المعلمين لو الحساب معلم، والدمج بيحصل هنا.
+        // My conversations (where I am one of the two sides) plus the teachers' inbox for a teacher
+        // account, merged here.
+        val mine = java.util.concurrent.ConcurrentHashMap<String, TeacherMessage>()
+        val inbox = java.util.concurrent.ConcurrentHashMap<String, TeacherMessage>()
+        fun publish() {
+            val all = LinkedHashMap<String, TeacherMessage>()
+            mine.forEach { (k, v) -> all[k] = v }
+            inbox.forEach { (k, v) -> all[k] = v }
+            onData(Result.success(all.values.sortedBy { it.sentAt }))
+        }
+        val regMine = d.collection(MESSAGES)
+            .whereArrayContains("participants", user.uid)
+            .addSnapshotListener { snap, err ->
+                if (err != null) { onData(Result.failure(err)); return@addSnapshotListener }
+                mine.clear()
+                snap?.documents?.forEach { doc -> readMessage(doc)?.let { mine[it.id] = it } }
+                publish()
+            }
+        val regInbox = if (!teacherInbox) null else d.collection(MESSAGES)
+            .whereEqualTo("toRole", "teacher")
+            .addSnapshotListener { snap, err ->
+                if (err != null) { onData(Result.failure(err)); return@addSnapshotListener }
+                inbox.clear()
+                snap?.documents?.forEach { doc -> readMessage(doc)?.let { inbox[it.id] = it } }
+                publish()
+            }
+        return {
+            try { regMine.remove() } catch (e: Throwable) { }
+            try { regInbox?.remove() } catch (e: Throwable) { }
+        }
+    }
+
+    override fun markMessageRead(id: String, done: (Result<Unit>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            d.collection(MESSAGES).document(id)
+                .set(mapOf("readAt" to System.currentTimeMillis()), SetOptions.merge())
+                .addOnCompleteListener { t -> done(if (t.isSuccessful) Result.success(Unit) else fail(t)) }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    override fun adminListRequests(done: (Result<List<TeacherRequest>>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            d.collection("teacherRequests").whereEqualTo("status", "pending").get().addOnCompleteListener { t ->
+                if (!t.isSuccessful) return@addOnCompleteListener done(Result.failure(t.exception ?: IllegalStateException("failed")))
+                done(Result.success(t.result?.documents?.map { doc ->
+                    TeacherRequest(doc.id, doc.getString("email").orEmpty(), doc.getString("name").orEmpty())
+                }.orEmpty()))
+            }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    override fun adminDecide(req: TeacherRequest, approve: Boolean, adminEmail: String, done:(Result<Unit>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            val b = d.batch()
+            val reqRef = d.collection("teacherRequests").document(req.uid)
+            if (approve) {
+                val data = HashMap<String, Any>()
+                data["email"] = req.email.lowercase(); data["approvedBy"] = adminEmail; data["approvedAt"] = FieldValue.serverTimestamp()
+                b.set(d.collection("teachers").document(req.email.lowercase()), data)
+                b.update(reqRef, "status", "approved")
+            } else b.update(reqRef, "status", "rejected")
+            b.commit().addOnCompleteListener { t -> done(if (t.isSuccessful) Result.success(Unit) else fail(t)) }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    override fun adminSetSuspended(uid: String, suspended: Boolean, done: (Result<Unit>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            d.collection("users").document(uid).update("suspended", suspended).addOnCompleteListener { t -> done(if (t.isSuccessful) Result.success(Unit) else fail(t)) }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    override fun adminDeleteStudent(uid: String, email: String, done: (Result<Unit>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            d.collection(SubmissionPayload.COLLECTION).whereEqualTo("userId", uid).get().addOnCompleteListener { q ->
+                if (!q.isSuccessful) return@addOnCompleteListener done(Result.failure(q.exception ?: IllegalStateException("failed")))
+                val b = d.batch()
+                q.result?.documents?.forEach { b.delete(it.reference) }
+                b.delete(d.collection("teacherRequests").document(uid))
+                if (email.isNotBlank()) b.delete(d.collection("teachers").document(email.lowercase()))
+                b.delete(d.collection("users").document(uid))
+                b.commit().addOnCompleteListener { t -> done(if (t.isSuccessful) Result.success(Unit) else fail(t)) }
+            }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    private fun toAssignment(doc: com.google.firebase.firestore.DocumentSnapshot) =Assignment(
+        id = doc.id,
+        title = doc.getString("title").orEmpty(),
+        kind = doc.getString("kind").orEmpty(),
+        lessonId = doc.getString("lessonId").orEmpty(),
+        articles = (doc.get("articles") as? List<*>).orEmpty().map { it.toString() },
+        dueMillis = doc.getLong("dueMillis") ?: 0L,
+        assignedTo = (doc.get("assignedTo") as? List<*>).orEmpty().map { it.toString() }
+    )
+
+    override fun createAssignment(a: Assignment, teacherEmail: String, done: (Result<Unit>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            val data = HashMap<String, Any>()
+            data["title"] = a.title; data["kind"] = a.kind; data["lessonId"] = a.lessonId
+            data["articles"] = a.articles; data["dueMillis"] = a.dueMillis; data["assignedTo"] = a.assignedTo
+            data["createdBy"] = teacherEmail; data["createdAt"] = FieldValue.serverTimestamp()
+            d.collection("assignments").add(data).addOnCompleteListener { t -> done(if (t.isSuccessful) Result.success(Unit) else fail(t)) }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    override fun listAssignments(done: (Result<List<Assignment>>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            d.collection("assignments").get().addOnCompleteListener { t ->
+                if (!t.isSuccessful) return@addOnCompleteListener done(Result.failure(t.exception ?: IllegalStateException("failed")))
+                done(Result.success(t.result?.documents?.map { toAssignment(it) }.orEmpty().sortedByDescending { it.dueMillis }))
+            }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    override fun deleteAssignment(id: String, done: (Result<Unit>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            d.collection("assignments").document(id).delete().addOnCompleteListener { t -> done(if (t.isSuccessful) Result.success(Unit) else fail(t)) }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    override fun listMyAssignments(user: SignedInUser, done: (Result<List<Assignment>>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            d.collection("assignments").whereArrayContains("assignedTo", user.uid).get().addOnCompleteListener { t ->
+                if (!t.isSuccessful) return@addOnCompleteListener done(Result.failure(t.exception ?: IllegalStateException("failed")))
+                done(Result.success(t.result?.documents?.map { toAssignment(it) }.orEmpty().sortedBy { it.dueMillis }))
+            }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    override fun markAssignmentDone(a: Assignment, user: SignedInUser, done: (Result<Unit>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            val data = HashMap<String, Any>()
+            data["assignmentId"] = a.id; data["uid"] = user.uid; data["email"] = user.email; data["doneAt"] = FieldValue.serverTimestamp()
+            d.collection("assignmentDone").document(a.id + "_" +user.uid).set(data).addOnCompleteListener { t -> done(if (t.isSuccessful) Result.success(Unit) else fail(t)) }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    override fun listMyDone(user: SignedInUser, done: (Result<Set<String>>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            d.collection("assignmentDone").whereEqualTo("uid", user.uid).get().addOnCompleteListener { t ->
+                if (!t.isSuccessful) return@addOnCompleteListener done(Result.failure(t.exception ?: IllegalStateException("failed")))
+                done(Result.success(t.result?.documents?.mapNotNull { it.getString("assignmentId") }.orEmpty().toSet()))
+            }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    override fun listAllDone(done: (Result<Set<String>>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            d.collection("assignmentDone").get().addOnCompleteListener { t ->
+                if (!t.isSuccessful) return@addOnCompleteListener done(Result.failure(t.exception ?: IllegalStateException("failed")))
+                done(Result.success(t.result?.documents?.mapNotNull { doc ->
+                    val a = doc.getString("assignmentId"); val u = doc.getString("uid")
+                    if (a != null && u != null) "$a|$u" else null
+                }.orEmpty().toSet()))
+            }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    // -------------------------------------------------------------- lectures
+
+    override fun publishLecture(
+        title: String,
+        audio: ByteArray,
+        durationSeconds: Int,
+        onProgress: ((Int, Int) -> Unit)?,
+        done: (Result<Lecture>) -> Unit
+    ) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            val user = currentUser() ?: return done(Result.failure(IllegalStateException("no user")))
+            if (audio.isEmpty()) return done(Result.failure(IllegalStateException("EMPTY_AUDIO")))
+            val total = (audio.size + Lecture.CHUNK_BYTES - 1) / Lecture.CHUNK_BYTES
+            val ref = d.collection(Lecture.COLLECTION).document()
+            // The number is only a default title helper: "٧ محاضرة". Ordering is by creation time.
+            d.collection(Lecture.COLLECTION).get().addOnCompleteListener { listed ->
+                val highest = listed.result?.documents?.mapNotNull { it.getLong("number")?.toInt() }?.maxOrNull() ?: 0
+                val number = highest + 1
+                val writtenChunks = ArrayList<Int>()
+
+                fun cleanup() {
+                    for (i in writtenChunks) ref.collection(Lecture.CHUNKS).document(i.toString()).delete()
+                }
+
+                fun writeMeta() {
+                    val data = HashMap<String, Any>()
+                    data["title"] = title
+                    data["number"] = number
+                    data["durationSeconds"] = durationSeconds
+                    data["sizeBytes"] = audio.size.toLong()
+                    data["chunkCount"] = total
+                    data["createdAt"] = FieldValue.serverTimestamp()
+                    data["createdBy"] = user.uid
+                    data["email"] = user.email
+                    ref.set(data).addOnCompleteListener { t ->
+                        if (!t.isSuccessful) {
+                            cleanup()
+                            done(Result.failure(t.exception ?: IllegalStateException("meta failed")))
+                            return@addOnCompleteListener
+                        }
+                        done(Result.success(Lecture(ref.id, title, number, System.currentTimeMillis(), durationSeconds, audio.size.toLong(), total)))
+                    }
+                }
+
+                fun writeChunk(index: Int) {
+                    if (index >= total) { writeMeta(); return }
+                    val from = index * Lecture.CHUNK_BYTES
+                    val to = minOf(audio.size, from + Lecture.CHUNK_BYTES)
+                    val part = audio.copyOfRange(from, to)
+                    ref.collection(Lecture.CHUNKS).document(index.toString())
+                        .set(mapOf("data" to com.google.firebase.firestore.Blob.fromBytes(part), "i" to index))
+                        .addOnCompleteListener { t ->
+                            if (!t.isSuccessful) {
+                                cleanup()
+                                done(Result.failure(t.exception ?:IllegalStateException("chunk failed")))
+                                return@addOnCompleteListener
+                            }
+                            writtenChunks.add(index)
+                            onProgress?.invoke(writtenChunks.size, total)
+                            writeChunk(index + 1)
+                        }
+                }
+
+                writeChunk(0)
+            }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    /**
+     * نفس نشر المحاضرة، بس بيقرا الملف قطعة قطعة من الستريم بدل ما يقراه كله في الذاكرة.
+     * The same publish, but reading the file chunk by chunk from the stream instead of all at once.
+     */
+    override fun publishLectureFile(
+        title: String,
+        sizeBytes: Long,
+        open: () -> java.io.InputStream,
+        durationSeconds: Int,
+        onProgress: ((Int, Int) -> Unit)?,
+        done: (Result<Lecture>) -> Unit
+    ) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            val user = currentUser() ?: return done(Result.failure(IllegalStateException("no user")))
+            if (sizeBytes <= 0L) return done(Result.failure(IllegalStateException("EMPTY_AUDIO")))
+            val chunk = Lecture.CHUNK_BYTES
+            val total = ((sizeBytes + chunk - 1) / chunk).toInt()
+            val ref = d.collection(Lecture.COLLECTION).document()
+            val stream = try { open() } catch (e: Throwable) { return done(Result.failure(e)) }
+            d.collection(Lecture.COLLECTION).get().addOnCompleteListener { listed ->
+                val highest = listed.result?.documents?.mapNotNull { it.getLong("number")?.toInt() }?.maxOrNull() ?: 0
+                val number = highest + 1
+                val writtenChunks = ArrayList<Int>()
+
+                fun closeQuietly() { try { stream.close() } catch (e: Throwable) { } }
+
+                fun cleanup() {
+                    closeQuietly()
+                    for (i in writtenChunks) ref.collection(Lecture.CHUNKS).document(i.toString()).delete()
+                }
+
+                fun writeMeta() {
+                    closeQuietly()
+                    val data = HashMap<String, Any>()
+                    data["title"] = title
+                    data["number"] = number
+                    data["durationSeconds"] = durationSeconds
+                    data["sizeBytes"] = sizeBytes
+                    data["chunkCount"] = total
+                    data["createdAt"] = FieldValue.serverTimestamp()
+                    data["createdBy"] = user.uid
+                    data["email"] = user.email
+                    ref.set(data).addOnCompleteListener { t ->
+                        if (!t.isSuccessful) {
+                            done(Result.failure(t.exception ?: IllegalStateException("meta failed")))
+                            return@addOnCompleteListener
+                        }
+                        done(Result.success(Lecture(ref.id, title, number, System.currentTimeMillis(), durationSeconds, sizeBytes, total)))
+                    }
+                }
+
+                fun writeChunk(index: Int) {
+                    if (index >= total) { writeMeta(); return }
+                    val part = try { readChunk(stream, chunk) } catch (e: Throwable) {
+                        cleanup(); done(Result.failure(e)); return
+                    }
+                    if (part.isEmpty()) {
+                        // الملف أقصر من حجمه المسجل، فبنوقف بدل ما نبعت محاضرة ناقصة.
+                        // The file is shorter than its recorded size, so stop rather than ship a short lecture.
+                        cleanup(); done(Result.failure(IllegalStateException("SHORT_AUDIO"))); return
+                    }
+                    ref.collection(Lecture.CHUNKS).document(index.toString())
+                        .set(mapOf("data" to com.google.firebase.firestore.Blob.fromBytes(part), "i" to index))
+                        .addOnCompleteListener { t ->
+                            if (!t.isSuccessful) {
+                                cleanup()
+                                done(Result.failure(t.exception ?:IllegalStateException("chunk failed")))
+                                return@addOnCompleteListener
+                            }
+                            writtenChunks.add(index)
+                            onProgress?.invoke(writtenChunks.size, total)
+                            writeChunk(index + 1)
+                        }
+                }
+
+                writeChunk(0)
+            }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    /** بيقرا لحد حجم القطعة من الستريم، وبيرجع اللي لقاه. */
+    /** Reads up to one chunk size from the stream and returns what it found. */
+    private fun readChunk(input: java.io.InputStream, size: Int): ByteArray {
+        val buf = ByteArray(size)
+        var filled = 0
+        while (filled < size) {
+            val got = input.read(buf, filled, size - filled)
+            if (got <= 0) break
+            filled += got
+        }
+        return if (filled == size) buf else buf.copyOf(filled)
+    }
+
+    override fun listLectures(done: (Result<List<Lecture>>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            d.collection(Lecture.COLLECTION).get().addOnCompleteListener { t ->
+                if (!t.isSuccessful) return@addOnCompleteListener done(Result.failure(t.exception ?: IllegalStateException("failed")))
+                val list = t.result?.documents?.map { doc ->
+                    Lecture(
+                        id = doc.id,
+                        title = doc.getString("title").orEmpty(),
+                        number = doc.getLong("number")?.toInt() ?: 0,
+                        createdAtMillis = doc.getTimestamp("createdAt")?.toDate()?.time ?: 0L,
+                        durationSeconds = doc.getLong("durationSeconds")?.toInt() ?: 0,
+                        sizeBytes = doc.getLong("sizeBytes") ?: 0L,
+                        chunkCount = doc.getLong("chunkCount")?.toInt() ?: 0
+                    )
+                }.orEmpty()
+                done(Result.success(list.sortedByDescending { it.createdAtMillis }))
+            }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    override fun fetchLectureChunk(lectureId: String, index: Int, done: (Result<ByteArray>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            d.collection(Lecture.COLLECTION).document(lectureId).collection(Lecture.CHUNKS)
+                .document(index.toString()).get().addOnCompleteListener { t ->
+                    if (!t.isSuccessful) return@addOnCompleteListener done(Result.failure(t.exception ?: IllegalStateException("failed")))
+                    val blob = t.result?.getBlob("data")
+                    if (blob == null) done(Result.failure(IllegalStateException("NO_CHUNK")))
+                    else done(Result.success(blob.toBytes()))
+                }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    override fun submitErrorReport(fields: Map<String, Any>, done: (Result<Unit>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            val data = HashMap<String, Any>(fields)
+            data["createdAt"] = FieldValue.serverTimestamp()
+            d.collection("errorReports").add(data)
+                .addOnCompleteListener { t -> done(if (t.isSuccessful) Result.success(Unit) else fail(t)) }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    override fun deleteLecture(id: String, done: (Result<Unit>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            val ref = d.collection(Lecture.COLLECTION).document(id)
+            ref.collection(Lecture.CHUNKS).get().addOnCompleteListener { t ->
+                val docs = t.result?.documents.orEmpty()
+                if (docs.isEmpty()) {
+                    ref.delete().addOnCompleteListener { del -> done(if (del.isSuccessful) Result.success(Unit) else fail(del)) }
+                    return@addOnCompleteListener
+                }
+                val batch = d.batch()
+                docs.forEach { batch.delete(it.reference) }
+                batch.commit().addOnCompleteListener { c ->
+                    if (!c.isSuccessful) return@addOnCompleteListener done(Result.failure(c.exception ?: IllegalStateException("failed")))
+                    ref.delete().addOnCompleteListener { del -> done(if (del.isSuccessful) Result.success(Unit) else fail(del)) }
+                }
+            }
         } catch (e: Throwable) { done(Result.failure(e)) }
     }
 }

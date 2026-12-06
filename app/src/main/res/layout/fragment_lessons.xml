@@ -5,29 +5,16 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <TextView
+    <com.maat.legal.ui.ScreenBar
+        xmlns:app="http://schemas.android.com/apk/res-auto"
         android:id="@+id/heading"
-        style="@style/Maat.Heading"
+        app:barText="@string/heading_lessons"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:focusable="true"
-        android:minHeight="@dimen/touch_min"
-        android:gravity="center_vertical"
-        android:padding="@dimen/screen_padding"
-        android:text="@string/heading_lessons" />
+        android:layout_height="wrap_content" />
 
-    <TextView
-        android:id="@+id/hint"
-        style="@style/Maat.Secondary"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:padding="@dimen/screen_padding"
-        android:text="@string/lessons_hint" />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/list"
+    <androidx.compose.ui.platform.ComposeView
+        android:id="@+id/compose"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false" />
+        android:layout_weight="1" />
 </LinearLayout>

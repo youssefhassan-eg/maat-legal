@@ -5,3 +5,16 @@ local.properties
 .idea/
 # Firebase client config is injected in CI from a repository secret
 app/google-services.json
+
+# Large native binaries: fetched, not stored. See app/libs/README.md
+app/libs/*.aar
+app/src/main/assets/denoise/*.onnx
+.kotlin/
+
+# Build outputs and machine-local files
+build/
+.gradle/
+.kotlin/
+local.properties
+app/google-services.json
+app/libs/*.aar

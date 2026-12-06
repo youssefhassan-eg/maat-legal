@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A list entry: no box, only a thin line under it. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="?attr/maatSelected">
+    <item>
+        <layer-list>
+            <item android:gravity="bottom" android:height="1.5dp">
+                <shape android:shape="rectangle">
+                    <solid android:color="?attr/maatAccent2" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+</ripple>

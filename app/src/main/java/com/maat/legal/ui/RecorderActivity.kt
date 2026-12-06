@@ -1,0 +1,543 @@
+package com.maat.legal.ui
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.media.MediaPlayer
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
+import androidx.compose.ui.platform.ComposeView
+import com.maat.legal.R
+import com.maat.legal.record.*
+import com.maat.legal.ui.compose.MaatTheme
+import com.maat.legal.ui.compose.RecItem
+import com.maat.legal.ui.compose.RecorderActions
+import com.maat.legal.ui.compose.RecorderScreen
+import com.maat.legal.ui.compose.RecorderUiState
+import com.maat.legal.util.AccessibilityHelper
+import com.maat.legal.util.toArabicDigitsOf
+import java.io.File
+import java.util.Calendar
+
+/**
+ * Lecture recorder. Every control is a labelled button and every state is a spoken sentence.
+ * Recordings stay on the device. The 15-minute cap counts recorded time only.
+ *
+ * الشاشة نفسها كومبوز (RecorderScreen)، والنشاط ده بيحمل المسجل والملفات والحوارات ويحدّث الحالة.
+ * The screen itself is Compose (RecorderScreen); this activity holds the recorder, the files and the
+ * dialogs, and keeps the state the screen draws up to date.
+ */
+class RecorderActivity : BaseActivity() {
+
+    private lateinit var controller: RecorderController
+    private val main = Handler(Looper.getMainLooper())
+    private var player: MediaPlayer? = null
+    private var playingFile: File? = null
+    private var lastMinuteSpoken = 0
+    private var mic: MicCapture? = null
+    private var lastSpokenSeconds = 0
+    /** Runs the on-device denoise pass over a finished recording, off the audio thread. */
+    private lateinit var denoise: DenoisePass
+    /** الحالة اللي الشاشة بترسمها. / The state the screen draws. */
+    internal lateinit var uiState: RecorderUiState
+
+    /** الأفعال اللي الشاشة بتطلبها. / The actions the screen asks for. */
+    internal lateinit var actions: RecorderActions
+
+    /** The meter runs faster than the minute ticker: it reads the recorder's peak level. */
+    private val meterTick = object : Runnable {
+        override fun run() {
+            if (controller.state != RecState.RECORDING) return
+            uiState.level = peakLevel()
+            uiState.counter = clock(controller.elapsedSeconds())
+            val secs = controller.elapsedSeconds()
+            if (secs > 0 && secs % 30 == 0 && secs != lastSpokenSeconds) {
+                lastSpokenSeconds = secs
+                uiState.counterTalkback = getString(R.string.rec_time, timeWords(secs))
+            }
+            main.postDelayed(this, 120)
+        }
+    }
+
+    private val ticker = object : Runnable {
+        override fun run() {
+            if (controller.state == RecState.RECORDING) {
+                updateTime()
+                val m = controller.elapsedSeconds() / 60
+                if (m > lastMinuteSpoken) { lastMinuteSpoken = m; say(getString(R.string.rec_minute_mark, toArabicDigitsOf(m))) }
+                if (controller.elapsedSeconds() >= controller.maxSeconds) { finishNow(); return }
+                main.postDelayed(this, 1000)
+            }
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // Hiding the button is not enough: the screen checks the role itself.
+        if (!isTeacherAccount()) {
+            android.widget.Toast.makeText(this, R.string.rec_teacher_only, android.widget.Toast.LENGTH_LONG).show()
+            finish()
+            return
+        }
+        MicCapture.appContext = applicationContext
+        denoise = DenoisePass(applicationContext)
+        // Clear out in-progress files left by an interrupted recording, so they cannot pile up.
+        try { RecordingStore.pruneOrphans(this) } catch (e: Throwable) { com.maat.legal.util.ErrorLog.record(this, "rec_prune", e) }
+        val capture = MicCapture().also { mic = it }
+        controller = factory?.invoke(this) ?: RecorderController(
+            capture, { RecordingStore.newFile(this, it) }, { f, t, s -> RecordingStore.finalize(f, t, s) })
+
+        // «تسجيل المحاضرات» مكتوبة في الشريط فوق، فمش بتتكرر هنا تاني.
+        // The bar above already says "lecture recording", so it is not repeated here.
+        uiState = RecorderUiState(
+            retentionLine = getString(R.string.rec_retention),
+            savedHeading = getString(R.string.rec_saved_heading),
+            noneLine = getString(R.string.rec_none),
+            startLabel = getString(R.string.rec_start),
+            pauseLabel = getString(R.string.rec_pause),
+            resumeLabel = getString(R.string.rec_resume),
+            finishLabel = getString(R.string.rec_finish)
+        )
+        // العداد بيبدأ من صفر معروض، مش فاضي.
+        // The counter starts at zero, not blank.
+        uiState.counter = clock(0)
+        uiState.timeLine = getString(R.string.rec_time, timeWords(0))
+        actions = Actions()
+        setContentView(ComposeView(this).also { view ->
+            view.setContent { MaatTheme { RecorderScreen(uiState, actions) } }
+        })
+
+        controller.onAutoStop = { runOnUiThread {
+            main.removeCallbacks(ticker); main.removeCallbacks(meterTick)
+            applyState(true); renderList()
+        } }
+        applyState(false)
+        renderList()
+    }
+
+    private fun isTeacherAccount(): Boolean = try {
+        com.maat.legal.lessons.Accounts.isTeacher(
+            this, com.maat.legal.lessons.SubmissionService.backend.currentUser()?.email
+        )
+    } catch (e: Throwable) {
+        false
+    }
+
+    /** «٠٠:٠٧» — minutes and seconds, from the one time formatter the app uses. */
+    private fun clock(total: Int): String = com.maat.legal.util.TimeText.clock(total)
+
+    private fun timeWords(total: Int): String = com.maat.legal.util.TimeText.words(this, total)
+    private fun say(s: String) { uiState.status = s }
+
+    /** The recorder's own peak level, when the production capture is in use. */
+    private fun peakLevel(): Int = mic?.maxAmplitude() ?: 0
+
+    private fun updateTime() { uiState.timeLine = getString(R.string.rec_time, timeWords(controller.elapsedSeconds())) }
+
+    private fun applyState(announce: Boolean) {
+        val st = controller.state
+        uiState.showStart = st == RecState.IDLE || st == RecState.STOPPED
+        uiState.showPause = st == RecState.RECORDING
+        uiState.showResume = st == RecState.PAUSED
+        uiState.showFinish = st == RecState.RECORDING || st == RecState.PAUSED
+        if (st == RecState.RECORDING) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        updateTime()
+        if (!announce) {
+            uiState.status = getString(R.string.rec_state_idle)
+            return
+        }
+        val t = timeWords(controller.elapsedSeconds())
+        uiState.status = when (st) {
+            RecState.RECORDING -> getString(R.string.rec_state_recording)
+            RecState.PAUSED -> getString(R.string.rec_state_paused, t)
+            RecState.STOPPED -> if (controller.failed) getString(R.string.rec_state_failed)
+                else getString(if (controller.hitLimit) R.string.rec_state_limit else R.string.rec_state_saved, t)
+            RecState.IDLE -> if (controller.failed) getString(R.string.rec_state_failed) else getString(R.string.rec_state_idle)
+        }
+    }
+
+    private fun onStartPressed() {
+        stopPlayback()
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) !=PackageManager.PERMISSION_GRANTED && !skipPermission) {
+            say(getString(R.string.rec_need_permission))
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQ_MIC)
+            return
+        }
+        beginRecording()
+    }
+
+    private fun beginRecording() {
+        lastMinuteSpoken = 0
+        controller.start()
+        applyState(true)
+        if (controller.state == RecState.RECORDING) {
+            // The recording keeps going with the screen off: the service holds the app in the
+            // foreground and a wake lock, so the system does not reclaim it mid-lecture.
+            RecordingService.start(this)
+            // الشاشة بتتقفل على اتجاهها طول التسجيل، فالتدوير ما يقفلش الجلسة من تحت إيد المستخدم.
+            // The screen holds its orientation while recording, so a rotation cannot end the session.
+            try { requestedOrientation =android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LOCKED } catch (e: Throwable) { }
+            main.postDelayed(ticker, 1000)
+            main.post(meterTick)
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != REQ_MIC) return
+        if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) beginRecording()
+        else {
+            say(getString(R.string.rec_permission_denied))
+            // الرفض النهائي: مفيش نافذة إذن تانية، فالحل إعدادات التطبيق.
+            // Permanent refusal: no permission window is left, so app settings is the way.
+            if (com.maat.legal.util.MicPermission.permanentlyDenied(this)) {
+                com.maat.legal.util.MicPermission.askForSettings(this)
+            }
+        }
+    }
+
+    private fun finishNow() {
+        main.removeCallbacks(ticker)
+        main.removeCallbacks(meterTick)
+        val saved = controller.finish()
+        RecordingService.stop(this)
+        try { requestedOrientation =android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED } catch (e: Throwable) { }
+        applyState(true)
+        renderList()
+        if (saved != null) startDenoise(saved)
+    }
+
+    /**
+     * The denoise pass runs on its own thread and speaks only twice: when it starts and when it
+     * ends, plus one line at the halfway point. The raw file is never touched, so nothing here can
+     * lose a recording.
+     */
+    private fun startDenoise(raw: File) {
+        if (denoise.isRunning()) return
+        say(getString(R.string.rec_denoise_working))
+        // الشريط بيبان من غير نسبة لحد ما أول نسبة توصل، عشان يبان إن فيه شغل مش صفر.
+        // Until the first real percentage arrives the bar shows that work is happening, not 0%.
+        uiState.denoiseVisible = true
+        uiState.denoiseIndeterminate = true
+        uiState.denoiseProgress = 0
+        denoise.run(raw, DenoisePass.ATTENUATION_LIMIT_DB,
+            { pct -> runOnUiThread {
+                if (pct > 0) { uiState.denoiseIndeterminate = false; uiState.denoiseProgress =pct }
+                if (pct == 50) say(getString(R.string.rec_denoise_half))
+            } },
+            { out -> runOnUiThread {
+                uiState.denoiseVisible = false
+                say(getString(if (out != null) R.string.rec_denoise_done else R.string.rec_denoise_failed))
+                renderList()
+            } })
+    }
+
+    /** The copy that should play: the denoised one when it exists, otherwise the original. */
+    private fun activeFile(raw: File): File = denoise.cleanFileFor(raw).let { if (it.exists()) it else raw }
+
+    private fun whenWords(ms: Long): String {
+        val c = Calendar.getInstance().also { it.timeInMillis = ms }
+        return getString(R.string.rec_when,
+            toArabicDigitsOf(c.get(Calendar.DAY_OF_MONTH)), toArabicDigitsOf(c.get(Calendar.MONTH) + 1), toArabicDigitsOf(c.get(Calendar.YEAR)),
+            toArabicDigitsOf(c.get(Calendar.HOUR_OF_DAY)), (if (c.get(Calendar.MINUTE) < 10)
+"٠" else "") + toArabicDigitsOf(c.get(Calendar.MINUTE)))
+    }
+
+    /** الأرقام اللي بتربط صف الشاشة بالملف اللي وراه. / The numbers tying a row on screen to its file. */
+    private var listedFiles: List<SavedRecording> = emptyList()
+
+    /**
+     * The saved recordings, one group each: the number, date and length once as a title line, then
+     * the actions under it. Play is the one gold button; denoise, restore and publish are quieter;
+     * delete is the quietest. Every action says one word, so the screen reader does not read a long
+     * sentence for each row.
+     */
+    private fun renderList() {
+        val isTeacher = com.maat.legal.lessons.Accounts.isTeacher(
+            this, com.maat.legal.lessons.SubmissionService.backend.currentUser()?.email
+        )
+        val items = RecordingStore.list(this)
+        listedFiles = items
+        val rows = ArrayList<RecItem>(items.size)
+        items.forEachIndexed { i, r ->
+            val title = getString(R.string.rec_item, toArabicDigitsOf(items.size - i), whenWords(r.startedAt), timeWords(r.seconds))
+            val active = activeFile(r.file)
+            val playing = playingFile == active
+            val publishedId = if (isTeacher) com.maat.legal.lessons.RecordingPublishLog.lectureIdFor(this, r.file.name) else null
+            rows.add(
+                RecItem(
+                    index = i,
+                    title = title,
+                    playLabel = if (playing) getString(R.string.rec_stop_play, title) else getString(R.string.rec_act_play),
+                    cleanLabel = if (active != r.file) getString(R.string.rec_act_undo) else getString(R.string.rec_act_clean),
+                    undo = active != r.file,
+                    publishLabel = when {
+                        !isTeacher -> null
+                        publishedId != null -> null
+                        else -> getString(R.string.rec_act_publish)
+                    },
+                    publishedLabel = if (isTeacher && publishedId != null) getString(R.string.rec_act_published) else null,
+                    // اسم الحذف مع عنوان التسجيل، عشان قارئ الشاشة يقول المستخدم بيحذف إيه.
+                    // The delete label carries the title so the screen reader says what is being deleted.
+                    deleteLabel = getString(R.string.rec_delete, title)
+                )
+            )
+        }
+        uiState.items = rows
+    }
+
+    private fun togglePlay(index: Int) {
+        val r = listedFiles.getOrNull(index) ?: return
+        val f = activeFile(r.file)
+        val label = getString(R.string.rec_item, toArabicDigitsOf(listedFiles.size - index), whenWords(r.startedAt), timeWords(r.seconds))
+        if (playingFile == f) { stopPlayback(); say(getString(R.string.rec_play_stopped)); renderList(); return }
+        stopPlayback()
+        try {
+            val p = MediaPlayer()
+            p.setDataSource(f.absolutePath)
+            p.prepare()
+            p.setOnCompletionListener { stopPlayback(); say(getString(R.string.rec_play_done)); renderList() }
+            p.start()
+            player = p; playingFile = f
+            say(getString(R.string.rec_playing, label))
+            renderList()
+        } catch (e: Throwable) { stopPlayback(); say(getString(R.string.rec_play_failed)) }
+    }
+
+    private fun stopPlayback() {
+        try { player?.stop() } catch (e: Throwable) { }
+        try { player?.release() } catch (e: Throwable) { }
+        player = null; playingFile = null
+    }
+
+    private fun confirmDelete(index: Int) {
+        val r = listedFiles.getOrNull(index) ?: return
+        val label = getString(R.string.rec_item, toArabicDigitsOf(listedFiles.size - index), whenWords(r.startedAt), timeWords(r.seconds))
+        val f = r.file
+        AlertDialog.Builder(this)
+            .setMessage(getString(R.string.rec_delete_ask, label))
+            .setPositiveButton(R.string.rec_delete_yes) { _, _ ->
+                if (playingFile == activeFile(f)) stopPlayback()
+                denoise.cleanFileFor(f).delete()
+                f.delete(); say(getString(R.string.rec_deleted)); renderList()
+            }
+            .setNegativeButton(R.string.rec_delete_no, null)
+            .show()
+    }
+
+    private fun cleanNow(index: Int) {
+        val r = listedFiles.getOrNull(index) ?: return
+        startDenoise(r.file)
+    }
+
+    private fun undoClean(index: Int) {
+        val r = listedFiles.getOrNull(index) ?: return
+        if (playingFile == activeFile(r.file)) stopPlayback()
+        denoise.cleanFileFor(r.file).delete()
+        say(getString(R.string.rec_denoise_undone))
+        renderList()
+    }
+
+    /**
+     * Publishing: the title is edited first, then one button sends it.
+     * The audio goes up in chunks; the count is spoken while it happens.
+     */
+    private fun publishDialog(index: Int) {
+        val r = listedFiles.getOrNull(index) ?: return
+        val recording = r.copy(file = activeFile(r.file))
+        val label = getString(R.string.rec_item, toArabicDigitsOf(listedFiles.size - index), whenWords(r.startedAt), timeWords(r.seconds))
+        stopPlayback()
+        val dp = resources.displayMetrics.density
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((20 * dp).toInt(), (8 * dp).toInt(), (20 * dp).toInt(), 0)
+        }
+        val field = android.widget.EditText(this).apply {
+            tag = "pub_title_field"
+            hint = getString(R.string.pub_hint)
+            contentDescription = getString(R.string.pub_title_label)
+            setText(getString(R.string.pub_default_title, toArabicDigitsOf(RecordingStore.list(this@RecorderActivity).size)))
+            minHeight = (56 * dp).toInt()
+            setBackgroundResource(R.drawable.bg_search_field)
+            setPadding((16 * dp).toInt(), 0, (16 * dp).toInt(), 0)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+        }
+        box.addView(field, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        // Ready-made titles: one tap fills the field, the teacher only adds the subject.
+        box.addView(TextView(this).apply {
+            setTextAppearance(R.style.Maat_Caption)
+            text = getString(R.string.pub_templates_hint)
+            setPadding(0, (8 * dp).toInt(), 0, (4 * dp).toInt())
+        }, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        val templates = listOf(
+            R.string.pub_template_lecture to "pub_template_lecture",
+            R.string.pub_template_review to "pub_template_review",
+            R.string.pub_template_practical to "pub_template_practical",
+            R.string.pub_template_exam to "pub_template_exam"
+        )
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        templates.forEach { (res, tag) ->
+            val chip = android.widget.Button(this).apply {
+                setTextAppearance(R.style.Maat_Body)
+                text = getString(res)
+                contentDescription = getString(R.string.pub_template_desc, getString(res))
+                isAllCaps = false
+                minHeight = (48 * dp).toInt()
+                this.tag = tag
+                setOnClickListener {
+                    field.setText(getString(res))
+                    field.setSelection(field.text.length)
+                    AccessibilityHelper.focusFor(field)
+                }
+            }
+            row.addView(chip, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        }
+        box.addView(row, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        val sizeLine = TextView(this).apply {
+            setTextAppearance(R.style.Maat_Body)
+            text = getString(R.string.pub_size_note, sizeWords(recording.file.length()))
+            isFocusable = true
+            minHeight = (56 * dp).toInt()
+            gravity = android.view.Gravity.CENTER_VERTICAL
+        }
+        box.addView(sizeLine, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.pub_dialog_title)
+            .setView(box)
+            .setPositiveButton(R.string.pub_confirm, null)
+            .setNegativeButton(R.string.pub_cancel, null)
+            .create()
+        dialog.setOnShowListener {
+            AccessibilityHelper.focusFor(field)
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val title = field.text.toString().trim()
+                if (title.isEmpty()) {
+                    field.error = getString(R.string.pub_need_title)
+                    say(getString(R.string.pub_need_title))
+                    AccessibilityHelper.focusFor(field)
+                    return@setOnClickListener
+                }
+                dialog.dismiss()
+                publish(recording, title)
+            }
+        }
+        dialog.show()
+    }
+
+    private fun publish(r: SavedRecording, title: String) {
+        // Checked again here: the screen can be reached only by a teacher, but the
+        // upload itself is the thing that must never happen from another account.
+        if (!isTeacherAccount()) {
+            say(getString(R.string.rec_teacher_only))
+            return
+        }
+        say(getString(R.string.pub_progress, toArabicDigitsOf(0), toArabicDigitsOf(1)))
+        Thread {
+            // الملف بيتقرا وقت الرفع قطعة قطعة، مش كله في الذاكرة مرة واحدة.
+            // The file is read during the upload chunk by chunk, not all in memory at once.
+            if (!r.file.exists()) {
+                runOnUiThread { say(getString(R.string.pub_failed, getString(R.string.lec_no_cloud))) }
+                return@Thread
+            }
+            com.maat.legal.lessons.LecturePublisher.publishFile(
+                applicationContext, com.maat.legal.lessons.SubmissionService.backend,
+                title, r.file, r.seconds,
+                onProgress = { done, total ->
+                    runOnUiThread { say(getString(R.string.pub_progress, toArabicDigitsOf(done), toArabicDigitsOf(total))) }
+                },
+                recordingKey = r.file.name,
+                done = { result ->
+                    runOnUiThread {
+                        if (isFinishing || isDestroyed) return@runOnUiThread
+                        if (result.isSuccess) say(getString(R.string.pub_done))
+                        else {
+                            if (result.exceptionOrNull()?.message ==com.maat.legal.lessons.LecturePublisher.ALREADY_PUBLISHED) {
+                                say(getString(R.string.pub_already))
+                                renderList()
+                                return@runOnUiThread
+                            }
+                            if (result.exceptionOrNull()?.message ==com.maat.legal.lessons.LecturePublisher.NOT_TEACHER) {
+                                say(getString(R.string.rec_teacher_only))
+                                return@runOnUiThread
+                            }
+                            val code = result.exceptionOrNull()?.let { com.maat.legal.lessons.failureCode(it) }.orEmpty()
+                            say(
+                                getString(
+                                    R.string.pub_failed,
+                                    if (code == "RESOURCE_EXHAUSTED") getString(R.string.lec_quota)
+                                    else if (code == "NO_CLOUD") getString(R.string.lec_no_cloud)
+                                    else code
+                                )
+                            )
+                        }
+                    }
+                }
+            )
+        }.start()
+    }
+
+    private fun sizeWords(bytes: Long): String {
+        val mb = bytes / (1024.0 * 1024.0)
+        val rounded = Math.round(mb * 10.0) / 10.0
+        val shown = if (rounded >= 10 || rounded == Math.floor(rounded)) toArabicDigitsOf(rounded.toInt())
+        else toArabicDigitsOf(rounded.toInt()) + "٫" + toArabicDigitsOf(Math.round((rounded -Math.floor(rounded)) * 10).toInt())
+        return getString(R.string.lec_size_mb, shown)
+    }
+
+    /** الأفعال اللي الشاشة بتنادي عليها. / The actions the screen calls. */
+    private inner class Actions : RecorderActions {
+        override fun onStart() = onStartPressed()
+        override fun onPause() {
+            if (controller.pause()) { main.removeCallbacks(ticker); main.removeCallbacks(meterTick); applyState(true) }
+        }
+        override fun onResume() {
+            if (controller.resume()) { main.post(ticker); main.post(meterTick); applyState(true) }
+        }
+        override fun onFinish() = finishNow()
+        override fun onPlay(index: Int) = togglePlay(index)
+        override fun onClean(index: Int) = cleanNow(index)
+        override fun onUndo(index: Int) = undoClean(index)
+        override fun onPublish(index: Int) = publishDialog(index)
+        override fun onDelete(index: Int) = confirmDelete(index)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        stopPlayback()
+    }
+
+    override fun onDestroy() {
+        main.removeCallbacks(ticker)
+        main.removeCallbacks(meterTick)
+        // Save what was recorded and let go of the microphone on ANY destroy, not only when the
+        // screen is finishing. A rotation used to leave a live MediaRecorder behind: the mic stayed
+        // open, the meter kept ticking, and the file was left as an unlisted "_tmp" for good.
+        // The guard matters: a non-teacher account leaves this screen before the controller exists.
+        if (this::controller.isInitialized &&
+            (controller.state == RecState.RECORDING || controller.state == RecState.PAUSED)
+        ) {
+            // نفس مسار زر الإيقاف بالظبط: الملف بيتقفل، الخدمة بتوقف، والتنقية بتبدأ.
+            // Exactly the stop button's path: the file closes, the service stops, denoise starts.
+            val saved = controller.finish()
+            RecordingService.stop(this)
+            if (saved != null) startDenoise(saved)
+        }
+        stopPlayback()
+        super.onDestroy()
+    }
+
+    companion object {
+        private const val REQ_MIC = 71
+        /** Tests supply a controller with a fake microphone. */
+        @Volatile var factory: ((android.content.Context) -> RecorderController)? = null
+        @Volatile var skipPermission = false
+    }
+}

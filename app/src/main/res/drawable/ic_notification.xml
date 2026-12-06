@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The small status-bar icon: the feather, solid white as the system requires. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M20.2,3.8C17.6,2.6 14.4,3 12.2,4.6C9.6,6.5 8.4,9.7 8.7,12.9L3.6,18l1.4,1.4l4.6,-4.6c3.2,0.4 6.4,-0.9 8.3,-3.5C19.4,9.4 20.4,6.4 20.2,3.8z" /> </vector>

@@ -3,6 +3,7 @@ package com.maat.legal.data
 import android.content.ContentValues
 import android.content.Context
 import android.util.Log
+import com.maat.legal.BuildConfig
 import com.maat.legal.util.ArabicTextNormalizer
 import org.json.JSONObject
 
@@ -27,18 +28,53 @@ class AssetJsonLoader(private val context: Context) {
     private val prefs = PreferencesManager(context)
 
     /** @return the seed result, or null when the bundled content is already loaded. */
-    fun seedIfNeeded(): SeedResult? {
+    fun seedIfNeeded(): SeedResult? = synchronized(SEED_LOCK) {
         val versionMatches = prefs.hasSeeded &&
             prefs.contentDataVersion >= LegalDatabaseHelper.CONTENT_VERSION
         // A version bump on the database side wipes the static tables. Check the
         // tables themselves as well, so a forgotten CONTENT_VERSION bump cannot
         // leave the app running on an empty encyclopedia.
         val contentPresent = LegalDatabaseHelper.getInstance(context).getLaws().isNotEmpty()
-        // Idempotent self-check: every bundled law must be stored with all its
-        // articles and its section. Anything else (an old row, a partial seed,
-        // a missing law) triggers a repair seed, whatever the stored version says.
-        if (versionMatches && contentPresent && storedMatchesAssets()) return null
+        // Cheap path, taken on every launch after the first: the tables must match the
+        // fingerprint recorded by the last seed of THIS build. One small query, no JSON.
+        if (versionMatches && contentPresent && storedMatchesManifest()) return null
+        // Expensive path, taken once per installed build and whenever the cheap path fails:
+        // every bundled law must be stored with all its articles and its section. Anything
+        // else - an old row, a partial seed, a missing law - triggers a repair seed,
+        // whatever the stored version says.
+        if (versionMatches && contentPresent && storedMatchesAssets()) {
+            rememberSeedManifest()
+            return null
+        }
         return seed()
+    }
+
+    /**
+     * True when the static tables on disk still look exactly as this build's seed left them.
+     * Reading and parsing all 3.8 MB of bundled law JSON on every cold start only to learn that
+     * nothing changed was costing the user their first screen; the fingerprint answers the same
+     * question from one grouped query.
+     */
+    private fun storedMatchesManifest(): Boolean {
+        val manifest = prefs.seedManifest
+        if (manifest.isEmpty()) return false
+        return manifest == storedFingerprint()
+    }
+
+    /** Records what the tables hold now, so later launches can check them without reading assets. */
+    private fun rememberSeedManifest() {
+        prefs.seedManifest = storedFingerprint()
+    }
+
+    /** "v<versionCode>|law_id=rows:section|..." for every law row on disk, ordered. */
+    private fun storedFingerprint(): String {
+        val state = LegalDatabaseHelper.getInstance(context).storedLawState()
+        val sb = StringBuilder("v").append(BuildConfig.VERSION_CODE)
+        for (lawId in state.keys.sorted()) {
+            val (rows, section) = state.getValue(lawId)
+            sb.append('|').append(lawId).append('=').append(rows).append(':').append(section)
+        }
+        return sb.toString()
     }
 
     private fun storedMatchesAssets(): Boolean {
@@ -199,10 +235,19 @@ class AssetJsonLoader(private val context: Context) {
             db.endTransaction()
         }
 
+        // A seed replaced the article rows; published text corrections are kept
+        // in their own table and are put back here.
+        try {
+            LegalDatabaseHelper.getInstance(context).applyStoredUpdates()
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not restore stored law-text corrections", e)
+        }
+
         prefs.contentDataVersion = LegalDatabaseHelper.CONTENT_VERSION
         prefs.hasSeeded = true
+        rememberSeedManifest()
 
-        val result = SeedResult(laws, articles, templates, cases, System.currentTimeMillis() - started)
+        val result = SeedResult(laws, articles, templates, cases, System.currentTimeMillis() -started)
         Log.i(TAG, "Seeded ${result.laws} laws, ${result.articles} articles, " +
             "${result.templates} templates, ${result.cases} cases in ${result.elapsedMs}ms")
         return result
@@ -216,7 +261,7 @@ class AssetJsonLoader(private val context: Context) {
         for (n in 0 until notes.length()) {
             val f = notes.optJSONObject(n) ?: continue
             val marker = f.opt("marker")?.toString().orEmpty()
-            var line = "هامش" + (if (marker.isNotEmpty()) " ($marker)" else "") + ": " + f.optString("text", "")
+            var line = "هامش" + (if (marker.isNotEmpty()) " ($marker)" else "") + ": " +f.optString("text", "")
             if (f.has("marker_located") && !f.optBoolean("marker_located", true)) {
                 line += " (لم يُحدد موضع علامة هذا الهامش في نص المادة)"
             }
@@ -234,11 +279,13 @@ class AssetJsonLoader(private val context: Context) {
         } ?: return emptyList()
         return names.filter { it.endsWith(".json") }.sorted()
     }
-
     private fun readAsset(path: String): String =
         context.assets.open(path).bufferedReader(Charsets.UTF_8).use { it.readText() }
 
     private companion object {
         const val TAG = "MaatAssetJsonLoader"
+
+        /** Two launches must never seed at once: a rotation during the first seed used to start a second one. */
+        val SEED_LOCK = Any()
     }
 }

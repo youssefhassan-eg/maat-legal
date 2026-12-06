@@ -1,0 +1,1746 @@
+{
+ "lesson_id": "ll-24-drafting-principles",
+ "title": "الدرس الرابع والعشرون: مبادئ الصياغة القانونية",
+ "question_bank": [
+  {
+   "id": "ll-24-mcq-001",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما الصياغة القانونية؟",
+   "options": [
+    "فن كتابة النصوص والأوراق القانونية بحيث تؤدي معناها دون لبس",
+    "فن الخطابة في المحاكم",
+    "حفظ مواد القانون",
+    "ترجمة النصوص"
+   ],
+   "correct_index": 0,
+   "explanation": "هذا تعريف الدرس."
+  },
+  {
+   "id": "ll-24-mcq-002",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما معنى الوضوح في الصياغة؟",
+   "options": [
+    "أن تكثر الألفاظ الغريبة",
+    "أن تحذف الفاعل",
+    "أن تطول الجمل",
+    "أن يفهم القارئ المعنى من أول قراءة دون تخمين"
+   ],
+   "correct_index": 3,
+   "explanation": "الوضوح فهم بلا تخمين."
+  },
+  {
+   "id": "ll-24-mcq-003",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما معنى الدقة في الصياغة؟",
+   "options": [
+    "اختيار أقصر لفظ",
+    "اختيار أغرب لفظ",
+    "اختيار اللفظ المطابق للمعنى المقصود",
+    "حذف الألفاظ"
+   ],
+   "correct_index": 2,
+   "explanation": "الدقة مطابقة اللفظ للمعنى."
+  },
+  {
+   "id": "ll-24-mcq-004",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما معنى توحيد المصطلح؟",
+   "options": [
+    "تغيير اللفظ كل فقرة",
+    "استعمال لفظ واحد لمعنى واحد طوال النص",
+    "حذف المصطلح",
+    "ترجمته"
+   ],
+   "correct_index": 1,
+   "explanation": "ثبات اللفظ."
+  },
+  {
+   "id": "ll-24-mcq-005",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما الإيجاز؟",
+   "options": [
+    "أداء المعنى بأقل عدد من الكلمات دون حذف الجوهر",
+    "حذف المعنى",
+    "تكرار الجملة",
+    "الإطالة"
+   ],
+   "correct_index": 0,
+   "explanation": "الإيجاز المحمود."
+  },
+  {
+   "id": "ll-24-mcq-006",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما الحشو؟",
+   "options": [
+    "تفصيل يخدم الموضوع",
+    "تعريف المصطلح",
+    "عنوان الورقة",
+    "كلمات لا علاقة لها بالموضوع تربك القارئ"
+   ],
+   "correct_index": 3,
+   "explanation": "الحشو مفسد."
+  },
+  {
+   "id": "ll-24-mcq-007",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "بأي لغة تكتب الصياغة القانونية؟",
+   "options": [
+    "العامية",
+    "لغة الإشارة",
+    "الفصحى",
+    "لغة الشارع"
+   ],
+   "correct_index": 2,
+   "explanation": "الأوراق القانونية بالفصحى."
+  },
+  {
+   "id": "ll-24-mcq-008",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "أي لفظ من ألفاظ الصياغة الجامدة؟",
+   "options": [
+    "ربما",
+    "يحظر",
+    "من الممكن",
+    "لعل"
+   ],
+   "correct_index": 1,
+   "explanation": "«يحظر» لفظ جامد."
+  },
+  {
+   "id": "ll-24-mcq-009",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "أي ألفاظ المنع التالية جامدة؟",
+   "options": [
+    "لا يجوز",
+    "يستحسن",
+    "قد يرى",
+    "نأمل"
+   ],
+   "correct_index": 0,
+   "explanation": "لفظ منع."
+  },
+  {
+   "id": "ll-24-mcq-010",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "أي ألفاظ الالتزام التالية جامدة؟",
+   "options": [
+    "ربما",
+    "أتمنى",
+    "يحبذ",
+    "يتعهد"
+   ],
+   "correct_index": 3,
+   "explanation": "تعهد والتزام."
+  },
+  {
+   "id": "ll-24-mcq-011",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "أي مادة في القانون المدني تنص على وجوب الأخذ بالعبارة الواضحة؟",
+   "options": [
+    "المادة ١",
+    "المادة ٤٤",
+    "المادة ١٥٠",
+    "المادة ١٦٣"
+   ],
+   "correct_index": 2,
+   "explanation": "نصت على عدم الانحراف عن العبارة الواضحة."
+  },
+  {
+   "id": "ll-24-mcq-012",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما معنى عبارة «العقد شريعة المتعاقدين»؟",
+   "options": [
+    "أنه كتاب ديني",
+    "أنه ملزم لطرفيه فلا ينقض ولا يعدل إلا باتفاق أو بسبب قانوني",
+    "أنه حكم قضائي",
+    "أنه عرف"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ١٤٧."
+  },
+  {
+   "id": "ll-24-mcq-013",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "أي مادة نصت على «العقد شريعة المتعاقدين»؟",
+   "options": [
+    "المادة ١٤٧",
+    "المادة ٤١٨",
+    "المادة ٥٣",
+    "المادة ١٥"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ١٤٧ من القانون المدني."
+  },
+  {
+   "id": "ll-24-mcq-014",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما عيب جملة «يسلم المبيع قريبًا»؟",
+   "options": [
+    "أنها بالفصحى",
+    "أنها جامدة",
+    "أنها قصيرة جدًا فقط",
+    "عدم تحديد الفاعل والمستلم والمكان والزمن"
+   ],
+   "correct_index": 3,
+   "explanation": "أغفلت العناصر الضرورية."
+  },
+  {
+   "id": "ll-24-mcq-015",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "أي جملة أوضح؟",
+   "options": [
+    "يسلم المبيع قريبًا",
+    "يسلم المبيع",
+    "يسلم البائع المبيع إلى المشتري في مقر الشركة قبل نهاية يونيو",
+    "يتم التسليم"
+   ],
+   "correct_index": 2,
+   "explanation": "حددت الفاعل والمستلم والمكان والميعاد."
+  },
+  {
+   "id": "ll-24-mcq-016",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "أي ما يلي حشو؟",
+   "options": [
+    "لم يدرج اسمي",
+    "وبكل صراحة ووضوح وكما هو معلوم للجميع",
+    "نحيط سيادتكم علمًا",
+    "بتاريخ كذا"
+   ],
+   "correct_index": 1,
+   "explanation": "عبارات لا تضيف."
+  },
+  {
+   "id": "ll-24-mcq-017",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما أول خطوة في التنظيم؟",
+   "options": [
+    "عنوان أو موضوع",
+    "الخاتمة",
+    "التوقيع",
+    "الهوامش"
+   ],
+   "correct_index": 0,
+   "explanation": "ترتيب: عنوان فتعريفات فبنود فخاتمة."
+  },
+  {
+   "id": "ll-24-mcq-018",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما الذي يلي العنوان في الكتابة المنظمة؟",
+   "options": [
+    "الخاتمة",
+    "التوقيع",
+    "الهوامش",
+    "التعريفات"
+   ],
+   "correct_index": 3,
+   "explanation": "تعرف المصطلحات التي تتكرر."
+  },
+  {
+   "id": "ll-24-mcq-019",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "هل يجوز الخلط بين «المدَّعِي» و«المدَّعَى عليه»؟",
+   "options": [
+    "نعم",
+    "نعم في العقود",
+    "لا، لأنهما لشخصين مختلفين",
+    "نعم في اللوائح"
+   ],
+   "correct_index": 2,
+   "explanation": "خلط المصطلح يقلب المعنى."
+  },
+  {
+   "id": "ll-24-mcq-020",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما ثمن الوضوح قانونًا بحسب المادة ١٥٠؟",
+   "options": [
+    "العبارة الواضحة تلغى",
+    "العبارة الواضحة تطبق كما هي",
+    "تفسر دائمًا",
+    "تهمل"
+   ],
+   "correct_index": 1,
+   "explanation": "من كتب بوضوح حمى نفسه."
+  },
+  {
+   "id": "ll-24-mcq-021",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ماذا نبدأ بسؤال أنفسنا عنه قبل الكتابة؟",
+   "options": [
+    "من المخاطب بالنص",
+    "لون الورق",
+    "نوع الخط",
+    "طول الورقة"
+   ],
+   "correct_index": 0,
+   "explanation": "أول الأسئلة الأربعة."
+  },
+  {
+   "id": "ll-24-mcq-022",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "هل تعني الصياغة الجامدة أن الكاتب يترك للقارئ سلطة واسعة؟",
+   "options": [
+    "نعم",
+    "نعم دائمًا",
+    "أحيانًا فقط",
+    "لا، تضيق السلطة التقديرية"
+   ],
+   "correct_index": 3,
+   "explanation": "الجامدة تلزم."
+  },
+  {
+   "id": "ll-24-mcq-023",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما نوع الصياغة في «يجوز للمشتري أن يمهل البائع»؟",
+   "options": [
+    "جامدة",
+    "عامية",
+    "مرنة",
+    "حشو"
+   ],
+   "correct_index": 2,
+   "explanation": "تجيز ولا تلزم."
+  },
+  {
+   "id": "ll-24-mcq-024",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما نوع الصياغة في «يلتزم البائع بالتسليم»؟",
+   "options": [
+    "مرنة",
+    "جامدة",
+    "عامية",
+    "مخلة"
+   ],
+   "correct_index": 1,
+   "explanation": "تلزم."
+  },
+  {
+   "id": "ll-24-mcq-025",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الفرق بين الإيجاز والاختصار المخل؟",
+   "options": [
+    "الأول حذف الزائد والثاني حذف الضروري",
+    "لا فرق",
+    "الأول حذف الضروري",
+    "كلاهما حشو"
+   ],
+   "correct_index": 0,
+   "explanation": "الإيجاز المحمود لا يمس الجوهر."
+  },
+  {
+   "id": "ll-24-mcq-026",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الفرق بين الوضوح والدقة؟",
+   "options": [
+    "لا فرق",
+    "الوضوح اختصار والدقة إطالة",
+    "الوضوح عامية والدقة فصحى",
+    "الوضوح فهم بلا تخمين والدقة مطابقة اللفظ للمعنى"
+   ],
+   "correct_index": 3,
+   "explanation": "لكل مبدأ وظيفته."
+  },
+  {
+   "id": "ll-24-mcq-027",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الفرق بين الدقة وتوحيد المصطلح؟",
+   "options": [
+    "لا فرق",
+    "الدقة حشو",
+    "الدقة مطابقة اللفظ للمعنى وتوحيد المصطلح ثبات اللفظ",
+    "التوحيد عامية"
+   ],
+   "correct_index": 2,
+   "explanation": "مبدآن متكاملان."
+  },
+  {
+   "id": "ll-24-mcq-028",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الفرق بين الصياغة الجامدة والمرنة؟",
+   "options": [
+    "الجامدة تجيز والمرنة تلزم",
+    "الجامدة تلزم والمرنة تفوض أو تجيز",
+    "لا فرق",
+    "الجامدة عامية"
+   ],
+   "correct_index": 1,
+   "explanation": "الجامدة تضيق السلطة التقديرية."
+  },
+  {
+   "id": "ll-24-mcq-029",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الفرق بين الحشو والتفصيل؟",
+   "options": [
+    "الحشو لا علاقة له بالموضوع والتفصيل يخدمه",
+    "لا فرق",
+    "الحشو يخدم الموضوع",
+    "التفصيل حشو دائمًا"
+   ],
+   "correct_index": 0,
+   "explanation": "احذف الزائد لا الضروري."
+  },
+  {
+   "id": "ll-24-mcq-030",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أي جملة أنسب للطلب إلى الإدارة؟",
+   "options": [
+    "يجب عليكم النظر",
+    "يحظر عليكم الرفض",
+    "تلتزمون بالنظر",
+    "نلتمس من سيادتكم النظر في الأمر"
+   ],
+   "correct_index": 3,
+   "explanation": "الصياغة الجامدة للمشرّع لا للملتمس."
+  },
+  {
+   "id": "ll-24-mcq-031",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أي ألفاظ تناسب التزامًا تعاقديًا؟",
+   "options": [
+    "ربما يسلم البائع",
+    "من الأفضل أن يسلم",
+    "يلتزم البائع بالتسليم",
+    "قد يسلم"
+   ],
+   "correct_index": 2,
+   "explanation": "الالتزام يصاغ بصيغة جامدة."
+  },
+  {
+   "id": "ll-24-mcq-032",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "لماذا يصح اللجوء إلى الأسئلة الأربعة قبل الكتابة؟",
+   "options": [
+    "لإطالة الورقة",
+    "لتحديد المخاطب والمضمون والطبيعة والشروط",
+    "لحذف الأسانيد",
+    "لتأخير الكتابة"
+   ],
+   "correct_index": 1,
+   "explanation": "تضبط عناصر النص."
+  },
+  {
+   "id": "ll-24-mcq-033",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أي جملة تحدد الشرط في بند تسليم المبيع؟",
+   "options": [
+    "قبل نهاية شهر يونيو",
+    "البائع",
+    "المبيع",
+    "العقد"
+   ],
+   "correct_index": 0,
+   "explanation": "الميعاد شرط."
+  },
+  {
+   "id": "ll-24-mcq-034",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما أثر الخطأ الإملائي في مصطلح مثل المدَّعَى عليه؟",
+   "options": [
+    "لا أثر",
+    "يزينه",
+    "يوضحه",
+    "قد يقلب المعنى"
+   ],
+   "correct_index": 3,
+   "explanation": "الياء والألف المقصورة تغيران الدلالة."
+  },
+  {
+   "id": "ll-24-mcq-035",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما أنسب ترتيب للكتابة المنظمة؟",
+   "options": [
+    "خاتمة فعنوان",
+    "بنود فعنوان",
+    "عنوان فتعريفات فبنود مرقمة فخاتمة",
+    "تعريفات فخاتمة فعنوان"
+   ],
+   "correct_index": 2,
+   "explanation": "ترتيب الدرس."
+  },
+  {
+   "id": "ll-24-mcq-036",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أي عبارة تخالف توحيد المصطلح؟",
+   "options": [
+    "تسميته «المشتري» دائمًا",
+    "تسمية الطرف «المشتري» ثم «الزبون» ثم «العميل» دون تعريف",
+    "تعريف أنه «المشتري» أو «الطرف الثاني»",
+    "استعمال «المشتري» في كل بند"
+   ],
+   "correct_index": 1,
+   "explanation": "تغيير اللفظ يوهم بتغيير المعنى."
+  },
+  {
+   "id": "ll-24-mcq-037",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الأسلوب الأنسب لتحديد نطاق النص؟",
+   "options": [
+    "تحديد المكان والزمان الذي ينطبق فيهما",
+    "إغفال الزمان",
+    "إغفال المكان",
+    "ذكر اسم الكاتب"
+   ],
+   "correct_index": 0,
+   "explanation": "من أركان التنظيم."
+  },
+  {
+   "id": "ll-24-mcq-038",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما نتيجة إغفال المخاطب بالحكم في النص؟",
+   "options": [
+    "وضوح أكبر",
+    "إيجاز محمود",
+    "قوة إلزام أكبر",
+    "لبس يضعف تنفيذه"
+   ],
+   "correct_index": 3,
+   "explanation": "الوضوح يقتضي تحديد المخاطب."
+  },
+  {
+   "id": "ll-24-mcq-039",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "لماذا نقول «احذف الزائد لا الضروري»؟",
+   "options": [
+    "لأن الحذف دائمًا حسن",
+    "لأن الضروري حشو",
+    "لأن الإيجاز لا يكون بالإخلال بالمعنى",
+    "لأن الزائد ضروري"
+   ],
+   "correct_index": 2,
+   "explanation": "قاعدة الإيجاز."
+  },
+  {
+   "id": "ll-24-mcq-040",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أي جملة أفضل؟",
+   "options": [
+    "يسلم المبيع في أقرب وقت ممكن عند الاقتضاء",
+    "يسلم البائع المبيع في مقر المشتري قبل ١٥ يوليو",
+    "يسلم المبيع إذا أمكن",
+    "المبيع يسلّم"
+   ],
+   "correct_index": 1,
+   "explanation": "جملة محددة."
+  },
+  {
+   "id": "ll-24-mcq-041",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما موقع التعريفات في العقد المنظم؟",
+   "options": [
+    "بعد العنوان وقبل البنود",
+    "بعد التوقيع",
+    "قبل العنوان",
+    "في الهامش"
+   ],
+   "correct_index": 0,
+   "explanation": "تعرف المصطلحات التي تتكرر."
+  },
+  {
+   "id": "ll-24-mcq-042",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما نتيجة غموض العبارة في عقد إذعان بحسب المادة ١٥١؟",
+   "options": [
+    "يضر بالطرف المذعن",
+    "يلغى العقد",
+    "يفسر لمصلحة المدين دائمًا",
+    "لا يجوز أن يضر تفسيرها بمصلحة الطرف المذعن"
+   ],
+   "correct_index": 3,
+   "explanation": "نصت الفقرة الثانية على ذلك."
+  },
+  {
+   "id": "ll-24-mcq-043",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما النص الذي قرره القانون المدني حيال الشك؟",
+   "options": [
+    "يفسر الشك في مصلحة الدائن",
+    "يبطل العقد",
+    "يفسر الشك في مصلحة المدين",
+    "يؤجل التنفيذ"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ١٥١ فقرة ١."
+  },
+  {
+   "id": "ll-24-mcq-044",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "لماذا يضر غموض العبارة بكاتبها؟",
+   "options": [
+    "لأنها قصيرة",
+    "لأن القاضي يفسرها بما قد يخالف قصده",
+    "لأنها فصيحة",
+    "لأنها جامدة"
+   ],
+   "correct_index": 1,
+   "explanation": "العبارة الواضحة تحمي صاحبها."
+  },
+  {
+   "id": "ll-24-mcq-045",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أي مما يلي مثال على ضبط الدقة؟",
+   "options": [
+    "تحديد المبلغ بالأرقام والحروف",
+    "استعمال كلمة «بعض المال»",
+    "استعمال «قريبًا»",
+    "استعمال «نحو ذلك»"
+   ],
+   "correct_index": 0,
+   "explanation": "الدقة تحديد المعنى."
+  },
+  {
+   "id": "ll-24-mcq-046",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الذي يجب تجنبه في ألفاظ الصياغة؟",
+   "options": [
+    "الألفاظ المحددة",
+    "التعريفات",
+    "الأرقام",
+    "الألفاظ المحتملة لأكثر من معنى"
+   ],
+   "correct_index": 3,
+   "explanation": "الغموض يضر."
+  },
+  {
+   "id": "ll-24-mcq-047",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الذي يصنع جدية النص القانوني؟",
+   "options": [
+    "الزخرفة",
+    "العامية",
+    "دقة اللفظ ووضوح الحكم",
+    "الإسهاب"
+   ],
+   "correct_index": 2,
+   "explanation": "الجدية في الدقة والوضوح."
+  },
+  {
+   "id": "ll-24-mcq-048",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أي ما يلي ينتمي إلى سلامة اللغة؟",
+   "options": [
+    "إطالة الجمل",
+    "ضبط علامات الترقيم والإملاء",
+    "العامية",
+    "الحشو"
+   ],
+   "correct_index": 1,
+   "explanation": "الترقيم جزء من اللغة."
+  },
+  {
+   "id": "ll-24-mcq-049",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أي ما يلي يخل بالتنظيم؟",
+   "options": [
+    "وضع أكثر من فكرة في بند واحد",
+    "تخصيص كل بند لفكرة",
+    "ترقيم البنود",
+    "تعريف المصطلحات"
+   ],
+   "correct_index": 0,
+   "explanation": "لكل بند فكرة واحدة."
+  },
+  {
+   "id": "ll-24-mcq-050",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الذي ينقص النص لو كتب: «يسلم البائع المبيع»؟",
+   "options": [
+    "الفاعل",
+    "الفعل",
+    "العنوان",
+    "المستلم والمكان والزمان"
+   ],
+   "correct_index": 3,
+   "explanation": "ينقصه ما يحدد المسلَّم إليه والمكان والميعاد."
+  },
+  {
+   "id": "ll-24-mcq-051",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أي مصدر لنا في مبادئ الصياغة بحسب الدرس؟",
+   "options": [
+    "نص قانوني مصري",
+    "حكم قضائي",
+    "عرض منشور لكتاب في أصول الصياغة",
+    "لائحة تنفيذية"
+   ],
+   "correct_index": 2,
+   "explanation": "نبه الدرس إلى طبيعة المصدر."
+  },
+  {
+   "id": "ll-24-mcq-052",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "لماذا يطلب الدرس مراجعة المبادئ بمرجع مصري؟",
+   "options": [
+    "لأنها خاطئة",
+    "لأن مصدرها عرض لكتاب سعودي",
+    "لأنها عامية",
+    "لأنها منسوخة"
+   ],
+   "correct_index": 1,
+   "explanation": "للأمانة العلمية."
+  },
+  {
+   "id": "ll-24-mcq-053",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أي ما يلي أقرب إلى الحشو؟",
+   "options": [
+    "«كما هو معلوم للجميع وبلا شك»",
+    "«بتاريخ كذا»",
+    "«في مقر الشركة»",
+    "«وفقًا للمادة»"
+   ],
+   "correct_index": 0,
+   "explanation": "عبارات لا تضيف معلومة."
+  },
+  {
+   "id": "ll-24-mcq-054",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أي ما يلي ليس من الأسئلة الأربعة؟",
+   "options": [
+    "من المخاطب؟",
+    "ما مضمون العمل القانوني؟",
+    "ما طبيعة القاعدة؟",
+    "ما لون الورق؟"
+   ],
+   "correct_index": 3,
+   "explanation": "الأسئلة هي المخاطب والمضمون والطبيعة والشروط."
+  },
+  {
+   "id": "ll-24-mcq-055",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الذي نعنيه بطبيعة القاعدة في الأسئلة الأربعة؟",
+   "options": [
+    "هل هي طويلة",
+    "هل هي قديمة",
+    "أهي آمرة أم مكملة",
+    "هل هي بالعامية"
+   ],
+   "correct_index": 2,
+   "explanation": "سبق في درس القواعد الآمرة والمكملة."
+  },
+  {
+   "id": "ll-24-mcq-056",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أي ما يلي شرط تطبيق في بند تسليم؟",
+   "options": [
+    "اسم الكاتب",
+    "ميعاد التسليم ومكانه",
+    "لون الخط",
+    "عدد الصفحات"
+   ],
+   "correct_index": 1,
+   "explanation": "هما شرطان في التسليم."
+  },
+  {
+   "id": "ll-24-mcq-057",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أيهما أنسب في عقد: «يلتزم» أم «ينبغي»؟",
+   "options": [
+    "«يلتزم»",
+    "«ينبغي»",
+    "كلاهما",
+    "لا هذا ولا ذاك"
+   ],
+   "correct_index": 0,
+   "explanation": "الصياغة الجامدة تناسب الالتزام."
+  },
+  {
+   "id": "ll-24-mcq-058",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أيهما أنسب في طلب إلى العميد: «يلتزم» أم «نلتمس»؟",
+   "options": [
+    "«يلتزم»",
+    "كلاهما",
+    "لا هذا ولا ذاك",
+    "«نلتمس»"
+   ],
+   "correct_index": 3,
+   "explanation": "الملتمس يطلب لا يأمر."
+  },
+  {
+   "id": "ll-24-mcq-059",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الذي ينتقده الدرس في كلمة «قريبًا» في عقد؟",
+   "options": [
+    "أنها عامية",
+    "أنها جامدة",
+    "أنها غير محددة وتحتمل مدة كبيرة التباين",
+    "أنها طويلة"
+   ],
+   "correct_index": 2,
+   "explanation": "الدقة تقتضي ميعادًا محددًا."
+  },
+  {
+   "id": "ll-24-mcq-060",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أي مبدأ يخدمه تعريف المصطلح في أول العقد؟",
+   "options": [
+    "الحشو",
+    "توحيد المصطلح والوضوح",
+    "الزخرفة",
+    "العامية"
+   ],
+   "correct_index": 1,
+   "explanation": "التعريف يثبت اللفظ والمعنى."
+  },
+  {
+   "id": "ll-24-mcq-061",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "عقد جاء فيه «يتم السداد في أقرب فرصة». ما العيب؟",
+   "options": [
+    "غياب ميعاد محدد فتتعدد التفسيرات",
+    "كثرة التفصيل",
+    "الجمود الشديد",
+    "الحشو"
+   ],
+   "correct_index": 0,
+   "explanation": "يحتاج ميعادًا محددًا."
+  },
+  {
+   "id": "ll-24-mcq-062",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "كتب كاتب «الطرف الأول» ثم «البائع» ثم «المورد» لشخص واحد. ما العيب؟",
+   "options": [
+    "الإيجاز",
+    "الجمود",
+    "الفصحى",
+    "عدم توحيد المصطلح"
+   ],
+   "correct_index": 3,
+   "explanation": "تغيير اللفظ يوهم بتغيير الأشخاص."
+  },
+  {
+   "id": "ll-24-mcq-063",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "نص يقول: «يجب مراعاة الظروف المناسبة». ما العيب الأدق؟",
+   "options": [
+    "الجمود",
+    "الفصحى",
+    "غموض: من المخاطب وما الظروف",
+    "الإيجاز"
+   ],
+   "correct_index": 2,
+   "explanation": "ينقصه تحديد المخاطب والمعيار."
+  },
+  {
+   "id": "ll-24-mcq-064",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "طالب كتب بندًا يخلط فكرتين: الثمن وميعاد التسليم. ما التصحيح؟",
+   "options": [
+    "دمج مزيد من الأفكار",
+    "فصل كل فكرة في بند مستقل",
+    "حذف الثمن",
+    "حذف الميعاد"
+   ],
+   "correct_index": 1,
+   "explanation": "لكل بند فكرة واحدة."
+  },
+  {
+   "id": "ll-24-mcq-065",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "أي تعديل يصلح جملة «يسلم قريبًا»؟",
+   "options": [
+    "يسلم البائع المشتري المبيع في مقر الشركة قبل نهاية يونيو",
+    "يسلم قريبًا جدًا",
+    "يسلم قريبًا إن شاء الله",
+    "يسلم قريبًا بحسب الظروف"
+   ],
+   "correct_index": 0,
+   "explanation": "إضافة من ولمن وأين ومتى."
+  },
+  {
+   "id": "ll-24-mcq-066",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "ما الذي يجمع بين المادتين ١٤٧ و١٥٠ من القانون المدني في الدرس؟",
+   "options": [
+    "الإيجار",
+    "التقادم",
+    "الحجز",
+    "قوة العقد المكتوب وعبارته الواضحة"
+   ],
+   "correct_index": 3,
+   "explanation": "الأولى العقد شريعة المتعاقدين، والثانية العبارة الواضحة."
+  },
+  {
+   "id": "ll-24-mcq-067",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "طالب يكتب بالعامية في أوراق قانونية. ما العيب؟",
+   "options": [
+    "إيجاز",
+    "توحيد",
+    "إخلال بشرط الفصحى وسلامة اللغة",
+    "تنظيم"
+   ],
+   "correct_index": 2,
+   "explanation": "العامية لا تصلح."
+  },
+  {
+   "id": "ll-24-mcq-068",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "أيهما أصح: «يجب على الوزارة» أم «لعل الوزارة» في نص ملزم؟",
+   "options": [
+    "«لعل الوزارة»",
+    "«يجب على الوزارة»",
+    "كلاهما",
+    "لا هذا ولا ذاك"
+   ],
+   "correct_index": 1,
+   "explanation": "الصياغة الجامدة للإلزام."
+  },
+  {
+   "id": "ll-24-mcq-069",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "ما أحسن تعديل لجملة «نحيط سيادتكم علمًا بأنه وبكل وضوح وصراحة لم يدرج اسمي»؟",
+   "options": [
+    "نحيط سيادتكم علمًا بأن اسمي لم يدرج",
+    "نحيط سيادتكم علمًا بكل وضوح",
+    "لم يدرج",
+    "اسمي لم يدرج وبكل وضوح"
+   ],
+   "correct_index": 0,
+   "explanation": "حذف الحشو."
+  },
+  {
+   "id": "ll-24-mcq-070",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "ما الصياغة الأنسب لحماية بائع من خلاف في المكان؟",
+   "options": [
+    "ترك المكان مفتوحًا",
+    "الاعتماد على الاتفاق الشفهي",
+    "ذكر «حيث يتفق»",
+    "تحديد مكان التسليم بدقة في العقد"
+   ],
+   "correct_index": 3,
+   "explanation": "يحدد الدقة."
+  },
+  {
+   "id": "ll-24-mcq-071",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "لماذا لا يكفي القول «العقد واضح فلا حاجة للتحديد»؟",
+   "options": [
+    "لأن الوضوح ممنوع",
+    "لأن التحديد حشو",
+    "لأن الوضوح يتحقق بتحديد العناصر",
+    "لأن التفسير يلغى"
+   ],
+   "correct_index": 2,
+   "explanation": "العبارة الواضحة تتضمن العناصر."
+  },
+  {
+   "id": "ll-24-mcq-072",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "إذا وردت عبارة غامضة في عقد إذعان، فكيف تفسر بحسب المادة ١٥١؟",
+   "options": [
+    "لمصلحة الطرف القوي",
+    "لا يضر تفسيرها بمصلحة الطرف المذعن",
+    "تبطل",
+    "لا تفسر"
+   ],
+   "correct_index": 1,
+   "explanation": "نصت الفقرة الثانية."
+  },
+  {
+   "id": "ll-24-mcq-073",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "أيهما أقرب لتوحيد المصطلح؟",
+   "options": [
+    "تعريف «الشركة» في أول العقد ثم استعمالها بثبات",
+    "تغيير اللفظ كل بند",
+    "حذف التعريفات",
+    "ترك الأمر للقارئ"
+   ],
+   "correct_index": 0,
+   "explanation": "التعريف والثبات."
+  },
+  {
+   "id": "ll-24-mcq-074",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "أي جملة تنتمي إلى الصياغة المرنة؟",
+   "options": [
+    "يلتزم البائع بالتسليم",
+    "يحظر التأخير",
+    "لا يجوز النقض",
+    "يجوز للمشتري أن يمهل البائع"
+   ],
+   "correct_index": 3,
+   "explanation": "«يجوز» تجيز ولا تلزم."
+  },
+  {
+   "id": "ll-24-mcq-075",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "أي جملة تنتمي إلى الصياغة الجامدة؟",
+   "options": [
+    "يجوز للمشتري الإمهال",
+    "يستحسن التسليم",
+    "لا يجوز نقض العقد إلا باتفاق الطرفين",
+    "من الممكن التسليم"
+   ],
+   "correct_index": 2,
+   "explanation": "«لا يجوز» جامدة."
+  },
+  {
+   "id": "ll-24-mcq-076",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "ما الصلة بين تحديد المخاطب وتحديد المكان والزمان؟",
+   "options": [
+    "لا صلة",
+    "كلاهما من عناصر الوضوح والتنظيم",
+    "كلاهما حشو",
+    "كلاهما زخرفة"
+   ],
+   "correct_index": 1,
+   "explanation": "تحدد النطاق."
+  },
+  {
+   "id": "ll-24-mcq-077",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "عقد قال: «المشتري» في بند و«الزبون» في بند آخر دون تعريف، وتنازع الطرفان. أي مبدأ خولف؟",
+   "options": [
+    "توحيد المصطلح",
+    "الإيجاز",
+    "الجمود",
+    "الفصحى"
+   ],
+   "correct_index": 0,
+   "explanation": "اللفظان قد يفسران بمعنيين."
+  },
+  {
+   "id": "ll-24-mcq-078",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "ما موقع الطلب «نلتمس» من الصياغة الجامدة؟",
+   "options": [
+    "هو جامد",
+    "هو حشو",
+    "هو عامية",
+    "هو من صياغة الطلب لا الجمود"
+   ],
+   "correct_index": 3,
+   "explanation": "الملتمس لا يأمر."
+  },
+  {
+   "id": "ll-24-mcq-079",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "أيهما أوفق للدقة؟",
+   "options": [
+    "«يسدد المشتري بعض الثمن»",
+    "«يسدد المشتري ثمنًا مناسبًا»",
+    "«يسدد المشتري ثمنًا قدره مائة ألف جنيه»",
+    "«يسدد المشتري مبلغًا كبيرًا»"
+   ],
+   "correct_index": 2,
+   "explanation": "المبلغ محدد."
+  },
+  {
+   "id": "ll-24-mcq-080",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "أي خطأ في هذا النص: «يلتزم البائع بتسليم المبيع، وقد يسلمه، وربما لا يسلمه»؟",
+   "options": [
+    "جمود",
+    "تناقض وغموض يلغيان معنى الالتزام",
+    "حشو",
+    "فصحى"
+   ],
+   "correct_index": 1,
+   "explanation": "نص متناقض."
+  },
+  {
+   "id": "ll-24-mcq-081",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "أي بند يحمي المشتري بصورة أوضح؟",
+   "options": [
+    "يلتزم البائع بتسليم المبيع في مقر المشتري قبل ١٥ يوليو",
+    "يسلم المبيع في وقت مناسب",
+    "يسلم المبيع حيث يتيسر",
+    "يسلم المبيع إن أمكن"
+   ],
+   "correct_index": 0,
+   "explanation": "بند محدد المكان والميعاد."
+  },
+  {
+   "id": "ll-24-mcq-082",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "عقد فيه «يلتزم الطرف الأول بالتسليم»، ثم «يجوز للبائع الامتناع»، ولم يعرف أن الطرف الأول هو البائع. أي المبادئ خولف أوضح مخالفة؟",
+   "options": [
+    "الإيجاز فقط",
+    "الفصحى فقط",
+    "الترقيم فقط",
+    "توحيد المصطلح مع غموض في تحديد المخاطب"
+   ],
+   "correct_index": 3,
+   "explanation": "الاسمان لشخص واحد دون تعريف."
+  },
+  {
+   "id": "ll-24-mcq-083",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "أي جملة تجمع الحشو والغموض؟",
+   "options": [
+    "«يسلم البائع المبيع قبل ١٥ يوليو»",
+    "«يلتزم البائع بالتسليم في مقر الشركة»",
+    "«وبكل وضوح وكما هو معلوم يسلم المبيع في وقت مناسب»",
+    "«يسلم المبيع في ١٥ يوليو»"
+   ],
+   "correct_index": 2,
+   "explanation": "حشو في أولها وغموض في «وقت مناسب»."
+  },
+  {
+   "id": "ll-24-mcq-084",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "أي العبارات التالية صحيحة؟",
+   "options": [
+    "الجمود مناسب لكل نص",
+    "الجمود في الصياغة يناسب الالتزام الصريح، ولا يليق بطلب مقدم إلى صاحب قرار",
+    "الجمود مرفوض في العقود",
+    "الجمود وصف للعامية"
+   ],
+   "correct_index": 1,
+   "explanation": "لكل مقام صياغته."
+  },
+  {
+   "id": "ll-24-mcq-085",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "طالب كتب في العقد «المدعي عليه» بالياء عن شخص رُفعت عليه الدعوى. أي مبدأ خولف وأي قاعدة من الدرس التاسع؟",
+   "options": [
+    "سلامة اللغة والدقة، وقاعدة المدَّعَى عليه بالألف المقصورة",
+    "الإيجاز فقط",
+    "التنظيم فقط",
+    "الجمود فقط"
+   ],
+   "correct_index": 0,
+   "explanation": "الخطأ الإملائي في المصطلح يقلب المعنى."
+  },
+  {
+   "id": "ll-24-mcq-086",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "لماذا تتصل المادة ١٥٠ بالصياغة الجيدة؟",
+   "options": [
+    "لأنها تمنع الكتابة",
+    "لأنها تلغي العقود",
+    "لأنها تفرض العامية",
+    "لأن العبارة الواضحة لا يجوز الانحراف عنها فيكافأ من يكتب بوضوح"
+   ],
+   "correct_index": 3,
+   "explanation": "الوضوح يحمي القصد."
+  },
+  {
+   "id": "ll-24-mcq-087",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "أي سطر يستوفي أكبر عدد من المبادئ؟",
+   "options": [
+    "«يسلم قريبًا»",
+    "«الأطراف يتفقون»",
+    "«يلتزم البائع، وهو شركة النور للأثاث، بأن يسلّم المشتري، وهو محمد السيد، الأثاث المبيع في مقر الشركة قبل ١٥ يوليو»",
+    "«الأثاث ينقل»"
+   ],
+   "correct_index": 2,
+   "explanation": "جامد ودقيق وواضح وموحد."
+  },
+  {
+   "id": "ll-24-mcq-088",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "أي حالة تمثل اختصارًا مخلًا؟",
+   "options": [
+    "«يدفع المشتري مائة ألف جنيه عند التسليم»",
+    "«يدفع المشتري» دون ذكر المبلغ والميعاد",
+    "«يلتزم البائع بالتسليم قبل ١٥ يوليو»",
+    "«لا يجوز التعديل إلا باتفاق كتابي»"
+   ],
+   "correct_index": 1,
+   "explanation": "حذف ما يحدد الالتزام."
+  },
+  {
+   "id": "ll-24-mcq-089",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "ما العلاقة بين الأسئلة الأربعة وتوحيد المصطلح؟",
+   "options": [
+    "الإجابة عن المخاطب والمضمون تحدد الألفاظ التي ستثبت طوال النص",
+    "لا علاقة",
+    "الأسئلة تلغي توحيد المصطلح",
+    "التوحيد يغني عن الأسئلة"
+   ],
+   "correct_index": 0,
+   "explanation": "تحديد العناصر يمهد لثبات الألفاظ."
+  },
+  {
+   "id": "ll-24-mcq-090",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "أي العبارات التالية أدق في بيان حد الصياغة الجامدة؟",
+   "options": [
+    "تتسع السلطة التقديرية",
+    "لا تناسب أي نص",
+    "هي عامية",
+    "تضيق السلطة التقديرية للقارئ وتناسب القواعد الآمرة والالتزامات الصريحة"
+   ],
+   "correct_index": 3,
+   "explanation": "ما ذكره المصدر المنشور."
+  },
+  {
+   "id": "ll-24-tf-01",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "الوضوح أن يفهم القارئ المعنى دون تخمين.",
+   "correct": true,
+   "explanation": "هذا تعريفه."
+  },
+  {
+   "id": "ll-24-tf-02",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "الحشو كلمات لا علاقة لها بالموضوع.",
+   "correct": true,
+   "explanation": "هذا تعريفه."
+  },
+  {
+   "id": "ll-24-tf-03",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "الاختصار المخل من الإيجاز المحمود.",
+   "correct": false,
+   "explanation": "الإيجاز لا يحذف الضروري."
+  },
+  {
+   "id": "ll-24-tf-04",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "تكتب الصياغة القانونية بالفصحى.",
+   "correct": true,
+   "explanation": "العامية لا تصلح."
+  },
+  {
+   "id": "ll-24-tf-05",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "يجوز تغيير لفظ الطرف كل بند دون تعريف.",
+   "correct": false,
+   "explanation": "يلزم توحيد المصطلح."
+  },
+  {
+   "id": "ll-24-tf-06",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "«يلتزم» من ألفاظ الصياغة الجامدة.",
+   "correct": true,
+   "explanation": "تلزم."
+  },
+  {
+   "id": "ll-24-tf-07",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "«يجوز» لفظ جامد يلزم.",
+   "correct": false,
+   "explanation": "هي صياغة مرنة تجيز."
+  },
+  {
+   "id": "ll-24-tf-08",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "المادة ١٥٠ مدني تتعلق بالعبارة الواضحة في العقد.",
+   "correct": true,
+   "explanation": "لا يجوز الانحراف عنها."
+  },
+  {
+   "id": "ll-24-tf-09",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "المادة ١٤٧ مدني تنص على أن العقد شريعة المتعاقدين.",
+   "correct": true,
+   "explanation": "نصها كذلك."
+  },
+  {
+   "id": "ll-24-tf-10",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "المادة ٤١٨ مدني تنص على أن العقد شريعة المتعاقدين.",
+   "correct": false,
+   "explanation": "ذلك المادة ١٤٧."
+  },
+  {
+   "id": "ll-24-tf-11",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "يخصص لكل بند فكرة واحدة.",
+   "correct": true,
+   "explanation": "من قواعد التنظيم."
+  },
+  {
+   "id": "ll-24-tf-12",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "تحديد الفاعل جزء من الوضوح.",
+   "correct": true,
+   "explanation": "لا لبس في المخاطب."
+  },
+  {
+   "id": "ll-24-tf-13",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "الزخرفة من مبادئ الصياغة القانونية.",
+   "correct": false,
+   "explanation": "لا نتكلف الزخرفة."
+  },
+  {
+   "id": "ll-24-tf-14",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "التعريفات توضع قبل البنود.",
+   "correct": true,
+   "explanation": "ترتيب الدرس."
+  },
+  {
+   "id": "ll-24-tf-15",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "الخطأ الإملائي في المصطلح قد يقلب المعنى.",
+   "correct": true,
+   "explanation": "مثل المدَّعِي والمدَّعَى عليه."
+  },
+  {
+   "id": "ll-24-tf-16",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "الكاتب الماهر يكتب كأن أمامه قاضيًا لا يعرف قصده.",
+   "correct": true,
+   "explanation": "قاعدة الوضوح."
+  },
+  {
+   "id": "ll-24-tf-17",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الدقة هي مطابقة اللفظ للمعنى.",
+   "correct": true,
+   "explanation": "تعريف الدقة."
+  },
+  {
+   "id": "ll-24-tf-18",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "توحيد المصطلح هو ثبات اللفظ للمعنى الواحد.",
+   "correct": true,
+   "explanation": "تعريفه."
+  },
+  {
+   "id": "ll-24-tf-19",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الوضوح والدقة مبدأ واحد بلا فرق.",
+   "correct": false,
+   "explanation": "الأول فهم، والثاني مطابقة."
+  },
+  {
+   "id": "ll-24-tf-20",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "العبارة الواضحة في العقد قد يُنحرف عنها بالتفسير بحسب المادة ١٥٠.",
+   "correct": false,
+   "explanation": "لا يجوز الانحراف عنها."
+  },
+  {
+   "id": "ll-24-tf-21",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "يفسر الشك في مصلحة المدين بحسب المادة ١٥١.",
+   "correct": true,
+   "explanation": "فقرتها الأولى."
+  },
+  {
+   "id": "ll-24-tf-22",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "غموض عبارات عقد الإذعان يفسر ضد الطرف المذعن.",
+   "correct": false,
+   "explanation": "لا يجوز أن يضر تفسيرها بالمذعن."
+  },
+  {
+   "id": "ll-24-tf-23",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الإيجاز يعني حذف الجوهر للاختصار.",
+   "correct": false,
+   "explanation": "يحذف الزائد لا الجوهر."
+  },
+  {
+   "id": "ll-24-tf-24",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الأسئلة الأربعة تشمل: من المخاطب؟",
+   "correct": true,
+   "explanation": "هو أولها."
+  },
+  {
+   "id": "ll-24-tf-25",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "طبيعة القاعدة في الأسئلة الأربعة قد تكون آمرة أو مكملة.",
+   "correct": true,
+   "explanation": "من درس القواعد."
+  },
+  {
+   "id": "ll-24-tf-26",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "تحديد المكان والميعاد من شروط بند التسليم.",
+   "correct": true,
+   "explanation": "هما شرطان."
+  },
+  {
+   "id": "ll-24-tf-27",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "المدَّعِي والمدَّعَى عليه لفظان يجوز الخلط بينهما.",
+   "correct": false,
+   "explanation": "لشخصين مختلفين."
+  },
+  {
+   "id": "ll-24-tf-28",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الصياغة الجامدة تناسب الالتزام الصريح.",
+   "correct": true,
+   "explanation": "مثل يلتزم ويحظر."
+  },
+  {
+   "id": "ll-24-tf-29",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الصياغة الجامدة تليق بطلب مهذب إلى العميد.",
+   "correct": false,
+   "explanation": "الملتمس يقول نلتمس."
+  },
+  {
+   "id": "ll-24-tf-30",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "التنظيم يبدأ بعنوان ثم تعريفات ثم بنود ثم خاتمة.",
+   "correct": true,
+   "explanation": "ترتيب الدرس."
+  },
+  {
+   "id": "ll-24-tf-31",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "يجوز الجمع بين أكثر من فكرة في بند واحد دون عيب.",
+   "correct": false,
+   "explanation": "لكل بند فكرة."
+  },
+  {
+   "id": "ll-24-tf-32",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "العبارة المبهمة قد تؤدي إلى تفسير يخالف قصد صاحبها.",
+   "correct": true,
+   "explanation": "الوضوح يحمي."
+  },
+  {
+   "id": "ll-24-tf-33",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "أمانة المصدر تقتضي التنبيه إلى أن مبادئ الدرس مأخوذة من عرض كتاب سعودي.",
+   "correct": true,
+   "explanation": "نبه الدرس."
+  },
+  {
+   "id": "ll-24-tf-34",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الحشو يحسن النص ويزيده فخامة.",
+   "correct": false,
+   "explanation": "الحشو مفسد."
+  },
+  {
+   "id": "ll-24-tf-35",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "ينبغي ضبط علامات الترقيم لأن الفاصلة قد تغير الحكم.",
+   "correct": true,
+   "explanation": "جزء من سلامة اللغة."
+  },
+  {
+   "id": "ll-24-tf-36",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "يكفي أن يقول العقد «يسلم المبيع» دون أي تحديد.",
+   "correct": false,
+   "explanation": "ينقصه المستلم والمكان والزمان."
+  },
+  {
+   "id": "ll-24-tf-37",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "«احذف الزائد لا الضروري» قاعدة الإيجاز.",
+   "correct": true,
+   "explanation": "هي القاعدة."
+  },
+  {
+   "id": "ll-24-tf-38",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "يمكن تسمية المشتري «المشتري» في كل بنود العقد.",
+   "correct": true,
+   "explanation": "هذا توحيد المصطلح."
+  },
+  {
+   "id": "ll-24-tf-39",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الأفضل أن يسمي الكاتب الطرف بأسماء مختلفة لتنويع الأسلوب.",
+   "correct": false,
+   "explanation": "يوهم باختلاف الأشخاص."
+  },
+  {
+   "id": "ll-24-tf-40",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "يستحسن تعريف المصطلحات التي تتكرر في أول العقد.",
+   "correct": true,
+   "explanation": "ترتيب التنظيم."
+  },
+  {
+   "id": "ll-24-tf-41",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "عبارة «يتم السداد في أقرب فرصة» تفتقر إلى الدقة.",
+   "correct": true,
+   "explanation": "لا ميعاد محدد."
+  },
+  {
+   "id": "ll-24-tf-42",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "«يجب على الوزارة» صياغة جامدة تناسب النص الملزم.",
+   "correct": true,
+   "explanation": "لفظ جامد."
+  },
+  {
+   "id": "ll-24-tf-43",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "تحديد المخاطب بالحكم ليس من الوضوح.",
+   "correct": false,
+   "explanation": "جزء أساسي منه."
+  },
+  {
+   "id": "ll-24-tf-44",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "تفسير الشك في مصلحة المدين نص في المادة ١٥١ مدني.",
+   "correct": true,
+   "explanation": "فقرتها الأولى."
+  },
+  {
+   "id": "ll-24-tf-45",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "المادة ١٥٠ تحث على الغموض لتبقى مساحة التفسير.",
+   "correct": false,
+   "explanation": "تحمي العبارة الواضحة."
+  },
+  {
+   "id": "ll-24-tf-46",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "الحذف الذي يزيل المستلم والمكان والميعاد إيجاز محمود.",
+   "correct": false,
+   "explanation": "اختصار مخل."
+  },
+  {
+   "id": "ll-24-tf-47",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "استعمال «ربما» في نص ملزم يخل بالجمود المطلوب.",
+   "correct": true,
+   "explanation": "الجامد يقطع."
+  },
+  {
+   "id": "ll-24-tf-48",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "«نلتمس» من الصياغة الجامدة.",
+   "correct": false,
+   "explanation": "هي صيغة طلب."
+  },
+  {
+   "id": "ll-24-tf-49",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "المادة ١٤٧ تجيز نقض العقد بإرادة طرف واحد.",
+   "correct": false,
+   "explanation": "لا يجوز نقضه إلا باتفاق أو بسبب قانوني."
+  },
+  {
+   "id": "ll-24-tf-50",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "نسخ رقم المادة من ورقة قديمة دون قراءتها لا يخل بالأمانة.",
+   "correct": false,
+   "explanation": "لا تذكر مادة قبل قراءتها."
+  },
+  {
+   "id": "ll-24-tf-51",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "يجوز أن ينص العقد على المشتري ويسميه «الزبون» لاحقًا إذا عرّف ذلك.",
+   "correct": true,
+   "explanation": "التعريف يزيل اللبس."
+  },
+  {
+   "id": "ll-24-tf-52",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "الغموض في عقد الإذعان لا يفسر ضد المذعن بحسب المادة ١٥١.",
+   "correct": true,
+   "explanation": "نصها كذلك."
+  },
+  {
+   "id": "ll-24-tf-53",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "الكتابة المنظمة لا تحتاج إلى عنوان.",
+   "correct": false,
+   "explanation": "العنوان أول التنظيم."
+  },
+  {
+   "id": "ll-24-tf-54",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "الخطأ في ضبط «المدَّعَى عليه» قد يغير من المقصود.",
+   "correct": true,
+   "explanation": "ياء أو ألف مقصورة."
+  },
+  {
+   "id": "ll-24-tf-55",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "نص المادة ١٥١ فقرة ٢ يمنع أن يكون تفسير الغامض في عقد الإذعان ضارًا بالطرف المذعن.",
+   "correct": true,
+   "explanation": "هذا نصها."
+  },
+  {
+   "id": "ll-24-tf-56",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "تتفق المبادئ في الدرس جميعها على أن أقصر جملة هي أفضلها.",
+   "correct": false,
+   "explanation": "الإيجاز لا يعني الاختصار المخل."
+  },
+  {
+   "id": "ll-24-tf-57",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "الوضوح يحمي الكاتب لأن العبارة الواضحة تطبق كما هي بحسب المادة ١٥٠.",
+   "correct": true,
+   "explanation": "من نصها."
+  },
+  {
+   "id": "ll-24-tf-58",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "مصدر مبادئ الدرس نص قانوني مصري ملزم.",
+   "correct": false,
+   "explanation": "هو عرض منشور لكتاب سعودي."
+  },
+  {
+   "id": "ll-24-tf-59",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "تسمية «الطرف الأول» في بند و«البائع» في بند دون تعريف مقبولة لأنها سبب للإيجاز.",
+   "correct": false,
+   "explanation": "تخل بتوحيد المصطلح."
+  },
+  {
+   "id": "ll-24-tf-60",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "الصياغة الجامدة والصياغة المرنة تستعملان بحسب المقام لا بحسب الذوق.",
+   "correct": true,
+   "explanation": "الجامدة للالتزام والمرنة للإجازة."
+  }
+ ]
+}

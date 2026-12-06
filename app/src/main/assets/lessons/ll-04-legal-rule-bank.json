@@ -1,0 +1,1746 @@
+{
+ "lesson_id": "ll-04-legal-rule",
+ "title": "الدرس الرابع: القاعدة القانونية، تعريفها وخصائصها",
+ "question_bank": [
+  {
+   "id": "ll-04-mcq-01",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما القاعدة القانونية؟",
+   "options": [
+    "قاعدة سلوك عامة مجردة ملزمة مقترنة بجزاء",
+    "نصيحة أخلاقية بلا جزاء",
+    "حكم على شخص بعينه",
+    "عادة يتبعها فرد"
+   ],
+   "correct_index": 0,
+   "explanation": "هذا تعريف القاعدة القانونية."
+  },
+  {
+   "id": "ll-04-mcq-02",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما العنصران اللذان تتكون منهما القاعدة القانونية؟",
+   "options": [
+    "الباب والفصل",
+    "المدعي والمدعى عليه",
+    "الفرض والحكم",
+    "الشاهد والمحامي"
+   ],
+   "correct_index": 2,
+   "explanation": "تقوم القاعدة على فرض وحكم."
+  },
+  {
+   "id": "ll-04-mcq-03",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما الفرض في القاعدة القانونية؟",
+   "options": [
+    "الأثر المترتب",
+    "الحالة أو الشروط التي إذا تحققت طبق الحكم",
+    "رقم المادة",
+    "اسم القانون"
+   ],
+   "correct_index": 1,
+   "explanation": "الفرض هو الشرط الذي يفتح باب القاعدة."
+  },
+  {
+   "id": "ll-04-mcq-04",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما الحكم في القاعدة القانونية؟",
+   "options": [
+    "الأثر الذي يترتب عند تحقق الفرض",
+    "الشرط الذي يسبق القاعدة",
+    "رقم القانون",
+    "اسم المحكمة"
+   ],
+   "correct_index": 0,
+   "explanation": "الحكم هو ما يترتب على الفرض."
+  },
+  {
+   "id": "ll-04-mcq-05",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ماذا تعني العمومية في القاعدة القانونية؟",
+   "options": [
+    "الخطاب لشخص واحد",
+    "الخطاب لواقعة واحدة",
+    "الخطاب بلا جزاء",
+    "الخطاب بالوصف لا بالاسم"
+   ],
+   "correct_index": 3,
+   "explanation": "تخاطب القاعدة الناس بصفاتهم."
+  },
+  {
+   "id": "ll-04-mcq-06",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ماذا يعني التجريد؟",
+   "options": [
+    "أن تكتب بلا ألفاظ",
+    "أن تخاطب شخصًا بعينه",
+    "أن تصاغ القاعدة دون النظر إلى واقعة بعينها",
+    "ألا يكون لها جزاء"
+   ],
+   "correct_index": 2,
+   "explanation": "التجريد يتعلق بالوقائع."
+  },
+  {
+   "id": "ll-04-mcq-07",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما الذي يميز القاعدة القانونية عن النصيحة؟",
+   "options": [
+    "طول الصياغة",
+    "كثرة الألفاظ",
+    "الجزاء الذي توقعه السلطة العامة",
+    "عدد المخاطبين"
+   ],
+   "correct_index": 2,
+   "explanation": "بغير الجزاء تصبح نصيحة."
+  },
+  {
+   "id": "ll-04-mcq-08",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "من الذي يوقع الجزاء القانوني؟",
+   "options": [
+    "الجيران",
+    "الأسرة",
+    "السلطة العامة",
+    "المجتمع بالنفور"
+   ],
+   "correct_index": 2,
+   "explanation": "الجزاء القانوني تنفذه السلطة العامة."
+  },
+  {
+   "id": "ll-04-mcq-09",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "أي مما يلي من أنواع الجزاء القانوني؟",
+   "options": [
+    "الأخروي وحده",
+    "الأدبي",
+    "الجنائي",
+    "الاجتماعي بالنظرة"
+   ],
+   "correct_index": 2,
+   "explanation": "من الأنواع: الجنائي والمدني والإداري."
+  },
+  {
+   "id": "ll-04-mcq-10",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما الجزاء المدني الذي يترتب على عقد مخالف للنظام العام؟",
+   "options": [
+    "الحبس",
+    "البطلان",
+    "الجلد",
+    "الطرد من العمل"
+   ],
+   "correct_index": 1,
+   "explanation": "نصت المادة ١٣٥ على بطلان العقد."
+  },
+  {
+   "id": "ll-04-mcq-11",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ماذا تقول المادة ١٣٥ من القانون المدني عن العقد المخالف للنظام العام؟",
+   "options": [
+    "يكون صحيحًا",
+    "يكون باطلًا",
+    "يكون واجب التنفيذ",
+    "يكون مؤجلًا"
+   ],
+   "correct_index": 1,
+   "explanation": "إذا كان محل الالتزام مخالفًا للنظام العام أو الآداب كان العقد باطلا."
+  },
+  {
+   "id": "ll-04-mcq-12",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما مصدر نص «لا جريمة ولا عقوبة إلا بناء على قانون»؟",
+   "options": [
+    "المادة ١ من القانون المدني",
+    "المادة ٩٥ من الدستور",
+    "لائحة إدارية",
+    "عرف"
+   ],
+   "correct_index": 1,
+   "explanation": "نص المادة ٩٥."
+  },
+  {
+   "id": "ll-04-mcq-13",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "أي مما يلي قاعدة قانونية؟",
+   "options": [
+    "قرار بتعيين محمد السيد بالاسم",
+    "نص يخاطب كل التجار",
+    "رأي صديق",
+    "وعد شخصي"
+   ],
+   "correct_index": 1,
+   "explanation": "القاعدة عامة تخاطب بالوصف."
+  },
+  {
+   "id": "ll-04-mcq-14",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "أي مما يلي ليس قاعدة قانونية؟",
+   "options": [
+    "قرار بتعيين محمد السيد بالاسم",
+    "نص يخاطب كل التجار",
+    "المادة ٩٥",
+    "المادة ١٣٥"
+   ],
+   "correct_index": 0,
+   "explanation": "القرار الفردي يخاطب شخصًا بعينه."
+  },
+  {
+   "id": "ll-04-mcq-15",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "بماذا يعنى القانون؟",
+   "options": [
+    "السلوك الظاهر",
+    "ما يدور في النفس فقط",
+    "النوايا المكتومة",
+    "الأحلام"
+   ],
+   "correct_index": 0,
+   "explanation": "القانون يخاطب السلوك الخارجي."
+  },
+  {
+   "id": "ll-04-mcq-16",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "لماذا توصف القاعدة القانونية بأنها اجتماعية؟",
+   "options": [
+    "لأنها تخاطب الفرد المنعزل",
+    "لأنها لا تنظم علاقات",
+    "لأنها بلا جزاء",
+    "لأنها تنشأ مع الحياة في جماعة"
+   ],
+   "correct_index": 3,
+   "explanation": "لا حاجة إليها إذا عاش الفرد وحده."
+  },
+  {
+   "id": "ll-04-mcq-17",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما جزاء قاعدة الأخلاق؟",
+   "options": [
+    "حبس",
+    "غرامة",
+    "بطلان",
+    "أدبي كاللوم والنفور"
+   ],
+   "correct_index": 3,
+   "explanation": "الجزاء الأخلاقي أدبي."
+  },
+  {
+   "id": "ll-04-mcq-18",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما صفة الجزاء القانوني؟",
+   "options": [
+    "أخروي فقط",
+    "أدبي فقط",
+    "دنيوي مادي توقعه السلطة العامة",
+    "اختياري"
+   ],
+   "correct_index": 2,
+   "explanation": "هذا ما يميزه عن الأخلاق."
+  },
+  {
+   "id": "ll-04-mcq-19",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ماذا تعني كلمة «ملزمة» في وصف القاعدة؟",
+   "options": [
+    "يجوز تركها",
+    "هي نصيحة",
+    "يجب الالتزام بها",
+    "تخص شخصًا واحدًا"
+   ],
+   "correct_index": 2,
+   "explanation": "الإلزام يقترن بالجزاء."
+  },
+  {
+   "id": "ll-04-mcq-20",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "إذا كانت القاعدة تخاطب الموظفين عامة فهي:",
+   "options": [
+    "فردية",
+    "غير قانونية",
+    "عامة",
+    "بلا جزاء"
+   ],
+   "correct_index": 2,
+   "explanation": "تخاطب فئة بوصفها لا بأسمائها."
+  },
+  {
+   "id": "ll-04-mcq-21",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "أي الألفاظ التالية يصلح وصفًا للتعويض؟",
+   "options": [
+    "جزاء مدني",
+    "جزاء جنائي",
+    "جزاء أخلاقي",
+    "جزاء ديني"
+   ],
+   "correct_index": 0,
+   "explanation": "التعويض من الجزاءات المدنية."
+  },
+  {
+   "id": "ll-04-mcq-22",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ماذا يسمى الجزاء الذي ينفذه رجل المرور مع من قطع الإشارة؟",
+   "options": [
+    "جزاء أخلاقي",
+    "جزاء ديني",
+    "نصيحة",
+    "جزاء قانوني توقعه السلطة العامة"
+   ],
+   "correct_index": 3,
+   "explanation": "هو جزاء قانوني."
+  },
+  {
+   "id": "ll-04-mcq-23",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "من هو محمد السيد في مشهد الدرس؟",
+   "options": [
+    "قاض",
+    "رجل مرور",
+    "تاجر أثاث",
+    "سائق وقف عند الإشارة الحمراء"
+   ],
+   "correct_index": 3,
+   "explanation": "وقف عند الإشارة لأن للقاعدة جزاء."
+  },
+  {
+   "id": "ll-04-mcq-24",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "هل تنطبق قاعدة المرور على من لم يره أحد؟",
+   "options": [
+    "لا",
+    "فقط أمام رجل المرور",
+    "فقط في الميدان",
+    "نعم، فالقاعدة واحدة"
+   ],
+   "correct_index": 3,
+   "explanation": "القاعدة عامة ملزمة."
+  },
+  {
+   "id": "ll-04-mcq-25",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الفرق بين العمومية والتجريد؟",
+   "options": [
+    "العمومية في المخاطبين والتجريد في الوقائع",
+    "العمومية في الوقائع والتجريد في الأشخاص",
+    "لا فرق",
+    "العمومية في الجزاء"
+   ],
+   "correct_index": 0,
+   "explanation": "العمومية للأشخاص والتجريد للوقائع."
+  },
+  {
+   "id": "ll-04-mcq-26",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الفرض والحكم في المادة ١٣٥ المدنية؟",
+   "options": [
+    "الفرض البطلان والحكم المخالفة",
+    "الفرض مخالفة محل الالتزام للنظام العام والحكم بطلان العقد",
+    "الفرض العقد والحكم المحل",
+    "لا فرض فيها"
+   ],
+   "correct_index": 1,
+   "explanation": "الشرط المخالفة، والأثر البطلان."
+  },
+  {
+   "id": "ll-04-mcq-27",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "هل يشترط أن تخاطب القاعدة العامة كل أفراد المجتمع؟",
+   "options": [
+    "نعم دائمًا",
+    "لا، قد تخاطب فئة بوصفها",
+    "لا تخاطب إلا فردًا",
+    "تخاطب الدولة فقط"
+   ],
+   "correct_index": 1,
+   "explanation": "المهم الخطاب بالوصف."
+  },
+  {
+   "id": "ll-04-mcq-28",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أي صيغة تعد عامة مجردة؟",
+   "options": [
+    "كل من تسبب بخطئه في ضرر للغير التزم بالتعويض",
+    "يلتزم محمد السيد بدفع ثمن مكتب",
+    "تلتزم شركة النور بتسليم الأثاث يوم الخميس",
+    "عين محمد السيد مديرًا"
+   ],
+   "correct_index": 0,
+   "explanation": "الصيغة الأولى لا تحدد شخصًا ولا واقعة."
+  },
+  {
+   "id": "ll-04-mcq-29",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الأمر الذي يختلف فيه القانون عن الأخلاق؟",
+   "options": [
+    "نوع الجزاء والجهة التي توقعه",
+    "لا اختلاف",
+    "القانون بلا جزاء",
+    "الأخلاق توقعها الدولة"
+   ],
+   "correct_index": 0,
+   "explanation": "الجزاء القانوني تنفذه السلطة العامة."
+  },
+  {
+   "id": "ll-04-mcq-30",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "هل القانون منفصل تمامًا عن الأخلاق؟",
+   "options": [
+    "نعم تمامًا",
+    "لا علاقة بينهما",
+    "لا، فكثير من قواعده يقوم على مبادئ أخلاقية",
+    "الأخلاق تلغي القانون"
+   ],
+   "correct_index": 2,
+   "explanation": "من ذلك بطلان العقد المخالف للآداب."
+  },
+  {
+   "id": "ll-04-mcq-31",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أي مما يلي يوضح تقاطع القانون مع الأخلاق في نص مدني؟",
+   "options": [
+    "رقم المادة",
+    "مواعيد النشر",
+    "اسم القانون",
+    "بطلان العقد المخالف للآداب"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ١٣٥ تذكر الآداب."
+  },
+  {
+   "id": "ll-04-mcq-32",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "كيف تعرف الكتب القاعدة بحسب الجزاء؟",
+   "options": [
+    "جزاء واحد فقط",
+    "جزاء جنائي ومدني وإداري",
+    "جزاء ديني فقط",
+    "جزاء أدبي فقط"
+   ],
+   "correct_index": 1,
+   "explanation": "هذه أنواع الجزاء في المطبوعة."
+  },
+  {
+   "id": "ll-04-mcq-33",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الجزاء الإداري؟",
+   "options": [
+    "الحبس",
+    "كالتأديب",
+    "التعويض",
+    "البطلان"
+   ],
+   "correct_index": 1,
+   "explanation": "التأديب جزاء إداري."
+  },
+  {
+   "id": "ll-04-mcq-34",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ماذا يعني أن القانون يعنى بالسلوك الظاهر؟",
+   "options": [
+    "يحاسب على الأحلام",
+    "لا يهتم بالأفعال",
+    "لا يحاسب على نية لم تظهر في فعل",
+    "يكتفي بالنوايا"
+   ],
+   "correct_index": 2,
+   "explanation": "القانون يخاطب السلوك الخارجي."
+  },
+  {
+   "id": "ll-04-mcq-35",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما العلاقة بين الفرض والحكم؟",
+   "options": [
+    "الحكم يسبق الفرض",
+    "لا علاقة",
+    "الفرض هو الجزاء دائمًا",
+    "إذا تحقق الفرض ترتب الحكم"
+   ],
+   "correct_index": 3,
+   "explanation": "الحكم أثر لتحقق الفرض."
+  },
+  {
+   "id": "ll-04-mcq-36",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "في عبارة «يعاقب من يقتل بالسجن» ما الفرض؟",
+   "options": [
+    "السجن",
+    "الحاكم",
+    "الجريدة",
+    "القتل"
+   ],
+   "correct_index": 3,
+   "explanation": "الفرض هو الواقعة التي يترتب عليها الأثر."
+  },
+  {
+   "id": "ll-04-mcq-37",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "في عبارة «يعاقب من يقتل بالسجن» ما الحكم؟",
+   "options": [
+    "القتل",
+    "السجن",
+    "المتهم",
+    "المحكمة"
+   ],
+   "correct_index": 1,
+   "explanation": "الحكم هو الأثر."
+  },
+  {
+   "id": "ll-04-mcq-38",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما وصف قرار محافظ بإزالة مخالفة معينة؟",
+   "options": [
+    "قرار فردي لا قاعدة",
+    "قاعدة عامة",
+    "دستور",
+    "قانون"
+   ],
+   "correct_index": 0,
+   "explanation": "يخاطب واقعة محددة."
+  },
+  {
+   "id": "ll-04-mcq-39",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ماذا يعني أن قاعدة المرور مجردة؟",
+   "options": [
+    "تنطبق على سائق واحد",
+    "تنطبق على كل واقعة تتحقق فيها شروطها",
+    "تنطبق مرة واحدة",
+    "لا تنطبق على أحد"
+   ],
+   "correct_index": 1,
+   "explanation": "التجريد عدم النظر لواقعة بعينها."
+  },
+  {
+   "id": "ll-04-mcq-40",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ماذا يمثل الدستور في المادة ٩٥ بالنسبة للعقوبة؟",
+   "options": [
+    "إباحة للعقاب بقرار",
+    "قيدًا بأن لا عقوبة إلا بقانون وبحكم قضائي",
+    "إلغاء للعقوبة",
+    "تفويضًا للمحافظ"
+   ],
+   "correct_index": 1,
+   "explanation": "العقوبة تحتاج قانونًا وحكمًا."
+  },
+  {
+   "id": "ll-04-mcq-41",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "كيف تظهر الخصائص في قاعدة «لا يجوز التعامل في تركة إنسان على قيد الحياة»؟",
+   "options": [
+    "فردية",
+    "غير ملزمة",
+    "عامة مجردة ملزمة بجزاء البطلان",
+    "نصيحة"
+   ],
+   "correct_index": 2,
+   "explanation": "تخاطب الناس وتقترن بالبطلان، بحسب المادة ١٣١ في مضمونها."
+  },
+  {
+   "id": "ll-04-mcq-42",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "لماذا لا تعد نصيحة الجار قاعدة قانونية؟",
+   "options": [
+    "لأنها بلا جزاء توقعه السلطة العامة",
+    "لأنها طويلة",
+    "لأنها مكتوبة",
+    "لأنها عامة"
+   ],
+   "correct_index": 0,
+   "explanation": "الجزاء هو الفارق."
+  },
+  {
+   "id": "ll-04-mcq-43",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "هل تصبح قاعدة المرور قاعدة قانونية لو رآها السائق فقط؟",
+   "options": [
+    "نعم، لعمومها وإلزامها وجزائها لا لمشاهدة أحد",
+    "لا",
+    "فقط لمن يرى رجل المرور",
+    "فقط في الميدان"
+   ],
+   "correct_index": 0,
+   "explanation": "الإلزام لا يتوقف على المراقبة."
+  },
+  {
+   "id": "ll-04-mcq-44",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أي الصفات التالية ليست من خصائص القاعدة القانونية؟",
+   "options": [
+    "العمومية",
+    "التجريد",
+    "الإلزام",
+    "أنها بلا جزاء"
+   ],
+   "correct_index": 3,
+   "explanation": "الجزاء من خصائصها."
+  },
+  {
+   "id": "ll-04-mcq-45",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما معنى كلمة «الاصطلاح»؟",
+   "options": [
+    "معنى الكلمة في المعجم فقط",
+    "اسم المؤلف",
+    "رقم المادة",
+    "المعنى الذي يتفق عليه أهل علم"
+   ],
+   "correct_index": 3,
+   "explanation": "الاصطلاح معنى خاص عند أهل فن."
+  },
+  {
+   "id": "ll-04-mcq-46",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "لماذا تؤخذ النصوص المصرية من مصادر مصرية؟",
+   "options": [
+    "لأن الجزائر لا تهتم بالقانون",
+    "لأنها خاطئة",
+    "لأن المصادر المصرية أقصر",
+    "لأن مطبوعة البليدة جزائرية"
+   ],
+   "correct_index": 3,
+   "explanation": "لكل نظام قانوني نصوصه."
+  },
+  {
+   "id": "ll-04-mcq-47",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما حكم عقد التزم فيه شخص بمحل مخالف للنظام العام؟",
+   "options": [
+    "صحيح",
+    "قابل للتنفيذ",
+    "باطل",
+    "مؤقت"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ١٣٥."
+  },
+  {
+   "id": "ll-04-mcq-48",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الأثر القانوني لقاعدة جنائية؟",
+   "options": [
+    "تعويض فقط",
+    "لوم أدبي",
+    "نصيحة",
+    "عقوبة بحكم قضائي"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ٩٥."
+  },
+  {
+   "id": "ll-04-mcq-49",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أي الأفعال تخضع للقاعدة القانونية بحسب السلوك الظاهر؟",
+   "options": [
+    "بيع مكتب من شركة النور بعقد",
+    "نية لم تظهر",
+    "فكرة في الذهن",
+    "حلم"
+   ],
+   "correct_index": 0,
+   "explanation": "العقد سلوك ظاهر."
+  },
+  {
+   "id": "ll-04-mcq-50",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما صلة التجريد بالواقعة؟",
+   "options": [
+    "القاعدة لا تحدد واقعة بعينها",
+    "القاعدة تحدد الواقعة باليوم",
+    "القاعدة تحدد الشخص",
+    "لا صلة"
+   ],
+   "correct_index": 0,
+   "explanation": "التجريد في الوقائع."
+  },
+  {
+   "id": "ll-04-mcq-51",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما صلة العمومية بالأشخاص؟",
+   "options": [
+    "القاعدة لا تحدد شخصًا بعينه",
+    "القاعدة تحدد الاسم",
+    "القاعدة بلا مخاطب",
+    "تخاطب الواقعة"
+   ],
+   "correct_index": 0,
+   "explanation": "العمومية في الأشخاص."
+  },
+  {
+   "id": "ll-04-mcq-52",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "هل يمكن أن يكون للقاعدة أكثر من نوع جزاء؟",
+   "options": [
+    "لا",
+    "الجنائي فقط",
+    "الإداري فقط",
+    "نعم، كالجنائي مع المدني في بعض الوقائع"
+   ],
+   "correct_index": 3,
+   "explanation": "قد يجتمع التعويض والعقوبة."
+  },
+  {
+   "id": "ll-04-mcq-53",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما وصف قاعدة تنص على بطلان العقد المخالف للآداب؟",
+   "options": [
+    "قاعدة جنائية",
+    "نصيحة",
+    "قاعدة مدنية جزاؤها البطلان",
+    "قرار فردي"
+   ],
+   "correct_index": 2,
+   "explanation": "جزاء البطلان مدني."
+  },
+  {
+   "id": "ll-04-mcq-54",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما موقع قاعدة الدين من الجزاء؟",
+   "options": [
+    "دنيوي مادي فقط",
+    "أخروي في الأصل مع أحكام دنيوية في بعضها",
+    "أدبي فقط",
+    "بلا جزاء"
+   ],
+   "correct_index": 1,
+   "explanation": "كما ورد في الدرس."
+  },
+  {
+   "id": "ll-04-mcq-55",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "إذا أصاب سائق مارًا بخطئه، فأي جزاء مدني يتوقع؟",
+   "options": [
+    "البطلان فقط",
+    "التأديب فقط",
+    "اللوم فقط",
+    "التعويض"
+   ],
+   "correct_index": 3,
+   "explanation": "التعويض جزاء مدني."
+  },
+  {
+   "id": "ll-04-mcq-56",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "من يلزم بالقاعدة العامة المجردة؟",
+   "options": [
+    "كل من تنطبق عليه شروطها",
+    "من يرغب فقط",
+    "من تراقبه السلطة",
+    "من يعرف نصها"
+   ],
+   "correct_index": 0,
+   "explanation": "الإلزام يلحق بمن تحقق فيه الفرض."
+  },
+  {
+   "id": "ll-04-mcq-57",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الذي يجعل القاعدة قاعدة سلوك؟",
+   "options": [
+    "أنها طويلة",
+    "أنها توجه تصرف الناس",
+    "أنها نظرية",
+    "أنها قديمة"
+   ],
+   "correct_index": 1,
+   "explanation": "تنظم السلوك."
+  },
+  {
+   "id": "ll-04-mcq-58",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أي مما يلي يفرق القاعدة القانونية عن العادة الفردية؟",
+   "options": [
+    "التكرار",
+    "الإلزام والجزاء",
+    "السرية",
+    "القدم"
+   ],
+   "correct_index": 1,
+   "explanation": "العادة بلا إلزام."
+  },
+  {
+   "id": "ll-04-mcq-59",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "كيف تتحقق الخصوصية في القرار الفردي؟",
+   "options": [
+    "بالخطاب العام",
+    "بمخاطبة شخص أو واقعة محددة",
+    "بالتجريد",
+    "بالوصف"
+   ],
+   "correct_index": 1,
+   "explanation": "القرار يحدد المخاطب."
+  },
+  {
+   "id": "ll-04-mcq-60",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الذي يقابل «الحكم» في عبارة «من تسبب في ضرر لزمه التعويض»؟",
+   "options": [
+    "التسبب في ضرر",
+    "لزوم التعويض",
+    "الضرر",
+    "الخطأ"
+   ],
+   "correct_index": 1,
+   "explanation": "الحكم هو الأثر."
+  },
+  {
+   "id": "ll-04-mcq-61",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "قاعدة تنص: «يلتزم كل بائع بتسليم المبيع». حلل الفرض والحكم.",
+   "options": [
+    "الفرض التسليم والحكم البائع",
+    "الفرض العقد والحكم المحكمة",
+    "الفرض وجود بائع وعقد بيع، والحكم الالتزام بتسليم المبيع",
+    "لا فرض ولا حكم"
+   ],
+   "correct_index": 2,
+   "explanation": "الفرض الشرط والحكم الأثر."
+  },
+  {
+   "id": "ll-04-mcq-62",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "ما الذي يجعل نصًا من نصوص الدستور قاعدة قانونية لا مجرد توجيه؟",
+   "options": [
+    "طوله",
+    "ترتيبه",
+    "عدد كلماته",
+    "إلزامه واقترانه بجزاء في النظام القانوني"
+   ],
+   "correct_index": 3,
+   "explanation": "الإلزام والجزاء من الخصائص."
+  },
+  {
+   "id": "ll-04-mcq-63",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "كيف نفسر قول «لا عقوبة إلا بناء على قانون» من زاوية خصائص القاعدة؟",
+   "options": [
+    "أن القاضي يضع العقوبة بنفسه",
+    "أن العقوبة تتقرر بقواعد عامة مجردة لا بقرار فردي",
+    "أن العقوبة اختيارية",
+    "أن العقوبة بلا نص"
+   ],
+   "correct_index": 1,
+   "explanation": "العقوبة تحتاج قانونًا."
+  },
+  {
+   "id": "ll-04-mcq-64",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "قاعدة تمنع التجار من الغش. هل هي عامة إذا اقتصرت على التجار؟",
+   "options": [
+    "لا، لأنها لا تخاطب الجميع",
+    "نعم، لأنها بلا جزاء",
+    "لا، لأنها فردية",
+    "نعم، لأنها تخاطبهم بوصفهم"
+   ],
+   "correct_index": 3,
+   "explanation": "العمومية بالوصف."
+  },
+  {
+   "id": "ll-04-mcq-65",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "لو صدر قرار بإلزام شركة النور للأثاث وحدها بدفع غرامة، فكيف يوصف؟",
+   "options": [
+    "قاعدة عامة",
+    "قرار فردي لا قاعدة",
+    "قاعدة مجردة",
+    "دستور"
+   ],
+   "correct_index": 1,
+   "explanation": "يخاطب شخصًا معينًا."
+  },
+  {
+   "id": "ll-04-mcq-66",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "ما أقوى سبب لإلزام قاعدة قانونية؟",
+   "options": [
+    "حسن الظن",
+    "رغبة المخاطب",
+    "الجزاء الذي توقعه السلطة العامة",
+    "القدم"
+   ],
+   "correct_index": 2,
+   "explanation": "الجزاء أساس الإلزام."
+  },
+  {
+   "id": "ll-04-mcq-67",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "مشهد الدرس: لماذا وقف محمد السيد مع غياب رجل المرور؟",
+   "options": [
+    "لأن القاعدة عامة ملزمة سواء رآه أحد أم لا",
+    "لأنه خاف من الشرطي",
+    "لأن الإشارة معطلة",
+    "لأنه أراد ذلك"
+   ],
+   "correct_index": 0,
+   "explanation": "قال: القاعدة واحدة."
+  },
+  {
+   "id": "ll-04-mcq-68",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "هل يعد قول «احترم الكبار» قاعدة قانونية؟",
+   "options": [
+    "نعم",
+    "نعم لأنه عام",
+    "لا، لأنه نصيحة أخلاقية بلا جزاء قانوني",
+    "نعم لأنه مجرد"
+   ],
+   "correct_index": 2,
+   "explanation": "قد يكون عامًا مجردًا لكنه بلا جزاء توقعه السلطة."
+  },
+  {
+   "id": "ll-04-mcq-69",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "ما الذي يكشفه اشتراك المادتين ١٣٥ و١٣٦ في ذكر الآداب؟",
+   "options": [
+    "أن القانون يستمد بعض قواعده من الأخلاق",
+    "أنهما غير ملزمتين",
+    "أنهما نصيحة",
+    "أن الأخلاق تلغي القانون"
+   ],
+   "correct_index": 0,
+   "explanation": "ذكر الآداب في المادتين."
+  },
+  {
+   "id": "ll-04-mcq-70",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "لماذا لا يحاسب القانون على نية مكتومة؟",
+   "options": [
+    "لأنه يخاطب السلوك الظاهر",
+    "لأن النوايا مباحة دائمًا",
+    "لأن القانون ضعيف",
+    "لأنه لا يعرف النوايا"
+   ],
+   "correct_index": 0,
+   "explanation": "ما لم تظهر في سلوك."
+  },
+  {
+   "id": "ll-04-mcq-71",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "ما الجزاء المترتب على المادة ١٣٦ إذا كان سبب الالتزام مخالفًا للنظام العام؟",
+   "options": [
+    "حبس",
+    "تأديب",
+    "بطلان العقد",
+    "إنذار"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ١٣٦ تقرر البطلان."
+  },
+  {
+   "id": "ll-04-mcq-72",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "قاعدة تقول «من أتلف مال غيره التزم بالتعويض». ما خصائصها؟",
+   "options": [
+    "عامة مجردة ملزمة بجزاء مدني",
+    "فردية",
+    "بلا جزاء",
+    "نصيحة"
+   ],
+   "correct_index": 0,
+   "explanation": "تخاطب الناس بوصفهم وتقترن بالتعويض."
+  },
+  {
+   "id": "ll-04-mcq-73",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "ما السمة التي تجمع بين نص المادة ٩٥ ونص المادة ١٣٥؟",
+   "options": [
+    "أنهما قراران فرديان",
+    "أنهما من الأخلاق",
+    "أنهما نصيحتان",
+    "أنهما قاعدتان عامتان مجردتان لكل منهما جزاء"
+   ],
+   "correct_index": 3,
+   "explanation": "كل منهما يقترن بأثر."
+  },
+  {
+   "id": "ll-04-mcq-74",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "ما الفرق بين قاعدة قانونية وحكم قضائي في قضية محمد السيد؟",
+   "options": [
+    "لا فرق",
+    "الحكم هو القاعدة",
+    "القاعدة عامة مجردة، والحكم يطبقها على واقعة بعينها",
+    "القاعدة تخاطب الخصم فقط"
+   ],
+   "correct_index": 2,
+   "explanation": "الحكم فردي."
+  },
+  {
+   "id": "ll-04-mcq-75",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "أي العبارات تصف القاعدة بدقة؟",
+   "options": [
+    "فردية ملزمة",
+    "مجردة بلا جزاء",
+    "عامة أدبية",
+    "عامة مجردة ملزمة بجزاء"
+   ],
+   "correct_index": 3,
+   "explanation": "الخصائص الأربع."
+  },
+  {
+   "id": "ll-04-mcq-76",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "ما العلاقة بين الفرض والحكم في قاعدة جنائية؟",
+   "options": [
+    "الفرض الفعل المجرم والحكم العقوبة",
+    "الفرض العقوبة والحكم الفعل",
+    "لا علاقة",
+    "الفرض المحكمة"
+   ],
+   "correct_index": 0,
+   "explanation": "الفعل هو الشرط."
+  },
+  {
+   "id": "ll-04-mcq-77",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "لو تغير الفرض ولم تتحقق شروطه، فماذا يحدث؟",
+   "options": [
+    "يطبق الحكم",
+    "لا يطبق الحكم",
+    "يعدل الدستور",
+    "يلغى القانون"
+   ],
+   "correct_index": 1,
+   "explanation": "الحكم يترتب على تحقق الفرض."
+  },
+  {
+   "id": "ll-04-mcq-78",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "هل تعد الفتوى قاعدة قانونية بالمعنى الذي درسناه؟",
+   "options": [
+    "نعم دائمًا",
+    "لا تعد كذلك بذاتها، فليس لها جزاء توقعه السلطة العامة",
+    "نعم لأنها عامة",
+    "نعم لأنها مكتوبة"
+   ],
+   "correct_index": 1,
+   "explanation": "الجزاء القانوني تنفذه السلطة."
+  },
+  {
+   "id": "ll-04-mcq-79",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "لماذا عرفت المطبوعة الجزائرية بالقاعدة وأخذنا منها التقسيم النظري فقط؟",
+   "options": [
+    "لأنها غير صحيحة",
+    "لأنها قديمة",
+    "لأن النصوص الوضعية تختلف من دولة إلى أخرى",
+    "لأنها قصيرة"
+   ],
+   "correct_index": 2,
+   "explanation": "الإشارة في الدرس."
+  },
+  {
+   "id": "ll-04-mcq-80",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "لو أراد محمد السيد تغيير رأيه في الشراء ولم يظهره بسلوك، فهل يتأثر مركزه القانوني؟",
+   "options": [
+    "نعم",
+    "يعاقب",
+    "يبطل العقد",
+    "لا، لأن القانون يعنى بالسلوك الظاهر"
+   ],
+   "correct_index": 3,
+   "explanation": "النية المكتومة لا تنتج أثرًا."
+  },
+  {
+   "id": "ll-04-mcq-81",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "ما الجملة الأدق في العلاقة بين التجريد والعمومية؟",
+   "options": [
+    "هما مترادفان تمامًا",
+    "لا صلة بينهما",
+    "كلاهما تعبير عن أن القاعدة لا تخاطب فردًا ولا واقعة بعينها",
+    "التجريد في الجزاء"
+   ],
+   "correct_index": 2,
+   "explanation": "العمومية للأشخاص والتجريد للوقائع."
+  },
+  {
+   "id": "ll-04-mcq-82",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "كل ما يلي صحيح عن القاعدة القانونية ما عدا:",
+   "options": [
+    "أنها عامة",
+    "أن الجزاء الأخلاقي هو الذي يميزها",
+    "أنها ملزمة",
+    "أنها مجردة"
+   ],
+   "correct_index": 1,
+   "explanation": "يميزها الجزاء الذي توقعه السلطة العامة."
+  },
+  {
+   "id": "ll-04-mcq-83",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "أي العبارات التالية تحتوي خطأين؟",
+   "options": [
+    "العمومية في الأشخاص والتجريد في الوقائع",
+    "القاعدة ملزمة بجزاء",
+    "العمومية في الوقائع والتجريد في الأشخاص",
+    "الفرض شرط والحكم أثر"
+   ],
+   "correct_index": 2,
+   "explanation": "عكس الصواب."
+  },
+  {
+   "id": "ll-04-mcq-84",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "قاعدة تقرر الجزاء على فعل ثم صدر فعل قبل نفاذها. أي نص دستوري يتعلق بذلك؟",
+   "options": [
+    "المادة ٩٥: لا عقاب إلا على الأفعال اللاحقة لنفاذ القانون",
+    "المادة ١٣٥ المدنية",
+    "المادة ٢ المدنية",
+    "المادة ١٧٠"
+   ],
+   "correct_index": 0,
+   "explanation": "نص المادة ٩٥."
+  },
+  {
+   "id": "ll-04-mcq-85",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "كيف تحلل المادة ١٣٥ المدنية حسب عناصر القاعدة وجزائها؟",
+   "options": [
+    "الفرض مخالفة المحل للنظام العام أو الآداب، والحكم أو الجزاء البطلان",
+    "الفرض البطلان والحكم المخالفة",
+    "الفرض العقد والحكم المحكمة",
+    "لا جزاء فيها"
+   ],
+   "correct_index": 0,
+   "explanation": "البطلان جزاء مدني."
+  },
+  {
+   "id": "ll-04-mcq-86",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "هل القاعدة التي تنظم سلوك الدولة مع الأفراد قاعدة قانونية؟",
+   "options": [
+    "لا",
+    "نعم، إذا كانت عامة مجردة مقترنة بجزاء",
+    "نعم دائمًا",
+    "نعم بلا جزاء"
+   ],
+   "correct_index": 1,
+   "explanation": "القانون ينظم علاقات الأفراد وعلاقتهم بالدولة."
+  },
+  {
+   "id": "ll-04-mcq-87",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "ما أدق ما يفرق القاعدة القانونية عن قاعدة المجاملة؟",
+   "options": [
+    "أنها مكتوبة",
+    "أنها قديمة",
+    "الجزاء المادي الذي توقعه السلطة العامة",
+    "أنها عامة"
+   ],
+   "correct_index": 2,
+   "explanation": "المجاملة بلا جزاء قانوني."
+  },
+  {
+   "id": "ll-04-mcq-88",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "بين الجزاء القانوني والجزاء الأخلاقي في حالة الغش في العقد.",
+   "options": [
+    "قد يترتب على الغش بطلان أو تعويض، والأخلاق تكتفي باللوم",
+    "كلاهما بطلان",
+    "كلاهما لوم",
+    "لا جزاء قانوني"
+   ],
+   "correct_index": 0,
+   "explanation": "يوقع القانون جزاءً مدنيًا."
+  },
+  {
+   "id": "ll-04-mcq-89",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "ما الخطأ في قول: «القرار الفردي أقوى من القاعدة لأنه محدد»؟",
+   "options": [
+    "لا خطأ فيه",
+    "القاعدة فردية",
+    "القرار هو الدستور",
+    "القرار الفردي لا يعد قاعدة، ولا تقاس قوته بتحديده"
+   ],
+   "correct_index": 3,
+   "explanation": "القاعدة عامة مجردة."
+  },
+  {
+   "id": "ll-04-mcq-90",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "أي تعريف أقرب للدقة؟",
+   "options": [
+    "نصيحة أخلاقية عامة",
+    "حكم يخاطب فردًا",
+    "عادة لا جزاء لها",
+    "قاعدة سلوك عامة مجردة تنظم العلاقات الاجتماعية وتقترن بجزاء توقعه السلطة العامة"
+   ],
+   "correct_index": 3,
+   "explanation": "هذا تعريف الدرس."
+  },
+  {
+   "id": "ll-04-tf-01",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "تتكون القاعدة القانونية من فرض وحكم.",
+   "correct": true,
+   "explanation": "هذان عنصراها."
+  },
+  {
+   "id": "ll-04-tf-02",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "الفرض هو الأثر الذي يترتب على القاعدة.",
+   "correct": false,
+   "explanation": "الفرض هو الشرط، والحكم هو الأثر."
+  },
+  {
+   "id": "ll-04-tf-03",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "القاعدة القانونية ملزمة بجزاء توقعه السلطة العامة.",
+   "correct": true,
+   "explanation": "هذا ما يميزها."
+  },
+  {
+   "id": "ll-04-tf-04",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "القاعدة القانونية تخاطب شخصًا بعينه.",
+   "correct": false,
+   "explanation": "هي عامة تخاطب بالوصف."
+  },
+  {
+   "id": "ll-04-tf-05",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "التجريد يتعلق بالوقائع.",
+   "correct": true,
+   "explanation": "لا تحدد القاعدة واقعة بعينها."
+  },
+  {
+   "id": "ll-04-tf-06",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "العمومية تتعلق بالأشخاص.",
+   "correct": true,
+   "explanation": "تخاطب بالوصف."
+  },
+  {
+   "id": "ll-04-tf-07",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "المادة ٩٥ من الدستور تقرر أنه لا جريمة ولا عقوبة إلا بناء على قانون.",
+   "correct": true,
+   "explanation": "هذا نصها."
+  },
+  {
+   "id": "ll-04-tf-08",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "العقد المخالف للنظام العام صحيح بحسب المادة ١٣٥.",
+   "correct": false,
+   "explanation": "يكون باطلًا."
+  },
+  {
+   "id": "ll-04-tf-09",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "قرار تعيين موظف بالاسم قاعدة قانونية.",
+   "correct": false,
+   "explanation": "هو قرار فردي."
+  },
+  {
+   "id": "ll-04-tf-10",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "جزاء قاعدة الأخلاق أدبي.",
+   "correct": true,
+   "explanation": "كاللوم والنفور."
+  },
+  {
+   "id": "ll-04-tf-11",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "التعويض جزاء مدني.",
+   "correct": true,
+   "explanation": "من أنواع الجزاء."
+  },
+  {
+   "id": "ll-04-tf-12",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "التأديب جزاء إداري.",
+   "correct": true,
+   "explanation": "من أنواع الجزاء."
+  },
+  {
+   "id": "ll-04-tf-13",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "القانون يحاسب على النوايا التي لم تظهر.",
+   "correct": false,
+   "explanation": "يعنى بالسلوك الظاهر."
+  },
+  {
+   "id": "ll-04-tf-14",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "القاعدة القانونية اجتماعية.",
+   "correct": true,
+   "explanation": "تنشأ مع الحياة في جماعة."
+  },
+  {
+   "id": "ll-04-tf-15",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "لا فرق بين القاعدة القانونية والنصيحة.",
+   "correct": false,
+   "explanation": "الجزاء يفرق بينهما."
+  },
+  {
+   "id": "ll-04-tf-16",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "تنطبق قاعدة المرور على السائق ولو لم يره أحد.",
+   "correct": true,
+   "explanation": "القاعدة ملزمة."
+  },
+  {
+   "id": "ll-04-tf-17",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "قد تخاطب القاعدة العامة فئة من الناس بوصفها.",
+   "correct": true,
+   "explanation": "كالتجار أو الموظفين."
+  },
+  {
+   "id": "ll-04-tf-18",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "العمومية تعني أن تخاطب القاعدة كل فرد بالاسم.",
+   "correct": false,
+   "explanation": "بالوصف لا بالاسم."
+  },
+  {
+   "id": "ll-04-tf-19",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "في عبارة «من يقتل يعاقب» الفرض هو القتل.",
+   "correct": true,
+   "explanation": "الواقعة الشرط."
+  },
+  {
+   "id": "ll-04-tf-20",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "في عبارة «من يقتل يعاقب» الحكم هو القتل.",
+   "correct": false,
+   "explanation": "الحكم هو العقاب."
+  },
+  {
+   "id": "ll-04-tf-21",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "كل قاعدة أخلاقية قاعدة قانونية.",
+   "correct": false,
+   "explanation": "الجزاء يميز."
+  },
+  {
+   "id": "ll-04-tf-22",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "كثير من القواعد القانونية يقوم على مبادئ أخلاقية.",
+   "correct": true,
+   "explanation": "كما في الآداب في المادة ١٣٥."
+  },
+  {
+   "id": "ll-04-tf-23",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "العقوبة لا توقع إلا بحكم قضائي وفق المادة ٩٥.",
+   "correct": true,
+   "explanation": "نصها."
+  },
+  {
+   "id": "ll-04-tf-24",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الجزاء القانوني أخروي في الأصل.",
+   "correct": false,
+   "explanation": "هو دنيوي توقعه السلطة العامة."
+  },
+  {
+   "id": "ll-04-tf-25",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "قاعدة المرور عامة لأنها تخاطب كل سائق.",
+   "correct": true,
+   "explanation": "تخاطبهم بوصفهم."
+  },
+  {
+   "id": "ll-04-tf-26",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "قاعدة المرور فردية لأنها تخاطب محمد السيد.",
+   "correct": false,
+   "explanation": "هي عامة."
+  },
+  {
+   "id": "ll-04-tf-27",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "يشترط للإلزام أن تراقب السلطة كل فرد.",
+   "correct": false,
+   "explanation": "الإلزام لا يتوقف على المراقبة."
+  },
+  {
+   "id": "ll-04-tf-28",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "جزاء البطلان من الجزاءات المدنية.",
+   "correct": true,
+   "explanation": "يترتب على العقد المخالف."
+  },
+  {
+   "id": "ll-04-tf-29",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "قد يجتمع الجزاء المدني والجنائي في بعض الوقائع.",
+   "correct": true,
+   "explanation": "كالعقوبة والتعويض."
+  },
+  {
+   "id": "ll-04-tf-30",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "قاعدة الدين جزاؤها دنيوي فقط.",
+   "correct": false,
+   "explanation": "أخروي في الأصل مع أحكام دنيوية."
+  },
+  {
+   "id": "ll-04-tf-31",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "قرار بإزالة مخالفة بناء معينة قاعدة عامة.",
+   "correct": false,
+   "explanation": "قرار فردي."
+  },
+  {
+   "id": "ll-04-tf-32",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الفرض في قاعدة المادة ١٣٥ هو مخالفة محل الالتزام للنظام العام أو الآداب.",
+   "correct": true,
+   "explanation": "الشرط."
+  },
+  {
+   "id": "ll-04-tf-33",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "حكم المادة ١٣٥ هو البطلان.",
+   "correct": true,
+   "explanation": "الأثر."
+  },
+  {
+   "id": "ll-04-tf-34",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "القاعدة التي لا جزاء لها تظل قاعدة قانونية.",
+   "correct": false,
+   "explanation": "تصبح نصيحة."
+  },
+  {
+   "id": "ll-04-tf-35",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "مطبوعة البليدة ٢ مصدر جزائري، فتؤخذ منها النظريات العامة لا النصوص المصرية.",
+   "correct": true,
+   "explanation": "كما ورد في الدرس."
+  },
+  {
+   "id": "ll-04-tf-36",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "التجريد معناه أن تنطبق القاعدة على كل واقعة تتحقق فيها شروطها.",
+   "correct": true,
+   "explanation": "لا واقعة بعينها."
+  },
+  {
+   "id": "ll-04-tf-37",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "العمومية والتجريد مترادفان في كل الأحوال.",
+   "correct": false,
+   "explanation": "الأولى للأشخاص والثانية للوقائع."
+  },
+  {
+   "id": "ll-04-tf-38",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "قاعدة تخاطب التجار عامة تعد قاعدة عامة.",
+   "correct": true,
+   "explanation": "بالوصف."
+  },
+  {
+   "id": "ll-04-tf-39",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "يعنى القانون بما يدور في النفس مهما لم يظهر.",
+   "correct": false,
+   "explanation": "بالسلوك الظاهر."
+  },
+  {
+   "id": "ll-04-tf-40",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الحكم القضائي في قضية معينة يطبق القاعدة على واقعة بعينها.",
+   "correct": true,
+   "explanation": "هو فردي."
+  },
+  {
+   "id": "ll-04-tf-41",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "قاعدة «يلتزم البائع بتسليم المبيع» فرضها وجود بائع وعقد بيع.",
+   "correct": true,
+   "explanation": "الشرط."
+  },
+  {
+   "id": "ll-04-tf-42",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "القرار الذي يلزم شركة النور للأثاث وحدها بغرامة قاعدة عامة مجردة.",
+   "correct": false,
+   "explanation": "يخاطب شركة بعينها."
+  },
+  {
+   "id": "ll-04-tf-43",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "لا تكتسب القاعدة صفة القاعدة القانونية إلا بالجزاء المادي.",
+   "correct": false,
+   "explanation": "الجزاء أحد الخصائص ولا يكفي وحده."
+  },
+  {
+   "id": "ll-04-tf-44",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "النص الذي يقرر عقوبة بلا قانون يخالف المادة ٩٥.",
+   "correct": true,
+   "explanation": "العقوبة بناء على قانون."
+  },
+  {
+   "id": "ll-04-tf-45",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "ذكر الآداب في المادة ١٣٥ يدل على صلة القانون بالأخلاق.",
+   "correct": true,
+   "explanation": "في النص."
+  },
+  {
+   "id": "ll-04-tf-46",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "الجزاء الأخلاقي توقعه السلطة العامة بالقوة.",
+   "correct": false,
+   "explanation": "أدبي."
+  },
+  {
+   "id": "ll-04-tf-47",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "قاعدة «احترم جارك» تعد قاعدة قانونية لأنها عامة.",
+   "correct": false,
+   "explanation": "بلا جزاء قانوني."
+  },
+  {
+   "id": "ll-04-tf-48",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "القاعدة التي تنظم علاقة الفرد بالدولة قد تكون قاعدة قانونية.",
+   "correct": true,
+   "explanation": "ما دامت عامة مجردة ملزمة بجزاء."
+  },
+  {
+   "id": "ll-04-tf-49",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "تحقق الفرض شرط لترتب الحكم.",
+   "correct": true,
+   "explanation": "الحكم أثر."
+  },
+  {
+   "id": "ll-04-tf-50",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "كل قاعدة لها فرض وحكم وجزاء مدني دائمًا.",
+   "correct": false,
+   "explanation": "قد يكون الجزاء جنائيًا أو إداريًا."
+  },
+  {
+   "id": "ll-04-tf-51",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "مطبوعة جزائرية يصح أن تكون مصدرًا لنص قانوني مصري.",
+   "correct": false,
+   "explanation": "نص مصر يؤخذ من مصادره."
+  },
+  {
+   "id": "ll-04-tf-52",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "وقف محمد السيد عند الإشارة لأن القاعدة ملزمة لا لوجود رجل المرور.",
+   "correct": true,
+   "explanation": "كما في المشهد."
+  },
+  {
+   "id": "ll-04-tf-53",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "الخطاب بالوصف يجعل القاعدة عامة.",
+   "correct": true,
+   "explanation": "لا بالاسم."
+  },
+  {
+   "id": "ll-04-tf-54",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "القاعدة المجردة لا تحدد واقعة بعينها.",
+   "correct": true,
+   "explanation": "تنطبق على كل واقعة."
+  },
+  {
+   "id": "ll-04-tf-55",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "تصح تسمية القرار الفردي قاعدة قانونية إذا كان له جزاء.",
+   "correct": false,
+   "explanation": "يفتقد العمومية والتجريد."
+  },
+  {
+   "id": "ll-04-tf-56",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "الجزاء الجنائي لا يصدر إلا بحكم قضائي وفق المادة ٩٥.",
+   "correct": true,
+   "explanation": "نصها."
+  },
+  {
+   "id": "ll-04-tf-57",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "ورود الآداب في المادة ١٣٥ يعني أن كل قاعدة أخلاقية صارت قانونية.",
+   "correct": false,
+   "explanation": "ما ورد بنص القانون فقط."
+  },
+  {
+   "id": "ll-04-tf-58",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "يستقيم أن يقال إن القاعدة تخاطب الناس بصفاتهم وتنطبق على وقائع غير معينة.",
+   "correct": true,
+   "explanation": "هذا معنى العمومية والتجريد."
+  },
+  {
+   "id": "ll-04-tf-59",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "يفقد النص صفة القاعدة إذا اقتصر على شخص واحد يسمى باسمه.",
+   "correct": true,
+   "explanation": "فقد العمومية."
+  },
+  {
+   "id": "ll-04-tf-60",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "الجزاء المدني هو التعويض والبطلان بينما الجزاء الجنائي هو التأديب.",
+   "correct": false,
+   "explanation": "التأديب إداري."
+  }
+ ]
+}

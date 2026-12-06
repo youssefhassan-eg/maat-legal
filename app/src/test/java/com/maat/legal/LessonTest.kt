@@ -16,7 +16,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-class FakeBackend(var user: SignedInUser? = null) : SubmissionBackend {
+open class FakeBackend(var user: SignedInUser? = null) : SubmissionBackend {
     val docs = HashMap<String, MutableMap<String, Any>>()
     val writes = ArrayList<Map<String, Any>>()
     var failWrites = false
@@ -24,22 +24,70 @@ class FakeBackend(var user: SignedInUser? = null) : SubmissionBackend {
     override fun signIn(email: String, password: String, done: (Result<SignedInUser>) -> Unit) { user = SignedInUser("u-" + email, email); done(Result.success(user!!)) }
     override fun signUp(email: String, password: String, done: (Result<SignedInUser>) -> Unit) = signIn(email, password, done)
     override fun signOut() { user = null }
-    override fun upsert(user: SignedInUser, lessonId: String, fields: Map<String, Any>, done: (Result<Unit>) -> Unit) {
+    override fun upsert(user: SignedInUser, lessonId: String, fields: Map<String, Any>, done:(Result<Unit>) -> Unit) {
         if (failWrites) return done(Result.failure(RuntimeException("x")))
         writes.add(fields)
         val d = docs.getOrPut(SubmissionPayload.docId(user.uid, lessonId)) { linkedMapOf<String, Any>("createdAt" to "TS") }
         d.putAll(fields); done(Result.success(Unit))
     }
+    var verified = true
+    var verificationSent = false
+    override fun isEmailVerified() = verified
+    var verificationSends = 0
+    var failVerification = false
+    override fun sendVerification(done: (Result<Unit>) -> Unit) {
+        verificationSends++
+        if (failVerification) return done(Result.failure(RuntimeException("smtp down")))
+        verificationSent = true
+        done(Result.success(Unit))
+    }
+    var verifiedAfterReload: Boolean? = null
+    var reloads = 0
+    override fun reloadUser(done: (Result<SignedInUser>) -> Unit) {
+        reloads++
+        verifiedAfterReload?.let { verified = it }
+        val u = user ?: return done(Result.failure(IllegalStateException("no user")))
+        done(Result.success(u))
+    }
+
+    override fun listSubmissions(done: (Result<List<SubmissionRow>>) -> Unit) {
+        if (failWrites) return done(Result.failure(RuntimeException("x")))
+        val rows = docs.map { (id, d) ->
+            SubmissionRow(
+                docId = id,
+                userId = d["userId"] as? String ?: "",
+                lessonId = d["lessonId"] as? String ?: "",
+                email = d["email"] as? String ?: "",
+                essay = d["essay"] as? String,
+                note = d["feedback"] as? String,
+                answers = (d["answers"] as? List<*>).orEmpty().mapNotNull { it as? Map<*, *> }.map {
+                    SubmittedAnswer(it["questionId"]?.toString().orEmpty(), it["question"]?.toString().orEmpty(), it["chosen"]?.toString().orEmpty())
+                },
+                essayScore = (d["essayScore"] as? Number)?.toInt()
+            )
+        }
+        done(Result.success(rows))
+    }
+
+    override fun saveGrade(row: SubmissionRow, note: String, essayScore: Int?, teacherEmail:String, done: (Result<Unit>) -> Unit) {
+        if (failWrites) return done(Result.failure(RuntimeException("x")))
+        val d = docs.getOrPut(row.docId) { linkedMapOf("createdAt" to "TS") }
+        d["feedback"] = note
+        d["gradedBy"] = teacherEmail
+        d["gradedAt"] = "TS"
+        if (essayScore != null) d["essayScore"] = essayScore
+        done(Result.success(Unit))
+    }
+
     override fun fetch(user: SignedInUser, lessonId: String, done: (Result<RemoteSubmission?>) -> Unit) {
         val d = docs[SubmissionPayload.docId(user.uid, lessonId)]
         done(Result.success(d?.let { RemoteSubmission(it["essay"] as? String, it["feedback"] as? String) }))
     }
 }
-
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "ar-rEG-w360dp-h800dp-xxhdpi")
 class LessonTest {
-    private val ctx get() = ApplicationProvider.getApplicationContext<android.content.Context>()
+    private val ctx get() = ApplicationProvider.getApplicationContext<android.content.Context> ()
     private lateinit var fake: FakeBackend
     private val me = SignedInUser("uid-1", "s@x.com")
 
@@ -51,10 +99,22 @@ class LessonTest {
         ctx.getSharedPreferences("maat_exams", 0).edit().clear().apply()
     }
 
-    private fun open(): LessonActivity =
-        Robolectric.buildActivity(LessonActivity::class.java, Intent(ctx, LessonActivity::class.java).putExtra(LessonActivity.EXTRA_LESSON_ID, "ll-09-parties")).setup().get()
+    /** Every lesson before the one under test, passed, so the order gate lets the screen open. */
+    private fun unlock(uid: String) {
+        for (l in LessonRepository.curriculum(ctx).flatMap { it.lessons }) {
+            val id = l.lessonId ?: continue
+            if (id == "ll-09-parties") break
+            val st = ExamStore(ctx, uid, id)
+            st.finished = true; st.total = 10; st.score = 10
+        }
+    }
 
-    private fun <T : View> LessonActivity.v(tag: String): T = window.decorView.findViewWithTag<T>(tag)
+    private fun open(): LessonActivity {
+        fake.user?.let { unlock(it.uid) }
+        return Robolectric.buildActivity(LessonActivity::class.java, Intent(ctx, LessonActivity::class.java).putExtra(LessonActivity.EXTRA_LESSON_ID, "ll-09-parties").putExtra(LessonActivity.EXTRA_EXAM, true)).setup().get()
+    }
+
+    private fun <T : View> LessonActivity.v(tag: String): T =window.decorView.findViewWithTag<T>(tag)
     private fun LessonActivity.has(tag: String) = window.decorView.findViewWithTag<View>(tag) != null
     private fun LessonActivity.allText(): String {
         val sb = StringBuilder()
@@ -68,21 +128,88 @@ class LessonTest {
 
     // ---------- content
 
-    @Test fun curriculumHasTwelveLessonsAndOnlyLessonNineIsOpen() {
+    @Test fun curriculumHasTwentySevenLessonsInSevenUnitsAndAllAreAvailable() {
+        val units = LessonRepository.curriculum(ctx)
+        assertEquals(7, units.size)
+        val all = units.flatMap { it.lessons }
+        assertEquals(27, all.size)
+        assertEquals((1..27).map { "الدرس ${com.maat.legal.util.toArabicDigitsOf(it)}" }, all.map { it.label })
+        assertEquals(27, all.count { it.available })
+        assertEquals(27, all.mapNotNull { it.lessonId }.toSet().size)
+        assertEquals("ll-09-parties", all[14].lessonId)
+        assertEquals("ll-27-cumulative-review", all[26].lessonId)
+        assertTrue(all.all { it.title.isNotBlank() })
+        // the first lesson has nothing before it, the sixteenth waits on the fifteenth
+        assertNull(LessonGate.previousWithContent(ctx, all[0].lessonId!!))
+        assertEquals("ll-09-parties", LessonGate.previousWithContent(ctx, all[15].lessonId!!)!!.lessonId)
+    }
+
+    @Test fun everyLessonFileLoadsWithItsFullBank() {
         val all = LessonRepository.curriculum(ctx).flatMap { it.lessons }
-        assertEquals(12, all.size)
-        assertEquals(listOf("ll-09-parties"), all.mapNotNull { it.lessonId })
+        for (l in all) {
+            val lesson = LessonRepository.lesson(ctx, l.lessonId!!)
+            assertNotNull("lesson ${l.label}", lesson)
+            assertTrue("sections ${l.label}", lesson!!.sections.isNotEmpty())
+            assertTrue("section text ${l.label}", lesson.sections.all { it.heading.isNotBlank() && it.paragraphs.isNotEmpty() })
+            assertTrue("essay ${l.label}", lesson.essay.prompt.isNotBlank() &&lesson.essay.modelAnswer.isNotBlank() && lesson.essay.rubric.isNotEmpty())
+            assertEquals("bank size ${l.label}", 150, lesson.bank.size)
+            assertEquals("bank ids ${l.label}", 150, lesson.bank.map { it.id }.toSet().size)
+            assertEquals("mcq ${l.label}", 90, lesson.bank.count { !it.isTrueFalse })
+            assertEquals("tf ${l.label}", 60, lesson.bank.count { it.isTrueFalse })
+            assertTrue("levels ${l.label}", lesson.bank.all { it.difficulty in ExamBuilder.LEVELS })
+            assertTrue("answers ${l.label}", lesson.bank.all { it.correctIndex in it.options.indices })
+        }
     }
 
     @Test fun lessonContentMatchesTheSource() {
         val l = LessonRepository.lesson(ctx, "ll-09-parties")!!
-        assertEquals("الدرس التاسع: أطراف الدعوى، من يخاصم من؟", l.title)
+        assertEquals("الدرس الخامس عشر: أطراف الدعوى، من يخاصم من؟", l.title)
         assertEquals(5, l.sections.size); assertEquals(5, l.essay.rubric.size)
-        assertEquals(40, l.bank.size)
-        assertEquals(40, l.bank.map { it.id }.toSet().size)
-        assertEquals(25, l.bank.count { !it.isTrueFalse }); assertEquals(15, l.bank.count { it.isTrueFalse })
+        assertEquals(150, l.bank.size)
+        assertEquals(150, l.bank.map { it.id }.toSet().size)
+        assertEquals(90, l.bank.count { !it.isTrueFalse }); assertEquals(60, l.bank.count { it.isTrueFalse })
+        assertEquals(40, l.bank.count { it.difficulty == "easy" })
+        assertEquals(60, l.bank.count { it.difficulty == "medium" })
+        assertEquals(35, l.bank.count { it.difficulty == "hard" })
+        assertEquals(15, l.bank.count { it.difficulty == "very_hard" })
         assertTrue(l.bank.filter { !it.isTrueFalse }.all { it.options.size == 4 })
         assertTrue(l.bank.all { it.explanation.isNotBlank() && it.correctIndex in it.options.indices })
+    }
+
+    @Test fun everyExamDrawsAMixOfLevelsAndNeverOnlyEasyOnes() {
+        val bank = LessonRepository.lesson(ctx, "ll-09-parties")!!.bank
+        assertTrue(bank.all { it.difficulty in ExamBuilder.LEVELS })
+        val plan = ExamBuilder.quotas(bank)
+        assertEquals(ExamBuilder.EXAM_SIZE, plan.values.sum())
+        assertEquals(ExamBuilder.LEVELS.toSet(), plan.keys)
+        assertTrue(plan.values.all { it >= 1 })
+        for (n in 1..40) {
+            val uid = "mix-student-$n"
+            val e = ExamBuilder.build(bank, uid, "ll-09-parties")
+            assertEquals(ExamBuilder.EXAM_SIZE, e.size)
+            assertEquals(10, e.map { it.q.id }.toSet().size)
+            assertEquals(ExamBuilder.LEVELS.toSet(), e.map { it.q.difficulty }.toSet())
+            assertTrue("easy share $n", e.count { it.q.difficulty == "easy" } <= 4)
+            assertEquals(e, ExamBuilder.build(bank, uid, "ll-09-parties"))
+        }
+    }
+
+    @Test fun gateRunsInOrderAcrossAllTwentySevenLessons() {
+        val all = (1..27).map { CurriculumLesson("الدرس $it", "درس $it", "L$it") }
+        assertNull(LessonGate.blocker(ctx, "gate-uid", "L1", all))
+        for (n in 2..27) {
+            val b = LessonGate.blocker(ctx, "gate-uid", "L$n", all)!!
+            assertEquals("L${n - 1}", b.previous.lessonId)
+            assertEquals(-1, b.achieved)
+            assertEquals(50, b.needed)
+        }
+        val st = ExamStore(ctx, "gate-uid", "L1")
+        st.finished = true; st.total = 10; st.score = 6
+        assertNull(LessonGate.blocker(ctx, "gate-uid", "L2", all))
+        st.score = 4
+        val low = LessonGate.blocker(ctx, "gate-uid", "L2", all)!!
+        assertEquals(40, low.achieved); assertEquals(50, low.needed)
+        assertEquals("L2", LessonGate.blocker(ctx, "gate-uid", "L3", all)!!.previous.lessonId)
     }
 
     @Test fun realBankGivesEachStudentTheirOwnTenQuestions() {
@@ -94,6 +221,26 @@ class LessonTest {
         assertNotEquals(e1.map { it.q.id }, e2.map { it.q.id })
         val overlap = e1.map { it.q.id }.toSet().intersect(e2.map { it.q.id }.toSet()).size
         assertTrue("overlap $overlap", overlap < 10)
+    }
+
+    @Test fun aLessonWithoutContentIsNotAnnouncedAsClickable() {
+        val adapter = com.maat.legal.ui.RowAdapter()
+        val themed = androidx.appcompat.view.ContextThemeWrapper(ctx, R.style.Theme_Maat)
+        val parent = android.widget.FrameLayout(themed)
+        adapter.submit(listOf(com.maat.legal.ui.Row("عنوان الوحدة", isHeader = true),
+com.maat.legal.ui.Row("الدرس ٦١: حياة الدعوى\nقريبًا، غير متاح بعد")))
+        val h0 = adapter.onCreateViewHolder(parent, 0).also { adapter.onBindViewHolder(it, 0) }
+        val h1 = adapter.onCreateViewHolder(parent, 0).also { adapter.onBindViewHolder(it, 1) }
+        val t0 = h0.itemView.findViewById<TextView>(R.id.rowText)
+        val t1 = h1.itemView.findViewById<TextView>(R.id.rowText)
+        // The clickable flag itself is a Robolectric shadow value here; the listener and the layout are the real facts.
+        assertFalse(t0.hasOnClickListeners()); assertFalse(t1.hasOnClickListeners())
+        assertFalse(t0.isFocusable && t0.hasOnClickListeners())
+        // The node-level clickable flag is unreliable under Robolectric; the view flag above is the one TalkBack reads.
+        val adapter2 = com.maat.legal.ui.RowAdapter()
+        adapter2.submit(listOf(com.maat.legal.ui.Row("الدرس ٥١: أطراف الدعوى", onClick = {})))
+        val h2 = adapter2.onCreateViewHolder(parent, 0).also { adapter2.onBindViewHolder(it, 0) }
+        assertTrue(h2.itemView.findViewById<TextView>(R.id.rowText).hasOnClickListeners())
     }
 
     // ---------- exam drawing
@@ -120,9 +267,9 @@ class LessonTest {
     @Test fun payloads() {
         val recs = listOf(AnswerRecord("m0", "mcq", "q", "a", "b", false), AnswerRecord("t1", "true_false", "q", "صح", "صح", true))
         val ex = SubmissionPayload.exam("uid", "L", "a@b.c", recs)
-        assertEquals(setOf("userId", "lessonId", "email", "answers", "score", "total"), ex.keys)
-        assertEquals(1, ex["score"]); assertEquals(2, ex["total"]); assertEquals("uid", ex["userId"])
-        assertEquals(setOf("questionId", "type", "question", "chosen", "correctAnswer", "correct"), (ex["answers"] as List<*>)[0].let { (it as Map<*, *>).keys })
+        assertEquals(setOf("userId", "lessonId", "email", "answers"), ex.keys)
+        assertEquals("uid", ex["userId"])
+        assertEquals(setOf("questionId", "type", "question", "chosen"), (ex["answers"] as List<*>)[0].let { (it as Map<*, *>).keys })
         assertEquals(setOf("userId", "lessonId", "email", "essay"), SubmissionPayload.essay("uid", "L", "a@b.c", "t").keys)
         assertEquals("uid_L", SubmissionPayload.docId("uid", "L"))
     }
@@ -140,9 +287,36 @@ class LessonTest {
         val root = d.window!!.decorView
         root.findViewWithTag<EditText>("auth_email").setText("t@x.com")
         root.findViewWithTag<EditText>("auth_password").setText("secret1")
+        // الطالب ده عدّى اللي قبله، فالدرس بيفتح بعد الدخول. الاختبار لسه بيثبت إن الدخول من
+        // جوه الدرس بيعرض الدرس نفسه صح.
+        // This student has passed the earlier lesson, so the lesson opens after signing in; the
+        // test still proves that signing in from inside the lesson renders the lesson itself.
+        unlock("u-t@x.com")
         d.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).performClick()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
         assertTrue(a.has("lesson_title")); assertFalse(a.has("gate_heading")); assertTrue(a.has("exam_q_0"))
+    }
+
+    @Test fun signingInFromInsideALockedLessonLandsOnTheBlockedState() {
+        val a = open()
+        assertTrue(a.has("gate_heading"))
+        SubmissionService.onlineOverride = true
+        a.v<Button>("gate_button").performClick()
+        val d = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
+        val root = d.window!!.decorView
+        root.findViewWithTag<EditText>("auth_email").setText("new@x.com")
+        root.findViewWithTag<EditText>("auth_password").setText("secret1")
+        d.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).performClick()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        // حساب جديد لسه ما عدّ اش اللي قبله: الشاشة بتقول مقفول وتعلنه، والامتحان ما بيفتحش.
+        // A fresh account has not passed the earlier lesson: the screen says locked, announces it,
+        // and the exam does not open.
+        assertFalse(a.has("exam_q_0"))
+        assertFalse(a.has("lesson_title"))
+        assertTrue(a.has("lesson_locked"))
+        val locked = a.window.decorView.findViewWithTag<View>("lesson_locked") as TextView
+        assertEquals(View.ACCESSIBILITY_LIVE_REGION_POLITE, locked.accessibilityLiveRegion)
+        assertTrue(locked.isFocusable)
     }
 
     @Test fun signOutReturnsToTheGate() {
@@ -155,14 +329,14 @@ class LessonTest {
 
     // ---------- exam behaviour
 
-    private fun answerAll(a: LessonActivity, n: Int = ExamBuilder.EXAM_SIZE) { for (i in 0 until n) a.v<Button>("exam_o_${i}_0").performClick() }
+    private fun answerAll(a: LessonActivity, n: Int = ExamBuilder.EXAM_SIZE) { for (i in 0 until n) a.v<View>("exam_o_${i}_0").performClick() }
 
     @Test fun answerLocksOnFirstTapAndRevealsNothing() {
         fake.user = me
         val a = open()
         val n = ExamBuilder.build(LessonRepository.lesson(ctx, "ll-09-parties")!!.bank, me.uid, "ll-09-parties").size
-        a.v<Button>("exam_o_0_0").performClick()
-        val opts = (0 until 4).mapNotNull { a.window.decorView.findViewWithTag<Button>("exam_o_0_$it") }
+        a.v<View>("exam_o_0_0").performClick()
+        val opts = (0 until 4).mapNotNull { a.window.decorView.findViewWithTag<View> ("exam_o_0_$it") }
         assertTrue(opts.all { !it.isEnabled })
         assertTrue(opts[0].isSelected); assertTrue(opts.drop(1).none { it.isSelected })
         assertTrue(opts[0].contentDescription.toString().contains("مقفلة"))
@@ -175,25 +349,26 @@ class LessonTest {
         (opts.getOrNull(1) ?: opts[0]).performClick()
         assertEquals(first, store.answers())
         val t = a.allText()
-        assertFalse(t.contains("إجابة صحيحة")); assertFalse(t.contains("إجابة خاطئة")); assertFalse(t.contains("الإجابة الصحيحة")); assertFalse(t.contains("الشرح:"))
+        assertFalse(t.contains("إجابة صحيحة")); assertFalse(t.contains("إجابة خاطئة"));
+assertFalse(t.contains("الإجابة الصحيحة")); assertFalse(t.contains("الشرح:"))
         assertTrue(n >= 1)
     }
 
     @Test fun lockSurvivesLeavingTheScreen() {
         fake.user = me
         val a = open()
-        a.v<Button>("exam_o_0_1").performClick()
+        a.v<View>("exam_o_0_1").performClick()
         val b = open()
-        assertFalse(b.v<Button>("exam_o_0_1").isEnabled)
-        assertTrue(b.v<Button>("exam_o_0_1").isSelected)
-        assertFalse(b.v<Button>("exam_o_0_0").isEnabled)
+        assertFalse(b.v<View>("exam_o_0_1").isEnabled)
+        assertTrue(b.v<View>("exam_o_0_1").isSelected)
+        assertFalse(b.v<View>("exam_o_0_0").isEnabled)
         assertTrue(b.v<TextView>("exam_status").text.contains("أجبت عن"))
     }
 
     @Test fun cannotFinishUntilEveryQuestionIsAnswered() {
         fake.user = me
         val a = open()
-        a.v<Button>("exam_o_0_0").performClick()
+        a.v<View>("exam_o_0_0").performClick()
         a.v<Button>("exam_finish").performClick()
         assertTrue(a.v<TextView>("exam_status").text.contains("لم تنته"))
         assertFalse(a.has("summary_heading"))
@@ -211,18 +386,22 @@ class LessonTest {
         val bank = LessonRepository.lesson(ctx, "ll-09-parties")!!.bank
         val exam = ExamBuilder.build(bank, me.uid, "ll-09-parties")
         val expected = exam.count { it.q.correctIndex == it.order[0] }
-        assertEquals("درجتك: ${com.maat.legal.util.toArabicDigitsOf(expected)} من ${com.maat.legal.util.toArabicDigitsOf(exam.size)}", a.v<TextView>("summary_score").text.toString())
+        assertEquals("درجتك: ${com.maat.legal.util.toArabicDigitsOf(expected)} من ${com.maat.legal.util.toArabicDigitsOf(exam.size)}", a.v<TextView> ("summary_score").text.toString())
         for (i in exam.indices) for (t in listOf("sum_h_$i", "sum_q_$i", "sum_a_$i", "sum_c_$i", "sum_e_$i")) assertTrue(t, a.v<View>(t).isFocusable)
         assertTrue(androidx.core.view.ViewCompat.isAccessibilityHeading(a.v<View>("sum_h_0")))
-        assertTrue(androidx.core.view.ViewCompat.isAccessibilityHeading(a.v<View>("summary_heading")))
+        assertTrue(androidx.core.view.ViewCompat.isAccessibilityHeading(a.v<View> ("summary_heading")))
         assertTrue(a.allText().contains("الإجابة الصحيحة"))
         assertFalse(a.has("exam_o_0_0"))
         // one document, userId is the uid, createdAt added once
         assertEquals(1, fake.docs.size)
         val doc = fake.docs[SubmissionPayload.docId(me.uid, "ll-09-parties")]!!
-        assertEquals(setOf("userId", "lessonId", "email", "answers", "score", "total", "createdAt"), doc.keys)
-        assertEquals(me.uid, doc["userId"]); assertEquals(expected, doc["score"]); assertEquals(exam.size, doc["total"])
-        assertEquals(a.getString(R.string.exam_sync_done), a.v<TextView>("exam_sync").text.toString())
+        assertEquals(setOf("userId", "lessonId", "email", "answers", "createdAt"), doc.keys)
+        assertEquals(me.uid, doc["userId"]); assertEquals(exam.size, (doc["answers"] as List<*>).size)
+        // the score is worked out from the stored answers, and matches what the student saw
+        val row = SubmissionRow("x", me.uid, "ll-09-parties", me.email, null, null,
+            (doc["answers"] as List<*>).map { val m = it as Map<*, *>; SubmittedAnswer(m["questionId"].toString(), m["question"].toString(), m["chosen"].toString()) }, null)
+        assertEquals(expected to exam.size, ExamScorer.score(ApplicationProvider.getApplicationContext<android.content.Context>(), row))
+        assertEquals(a.getString(R.string.exam_sync_done), a.v<TextView> ("exam_sync").text.toString())
     }
 
     @Test fun offlineFinishKeepsResultAndSendsLater() {
@@ -231,7 +410,7 @@ class LessonTest {
         answerAll(a)
         a.v<Button>("exam_finish").performClick()
         assertTrue(fake.docs.isEmpty())
-        assertEquals(a.getString(R.string.exam_sync_offline), a.v<TextView>("exam_sync").text.toString())
+        assertEquals(a.getString(R.string.exam_sync_offline), a.v<TextView> ("exam_sync").text.toString())
         assertTrue(a.has("summary_score"))
         SubmissionService.onlineOverride = true
         val b = open()
@@ -252,15 +431,48 @@ class LessonTest {
         assertTrue(failedText, failedText.contains("(x)"))
         assertTrue(a.has("summary_score"))
     }
+    @Test fun teacherEntryIsOfferedOnlyToTheTeacherAccount() {
+        SubmissionService.onlineOverride = true
+        fake.user = SignedInUser("uid-t", TEST_ADMIN_EMAIL)
+        // الدور بقى من مستند الصلاحية، فالكاش بياخد نفس الإجابة قبل فتح الشاشة.
+        // The role now comes from the permission document, so the cache takes that answer before the screen opens.
+        com.maat.legal.lessons.Accounts.store(
+            androidx.test.core.app.ApplicationProvider.getApplicationContext(),
+            fake.user!!, com.maat.legal.lessons.AccountState(false, false, null, true)
+        )
+        val a = open()
+        assertTrue(a.has("teacher_open"))
+        fake.user = me
+        val b = open()
+        assertFalse(b.has("teacher_open"))
+    }
+
+    @Test fun anUnverifiedEmailOffersTheVerificationButtons() {
+        fake.user = me
+        fake.verified = false
+        val a = open()
+        assertTrue(a.has("verify_status"))
+        a.v<Button>("verify_send").performClick()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        assertTrue(fake.verificationSent)
+        assertTrue(a.v<TextView>("verify_status").text.toString().contains("تم إرسال"))
+        fake.verified = true
+        a.v<Button>("verify_check").performClick()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        assertFalse(a.has("verify_status"))
+    }
 
     // ---------- essay and feedback
 
     @Test fun everyExerciseElementIsFocusableAndTouchTargetsAre56dp() {
         fake.user = me
         val a = open()
-        for (t in listOf("exam_q_0", "exam_rules", "essay_prompt", "section_0", "lesson_title")) assertTrue(t, a.v<View>(t).isFocusable)
-        assertTrue(a.v<Button>("exam_o_0_0").minHeight >= (56 * a.resources.displayMetrics.density).toInt())
-        assertTrue(androidx.core.view.ViewCompat.isAccessibilityHeading(a.v<View>("section_0")))
+        for (t in listOf("exam_q_0", "exam_rules", "essay_prompt")) assertTrue(t, a.v<View> (t).isFocusable)
+        assertTrue(a.v<View>("exam_o_0_0").minimumHeight >= (56 * a.resources.displayMetrics.density).toInt())
+        // the lesson body now lives on its own screen; its elements keep the same checks there
+        val l = Robolectric.buildActivity(LessonActivity::class.java, Intent(ctx, LessonActivity::class.java).putExtra(LessonActivity.EXTRA_LESSON_ID, "ll-09-parties")).setup().get()
+        for (t in listOf("section_0", "lesson_title")) assertTrue(t, l.v<View>(t).isFocusable)
+        assertTrue(androidx.core.view.ViewCompat.isAccessibilityHeading(l.v<View> ("section_0")))
     }
 
     @Test fun essayModelAnswerNeedsAnAnswerFirst() {
@@ -279,7 +491,7 @@ class LessonTest {
         val a = open()
         a.v<EditText>("essay_input").setText("إجابتي")
         a.v<Button>("essay_send").performClick()
-        assertEquals(a.getString(R.string.send_need_network), a.v<TextView>("send_status").text.toString())
+        assertEquals(a.getString(R.string.send_need_network), a.v<TextView> ("send_status").text.toString())
         assertTrue(fake.docs.isEmpty())
         SubmissionService.onlineOverride = true
         a.v<Button>("essay_send").performClick()
@@ -287,7 +499,7 @@ class LessonTest {
         assertEquals(1, fake.docs.size)
         assertEquals("إجابتي", fake.docs.values.first()["essay"])
         assertEquals(me.uid, fake.docs.values.first()["userId"])
-        assertEquals(a.getString(R.string.send_done), a.v<TextView>("send_status").text.toString())
+        assertEquals(a.getString(R.string.send_done), a.v<TextView> ("send_status").text.toString())
     }
 
     @Test fun teacherNoteShowsNextToTheAnswer() {

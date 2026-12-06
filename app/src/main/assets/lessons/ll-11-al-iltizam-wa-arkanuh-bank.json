@@ -1,0 +1,1746 @@
+{
+ "lesson_id": "ll-11-al-iltizam-wa-arkanuh",
+ "title": "الدرس الحادي عشر: الالتزام وأركانه: مدين، دائن، محل الالتزام",
+ "question_bank": [
+  {
+   "id": "ll-11-mcq-01",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "الدائن هو:",
+   "options": [
+    "صاحب الحق الذي يطالب",
+    "من عليه الالتزام",
+    "القاضي",
+    "الشاهد"
+   ],
+   "correct_index": 0,
+   "explanation": "الدائن صاحب الحق."
+  },
+  {
+   "id": "ll-11-mcq-02",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "المدين هو:",
+   "options": [
+    "صاحب الحق",
+    "من عليه الالتزام",
+    "الشاهد",
+    "المحامي"
+   ],
+   "correct_index": 1,
+   "explanation": "المدين من يلتزم."
+  },
+  {
+   "id": "ll-11-mcq-03",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "أركان الالتزام:",
+   "options": [
+    "الاسم والموطن والجنسية",
+    "الولي والوصي والقيم",
+    "الدائن والمدين والمحل",
+    "الإيجاب والقبول والرضا"
+   ],
+   "correct_index": 2,
+   "explanation": "هذه الأركان كما في الشرح."
+  },
+  {
+   "id": "ll-11-mcq-04",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "محل الالتزام هو:",
+   "options": [
+    "ما يريده الدائن",
+    "مكان التنفيذ",
+    "زمان التنفيذ",
+    "ما يلتزم به المدين"
+   ],
+   "correct_index": 3,
+   "explanation": "هذا تعريف المحل."
+  },
+  {
+   "id": "ll-11-mcq-05",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "التزام البائع بنقل ملكية المبيع محله:",
+   "options": [
+    "نقل حق عيني",
+    "امتناع عن عمل",
+    "قيام بعمل",
+    "لا شيء"
+   ],
+   "correct_index": 0,
+   "explanation": "مثال على نقل الحق العيني."
+  },
+  {
+   "id": "ll-11-mcq-06",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "التزام المقاول ببناء المنزل محله:",
+   "options": [
+    "الامتناع",
+    "القيام بعمل",
+    "نقل حق عيني",
+    "لا شيء"
+   ],
+   "correct_index": 1,
+   "explanation": "مثال على القيام بعمل."
+  },
+  {
+   "id": "ll-11-mcq-07",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "التزام بائع المحل بألا ينافس المشتري محله:",
+   "options": [
+    "القيام بعمل",
+    "نقل حق عيني",
+    "الامتناع عن عمل",
+    "لا شيء"
+   ],
+   "correct_index": 2,
+   "explanation": "مثال على الامتناع."
+  },
+  {
+   "id": "ll-11-mcq-08",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "الحق الشخصي من جهة الدائن هو:",
+   "options": [
+    "حق عيني",
+    "ملكية",
+    "حيازة",
+    "الالتزام من جهة المدين"
+   ],
+   "correct_index": 3,
+   "explanation": "وجهان لعملة واحدة."
+  },
+  {
+   "id": "ll-11-mcq-09",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "المادة التي جعلت أموال المدين ضامنة لديونه:",
+   "options": [
+    "المادة ٢٣٤",
+    "المادة ١٣١",
+    "المادة ١٣٢",
+    "المادة ١٣٣"
+   ],
+   "correct_index": 0,
+   "explanation": "هي المادة ٢٣٤."
+  },
+  {
+   "id": "ll-11-mcq-10",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "إذا استحال محل الالتزام في ذاته:",
+   "options": [
+    "صح العقد",
+    "كان العقد باطلًا",
+    "قابل للإبطال",
+    "موقوف"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ١٣٢."
+  },
+  {
+   "id": "ll-11-mcq-11",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "بحسب المادة ١٣١، يجوز أن يكون محل الالتزام:",
+   "options": [
+    "لا يجوز",
+    "شيئًا هالكًا",
+    "شيئًا مستقبلًا",
+    "شيئًا محرمًا"
+   ],
+   "correct_index": 2,
+   "explanation": "الفقرة ١."
+  },
+  {
+   "id": "ll-11-mcq-12",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "التعامل في تركة إنسان على قيد الحياة:",
+   "options": [
+    "صحيح",
+    "قابل للإبطال",
+    "موقوف",
+    "باطل ولو كان برضاه"
+   ],
+   "correct_index": 3,
+   "explanation": "الفقرة ٢ من المادة ١٣١."
+  },
+  {
+   "id": "ll-11-mcq-13",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "إذا كان محل الالتزام نقودًا فإن المدين يلتزم:",
+   "options": [
+    "بعددها المذكور في العقد",
+    "بقيمتها وقت الوفاء",
+    "بنصفها",
+    "بسعر الذهب"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ١٣٤."
+  },
+  {
+   "id": "ll-11-mcq-14",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ارتفاع قيمة النقود وقت الوفاء بحسب المادة ١٣٤:",
+   "options": [
+    "يزيد الدين",
+    "لا أثر له",
+    "ينقص الدين",
+    "يبطل العقد"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ١٣٤."
+  },
+  {
+   "id": "ll-11-mcq-15",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "المحل المخالف للنظام العام أو الآداب:",
+   "options": [
+    "يصح العقد",
+    "قابل للإبطال",
+    "يبطل العقد",
+    "موقوف"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ١٣٥."
+  },
+  {
+   "id": "ll-11-mcq-16",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "الالتزام الذي لا سبب له:",
+   "options": [
+    "يصح",
+    "قابل للإبطال",
+    "موقوف",
+    "يبطل العقد بحسب المادة ١٣٦"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ١٣٦."
+  },
+  {
+   "id": "ll-11-mcq-17",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "الالتزام بسبب مخالف للنظام العام أو الآداب:",
+   "options": [
+    "يبطل العقد",
+    "يصح العقد",
+    "قابل للإبطال",
+    "موقوف"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ١٣٦."
+  },
+  {
+   "id": "ll-11-mcq-18",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "الأصل أن ينفذ الالتزام:",
+   "options": [
+    "اختيارًا فقط",
+    "جبرًا على المدين",
+    "بحكم الدائن",
+    "بحكم الجار"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ١٩٩ فقرة ١."
+  },
+  {
+   "id": "ll-11-mcq-19",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "الالتزام الطبيعي بحسب المادة ١٩٩ فقرة ٢:",
+   "options": [
+    "ينفذ جبرًا",
+    "باطل",
+    "لا جبر في تنفيذه",
+    "لا وجود له"
+   ],
+   "correct_index": 2,
+   "explanation": "نص الفقرة."
+  },
+  {
+   "id": "ll-11-mcq-20",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "من أدى باختياره التزامًا طبيعيًا:",
+   "options": [
+    "يسترده",
+    "يسترد نصفه",
+    "يسترد بعد سنة",
+    "لا يسترد ما أداه"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ٢٠١."
+  },
+  {
+   "id": "ll-11-mcq-21",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "الالتزام الطبيعي بحسب المادة ٢٠٢:",
+   "options": [
+    "يصلح سببًا لالتزام مدني",
+    "لا يصلح",
+    "باطل",
+    "مؤقت"
+   ],
+   "correct_index": 0,
+   "explanation": "نص المادة."
+  },
+  {
+   "id": "ll-11-mcq-22",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "من يقدر وجود الالتزام الطبيعي عند عدم النص:",
+   "options": [
+    "الدائن",
+    "القاضي",
+    "المدين",
+    "الشاهد"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ٢٠٠."
+  },
+  {
+   "id": "ll-11-mcq-23",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "الالتزامات التي تنشأ مباشرة عن القانون وحده تسري عليها:",
+   "options": [
+    "العرف",
+    "اتفاق الأطراف",
+    "النصوص القانونية التي أنشأتها",
+    "رأي الدائن"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ١٩٨."
+  },
+  {
+   "id": "ll-11-mcq-24",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "الحق العيني سلطة على:",
+   "options": [
+    "شخص معين",
+    "شخصين",
+    "حيوان",
+    "شيء معين"
+   ],
+   "correct_index": 3,
+   "explanation": "هذا تعريفه."
+  },
+  {
+   "id": "ll-11-mcq-25",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الفرق بين الحق الشخصي والحق العيني من حيث الخصائص؟",
+   "options": [
+    "الشخصي نسبي والعيني مطلق",
+    "لا فرق",
+    "الشخصي مطلق والعيني نسبي",
+    "كلاهما نسبي"
+   ],
+   "correct_index": 0,
+   "explanation": "هذا الفرق الذي نقلناه عن المصدر."
+  },
+  {
+   "id": "ll-11-mcq-26",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "كم عنصرًا يلزم لقيام الحق الشخصي؟",
+   "options": [
+    "عنصران",
+    "ثلاثة: دائن ومدين ومحل",
+    "أربعة",
+    "عنصر واحد"
+   ],
+   "correct_index": 1,
+   "explanation": "ذكره المصدر."
+  },
+  {
+   "id": "ll-11-mcq-27",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "كم عنصرًا يلزم لقيام الحق العيني؟",
+   "options": [
+    "ثلاثة",
+    "أربعة",
+    "اثنان: صاحب حق وشيء",
+    "واحد"
+   ],
+   "correct_index": 2,
+   "explanation": "ذكره المصدر."
+  },
+  {
+   "id": "ll-11-mcq-28",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ميزتا الحق العيني بسبب كونه مطلقًا:",
+   "options": [
+    "الجبر والإعذار",
+    "الفسخ والتعويض",
+    "الإبطال والإجازة",
+    "التتبع والأفضلية"
+   ],
+   "correct_index": 3,
+   "explanation": "ذكرهما المصدر."
+  },
+  {
+   "id": "ll-11-mcq-29",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "الالتزام السلبي هو:",
+   "options": [
+    "الامتناع عن عمل",
+    "القيام بعمل",
+    "نقل حق عيني",
+    "دفع نقود"
+   ],
+   "correct_index": 0,
+   "explanation": "هذا مفهومه."
+  },
+  {
+   "id": "ll-11-mcq-30",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "الالتزام الإيجابي هو:",
+   "options": [
+    "الامتناع عن عمل",
+    "نقل حق عيني أو القيام بعمل",
+    "الطبيعي فقط",
+    "الباطل"
+   ],
+   "correct_index": 1,
+   "explanation": "هذا مفهومه."
+  },
+  {
+   "id": "ll-11-mcq-31",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "يعتبر مثالًا على محل غير ممكن:",
+   "options": [
+    "بيع سيارة موجودة",
+    "بيع محصول مستقبل",
+    "بيع سيارة هلكت قبل العقد",
+    "بيع دار معينة"
+   ],
+   "correct_index": 2,
+   "explanation": "المحل مستحيل في ذاته."
+  },
+  {
+   "id": "ll-11-mcq-32",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "يعتبر مثالًا على محل مستقبل جائز:",
+   "options": [
+    "بيع تركة حي",
+    "بيع سيارة هلكت",
+    "بيع شيء محرم",
+    "بيع محصول لم يحصد بعد"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ١٣١ فقرة ١."
+  },
+  {
+   "id": "ll-11-mcq-33",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "إذا لم يكن المحل معينًا بذاته وجب أن يكون معينًا:",
+   "options": [
+    "بنوعه ومقداره",
+    "بلونه فقط",
+    "باسم البائع",
+    "بزمن التسليم"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ١٣٣ فقرة ١."
+  },
+  {
+   "id": "ll-11-mcq-34",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "إذا لم يعين المتعاقدان جودة الشيء ولم يمكن استخلاصها من العرف، يسلم المدين:",
+   "options": [
+    "أحسن صنف",
+    "شيئًا من صنف متوسط",
+    "أردأ صنف",
+    "لا شيء"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ١٣٣ فقرة ٢."
+  },
+  {
+   "id": "ll-11-mcq-35",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "يكفي تعيين المحل بنوعه فقط إذا:",
+   "options": [
+    "كان الثمن مدفوعًا",
+    "كان المبيع كبيرًا",
+    "تضمن العقد ما يستطاع به تعيين مقداره",
+    "وافق القاضي"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ١٣٣ فقرة ٢."
+  },
+  {
+   "id": "ll-11-mcq-36",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "إذا لم يذكر في العقد سبب الالتزام فإن:",
+   "options": [
+    "يبطل العقد",
+    "يفترض سبب غير مشروع",
+    "لا أثر",
+    "يفترض أن له سببًا مشروعًا ما لم يقم الدليل على غير ذلك"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ١٣٧ فقرة ١."
+  },
+  {
+   "id": "ll-11-mcq-37",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "السبب المذكور في العقد يعتبر:",
+   "options": [
+    "السبب الحقيقي حتى يقوم الدليل على ما يخالفه",
+    "غير صحيح",
+    "مؤقتًا",
+    "لا عبرة به"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ١٣٧ فقرة ٢."
+  },
+  {
+   "id": "ll-11-mcq-38",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "إذا قام الدليل على صورية السبب فعلى من يدعي سببًا آخر مشروعًا:",
+   "options": [
+    "لا شيء",
+    "أن يثبت ما يدعيه",
+    "أن يحلف",
+    "أن يسكت"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ١٣٧ فقرة ٢."
+  },
+  {
+   "id": "ll-11-mcq-39",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "الفرق بين المحل والسبب:",
+   "options": [
+    "لا فرق",
+    "المحل لماذا والسبب ماذا",
+    "المحل ما التزم به والسبب لماذا التزم",
+    "كلاهما واحد"
+   ],
+   "correct_index": 2,
+   "explanation": "هذا هو الفرق."
+  },
+  {
+   "id": "ll-11-mcq-40",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "الالتزام الطبيعي يختلف عن المدني بأنه:",
+   "options": [
+    "لا يؤدى",
+    "ينفذ جبرًا",
+    "باطل",
+    "لا جبر في تنفيذه"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ١٩٩."
+  },
+  {
+   "id": "ll-11-mcq-41",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "هل يجوز أن يقوم التزام طبيعي مخالف للنظام العام؟",
+   "options": [
+    "لا بنص المادة ٢٠٠",
+    "نعم",
+    "نعم إن وافق القاضي",
+    "نعم إن وافق الدائن"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ٢٠٠."
+  },
+  {
+   "id": "ll-11-mcq-42",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "الالتزام بنقل الملكية في شيء معين بالذات يملكه الملتزم:",
+   "options": [
+    "لا ينقله",
+    "ينقل الحق من تلقاء نفسه دون إخلال بقواعد التسجيل",
+    "ينقله بالتسليم فقط",
+    "ينقله بالحكم"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ٢٠٤."
+  },
+  {
+   "id": "ll-11-mcq-43",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "الأصل في الالتزام بنقل الملكية أن يتم:",
+   "options": [
+    "بالتسليم فقط",
+    "بالتسجيل فقط",
+    "بقوة الالتزام دون إخلال بالقواعد المتعلقة بالتسجيل",
+    "بحكم"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ٢٠٤."
+  },
+  {
+   "id": "ll-11-mcq-44",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "مثال على الالتزام بعمل:",
+   "options": [
+    "التزام ببيع ملكية",
+    "التزام بالامتناع",
+    "لا شيء",
+    "التزام المؤجر بتسليم العين المؤجرة"
+   ],
+   "correct_index": 3,
+   "explanation": "مثال المصدر."
+  },
+  {
+   "id": "ll-11-mcq-45",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "مثال على الالتزام بالامتناع:",
+   "options": [
+    "التزام الوديع بعدم استعمال الوديعة",
+    "التزام البائع بتسليم المبيع",
+    "التزام المقاول بالبناء",
+    "دفع الثمن"
+   ],
+   "correct_index": 0,
+   "explanation": "مثال المصدر."
+  },
+  {
+   "id": "ll-11-mcq-46",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "الدائنون جميعهم بحسب المادة ٢٣٤:",
+   "options": [
+    "لا ضمان",
+    "متساوون في الضمان إلا من له حق التقدم طبقًا للقانون",
+    "الأقدم يتقدم",
+    "الأكبر يتقدم"
+   ],
+   "correct_index": 1,
+   "explanation": "الفقرة ٢."
+  },
+  {
+   "id": "ll-11-mcq-47",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "التعامل في تركة الحي:",
+   "options": [
+    "مباح دائمًا",
+    "مباح برضاه",
+    "يستثنى منه ما نص عليه القانون",
+    "مباح بإذن القاضي"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ١٣١ فقرة ٢."
+  },
+  {
+   "id": "ll-11-mcq-48",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "هل الالتزام ينشأ من القانون مباشرة؟",
+   "options": [
+    "لا",
+    "لا إلا في العقود",
+    "لا إلا في الجرائم",
+    "نعم، بحسب المادة ١٩٨"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ١٩٨."
+  },
+  {
+   "id": "ll-11-mcq-49",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "من أقرض آخر مبلغًا، فمن الذي يطالب بالسداد؟",
+   "options": [
+    "المدين وحده بحسب نسبية الحق الشخصي",
+    "أي شخص",
+    "الدائن وحده",
+    "الجار"
+   ],
+   "correct_index": 0,
+   "explanation": "الحق الشخصي نسبي."
+  },
+  {
+   "id": "ll-11-mcq-50",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "الذمة المالية للمدين بالنسبة إلى الدائن:",
+   "options": [
+    "غير ضامنة",
+    "ضامنة لوفاء دينه بحسب المادة ٢٣٤",
+    "للدولة",
+    "للجميع"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ٢٣٤."
+  },
+  {
+   "id": "ll-11-mcq-51",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "اتفق محمد مع أخيه على بيع نصيبه من ميراث أبيهما الحي. الحكم؟",
+   "options": [
+    "صحيح",
+    "قابل للإبطال",
+    "باطل بنص المادة ١٣١ فقرة ٢",
+    "موقوف"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ١٣١."
+  },
+  {
+   "id": "ll-11-mcq-52",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "باع شخص محصوله قبل الحصاد. الحكم؟",
+   "options": [
+    "باطل",
+    "قابل للإبطال",
+    "موقوف",
+    "صحيح لأن المحل جاز أن يكون مستقبلًا"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ١٣١ فقرة ١."
+  },
+  {
+   "id": "ll-11-mcq-53",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "باع شخص سيارته وقد هلكت قبل العقد. الحكم؟",
+   "options": [
+    "باطل لاستحالة المحل",
+    "صحيح",
+    "قابل للإبطال",
+    "موقوف"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ١٣٢."
+  },
+  {
+   "id": "ll-11-mcq-54",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "اشترى أحمد عشرة أطنان قمح ولم يتفقا على الجودة ولا عرف يحددها. ماذا يسلم البائع؟",
+   "options": [
+    "أحسن صنف",
+    "صنفًا متوسطًا",
+    "أردأ صنف",
+    "لا شيء"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ١٣٣ فقرة ٢."
+  },
+  {
+   "id": "ll-11-mcq-55",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "اشترى أحمد قمحًا ولم يذكر النوع ولا المقدار ولا ما يمكن به تعيينهما. الحكم؟",
+   "options": [
+    "يصح",
+    "يصح بصنف متوسط",
+    "يبطل العقد لعدم تعيين المحل",
+    "قابل للإبطال"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ١٣٣ فقرة ١."
+  },
+  {
+   "id": "ll-11-mcq-56",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "اقترض شخص ألف جنيه وارتفعت قيمة الجنيه وقت الوفاء. ماذا يرد؟",
+   "options": [
+    "ألفًا ومائتين",
+    "ثمانمائة",
+    "لا شيء",
+    "ألف جنيه بعددها"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ١٣٤."
+  },
+  {
+   "id": "ll-11-mcq-57",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "اتفق شخصان على بيع مخدرات. الحكم؟",
+   "options": [
+    "يبطل العقد لمخالفة المحل للنظام العام أو الآداب",
+    "يصح",
+    "قابل للإبطال",
+    "موقوف"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ١٣٥."
+  },
+  {
+   "id": "ll-11-mcq-58",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "التزم شخص بدفع مبلغ ليرتكب الدائن جريمة. الحكم؟",
+   "options": [
+    "يصح",
+    "يبطل العقد لأن السبب مخالف للنظام العام أو الآداب",
+    "قابل للإبطال",
+    "موقوف"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ١٣٦."
+  },
+  {
+   "id": "ll-11-mcq-59",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "لم يذكر سبب في العقد. من يتحمل إثبات عدم مشروعية السبب؟",
+   "options": [
+    "الدائن",
+    "المدين",
+    "من يدعي ذلك، لأن الأصل افتراض مشروعيته",
+    "القاضي"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ١٣٧ فقرة ١."
+  },
+  {
+   "id": "ll-11-mcq-60",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "ذكر في العقد سبب فتبين أنه صوري. من يثبت أن للالتزام سببًا آخر مشروعًا؟",
+   "options": [
+    "المحكمة",
+    "الدائن دائمًا",
+    "المدين دائمًا",
+    "من يدعي أن للالتزام سببًا آخر مشروعًا"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ١٣٧ فقرة ٢."
+  },
+  {
+   "id": "ll-11-mcq-61",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "مدين أدى باختياره التزامًا طبيعيًا ثم أراد الرجوع. الحكم؟",
+   "options": [
+    "لا يسترد",
+    "يسترد",
+    "يسترد نصفه",
+    "يسترد بحكم"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ٢٠١."
+  },
+  {
+   "id": "ll-11-mcq-62",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "التزام طبيعي يصلح سببًا لـ:",
+   "options": [
+    "التزام باطل",
+    "التزام مدني",
+    "تعويض فقط",
+    "عقد باطل"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ٢٠٢."
+  },
+  {
+   "id": "ll-11-mcq-63",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "هل يجبر المدين على تنفيذ التزام طبيعي؟",
+   "options": [
+    "نعم",
+    "نعم بحكم",
+    "لا بحسب المادة ١٩٩ فقرة ٢",
+    "نعم بإعذار"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ١٩٩."
+  },
+  {
+   "id": "ll-11-mcq-64",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "من يقدر قيام التزام طبيعي عند غياب النص؟",
+   "options": [
+    "الدائن",
+    "المدين",
+    "الأب",
+    "القاضي"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ٢٠٠."
+  },
+  {
+   "id": "ll-11-mcq-65",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "ما موقف القانون من التزام طبيعي مخالف للنظام العام؟",
+   "options": [
+    "لا يجوز قيامه",
+    "يجوز",
+    "يجوز بحكم",
+    "يجوز بإذن"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ٢٠٠."
+  },
+  {
+   "id": "ll-11-mcq-66",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "أي هذه العبارات تصف الحق العيني؟",
+   "options": [
+    "نسبي",
+    "مطلق يحتج به على الكافة",
+    "لا يتتبع",
+    "لا أفضلية"
+   ],
+   "correct_index": 1,
+   "explanation": "ذكره المصدر."
+  },
+  {
+   "id": "ll-11-mcq-67",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "أي هذه العبارات تصف الحق الشخصي؟",
+   "options": [
+    "مطلق",
+    "يتتبع الشيء",
+    "نسبي يحتج به على المدين وحده",
+    "فيه أفضلية"
+   ],
+   "correct_index": 2,
+   "explanation": "ذكره المصدر."
+  },
+  {
+   "id": "ll-11-mcq-68",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "باع شخص عقارًا معينًا يملكه. متى ينتقل الحق دون إخلال بقواعد التسجيل؟",
+   "options": [
+    "بالتسليم فقط",
+    "بالحكم",
+    "بموت البائع",
+    "من تلقاء نفسه بحسب المادة ٢٠٤"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ٢٠٤."
+  },
+  {
+   "id": "ll-11-mcq-69",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "أي هذه من أنواع الالتزام الإيجابي؟",
+   "options": [
+    "التزام البائع بنقل الملكية",
+    "التزام ببيع محل",
+    "التزام بعدم المنافسة",
+    "التزام بالامتناع"
+   ],
+   "correct_index": 0,
+   "explanation": "الإيجابي نقل حق أو قيام بعمل."
+  },
+  {
+   "id": "ll-11-mcq-70",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "الأصل في الالتزام أنه يجبر عليه المدين، واستثناؤه:",
+   "options": [
+    "الالتزام الإيجابي",
+    "الالتزام الطبيعي",
+    "الالتزام السلبي",
+    "الالتزام المدني"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ١٩٩."
+  },
+  {
+   "id": "ll-11-mcq-71",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "يقال: السبب هو المحل. ما التقدير؟",
+   "options": [
+    "صواب",
+    "صواب أحيانًا",
+    "خطأ، فهما ركنان مختلفان",
+    "صواب في العقود"
+   ],
+   "correct_index": 2,
+   "explanation": "المحل ما التزم به والسبب لماذا."
+  },
+  {
+   "id": "ll-11-mcq-72",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "أي الصور صحيحة؟",
+   "options": [
+    "كل ما سبق باطل",
+    "كل ما سبق صحيح",
+    "لا شيء مما سبق",
+    "محل مستقبل جائز، وتعامل في تركة حي باطل، ومحل مستحيل يبطل"
+   ],
+   "correct_index": 3,
+   "explanation": "المواد ١٣١ و١٣٢."
+  },
+  {
+   "id": "ll-11-mcq-73",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "أي المحلات تبطل العقد؟",
+   "options": [
+    "المستحيل في ذاته والمخالف للنظام العام والآداب",
+    "المستقبل",
+    "المعين بنوعه ومقداره",
+    "النقود بعددها"
+   ],
+   "correct_index": 0,
+   "explanation": "المواد ١٣٢ و١٣٥."
+  },
+  {
+   "id": "ll-11-mcq-74",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "أي الجمل تفسر المادة ١٣٣؟",
+   "options": [
+    "يكفي أي تعيين",
+    "المحل غير المعين بذاته يجب تعيينه بنوعه ومقداره وإلا بطل العقد، ويكفي النوع إذا أمكن تعيين المقدار",
+    "لا يشترط تعيين",
+    "التعيين بالقيمة"
+   ],
+   "correct_index": 1,
+   "explanation": "نص المادة."
+  },
+  {
+   "id": "ll-11-mcq-75",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "اقترض محمد ألف جنيه ثم انخفضت قيمة الجنيه. أي القولين أدق؟",
+   "options": [
+    "يرد أكثر",
+    "يرد أقل",
+    "يرد ألف جنيه بعددها ولا أثر لانخفاض القيمة بحسب المادة ١٣٤",
+    "يرد بالذهب"
+   ],
+   "correct_index": 2,
+   "explanation": "نص المادة."
+  },
+  {
+   "id": "ll-11-mcq-76",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "ما أثر المادة ٢٠٢ على الالتزام الطبيعي؟",
+   "options": [
+    "لا أثر",
+    "يبطل العقد",
+    "يبطل الدين",
+    "الالتزام الطبيعي يصلح سببًا لالتزام مدني"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ٢٠٢."
+  },
+  {
+   "id": "ll-11-mcq-77",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "ما الصحيح عن المادة ١٣٧؟",
+   "options": [
+    "يفترض أن لكل التزام لم يذكر له سبب سببًا مشروعًا، والمذكور يعتبر الحقيقي حتى يثبت العكس",
+    "يبطل كل التزام لم يذكر سببه",
+    "لا يعتد بالسبب المذكور",
+    "السبب غير لازم"
+   ],
+   "correct_index": 0,
+   "explanation": "نص المادة."
+  },
+  {
+   "id": "ll-11-mcq-78",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "أي هذه الجمل خاطئة؟",
+   "options": [
+    "الالتزام الطبيعي يصلح سببًا لالتزام مدني",
+    "الالتزام الطبيعي يجبر عليه المدين",
+    "من أدى التزامًا طبيعيًا لا يسترده",
+    "لا يقوم التزام طبيعي يخالف النظام العام"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ١٩٩ فقرة ٢."
+  },
+  {
+   "id": "ll-11-mcq-79",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "ما الأثر المترتب على المادة ٢٠٤؟",
+   "options": [
+    "يلزم التسجيل دائمًا لنقل الحق",
+    "لا ينقل الحق",
+    "ينقل الالتزام بنقل الملكية الحق من تلقاء نفسه في شيء معين بالذات يملكه الملتزم دون إخلال بقواعد التسجيل",
+    "ينقل الحق بالحكم"
+   ],
+   "correct_index": 2,
+   "explanation": "نص المادة."
+  },
+  {
+   "id": "ll-11-mcq-80",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "ما العلاقة بين الالتزام والذمة المالية؟",
+   "options": [
+    "لا علاقة",
+    "الالتزام هو الذمة",
+    "الذمة هي الالتزام",
+    "الالتزام جانب سلبي في ذمة المدين وجانب إيجابي في ذمة الدائن"
+   ],
+   "correct_index": 3,
+   "explanation": "هذا ربط بين الدرس الثامن وهذا الدرس."
+  },
+  {
+   "id": "ll-11-mcq-81",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "أي الأمثلة هي التزام بنقل حق عيني؟",
+   "options": [
+    "التزام البائع بنقل ملكية سيارة إلى المشتري",
+    "التزام الأجير بالعمل",
+    "التزام المودع",
+    "التزام بعدم المنافسة"
+   ],
+   "correct_index": 0,
+   "explanation": "مثال على نقل حق عيني."
+  },
+  {
+   "id": "ll-11-mcq-82",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أي أنواع محل الالتزام يعد التزامًا بعمل؟",
+   "options": [
+    "نقل ملكية المبيع",
+    "أداء الأجير للعمل المتفق عليه",
+    "عدم المنافسة",
+    "لا شيء"
+   ],
+   "correct_index": 1,
+   "explanation": "الأجير يلتزم بعمل."
+  },
+  {
+   "id": "ll-11-mcq-83",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أي العبارات تصف الدائن في قرض محمد لخالد؟",
+   "options": [
+    "خالد",
+    "لا أحد",
+    "محمد لأنه صاحب الحق في الرد",
+    "الجار"
+   ],
+   "correct_index": 2,
+   "explanation": "المقرض هو الدائن."
+  },
+  {
+   "id": "ll-11-mcq-84",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أي العبارات تصف المدين في قرض محمد لخالد؟",
+   "options": [
+    "محمد",
+    "لا أحد",
+    "الجار",
+    "خالد لأنه ملتزم بالرد"
+   ],
+   "correct_index": 3,
+   "explanation": "المقترض هو المدين."
+  },
+  {
+   "id": "ll-11-mcq-85",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أي مما يأتي محل الالتزام في قرض النقود؟",
+   "options": [
+    "رد المبلغ",
+    "اسم المقترض",
+    "موطن المقرض",
+    "عمر المقرض"
+   ],
+   "correct_index": 0,
+   "explanation": "المحل ما يلتزم به المدين."
+  },
+  {
+   "id": "ll-11-mcq-86",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "هل يشترط وجود سبب للالتزام بحسب المادة ١٣٦؟",
+   "options": [
+    "لا",
+    "نعم وإلا بطل العقد",
+    "لا إن كان مكتوبًا",
+    "لا إن كان شفويًا"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ١٣٦."
+  },
+  {
+   "id": "ll-11-mcq-87",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما حكم تعيين محل الالتزام بنوعه فقط دون مقداره؟",
+   "options": [
+    "لا يكفي أبدًا",
+    "يكفي دائمًا",
+    "يكفي إذا تضمن العقد ما يستطاع به تعيين المقدار",
+    "يبطل العقد دائمًا"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ١٣٣ فقرة ٢."
+  },
+  {
+   "id": "ll-11-mcq-88",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أي المواد تتعلق بالالتزام الطبيعي؟",
+   "options": [
+    "١٣١ و١٣٢",
+    "١٣٦ و١٣٧",
+    "٢٣٤ فقط",
+    "١٩٩ و٢٠٠ و٢٠١ و٢٠٢"
+   ],
+   "correct_index": 3,
+   "explanation": "هذه نصوصه."
+  },
+  {
+   "id": "ll-11-mcq-89",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "مصطلح الحق الشخصي مرادف عند أكثر الفقهاء:",
+   "options": [
+    "للالتزام من جهة الدائن",
+    "للحق العيني",
+    "للملكية",
+    "للحيازة"
+   ],
+   "correct_index": 0,
+   "explanation": "ذكره المصدر."
+  },
+  {
+   "id": "ll-11-mcq-90",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما حكم محل التزام يخالف الآداب العامة؟",
+   "options": [
+    "العقد صحيح",
+    "العقد باطل",
+    "قابل للإبطال",
+    "موقوف"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ١٣٥."
+  },
+  {
+   "id": "ll-11-tf-01",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "الالتزام رابطة قانونية بين دائن ومدين.",
+   "correct": true,
+   "explanation": "هذا تعريفه."
+  },
+  {
+   "id": "ll-11-tf-02",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "الدائن هو من عليه الالتزام.",
+   "correct": false,
+   "explanation": "هو صاحب الحق."
+  },
+  {
+   "id": "ll-11-tf-03",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "المدين هو من عليه الالتزام.",
+   "correct": true,
+   "explanation": "تعريفه."
+  },
+  {
+   "id": "ll-11-tf-04",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "أركان الالتزام الدائن والمدين والمحل.",
+   "correct": true,
+   "explanation": "ذكرناها."
+  },
+  {
+   "id": "ll-11-tf-05",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "يجوز أن يكون محل الالتزام شيئًا مستقبلًا.",
+   "correct": true,
+   "explanation": "المادة ١٣١ فقرة ١."
+  },
+  {
+   "id": "ll-11-tf-06",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "التعامل في تركة إنسان حي باطل.",
+   "correct": true,
+   "explanation": "المادة ١٣١ فقرة ٢."
+  },
+  {
+   "id": "ll-11-tf-07",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "إذا استحال المحل في ذاته بطل العقد.",
+   "correct": true,
+   "explanation": "المادة ١٣٢."
+  },
+  {
+   "id": "ll-11-tf-08",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "إذا خالف المحل النظام العام أو الآداب بطل العقد.",
+   "correct": true,
+   "explanation": "المادة ١٣٥."
+  },
+  {
+   "id": "ll-11-tf-09",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "الالتزام الذي لا سبب له يبطل العقد.",
+   "correct": true,
+   "explanation": "المادة ١٣٦."
+  },
+  {
+   "id": "ll-11-tf-10",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "الالتزام الطبيعي لا جبر في تنفيذه.",
+   "correct": true,
+   "explanation": "المادة ١٩٩ فقرة ٢."
+  },
+  {
+   "id": "ll-11-tf-11",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "لا يسترد المدين ما أداه باختياره وفاء لالتزام طبيعي.",
+   "correct": true,
+   "explanation": "المادة ٢٠١."
+  },
+  {
+   "id": "ll-11-tf-12",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "الالتزام الطبيعي يصلح سببًا لالتزام مدني.",
+   "correct": true,
+   "explanation": "المادة ٢٠٢."
+  },
+  {
+   "id": "ll-11-tf-13",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "القاضي يقدر وجود الالتزام الطبيعي عند عدم النص.",
+   "correct": true,
+   "explanation": "المادة ٢٠٠."
+  },
+  {
+   "id": "ll-11-tf-14",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "الأصل أن ينفذ الالتزام جبرًا.",
+   "correct": true,
+   "explanation": "المادة ١٩٩ فقرة ١."
+  },
+  {
+   "id": "ll-11-tf-15",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "أموال المدين جميعها ضامنة للوفاء بديونه.",
+   "correct": true,
+   "explanation": "المادة ٢٣٤."
+  },
+  {
+   "id": "ll-11-tf-16",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "الحق العيني نسبي.",
+   "correct": false,
+   "explanation": "هو مطلق."
+  },
+  {
+   "id": "ll-11-tf-17",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الحق الشخصي مطلق.",
+   "correct": false,
+   "explanation": "هو نسبي."
+  },
+  {
+   "id": "ll-11-tf-18",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "للحق العيني ميزتا التتبع والأفضلية.",
+   "correct": true,
+   "explanation": "ذكره المصدر."
+  },
+  {
+   "id": "ll-11-tf-19",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الالتزام بالامتناع عن عمل التزام سلبي.",
+   "correct": true,
+   "explanation": "تعريفه."
+  },
+  {
+   "id": "ll-11-tf-20",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الالتزام بنقل حق عيني التزام سلبي.",
+   "correct": false,
+   "explanation": "إيجابي."
+  },
+  {
+   "id": "ll-11-tf-21",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "إذا كان المحل نقودًا لزم المدين برد قيمتها وقت الوفاء.",
+   "correct": false,
+   "explanation": "المادة ١٣٤: بعددها."
+  },
+  {
+   "id": "ll-11-tf-22",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "ارتفاع قيمة النقود لا يؤثر في مقدار الدين.",
+   "correct": true,
+   "explanation": "المادة ١٣٤."
+  },
+  {
+   "id": "ll-11-tf-23",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "إذا لم يتفق المتعاقدان على الجودة ولم يمكن استخلاصها يسلم المدين صنفًا متوسطًا.",
+   "correct": true,
+   "explanation": "المادة ١٣٣ فقرة ٢."
+  },
+  {
+   "id": "ll-11-tf-24",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "يكفي تعيين المحل بنوعه إذا تضمن العقد ما يمكن به تعيين مقداره.",
+   "correct": true,
+   "explanation": "المادة ١٣٣ فقرة ٢."
+  },
+  {
+   "id": "ll-11-tf-25",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "إذا لم يكن المحل معينًا بذاته وجب تعيينه بنوعه ومقداره وإلا كان العقد باطلًا.",
+   "correct": true,
+   "explanation": "المادة ١٣٣ فقرة ١."
+  },
+  {
+   "id": "ll-11-tf-26",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "كل التزام لم يذكر له سبب في العقد يفترض أن سببه غير مشروع.",
+   "correct": false,
+   "explanation": "يفترض أن له سببًا مشروعًا."
+  },
+  {
+   "id": "ll-11-tf-27",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "السبب المذكور في العقد هو السبب الحقيقي حتى يقوم الدليل على خلافه.",
+   "correct": true,
+   "explanation": "المادة ١٣٧ فقرة ٢."
+  },
+  {
+   "id": "ll-11-tf-28",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "يجوز أن يقوم التزام طبيعي مخالف للنظام العام.",
+   "correct": false,
+   "explanation": "المادة ٢٠٠."
+  },
+  {
+   "id": "ll-11-tf-29",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الالتزامات التي تنشأ مباشرة عن القانون تسري عليها النصوص التي أنشأتها.",
+   "correct": true,
+   "explanation": "المادة ١٩٨."
+  },
+  {
+   "id": "ll-11-tf-30",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الدائنون العاديون متساوون في الضمان إلا من له حق التقدم.",
+   "correct": true,
+   "explanation": "المادة ٢٣٤ فقرة ٢."
+  },
+  {
+   "id": "ll-11-tf-31",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الالتزام بنقل الملكية ينقل الحق من تلقاء نفسه في شيء معين بالذات يملكه الملتزم دون إخلال بقواعد التسجيل.",
+   "correct": true,
+   "explanation": "المادة ٢٠٤."
+  },
+  {
+   "id": "ll-11-tf-32",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "المحل هو ما التزم به المدين.",
+   "correct": true,
+   "explanation": "تعريفه."
+  },
+  {
+   "id": "ll-11-tf-33",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "السبب هو المحل.",
+   "correct": false,
+   "explanation": "لا يتحدان."
+  },
+  {
+   "id": "ll-11-tf-34",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الحق العيني سلطة مباشرة على شيء.",
+   "correct": true,
+   "explanation": "تعريفه."
+  },
+  {
+   "id": "ll-11-tf-35",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الحق الشخصي يحتج به على الكافة.",
+   "correct": false,
+   "explanation": "يحتج به على المدين."
+  },
+  {
+   "id": "ll-11-tf-36",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "ينفذ الالتزام الطبيعي جبرًا.",
+   "correct": false,
+   "explanation": "لا جبر فيه."
+  },
+  {
+   "id": "ll-11-tf-37",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الحق الشخصي من جهة الدائن هو الالتزام من جهة المدين.",
+   "correct": true,
+   "explanation": "وجهان لعملة واحدة."
+  },
+  {
+   "id": "ll-11-tf-38",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "بيع نصيب الشخص من تركة حي صحيح إذا رضي.",
+   "correct": false,
+   "explanation": "باطل ولو كان برضاه."
+  },
+  {
+   "id": "ll-11-tf-39",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "يجوز للمدين استرداد ما أداه لالتزام طبيعي بعد سنة.",
+   "correct": false,
+   "explanation": "لا يسترد."
+  },
+  {
+   "id": "ll-11-tf-40",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "بيع سيارة هلكت قبل العقد باطل لاستحالة المحل.",
+   "correct": true,
+   "explanation": "المادة ١٣٢."
+  },
+  {
+   "id": "ll-11-tf-41",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "بيع محصول لم يحصد بعد باطل لأن المحل مستقبل.",
+   "correct": false,
+   "explanation": "يجوز."
+  },
+  {
+   "id": "ll-11-tf-42",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "يشترط تعيين المحل بنوعه ومقداره إذا لم يعين بذاته.",
+   "correct": true,
+   "explanation": "المادة ١٣٣."
+  },
+  {
+   "id": "ll-11-tf-43",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "لا عبرة بالعرف في تحديد الجودة بحسب المادة ١٣٣.",
+   "correct": false,
+   "explanation": "يستخلص من العرف."
+  },
+  {
+   "id": "ll-11-tf-44",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "يفترض القانون أن لكل التزام سببًا مشروعًا ما لم يقم الدليل على غير ذلك.",
+   "correct": true,
+   "explanation": "المادة ١٣٧."
+  },
+  {
+   "id": "ll-11-tf-45",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "إذا ثبت صورية السبب المذكور فعلى من يدعي سببًا آخر مشروعًا إثباته.",
+   "correct": true,
+   "explanation": "المادة ١٣٧ فقرة ٢."
+  },
+  {
+   "id": "ll-11-tf-46",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "يجبر المدين على الالتزام الطبيعي بنص المادة ١٩٩.",
+   "correct": false,
+   "explanation": "لا جبر."
+  },
+  {
+   "id": "ll-11-tf-47",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "القاضي لا يملك تقدير الالتزام الطبيعي.",
+   "correct": false,
+   "explanation": "يقدره عند عدم النص."
+  },
+  {
+   "id": "ll-11-tf-48",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "التزام البائع بنقل الملكية التزام إيجابي.",
+   "correct": true,
+   "explanation": "نقل حق عيني."
+  },
+  {
+   "id": "ll-11-tf-49",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "عقد على محل مخالف للآداب العامة يصح إذا رضي الطرفان.",
+   "correct": false,
+   "explanation": "يبطل."
+  },
+  {
+   "id": "ll-11-tf-50",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "الالتزام الذي سببه مخالف للنظام العام يبطل العقد.",
+   "correct": true,
+   "explanation": "المادة ١٣٦."
+  },
+  {
+   "id": "ll-11-tf-51",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "التزام المقاول ببناء التزام بامتناع.",
+   "correct": false,
+   "explanation": "هو التزام بعمل."
+  },
+  {
+   "id": "ll-11-tf-52",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "التزام الوديع بعدم استعمال الوديعة التزام سلبي.",
+   "correct": true,
+   "explanation": "امتناع."
+  },
+  {
+   "id": "ll-11-tf-53",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "ارتفاع قيمة النقود وقت الوفاء يزيد الدين بحسب المادة ١٣٤.",
+   "correct": false,
+   "explanation": "لا أثر."
+  },
+  {
+   "id": "ll-11-tf-54",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "المحل الممكن والمعين والمشروع هي شروط محل الالتزام بحسب المواد ١٣٢ و١٣٣ و١٣٥.",
+   "correct": true,
+   "explanation": "مجمل النصوص."
+  },
+  {
+   "id": "ll-11-tf-55",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "السبب غير المشروع أو انعدام السبب يبطل العقد.",
+   "correct": true,
+   "explanation": "المادة ١٣٦."
+  },
+  {
+   "id": "ll-11-tf-56",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "الالتزام الطبيعي لا يصلح سببًا لالتزام مدني.",
+   "correct": false,
+   "explanation": "المادة ٢٠٢."
+  },
+  {
+   "id": "ll-11-tf-57",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "ما أداه المدين طائعًا لالتزام طبيعي يسترده إذا ندم.",
+   "correct": false,
+   "explanation": "المادة ٢٠١."
+  },
+  {
+   "id": "ll-11-tf-58",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "الالتزام بنقل الملكية ينقل الحق بقوة الالتزام في شيء معين مملوك للملتزم دون إخلال بقواعد التسجيل.",
+   "correct": true,
+   "explanation": "المادة ٢٠٤."
+  },
+  {
+   "id": "ll-11-tf-59",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "يعتبر الدائن والمدين والمحل أركان الالتزام.",
+   "correct": true,
+   "explanation": "ذكرناها في الشرح."
+  },
+  {
+   "id": "ll-11-tf-60",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "لا يمنع القانون أن يكون المحل التزامًا بامتناع.",
+   "correct": true,
+   "explanation": "الامتناع عن عمل نوع من أنواع المحل."
+  }
+ ]
+}

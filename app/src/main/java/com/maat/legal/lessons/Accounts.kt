@@ -1,0 +1,71 @@
+package com.maat.legal.lessons
+
+import android.content.Context
+
+/**
+ * Who this account is, as last read from the cloud: the admin (one fixed email), an approved teacher,
+ * and whether the admin suspended it. The answers are cached on the device so the screens do not wait for the network.
+ * The Firestore rules are what enforce all of it; this cache only decides what the app shows.
+ */
+object Accounts {
+    private fun prefs(c: Context) = c.applicationContext.getSharedPreferences("maat_account", Context.MODE_PRIVATE)
+
+    /**
+     * الأدمن هو اللي عنده مستند صلاحية في Firestore، والكاش بيحتفظ بالإجابة علشان التطبيق يشتغل أوفلاين.
+     * The admin is whoever holds a permission document in Firestore; the cache keeps the answer so the app works offline.
+     */
+    fun isAdmin(c: Context, uid: String?): Boolean = uid != null &&prefs(c).getBoolean("admin_$uid", false)
+
+    /** الدور محفوظ كمان بالإيميل، علشان الشاشات اللي معاها إيميل بس تعرف مين الأدمن. */
+    /** The role is also cached by email, so screens that only hold an email still know the admin. */
+    private fun isAdminEmail(c: Context, email: String?): Boolean =
+        email != null && prefs(c).getBoolean("admin_email_" + email.lowercase(), false)
+
+    fun isTeacher(c: Context, email: String?): Boolean =
+        isAdminEmail(c, email) || (email != null && prefs(c).getBoolean("teacher_" +email.lowercase(), false))
+
+    fun isSuspended(c: Context, uid: String): Boolean = prefs(c).getBoolean("suspended_$uid", false)
+
+    /**
+     * النوع من الكاش، والمذكر هو الاحتياطي لما المستند قديم أو ناقص أو مفيش حساب.
+     * The gender from the cache, with the masculine as the fallback when the document is old,
+     * missing the field, or there is no account at all.
+     */
+    fun gender(c: Context, uid: String?): String {
+        if (uid == null) return "male"
+        return when (prefs(c).getString("gender_$uid", null)) {
+            "female" -> "female"
+            else -> "male"
+        }
+    }
+
+    /** "pending", "rejected", "approved" or null when no request was filed. */
+    fun requestStatus(c: Context, uid: String): String? = prefs(c).getString("request_$uid", null)
+
+    fun store(c: Context, user: SignedInUser, s: AccountState) {
+        prefs(c).edit()
+            .putBoolean("suspended_${user.uid}", s.suspended)
+            .putBoolean("admin_${user.uid}", s.admin)
+            .putBoolean("admin_email_" + user.email.lowercase(), s.admin)
+            .putBoolean("teacher_" + user.email.lowercase(), s.approvedTeacher)
+            // النوع بيتكتب بس لما المستند فيه قيمة، عشان مستند قديم من غير النوع ميمسحش آخر قيمة معروفة.
+            // The gender is written only when the document carries one, so an old document without it
+            // never wipes the last known value.
+            .apply { if (s.gender.isNotEmpty()) putString("gender_${user.uid}", s.gender) }
+            .apply { if (s.requestStatus == null) remove("request_${user.uid}") else putString("request_${user.uid}", s.requestStatus) }
+            .apply()
+    }
+
+    /** Registers the account in the users collection, then reads its state. Quiet when offline or when a call fails. */
+    fun sync(c: Context, done: (() -> Unit)? = null) {
+        val backend = SubmissionService.backend
+        val user = backend.currentUser()
+        if (user == null || !SubmissionService.isOnline(c)) { done?.invoke(); return }
+        backend.registerUser(user) {
+            backend.fetchAccount(user) { r ->
+                r.onSuccess { store(c, user, it) }
+                done?.invoke()
+            }
+        }
+    }
+}

@@ -1,0 +1,198 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // The admin is one fixed, verified account. Nobody becomes admin by registering.
+    function signedIn() { return request.auth != null; }
+    // الدور بييجي من مستند صلاحية محمي: محدش بيكتبه من التطبيق، وبيتعمل مرة من لوحة Firebase.
+    // The role comes from a protected permission document: no client writes it, it is created once in the Firebase console.
+    function admin() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/roles/$(request.auth.uid))
+        && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.admin == true;
+    }
+    // A teacher is the admin, or an account whose email the admin approved (a document in "teachers").
+    function isTeacher() {
+      return admin() || (signedIn()
+        && request.auth.token.email_verified == true
+        &&exists(/databases/$(database)/documents/teachers/$(request.auth.token.email.lower())));
+    }
+    // A suspended student (flag set by the admin on users/{uid}) cannot write submissions.
+    function notSuspended() {
+      return !(exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        &&get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('suspended', false) == true);
+    }
+
+    // مستند الصلاحية: صاحبه بس بيقراه، ومحدش بيكتبه من التطبيق خالص.
+    // The permission document: only its owner reads it, and no client writes it at all.
+    match /roles/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // One document per student per lesson, id = uid_lessonId.
+    match /submissions/{docId} {
+      // resource == null: the app asks for a lesson document that may not exist yet; that read must return empty, not an error.
+      allow read: if signedIn() && (resource == null || resource.data.userId ==request.auth.uid);
+      allow read: if isTeacher();
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid &&notSuspended()
+        && !request.resource.data.keys().hasAny(['feedback', 'essayScore', 'gradedAt', 'gradedBy']);
+      allow update: if
+        (signedIn() && resource.data.userId == request.auth.uid && notSuspended()
+          && request.resource.data.userId == request.auth.uid
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['feedback', 'essayScore', 'gradedAt', 'gradedBy']))
+        || (isTeacher()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['feedback', 'essayScore', 'gradedAt', 'gradedBy']));
+      allow delete: if admin();
+    }
+
+    // One document per registered account, written by the app at every sign-in.
+    // A student can write only their own identity fields; only the admin can set "suspended".
+    match /users/{uid} {
+      // Teachers read the list to choose assignment recipients; only the admin changes or deletes.
+      allow read: if signedIn() && (request.auth.uid == uid || isTeacher());
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'gender', 'birthdate', 'blind', 'governorate', 'university', 'faculty', 'createdAt', 'lastSeen']);
+      allow update: if
+        (signedIn() && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['email', 'name', 'gender', 'birthdate', 'blind', 'governorate', 'university', 'faculty', 'lastSeen']))
+        || (admin() &&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['suspended']));
+      allow delete: if admin();
+
+      // إعدادات المستخدم: هو بس بيقرا ويكتب، ومحدش تاني، ومفيش حذف غير للأدمن.
+      // The user's settings: only the owner reads or writes them, and only the admin deletes.
+      match /settings/{doc} {
+        allow read: if signedIn() && request.auth.uid == uid;
+        allow create, update: if signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(
+            ['language', 'governorate', 'university', 'faculty', 'theme', 'app_theme', 'font_step', 'font_family', 'font_weight', 'updatedAt']
+          );
+        allow delete: if admin();
+      }
+    }
+
+    // A teacher request: the student files it as pending, only the admin can approve or reject.
+    match /teacherRequests/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || admin());
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'status', 'createdAt']);
+      // After a rejection the student may ask again (the request returns to pending), nothing else.
+      allow update: if admin()
+        || (signedIn() && request.auth.uid == uid && resource.data.status == 'rejected'
+            && request.resource.data.status == 'pending'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'name', 'createdAt']));
+      allow delete: if admin();
+    }
+
+    // Approved teacher emails (document id = lower-case email). Only the admin writes; an account can read its own.
+    match /teachers/{emailId} {
+      allow read: if signedIn() && (admin() || request.auth.token.email.lower() == emailId);
+      allow write: if admin();
+    }
+
+    // Assignments: a teacher creates and deletes them; a student reads only the ones that list their uid.
+    match /assignments/{id} {
+      allow read: if isTeacher() || (signedIn() && request.auth.uid in resource.data.assignedTo);
+      allow create, update, delete: if isTeacher();
+    }
+
+    // A student's "done" mark for an articles assignment: one document, id =assignmentId_uid, only for an assignment given to them.
+    match /assignmentDone/{docId} {
+      // A document that does not exist yet reads as null, so the student gets "not done" instead of an error.
+      allow read: if isTeacher() || (signedIn() && (resource == null || resource.data.uid ==request.auth.uid));
+      allow create, update: if signedIn() && notSuspended()
+        && request.resource.data.uid == request.auth.uid
+        && docId == request.resource.data.assignmentId + '_' + request.auth.uid
+        && request.resource.data.keys().hasOnly(['assignmentId', 'uid', 'email', 'doneAt'])
+        && request.auth.uid in get(/databases/$(database)/documents/assignments/$(request.resource.data.assignmentId)).data.assignedTo;
+      allow delete: if isTeacher();
+    }
+
+    // Published corrections to the bundled law text: one public document, written by the admin only.
+    match /lawUpdates/{docId} {
+      allow read: if signedIn();
+      allow write: if admin();
+    }
+
+    // Lectures: a teacher publishes and deletes; every signed-in account lists them and reads the audio chunks.
+    match /lectures/{lectureId} {
+      allow read: if signedIn();
+      allow write: if isTeacher();
+      match /chunks/{index} {
+        allow read: if signedIn();
+        allow write: if isTeacher();
+      }
+    }
+
+    // الرسائل: كل رسالة ليها طرفين، وصندوق المعلمين مفتوح للمعلمين بس. القارئ بيعلّم المقروء بس.
+    // Messages: each one has two sides, and the teachers' inbox is open to teachers only. A reader
+    // can only set the read mark.
+    match /messages/{id} {
+      function side() {
+        return signedIn() && (request.auth.uid in resource.data.participants
+          || (isTeacher() && resource.data.get('toRole', '') == 'teacher'));
+      }
+      allow read: if side();
+      allow create: if signedIn() && notSuspended()
+        && request.resource.data.fromUid == request.auth.uid
+        && request.resource.data.keys().hasOnly(
+          ['threadId', 'participants', 'fromUid', 'fromEmail', 'fromName', 'toUid', 'toEmail', 'lessonId', 'body', 'sentAt', 'fromTeacher', 'toRole']
+        );
+      allow update: if side() &&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readAt']);
+      allow delete: if admin();
+    }
+
+    // دليل الطلبة: الاسم والكلية والجامعة بس، بيقراه أي حساب داخل، وصاحبه بس بيكتبه.
+    // The student directory: name, faculty and university only, read by any signed-in account and
+    // written by its owner alone.
+    match /directory/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'faculty', 'university']);
+      allow delete: if admin() || (signedIn() && request.auth.uid == uid);
+    }
+    // الصداقة: مستند واحد للطرفين، بيقراه ويعدّ له طرفيها بس، والحالة بس هي اللي بتتغير.
+    // Friendship: one document for both sides, read and changed only by its two sides, and only the
+    // status changes.
+    match /connections/{id} {
+      function mine() { return signedIn() && (request.auth.uid == resource.data.a || request.auth.uid == resource.data.b); }
+      allow read: if mine();
+      allow create: if signedIn() && notSuspended()
+        && request.resource.data.requestedBy == request.auth.uid
+        && (request.auth.uid == request.resource.data.a || request.auth.uid ==request.resource.data.b)
+        && request.resource.data.keys().hasOnly(['a', 'b', 'status', 'requestedBy', 'createdAt']);
+      allow update: if mine() &&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+      allow delete: if mine() || admin();
+    }
+
+    // المتابعة: صف واحد لكل متابعة، بيكتبه المتابع بس، وبيتقرا عشان الأعداد تبان.
+    // Following: one row per follow, written by the follower alone, read so counts can show.
+    match /follows/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && notSuspended()
+        && request.resource.data.follower == request.auth.uid
+        && request.resource.data.keys().hasOnly(['follower', 'followee', 'createdAt']);
+      allow delete: if signedIn() && resource.data.follower == request.auth.uid;
+      allow update: if false;
+    }
+
+    // The in-app error log: any signed-in account may file a report; only the admin reads them.
+    match /errorReports/{reportId} {
+      allow create: if signedIn();
+      allow read, update, delete: if admin();
+    }
+
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -17,8 +17,8 @@ import com.maat.legal.util.ArabicTextNormalizer
  * Offline store for Ma'at.
  *
  * Two kinds of tables live here:
- *  - static content (laws, articles, memo_templates, legal_cases) rebuilt from assets
- *  - user data (favorites, saved_memos) which must survive every content re-seed
+ * - static content (laws, articles, memo_templates, legal_cases) rebuilt from assets
+ * - user data (favorites, saved_memos) which must survive every content re-seed
  *
  * Search is a normalized LIKE, not FTS: Arabic needs substring matching
  * ("تظلم" must find "التظلمات"), which token-based FTS cannot do. Do not add an
@@ -217,6 +217,37 @@ class LegalDatabaseHelper private constructor(context: Context) :
         return out
     }
 
+    /** Every law with its real article count, for the "text is not in the app yet" check. */
+    fun getAllLaws(): List<LawDocument> {
+        val out = ArrayList<LawDocument>()
+        readableDatabase.rawQuery(
+            "SELECT l.law_id, l.law_title, l.hierarchy_level, l.hierarchy_label, l.last_updated, " +
+                "l.instrument, l.section, l.section_order, l.total_articles, " +
+                "(SELECT COUNT(*) FROM articles a WHERE a.law_id = l.law_id), l.source_note, " +
+                "l.source_url, l.source_official, l.last_verified_at, l.status_line, l.status_warn, l.notices, l.verification " +
+                "FROM laws l ORDER BY l.section_order ASC, l.law_title ASC",
+            null
+        ).use { c ->
+            while (c.moveToNext()) {
+                out.add(
+                    LawDocument(
+                        lawId = c.getString(0), lawTitle = c.getString(1),
+                        hierarchyLevel = c.getInt(2), hierarchyLabel = c.getString(3),
+                        lastUpdated = c.getString(4), instrument = c.getString(5),
+                        section = c.getString(6), sectionOrder = c.getInt(7),
+                        totalArticles = c.getInt(8), articleCount = c.getInt(9),
+                        sourceNote = c.getString(10),
+                        sourceUrl = c.getString(11), sourceOfficial = c.getInt(12),
+                        lastVerifiedAt = c.getString(13), statusLine = c.getString(14),
+                        statusWarn = c.getInt(15) == 1, notices = c.getString(16),
+                        verification = c.getString(17)
+                    )
+                )
+            }
+        }
+        return out
+    }
+
     /** law_id -> (article rows, section) as stored, for the self-check in the loader. */
     fun storedLawState(): Map<String, Pair<Int, String>> {
         val out = HashMap<String, Pair<Int, String>>()
@@ -249,7 +280,6 @@ class LegalDatabaseHelper private constructor(context: Context) :
             return if (c.moveToFirst()) c.getInt(0) else 0
         }
     }
-
     // ------------------------------------------------------------- articles
 
     /**
@@ -258,8 +288,18 @@ class LegalDatabaseHelper private constructor(context: Context) :
      */
     fun searchArticles(query: String?, lawId: String?, limit: Int = 200): List<LawArticle> {
         val text = (query ?: "").trim()
-        val normalized = ArabicTextNormalizer.normalize(text)
-        val numberKey = ArabicTextNormalizer.articleNumberSearchKey(text)
+        val ref = com.maat.legal.util.ArticleReference.parse(text)
+        val refLaws = if (ref != null && ref.lawWords.isNotEmpty()) {
+            com.maat.legal.util.ArticleReference.matchLaws(ref.lawWords, lawTitles())
+        } else emptyList()
+        // A number with a law name that is one of ours goes straight to that article.
+        // رقم مادة لوحده مع قانون مطلوب بيروح على المادة نفسها على طول، مش بحث نصي.
+        // An article number on its own with a law asked for goes straight to that article.
+        val direct = ref != null && (refLaws.isNotEmpty() || (lawId != null &&ref.lawWords.isEmpty()))
+        val numberKey = ref?.key ?: ArabicTextNormalizer.articleNumberSearchKey(text)
+        // A number on its own (maybe with "مادة" and glue words) searches by the number.
+        // A number beside real words keeps the words too: "الحبس 3 سنوات" is a topic search.
+        val normalized = if (ref != null && ref.lawWords.isEmpty()) ref.number else ArabicTextNormalizer.normalize(text)
 
         val where = StringBuilder()
         val args = ArrayList<String>()
@@ -267,7 +307,15 @@ class LegalDatabaseHelper private constructor(context: Context) :
         // The whole search block must be wrapped in ONE outer pair of parentheses.
         // Without it SQL applies AND before OR, so "AND law_id = ?" would filter only
         // the last OR branch and rows from other laws would leak into a filtered search.
-        if (normalized.isNotEmpty()) {
+        if (direct) {
+            // «مكرر» و«مكررًا» رقم واحد: الملف بيرقّم بالمكرر بالتنوين، والقارئ بيكتبه من غيره.
+            // "مكرر" and "مكررًا" are the same number: the file numbers with the tanween, the reader types without it.
+            val laws = if (refLaws.isNotEmpty()) refLaws else listOf(lawId!!)
+            where.append("((a.article_number_search = ? OR a.article_number_search = ? || 'ا') AND a.law_id IN (" + laws.joinToString(",") { "?" } + "))")
+            args.add(ref!!.key)
+            args.add(ref!!.key)
+            args.addAll(laws)
+        } else if (normalized.isNotEmpty()) {
             val like = "%$normalized%"
             where.append("((a.normalized_text LIKE ? OR a.normalized_chapter LIKE ?")
             args.add(like)
@@ -275,6 +323,40 @@ class LegalDatabaseHelper private constructor(context: Context) :
             if (numberKey.isNotEmpty()) {
                 where.append(" OR a.article_number_search LIKE ?")
                 args.add("%$numberKey%")
+            }
+            if (ref == null || ref.lawWords.isNotEmpty()) {
+                // Every word, anywhere in the article, in any order: "نائبا يعين" finds "يعين نائبا".
+                // Punctuation, a missing or extra ال, and word order no longer matter.
+                // A letter held too long ("الموووت") matches its collapsed form ("الموت") as well.
+                val words = searchWords(normalized)
+                if (words.size >= 2) {
+                    where.append(" OR (")
+                    words.forEachIndexed { i, w ->
+                        if (i > 0) where.append(" AND ")
+                        val variants = ArabicTextNormalizer.repeatedLetterVariants(w)
+                        if (variants.isNotEmpty()) {
+                            where.append("(")
+                            where.append("a.normalized_text LIKE ?")
+                            args.add("%$w%")
+                            for (v in variants) {
+                                where.append(" OR a.normalized_text LIKE ?")
+                                args.add("%$v%")
+                            }
+                            where.append(")")
+                        } else {
+                            where.append("a.normalized_text LIKE ?")
+                            args.add("%$w%")
+                        }
+                    }
+                    where.append(")")
+                } else if (words.size == 1) {
+                    // One word only: the whole-query LIKE above needs the exact spelling, so a
+                    // lengthened letter gets its own branch or the misspelling finds nothing.
+                    for (v in ArabicTextNormalizer.repeatedLetterVariants(words[0])) {
+                        where.append(" OR a.normalized_text LIKE ?")
+                        args.add("%$v%")
+                    }
+                }
             }
             appendSynonyms(where, args, text, "a.")
             where.append("))")
@@ -289,23 +371,42 @@ class LegalDatabaseHelper private constructor(context: Context) :
 
         // An exact article-number match ("53", "المادة 53") is hoisted above every
         // row whose body merely contains that number.
-        val exactNumberKey = if (ArabicTextNormalizer.looksLikeArticleNumber(text)) numberKey else ""
+        val exactNumberKey = if (ref != null) numberKey else ""
         val orderBy: String
         if (exactNumberKey.isNotEmpty()) {
             orderBy = "ORDER BY CASE WHEN a.article_number_search = ? THEN 0 ELSE 1 END, " +
                 "l.hierarchy_level ASC, l.law_title ASC, a.sort_order ASC "
-            args.add(exactNumberKey)   // added in SQL text order, after the WHERE args
+            args.add(exactNumberKey) // added in SQL text order, after the WHERE args
         } else {
             orderBy = "ORDER BY l.hierarchy_level ASC, l.law_title ASC, a.sort_order ASC "
         }
 
         val sql = "SELECT a.id, a.law_id, l.law_title, a.article_number, a.chapter, a.text, a.sort_order, " +
-            "a.marker, a.note, a.amendment_text, l.status_line, l.status_warn, l.source_official, l.verification, l.last_verified_at, a.amend_history " +
+            "a.marker, a.note, a.amendment_text, l.status_line, l.status_warn, l.source_official, l.verification, l.last_verified_at, a.amend_history, l.source_url " +
             "FROM articles a JOIN laws l ON l.law_id = a.law_id " +
             "WHERE $where " + orderBy + "LIMIT ?"
         args.add(limit.toString())
 
         return mapArticles(readableDatabase.rawQuery(sql, args.toTypedArray()))
+    }
+
+    private fun lawTitles(): List<Pair<String, String>> {
+        val out = ArrayList<Pair<String, String>>()
+        readableDatabase.rawQuery("SELECT law_id, law_title || ' ' || instrument FROM laws", null).use { c ->
+            while (c.moveToNext()) out.add(c.getString(0) to c.getString(1))
+        }
+        return out
+    }
+
+    /** Query words worth matching: punctuation off, a leading ال off, question and filler words dropped. */
+    private fun searchWords(normalized: String): List<String> {
+        val all = normalized.split(Regex("[^\\u0621-\\u064A0-9]+")).filter { it.isNotEmpty() }
+        val kept = all.filter { it !in com.maat.legal.util.SmartSearch.STOP_WORDS }
+        // "يعرض عليه" keeps one word once the filler is dropped; ANDing what is left must
+        // still use both words, or the two-word lookup finds nothing.
+        return (if (kept.size >= 2 || all.size <= 1) kept else all)
+            .map { if (it.startsWith("ال") && it.length > 4) it.substring(2) else it }
+            .filter { it.length >= 2 }.distinct().take(8)
     }
 
     /** Adds OR branches for the formal terms behind colloquial wording; offline, from the bundled asset. */
@@ -368,7 +469,8 @@ class LegalDatabaseHelper private constructor(context: Context) :
                         lawSourceOfficial = c.getInt(12),
                         lawVerification = c.getString(13),
                         lastVerifiedAt = c.getString(14),
-                        amendmentHistory = c.getString(15)
+                        amendmentHistory = c.getString(15),
+                        lawSourceUrl = c.getString(16)
                     )
                 )
             }
@@ -409,12 +511,183 @@ class LegalDatabaseHelper private constructor(context: Context) :
         // Joined on (law_id, article_number), not on the article id, so favorites
         // survive a content re-seed that renumbers every article row.
         val sql = "SELECT a.id, a.law_id, l.law_title, a.article_number, a.chapter, a.text, a.sort_order, " +
-            "a.marker, a.note, a.amendment_text, l.status_line, l.status_warn, l.source_official, l.verification, l.last_verified_at, a.amend_history " +
+            "a.marker, a.note, a.amendment_text, l.status_line, l.status_warn, l.source_official, l.verification, l.last_verified_at, a.amend_history, l.source_url " +
             "FROM favorites f " +
             "JOIN articles a ON a.law_id = f.law_id AND a.article_number = f.article_number " +
             "JOIN laws l ON l.law_id = a.law_id " +
             "ORDER BY f.saved_at DESC"
         return mapArticles(readableDatabase.rawQuery(sql, null))
+    }
+
+    // ----------------------------------------------------------- personal notes
+
+    /** Notes are user data like favorites: keyed by (law, article number), so a content re-seed never loses them. */
+    private fun ensureNotes() {
+        writableDatabase.execSQL(
+            "CREATE TABLE IF NOT EXISTS article_notes (" +
+                "law_id TEXT NOT NULL, article_number TEXT NOT NULL, note TEXT NOT NULL, updated_at INTEGER NOT NULL, " +
+                "PRIMARY KEY(law_id, article_number))"
+        )
+    }
+
+    fun getNote(lawId: String, articleNumber: String): String {
+        ensureNotes()
+        readableDatabase.rawQuery(
+            "SELECT note FROM article_notes WHERE law_id = ? AND article_number = ?", arrayOf(lawId, articleNumber)
+        ).use { c -> return if (c.moveToFirst()) c.getString(0) else "" }
+    }
+
+    /** Saves the note; an empty note deletes it. */
+    fun setNote(lawId: String, articleNumber: String, note: String) {
+        ensureNotes()
+        val text = note.trim()
+        if (text.isEmpty()) {
+            writableDatabase.delete("article_notes", "law_id = ? AND article_number = ?", arrayOf(lawId, articleNumber))
+            return
+        }
+        val v = ContentValues().apply {
+            put("law_id", lawId); put("article_number", articleNumber); put("note", text); put("updated_at", System.currentTimeMillis())
+        }
+        writableDatabase.insertWithOnConflict("article_notes", null, v, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+    /** Articles that carry a note, newest note first. */
+    fun getNotedArticles(): List<LawArticle> {
+        ensureNotes()
+        val sql = "SELECT a.id, a.law_id, l.law_title, a.article_number, a.chapter, a.text, a.sort_order, " +
+            "a.marker, a.note, a.amendment_text, l.status_line, l.status_warn, l.source_official, l.verification, l.last_verified_at, a.amend_history, l.source_url " +
+            "FROM article_notes n " +
+            "JOIN articles a ON a.law_id = n.law_id AND a.article_number = n.article_number " +
+            "JOIN laws l ON l.law_id = a.law_id ORDER BY n.updated_at DESC"
+        return mapArticles(readableDatabase.rawQuery(sql, null))
+    }
+
+    // ------------------------------------------------------- law text updates
+
+    private fun ensureUpdates() {
+        writableDatabase.execSQL(
+            "CREATE TABLE IF NOT EXISTS article_updates (" +
+                "law_id TEXT NOT NULL, " +
+                "article_number TEXT NOT NULL, " +
+                "text TEXT NOT NULL, " +
+                "version INTEGER NOT NULL DEFAULT 0, " +
+                "PRIMARY KEY(law_id, article_number))"
+        )
+    }
+
+    /**
+     * Writes corrected article text into the live rows, so search, favorites,
+     * notes and every screen see the new text without any other change.
+     * An article the bundled content does not have is added only when the
+     * payload says which chapter it belongs to and the law itself exists.
+     * @return how many articles were written
+     */
+    fun applyLawUpdate(version: Int, items: List<com.maat.legal.data.LawUpdate.Item>): Int {
+        ensureUpdates()
+        val db = writableDatabase
+        var applied = 0
+        db.beginTransaction()
+        try {
+            for (item in items) {
+                val values = ContentValues().apply {
+                    put("text", item.text)
+                    put("normalized_text", ArabicTextNormalizer.normalize(item.text))
+                }
+                var changed = db.update(
+                    "articles", values,
+                    "law_id = ? AND article_number = ?",
+                    arrayOf(item.lawId, item.articleNumber)
+                )
+                if (changed == 0 && item.chapter.isNotBlank() && lawExists(item.lawId)) {
+                    val order = if (item.sortOrder >= 0) item.sortOrder else nextSortOrder(item.lawId)
+                    val row = ContentValues().apply {
+                        put("law_id", item.lawId)
+                        put("article_number", item.articleNumber)
+                        put("article_number_search", ArabicTextNormalizer.articleNumberSearchKey(item.articleNumber))
+                        put("chapter", item.chapter)
+                        put("text", item.text)
+                        put("normalized_text", ArabicTextNormalizer.normalize(item.text))
+                        put("normalized_chapter", ArabicTextNormalizer.normalize(item.chapter))
+                        put("sort_order", order)
+                    }
+                    changed = if (db.insert("articles", null, row) > 0) 1 else 0
+                }
+                if (changed > 0) {
+                    db.insertWithOnConflict(
+                        "article_updates", null,
+                        ContentValues().apply {
+                            put("law_id", item.lawId)
+                            put("article_number", item.articleNumber)
+                            put("text", item.text)
+                            put("version", version)
+                        },
+                        SQLiteDatabase.CONFLICT_REPLACE
+                    )
+                    applied++
+                }
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        return applied
+    }
+
+    /** True when the text of this article came from a published correction. */
+    fun hasArticleUpdate(lawId: String, articleNumber: String): Boolean {
+        ensureUpdates()
+        readableDatabase.rawQuery(
+            "SELECT 1 FROM article_updates WHERE law_id = ? AND article_number = ? LIMIT 1",
+            arrayOf(lawId, articleNumber)
+        ).use { c -> return c.moveToNext() }
+    }
+
+    /**
+     * Puts the stored corrections back after a re-seed replaced the article rows.
+     * @return how many articles were restored
+     */
+    fun applyStoredUpdates(): Int {
+        ensureUpdates()
+        val rows = ArrayList<Triple<String, String, String>>()
+        readableDatabase.rawQuery("SELECT law_id, article_number, text FROM article_updates", null).use { c ->
+            while (c.moveToNext()) rows.add(Triple(c.getString(0), c.getString(1), c.getString(2)))
+        }
+        if (rows.isEmpty()) return 0
+        val db = writableDatabase
+        var applied = 0
+        db.beginTransaction()
+        try {
+            for ((lawId, number, text) in rows) {
+                val values = ContentValues().apply {
+                    put("text", text)
+                    put("normalized_text", ArabicTextNormalizer.normalize(text))
+                }
+                applied += db.update("articles", values, "law_id = ? AND article_number = ?", arrayOf(lawId, number))
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        return applied
+    }
+
+    private fun lawExists(lawId: String): Boolean {
+        readableDatabase.rawQuery("SELECT 1 FROM laws WHERE law_id = ? LIMIT 1", arrayOf(lawId)).use { c ->
+            return c.moveToNext()
+        }
+    }
+
+    private fun nextSortOrder(lawId: String): Int {
+        readableDatabase.rawQuery("SELECT COALESCE(MAX(sort_order), 0) + 1 FROM articles WHERE law_id = ?", arrayOf(lawId)).use { c ->
+            return if (c.moveToNext()) c.getInt(0) else 1
+        }
+    }
+
+    /** One article by its law and number, or null when the content no longer has it. */
+    fun getArticleByNumber(lawId: String, articleNumber: String): LawArticle? {
+        val sql = "SELECT a.id, a.law_id, l.law_title, a.article_number, a.chapter, a.text, a.sort_order, " +
+            "a.marker, a.note, a.amendment_text, l.status_line, l.status_warn, l.source_official, l.verification, l.last_verified_at, a.amend_history, l.source_url " +
+            "FROM articles a JOIN laws l ON l.law_id = a.law_id WHERE a.law_id = ? AND a.article_number = ? LIMIT 1"
+        return mapArticles(readableDatabase.rawQuery(sql, arrayOf(lawId, articleNumber))).firstOrNull()
     }
 
     // ------------------------------------------------------- memo templates
@@ -455,7 +728,6 @@ class LegalDatabaseHelper private constructor(context: Context) :
     }
 
     fun getTemplate(templateId: String): MemoTemplate? = getTemplates(null).firstOrNull { it.templateId == templateId }
-
     // ---------------------------------------------------------- saved memos
 
     fun saveMemo(memo: SavedMemo): Long {
@@ -584,7 +856,7 @@ class LegalDatabaseHelper private constructor(context: Context) :
         const val DB_VERSION = 6
 
         /** Bump together with the bundled assets to trigger a one-time re-seed. */
-        const val CONTENT_VERSION = 9
+        const val CONTENT_VERSION = 11
 
         @Volatile
         private var instance: LegalDatabaseHelper? = null

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A clean surface, not a sheet of paper: a soft neutral fill, one hairline, no texture or frame. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="?attr/maatCard" />
-    <stroke android:width="1dp" android:color="?attr/maatStroke" />
-    <corners android:radius="14dp" />
+    <solid android:color="?attr/maatSurface" />
+    <stroke android:width="1dp" android:color="?attr/maatCardLine" />
+    <corners android:radius="16dp" />
 </shape>

@@ -10,16 +10,20 @@ import kotlin.math.ln
  * writes, summarises or rewords legal text.
  *
  * Pipeline, identical for documents and queries:
- *  1. ArabicTextNormalizer.normalize (tashkeel, tatweel, alef/hamza/yaa/taa forms, digits)
- *  2. tokenize on anything that is not an Arabic letter or digit
- *  3. drop stopwords (question words, particles, pronouns)
- *  4. light stemming: strip one or two prefixes (ال وال بال كال فال لل و ب ل ك ف) and one
- *     suffix (ات ون ين ان ها هم ه ي), only while at least 3 letters remain
+ * 1. ArabicTextNormalizer.normalize (tashkeel, tatweel, alef/hamza/yaa/taa forms, digits)
+ * 2. tokenize on anything that is not an Arabic letter or digit
+ * 3. drop stopwords (question words, particles, pronouns)
+ * 4. light stemming: strip one or two prefixes (ال وال بال كال فال لل و ب ل ك ف) and one
+ * suffix (ات ون ين ان ها هم ه ي), only while at least 3 letters remain
  * Ranking: BM25 (k1 1.2, b 0.75) over article text plus chapter heading (heading counted twice),
  * scaled by how many of the query terms were found, plus boosts for a law-name match, an
  * article-number match and a consecutive-word match.
  */
-class SmartSearch(articles: List<LawArticle>, private val synonyms: SynonymExpander? = null) {
+class SmartSearch(
+    articles: List<LawArticle>,
+    private val synonyms: SynonymExpander? = null,
+    private val questions: QuestionIndex? = null
+) {
 
     data class Hit(val article: LawArticle, val score: Double)
 
@@ -48,14 +52,23 @@ class SmartSearch(articles: List<LawArticle>, private val synonyms: SynonymExpan
     }
 
     fun search(query: String, limit: Int = 20): List<Hit> {
+        // "الماده 41 قانون عقوبات" is an address, not a bag of words: the number, the
+        // instruction words and the law name each play a different part.
+        val ref = ArticleReference.parse(query)
         val rawTokens = tokens(query)
-        val digitTokens = rawTokens.filter { it.all { c -> c in '0'..'9' } }
-        val wantsMukarar = rawTokens.contains(MUKARRAR)
-        val baseWords = rawTokens.filter { it !in digitTokens && !(it == MUKARRAR && digitTokens.isNotEmpty()) }
+        val digitTokens = if (ref != null) listOf(ref.number) else rawTokens.filter { it.all { c -> c in '0'..'9' } }
+        val wantsMukarar = rawTokens.contains(MUKARRAR) || (ref != null && ref.key !=ref.number)
+        val baseWords = (if (ref != null) ref.lawWords
+            else rawTokens.filter { it !in digitTokens && !(it == MUKARRAR &&digitTokens.isNotEmpty()) })
             .filter { it !in STOP }
             .map { stem(it) }
             .filter { it.length >= 2 }
             .distinct()
+        // Laws whose title carries the law words, so the exact article in them ranks first.
+        val refLawIds: Set<String>? = if (ref != null && ref.lawWords.isNotEmpty()) {
+            ArticleReference.matchLaws(ref.lawWords, docs.map { it.article.lawId to it.article.lawTitle }.distinct())
+                .toSet().ifEmpty { null }
+        } else null
         // Colloquial wording: add the formal terms, and drop query words no article contains.
         val extra = (synonyms?.expand(query) ?: emptyList())
             .flatMap { it.split(" ") }.filter { it !in STOP }.map { stem(it) }.filter { it.length >= 2 }
@@ -68,13 +81,23 @@ class SmartSearch(articles: List<LawArticle>, private val synonyms: SynonymExpan
         val steer = if (contentWords.isNotEmpty()) lawWords else emptyList()
         if (words.isEmpty() && digitTokens.isEmpty()) return emptyList()
 
+        // A letter held too long ("الموووت") is one typing slip, not another word: the plausible
+        // intended spellings count as the same term when articles actually contain them.
+        val variants: List<List<String>> = words.map { w ->
+            val vs = ArabicTextNormalizer.repeatedLetterVariants(w).filter { (df[it] ?: 0) > 0 }
+            if (vs.isEmpty()) listOf(w) else listOf(w) + vs
+        }
         val n = docs.size.toDouble()
+        // أسئلة بنك الأسئلة: السؤال اللي بيطابق استعلام المستخدم بيرفع المادة اللي هو مربوط بيها.
+        // Question-bank wording: a question that matches the query lifts the article it points to.
+        val questionScores = questions?.scores(query).orEmpty()
         val out = ArrayList<Hit>()
         for (d in docs) {
             var bm = 0.0
             var matched = 0
-            for (w in words) {
-                val f = d.tf[w] ?: continue
+            for (i in words.indices) {
+                val f = variants[i].firstNotNullOfOrNull { d.tf[it] } ?: continue
+                val w = variants[i].first { d.tf[it] != null }
                 matched++
                 val dfw = (df[w] ?: 1).toDouble()
                 val idf = ln(1.0 + (n - dfw + 0.5) / (dfw + 0.5))
@@ -104,13 +127,22 @@ class SmartSearch(articles: List<LawArticle>, private val synonyms: SynonymExpan
                 if (d.numberKey == exact) score += 25.0
                 else if (d.numberKey == other) score += 8.0
             }
+            // Number plus a law name that resolves: that article, in that law, is the answer.
+            if (refLawIds != null && ref != null && d.article.lawId in refLawIds &&d.numberKey == ref.key) score += 1000.0
+            // تعزيز السؤال جايز يخلي مادة ملهاش تطابق نصي تدخل النتيجة، وده المقصود: الطالب بيسأل
+            // بكلامه، والسؤال في البنك هو اللي بيوصّله للمادة.
+            // The question boost may bring in an article with no textual match, which is the point:
+            // the student asks in their own words and the bank's question leads to the article.
+            if (questionScores.isNotEmpty()) {
+                val qb = questionScores[d.article.lawId + "|" + d.article.articleNumber.trim()]
+                if (qb != null) score += 6.0 * qb
+            }
             if (score > 0.0) out.add(Hit(d.article, score))
         }
         out.sortWith(compareByDescending<Hit> { it.score }
             .thenBy { it.article.lawTitle }.thenBy { it.article.sortOrder })
         return if (out.size > limit) out.subList(0, limit) else out
     }
-
     companion object {
         private const val K1 = 1.2
         private const val B = 0.75
@@ -118,6 +150,7 @@ class SmartSearch(articles: List<LawArticle>, private val synonyms: SynonymExpan
         private val SPLIT = Regex("[^\\u0621-\\u064A0-9]+")
 
         // Stored in normalized form (alef, yaa, haa unified).
+        val STOP_WORDS: Set<String> get() = STOP
         private val STOP: Set<String> = ("في من على الي عن ان او ما ماذا هل هو هي هم هن هذا هذه ذلك تلك الذي التي الذين اللذان " +
             "كل بعد قبل ثم كما لا لم لن قد كان كانت يكون تكون عند حتي اذا اذ اي كيف متي لماذا اين مع بين ضد دون " +
             "غير بل لكن او ام ايضا فقط هناك هنا نحن انا انت انتم الي لدي له لها لهم به بها بهم فيه فيها منه منها عليه عليها " +
@@ -139,11 +172,11 @@ class SmartSearch(articles: List<LawArticle>, private val synonyms: SynonymExpan
                 for (p in PREFIXES) {
                     // single-letter prefixes only on longer words so short words survive
                     val min = if (p.length == 1) 5 else 3
-                    if (w.startsWith(p) && w.length - p.length >= min) { w = w.substring(p.length); break }
+                    if (w.startsWith(p) && w.length - p.length >= min) { w =w.substring(p.length); break }
                 }
             }
             for (s in SUFFIXES) {
-                if (w.endsWith(s) && w.length - s.length >= 3) { w = w.substring(0, w.length - s.length); break }
+                if (w.endsWith(s) && w.length - s.length >= 3) { w = w.substring(0, w.length -s.length); break }
             }
             return w
         }

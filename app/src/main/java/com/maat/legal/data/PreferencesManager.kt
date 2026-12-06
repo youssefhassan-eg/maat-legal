@@ -34,10 +34,28 @@ class PreferencesManager(context: Context) {
             else -> 1.0f
         }
 
+    /** The article read last, as "lawId|articleNumber", so the app can offer a way back to it. */
+    var lastRead: String
+        get() = prefs.getString("last_read", "") ?: ""
+        set(value) = prefs.edit().putString("last_read", value).apply()
+
+    /** Version of the published law-text correction already applied, 0 when none. */
+    var lawUpdateVersion: Int
+        get() = prefs.getInt(KEY_LAW_UPDATE_VERSION, 0)
+        set(value) = prefs.edit().putInt(KEY_LAW_UPDATE_VERSION, value).apply()
     /** Set once the very first seed has completed, so a failed seed is retried. */
     var hasSeeded: Boolean
         get() = prefs.getBoolean(KEY_SEEDED, false)
         set(value) = prefs.edit().putBoolean(KEY_SEEDED, value).apply()
+
+    /**
+     * Fingerprint of the static tables as they were written by the last seed, prefixed with the
+     * app version that wrote them. Comparing it with the tables on disk is one small query, so the
+     * startup check no longer has to re-parse every bundled law file to know the content is intact.
+     */
+    var seedManifest: String
+        get() = prefs.getString(KEY_SEED_MANIFEST, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_SEED_MANIFEST, value).apply()
 
     private companion object {
         const val PREF_NAME = "maat_prefs"
@@ -45,6 +63,8 @@ class PreferencesManager(context: Context) {
         const val KEY_AD_FREE = "is_ad_free_user"
         const val KEY_FONT_SCALE = "font_scale"
         const val KEY_SEEDED = "has_seeded"
+        const val KEY_SEED_MANIFEST = "seed_manifest"
+        const val KEY_LAW_UPDATE_VERSION = "law_update_version"
 
         const val FONT_NORMAL = "normal"
         const val FONT_LARGE = "large"

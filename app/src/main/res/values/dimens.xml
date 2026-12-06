@@ -2,7 +2,24 @@
 <resources>
     <dimen name="touch_min">56dp</dimen>
     <dimen name="screen_padding">16dp</dimen>
-    <dimen name="text_heading">22sp</dimen>
+    <dimen name="text_heading">21sp</dimen>
     <dimen name="text_body">18sp</dimen>
     <dimen name="text_secondary">16sp</dimen>
+    <dimen name="space_4">4dp</dimen>
+    <dimen name="space_8">8dp</dimen>
+    <dimen name="space_12">12dp</dimen>
+    <dimen name="space_16">16dp</dimen>
+    <dimen name="space_24">24dp</dimen>
+    <dimen name="space_32">32dp</dimen>
+    <dimen name="text_display">26sp</dimen>
+    <dimen name="text_title">20sp</dimen>
+    <dimen name="text_subtitle">17sp</dimen>
+    <dimen name="text_caption">14sp</dimen>
+    <dimen name="card_padding">16dp</dimen>
+    <dimen name="corner">16dp</dimen>
+    <dimen name="corner_small">10dp</dimen>
+    <dimen name="stroke_width">1dp</dimen>
+    <dimen name="empty_vertical">48dp</dimen>
+    <dimen name="search_min">48dp</dimen>
+    <dimen name="list_bottom_pad">88dp</dimen>
 </resources>

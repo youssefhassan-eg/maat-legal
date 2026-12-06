@@ -40,7 +40,6 @@ object LessonRepository {
             })
         }
     }
-
     fun lesson(context: Context, lessonId: String): Lesson? = try {
         val base = parse(read(context, "lessons/$lessonId.json"))
         // The question bank file is the single source for the exam; without it the lesson's own items are used.
@@ -57,11 +56,12 @@ object LessonRepository {
             val q = b.getJSONObject(i)
             val id = q.optString("id", "q$i")
             val explanation = q.getString("explanation")
+            val level = q.optString("difficulty", "")
             if (q.optString("type") == "true_false" || q.has("statement")) {
-                BankQuestion(id, true, q.optString("statement", q.optString("question")), TF_LABELS, if (q.getBoolean("correct")) 0 else 1, explanation)
+                BankQuestion(id, true, q.optString("statement", q.optString("question")), TF_LABELS, if (q.getBoolean("correct")) 0 else 1, explanation, level)
             } else {
                 val o = q.getJSONArray("options")
-                BankQuestion(id, false, q.getString("question"), (0 until o.length()).map { o.getString(it) }, q.getInt("correct_index"), explanation)
+                BankQuestion(id, false, q.getString("question"), (0 until o.length()).map { o.getString(it) }, q.getInt("correct_index"), explanation, level)
             }
         }
     }

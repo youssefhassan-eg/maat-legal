@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- قالب فاتح بهدوء: نفس البطاقة مع لمسة ذهبية، للشروحات اللي جنب القالب القوي. -->
+<!-- A quietly lighter tile: the same card with a gold touch, for text beside a strong tile. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="?attr/maatSelected" />
+    <stroke android:width="1dp" android:color="?attr/maatStroke" />
+    <corners android:radius="18dp" />
+</shape>

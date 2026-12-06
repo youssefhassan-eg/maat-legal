@@ -1,0 +1,203 @@
+package com.maat.legal.ui
+
+import android.os.Bundle
+import androidx.compose.ui.platform.ComposeView
+import com.maat.legal.R
+import com.maat.legal.lessons.Accounts
+import com.maat.legal.lessons.Connection
+import com.maat.legal.lessons.SignedInUser
+import com.maat.legal.lessons.StudentCard
+import com.maat.legal.lessons.SubmissionService
+import com.maat.legal.ui.compose.ContactsActions
+import com.maat.legal.ui.compose.ContactsScreen
+import com.maat.legal.ui.compose.ContactsUiState
+import com.maat.legal.ui.compose.MaatTheme
+import com.maat.legal.ui.compose.PersonRowUi
+
+/**
+ * قسم تواصل الطلاب: زمايله، وطلب صداقة، وقبول أو رفض، ومتابعة. الاسم والكلية بس هما اللي بيبانوا
+ * لغير صاحب الحساب؛ مفيش بريد ولا بيانات تانية.
+ *
+ * The student-contact section: classmates, a friend request, accepting or rejecting, and following.
+ * Only the name and faculty are shown to anyone else; no address, no other data.
+ */
+class ContactsActivity : BaseActivity() {
+
+    internal lateinit var uiState: ContactsUiState
+    internal lateinit var actions: ContactsActions
+
+    private var me: SignedInUser? = null
+    private var directory: List<StudentCard> = emptyList()
+    private var connections: List<Connection> = emptyList()
+    private var following: Set<String> = emptySet()
+    private var stopConnections: (() -> Unit)? = null
+    private var stopFollowing: (() -> Unit)? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        title = getString(R.string.contacts_title)
+        uiState = ContactsUiState(
+            requestsHeading = getString(R.string.contacts_requests),
+            friendsHeading = getString(R.string.contacts_friends),
+            followingHeading = getString(R.string.contacts_following),
+            directoryHeading = getString(R.string.contacts_directory),
+            emptyLine = getString(R.string.contacts_empty),
+            searchHint = getString(R.string.contacts_search_hint),
+            acceptLabel = getString(R.string.contacts_accept),
+            rejectLabel = getString(R.string.contacts_reject),
+            addLabel = getString(R.string.contacts_add),
+            followLabel = getString(R.string.contacts_follow),
+            unfollowLabel = getString(R.string.contacts_unfollow),
+            listedLabel = getString(R.string.contacts_listed),
+            listedHint = getString(R.string.contacts_listed_hint),
+            listedOnLabel = getString(R.string.contacts_listed_on),
+            listedOffLabel = getString(R.string.contacts_listed_off),
+            emptyNoSearch = getString(R.string.contacts_empty_all)
+        )
+        actions = Actions()
+        setContentView(ComposeView(this).also { view ->
+            view.setContent { MaatTheme { ContactsScreen(uiState, actions) } }
+        })
+        val user = SubmissionService.backend.currentUser()
+        me = user
+        if (user == null) { uiState.status = getString(R.string.msg_signed_out); return }
+        // الظهور في الدليل باختيار الطالب، والافتراضي مقفول: مفيش اسم بيتنشر من غير موافقته.
+        // The directory listing is the student's own choice and off by default: no name is published
+        // without their consent.
+        uiState.listed = com.maat.legal.data.SettingsStore.listedInDirectory(this)
+        if (uiState.listed) publishCard(user)
+        stopConnections = SubmissionService.backend.watchMyConnections(user.uid) { r ->
+            runOnUiThread { r.fold({ connections = it; render() }, { uiState.status =getString(R.string.contacts_load_failed, com.maat.legal.lessons.failureCode(it)) }) }
+        }
+        stopFollowing = SubmissionService.backend.watchFollowing(user.uid) { r ->
+            runOnUiThread { r.fold({ following = it; render() }, { }) }
+        }
+        loadDirectory()
+    }
+
+    /**
+     * بينشر بطاقتي: الاسم والكلية والجامعة بس، من الإعدادات المحفوظة على الجهاز.
+     * Publishes my card: name, faculty and university only, from the settings saved on the device.
+     */
+    private fun publishCard(user: SignedInUser) {
+        val settings = try { com.maat.legal.data.SettingsStore.load(this) } catch (e:Throwable) { null }
+        SubmissionService.backend.publishDirectoryCard(
+            user,
+            faculty = settings?.faculty.orEmpty(),
+            university = settings?.university.orEmpty()
+        ) { }
+    }
+
+    private fun loadDirectory() {
+        SubmissionService.backend.listDirectory { r ->
+            runOnUiThread {
+                r.fold({ directory = it; render() }, { uiState.status =getString(R.string.contacts_load_failed, com.maat.legal.lessons.failureCode(it)) })
+            }
+        }
+    }
+
+    private fun card(uid: String): StudentCard? = directory.firstOrNull { it.uid == uid }
+
+    private fun person(uid: String, tag: String): PersonRowUi {
+        val c = card(uid)
+        val name = c?.name?.takeIf { it.isNotBlank() } ?: getString(R.string.contacts_no_name)
+        // «خريج» بيتقري بكلمة في لغة الواجهة بدل الكود المخزّن.
+        // "Graduate" is read in the interface's language instead of the stored code.
+        val uni = if (com.maat.legal.data.Universities.isGraduate(c?.university.orEmpty())) {
+            getString(R.string.university_graduate)
+        } else c?.university.orEmpty()
+        val line = listOf(c?.faculty.orEmpty(), uni).filter { it.isNotBlank() }.joinToString(" · ")
+        return PersonRowUi(uid = uid, name = name, line = line, tag = tag)
+    }
+
+    /** بيرتّب اللي الشاشة بتعرضه من العلاقات والدليل. / Builds what the screen shows from the relations and the directory. */
+    private fun render() {
+        val myUid = me?.uid.orEmpty()
+        uiState.requests = connections
+            .filter { it.status == Connection.PENDING && it.requestedBy != myUid }
+            .map { person(it.otherThan(myUid), "request") }
+        uiState.friends = connections
+            .filter { it.status == Connection.FRIENDS }
+            .map { person(it.otherThan(myUid), "friend") }
+        // الصديق مش بيتكرر في «بتتابعهم»: ظاهر في «أصدقائي» وخلاص.
+        // A friend is not repeated under "following": they are already under friends.
+        val friendUids = connections.filter { it.status == Connection.FRIENDS }.map { it.otherThan(myUid) }.toSet()
+        uiState.following = following.filter { it !in friendUids }.map { person(it, "following") }
+        uiState.results = results()
+    }
+
+    /** البحث: بالاسم أو الكلية، ومن غيري أنا ومن غير أصدقائي. / Search by name or faculty, minus me and my friends. */
+    private fun results(): List<PersonRowUi> {
+        val myUid = me?.uid.orEmpty()
+        val q = uiState.search.trim()
+        val friendUids = connections.filter { it.status == Connection.FRIENDS }.map { it.otherThan(myUid) }.toSet()
+        val pending = connections.filter { it.status == Connection.PENDING }.map { it.otherThan(myUid) }.toSet()
+        return directory
+            .filter { it.uid != myUid && it.uid !in friendUids && it.uid !in pending }
+            .filter { q.isEmpty() || it.name.contains(q, true) || it.faculty.contains(q, true) || it.university.contains(q, true) }
+            .sortedBy { it.name }
+            .map { person(it.uid, "result") }
+    }
+
+    private inner class Actions : ContactsActions {
+        override fun onSearchChange(text: String) {
+            uiState.search = text
+            uiState.results = results()
+        }
+
+        override fun onAccept(uid: String) {
+            val c = connections.firstOrNull { it.otherThan(me?.uid.orEmpty()) == uid &&it.status == Connection.PENDING } ?: return
+            SubmissionService.backend.respondToConnection(c.id, true) { r ->
+                runOnUiThread { uiState.status = getString(if (r.isSuccess) R.string.contacts_accepted else R.string.contacts_action_failed) }
+            }
+        }
+
+        override fun onReject(uid: String) {
+            val c = connections.firstOrNull { it.otherThan(me?.uid.orEmpty()) == uid &&it.status == Connection.PENDING } ?: return
+            SubmissionService.backend.respondToConnection(c.id, false) { r ->
+                runOnUiThread { uiState.status = getString(if (r.isSuccess) R.string.contacts_rejected else R.string.contacts_action_failed) }
+            }
+        }
+
+        override fun onAddFriend(uid: String) {
+            val user = me ?: return
+            SubmissionService.backend.sendFriendRequest(user.uid, uid) { r ->
+                runOnUiThread { uiState.status = getString(if (r.isSuccess) R.string.contacts_request_sent else R.string.contacts_action_failed) }
+            }
+        }
+
+        override fun onFollow(uid: String) {
+            val user = me ?: return
+            SubmissionService.backend.setFollowing(user.uid, uid, true) { r ->
+                runOnUiThread { uiState.status = getString(if (r.isSuccess) R.string.contacts_following_now else R.string.contacts_action_failed) }
+            }
+        }
+        override fun onListedChange(listed: Boolean) {
+            val user = me ?: return
+            uiState.listed = listed
+            com.maat.legal.data.SettingsStore.setListedInDirectory(this@ContactsActivity, listed)
+            if (listed) {
+                publishCard(user)
+                uiState.status = getString(R.string.contacts_listed_now)
+            } else {
+                SubmissionService.backend.removeDirectoryCard(user.uid) { }
+                uiState.status = getString(R.string.contacts_unlisted_now)
+            }
+        }
+
+        override fun onUnfollow(uid: String) {
+            val user = me ?: return
+            SubmissionService.backend.setFollowing(user.uid, uid, false) { r ->
+                runOnUiThread { uiState.status = getString(if (r.isSuccess) R.string.contacts_unfollowed else R.string.contacts_action_failed) }
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        try { stopConnections?.invoke() } catch (e: Throwable) { }
+        try { stopFollowing?.invoke() } catch (e: Throwable) { }
+        stopConnections = null
+        stopFollowing = null
+        super.onDestroy()
+    }
+}

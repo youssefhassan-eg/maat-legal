@@ -52,13 +52,22 @@ class SeedUpgradeTest {
     private fun assertHealthyAfterSeed() {
         val db = LegalDatabaseHelper.getInstance(ctx)
         val laws = db.getLaws()
-        assertEquals(24, laws.size)
+        // العدد بيتقري من الملفات نفسها، مش رقم ثابت: كل قانون متحطّ في assets لازم يكون موجود بعد الزرع.
+        // The count is read from the assets themselves, not a fixed number: every bundled law must be seeded.
+        val bundledLaws = ctx.assets.list("laws")!!.filter { it.endsWith(".json") &&!it.contains("index") }.size
+        assertEquals(bundledLaws, laws.size)
         val c = db.getLawsInSection("القانون العام").single()
         assertEquals(257, c.articleCount)
         assertEquals(257, c.totalArticles)
         assertEquals(1095, db.getLawsInSection("القانون المدني").single().articleCount)
         assertEquals(1095, db.getLawsInSection("القانون المدني").single().totalArticles)
-        assertEquals(10, db.getSections().size)
+        // نفس الحكاية للأقسام: عدد الأقسام اللي في الملفات هو اللي لازم يطلع من الزرع.
+        // The same for sections: the number in the assets is the number the seed must produce.
+        val bundledSections = ctx.assets.list("laws")!!
+            .filter { it.endsWith(".json") && !it.contains("index") }
+            .map { n -> org.json.JSONObject(ctx.assets.open("laws/$n").bufferedReader().use { r -> r.readText() }).optString("section") }
+            .filter { it.isNotEmpty() }.toSet().size
+        assertEquals(bundledSections, db.getSections().size)
         val a1 = db.searchArticles("1", "eg_const_2014").first { it.articleNumber == "1" }
         assertTrue(a1.text.contains("جمهورية مصر العربية"))
         // user data survived and still resolves to the new text
@@ -75,7 +84,7 @@ class SeedUpgradeTest {
 
     @Test fun oldBuildWithStaleContentVersionAndEmptyTablesStillSeeds() {
         installOldBuild(contentVersion = LegalDatabaseHelper.CONTENT_VERSION)
-        AssetJsonLoader(ctx).seedIfNeeded()   // tables are dropped by onUpgrade, guard must reseed
+        AssetJsonLoader(ctx).seedIfNeeded() // tables are dropped by onUpgrade, guard must reseed
         assertHealthyAfterSeed()
     }
 
@@ -90,7 +99,7 @@ class SeedUpgradeTest {
         val helper = LegalDatabaseHelper.getInstance(ctx)
         helper.writableDatabase.execSQL("UPDATE laws SET section = '', total_articles = 0 WHERE law_id = 'eg_const_2014'")
         // blank section must still be visible in the tree
-        assertTrue(helper.getSections().any { it.title == LegalDatabaseHelper.UNCLASSIFIED_SECTION })
+        assertTrue(helper.getSections().any { it.title ==LegalDatabaseHelper.UNCLASSIFIED_SECTION })
         assertEquals(1, helper.getLawsInSection(LegalDatabaseHelper.UNCLASSIFIED_SECTION).size)
         AssetJsonLoader(ctx).seedIfNeeded()
         assertEquals(257, helper.getLawsInSection("القانون العام").single().articleCount)
@@ -104,12 +113,13 @@ class SeedUpgradeTest {
         AssetJsonLoader(ctx).seedIfNeeded()
         assertEquals(257, helper.getLawsInSection("القانون العام").single().articleCount)
     }
-
     @Test fun articleNumberSearchAndFootnotes() {
         AssetJsonLoader(ctx).seedIfNeeded()
         val db = LegalDatabaseHelper.getInstance(ctx)
         val report = StringBuilder()
-        for (q in listOf("150 مكرر", "١٥٠ مكرر", "150مكرر", "150", "المادة 150 مكرر", "241 مكرر", "999")) {
+        // TODO(restore): سطر الـPDF ملزوق ومقلوب، والقايمة اتبنت من قراءته الحرفية — تراجع.
+        // TODO(restore): the PDF line is glued and reordered; this list is its literal reading — verify.
+        for (q in listOf("150 مكرر 241", "المادة 150 مكرر", "150", "150مكرر", "١٥٠ مكرر", "مكرر 999")) {
             val r = db.searchArticles(q, null)
             report.append("Q[$q] -> ${r.size} results; first5=${r.take(5).map { it.articleNumber }}\n")
         }

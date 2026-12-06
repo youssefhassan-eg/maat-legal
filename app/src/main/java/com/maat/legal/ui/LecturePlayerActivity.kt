@@ -1,0 +1,350 @@
+package com.maat.legal.ui
+
+import android.media.MediaPlayer
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import com.maat.legal.R
+import com.maat.legal.util.AccessibilityHelper
+import com.maat.legal.util.toArabicDigitsOf
+import java.io.File
+
+/**
+ * The app's own lecture player: ten seconds back, ten seconds forward, play or
+ * pause in the middle, and a speed control. Every control is a named button and
+ * every change is a spoken sentence, so it works without looking at it.
+ */
+class LecturePlayerActivity : BaseActivity() {
+
+    private var player: MediaPlayer? = null
+    private var speed = 1f
+    private var file: File? = null
+    private lateinit var status: TextView
+    private lateinit var positionText: TextView
+    private lateinit var playButton: Button
+    private lateinit var speedButton: Button
+    private val main = Handler(Looper.getMainLooper())
+
+    private val ticker = object : Runnable {
+        override fun run() {
+            updatePosition()
+            if (player?.isPlaying == true) main.postDelayed(this, 1000)
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val scroll = ScrollView(this)
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            val p = dp(20)
+            setPadding(p, p, p, p)
+        }
+        // الطول match_parent مع fillViewport، عشان الوزن يوزّع الفراغ والكونترولز تقعد في نص الشاشة.
+        // match_parent height with fillViewport, so weights split the empty space and the controls
+        // sit in the middle of the screen.
+        scroll.addView(content, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        setContentView(scroll)
+
+        val lectureName = intent.getStringExtra(EXTRA_TITLE).orEmpty().ifBlank { getString(R.string.player_title) }
+        // الشريط فوق بيسيب اسم الشاشة، واسم المحاضرة بيتكتب في النص تحته مع مدتها.
+        // The bar above keeps the screen's name; the lecture's own name is centred below it with
+        // its duration under it.
+        this.title = getString(R.string.player_title)
+        file = intent.getStringExtra(EXTRA_FILE)?.let { File(it) }
+        durationSeconds = intent.getIntExtra(EXTRA_DURATION, 0)
+
+        val heading = TextView(this)
+        heading.setTextAppearance(R.style.Maat_Title)
+        heading.textSize = 22f
+        heading.setTypeface(heading.typeface, android.graphics.Typeface.BOLD)
+        heading.setTextColor(Tiles.color(this, R.attr.maatText))
+        heading.text = lectureName
+        heading.gravity = Gravity.CENTER
+        heading.isFocusable = true
+        heading.tag = "player_heading"
+        AccessibilityHelper.markHeading(heading)
+        content.addView(heading, Tiles.lp(this, 4))
+
+        val durationLine = TextView(this)
+        durationLine.setTextAppearance(R.style.Maat_Secondary)
+        durationLine.textSize = 15f
+        durationLine.setTextColor(Tiles.color(this, R.attr.maatTextSecondary))
+        durationLine.gravity = Gravity.CENTER
+        durationLine.isFocusable = true
+        durationLine.text = timeWords(durationSeconds)
+        durationLine.contentDescription = durationLine.text
+        durationLine.tag = "player_duration"
+        content.addView(durationLine, Tiles.lp(this, 2))
+
+        status = Tiles.tile(this, "", Tiles.Tone.SOFT, 18f, tag = "player_status")
+        status.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        status.visibility = View.GONE
+        content.addView(status, Tiles.lp(this, 10))
+        // شريط التقدم: مسار رفيع بيتعبى ذهبي مع الوقت، وتحته الزمن الحالي والكلي.
+        // The progress bar: a thin track that fills with gold as the recording plays, with the
+        // current and total time under it.
+        val track = LinearLayout(this)
+        track.orientation = LinearLayout.HORIZONTAL
+        track.background = GradientDrawable().apply {
+            cornerRadius = dp(3).toFloat()
+            setColor(Tiles.color(this@LecturePlayerActivity, R.attr.maatStroke))
+        }
+        progressFill = View(this)
+        progressFill.setBackgroundColor(Tiles.color(this, R.attr.maatHeading))
+        track.addView(progressFill, LinearLayout.LayoutParams(0, dp(6), 0.0001f))
+        track.addView(View(this), LinearLayout.LayoutParams(0, dp(6), 1f))
+        progressTrack = track
+        val trackWrap = LinearLayout(this)
+        trackWrap.addView(track, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(6)))
+        trackWrap.setPadding(0, dp(6), 0, dp(4))
+        content.addView(trackWrap, Tiles.lp(this, 12))
+
+        positionText = Tiles.tile(this, positionLine(0).first, Tiles.Tone.PLAIN, 18f, tag ="player_position")
+        positionText.contentDescription = positionLine(0).second
+        positionText.gravity = Gravity.CENTER
+        content.addView(positionText, Tiles.lp(this, 6))
+
+        // فراغ بمقاس ثابت فوق الكونترولز، عشان الزراير تقعد في نص الشاشة مش في أولها،
+        // ولأن الوزن المرن مش بيتوزع جوه ScrollView.
+        // A fixed gap above the controls, so they sit around the middle of the screen; a flexible
+        // weight does not get distributed inside a ScrollView.
+        content.addView(View(this), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (resources.displayMetrics.heightPixels * 0.16f).toInt()))
+        // الزراير التلاتة في صف واحد: رجوع وتقديم على الجنبين، والتشغيل الكبير الدائري في النص.
+        // The three controls in one row: back and forward at the sides, the big round play in the middle.
+        val row = LinearLayout(this)
+        row.orientation = LinearLayout.HORIZONTAL
+        row.gravity = Gravity.CENTER
+        val back = circleButton(getString(R.string.player_back10), getString(R.string.player_back10_short), R.drawable.ic_replay10, false) { seekBy(-10_000) }
+        back.tag = "player_back10"
+        playButton = circleButton(getString(R.string.player_play), getString(R.string.player_play), R.drawable.ic_play, true) { togglePlay() }
+        playButton.tag = "player_play"
+        val forward = circleButton(getString(R.string.player_forward10), getString(R.string.player_forward10_short), R.drawable.ic_forward10, false) { seekBy(10_000) }
+        forward.tag = "player_forward10"
+        row.addView(back, LinearLayout.LayoutParams(dp(76), dp(76)).apply { marginEnd = dp(18) })
+        row.addView(playButton, LinearLayout.LayoutParams(dp(92), dp(92)))
+        row.addView(forward, LinearLayout.LayoutParams(dp(76), dp(76)).apply { marginStart =dp(18) })
+        content.addView(row, Tiles.lp(this, 14))
+
+        speedButton = addButton(content, speedLabel(), "player_speed") { cycleSpeed() }
+        // سطر إن التسجيل بيشتغل من غير نت، تحت زر السرعة زي الملف.
+        // The line saying the recording plays offline, under the speed button as the file has it.
+        val offline = TextView(this)
+        offline.setTextAppearance(R.style.Maat_Secondary)
+        offline.textSize = 15f
+        offline.setTextColor(Tiles.color(this, R.attr.maatTextSecondary))
+        offline.text = getString(R.string.player_offline)
+        offline.contentDescription = offline.text
+        offline.isFocusable = true
+        offline.gravity = Gravity.CENTER
+        content.addView(offline, Tiles.lp(this, 8))
+    }
+
+    private var durationSeconds: Int = 0
+    /** شريط التقدم والجزء الممتد منه. / The progress track and its filled part. */
+    private lateinit var progressTrack: LinearLayout
+    private lateinit var progressFill: View
+    private lateinit var wave: WaveView
+
+    /** A drawn waveform that fills with gold as the recording plays. Decoration only; the time text carries the information. */
+    private class WaveView(ctx: android.content.Context) : View(ctx) {
+        var progress = 0f
+            set(v) { field = v; invalidate() }
+        private val on = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = Tiles.color(ctx, R.attr.maatAccent2) }
+        private val off = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = (Tiles.color(ctx, R.attr.maatAccent2) and 0x00FFFFFF) or 0x55000000 }
+        override fun onDraw(c: android.graphics.Canvas) {
+            val n = 48
+            val w = width / n.toFloat()
+            for (i in 0 until n) {
+                val h = height * (0.25f + 0.7f * Math.abs(Math.sin(i * 0.9) * Math.cos(i * 0.31)).toFloat())
+                val x = i * w
+                val top = (height - h) / 2
+                c.drawRoundRect(x + w * 0.2f, top, x + w * 0.8f, top + h, w * 0.3f, w * 0.3f, if (i.toFloat() / n < progress) on else off)
+            }
+        }
+    }
+
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+
+    /**
+     * زرار دايرة: أيقونة في النص واسم قصير تحتها، والاسم المسموع في وصف الزرار.
+     * A round button: an icon in the middle and a short label under it; the spoken name is the
+     * button's description.
+     */
+    private fun circleButton(spoken: String, shown: String, icon: Int, gold: Boolean, click:() -> Unit): Button {
+        val b = Button(this)
+        b.text = shown
+        b.contentDescription = spoken
+        b.isAllCaps = false
+        b.textSize = 12f
+        b.gravity = Gravity.CENTER
+        b.setPadding(0, dp(4), 0, dp(4))
+        b.background = androidx.core.content.ContextCompat.getDrawable(this, if (gold) R.drawable.bg_circle_gold else R.drawable.bg_circle_outline)
+        b.setTextColor(Tiles.color(this, if (gold) R.attr.maatOnAccent else R.attr.maatText))
+        val mark = androidx.core.content.ContextCompat.getDrawable(this, icon)?.mutate()
+        mark?.setTint(Tiles.color(this, if (gold) R.attr.maatOnAccent else R.attr.maatAccent2))
+        mark?.setBounds(0, 0, dp(24), dp(24))
+        b.setCompoundDrawables(null, mark, null, null)
+        b.compoundDrawablePadding = dp(2)
+        b.minWidth = 0
+        b.minimumWidth = 0
+        b.minHeight = 0
+        b.minimumHeight = 0
+        b.setOnClickListener { click() }
+        return b
+    }
+
+    private fun addButton(parent: LinearLayout, label: String, tag: String, click: () -> Unit): Button {
+        val b = Button(this)
+        b.setTextAppearance(R.style.Maat_Body)
+        b.textSize = 20f
+        b.background = androidx.core.content.ContextCompat.getDrawable(this, if (tag =="player_play") R.drawable.bg_tile_strong_ripple else R.drawable.bg_tile_ripple)
+        b.setTextColor(Tiles.color(this, if (tag == "player_play") R.attr.maatOnAccent else R.attr.maatText))
+        b.text = label
+        b.contentDescription = label
+        b.isAllCaps = false
+        b.minHeight = dp(64)
+        b.tag = tag
+        b.setOnClickListener { click() }
+        parent.addView(b, Tiles.lp(this, 12))
+        return b
+    }
+
+    /** السطر بالأرقام للعين: «٧٠:٠٠». الشكل المسموع في timeWords. / The digit form for the eye; the spoken form is timeWords. */
+    private fun clock(totalSeconds: Int): String =com.maat.legal.util.TimeText.clock(totalSeconds)
+
+    private fun timeWords(totalSeconds: Int): String =com.maat.legal.util.TimeText.words(this, totalSeconds)
+
+    /**
+     * سطر الموضع: «الموضع ٠٠:٠٠ من ٠٠:٥١» بالأرقام للعين، ونفس السطر بالكلام لقارئ الشاشة.
+     * الرقم معزول في اتجاهه من TimeText، فما بيتقلبش جوه سطر عربي.
+     *
+     * The position line: digits for the eye and the same line in words for a screen reader.The
+     * number is isolated by TimeText, so it does not flip inside an Arabic line.
+     */
+    private fun positionLine(ms: Int): Pair<String, String> =
+        getString(R.string.player_position, clock(ms / 1000), clock(durationSeconds)) to
+            getString(R.string.player_position, timeWords(ms / 1000), timeWords(durationSeconds))
+
+    private fun speedLabel(): String {
+        val shown = when (speed) {
+            1.5f -> toArabicDigitsOf(1) + "٫" + toArabicDigitsOf(5)
+            2f -> toArabicDigitsOf(2)
+            else -> toArabicDigitsOf(1)
+        }
+        return getString(R.string.player_speed, getString(R.string.player_speed_x, shown))
+    }
+
+    private fun ensurePlayer(): MediaPlayer? {
+        player?.let { return it }
+        val f = file ?: return null
+        return try {
+            val p = MediaPlayer()
+            // Speech through the media path at full bandwidth. The voice-communication usage would
+            // send playback through the call chain, which band-limits it and is what makes a
+            // lecture sound muffled even when the recording is clean.
+            p.setAudioAttributes(
+                android.media.AudioAttributes.Builder()
+                    .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build()
+            )
+            p.setDataSource(f.absolutePath)
+            p.prepare()
+            p.playbackParams = android.media.PlaybackParams().setSpeed(speed).setPitch(1f)
+            p.setOnCompletionListener {
+                playButton.text = getString(R.string.player_play)
+                playButton.contentDescription = playButton.text
+                say(getString(R.string.player_done))
+                main.removeCallbacks(ticker)
+                updatePosition()
+            }
+            player = p
+            p
+        } catch (e: Throwable) {
+            say(getString(R.string.player_failed))
+            null
+        }
+    }
+
+    private fun togglePlay() {
+        val p = ensurePlayer() ?: return
+        if (p.isPlaying) {
+            p.pause()
+            playButton.text = getString(R.string.player_play)
+            say(getString(R.string.player_paused, timeWords(p.currentPosition / 1000)))
+            main.removeCallbacks(ticker)
+        } else {
+            p.start()
+            playButton.text = getString(R.string.player_pause)
+            say(getString(R.string.player_playing))
+            main.post(ticker)
+        }
+        playButton.contentDescription = playButton.text
+        updatePosition()
+    }
+
+    private fun seekBy(deltaMillis: Int) {
+        val p = player ?: return
+        val target = (p.currentPosition + deltaMillis).coerceIn(0, maxOf(0, p.duration))
+        p.seekTo(target)
+        updatePosition()
+        say(getString(R.string.player_position, timeWords(target / 1000), timeWords(durationSeconds)))
+    }
+
+    private fun cycleSpeed() {
+        speed = when (speed) {
+            1f -> 1.5f
+            1.5f -> 2f
+            else -> 1f
+        }
+        try { player?.playbackParams =android.media.PlaybackParams().setSpeed(speed).setPitch(1f) } catch (e: Throwable) { }
+        speedButton.text = speedLabel()
+        speedButton.contentDescription = speedButton.text
+        say(speedButton.text.toString())
+    }
+
+    private fun updatePosition() {
+        val ms = player?.currentPosition ?: 0
+        positionLine(ms).let { positionText.text = it.first; positionText.contentDescription =it.second }
+        val fraction = if (durationSeconds > 0) (ms / 1000f / durationSeconds).coerceIn(0f, 1f) else 0f
+        if (::progressTrack.isInitialized && progressTrack.childCount == 2) {
+            (progressTrack.getChildAt(0).layoutParams as LinearLayout.LayoutParams).weight =if (fraction <= 0f) 0.0001f else fraction
+            (progressTrack.getChildAt(1).layoutParams as LinearLayout.LayoutParams).weight =if (fraction >= 1f) 0.0001f else (1f - fraction)
+            progressTrack.requestLayout()
+        }
+    }
+
+    private fun say(s: String) { status.text = s; status.visibility = if (s.isBlank()) View.GONE else View.VISIBLE }
+
+    override fun onPause() {
+        super.onPause()
+        try { player?.pause() } catch (e: Throwable) { }
+        main.removeCallbacks(ticker)
+        if (::playButton.isInitialized) {
+            playButton.text = getString(R.string.player_play)
+            playButton.contentDescription = playButton.text
+        }
+    }
+
+    override fun onDestroy() {
+        main.removeCallbacks(ticker)
+        try { player?.release() } catch (e: Throwable) { }
+        player = null
+        super.onDestroy()
+    }
+
+    companion object {
+        const val EXTRA_FILE = "lecture_file"
+        const val EXTRA_TITLE = "lecture_title"
+        const val EXTRA_DURATION = "lecture_duration"
+    }
+}

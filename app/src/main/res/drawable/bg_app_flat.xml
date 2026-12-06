@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The two contrast themes stay flat: no gradient, maximum legibility. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/maatBg" />
+        </shape>
+    </item>
+</layer-list>

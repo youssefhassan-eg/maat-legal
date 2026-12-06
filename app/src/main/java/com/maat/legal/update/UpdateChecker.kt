@@ -19,8 +19,8 @@ data class ReleaseInfo(
  * beyond the ordinary HTTPS request for a public URL.
  */
 object UpdateChecker {
-    /** Filled in when the public repository is confirmed. While it is blank the check reports no update and makes no request. */
-    const val OWNER = ""
+    /** The public repository the app reads releases from. Change here if the owner or the name changes. */
+    const val OWNER = "youssefhassan-eg"
     const val REPO = "maat-legal"
 
     /** Tests replace this; production leaves it null. */
@@ -53,7 +53,7 @@ object UpdateChecker {
         null
     }
 
-    fun isNewer(info: ReleaseInfo?, currentVersionCode: Int): Boolean = info != null && info.versionCode > currentVersionCode
+    fun isNewer(info: ReleaseInfo?, currentVersionCode: Int): Boolean = info != null &&info.versionCode > currentVersionCode
 
     /** Never throws. A failed check comes back as a failure with the reason, so the screen can say it. */
     fun fetchLatest(done: (Result<ReleaseInfo?>) -> Unit) {

@@ -1,0 +1,34 @@
+{
+  "law_id": "gafi-06",
+  "law_title": "قرار مجلس الوزراء رقم 1 لسنة 2024 (مد مدة تأسيس الشركات والمنشآت)",
+  "instrument": "قرار مجلس الوزراء",
+  "section": "قوانين الاستثمار",
+  "section_order": 11,
+  "hierarchy_level": 3,
+  "hierarchy_label": "قرار",
+  "last_updated": "2024",
+  "total_articles": 2,
+  "source_note": "ملف PDF منشور على بوابة الهيئة (portal.gafi.gov.eg)، صفحة: https://portal.gafi.gov.eg/RulesInvestmentsAndBusinessComponent",
+  "source_url": "https://portal.gafi.gov.eg/assets/%D9%82%D8%B1%D8%A7%D8%B1%20%D8%B1%D9%82%D9%85%201%20%D9%84%D8%B3%D9%86%D8%A9%202024.pdf",
+  "source_official": 1,
+  "last_verified_at": "",
+  "status_line": "ساري",
+  "status_warn": false,
+  "notices": [
+    "منشور على بوابة هيئة الاستثمار والمناطق الحرة - تبويب قوانين الاستثمار والأعمال.",
+    "رابط الملف الأصلي: https://portal.gafi.gov.eg/assets/%D9%82%D8%B1%D8%A7%D8%B1%20%D8%B1%D9%82%D9%85%201%20%D9%84%D8%B3%D9%86%D8%A9%202024.pdf"
+  ],
+  "verification": "مستخرج آليا من الطبقة النصية للـPDF، تسلسل أرقام المواد متصل بلا نقص، لم تتم مراجعته بشريا مقابل النسخة المطبوعة",
+  "articles": [
+    {
+      "article_number": "1",
+      "chapter": "",
+      "text": "تمد مدة تأسيس الشركات والمنشآت طبًقا للبند ( )2من الفقرة األولى من المادة ( )12من قانون االستثمار المشار إليه لمدة ثانية تنتهى فى 2026/10/28"
+    },
+    {
+      "article_number": "2",
+      "chapter": "",
+      "text": "ُينشر هذا القرار فى الجريدة الرسمية ،وعلى الجهات المختصة تنفيذه . صدر برئاسة مجلس الوزراء فى 26جمادى اآلخرة سنة 1445ه ( الموافق 8يناير سنة 2024م ) . رئيس مجلس الوزراء دكتور /مصطفى كمال مدبولى"
+    }
+  ]
+}

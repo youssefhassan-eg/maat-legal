@@ -1,0 +1,31 @@
+# بيبعت إشعار تحديث بعد ما الإصدار يتنشر. لو السر مش موجود، الخطوة بتتخطى وبتقول كده، والبناء مش بيفشل.
+# Sends the update notification after a release is published. With no secret the step skips,
+# says so in the log, and the release build does not fail.
+name: Notify the app about a new release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to announce (for example v28)'
+        required: true
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Send the update notification
+        env:
+          FCM_SERVICE_ACCOUNT_JSON: ${{ secrets.FCM_SERVICE_ACCOUNT_JSON }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          RELEASE_NAME: ${{ github.event.release.name || inputs.tag }}
+          RELEASE_URL: ${{ github.event.release.html_url || '' }}
+        run: python tools/notify_update.py

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- الذهبي والأبيض: أبيض فوق والذهبي الفاتح بيزيد من تحت، بنفس درجات ملف التصميم. -->
+<!-- Gold and white: white on top with the light gold growing from the bottom, at the design file's stops. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:type="linear" android:angle="270">
+        <item android:offset="0" android:color="#FFFFFF" />
+        <item android:offset="0.42" android:color="#FFFFFF" />
+        <item android:offset="0.62" android:color="#FCF8ED" />
+        <item android:offset="0.78" android:color="#F7EDCF" />
+        <item android:offset="0.9" android:color="#F0DEAB" />
+        <item android:offset="1" android:color="#E7C987" />
+    </gradient>
+</shape>

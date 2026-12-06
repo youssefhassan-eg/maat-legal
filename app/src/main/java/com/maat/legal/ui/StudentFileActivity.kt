@@ -1,0 +1,182 @@
+package com.maat.legal.ui
+
+import android.content.Intent
+import android.os.Bundle
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import com.maat.legal.ui.compose.MaatTheme
+import com.maat.legal.ui.compose.ReportLine
+import com.maat.legal.ui.compose.StudentFileScreen
+import com.maat.legal.R
+import com.maat.legal.lessons.Accounts
+import com.maat.legal.lessons.StudentReport
+import com.maat.legal.lessons.StudentReportBuilder
+import com.maat.legal.lessons.SubmissionService
+import com.maat.legal.lessons.failureCode
+import com.maat.legal.util.toArabicDigits
+import com.maat.legal.util.toArabicDigitsOf
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+/**
+ * One student's file for the teacher: the lessons he handed in, the exam result worked out from
+ * his own answers, his essay state, the assignments he finished and his last activity.
+ * Every number is spoken as a full sentence and says what it was computed from.
+ * The teacher-only read is enforced by the Firestore rules, not by this screen.
+ */
+class StudentFileActivity : BaseActivity() {
+
+    companion object {
+        const val EXTRA_UID = "student_uid"
+        const val EXTRA_NAME = "student_name"
+        const val EXTRA_EMAIL = "student_email"
+    }
+
+    private var busy = false
+    /** مكان دراسة الطالب زي ما هو على مستنده. */
+    private var place = com.maat.legal.lessons.UserPlace()
+    /** سطور الملف زي ما الشاشة بترسمها، عشان الاختبارات تقرا اللي قارئ الشاشة بيقراه. */
+    /** The file's lines as the screen draws them, so tests read what a screen reader reads.*/
+    val rendered = LinkedHashMap<String, String>()
+    private val header = mutableStateOf<List<String>>(emptyList())
+    private val status = mutableStateOf("")
+    private val lines = mutableStateOf<List<ReportLine>>(emptyList())
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(ComposeView(this).apply {
+
+setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                MaatTheme {
+                    StudentFileScreen(
+                        header = header.value,
+                        status = status.value,
+                        lines = lines.value
+                    )
+                }
+            }
+        })
+        title = getString(R.string.student_file_title)
+        val me = SubmissionService.backend.currentUser()
+        if (!Accounts.isTeacher(this, me?.email)) {
+            put("student_file_denied", getString(R.string.student_file_denied))
+            header.value = listOf(getString(R.string.student_file_denied))
+            return
+        }
+        val name = intent.getStringExtra(EXTRA_NAME).orEmpty().ifBlank { intent.getStringExtra(EXTRA_EMAIL).orEmpty() }
+        val who = getString(R.string.student_file_who, name)
+        val note = getString(R.string.student_file_note)
+        // الشريط العلوي بيقول اسم الشاشة، فمفيش سطر تاني بيقول نفس الاسم.
+        // The top bar already says the screen's name, so no second line repeats it.
+        header.value = listOf(who, note)
+        put("student_file_who", who)
+        put("student_file_note", note)
+        say(getString(R.string.student_file_loading))
+        load()
+    }
+
+    /** السطر بيتحفظ بالاسم اللي الاختبار بيدور عليه، وبيظهر في الشاشة في نفس الوقت. */
+    /** The line is kept under the name the test looks for and shows on the screen at the same time. */
+    private fun put(tag: String, text: String) {
+        rendered[tag] = text
+        lines.value = lines.value + ReportLine(text)
+    }
+
+    private fun load() {
+        if (busy) return
+        busy = true
+        say(getString(R.string.student_file_loading))
+        val uid = intent.getStringExtra(EXTRA_UID).orEmpty()
+        val b = SubmissionService.backend
+        b.listSubmissions { sb ->
+            b.listAllDone { dn ->
+                b.adminListUsers { us ->
+                    runOnUiThread {
+                        busy = false
+                        if (isFinishing || isDestroyed) return@runOnUiThread
+                        val err = sb.exceptionOrNull()
+                        if (err != null) {
+                            say(getString(R.string.student_file_failed, failureCode(err)))
+                            return@runOnUiThread
+                        }
+                        val row = us.getOrNull()?.firstOrNull { it.uid == uid }
+                        val lastSeen = row?.lastSeenMillis
+                        place = com.maat.legal.lessons.UserPlace(
+                            row?.governorate.orEmpty(), row?.university.orEmpty(), row?.faculty.orEmpty()
+                        )
+                        val report = StudentReportBuilder.build(
+                            this@StudentFileActivity,
+                            uid,
+                            sb.getOrDefault(emptyList()),
+                            dn.getOrDefault(emptySet()),
+                            lastSeen
+                        )
+                        render(report)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun render(r: StudentReport) {
+        rendered.clear()
+        lines.value = emptyList()
+        // المحافظة والجامعة والكلية بيظهروا الأول، وبعدهم الأرقام.
+        // The governorate, university and faculty come first, then the numbers.
+        if (place.governorate.isNotEmpty()) put("sf_governorate", getString(R.string.student_file_governorate, place.governorate))
+        // الخريج بيتقري «خريج» بدل الكود المخزّن.
+        // A graduate reads as "Graduate" rather than the stored code.
+        val uniText = if (com.maat.legal.data.Universities.isGraduate(place.university)) getString(R.string.university_graduate) else place.university
+        if (uniText.isNotEmpty()) put("sf_university", getString(R.string.student_file_university, uniText))
+        if (place.faculty.isNotEmpty()) put("sf_faculty", getString(R.string.student_file_faculty, place.faculty))
+        if (r.lessons.isEmpty()) {
+            put("student_file_no_data", getString(R.string.student_file_no_data))
+        } else {
+            put("sf_exams", getString(R.string.student_file_exams, toArabicDigitsOf(r.examsTaken)))
+            put("sf_questions", getString(R.string.student_file_questions, toArabicDigitsOf(r.rightTotal), toArabicDigitsOf(r.questionTotal)))
+            val avg = r.averagePercent
+            if (avg == null) put("sf_average", getString(R.string.student_file_no_average))
+            else put("sf_average", getString(R.string.student_file_average, toArabicDigitsOf(avg), toArabicDigitsOf(r.examsTaken)))
+            put("sf_essays", getString(R.string.student_file_essays, toArabicDigitsOf(r.essaysSubmitted), toArabicDigitsOf(r.essaysGraded)))
+            put("sf_assignments", getString(R.string.student_file_assignments, toArabicDigitsOf(r.assignmentsDone)))
+            val last = r.lastActivityMillis
+            put(
+                "sf_last",
+                if (last == null) getString(R.string.student_file_last_none) else getString(R.string.student_file_last, date(last))
+            )
+            rendered["student_file_lessons_heading"] =getString(R.string.student_file_lessons_heading)
+            lines.value = lines.value +ReportLine(getString(R.string.student_file_lessons_heading), isHeading = true)
+            r.lessons.forEach { line ->
+                val body = if (line.total > 0)
+                    getString(R.string.student_file_lesson_line, line.title, toArabicDigitsOf(line.right), toArabicDigitsOf(line.total), toArabicDigitsOf(line.percent))
+                else getString(R.string.student_file_lesson_no_exam, line.title)
+                val essay = when {
+                    !line.essaySubmitted -> ""
+                    line.essayScore != null -> " " +getString(R.string.student_file_lesson_essay_graded, toArabicDigitsOf(line.essayScore))
+                    else -> " " + getString(R.string.student_file_lesson_essay_waiting)
+                }
+                put("sf_lesson_${line.lessonId}", body + essay)
+            }
+        }
+        say(getString(R.string.student_file_ready))
+    }
+
+    private fun date(ms: Long): String =
+        SimpleDateFormat("d MMM yyyy، h:mm a", Locale("ar", "EG")).format(Date(ms)).toArabicDigits()
+
+    /** سطر الحالة بيتعلن لوحده لما يتغير. */
+    /** The status line is announced on its own when it changes. */
+    private fun say(s: String) {
+        status.value = s
+    }
+
+    @Suppress("unused")
+    private fun openFrom(context: android.content.Context, uid: String, name: String, email:String) {
+        context.startActivity(Intent(context, StudentFileActivity::class.java)
+            .putExtra(EXTRA_UID, uid).putExtra(EXTRA_NAME, name).putExtra(EXTRA_EMAIL, email))
+    }
+}

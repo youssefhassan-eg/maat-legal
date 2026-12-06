@@ -1,0 +1,1746 @@
+{
+ "lesson_id": "ll-05-rule-types",
+ "title": "الدرس الخامس: أنواع القواعد القانونية، آمرة ومكملة ونظام عام",
+ "question_bank": [
+  {
+   "id": "ll-05-mcq-01",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما القاعدة الآمرة؟",
+   "options": [
+    "قاعدة يجوز الاتفاق على خلافها",
+    "قاعدة بلا جزاء",
+    "قاعدة لا يجوز للأفراد الاتفاق على مخالفتها",
+    "قاعدة تخص شخصًا واحدًا"
+   ],
+   "correct_index": 2,
+   "explanation": "الآمرة لا يجوز الاتفاق على خلافها."
+  },
+  {
+   "id": "ll-05-mcq-02",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما القاعدة المكملة؟",
+   "options": [
+    "قاعدة لا تخالف",
+    "قاعدة دستورية",
+    "قاعدة يجوز للأفراد الاتفاق على خلافها",
+    "قاعدة جنائية فقط"
+   ],
+   "correct_index": 2,
+   "explanation": "المكملة تطبق عند سكوت الأطراف."
+  },
+  {
+   "id": "ll-05-mcq-03",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما الاسم الآخر للقاعدة المكملة؟",
+   "options": [
+    "الآمرة",
+    "المفسرة",
+    "الجنائية",
+    "الدستورية"
+   ],
+   "correct_index": 1,
+   "explanation": "تسمى أيضًا المفسرة أو المقررة."
+  },
+  {
+   "id": "ll-05-mcq-04",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما أثر الاتفاق المخالف لقاعدة آمرة؟",
+   "options": [
+    "الصحة",
+    "التأجيل",
+    "البطلان",
+    "التعديل"
+   ],
+   "correct_index": 2,
+   "explanation": "يقع الاتفاق باطلًا."
+  },
+  {
+   "id": "ll-05-mcq-05",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "متى تطبق القاعدة المكملة؟",
+   "options": [
+    "دائمًا حتى مع الاتفاق",
+    "عند سكوت الأطراف عن الاتفاق على خلافها",
+    "لا تطبق أبدًا",
+    "عند الإكراه فقط"
+   ],
+   "correct_index": 1,
+   "explanation": "تكمل ما سكتوا عنه."
+  },
+  {
+   "id": "ll-05-mcq-06",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "أي العبارات تدل على قاعدة مكملة؟",
+   "options": [
+    "يقع باطلًا كل اتفاق مخالف",
+    "لا يجوز بأي حال",
+    "ما لم يتفق على خلاف ذلك",
+    "يعاقب بالسجن"
+   ],
+   "correct_index": 2,
+   "explanation": "العبارة تفتح باب الاتفاق."
+  },
+  {
+   "id": "ll-05-mcq-07",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "أي العبارات تدل على قاعدة آمرة؟",
+   "options": [
+    "ما لم يتفق على خلاف ذلك",
+    "ويقع باطلًا كل اتفاق على خلاف ذلك",
+    "إذا اتفق الطرفان",
+    "ما لم يوجد اتفاق"
+   ],
+   "correct_index": 1,
+   "explanation": "بطلان كل اتفاق مخالف."
+  },
+  {
+   "id": "ll-05-mcq-08",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما النص الذي يجعل العقد المخالف للنظام العام باطلًا؟",
+   "options": [
+    "المادة ١٠١ من الدستور",
+    "المادة ١٣٥ من القانون المدني",
+    "المادة ٢٢٥",
+    "المادة ١٧٠"
+   ],
+   "correct_index": 1,
+   "explanation": "نصت على البطلان."
+  },
+  {
+   "id": "ll-05-mcq-09",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما الذي تقوله المادة ١٣٦ عن سبب الالتزام المخالف للنظام العام؟",
+   "options": [
+    "يكون العقد صحيحًا",
+    "يكون العقد باطلًا",
+    "يؤجل العقد",
+    "يعدل العقد"
+   ],
+   "correct_index": 1,
+   "explanation": "نص المادة ١٣٦."
+  },
+  {
+   "id": "ll-05-mcq-10",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما النظام العام؟",
+   "options": [
+    "مصلحة فرد واحد",
+    "رأي شخصي",
+    "المصالح الأساسية للمجتمع",
+    "عادة عائلية"
+   ],
+   "correct_index": 2,
+   "explanation": "فكرة مرنة تتغير بتغير المجتمع."
+  },
+  {
+   "id": "ll-05-mcq-11",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما الآداب؟",
+   "options": [
+    "القواعد الخلقية الأساسية في المجتمع",
+    "قواعد الإجراءات",
+    "أحكام الجريدة",
+    "مواعيد النشر"
+   ],
+   "correct_index": 0,
+   "explanation": "تتصل بالأخلاق."
+  },
+  {
+   "id": "ll-05-mcq-12",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "هل يجوز الاتفاق على خلاف قاعدة تتعلق بالنظام العام؟",
+   "options": [
+    "لا",
+    "نعم",
+    "نعم إذا وافق الطرفان",
+    "نعم عند السكوت"
+   ],
+   "correct_index": 0,
+   "explanation": "مخالفتها تبطل الاتفاق."
+  },
+  {
+   "id": "ll-05-mcq-13",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "أي القواعد أعم نطاقًا؟",
+   "options": [
+    "النظام العام",
+    "الآمرة",
+    "المكملة",
+    "العرف"
+   ],
+   "correct_index": 1,
+   "explanation": "كل نظام عام آمرة وليس العكس."
+  },
+  {
+   "id": "ll-05-mcq-14",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "كل قاعدة نظام عام هي:",
+   "options": [
+    "قاعدة مكملة",
+    "قاعدة اتفاقية",
+    "قاعدة اختيارية",
+    "قاعدة آمرة"
+   ],
+   "correct_index": 3,
+   "explanation": "النظام العام أخص من الآمرة."
+  },
+  {
+   "id": "ll-05-mcq-15",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما وجه تسمية المكملة بذلك؟",
+   "options": [
+    "لأنها تكمل ما سكت عنه الأطراف",
+    "لأنها تلغي الاتفاق",
+    "لأنها تخالف القانون",
+    "لأنها جنائية"
+   ],
+   "correct_index": 0,
+   "explanation": "تسد النقص في الاتفاق."
+  },
+  {
+   "id": "ll-05-mcq-16",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "أي مما يلي مثال للقاعدة المكملة؟",
+   "options": [
+    "الإعفاء من المسئولية عن العمل غير المشروع",
+    "اتفاق على موعد التسليم",
+    "التعامل في تركة إنسان حي",
+    "التعاقد على محل مخالف للآداب"
+   ],
+   "correct_index": 1,
+   "explanation": "موعد التسليم يترك للأطراف."
+  },
+  {
+   "id": "ll-05-mcq-17",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "هل يجوز لمحمد السيد إعفاء نفسه من المسئولية عن عمل غير مشروع؟",
+   "options": [
+    "نعم",
+    "نعم بعقد مكتوب",
+    "نعم بموافقة الجار",
+    "لا، فالشرط باطل"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ٢١٧ فقرة ٣."
+  },
+  {
+   "id": "ll-05-mcq-18",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما رقم المادة التي نصت على بطلان كل شرط يعفي من المسئولية عن العمل غير المشروع؟",
+   "options": [
+    "٢١٧ فقرة ٣",
+    "١٣٥",
+    "١٣٦",
+    "٢٢٥"
+   ],
+   "correct_index": 0,
+   "explanation": "هي المادة ٢١٧."
+  },
+  {
+   "id": "ll-05-mcq-19",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "أي القواعد تنظم المصالح الخاصة للأفراد غالبًا؟",
+   "options": [
+    "الآمرة",
+    "الدستورية",
+    "المكملة",
+    "الجنائية"
+   ],
+   "correct_index": 2,
+   "explanation": "تترك الأطراف أحرارًا."
+  },
+  {
+   "id": "ll-05-mcq-20",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما المعيار الشكلي لمعرفة نوع القاعدة؟",
+   "options": [
+    "صياغة النص",
+    "عدد المواد",
+    "تاريخ النشر",
+    "حجم القانون"
+   ],
+   "correct_index": 0,
+   "explanation": "كصيغة الأمر أو النهي."
+  },
+  {
+   "id": "ll-05-mcq-21",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما المعيار الموضوعي؟",
+   "options": [
+    "المصلحة التي يحميها النص",
+    "حجم القانون",
+    "اسم المحكمة",
+    "رقم الصفحة"
+   ],
+   "correct_index": 0,
+   "explanation": "حماية مصلحة عامة."
+  },
+  {
+   "id": "ll-05-mcq-22",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "ما الذي يميز المكملة عن الآمرة؟",
+   "options": [
+    "وجود جزاء",
+    "جواز الاتفاق على خلافها",
+    "قدمها",
+    "طولها"
+   ],
+   "correct_index": 1,
+   "explanation": "الآمرة لا تخالف."
+  },
+  {
+   "id": "ll-05-mcq-23",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "عقد الإذعان ورد ذكره في أي مادة بين ما درسنا؟",
+   "options": [
+    "المادة ١٣٥",
+    "المادة ١٤٩",
+    "المادة ٢",
+    "المادة ١٠١"
+   ],
+   "correct_index": 1,
+   "explanation": "نصت على بطلان الاتفاق المخالف."
+  },
+  {
+   "id": "ll-05-mcq-24",
+   "type": "multiple_choice",
+   "difficulty": "easy",
+   "question": "مع من اتفق محمد السيد على شراء مكتب؟",
+   "options": [
+    "شركة الأمل",
+    "المحافظة",
+    "رجل المرور",
+    "شركة النور للأثاث"
+   ],
+   "correct_index": 3,
+   "explanation": "من مشهد الدرس."
+  },
+  {
+   "id": "ll-05-mcq-25",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الفرق بين الآمرة والمكملة؟",
+   "options": [
+    "الآمرة بلا جزاء",
+    "المكملة أعلى",
+    "لا فرق",
+    "الآمرة لا يجوز مخالفتها والمكملة يجوز"
+   ],
+   "correct_index": 3,
+   "explanation": "جوهر التقسيم."
+  },
+  {
+   "id": "ll-05-mcq-26",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الفرق بين الآمرة والنظام العام؟",
+   "options": [
+    "النظام العام أعم",
+    "هما شيء واحد",
+    "النظام العام أخص من الآمرة",
+    "لا علاقة"
+   ],
+   "correct_index": 2,
+   "explanation": "كل نظام عام آمرة وليس العكس."
+  },
+  {
+   "id": "ll-05-mcq-27",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الذي تنظمه القاعدة المتعلقة بالنظام العام؟",
+   "options": [
+    "مصلحة فرد",
+    "المصالح الأساسية للمجتمع",
+    "العادات العائلية",
+    "المجاملات"
+   ],
+   "correct_index": 1,
+   "explanation": "هذا معناه."
+  },
+  {
+   "id": "ll-05-mcq-28",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الفرق بين النظام العام والآداب؟",
+   "options": [
+    "الأول مصالح المجتمع الأساسية والثانية القواعد الخلقية",
+    "الأول أخلاق والثانية سياسة",
+    "لا فرق",
+    "الأول قانون والثانية عادة"
+   ],
+   "correct_index": 0,
+   "explanation": "كلاهما يبطل العقد المخالف."
+  },
+  {
+   "id": "ll-05-mcq-29",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الأثر المترتب على مخالفة محل الالتزام للآداب؟",
+   "options": [
+    "حبس المتعاقد",
+    "بطلان العقد",
+    "عقوبة جنائية دائمًا",
+    "تأجيل التنفيذ"
+   ],
+   "correct_index": 1,
+   "explanation": "المادة ١٣٥."
+  },
+  {
+   "id": "ll-05-mcq-30",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "في المادة ٢١٧، هل يجوز الاتفاق على إعفاء المدين من المسئولية التعاقدية؟",
+   "options": [
+    "نعم، إلا ما ينشأ عن غشه أو خطئه الجسيم",
+    "لا إطلاقًا",
+    "نعم بلا استثناء",
+    "نعم للمدين التاجر فقط"
+   ],
+   "correct_index": 0,
+   "explanation": "فقرتها الثانية."
+  },
+  {
+   "id": "ll-05-mcq-31",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "في المادة ٢١٧، هل يجوز الاتفاق على أن يتحمل المدين تبعة الحادث المفاجئ؟",
+   "options": [
+    "نعم",
+    "لا",
+    "فقط بحكم قضائي",
+    "فقط في الجنح"
+   ],
+   "correct_index": 0,
+   "explanation": "فقرتها الأولى."
+  },
+  {
+   "id": "ll-05-mcq-32",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما نوع الحكم في المادة ٢١٧ فقرة ٣؟",
+   "options": [
+    "مكمل",
+    "عرفي",
+    "آمر",
+    "لا حكم فيه"
+   ],
+   "correct_index": 2,
+   "explanation": "تبطل كل شرط مخالف."
+  },
+  {
+   "id": "ll-05-mcq-33",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما نوع الحكم في المادة ٢١٧ فقرتيها الأولى والثانية؟",
+   "options": [
+    "مكمل في الأصل مع استثناء الغش والخطأ الجسيم",
+    "آمر مطلقًا",
+    "دستوري",
+    "جنائي"
+   ],
+   "correct_index": 0,
+   "explanation": "يجوز الاتفاق في حدود."
+  },
+  {
+   "id": "ll-05-mcq-34",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "كيف تعرف المكملة من عبارة النص؟",
+   "options": [
+    "بعدد الكلمات",
+    "بتاريخ النص",
+    "بعبارة مثل: ما لم يتفق على خلاف ذلك",
+    "بالعنوان"
+   ],
+   "correct_index": 2,
+   "explanation": "المعيار الشكلي."
+  },
+  {
+   "id": "ll-05-mcq-35",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما حكم الاتفاق على تعامل في تركة إنسان حي؟",
+   "options": [
+    "صحيح",
+    "صحيح برضاه دائمًا",
+    "باطل ولو كان برضاه إلا ما نص عليه القانون",
+    "مؤجل"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ١٣١ فقرة ٢."
+  },
+  {
+   "id": "ll-05-mcq-36",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما حكم تصرف المجنون بعد تسجيل قرار الحجر؟",
+   "options": [
+    "باطل",
+    "صحيح",
+    "قابل للإجازة بلا قيد",
+    "مؤجل"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ١١٤ فقرة ١."
+  },
+  {
+   "id": "ll-05-mcq-37",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ماذا يعني أن النظام العام فكرة مرنة؟",
+   "options": [
+    "أنه لا يتغير",
+    "أنه يتغير مع المجتمع والزمان",
+    "أنه بلا معنى",
+    "أنه شخصي"
+   ],
+   "correct_index": 1,
+   "explanation": "كما ورد في الدرس."
+  },
+  {
+   "id": "ll-05-mcq-38",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الذي يطبق إذا سكت الأطراف عن مكان التسليم؟",
+   "options": [
+    "القاعدة الآمرة",
+    "القاعدة المكملة",
+    "القاعدة الجنائية",
+    "لا شيء"
+   ],
+   "correct_index": 1,
+   "explanation": "تكمل الاتفاق."
+  },
+  {
+   "id": "ll-05-mcq-39",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الذي يطبق إذا اتفق الأطراف على موعد تسليم يخالف المكملة؟",
+   "options": [
+    "المكملة",
+    "اتفاقهم",
+    "الدستور",
+    "لا يطبق شيء"
+   ],
+   "correct_index": 1,
+   "explanation": "المكملة تترك الأولوية للاتفاق."
+  },
+  {
+   "id": "ll-05-mcq-40",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما اتجاه نظرية العقد في تأثير النظام العام؟",
+   "options": [
+    "يصحح العقد",
+    "يبطل العقد المخالف",
+    "يؤجله",
+    "يعدله دائمًا"
+   ],
+   "correct_index": 1,
+   "explanation": "المادتان ١٣٥ و١٣٦."
+  },
+  {
+   "id": "ll-05-mcq-41",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "كيف تفرق القاعدة الآمرة من المكملة بغرض النص؟",
+   "options": [
+    "إن كان قصيرًا فهو آمر",
+    "إن كان قديمًا فهو آمر",
+    "لا يفرق بالغرض",
+    "إن حمى مصلحة عامة فهو آمر"
+   ],
+   "correct_index": 3,
+   "explanation": "المعيار الموضوعي."
+  },
+  {
+   "id": "ll-05-mcq-42",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "هل يجوز الاتفاق على تحميل التاجر شرطًا يبطله النص الآمر؟",
+   "options": [
+    "نعم",
+    "نعم بإقرار",
+    "نعم إن سكت القانون",
+    "لا"
+   ],
+   "correct_index": 3,
+   "explanation": "الاتفاق المخالف باطل."
+  },
+  {
+   "id": "ll-05-mcq-43",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أي الأوصاف يوافق نص المادة ١٤٩؟",
+   "options": [
+    "بطلان الاتفاق المخالف",
+    "الإباحة",
+    "الإجازة",
+    "التأجيل"
+   ],
+   "correct_index": 0,
+   "explanation": "ويقع باطلا كل اتفاق على خلاف ذلك."
+  },
+  {
+   "id": "ll-05-mcq-44",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما موضوع المادة ١٤٩ من القانون المدني؟",
+   "options": [
+    "الدستور",
+    "الجريدة الرسمية",
+    "عقود الإذعان والشروط التعسفية",
+    "التقادم"
+   ],
+   "correct_index": 2,
+   "explanation": "من نص المادة."
+  },
+  {
+   "id": "ll-05-mcq-45",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما معنى «محل الالتزام»؟",
+   "options": [
+    "اسم القاضي",
+    "تاريخ العقد",
+    "المحكمة",
+    "ما يلتزم به المدين"
+   ],
+   "correct_index": 3,
+   "explanation": "المصطلح المدني."
+  },
+  {
+   "id": "ll-05-mcq-46",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "هل تقتصر القواعد الآمرة على القانون الجنائي؟",
+   "options": [
+    "نعم",
+    "في الدستور فقط",
+    "في اللوائح فقط",
+    "لا، توجد في المدني وغيره"
+   ],
+   "correct_index": 3,
+   "explanation": "أمثلتها من المدني."
+  },
+  {
+   "id": "ll-05-mcq-47",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما حكم الاتفاق على معاملة محلها مخالف للآداب؟",
+   "options": [
+    "صحيح",
+    "جائز بالتراضي",
+    "مكمل",
+    "باطل"
+   ],
+   "correct_index": 3,
+   "explanation": "المادة ١٣٥."
+  },
+  {
+   "id": "ll-05-mcq-48",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "هل تبطل المكملة اتفاق الأطراف؟",
+   "options": [
+    "نعم",
+    "دائمًا",
+    "عند الدين",
+    "لا، فهي تحترمه"
+   ],
+   "correct_index": 3,
+   "explanation": "تطبق عند عدم الاتفاق."
+  },
+  {
+   "id": "ll-05-mcq-49",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما موقف النظام العام من رضا الأطراف؟",
+   "options": [
+    "يكفي الرضا",
+    "لا يغني الرضا عن مراعاته",
+    "الرضا يصححه",
+    "لا موقف"
+   ],
+   "correct_index": 1,
+   "explanation": "كالمادة ١٣١."
+  },
+  {
+   "id": "ll-05-mcq-50",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الحكم العملي للتمييز بين النظام العام وغيره؟",
+   "options": [
+    "لا أثر",
+    "ترتب مخالفته البطلان المطلق",
+    "مجرد غرامة",
+    "تأجيل"
+   ],
+   "correct_index": 1,
+   "explanation": "كما ورد في الدرس بإيجاز."
+  },
+  {
+   "id": "ll-05-mcq-51",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما المقصود بالمعيار الموضوعي لتمييز الآمرة؟",
+   "options": [
+    "النظر إلى النظام العام والآداب",
+    "النظر إلى صيغة النص",
+    "النظر إلى تاريخه",
+    "النظر إلى الجريدة"
+   ],
+   "correct_index": 0,
+   "explanation": "يقابل الشكلي."
+  },
+  {
+   "id": "ll-05-mcq-52",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما المقصود بالمعيار الشكلي؟",
+   "options": [
+    "النظر في الغرض",
+    "النظر في الموضوع",
+    "النظر في الأطراف",
+    "النظر في صياغة النص من أمر ونهي وبطلان"
+   ],
+   "correct_index": 3,
+   "explanation": "يقوم على الصياغة."
+  },
+  {
+   "id": "ll-05-mcq-53",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "أي مما يلي مصدره المطبوعة الجزائرية؟",
+   "options": [
+    "نص المادة ١٣٥",
+    "نص المادة ٢١٧",
+    "نص المادة ٩٥",
+    "التقسيم النظري للقواعد"
+   ],
+   "correct_index": 3,
+   "explanation": "النصوص المصرية من مصادرها."
+  },
+  {
+   "id": "ll-05-mcq-54",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الذي يجعل شرط الإعفاء من المسئولية عن العمل غير المشروع باطلًا؟",
+   "options": [
+    "أنه مكتوب",
+    "أنه قصير",
+    "نص آمر في المادة ٢١٧",
+    "أنه قديم"
+   ],
+   "correct_index": 2,
+   "explanation": "قاعدة آمرة."
+  },
+  {
+   "id": "ll-05-mcq-55",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "هل المكملة ملزمة؟",
+   "options": [
+    "لا إطلاقًا",
+    "نعم عند عدم الاتفاق على خلافها",
+    "نعم دائمًا",
+    "فقط للقضاة"
+   ],
+   "correct_index": 1,
+   "explanation": "تظل قاعدة قانونية."
+  },
+  {
+   "id": "ll-05-mcq-56",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما الغرض من القاعدة الآمرة؟",
+   "options": [
+    "حماية مصلحة عامة أو طرف ضعيف",
+    "تيسير الصياغة",
+    "زيادة المواد",
+    "تقليل العقود"
+   ],
+   "correct_index": 0,
+   "explanation": "كالمصلحة العامة."
+  },
+  {
+   "id": "ll-05-mcq-57",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "هل المادة ١٣٥ تحمي مصلحة خاصة فقط؟",
+   "options": [
+    "نعم",
+    "لا، بل تتعلق بالنظام العام والآداب",
+    "تحمي الدولة فقط",
+    "تحمي البائع فقط"
+   ],
+   "correct_index": 1,
+   "explanation": "نصها."
+  },
+  {
+   "id": "ll-05-mcq-58",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما مثال عقد محمد السيد على شرط يخالف النظام العام؟",
+   "options": [
+    "موعد تسليم السبت",
+    "ثمن المكتب",
+    "اتفاق على أن العقد لا يخضع لأحكام القانون أصلًا",
+    "لون المكتب"
+   ],
+   "correct_index": 2,
+   "explanation": "لا يملك الأطراف تعطيل النظام العام."
+  },
+  {
+   "id": "ll-05-mcq-59",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما سبب أن المكملة تسمى مقررة؟",
+   "options": [
+    "لأنها تلغي الاتفاق",
+    "لأنها جنائية",
+    "لأنها تقرر ما لم يتفق على خلافه",
+    "لأنها دستورية"
+   ],
+   "correct_index": 2,
+   "explanation": "اسم آخر للمكملة."
+  },
+  {
+   "id": "ll-05-mcq-60",
+   "type": "multiple_choice",
+   "difficulty": "medium",
+   "question": "ما موضع المادة ١٣٦ بين المواد المذكورة؟",
+   "options": [
+    "تعالج السبب المخالف للنظام العام أو الآداب",
+    "تعالج المحل",
+    "تعالج النشر",
+    "تعالج الفقرة"
+   ],
+   "correct_index": 0,
+   "explanation": "نص المادة."
+  },
+  {
+   "id": "ll-05-mcq-61",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "نص يقول: «ما لم يتفق على خلاف ذلك» ثم اتفق الطرفان على خلافه. أي الحكمين يطبق؟",
+   "options": [
+    "النص دائمًا",
+    "الاتفاق",
+    "لا يطبق شيء",
+    "العرف"
+   ],
+   "correct_index": 1,
+   "explanation": "القاعدة مكملة."
+  },
+  {
+   "id": "ll-05-mcq-62",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "اتفق محمد السيد مع شركة النور للأثاث على إعفاء الشركة من المسئولية عن عمل غير مشروع منها. ما الحكم؟",
+   "options": [
+    "الشرط باطل",
+    "الشرط صحيح",
+    "الشرط نافذ بعد سنة",
+    "الشرط مكمل"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ٢١٧ فقرة ٣."
+  },
+  {
+   "id": "ll-05-mcq-63",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "اتفق المدين على الإعفاء من المسئولية التعاقدية ولو كان الخطأ جسيمًا. ما حكم الإعفاء في خطئه الجسيم؟",
+   "options": [
+    "لا يجوز بالنسبة للغش أو الخطأ الجسيم",
+    "يجوز",
+    "يجوز بالتراضي",
+    "يجوز للتاجر"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ٢١٧ فقرة ٢."
+  },
+  {
+   "id": "ll-05-mcq-64",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "كيف تفرق بين النظام العام والآمرة؟",
+   "options": [
+    "هما مترادفان",
+    "النظام العام أخص، فكل نظام عام آمرة وليس كل آمرة نظامًا عامًا",
+    "الآمرة أخص",
+    "لا علاقة"
+   ],
+   "correct_index": 1,
+   "explanation": "ما ورد في المطبوعة."
+  },
+  {
+   "id": "ll-05-mcq-65",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "قال طالب: «كل قاعدة آمرة متعلقة بالنظام العام». ما الصواب؟",
+   "options": [
+    "صحيح",
+    "صحيح في المدني",
+    "صحيح في الجنائي",
+    "خطأ، فالنظام العام أخص"
+   ],
+   "correct_index": 3,
+   "explanation": "العلاقة عموم وخصوص."
+  },
+  {
+   "id": "ll-05-mcq-66",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "أي عبارة تدل على آمرة أكثر من غيرها؟",
+   "options": [
+    "ما لم يتفق على خلاف ذلك",
+    "ما لم يوجد اتفاق",
+    "يقع باطلًا كل شرط يقضي بالإعفاء",
+    "إذا اتفق الطرفان"
+   ],
+   "correct_index": 2,
+   "explanation": "بطلان صريح."
+  },
+  {
+   "id": "ll-05-mcq-67",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "نص قانوني ليس فيه عبارة بطلان ولا عبارة اتفاق، وهو يحمي مصلحة عامة. كيف تعامله؟",
+   "options": [
+    "مكملًا دائمًا",
+    "لا قاعدة فيه",
+    "قد يكون آمرًا بحسب المعيار الموضوعي",
+    "بلا حكم"
+   ],
+   "correct_index": 2,
+   "explanation": "الغرض يكشف النوع."
+  },
+  {
+   "id": "ll-05-mcq-68",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "هل يجوز لمحمد السيد وشركة النور الاتفاق على تعطيل المادة ١٣٥؟",
+   "options": [
+    "نعم",
+    "نعم بعقد مكتوب",
+    "نعم بشهود",
+    "لا، لأنها مرتبطة بالنظام العام والآداب"
+   ],
+   "correct_index": 3,
+   "explanation": "الاتفاق على مخالفتها باطل."
+  },
+  {
+   "id": "ll-05-mcq-69",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "ما أثر اتفاق على مخالفة المادة ١٤٩ في عقد إذعان؟",
+   "options": [
+    "صحيح",
+    "مكمل",
+    "باطل",
+    "مؤجل"
+   ],
+   "correct_index": 2,
+   "explanation": "نص ختام المادة."
+  },
+  {
+   "id": "ll-05-mcq-70",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "المادة ١٣١ فقرة ٢ تبطل التعامل في تركة الحي ولو رضي. ما دلالة ذلك؟",
+   "options": [
+    "أن الرضا يصحح",
+    "أن المكملة تطبق",
+    "أن لا بطلان",
+    "أن الرضا لا يصحح مخالفة النظام العام"
+   ],
+   "correct_index": 3,
+   "explanation": "إلا في الأحوال التي نص عليها القانون."
+  },
+  {
+   "id": "ll-05-mcq-71",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "ما القول الأدق في المعيار الشكلي وحده؟",
+   "options": [
+    "كاف دائمًا",
+    "لا قيمة له",
+    "هو الموضوعي",
+    "قد لا يكفي، فيحتاج النظر في الغرض أيضًا"
+   ],
+   "correct_index": 3,
+   "explanation": "الصياغة مؤشر فقط."
+  },
+  {
+   "id": "ll-05-mcq-72",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "في شرط يقضي بأن تتحمل الشركة تبعة الحادث المفاجئ. ما موقف المادة ٢١٧؟",
+   "options": [
+    "يبطل",
+    "يخالف النظام العام",
+    "يجوز، فهو اتفاق على مخالفة المكملة",
+    "يلغي العقد"
+   ],
+   "correct_index": 2,
+   "explanation": "الفقرة الأولى."
+  },
+  {
+   "id": "ll-05-mcq-73",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "ما حدود حرية الأطراف إزاء المكملة؟",
+   "options": [
+    "مطلقة",
+    "معدومة",
+    "حرة ما لم تصطدم بقاعدة آمرة أو النظام العام",
+    "مقيدة بالجريدة"
+   ],
+   "correct_index": 2,
+   "explanation": "الاتفاق على خلاف المكملة جائز في حدود."
+  },
+  {
+   "id": "ll-05-mcq-74",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "بند في عقد: «لا يسأل البائع عن أي عمل غير مشروع يصدر منه». ما وصفه؟",
+   "options": [
+    "شرط صحيح",
+    "شرط مكمل",
+    "شرط باطل لتعارضه مع قاعدة آمرة",
+    "شرط مؤجل"
+   ],
+   "correct_index": 2,
+   "explanation": "المادة ٢١٧ فقرة ٣."
+  },
+  {
+   "id": "ll-05-mcq-75",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "الفرق بين «ما لم يوجد اتفاق أو نص قانوني يقضي بغير ذلك» وبين «ويقع باطلا كل اتفاق»؟",
+   "options": [
+    "الأولى مكملة، والثانية آمرة",
+    "الأولى آمرة",
+    "كلتاهما مكملة",
+    "كلتاهما آمرة"
+   ],
+   "correct_index": 0,
+   "explanation": "الصياغة تكشف النوع."
+  },
+  {
+   "id": "ll-05-mcq-76",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "أي جملة تعبر عن العلاقة بين الآداب والنظام العام؟",
+   "options": [
+    "الآداب تلغي النظام العام",
+    "كلاهما سبب لبطلان العقد في المادتين ١٣٥ و١٣٦",
+    "لا علاقة",
+    "النظام العام يلغي الآداب"
+   ],
+   "correct_index": 1,
+   "explanation": "ذكرتهما المادتان."
+  },
+  {
+   "id": "ll-05-mcq-77",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "ما أفضل وصف للنظام العام؟",
+   "options": [
+    "قائمة ثابتة لا تتغير",
+    "رأي القاضي وحده",
+    "عادات العائلة",
+    "فكرة مرنة تتغير مع المجتمع"
+   ],
+   "correct_index": 3,
+   "explanation": "ما ورد في الدرس."
+  },
+  {
+   "id": "ll-05-mcq-78",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "هل القاعدة المكملة تستغني عن الاتفاق؟",
+   "options": [
+    "نعم دائمًا",
+    "هي دائمًا تلغيه",
+    "لا تطبق",
+    "لا، فهي تحل محله عند غيابه"
+   ],
+   "correct_index": 3,
+   "explanation": "تكمل ولا تلغي."
+  },
+  {
+   "id": "ll-05-mcq-79",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "إذا ذكر نص عبارة «لا يجوز» دون أي عبارة أخرى، فما الأرجح؟",
+   "options": [
+    "أنه آمر",
+    "مكمل",
+    "إباحي",
+    "إجرائي"
+   ],
+   "correct_index": 0,
+   "explanation": "صيغة المنع."
+  },
+  {
+   "id": "ll-05-mcq-80",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "لماذا لا نعتمد مثال الأهلية الذي ذكرته المطبوعة الجزائرية؟",
+   "options": [
+    "لأنه خاطئ تمامًا",
+    "لأنه قصير",
+    "لأنه قديم",
+    "لأن الكتب المصرية قد تعالجه في النظام العام"
+   ],
+   "correct_index": 3,
+   "explanation": "ورد التنبيه في الدرس."
+  },
+  {
+   "id": "ll-05-mcq-81",
+   "type": "multiple_choice",
+   "difficulty": "hard",
+   "question": "ما مصدر نص المادة ٢١٧ فقرة ٣ في هذا الدرس؟",
+   "options": [
+    "ملف الهيئة eta.gov.eg للقانون المدني",
+    "الويبو",
+    "مطبوعة البليدة",
+    "الجريدة العدد ٢٧٠"
+   ],
+   "correct_index": 0,
+   "explanation": "كما ذكر الدرس."
+  },
+  {
+   "id": "ll-05-mcq-82",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "كل ما يلي صحيح ما عدا:",
+   "options": [
+    "أن الآمرة لا يجوز مخالفتها",
+    "أن النظام العام أخص من الآمرة",
+    "أن القاعدة المكملة ملزمة حتى لو اتفق الأطراف على غيرها",
+    "أن اتفاق مخالف الآمرة باطل"
+   ],
+   "correct_index": 2,
+   "explanation": "المكملة تحترم الاتفاق."
+  },
+  {
+   "id": "ll-05-mcq-83",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "أي العبارات تحتوي خطأين؟",
+   "options": [
+    "كل آمرة نظام عام، والمكملة لا يجوز الاتفاق على خلافها",
+    "كل نظام عام آمرة، والمكملة يجوز",
+    "الآمرة تبطل المخالف",
+    "النظام العام مصالح المجتمع"
+   ],
+   "correct_index": 0,
+   "explanation": "كلاهما خطأ."
+  },
+  {
+   "id": "ll-05-mcq-84",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "الاتفاق على إعفاء مدين من مسئوليته التعاقدية في غش منه يكون:",
+   "options": [
+    "صحيحًا",
+    "باطلًا في هذا الجانب بحسب المادة ٢١٧ فقرة ٢",
+    "مكملًا",
+    "جنائيًا فقط"
+   ],
+   "correct_index": 1,
+   "explanation": "تستثنى المادة الغش والخطأ الجسيم."
+  },
+  {
+   "id": "ll-05-mcq-85",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "شرط يعفي من المسئولية عن عمل غير مشروع وشرط يعفي من المسئولية التعاقدية. أي مقارنة صحيحة؟",
+   "options": [
+    "الأول باطل مطلقًا والثاني جائز في حدود",
+    "كلاهما جائز",
+    "كلاهما باطل مطلقًا",
+    "الثاني باطل مطلقًا"
+   ],
+   "correct_index": 0,
+   "explanation": "المادة ٢١٧."
+  },
+  {
+   "id": "ll-05-mcq-86",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "لماذا لا يغني رضا صاحب التركة في المادة ١٣١ فقرة ٢؟",
+   "options": [
+    "لأن الرضا باطل دائمًا",
+    "لأنها مكملة",
+    "لأنها إجرائية",
+    "لأن المسألة متصلة بالنظام العام إلا في الأحوال التي نص عليها القانون"
+   ],
+   "correct_index": 3,
+   "explanation": "تقول المادة: ولو كان برضاه."
+  },
+  {
+   "id": "ll-05-mcq-87",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "أي عبارة تتناقض مع تعريف المكملة؟",
+   "options": [
+    "تطبق عند سكوت الأطراف",
+    "يجوز الاتفاق على خلافها",
+    "تكمل الاتفاق",
+    "قاعدة لا يجوز الاتفاق على خلافها وتبطل مخالفها"
+   ],
+   "correct_index": 3,
+   "explanation": "هذا وصف الآمرة."
+  },
+  {
+   "id": "ll-05-mcq-88",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "قال زميلك: النص الذي يخلو من بطلان صريح لا يمكن أن يكون آمرًا. ما تقييمك؟",
+   "options": [
+    "صحيح دائمًا",
+    "صحيح في المدني",
+    "خطأ، فقد تدل المصلحة العامة التي يحميها النص على أنه آمر",
+    "صحيح في الجنائي"
+   ],
+   "correct_index": 2,
+   "explanation": "المعياران يكملان بعضهما."
+  },
+  {
+   "id": "ll-05-mcq-89",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "أي ما يلي أدق عن عقد يخالف نصًا آمرًا يحمي مصلحة عامة؟",
+   "options": [
+    "يبطل الاتفاق المخالف",
+    "يصح بالرضا",
+    "يؤجل",
+    "يعدل بحسب الطرفين"
+   ],
+   "correct_index": 0,
+   "explanation": "الاتفاق على خلاف الآمرة باطل."
+  },
+  {
+   "id": "ll-05-mcq-90",
+   "type": "multiple_choice",
+   "difficulty": "very_hard",
+   "question": "ما الأدق عن مصدر التقسيم الأول للقواعد في الدرس؟",
+   "options": [
+    "نصوص جزائرية للأمثلة",
+    "الدستور للتقسيم",
+    "مصدر مجهول",
+    "مطبوعة جزائرية للتقسيم النظري ونصوص مصرية للأمثلة"
+   ],
+   "correct_index": 3,
+   "explanation": "كما ورد في المصادر."
+  },
+  {
+   "id": "ll-05-tf-01",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "القاعدة المكملة يجوز الاتفاق على خلافها.",
+   "correct": true,
+   "explanation": "هذا معناها."
+  },
+  {
+   "id": "ll-05-tf-02",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "القاعدة الآمرة يجوز الاتفاق على خلافها.",
+   "correct": false,
+   "explanation": "لا يجوز."
+  },
+  {
+   "id": "ll-05-tf-03",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "الاتفاق المخالف لقاعدة آمرة باطل.",
+   "correct": true,
+   "explanation": "هذا أثره."
+  },
+  {
+   "id": "ll-05-tf-04",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "المكملة تسمى أيضًا المفسرة.",
+   "correct": true,
+   "explanation": "اسمان لنوع واحد."
+  },
+  {
+   "id": "ll-05-tf-05",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "المادة ١٣٥ المدنية تتعلق بالنظام العام والآداب.",
+   "correct": true,
+   "explanation": "محل الالتزام."
+  },
+  {
+   "id": "ll-05-tf-06",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "العقد المخالف للنظام العام صحيح.",
+   "correct": false,
+   "explanation": "باطل."
+  },
+  {
+   "id": "ll-05-tf-07",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "النظام العام مصالح المجتمع الأساسية.",
+   "correct": true,
+   "explanation": "معناه."
+  },
+  {
+   "id": "ll-05-tf-08",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "تطبق المكملة عند سكوت الأطراف.",
+   "correct": true,
+   "explanation": "تكمل ما سكتوا عنه."
+  },
+  {
+   "id": "ll-05-tf-09",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "عبارة ما لم يتفق على خلاف ذلك تدل على قاعدة مكملة.",
+   "correct": true,
+   "explanation": "تفتح باب الاتفاق."
+  },
+  {
+   "id": "ll-05-tf-10",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "المادة ٢١٧ فقرة ٣ تبطل شرط الإعفاء من المسئولية عن العمل غير المشروع.",
+   "correct": true,
+   "explanation": "نصها."
+  },
+  {
+   "id": "ll-05-tf-11",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "شركة النور للأثاث طرف في مشهد عقد الدرس الخامس.",
+   "correct": true,
+   "explanation": "مع محمد السيد."
+  },
+  {
+   "id": "ll-05-tf-12",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "كل قاعدة نظام عام آمرة.",
+   "correct": true,
+   "explanation": "النظام العام أخص."
+  },
+  {
+   "id": "ll-05-tf-13",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "كل قاعدة آمرة نظام عام.",
+   "correct": false,
+   "explanation": "ليس العكس."
+  },
+  {
+   "id": "ll-05-tf-14",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "النظام العام فكرة ثابتة لا تتغير.",
+   "correct": false,
+   "explanation": "مرنة تتغير."
+  },
+  {
+   "id": "ll-05-tf-15",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "المادة ١٣٦ تتعلق بسبب الالتزام المخالف للنظام العام.",
+   "correct": true,
+   "explanation": "تجعل العقد باطلًا."
+  },
+  {
+   "id": "ll-05-tf-16",
+   "type": "true_false",
+   "difficulty": "easy",
+   "statement": "المعيار الموضوعي ينظر في صياغة النص فقط.",
+   "correct": false,
+   "explanation": "الشكلي هو الصياغة."
+  },
+  {
+   "id": "ll-05-tf-17",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "قد تجمع المادة الواحدة حكمًا مكملًا وآخر آمرًا.",
+   "correct": true,
+   "explanation": "كالمادة ٢١٧."
+  },
+  {
+   "id": "ll-05-tf-18",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "المادة ٢١٧ فقرة ٢ تجيز الإعفاء من المسئولية التعاقدية دون استثناء.",
+   "correct": false,
+   "explanation": "تستثني الغش والخطأ الجسيم."
+  },
+  {
+   "id": "ll-05-tf-19",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "المادة ٢١٧ فقرة ١ تجيز الاتفاق على تحميل المدين تبعة الحادث المفاجئ.",
+   "correct": true,
+   "explanation": "نصها في معناه."
+  },
+  {
+   "id": "ll-05-tf-20",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "المادة ١١٤ فقرة ١ تبطل تصرف المجنون بعد تسجيل قرار الحجر.",
+   "correct": true,
+   "explanation": "نصها."
+  },
+  {
+   "id": "ll-05-tf-21",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "المادة ١٣١ فقرة ٢ تبطل التعامل في تركة الحي ولو رضي.",
+   "correct": true,
+   "explanation": "إلا ما نص عليه القانون."
+  },
+  {
+   "id": "ll-05-tf-22",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "رضا الطرفين يصحح مخالفة النظام العام.",
+   "correct": false,
+   "explanation": "لا يغني."
+  },
+  {
+   "id": "ll-05-tf-23",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "المطبوعة الجزائرية مصدر لنصوص القانون المدني المصري.",
+   "correct": false,
+   "explanation": "للتقسيم النظري فقط."
+  },
+  {
+   "id": "ll-05-tf-24",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "المعيار الشكلي ينظر في الصياغة، والموضوعي في الغرض.",
+   "correct": true,
+   "explanation": "هذا الفرق."
+  },
+  {
+   "id": "ll-05-tf-25",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "عقود الإذعان تتصل بالمادة ١٤٩.",
+   "correct": true,
+   "explanation": "المادة ١٤٩."
+  },
+  {
+   "id": "ll-05-tf-26",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "المادة ١٤٩ تنتهي بأن كل اتفاق على خلافها باطل.",
+   "correct": true,
+   "explanation": "نصها."
+  },
+  {
+   "id": "ll-05-tf-27",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "تحمي القواعد الآمرة غالبًا مصلحة عامة.",
+   "correct": true,
+   "explanation": "هو المعيار الموضوعي."
+  },
+  {
+   "id": "ll-05-tf-28",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "المكملة تلغي اتفاق الأطراف.",
+   "correct": false,
+   "explanation": "تحترمه."
+  },
+  {
+   "id": "ll-05-tf-29",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "للمتعاقدين تعديل ما تقرره المكملة.",
+   "correct": true,
+   "explanation": "جائز."
+  },
+  {
+   "id": "ll-05-tf-30",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "كل قاعدة في القانون الخاص مكملة.",
+   "correct": false,
+   "explanation": "قد توجد آمرة فيه."
+  },
+  {
+   "id": "ll-05-tf-31",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الآداب هي القواعد الخلقية الأساسية في المجتمع.",
+   "correct": true,
+   "explanation": "معناها."
+  },
+  {
+   "id": "ll-05-tf-32",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "اشتراط ما يخالف الآداب في محل العقد يبطله.",
+   "correct": true,
+   "explanation": "المادة ١٣٥."
+  },
+  {
+   "id": "ll-05-tf-33",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "اتفاق محمد السيد على موعد التسليم يخالف قاعدة آمرة.",
+   "correct": false,
+   "explanation": "هو مكمل."
+  },
+  {
+   "id": "ll-05-tf-34",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الاتفاق على أن العقد لا يخضع للقانون أصلًا جائز.",
+   "correct": false,
+   "explanation": "لا يملك الأطراف ذلك."
+  },
+  {
+   "id": "ll-05-tf-35",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "المكملة تطبق ولو اتفق الأطراف على غيرها.",
+   "correct": false,
+   "explanation": "يسود الاتفاق."
+  },
+  {
+   "id": "ll-05-tf-36",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "قد ترد عبارة البطلان صراحة في النص الآمر.",
+   "correct": true,
+   "explanation": "كالمادة ١٤٩."
+  },
+  {
+   "id": "ll-05-tf-37",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "النظام العام مصالح فرد واحد.",
+   "correct": false,
+   "explanation": "مصالح المجتمع."
+  },
+  {
+   "id": "ll-05-tf-38",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "الأثر العملي للنظام العام هو البطلان المطلق عند المخالفة.",
+   "correct": true,
+   "explanation": "ورد باختصار."
+  },
+  {
+   "id": "ll-05-tf-39",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "لا فرق بين الآمرة والمكملة.",
+   "correct": false,
+   "explanation": "الفرق جواز الاتفاق."
+  },
+  {
+   "id": "ll-05-tf-40",
+   "type": "true_false",
+   "difficulty": "medium",
+   "statement": "المادة ٢١٧ فقرة ٣ مثال لقاعدة آمرة.",
+   "correct": true,
+   "explanation": "تبطل الشرط."
+  },
+  {
+   "id": "ll-05-tf-41",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "الإعفاء من المسئولية التعاقدية جائز حتى مع الغش.",
+   "correct": false,
+   "explanation": "تستثنيه المادة."
+  },
+  {
+   "id": "ll-05-tf-42",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "اتفاق مخالف للمكملة في عقد محمد السيد نافذ.",
+   "correct": true,
+   "explanation": "يسود الاتفاق."
+  },
+  {
+   "id": "ll-05-tf-43",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "الصياغة الشكلية وحدها دليل قاطع على نوع القاعدة.",
+   "correct": false,
+   "explanation": "قد يحتاج الغرض."
+  },
+  {
+   "id": "ll-05-tf-44",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "يستفاد من المادة ١٣١ فقرة ٢ أن الرضا لا يصحح مخالفة بعض الأحكام.",
+   "correct": true,
+   "explanation": "ولو كان برضاه."
+  },
+  {
+   "id": "ll-05-tf-45",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "النص الذي يحمي مصلحة عامة دون عبارة بطلان قد يكون آمرًا.",
+   "correct": true,
+   "explanation": "المعيار الموضوعي."
+  },
+  {
+   "id": "ll-05-tf-46",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "عبارة ما لم يوجد اتفاق أو نص قانوني تدل على آمرة.",
+   "correct": false,
+   "explanation": "تدل على مكملة."
+  },
+  {
+   "id": "ll-05-tf-47",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "الدرس يعتمد مثال الأهلية من المطبوعة الجزائرية.",
+   "correct": false,
+   "explanation": "تنبه إلى الاختلاف."
+  },
+  {
+   "id": "ll-05-tf-48",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "كل ما أمر به القانون يجوز مخالفته إذا رضي الطرفان.",
+   "correct": false,
+   "explanation": "لا في الآمرة."
+  },
+  {
+   "id": "ll-05-tf-49",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "العقد الذي محله مخالف للآداب باطل.",
+   "correct": true,
+   "explanation": "المادة ١٣٥."
+  },
+  {
+   "id": "ll-05-tf-50",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "تفسر المكملة إرادة الأطراف عند سكوتهم.",
+   "correct": true,
+   "explanation": "تسمى المفسرة."
+  },
+  {
+   "id": "ll-05-tf-51",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "شرط إعفاء من عمل غير مشروع يصح إذا وقع بين تاجرين.",
+   "correct": false,
+   "explanation": "الشرط باطل."
+  },
+  {
+   "id": "ll-05-tf-52",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "المادتان ١٣٥ و١٣٦ تجعلان العقد باطلًا عند مخالفة النظام العام أو الآداب.",
+   "correct": true,
+   "explanation": "نصاهما."
+  },
+  {
+   "id": "ll-05-tf-53",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "النظام العام يشمل مصالح اقتصادية واجتماعية وخلقية.",
+   "correct": true,
+   "explanation": "ورد في الدرس."
+  },
+  {
+   "id": "ll-05-tf-54",
+   "type": "true_false",
+   "difficulty": "hard",
+   "statement": "الآمرة أعم من النظام العام.",
+   "correct": true,
+   "explanation": "كل نظام عام آمرة."
+  },
+  {
+   "id": "ll-05-tf-55",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "قد يتضمن نص واحد حكمين، أحدهما يجوز الاتفاق على خلافه والآخر لا يجوز.",
+   "correct": true,
+   "explanation": "كالمادة ٢١٧."
+  },
+  {
+   "id": "ll-05-tf-56",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "إذا كان النص مكملًا فلا أثر له أصلًا.",
+   "correct": false,
+   "explanation": "يطبق عند السكوت."
+  },
+  {
+   "id": "ll-05-tf-57",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "قد يكون النص آمرًا ولا يتعلق بالنظام العام بحسب الاتجاه الذي أخذنا به.",
+   "correct": true,
+   "explanation": "العلاقة عموم وخصوص."
+  },
+  {
+   "id": "ll-05-tf-58",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "لم يرد في المادة ١٤٩ أن الاتفاق المخالف باطل.",
+   "correct": false,
+   "explanation": "ورد ختامها بذلك."
+  },
+  {
+   "id": "ll-05-tf-59",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "يتساوى في الأثر مخالفة المكملة ومخالفة الآمرة.",
+   "correct": false,
+   "explanation": "الأولى جائزة والثانية باطلة."
+  },
+  {
+   "id": "ll-05-tf-60",
+   "type": "true_false",
+   "difficulty": "very_hard",
+   "statement": "يكفي تسمية النص بالمكمل ليكون كذلك دون النظر إلى مضمونه.",
+   "correct": false,
+   "explanation": "الصياغة والغرض معتبران."
+  }
+ ]
+}

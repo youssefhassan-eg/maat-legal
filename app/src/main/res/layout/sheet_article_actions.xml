@@ -42,6 +42,19 @@
         android:text="@string/action_share" />
 
     <TextView
+        android:id="@+id/actNote"
+        style="@style/Maat.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/touch_min"
+        android:padding="@dimen/screen_padding"
+        android:text="@string/action_note" />
+
+    <TextView
         android:id="@+id/actMemo"
         style="@style/Maat.Body"
         android:layout_width="match_parent"

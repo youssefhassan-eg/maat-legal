@@ -5,8 +5,17 @@
     <attr name="maatStroke" format="color" />
     <attr name="maatText" format="color" />
     <attr name="maatTextSecondary" format="color" />
+    <attr name="maatHeading" format="color" />
     <attr name="maatAccent" format="color" />
     <attr name="maatOnAccent" format="color" />
+    <attr name="maatAccent2" format="color" />
+    <attr name="maatOnAccent2" format="color" />
     <attr name="maatSelected" format="color" />
     <attr name="maatDivider" format="color" />
+    <attr name="maatSurface" format="color" />
+    <attr name="maatCardLine" format="color" />
+    <attr name="maatAppBg" format="reference" />
+    <declare-styleable name="ScreenBar">
+        <attr name="barText" format="string|reference" />
+    </declare-styleable>
 </resources>

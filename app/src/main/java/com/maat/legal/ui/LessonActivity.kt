@@ -1,7 +1,9 @@
 package com.maat.legal.ui
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -40,13 +42,19 @@ class LessonActivity : BaseActivity() {
     private lateinit var feedbackBox: LinearLayout
     private var sending = false
     private var examSending = false
+    private val examMode by lazy { intent.getBooleanExtra(EXTRA_EXAM, false) }
 
     private lateinit var user: SignedInUser
     private lateinit var exam: List<ExamQuestion>
     private lateinit var store: ExamStore
-    private val optionButtons = HashMap<Int, List<Button>>()
+    private val optionButtons = HashMap<Int, List<ChoiceCard>>()
+    /** شريط تقدم التمارين والجزء الممتد منه. / The exam's progress track and its filled part. */
+    private var examTrack: LinearLayout? = null
+    private var examFill: View? = null
     private var examStatus: TextView? = null
     private var syncStatus: TextView? = null
+    /** The "still sending" message, so it can be dropped if the screen closes first. */
+    private var pendingSend: Runnable? = null
 
     private val backend get() = SubmissionService.backend
 
@@ -62,7 +70,26 @@ class LessonActivity : BaseActivity() {
             return
         }
         lesson = l
-        title = l.title
+        title = if (intent.getBooleanExtra(EXTRA_EXAM, false)) getString(R.string.lesson_exercises_heading) else l.title
+        val signedIn = backend.currentUser()
+        if (signedIn != null && com.maat.legal.lessons.Accounts.isSuspended(this, signedIn.uid)) {
+            addText(getString(R.string.account_suspended_msg), TextStyle.BODY, live =true).tag = "account_suspended"
+            optionButton(getString(R.string.teacher_back_to_lessons), getString(R.string.teacher_back_to_lessons)) { finish() }.tag = "suspended_back"
+            return
+        }
+        if (signedIn != null) {
+            val blocked = com.maat.legal.lessons.LessonGate.blocker(this, signedIn.uid, l.lessonId)
+            if (blocked != null) {
+                addText(getString(R.string.lesson_locked), TextStyle.BODY, live = true).tag ="lesson_locked"
+                addText(
+                    if (blocked.achieved < 0) getString(R.string.lesson_locked_no_exam, blocked.previous.label, blocked.previous.title, toArabicDigitsOf(blocked.needed))
+                    else getString(R.string.lesson_locked_low, blocked.previous.label, blocked.previous.title, toArabicDigitsOf(blocked.needed), toArabicDigitsOf(blocked.achieved)),
+                    TextStyle.BODY
+                ).tag = "lesson_locked_detail"
+                optionButton(getString(R.string.teacher_back_to_lessons), getString(R.string.teacher_back_to_lessons)) { finish() }.tag = "lesson_locked_back"
+                return
+            }
+        }
         render()
         fetchFeedback()
     }
@@ -74,29 +101,56 @@ class LessonActivity : BaseActivity() {
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
     private fun addText(text: String, style: TextStyle, live: Boolean = false): TextView {
-        val tv = TextView(this)
-        val res = when (style) {
-            TextStyle.HEADING, TextStyle.SUB_HEADING -> R.style.Maat_Heading
-            TextStyle.BODY -> R.style.Maat_Body
-            TextStyle.SECONDARY -> R.style.Maat_Secondary
+        // Every kind of text has its own tile: a big title with a line under it, a gold sub-title,
+        // a boxed paragraph, or a quiet secondary line.
+        val tv = when (style) {
+            TextStyle.HEADING -> Tiles.heading(this, text, 26f)
+            TextStyle.SUB_HEADING -> Tiles.heading(this, text, 21f).also { it.setTextColor(Tiles.color(this, R.attr.maatAccent2)) }
+            TextStyle.BODY -> Tiles.tile(this, text, Tiles.Tone.PLAIN, 18f)
+            TextStyle.SECONDARY -> TextView(this).also {
+                it.setTextAppearance(R.style.Maat_Secondary); it.text = text; it.isFocusable =true
+                it.minHeight = dp(56); it.gravity = Gravity.CENTER_VERTICAL; it.setPadding(0, dp(8), 0, dp(8))
+            }
         }
-        tv.setTextAppearance(res)
-        tv.text = text
-        tv.isFocusable = true
-        tv.minHeight = dp(56)
-        tv.gravity = Gravity.CENTER_VERTICAL
-        tv.setPadding(0, dp(8), 0, dp(8))
-        if (style == TextStyle.SUB_HEADING) tv.textSize = 19f
-        if (style == TextStyle.HEADING || style == TextStyle.SUB_HEADING) AccessibilityHelper.markHeading(tv)
         if (live) tv.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-        binding.content.addView(tv, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        binding.content.addView(tv, Tiles.lp(this, if (style == TextStyle.HEADING || style ==TextStyle.SUB_HEADING) 16 else 8))
         return tv
     }
 
     private fun addTo(parent: LinearLayout, text: String, style: TextStyle): TextView {
         val tv = addText(text, style)
         binding.content.removeView(tv)
-        parent.addView(tv, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        if (style == TextStyle.BODY) tv.background =androidx.core.content.ContextCompat.getDrawable(this, R.drawable.bg_tile_gold)
+        parent.addView(tv, Tiles.lp(this, 8))
+        return tv
+    }
+
+    /** عنوان قسم جوه بطاقة الدرس: ذهبي، وبيرتفع عند قارئ الشاشة كعنوان. / A gold section title inside the lesson card. */
+    private fun sectionTitle(t: String): TextView {
+        val tv = TextView(this)
+        tv.setTextAppearance(R.style.Maat_Title)
+        tv.textSize = 19f
+        tv.setTypeface(tv.typeface, Typeface.BOLD)
+        tv.setTextColor(Tiles.color(this, R.attr.maatHeading))
+        tv.text = t
+        tv.isFocusable = true
+        tv.minHeight = dp(48)
+        tv.gravity = Gravity.CENTER_VERTICAL
+        tv.setPadding(dp(2), dp(10), dp(2), dp(6))
+        AccessibilityHelper.markHeading(tv)
+        return tv
+    }
+
+    /** فقرة من نص الدرس: من غير صندوق، وبتباعد سطور مريح للقراءة. / A lesson paragraph: no box, generous line height. */
+    private fun paragraph(t: String): TextView {
+        val tv = TextView(this)
+        tv.setTextAppearance(R.style.Maat_Body)
+        tv.textSize = 18f
+        tv.setTextColor(Tiles.color(this, R.attr.maatText))
+        tv.text = t
+        tv.isFocusable = true
+        tv.setLineSpacing(dp(6).toFloat(), 1f)
+        tv.setPadding(dp(2), dp(6), dp(2), dp(6))
         return tv
     }
 
@@ -106,7 +160,11 @@ class LessonActivity : BaseActivity() {
         b.contentDescription = description
         b.minHeight = dp(56)
         b.isAllCaps = false
-        b.textSize = 17f
+        b.textSize = 18f
+        b.setBackgroundResource(R.drawable.bg_tile_ripple)
+        b.setTextColor(Tiles.color(this, R.attr.maatText))
+        b.gravity = Gravity.CENTER_VERTICAL or Gravity.START
+        b.setPadding(dp(18), dp(14), dp(18), dp(14))
         b.setOnClickListener { onClick() }
         binding.content.addView(b, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(4) })
         return b
@@ -119,6 +177,24 @@ class LessonActivity : BaseActivity() {
         essayInput = null
         val u = backend.currentUser()
         if (u == null) { buildGate(); return }
+        // الحظر وقفل المنهج بيتفحصوا هنا كمان، مش في onCreate بس، عشان أي دخول من الشاشة نفسها يعدي عليهم.
+        // Suspension and the lesson gate are checked here too, not only in onCreate, so any sign-in
+        // from this screen goes through them.
+        if (com.maat.legal.lessons.Accounts.isSuspended(this, u.uid)) {
+            addText(getString(R.string.account_suspended_msg), TextStyle.BODY, live =true).tag = "account_suspended"
+            optionButton(getString(R.string.teacher_back_to_lessons), getString(R.string.teacher_back_to_lessons)) { finish() }.tag = "suspended_back"
+            return
+        }
+        com.maat.legal.lessons.LessonGate.blocker(this, u.uid, lesson.lessonId)?.let { blocked ->
+            addText(getString(R.string.lesson_locked), TextStyle.BODY, live = true).tag ="lesson_locked"
+            addText(
+                if (blocked.achieved < 0) getString(R.string.lesson_locked_no_exam, blocked.previous.label, blocked.previous.title, toArabicDigitsOf(blocked.needed))
+                else getString(R.string.lesson_locked_low, blocked.previous.label, blocked.previous.title, toArabicDigitsOf(blocked.needed), toArabicDigitsOf(blocked.achieved)),
+                TextStyle.BODY
+            ).tag = "lesson_locked_detail"
+            optionButton(getString(R.string.teacher_back_to_lessons), getString(R.string.teacher_back_to_lessons)) { finish() }.tag = "lesson_locked_back"
+            return
+        }
         user = u
         store = ExamStore(this, u.uid, lesson.lessonId)
         exam = ExamBuilder.build(lesson.bank, u.uid, lesson.lessonId)
@@ -133,15 +209,67 @@ class LessonActivity : BaseActivity() {
     }
 
     private fun buildLesson() {
-        addText(lesson.title, TextStyle.HEADING).tag = "lesson_title"
-        addText(getString(R.string.lesson_sections_heading), TextStyle.SUB_HEADING)
-        for ((i, s) in lesson.sections.withIndex()) {
-            addText("القسم ${toArabicDigitsOf(i + 1)}: ${s.heading}", TextStyle.SUB_HEADING).tag = "section_$i"
-            for (p in s.paragraphs) addText(p, TextStyle.BODY)
+        if (examMode) {
+            // التمارين بتتفتح على السؤال: مسافة أقل فوق، وعنوان الدرس أصغر درجة.
+            // The exercises open on the question itself: less space above and a slightly smaller
+            // lesson title, so the question is on the first screen.
+            binding.content.setPadding(dp(20), dp(2), dp(20), dp(20))
+            val examTitle = Tiles.heading(this, lesson.title, 20f, "lesson_title")
+            examTitle.setPadding(dp(4), dp(2), dp(4), dp(4))
+            binding.content.addView(examTitle, Tiles.lp(this, 2))
+            // The exercises are a screen of their own: the exam, then the essay.
+            // «التمارين» مكتوبة في الشريط فوق، فمش بتتكرر هنا تاني.
+            // The bar above already says "exercises", so the page does not repeat it.
+            if (store.finished) buildSummary() else buildExam()
+            buildEssay()
+            return
         }
-        addText(getString(R.string.lesson_exercises_heading), TextStyle.HEADING)
-        if (store.finished) buildSummary() else buildExam()
-        buildEssay()
+        // اسم الدرس بيتقال مرة واحدة، في الشريط فوق، مش تاني في أول الصفحة.
+        // The lesson name is said once, in the bar above, not again at the top of the page.
+        findViewById<TextView?>(R.id.topTitle)?.tag = "lesson_title"
+        // الدرس كله في بطاقة واحدة: النص متصل، وكل قسم بعنوانه الذهبي، مش كل جملة في بطاقة لوحدها.
+        // The whole lesson in one card: continuous text, each section under its gold title, instead
+        // of every sentence in a card of its own.
+        val text = LinearLayout(this)
+        text.orientation = LinearLayout.VERTICAL
+        text.background = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.bg_tile)
+        text.setPadding(dp(16), dp(6), dp(16), dp(16))
+        text.addView(sectionTitle(getString(R.string.lesson_sections_heading)), Tiles.lp(this, 6))
+        // جمل «احفظ الفكرة» بتتجمّع في بطاقة الخلاصة تحت، عشان القارئ يقفز لها من غير ما يدور في النص.
+        // The "remember this" sentences are gathered into the summary card below, so a reader can
+        // jump to them instead of hunting through the text.
+        val summary = ArrayList<String>()
+        for ((i, sec) in lesson.sections.withIndex()) {
+            val head = sectionTitle("القسم ${toArabicDigitsOf(i + 1)}: ${sec.heading}")
+            head.tag = "section_$i"
+            text.addView(head, Tiles.lp(this, 14))
+            for (p in sec.paragraphs) {
+                if (p.startsWith("احفظ")) { summary.add(p); continue }
+                text.addView(paragraph(p), Tiles.lp(this, 8))
+            }
+        }
+        binding.content.addView(text, Tiles.lp(this, 12))
+        if (summary.isNotEmpty()) {
+            val box = LinearLayout(this)
+            box.orientation = LinearLayout.VERTICAL
+            box.background = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.bg_tile)
+            box.setPadding(dp(16), dp(6), dp(16), dp(16))
+            box.addView(sectionTitle(getString(R.string.lesson_summary_heading)), Tiles.lp(this, 6))
+            for ((i, p) in summary.withIndex()) {
+                val tv = paragraph(p)
+                tv.tag = "summary_$i"
+                box.addView(tv, Tiles.lp(this, 8))
+            }
+            binding.content.addView(box, Tiles.lp(this, 16))
+        }
+        // The exercise sits at the very bottom, in a strong tile; pressing it opens the exam on its own screen.
+        val ex = Tiles.tile(this, getString(R.string.lesson_exercises_open), Tiles.Tone.STRONG, 22f, bold = true, tag = "open_exercises")
+        ex.isClickable = true
+        ex.setOnClickListener {
+            startActivity(Intent(this, LessonActivity::class.java)
+                .putExtra(EXTRA_LESSON_ID, lesson.lessonId).putExtra(EXTRA_EXAM, true))
+        }
+        binding.content.addView(ex, Tiles.lp(this, 28))
     }
 
     // ------------------------------------------------------------- exam
@@ -150,29 +278,85 @@ class LessonActivity : BaseActivity() {
 
     private fun buildExam() {
         val n = exam.size
-        addText(getString(R.string.exam_heading), TextStyle.SUB_HEADING).tag = "exam_heading"
-        addText(getString(R.string.exam_rules, toArabicDigitsOf(n)), TextStyle.BODY).tag = "exam_rules"
-        val status = addText("", TextStyle.BODY, live = true)
+        // شرح الاختبار مرة واحدة فوق، وبعده شريط تقدم وسطره «أجبت عن ١ من ٠١ والنسبة».
+        // The exam's explanation once at the top, then a progress bar and its "answered 1 of 10 // with the percentage" line.
+        addText(getString(R.string.exam_rules, toArabicDigitsOf(n)), TextStyle.SECONDARY).tag = "exam_rules"
+        val track = LinearLayout(this)
+        track.orientation = LinearLayout.HORIZONTAL
+        track.background = GradientDrawable().apply {
+            cornerRadius = dp(3).toFloat()
+            setColor(Tiles.color(this@LessonActivity, R.attr.maatStroke))
+        }
+        val fill = View(this)
+        fill.setBackgroundColor(Tiles.color(this, R.attr.maatHeading))
+        val spacer = View(this)
+        track.addView(fill, LinearLayout.LayoutParams(0, dp(6), 1f))
+        track.addView(spacer, LinearLayout.LayoutParams(0, dp(6), 1f))
+        examTrack = track
+        examFill = fill
+        val trackWrap = LinearLayout(this)
+        trackWrap.addView(track, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(6)))
+        trackWrap.setPadding(0, dp(4), 0, dp(6))
+        binding.content.addView(trackWrap, Tiles.lp(this, 6))
+        // سطر التقدم نص عادي تحت الشريط، مش بطاقة، عشان يقرا مع الشريط كسطر واحد.
+        // The progress line is plain text under the bar, not a card, so it reads with the bar as one line.
+        val status = addText("", TextStyle.SECONDARY, live = true)
         status.tag = "exam_status"
         examStatus = status
         val answers = store.answers()
-        status.text = getString(R.string.exam_progress, toArabicDigitsOf(answers.size), toArabicDigitsOf(n))
+        setExamProgress(answers.size, n)
         for ((qi, e) in exam.withIndex()) {
             val kind = getString(if (e.q.isTrueFalse) R.string.exam_kind_tf else R.string.exam_kind_mcq)
-            addText("السؤال ${toArabicDigitsOf(qi + 1)} من ${toArabicDigitsOf(n)} ($kind): ${e.q.text}", TextStyle.BODY).tag = "exam_q_$qi"
-            val buttons = ArrayList<Button>()
+            // رقم السؤال سطر صغير فوق، والسؤال نفسه بخط عريض من غير بطاقة.
+            // The question number is a small line above; the question itself is bold and unboxed.
+            addText(
+                getString(R.string.exam_question_number, toArabicDigitsOf(qi + 1), toArabicDigitsOf(n), kind),
+                TextStyle.SECONDARY
+            ).tag = "exam_qn_$qi"
+            val question = TextView(this)
+            question.setTextAppearance(R.style.Maat_Title)
+            question.textSize = 19f
+            question.setTypeface(question.typeface, Typeface.BOLD)
+            question.setTextColor(Tiles.color(this, R.attr.maatText))
+            question.text = e.q.text
+            question.isFocusable = true
+            question.setPadding(dp(2), dp(6), dp(2), dp(10))
+            question.tag = "exam_q_$qi"
+            binding.content.addView(question, Tiles.lp(this, 8))
+            val cards = ArrayList<ChoiceCard>()
             for ((pos, orig) in e.order.withIndex()) {
                 val text = e.q.options[orig]
-                val label = if (e.q.isTrueFalse) text else "${letters.getOrElse(pos) { "" }}) $text"
-                val desc = if (e.q.isTrueFalse) "الإجابة: $text" else "الخيار ${letters.getOrElse(pos) { "" }}: $text"
-                val b = optionButton(label, desc) { choose(qi, orig) }
-                b.tag = "exam_o_${qi}_$pos"
-                buttons.add(b)
+                val desc = if (e.q.isTrueFalse) getString(R.string.exam_option_tf_desc, text)
+                else getString(R.string.exam_option_desc, letters.getOrElse(pos) { "" }, text)
+                val card = ChoiceCard(this)
+                card.bind(if (e.q.isTrueFalse) null else letters.getOrElse(pos) { "" }, text, desc)
+                card.tag = "exam_o_${qi}_$pos"
+                card.setOnClickListener { choose(qi, orig) }
+                binding.content.addView(card, Tiles.lp(this, 8))
+                cards.add(card)
             }
-            optionButtons[qi] = buttons
+            optionButtons[qi] = cards
             answers[e.q.id]?.let { applyLock(qi, it) }
         }
         optionButton(getString(R.string.exam_finish), getString(R.string.exam_finish)) { finishExam() }.tag = "exam_finish"
+    }
+
+    /** شريط التقدم وسطره: بيمتلئ بعدد الأسئلة المجابة، والنسبة بتتحسب منها. */
+    /** The progress bar and its line: it fills with the answered questions, and the percentage comes from them. */
+    private fun setExamProgress(done: Int, n: Int) {
+        val track = examTrack
+        if (track != null && track.childCount == 2) {
+            val d = done.coerceIn(0, n).toFloat()
+            val rest = (n - d).coerceAtLeast(0f)
+            (track.getChildAt(0).layoutParams as LinearLayout.LayoutParams).weight = if (d ==0f) 0.0001f else d
+            (track.getChildAt(1).layoutParams as LinearLayout.LayoutParams).weight = if (rest == 0f) 0.0001f else rest
+            track.requestLayout()
+        }
+        val percent = if (n <= 0) 0 else (done * 100) / n
+        examStatus?.text = getString(
+            R.string.exam_progress_percent,
+            toArabicDigitsOf(done), toArabicDigitsOf(n), toArabicDigitsOf(percent)
+        )
     }
 
     private fun choose(qi: Int, orig: Int) {
@@ -184,39 +368,36 @@ class LessonActivity : BaseActivity() {
         applyLock(qi, orig)
         val n = exam.size
         val done = store.answers().size
+        setExamProgress(done, n)
         examStatus?.text = getString(R.string.exam_locked, toArabicDigitsOf(qi + 1)) + " " +
-            if (done >= n) getString(R.string.exam_all_answered) else getString(R.string.exam_progress, toArabicDigitsOf(done), toArabicDigitsOf(n))
+            if (done >= n) getString(R.string.exam_all_answered) else examStatus?.text?.toString().orEmpty()
     }
 
-    /** Marks the chosen option, makes every option of the question unavailable, and says why. Never reveals correctness. */
+    /** Marks the chosen option, makes every option of the question unavailable, and says why.Never reveals correctness. */
     private fun applyLock(qi: Int, chosenOriginal: Int) {
         val e = exam[qi]
-        val buttons = optionButtons[qi] ?: return
-        for ((pos, b) in buttons.withIndex()) {
+        val cards = optionButtons[qi] ?: return
+        for ((pos, card) in cards.withIndex()) {
             val orig = e.order[pos]
             val text = e.q.options[orig]
-            val name = if (e.q.isTrueFalse) text else "الخيار ${letters.getOrElse(pos) { "" }}: $text"
+            val name = if (e.q.isTrueFalse) text else getString(R.string.exam_option_name, letters.getOrElse(pos) { "" }, text)
             val chosen = orig == chosenOriginal
-            b.isEnabled = false
-            b.isSelected = chosen
-            if (chosen) {
-                b.text = getString(R.string.exam_chosen_mark, if (e.q.isTrueFalse) text else "${letters.getOrElse(pos) { "" }}) $text")
-                b.contentDescription = getString(R.string.exam_chosen_desc, name)
-                b.setBackgroundResource(R.drawable.bg_selected)
-            } else {
-                b.contentDescription = getString(R.string.exam_unavailable_desc, name)
-            }
+            card.setChosen(chosen, locked = true)
+            card.contentDescription = if (chosen) getString(R.string.exam_chosen_desc, name)
+            else getString(R.string.exam_unavailable_desc, name)
         }
     }
 
     private fun finishExam() {
         val answers = store.answers()
         if (answers.size < exam.size) {
-            examStatus?.text = getString(R.string.exam_not_done, toArabicDigitsOf(exam.size - answers.size))
+            examStatus?.text = getString(R.string.exam_not_done, toArabicDigitsOf(exam.size -answers.size))
             return
         }
         store.finished = true
         store.synced = false
+        store.score = records().count { it.correct }
+        store.total = exam.size
         render()
         binding.content.findViewWithTag<View>("summary_heading")?.let { AccessibilityHelper.focusFor(it) }
         syncExam()
@@ -230,16 +411,18 @@ class LessonActivity : BaseActivity() {
     private fun buildSummary() {
         val recs = records()
         val score = recs.count { it.correct }
-        addText(getString(R.string.summary_heading), TextStyle.SUB_HEADING).tag = "summary_heading"
+        addText(getString(R.string.summary_heading), TextStyle.SUB_HEADING).tag ="summary_heading"
         addText(getString(R.string.summary_score, toArabicDigitsOf(score), toArabicDigitsOf(recs.size)), TextStyle.HEADING).tag = "summary_score"
         for ((i, r) in recs.withIndex()) {
             val verdict = getString(if (r.correct) R.string.summary_right else R.string.summary_wrong)
-            addText("السؤال ${toArabicDigitsOf(i + 1)}: $verdict", TextStyle.SUB_HEADING).tag = "sum_h_$i"
+            addText("السؤال ${toArabicDigitsOf(i + 1)}: $verdict", TextStyle.SUB_HEADING).tag ="sum_h_$i"
             addText(r.question, TextStyle.BODY).tag = "sum_q_$i"
-            addText(getString(R.string.summary_yours, r.chosen), TextStyle.BODY).tag = "sum_a_$i"
+            addText(getString(R.string.summary_yours, r.chosen), TextStyle.BODY).tag ="sum_a_$i"
             addText(getString(R.string.summary_correct, r.correctAnswer), TextStyle.BODY).tag = "sum_c_$i"
-            val expl = exam.first { it.q.id == r.questionId }.q.explanation
-            addText(getString(R.string.summary_explanation, expl), TextStyle.BODY).tag = "sum_e_$i"
+            // لو بنك الأسئلة اتغير والسؤال ده مش موجود، الملخص ما يقعش.
+            // If the question bank changed and this question is gone, the summary must not crash.
+            val expl = exam.firstOrNull { it.q.id == r.questionId }?.q?.explanation.orEmpty()
+            addText(getString(R.string.summary_explanation, expl), TextStyle.BODY).tag ="sum_e_$i"
         }
         val sync = addText("", TextStyle.BODY, live = true)
         sync.tag = "exam_sync"
@@ -251,7 +434,7 @@ class LessonActivity : BaseActivity() {
     private fun syncExam() {
         if (store.synced || examSending) return
         val sync = syncStatus ?: return
-        if (!SubmissionService.isOnline(this)) { sync.text = getString(R.string.exam_sync_offline); return }
+        if (!SubmissionService.isOnline(this)) { sync.text =getString(R.string.exam_sync_offline); return }
         examSending = true
         sync.text = getString(R.string.send_sending)
         val fields = SubmissionPayload.exam(user.uid, lesson.lessonId, user.email, records())
@@ -298,11 +481,42 @@ class LessonActivity : BaseActivity() {
         binding.content.addView(feedbackBox, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
         addText(getString(R.string.account_heading), TextStyle.SUB_HEADING)
-        addText(getString(R.string.account_signed_in, user.email), TextStyle.BODY).tag = "account_status"
+        addText(getString(R.string.account_signed_in, user.email), TextStyle.BODY).tag ="account_status"
+        if (!backend.isEmailVerified()) {
+            addText(getString(R.string.verify_needed), TextStyle.BODY, live = true).tag ="verify_status"
+            optionButton(getString(R.string.verify_send), getString(R.string.verify_send)) {
+                backend.sendVerification { r ->
+                    main.post {
+                        if (isFinishing || isDestroyed) return@post
+                        val tv = binding.content.findViewWithTag<TextView>("verify_status") ?:return@post
+                        r.fold({ tv.text = getString(R.string.verify_sent) }, { e ->
+                            tv.text = getString(R.string.verify_failed) + " (" +failureCode(e) + ")"
+                        })
+                    }
+                }
+            }.tag = "verify_send"
+            optionButton(getString(R.string.verify_check), getString(R.string.verify_check)) {
+                backend.reloadUser { r ->
+                    main.post {
+                        if (isFinishing || isDestroyed) return@post
+                        val tv = binding.content.findViewWithTag<TextView>("verify_status") ?:return@post
+                        r.fold({
+                            if (backend.isEmailVerified()) render() else tv.text =getString(R.string.verify_still)
+                        }, { tv.text = getString(R.string.verify_still) })
+                    }
+                }
+            }.tag = "verify_check"
+        }
         optionButton(getString(R.string.account_sign_out), getString(R.string.account_sign_out)) {
             backend.signOut()
             render()
         }.tag = "account_button"
+        // The teacher dashboard is offered only to the teacher account; the security rules are what enforce it.
+        if (com.maat.legal.lessons.Accounts.isTeacher(this, user.email)) {
+            optionButton(getString(R.string.teacher_open), getString(R.string.teacher_open)) {
+                startActivity(android.content.Intent(this, TeacherActivity::class.java))
+            }.tag = "teacher_open"
+        }
     }
 
     private fun onShowModel() {
@@ -329,16 +543,16 @@ class LessonActivity : BaseActivity() {
         val pad = dp(20)
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(pad, dp(8), pad, 0) }
         val email = EditText(this).apply {
-            tag = "auth_email"; hint = getString(R.string.auth_email); contentDescription = getString(R.string.auth_email)
+            tag = "auth_email"; hint = getString(R.string.auth_email); contentDescription =getString(R.string.auth_email)
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
-            minHeight = dp(56); layoutDirection = View.LAYOUT_DIRECTION_LTR; gravity = Gravity.START
+            minHeight = dp(56); layoutDirection = View.LAYOUT_DIRECTION_LTR; gravity =Gravity.START
         }
         val pass = EditText(this).apply {
             tag = "auth_password"; hint = getString(R.string.auth_password); contentDescription = getString(R.string.auth_password)
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-            minHeight = dp(56); layoutDirection = View.LAYOUT_DIRECTION_LTR; gravity = Gravity.START
+            minHeight = dp(56); layoutDirection = View.LAYOUT_DIRECTION_LTR; gravity =Gravity.START
         }
-        val msg = TextView(this).apply { tag = "auth_message"; setTextAppearance(R.style.Maat_Body); accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE; isFocusable = true }
+        val msg = TextView(this).apply { tag = "auth_message"; setTextAppearance(R.style.Maat_Body); accessibilityLiveRegion =View.ACCESSIBILITY_LIVE_REGION_POLITE; isFocusable = true }
         col.addView(email); col.addView(pass); col.addView(msg)
         val dlg = AlertDialog.Builder(this)
             .setTitle(R.string.auth_title)
@@ -351,7 +565,7 @@ class LessonActivity : BaseActivity() {
         fun go(register: Boolean) {
             val e = email.text.toString().trim(); val p = pass.text.toString()
             if (e.isEmpty() || p.isEmpty()) { msg.text = getString(R.string.auth_need_fields); return }
-            if (!SubmissionService.isOnline(this)) { msg.text = getString(R.string.auth_need_network); return }
+            if (!SubmissionService.isOnline(this)) { msg.text =getString(R.string.auth_need_network); return }
             val cb: (Result<SignedInUser>) -> Unit = { r ->
                 main.post {
                     if (isFinishing || isDestroyed) return@post
@@ -397,6 +611,7 @@ class LessonActivity : BaseActivity() {
         var finished = false
         val pending = Runnable { if (!finished) say(getString(R.string.send_pending)) }
         main.postDelayed(pending, PENDING_MS)
+        pendingSend = pending
         backend.upsert(user, lesson.lessonId, SubmissionPayload.essay(user.uid, lesson.lessonId, user.email, text)) { r ->
             main.post {
                 finished = true; sending = false
@@ -410,7 +625,6 @@ class LessonActivity : BaseActivity() {
     // ------------------------------------------------------------- teacher feedback
 
     private fun cacheKey(uid: String) = "fb_${uid}_${lesson.lessonId}"
-
     private fun showCachedFeedback() {
         val raw = prefs.getString(cacheKey(user.uid), null) ?: return
         try {
@@ -436,7 +650,7 @@ class LessonActivity : BaseActivity() {
     }
 
     private fun renderFeedback(essay: String, feedback: String?) {
-        if (!::feedbackBox.isInitialized || binding.content.findViewWithTag<View>("feedback_box") == null) return
+        if (!::feedbackBox.isInitialized || binding.content.findViewWithTag<View> ("feedback_box") == null) return
         feedbackBox.removeAllViews()
         addTo(feedbackBox, getString(R.string.feedback_heading), TextStyle.SUB_HEADING)
         if (essay.isNotBlank()) addTo(feedbackBox, getString(R.string.feedback_your_answer, essay), TextStyle.BODY).tag = "feedback_essay"
@@ -449,8 +663,15 @@ class LessonActivity : BaseActivity() {
         super.onPause()
     }
 
+    override fun onDestroy() {
+        pendingSend?.let { main.removeCallbacks(it) }
+        pendingSend = null
+        super.onDestroy()
+    }
+
     companion object {
         const val EXTRA_LESSON_ID = "lesson_id"
+        const val EXTRA_EXAM = "lesson_exam_mode"
         var PENDING_MS = 20000L
     }
 }
