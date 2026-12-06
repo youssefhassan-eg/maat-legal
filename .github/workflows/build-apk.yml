@@ -26,11 +26,32 @@ jobs:
 
       - name: Write Firebase client config from secret
         run: |
-          if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
-            echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > app/google-services.json
+          if [ -z "${GOOGLE_SERVICES_JSON_BASE64:-}" ]; then
+            echo "::error::GOOGLE_SERVICES_JSON_BASE64 is empty or missing. Refusing to build without a real Firebase client config."
+            exit 1
           fi
+          printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > app/google-services.json
         env:
           GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+
+      - name: Validate Firebase client config
+        run: |
+          set -euo pipefail
+          F=app/google-services.json
+          test -s "$F" || { echo "::error::$F is empty"; exit 1; }
+          jq -e . "$F" > /dev/null || { echo "::error::$F from the secret is not valid JSON"; exit 1; }
+          if grep -qiE 'stub|placeholder|changeme|example' "$F"; then
+            echo "::error::$F contains stub or placeholder values. Refusing to build."
+            exit 1
+          fi
+          PROJECT=$(jq -r '.project_info.project_id // ""' "$F")
+          PKG=$(jq -r '.client[0].client_info.android_client_info.package_name // ""' "$F")
+          KEY=$(jq -r '.client[0].api_key[0].current_key // ""' "$F")
+          [ "$PROJECT" = "maat-legal-df613" ] || { echo "::error::project_id is '$PROJECT', expected maat-legal-df613"; exit 1; }
+          [ "$PKG" = "com.maat.legal" ] || { echo "::error::package_name is '$PKG', expected com.maat.legal"; exit 1; }
+          case "$KEY" in AIza*) ;; *) echo "::error::api key does not look like a Firebase Android API key"; exit 1;; esac
+          [ "${#KEY}" -ge 30 ] || { echo "::error::api key is too short (${#KEY} chars)"; exit 1; }
+          echo "Firebase client config OK: project $PROJECT, package $PKG"
 
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon --stacktrace
