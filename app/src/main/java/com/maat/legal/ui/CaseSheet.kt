@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -124,20 +125,59 @@ object CaseSheet {
             body.addView(goldHeading(ctx, ctx.getString(R.string.case_explanation_heading), "case_explanation_heading"), Tiles.lp(ctx, 16))
             body.addView(Tiles.tile(ctx, it, Tiles.Tone.PLAIN, 17f, tag = "case_explanation"), Tiles.lp(ctx, 6))
         }
-        // The link is its own tile, in gold; pressing the tile opens the link.
-        val link = Tiles.tile(ctx, ctx.getString(R.string.case_source_line, d.sourceLabel), Tiles.Tone.SOFT, 18f, gold = true, bold = true, tag = "case_source_link")
-        link.contentDescription = ctx.getString(R.string.case_source_desc, d.sourceLabel)
-        link.compoundDrawablePadding = dp(12)
-        ContextCompat.getDrawable(ctx, com.maat.legal.util.Rtl.chevron(ctx))?.mutate()?.let { ic ->
-            ic.setBounds(0, 0, dp(28), dp(28)); ic.setTint(Tiles.color(ctx, R.attr.maatAccent2))
-            link.setCompoundDrawablesRelative(null, null, ic, null)
+        // بطاقة المصدر: دبوس 18 جنب سطر المصدر، والنطاق 11 تحته، وأيقونة الرابط 18 في أقصى اليسار،
+        // وحشوة 14 أفقيًا و11 رأسيًا. البطاقة كلها بتفتح الرابط.
+        // The source card: an 18dp pin beside the source line, the 11dp domain under it, an 18dp
+        // link icon at the far left, and 14dp horizontal / 11dp vertical padding. The card opens the link.
+        val card = LinearLayout(ctx)
+        card.orientation = LinearLayout.HORIZONTAL
+        card.gravity = Gravity.CENTER_VERTICAL
+        card.setPadding(dp(14), dp(11), dp(14), dp(11))
+        card.tag = "case_source_link"
+        card.background = ContextCompat.getDrawable(ctx, R.drawable.bg_tile_gold_ripple)
+        card.contentDescription = ctx.getString(R.string.case_source_desc, d.sourceLabel)
+
+        val words = LinearLayout(ctx)
+        words.orientation = LinearLayout.VERTICAL
+        val line = LinearLayout(ctx)
+        line.orientation = LinearLayout.HORIZONTAL
+        line.gravity = Gravity.CENTER_VERTICAL
+        val pin = ImageView(ctx)
+        pin.setImageResource(R.drawable.ic_pin)
+        pin.setColorFilter(Tiles.color(ctx, R.attr.maatAccent2))
+        line.addView(pin, LinearLayout.LayoutParams(dp(18), dp(18)).also { it.marginEnd = dp(8) })
+        val label = TextView(ctx)
+        label.text = ctx.getString(R.string.case_source_line, d.sourceLabel)
+        label.textSize = 12.5f
+        label.typeface = android.graphics.Typeface.create(label.typeface, android.graphics.Typeface.BOLD)
+        label.setTextColor(Tiles.color(ctx, R.attr.maatText))
+        line.addView(label)
+        words.addView(line)
+        // النطاق من رابط المصدر نفسه، مش مكتوب بإيدينا. / The domain comes from the link itself.
+        val host = Uri.parse(d.sourceUrl).host.orEmpty().removePrefix("www.")
+        if (host.isNotBlank()) {
+            val domain = TextView(ctx)
+            domain.text = host
+            domain.textSize = 11f
+            domain.setTextColor(Tiles.color(ctx, R.attr.maatTextSecondary))
+            words.addView(domain)
         }
-        Tiles.asLink(link) {
+        card.addView(words, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+
+        val arrow = ImageView(ctx)
+        arrow.setImageResource(R.drawable.ic_link)
+        arrow.setColorFilter(Tiles.color(ctx, R.attr.maatAccent2))
+        card.addView(arrow, LinearLayout.LayoutParams(dp(18), dp(18)))
+
+        // مساحة اللمس 48 على الأقل، والشكل زي ما هو. / A 48dp touch area at least, the visual as it is.
+        card.minimumHeight = dp(48)
+        card.isClickable = true
+        card.isFocusable = true
+        card.setOnClickListener {
             try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(d.sourceUrl)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             catch (e: Exception) { Toast.makeText(ctx, R.string.link_failed, Toast.LENGTH_SHORT).show() }
         }
-        link.background = ContextCompat.getDrawable(ctx, R.drawable.bg_tile_gold_ripple)
-        body.addView(link, Tiles.lp(ctx, 12))
+        body.addView(card, Tiles.lp(ctx, 12))
 
         // مصدر الحكم على موقع مركز الذاكرة والمعرفة: لو السجل معاه رابط صفحته، بيظهر سطر ذهبي بيفتح؛
         // ولو مش معاه، بيظهر السطر العام في مكانه، مش كأن فيه حاجة ناقصة.
