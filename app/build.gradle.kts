@@ -168,9 +168,6 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
 
-    // Hilt: حقن التبعيات.
-    // Hilt: dependency injection.
-
     // On-device speech denoising (DPDFNet2 48 kHz HR). Local AAR, see NOTICE.
     implementation(files("libs/sherpa-onnx-2.0.3.aar"))
 
