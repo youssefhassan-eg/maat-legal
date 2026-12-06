@@ -945,8 +945,8 @@
     <string name="home_suggestion_3">إجراءات رفع الدعوى</string>
     <string name="home_card_guided">تعلم موجه</string>
     <string name="home_card_guided_desc">دروس مرتبة من أول مبدأ لحد آخر درس</string>
-    <string name="home_card_smart">البحث الذكي</string>
-    <string name="home_card_smart_desc">ابحث بجملتك، والتطبيق يلاقي المادة</string>
+    <string name="home_card_smart">المحفوظات</string>
+    <string name="home_card_smart_desc">المواد اللي حفظتها، ترجع لها في أي وقت</string>
     <string name="home_avatar_desc">الملف الشخصي</string>
     <string name="drawer_no_name">حساب مسجل بدون اسم</string>
     <string name="sources_title">المصادر</string>

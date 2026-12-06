@@ -12,10 +12,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -32,6 +34,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -89,7 +92,11 @@ class HomeActions(
     /** اقتراح بيتكتب في الخانة ويتدور عليه. / A suggestion that fills the box and is searched. */
     val onSuggestion: (String) -> Unit = {},
     val onGuided: () -> Unit = {},
-    val onSmart: () -> Unit = {}
+    val onSmart: () -> Unit = {},
+    /** المحفوظات: الكرة التانية فوق حقل البحث. / Saved: the second chip above the search box. */
+    val onSaved: () -> Unit = {},
+    /** الصورة الرمزية بتفتح الملف الشخصي وحده. / The avatar opens the profile and nothing else. */
+    val onProfile: () -> Unit = {}
 )
 /**
  * The home screen in Compose: the name and the menu on one bar, the question in light type, and
@@ -113,15 +120,14 @@ fun HomeScreen(state: HomeState, actions: HomeActions) {
                     bottom = with(density) { state.padBottom.toDp() }
                 )
         ) {
-            Header(colors, actions.onMenu)
+            Header(colors, actions.onMenu, actions.onProfile)
             if (state.rows.isEmpty()) {
                 // الصفحة الهادية: التحية والشعار والسؤال والاقتراحات والبطاقتان، والبحث مثبت تحت.
                 // The quiet page: the greeting, the logo, the question, the suggestions and the two
                 // cards, with the search pinned at the bottom.
                 LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
-                    item { HomeGreetingAndLogo(state, colors) }
+                    item { HomeGreeting(state, colors) }
                     item { Suggestions(actions, colors) }
-                    item { HomeCards(actions, colors) }
                 }
             } else {
                 LazyColumn(
@@ -133,6 +139,9 @@ fun HomeScreen(state: HomeState, actions: HomeActions) {
                     items(state.rows) { row -> ResultRow(row, colors) }
                 }
             }
+            // الكرتان فوق حقل البحث مباشرة، وبينهم وبينه 12.
+            // The two chips sit directly above the search box, 12dp clear of it.
+            HomeChips(actions, colors)
             // خط فاصل رفيع فوق خانة البحث، عشان تبان منفصلة عن الكروت اللي بتتقص عند حدها.
             // A thin line above the search box, so it reads as separate from the cards that clip
             // at its edge.
@@ -159,14 +168,14 @@ fun HomeScreen(state: HomeState, actions: HomeActions) {
 }
 
 /**
- * وسط الصفحة: تحية باسم اللي سجل، والشعار، وسؤال «كيف أساعدك؟». الشعار بارتفاع ٠٠١ بكسل
- * وبينه وبين السؤال ٦١ بكسل، وبيتقري «شعار ماعت».
+ * وسط الصفحة: تحية باسم اللي سجل، وسؤال «كيف أساعدك؟». مفيش شعار، ومفيش فراغ مكانه،
+ * والكتلة كلها لسه متمركزة رأسيًا زي ما هي.
  *
- * The middle of the page: the greeting with the signed-in name, the logo, and the question.The logo
- * is 100dp tall with a 16dp gap before the question, and it is read as "the Maat logo".
+ * The middle of the page: the greeting with the signed-in name and the question. No logo and no
+ * gap where it was; the whole block stays vertically centred as it is.
  */
 @Composable
-private fun HomeGreetingAndLogo(state: HomeState, colors: MaatColors) {
+private fun HomeGreeting(state: HomeState, colors: MaatColors) {
     if (state.greeting.isNotBlank()) {
         Text(
             text = state.greeting,
@@ -176,16 +185,6 @@ private fun HomeGreetingAndLogo(state: HomeState, colors: MaatColors) {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = 24.dp, end = 24.dp, top = 18.dp)
-        )
-    }
-    Box(Modifier.fillMaxWidth().padding(top = 12.dp), contentAlignment = Alignment.Center) {
-        androidx.compose.foundation.Image(
-            painter = painterResource(R.drawable.maat_logo_mark),
-            contentDescription = stringResource(R.string.home_logo_desc),
-            modifier = Modifier
-                .height(100.dp)
-                .width(32.dp)
-                .testTag("home_logo")
         )
     }
     val headline = stringResource(R.string.home_headline)
@@ -220,84 +219,102 @@ private fun Suggestions(actions: HomeActions, colors: MaatColors) {
             modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 4.dp)
         )
         items.forEachIndexed { i, text ->
-            Text(
-                text = text,
-                color = colors.text,
-                fontSize = 16.sp,
+            // سطر الاقتراح: أيقونة 15 ذهبية، ونص 13.5، وحشوة رأسية 6، وبداية 30 من الحافتين.
+            // A suggestion line: a 15dp gold icon, 13.5 text, 6dp vertical padding, 30dp from both edges.
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable { actions.onSuggestion(text) }
-                    .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 12.dp)
-                    .testTag("home_suggestion_${i + 1}")
-            )
-            if (i < items.lastIndex) MaatDivider(Modifier.padding(start = 24.dp, end = 24.dp))
+                    .padding(start = 30.dp, end = 30.dp, top = 6.dp, bottom = 6.dp)
+                    .testTag("home_suggestion_${i + 1}"),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_search),
+                    contentDescription = null,
+                    tint = colors.accent2,
+                    modifier = Modifier.size(15.dp)
+                )
+                Text(
+                    text = text,
+                    color = colors.textSecondary,
+                    fontSize = 13.5.sp,
+                    modifier = Modifier.padding(start = 8.dp)
+                )
+            }
+            if (i < items.lastIndex) MaatDivider(Modifier.padding(start = 30.dp, end = 30.dp))
         }
     }
 }
 
-/** بطاقتان أفقيّتان: تعلم موجه، والبحث الذكي. / Two side-by-side cards: guided learning and smart search.*/
+/** الكرتان فوق حقل البحث: «تعلّم موجّه» و«المحفوظات»، بفجوة 12 بينهم. */
+/** The two chips above the search box: guided learning and saved, 12dp apart. */
 @Composable
-private fun HomeCards(actions: HomeActions, colors: MaatColors) {
-    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 14.dp)) {
-        HomeCard(
+private fun HomeChips(actions: HomeActions, colors: MaatColors) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(start = 20.dp, end = 20.dp, bottom = 12.dp),
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)
+    ) {
+        HomeChip(
             title = stringResource(R.string.home_card_guided),
-            desc = stringResource(R.string.home_card_guided_desc),
             icon = R.drawable.ic_lesson,
             colors = colors,
             modifier = Modifier.weight(1f).testTag("home_card_guided"),
             onClick = actions.onGuided
         )
-        Spacer(Modifier.width(12.dp))
-        HomeCard(
+        HomeChip(
             title = stringResource(R.string.home_card_smart),
-            desc = stringResource(R.string.home_card_smart_desc),
-            icon = R.drawable.ic_search,
+            icon = R.drawable.ic_bookmark,
             colors = colors,
             modifier = Modifier.weight(1f).testTag("home_card_smart"),
-            onClick = actions.onSmart
+            onClick = actions.onSaved
         )
     }
 }
 
+/** كرة واحدة: دائرة 38 فيها أيقونة 20، وحشوة 10 رأسيًا و14 أفقيًا، والعنوان 13.5 بوزن 600. */
+/** One chip: a 38dp circle holding a 20dp icon, 10dp vertical and 14dp horizontal padding, 13.5/600 title. */
 @Composable
-private fun HomeCard(
-    title: String, desc: String, icon: Int, colors: MaatColors,
+private fun HomeChip(
+    title: String, icon: Int, colors: MaatColors,
     modifier: Modifier = Modifier, onClick: () -> Unit
 ) {
-    Surface(
+    // الدائرة كريمية في الفاتح وكارت في الكحلي، والأيقونة ذهبية في الوضعين.
+    // The circle is cream in the light theme and a card tone in the navy one; the icon is gold in both.
+    val disc = if (colors.isDark) colors.card else Color(0xFFFBF3DE)
+    Row(
         modifier = modifier
-            .clip(RoundedCornerShape(22.dp))
-            .clickable { onClick() },
-        shape = RoundedCornerShape(22.dp),
-        color = colors.card,
-        border = BorderStroke(1.dp, colors.stroke)
+            .clip(RoundedCornerShape(16.dp))
+            .clickable { onClick() }
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(Modifier.padding(16.dp)) {
-            Icon(painterResource(icon), contentDescription = null, tint = colors.accent2)
-            Text(
-                text = title,
-                color = colors.text,
-                fontSize = 17.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(top = 8.dp)
-            )
-            Text(
-                text = desc,
-                color = colors.textSecondary,
-                fontSize = 14.sp,
-                modifier = Modifier.padding(top = 4.dp)
+        Box(Modifier.size(38.dp).clip(CircleShape).background(disc), contentAlignment = Alignment.Center) {
+            Icon(
+                painter = painterResource(icon),
+                contentDescription = null,
+                tint = colors.accent2,
+                modifier = Modifier.size(20.dp)
             )
         }
+        Text(
+            text = title,
+            color = colors.text,
+            fontSize = 13.5.sp,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(start = 8.dp)
+        )
     }
 }
-
 /**
  * أعلى الرئيسية: صورة الحساب وأيقونة القائمة على الشمال، ومن غير شريط عنوان زي ملف التصميم.
  * The top of the home page: the account picture and the menu button on the left, and no title bar,
  * as the design file says.
  */
 @Composable
-private fun Header(colors: MaatColors, onMenu: () -> Unit) {
+private fun Header(colors: MaatColors, onMenu: () -> Unit, onProfile: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -314,11 +331,25 @@ private fun Header(colors: MaatColors, onMenu: () -> Unit) {
                 tint = colors.accent2
             )
         }
-        IconButton(onClick = onMenu, modifier = Modifier.testTag("home_avatar")) {
+        // الصورة الرمزية: دائرة 34، 22 من أعلى الشاشة و18 من اليمين (8+14 فوق و16+2 يمين)،
+        // وبتفتح الملف الشخصي وحده. القائمة بتتفتح من زرار القائمة بس.
+        // The avatar: a 34dp circle, 22dp from the top and 18dp from the right (8+14 and 16+2),
+        // opening the profile alone. The drawer opens from the menu button only.
+        Box(
+            Modifier
+                .padding(top = 14.dp, end = 2.dp)
+                .size(34.dp)
+                .clip(CircleShape)
+                .background(colors.card)
+                .clickable { onProfile() }
+                .testTag("home_avatar"),
+            contentAlignment = Alignment.Center
+        ) {
             Icon(
                 painter = painterResource(R.drawable.ic_person),
                 contentDescription = stringResource(R.string.home_avatar_desc),
-                tint = colors.accent2
+                tint = colors.accent2,
+                modifier = Modifier.size(20.dp)
             )
         }
     }

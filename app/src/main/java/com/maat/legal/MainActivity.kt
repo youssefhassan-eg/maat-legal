@@ -85,7 +85,11 @@ class MainActivity : BaseActivity() {
             // A suggestion fills the box and goes through the same search path.
             onSuggestion = { q -> query = q; runSearch() },
             onGuided = { select(3) },
-            onSmart = { openSmartSearch() }
+            onSmart = { openSmartSearch() },
+            // كرة «المحفوظات» بتفتح تاب المحفوظات، والصورة الرمزية بتفتح الملف الشخصي.
+            // The saved chip opens the saved tab; the avatar opens the profile.
+            onSaved = { select(4) },
+            onProfile = { startActivity(Intent(this, com.maat.legal.ui.ProfileActivity::class.java)) }
         )
     }
 

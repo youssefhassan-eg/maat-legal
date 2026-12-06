@@ -903,8 +903,8 @@
     <string name="home_suggestion_3">The steps for filing a case</string>
     <string name="home_card_guided">Guided learning</string>
     <string name="home_card_guided_desc">Lessons in order from the first principle to the last lesson</string>
-    <string name="home_card_smart">Smart search</string>
-    <string name="home_card_smart_desc">Search with your own sentence and the app finds the article</string>
+    <string name="home_card_smart">Saved</string>
+    <string name="home_card_smart_desc">The articles you saved, ready whenever you come back</string>
     <string name="home_avatar_desc">Profile</string>
     <string name="drawer_no_name">A registered account with no name</string>
 
