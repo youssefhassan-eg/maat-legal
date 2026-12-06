@@ -127,14 +127,22 @@ class QbankActivity : BaseActivity() {
         }
 
         override fun onOpen(row: QbankRow) {
-            val article = runCatching {
-                LegalDatabaseHelper.getInstance(this@QbankActivity).getArticleByNumber(row.lawId, row.number)
-            }.getOrNull()
-            if (article == null) {
-                Toast.makeText(this@QbankActivity, R.string.qbank_article_missing, Toast.LENGTH_SHORT).show()
-                return
+            // المادة بتتقرا من قاعدة البيانات بره الخيط الرئيسي، والشاشة بتفتح لما توصل.
+            // The article is read from the database off the main thread, and the screen opens when
+            // it arrives.
+            com.maat.legal.util.AppExecutors.diskIO.execute {
+                val article = runCatching {
+                    LegalDatabaseHelper.getInstance(this@QbankActivity).getArticleByNumber(row.lawId, row.number)
+                }.getOrNull()
+                com.maat.legal.util.AppExecutors.main {
+                    if (isFinishing || isDestroyed) return@main
+                    if (article == null) {
+                        Toast.makeText(this@QbankActivity, R.string.qbank_article_missing, Toast.LENGTH_SHORT).show()
+                        return@main
+                    }
+                    startActivity(ArticleActivity.intent(this@QbankActivity, article))
+                }
             }
-            startActivity(ArticleActivity.intent(this@QbankActivity, article))
         }
     }
 

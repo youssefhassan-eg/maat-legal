@@ -76,6 +76,23 @@ class MainThreadDbTest {
         assertTrue("a search still returns results", a.rows.isNotEmpty())
     }
 
+    /** فتح صف في بنك الأسئلة: المادة بتتقرا بره الخيط الرئيسي زي باقي الشاشة. */
+    /** Opening a question-bank row: the article is read off the main thread, like the rest of the screen. */
+    @Test
+    fun openingAQuestionBankRowDoesNotReadTheDatabaseOnTheMainThread() {
+        val a = Robolectric.buildActivity(com.maat.legal.ui.QbankActivity::class.java).setup().get()
+        awaitLoaded("the question bank") { a.loaded }
+        a.actions.onQueryChange("المحاماة")
+        val row = a.rows.first()
+        // لو القراءة رجعت للخيط الرئيسي، الحارس هيرمي هنا والاختبار يفشل.
+        // If the read went back to the main thread the guard throws right here and the test fails.
+        a.actions.onOpen(row)
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        Thread.sleep(150)
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        assertTrue("the screen carried on", !a.isFinishing)
+    }
+
     /** بينتظر العلم مع تدوير الخيط الرئيسي. / Waits for the flag while idling the main looper. */
     private fun awaitLoaded(what: String, cond: () -> Boolean) {
         val end = System.currentTimeMillis() + 15_000

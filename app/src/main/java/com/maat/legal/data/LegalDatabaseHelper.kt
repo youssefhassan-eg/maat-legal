@@ -29,6 +29,13 @@ class LegalDatabaseHelper private constructor(context: Context) :
 
     private val appContext: Context = context.applicationContext
 
+    init {
+        // WAL: القراءة مش بتاخد قفل الكتابة، فالقراءة اللي بتعملها الشاشة مش بتستنى كتابة طويلة.
+        // WAL: a read no longer takes the write lock, so a screen's read does not wait behind a long
+        // write.
+        try { setWriteAheadLoggingEnabled(true) } catch (e: Throwable) { }
+    }
+
     // أي فتح لقاعدة البيانات بيمر من هنا، فده المكان الوحيد اللي محتاج الحارس.
     // Every database open passes through here, so this is the one place the guard needs.
     override fun getReadableDatabase(): SQLiteDatabase {

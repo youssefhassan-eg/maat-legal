@@ -160,7 +160,40 @@ setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDes
         if (a.kind == Assignment.KIND_LESSON) subs.filter { it.lessonId == a.lessonId &&it.answers.isNotEmpty() }.map { it.userId }.toSet()
         else a.assignedTo.filter { "${a.id}|$it" in doneMarks }.toSet()
 
+    /**
+     * أسماء المواد بتتقرا من قاعدة البيانات بره الخيط الرئيسي، والبطاقات بتترسم لما توصل. قبل كده
+     * كل مادة كانت بتتقرا على الخيط الرئيسي وقت الرسم.
+     *
+     * The article labels are read from the database off the main thread, and the cards are drawn when
+     * they arrive. Every article used to be read on the main thread while drawing.
+     */
     private fun renderTeacher(items: List<Assignment>, doneMarks: Set<String>, users:List<UserRow>, subs: List<SubmissionRow>) {
+        val keys = items
+            .filter { it.kind != Assignment.KIND_LESSON }
+            .flatMap { it.articles }
+            .distinct()
+        if (keys.isEmpty()) { renderTeacherNow(items, doneMarks, users, subs, emptyMap()); return }
+        com.maat.legal.util.AppExecutors.diskIO.execute {
+            val db = LegalDatabaseHelper.getInstance(this)
+            val found = HashMap<String, com.maat.legal.model.LawArticle?>()
+            keys.forEach { key ->
+                val p = key.split("|")
+                found[key] = if (p.size == 2) try { db.getArticleByNumber(p[0], p[1]) } catch (e: Exception) { null } else null
+            }
+            com.maat.legal.util.AppExecutors.main {
+                if (isFinishing || isDestroyed) return@main
+                renderTeacherNow(items, doneMarks, users, subs, found)
+            }
+        }
+    }
+
+    private fun renderTeacherNow(
+        items: List<Assignment>,
+        doneMarks: Set<String>,
+        users: List<UserRow>,
+        subs: List<SubmissionRow>,
+        articles: Map<String, com.maat.legal.model.LawArticle?>
+    ) {
         val byUid = users.associateBy { it.uid }
         fun nameOf(uid: String) = byUid[uid]?.let { it.name.ifBlank { it.email } } ?:getString(R.string.assign_unknown_student)
         renderedLines.clear(); renderedActions.clear()
@@ -217,10 +250,8 @@ setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDes
                 renderedActions["assign_open_${a.id}"] = open
                 actions += open
             } else {
-                val db = LegalDatabaseHelper.getInstance(this)
                 a.articles.forEachIndexed { i, key ->
-                    val p = key.split("|")
-                    val art = if (p.size == 2) try { db.getArticleByNumber(p[0], p[1]) } catch (e: Exception) { null } else null
+                    val art = articles[key]
                     val label = if (art != null) "${art.lawTitle} - ${art.displayNumber}" else getString(R.string.assign_article_missing)
                     val open = AssignAction(label, getString(R.string.assign_open_article_desc, label)) { art?.let { ArticleActions.showArticle(this, it) } }
                     renderedActions["assign_art_${a.id}_$i"] = open

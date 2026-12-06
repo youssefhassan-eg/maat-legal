@@ -129,8 +129,24 @@ class NewAssignmentActivity : BaseActivity() {
     }
 
     private fun save() {
+        // المفضلة بتتقرا بره الخيط الرئيسي قبل ما التكليف يتكتب، فالحفظ مش بيقفل الشاشة.
+        // The favourites are read off the main thread before the assignment is written, so saving
+        // never freezes the screen.
+        if (kind == Assignment.KIND_ARTICLES) {
+            com.maat.legal.util.AppExecutors.diskIO.execute {
+                val arts = favs().map { it.lawId + "|" + it.articleNumber }
+                com.maat.legal.util.AppExecutors.main {
+                    if (isFinishing || isDestroyed) return@main
+                    saveWith(arts)
+                }
+            }
+            return
+        }
+        saveWith(emptyList())
+    }
+
+    private fun saveWith(arts: List<String>) {
         val t = uiState.title.trim()
-        val arts = if (kind == Assignment.KIND_ARTICLES) favs().map { it.lawId + "|" +it.articleNumber } else emptyList()
         val problem = when {
             t.isEmpty() -> R.string.assign_need_title
             kind == Assignment.KIND_LESSON && lessonId.isEmpty() -> R.string.assign_need_lesson
