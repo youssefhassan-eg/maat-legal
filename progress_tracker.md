@@ -12,9 +12,9 @@ Last updated: 6 December 2026
 
 ## الشاشات · Screens
 
-**v27** هي النسخة المنشورة الآن: ١٧ شاشة، ١٢ منهم على Compose و٥ لسه على التصميم القديم: الدرس، والمسجّل، ومشغّل المحاضرة، والتكليف الجديد، والملف الشخصي. والقوايم (قائمة القوانين، والتعريفات، والمفضلة، والبحث، واللغة القانونية، والمذكرات) تابات جوه الشاشة الرئيسية وليست شاشات، وكذلك القائمة الجانبية.
+**v29** هي النسخة المنشورة الآن. والقوايم (قائمة القوانين، والتعريفات، والمفضلة، والبحث، واللغة القانونية، والمذكرات) تابات جوه الشاشة الرئيسية وليست شاشات، وكذلك القائمة الجانبية.
 
-**v27** is the published version: 17 screens, 12 of them on Compose and 5 still on the old design: the lesson, the recorder, the lecture player, the new assignment, and the profile. The lists (laws list, definitions, saved, search, legal language, memos) are tabs inside the home screen, not screens, and the side drawer is part of home too.
+**v29** is the published version. The lists (laws list, definitions, saved, search, legal language, memos) are tabs inside the home screen, not screens, and the side drawer is part of home too.
 
 ## المحتوى · Content
 

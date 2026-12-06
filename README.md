@@ -36,11 +36,11 @@ What this file describes about screens and features is what v29 contains. Whatev
 
 ماعت يطوّره ويشغّله **يوسف حسن**، طالب في كلية الحقوق بجامعة القاهرة. الفكرة الأصلية للتطبيق من سميرة، والتصميم والهيكل البصري والشعار من عملها. الميزات والتطوير والبرمجة وقصة المشروع والتخطيط الهندسي من يوسف. المشروع مستقل وليس تابعًا لجهة ولا لشركة، والتواصل المباشر على **yousefjooa70@gmail.com**.
 
-التطبيق ليس منشورًا على Google Play حتى الآن؛ النسخ تُنزَّل من صفحة الإصدارات وتُثبَّت يدويًا. ومصدر الإصدار الحالي محفوظ في `1-maat-v27-source.bundle` على فرع `v27-source`، وفرع `main` متأخر عنه؛ التفاصيل في قسم الإصدارات.
+التطبيق ليس منشورًا على Google Play حتى الآن؛ النسخ تُنزَّل من صفحة الإصدارات وتُثبَّت يدويًا. وفرع `main` يحمل الكود المنشور الآن؛ التفاصيل في قسم الإصدارات.
 
 Maat is developed and run by **Yousef Hassan**, a law student at Cairo University. The original idea for the app came from Samira, and the design, the visual structure and the logo are her work. The features, the development, the programming, the project's story and the engineering plan are Yousef's. The project is independent and not affiliated with any organisation or company; direct contact is **yousefjooa70@gmail.com**.
 
-The app is not on Google Play yet; builds are downloaded from the Releases page and installed manually. The source of the current release is kept in `1-maat-v27-source.bundle` on the `v27-source` branch, and `main` lags behind it; details under Releases.
+The app is not on Google Play yet; builds are downloaded from the Releases page and installed manually. The `main` branch holds the code that is published now; details under Releases.
 
 ---
 
@@ -54,9 +54,9 @@ A reference app for Egyptian law. It gathers statute texts in one place instead 
 
 ## الشاشات السبعة عشر · The seventeen screens
 
-هذا القسم يصف الشاشات بوصف نصي، لمن لا يرى الشاشة: ما فيها، وما يفعله المستخدم فيها، وكيف ينتقل منها. الأرقام هي ترتيب البنود وليست عدد الشاشات: بعض البنود تاب داخل الشاشة الرئيسية وليس شاشة مستقلة (الأقسام والقوانين، والتعريفات، والسوابق، والمحفوظات، وقوالب المذكرات، واللغة القانونية)، وبعضها بند واحد يغطي أكثر من شاشة. وعدد الشاشات في v27 سبعة عشر: اثنتا عشرة على Compose وخمس على التصميم القديم.
+هذا القسم يصف الشاشات بوصف نصي، لمن لا يرى الشاشة: ما فيها، وما يفعله المستخدم فيها، وكيف ينتقل منها. الأرقام هي ترتيب البنود وليست عدد الشاشات: بعض البنود تاب داخل الشاشة الرئيسية وليس شاشة مستقلة (الأقسام والقوانين، والتعريفات، والسوابق، والمحفوظات، وقوالب المذكرات، واللغة القانونية)، وبعضها بند واحد يغطي أكثر من شاشة.
 
-This section describes the screens in words, for someone who does not see them: what each holds, what the user does there, and how they move on. The numbers are the order of the items, not the number of screens: some items are tabs inside the home screen rather than separate screens (sections and laws, definitions, precedents, saved, memo templates, legal language), and some items cover more than one screen. v27 has seventeen screens: twelve on Compose and five on the old design.
+This section describes the screens in words, for someone who does not see them: what each holds, what the user does there, and how they move on. The numbers are the order of the items, not the number of screens: some items are tabs inside the home screen rather than separate screens (sections and laws, definitions, precedents, saved, memo templates, legal language), and some items cover more than one screen.
 
 **١. الرئيسية**
 
