@@ -300,109 +300,114 @@ class LessonActivity : BaseActivity() {
     /** صندوق الملخص: جمل الدرس المحفوظة، وفوقهم ملخص الطالب، وزرار تعديل بيحفظ بره الخيط الرئيسي. */
     /** The summary box: the lesson's own lines with the student's above them, and an edit button that saves off the main thread. */
     private fun addSummaryBox(summary: List<String>, savedSummary: String) {
-        if (summary.isNotEmpty() || savedSummary.isNotEmpty()) {
-            val box = LinearLayout(this)
-            box.orientation = LinearLayout.VERTICAL
-            box.background = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.bg_tile)
-            box.setPadding(dp(16), dp(6), dp(16), dp(16))
-            box.addView(sectionTitle(getString(R.string.lesson_summary_heading)), Tiles.lp(this, 6))
-            val mine = paragraph(savedSummary)
-            mine.tag = "summary_mine"
-            if (savedSummary.isNotEmpty()) box.addView(mine, Tiles.lp(this, 8))
-            for ((i, p) in summary.withIndex()) {
-                val tv = paragraph(p)
-                tv.tag = "summary_$i"
-                box.addView(tv, Tiles.lp(this, 8))
+        val box = LinearLayout(this)
+        box.orientation = LinearLayout.VERTICAL
+        box.background = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.bg_tile)
+        box.setPadding(dp(16), dp(6), dp(16), dp(16))
+        box.addView(sectionTitle(getString(R.string.lesson_summary_heading)), Tiles.lp(this, 6))
+        // الصندوق والزرار بيظهروا دايمًا، حتى لو الطالب ما كتبش ملخص قبل كده، عشان يقدر يكتبه.
+        // The box and the button always show, even with no summary written yet, so the student can
+        // write one.
+        val mine = paragraph(savedSummary)
+        mine.tag = "summary_mine"
+        // وهو فاضي ما بيتوقفش عليه قارئ الشاشة: العنصر الفاضي مش حاجة تتقري.
+        // While it is empty the screen reader does not stop on it: an empty element is nothing to read.
+        mine.isFocusable = savedSummary.isNotEmpty()
+        box.addView(mine, Tiles.lp(this, 8))
+        for ((i, p) in summary.withIndex()) {
+            val tv = paragraph(p)
+            tv.tag = "summary_$i"
+            box.addView(tv, Tiles.lp(this, 8))
+        }
+        // تعديل الملخص: نافذة فيها مربع كتابة، والحفظ بيخزنه للدرس ده على الجهاز.
+        // Edit the summary: a window with a text box; saving stores it for this lesson on the device.
+        val edit = Tiles.tile(this, getString(R.string.lesson_summary_edit), Tiles.Tone.SOFT, 18f, gold = true, bold = true, tag = "edit_summary")
+        edit.isClickable = true
+        edit.setOnClickListener {
+            // ورقة تنزلق من تحت، بنفس نمط ورقة السوابق: زوايا عليا مستديرة، مقبض، زر إغلاق،
+            // وتعتيم ٤٥٪. مش صفحة كاملة.
+            // A sheet rising from the bottom, in the same style as the case sheet: rounded top
+            // corners, a handle, a close button, and a 45% dim. Not a full page.
+            val dialog = BottomSheetDialog(this)
+            val root = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                background = ContextCompat.getDrawable(this@LessonActivity, R.drawable.bg_sheet)
             }
-            // تعديل الملخص: نافذة فيها مربع كتابة، والحفظ بيخزنه للدرس ده على الجهاز.
-            // Edit the summary: a window with a text box; saving stores it for this lesson on the device.
-            val edit = Tiles.tile(this, getString(R.string.lesson_summary_edit), Tiles.Tone.SOFT, 18f, gold = true, bold = true, tag = "edit_summary")
-            edit.isClickable = true
-            edit.setOnClickListener {
-                // ورقة تنزلق من تحت، بنفس نمط ورقة السوابق: زوايا عليا مستديرة، مقبض، زر إغلاق،
-                // وتعتيم ٤٥٪. مش صفحة كاملة.
-                // A sheet rising from the bottom, in the same style as the case sheet: rounded top
-                // corners, a handle, a close button, and a 45% dim. Not a full page.
-                val dialog = BottomSheetDialog(this)
-                val root = LinearLayout(this).apply {
-                    orientation = LinearLayout.VERTICAL
-                    background = ContextCompat.getDrawable(this@LessonActivity, R.drawable.bg_sheet)
-                }
-                val handle = View(this).apply {
-                    background = ContextCompat.getDrawable(this@LessonActivity, R.drawable.bg_nav_line)
-                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                }
-                root.addView(handle, LinearLayout.LayoutParams(dp(44), dp(4)).also {
-                    it.gravity = Gravity.CENTER_HORIZONTAL; it.topMargin = dp(10)
-                })
-                // زر الإغلاق على يمين الشاشة، ووصفه مقروء بصوت.
-                // The close button on the physical right, with a spoken description.
-                val top = FrameLayout(this)
-                val close = ImageButton(this).apply {
-                    id = R.id.sheetClose
-                    setImageResource(R.drawable.ic_close)
-                    imageTintList = android.content.res.ColorStateList.valueOf(Tiles.color(this@LessonActivity, R.attr.maatAccent2))
-                    background = ContextCompat.getDrawable(this@LessonActivity, R.drawable.bg_person_circle)
-                    contentDescription = getString(R.string.sheet_close_desc)
-                    setPadding(dp(12), dp(12), dp(12), dp(12))
-                    setOnClickListener { dialog.dismiss() }
-                }
-                top.addView(close, FrameLayout.LayoutParams(dp(56), dp(56), Gravity.RIGHT or Gravity.CENTER_VERTICAL))
-                root.addView(top, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(64)).also {
-                    it.setMargins(dp(12), dp(4), dp(12), 0)
-                })
-                val body = LinearLayout(this).apply {
-                    orientation = LinearLayout.VERTICAL
-                    setPadding(dp(20), 0, dp(20), dp(24))
-                }
-                body.addView(Tiles.heading(this, getString(R.string.lesson_summary_heading), 20f, "summary_sheet_heading"), Tiles.lp(this, 0))
-                val input = EditText(this).apply {
-                    setText(savedSummary.ifEmpty { summary.joinToString("\n") })
-                    inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
-                    minLines = 4
-                    hint = getString(R.string.lesson_summary_hint)
-                    contentDescription = getString(R.string.lesson_summary_edit)
-                    tag = "summary_editor"
-                }
-                body.addView(input, Tiles.lp(this, 12))
-                val save = Tiles.tile(this, getString(R.string.note_save), Tiles.Tone.SOFT, 18f, gold = true, bold = true, tag = "summary_save")
-                save.isClickable = true
-                save.isFocusable = true
-                save.setOnClickListener {
-                    val text = input.text.toString()
-                    dialog.dismiss()
-                    // الحفظ بره الخيط الرئيسي، والرسالة والتحديث بعد ما يرجع.
-                    // The save runs off the main thread; the toast and the update follow when it returns.
-                    com.maat.legal.util.AppExecutors.diskIO.execute {
-                        runCatching {
-                            com.maat.legal.data.Db.user(this).setLessonSummary(lesson.lessonId, text)
-                        }
-                        com.maat.legal.util.AppExecutors.main {
-                            if (isFinishing || isDestroyed) return@main
-                            mine.text = text.trim()
-                            Toast.makeText(this, R.string.lesson_summary_saved, Toast.LENGTH_SHORT).show()
-                            AccessibilityHelper.announce(this, getString(R.string.lesson_summary_saved))
-                        }
+            val handle = View(this).apply {
+                background = ContextCompat.getDrawable(this@LessonActivity, R.drawable.bg_nav_line)
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
+            root.addView(handle, LinearLayout.LayoutParams(dp(44), dp(4)).also {
+                it.gravity = Gravity.CENTER_HORIZONTAL; it.topMargin = dp(10)
+            })
+            // زر الإغلاق على يمين الشاشة، ووصفه مقروء بصوت.
+            // The close button on the physical right, with a spoken description.
+            val top = FrameLayout(this)
+            val close = ImageButton(this).apply {
+                id = R.id.sheetClose
+                setImageResource(R.drawable.ic_close)
+                imageTintList = android.content.res.ColorStateList.valueOf(Tiles.color(this@LessonActivity, R.attr.maatAccent2))
+                background = ContextCompat.getDrawable(this@LessonActivity, R.drawable.bg_person_circle)
+                contentDescription = getString(R.string.sheet_close_desc)
+                setPadding(dp(12), dp(12), dp(12), dp(12))
+                setOnClickListener { dialog.dismiss() }
+            }
+            top.addView(close, FrameLayout.LayoutParams(dp(56), dp(56), Gravity.RIGHT or Gravity.CENTER_VERTICAL))
+            root.addView(top, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(64)).also {
+                it.setMargins(dp(12), dp(4), dp(12), 0)
+            })
+            val body = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(20), 0, dp(20), dp(24))
+            }
+            body.addView(Tiles.heading(this, getString(R.string.lesson_summary_heading), 20f, "summary_sheet_heading"), Tiles.lp(this, 0))
+            val input = EditText(this).apply {
+                setText(savedSummary.ifEmpty { summary.joinToString("\n") })
+                inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                minLines = 4
+                hint = getString(R.string.lesson_summary_hint)
+                contentDescription = getString(R.string.lesson_summary_edit)
+                tag = "summary_editor"
+            }
+            body.addView(input, Tiles.lp(this, 12))
+            val save = Tiles.tile(this, getString(R.string.note_save), Tiles.Tone.SOFT, 18f, gold = true, bold = true, tag = "summary_save")
+            save.isClickable = true
+            save.isFocusable = true
+            save.setOnClickListener {
+                val text = input.text.toString()
+                dialog.dismiss()
+                // الحفظ بره الخيط الرئيسي، والرسالة والتحديث بعد ما يرجع.
+                // The save runs off the main thread; the toast and the update follow when it returns.
+                com.maat.legal.util.AppExecutors.diskIO.execute {
+                    runCatching {
+                        com.maat.legal.data.Db.user(this).setLessonSummary(lesson.lessonId, text)
+                    }
+                    com.maat.legal.util.AppExecutors.main {
+                        if (isFinishing || isDestroyed) return@main
+                        mine.text = text.trim()
+                        mine.isFocusable = text.trim().isNotEmpty()
+                        Toast.makeText(this, R.string.lesson_summary_saved, Toast.LENGTH_SHORT).show()
+                        AccessibilityHelper.announce(this, getString(R.string.lesson_summary_saved))
                     }
                 }
-                body.addView(save, Tiles.lp(this, 16))
-                val scroll = NestedScrollView(this)
-                scroll.addView(body)
-                root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-                dialog.setContentView(root)
-                dialog.setOnShowListener {
-                    val sheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
-                    sheet?.setBackgroundColor(android.graphics.Color.TRANSPARENT)
-                    // تعتيم الخلفية ٤٥٪ زي الملف.
-                    // The backdrop dim at 45%, as the file says.
-                    dialog.window?.setDimAmount(0.45f)
-                    AccessibilityHelper.focusFor(input)
-                }
-                dialog.show()
             }
-            box.addView(edit, Tiles.lp(this, 12))
-            binding.content.addView(box, Tiles.lp(this, 16))
-    }
+            body.addView(save, Tiles.lp(this, 16))
+            val scroll = NestedScrollView(this)
+            scroll.addView(body)
+            root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+            dialog.setContentView(root)
+            dialog.setOnShowListener {
+                val sheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+                sheet?.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                // تعتيم الخلفية ٤٥٪ زي الملف.
+                // The backdrop dim at 45%, as the file says.
+                dialog.window?.setDimAmount(0.45f)
+                AccessibilityHelper.focusFor(input)
+            }
+            dialog.show()
+        }
+        box.addView(edit, Tiles.lp(this, 12))
+        binding.content.addView(box, Tiles.lp(this, 16))
     }
 
     private fun buildExam() {

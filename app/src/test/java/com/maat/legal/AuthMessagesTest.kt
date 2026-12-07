@@ -64,7 +64,6 @@ class AuthMessagesTest {
     @Test fun theCodeIsAlwaysOnTheLineEvenWhenWeDoNotKnowIt() {
         listOf(
             "ERROR_WRONG_PASSWORD",
-            "INVALID_LOGIN_CREDENTIALS",
             "ERROR_USER_NOT_FOUND",
             "ERROR_OPERATION_NOT_ALLOWED",
             "ERROR_USER_DISABLED",
@@ -74,6 +73,18 @@ class AuthMessagesTest {
         ).forEach { code ->
             val text = line(code)
             assertTrue("الكود $code ظاهر على الشاشة: $text", text.contains("($code"))
+        }
+    }
+
+    /**
+     * الأسماء المستعارة بتتعرض بالكود القانوني، فالحالة الواحدة بتبقى سطر واحد.
+     * The aliases display the canonical code, so one situation stays one line.
+     */
+    @Test fun theAliasCodesShowTheCanonicalCode() {
+        for (code in listOf("ERROR_INVALID_CREDENTIAL", "INVALID_LOGIN_CREDENTIALS")) {
+            val text = line(code)
+            assertTrue("الكود القانوني ظاهر للاسم المستعار $code: $text", text.contains("(ERROR_WRONG_PASSWORD)"))
+            assertEquals(text, line("ERROR_WRONG_PASSWORD"))
         }
     }
 

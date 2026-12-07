@@ -426,13 +426,15 @@ class AuthFlowTest {
         openSignIn()
         val pass = view("auth_password") as EditText
         val toggle = view("auth_password_toggle") as Button
-        assertEquals("الكلمة مخفية في الأول", "إخفاء كلمة المرور", toggle.text.toString())
+        // الوصف بيقول الزرار هيعمل إيه: وهو مخفي، ضغطه هيظهر الكلمة.
+        // The description says what the button will do: while hidden, pressing it shows the password.
+        assertEquals("الكلمة مخفية في الأول", "إظهار كلمة المرور", toggle.text.toString())
         assertTrue(
             "ونوع الخانة مخفي",
             pass.inputType == (InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
         )
         toggle.performClick()
-        assertEquals("الزرار بقى بيقول إخفاء", "إظهار كلمة المرور", toggle.text.toString())
+        assertEquals("الزرار بقى بيقول إخفاء", "إخفاء كلمة المرور", toggle.text.toString())
         assertTrue(
             "ونوع الخانة بقى ظاهر",
             pass.inputType == (InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD)
@@ -442,15 +444,15 @@ class AuthFlowTest {
         openSignIn()
         assertEquals(
             "الحالة فضلت زي ما هي بعد إعادة البناء",
-            "إظهار كلمة المرور",
+            "إخفاء كلمة المرور",
             (view("auth_password_toggle") as Button).text.toString()
         )
         // ونفس الزرار في شاشة التسجيل، وبيبدّل نفس الحالة.
         // The same button is on the registration screen, and it flips the same state.
         press("auth_register_open")
         val reg = view("auth_password_toggle") as Button
-        assertEquals("زرار التسجيل بيقول الحالة الحالية", "إظهار كلمة المرور", reg.text.toString())
+        assertEquals("زرار التسجيل بيقول الحالة الحالية", "إخفاء كلمة المرور", reg.text.toString())
         reg.performClick()
-        assertEquals("والضغط بيرجّعها مخفية", "إخفاء كلمة المرور", reg.text.toString())
+        assertEquals("والضغط بيرجّعها مخفية", "إظهار كلمة المرور", reg.text.toString())
     }
 }
