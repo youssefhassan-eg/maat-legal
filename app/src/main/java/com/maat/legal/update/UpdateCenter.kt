@@ -74,11 +74,18 @@ object UpdateCenter {
         listener = null
     }
 
-    /** بيسيب الحالة لأولها؛ الاختبارات بتناديها قبل كل اختبار. / Back to the start; tests call it. */
+    /**
+     * بيسيب الحالة لأولها من غير ما يقطع متابعة الشاشة: الحالة الجديدة بتوصل للمستمع المسجل
+     * بالفعل. قبل كده كان بيمسح المستمع، فأي شاشة سجلت في onCreate قبل reset() كانت بتفضل من غير
+     * ولا تحديث واحد. الاختبارات بتناديها قبل كل اختبار.
+     *
+     * Back to the start without cutting the screen's watch: the new stage reaches whoever is already
+     * listening. It used to clear the listener, so a screen that registered in onCreate before
+     * reset() never got a single update. Tests call it before each test.
+     */
     fun reset() {
-        stage = Stage.Idle
         installHandled = false
-        listener = null
+        publish(Stage.Idle)
     }
 
     /** فحص التحديث. لو فيه نسخة أحدث بقت متاحة، ولو لأ الحالة بتقول «أنت على آخر نسخة». */
