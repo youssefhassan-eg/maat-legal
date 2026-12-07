@@ -115,14 +115,6 @@ fun AboutScreen(versionText: String, onOpen: (String) -> Unit) {
             description = stringResource(R.string.rulings_site_desc),
             onOpen = onOpen
         )
-        Heading(stringResource(R.string.about_version_h))
-        Text(
-            text = versionText,
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier
-                .padding(top = 4.dp)
-                .semantics { contentDescription = versionText }
-        )
     }
 }
 

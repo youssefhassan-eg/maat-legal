@@ -1,6 +1,8 @@
 package com.maat.legal
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -25,7 +27,7 @@ class AboutScreenTest {
             R.string.about_screen_title, R.string.about_app_tagline,
             R.string.about_what_h, R.string.about_idea_h, R.string.about_who_h,
             R.string.about_access_h, R.string.about_story_h, R.string.about_credit_h,
-            R.string.about_content_h, R.string.about_rulings_h, R.string.about_version_h
+            R.string.about_content_h, R.string.about_rulings_h
         ).map { rule.activity.getString(it) }
         // Exists, not displayed: sections below the fold are still in the semantics tree,
         // and that tree is what TalkBack reads.
@@ -33,7 +35,11 @@ class AboutScreenTest {
         val version = rule.activity.getString(
             R.string.about_version_b, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toString()
         )
-        rule.onNodeWithText(version).assertExists()
+        // سطر الإصدار بيظهر مرة واحدة بس، تحت العالمة زي ما في الملف. قبل كده كان بيظهر مرتين:
+        // مرة تحت العالمة ومرة تحت عنوان «النسخة» اللي فضل من الشاشة القديمة.
+        // The version line appears exactly once, under the logo as the design file has it. It used
+        // to appear twice: once under the logo and once under the old screen's «النسخة» heading.
+        rule.onAllNodesWithText(version).assertCountEquals(1)
         // العالمة بقت في لوحة فوق، وسطر اسم التطبيق اتشال (بقى في الشاشة الافتتاحية وفي الوصف الصوتي للعالمة).
         // The logo now sits in a panel above, and the app-name line is gone (it lives on the splash
         // screen and in the logo's spoken description).
