@@ -387,6 +387,11 @@ assertFalse(t.contains("الإجابة الصحيحة")); assertFalse(t.contains
         val a = controller.get()
         val n = ExamBuilder.build(LessonRepository.lesson(ctx, "ll-09-parties")!!.bank, me.uid, "ll-09-parties").size
         assertTrue("the exam choices are on screen", a.has("exam_o_0_0"))
+        // قبل أي إجابة الوصف بيقول صفر، وبعد إجابة واحدة لازم يقول واحد: الرقم مقيس في الاتجاهين.
+        // Before any answer the description says zero, and after one answer it must say one, so the
+        // number is measured both ways.
+        val before = a.v<android.view.ViewGroup>("exam_dashes").contentDescription.toString()
+        assertTrue("no answer yet: " + before, before.contains("السؤال ٠ من"))
         a.v<View>("exam_o_0_0").performClick()
         assertTrue(a.v<TextView>("exam_status").text.contains("أجبت عن"))
 
@@ -409,7 +414,7 @@ assertFalse(t.contains("الإجابة الصحيحة")); assertFalse(t.contains
         assertTrue(b.v<TextView>("exam_status").text.contains("أجبت عن"))
         val row = b.v<android.view.ViewGroup>("exam_dashes")
         assertEquals(n * 2 - 1, row.childCount)
-        assertTrue(row.contentDescription.toString().contains("السؤال ٠ من"))
+        assertTrue(row.contentDescription.toString().contains("السؤال ١ من"))
     }
 
     @Test fun theProgressIsOneDashPerQuestionAndFillsInOrder() {
