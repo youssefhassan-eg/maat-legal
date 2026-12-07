@@ -59,6 +59,12 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'gender', 'birthdate', 'blind', 'governorate', 'university', 'faculty', 'createdAt', 'lastSeen']);
       allow update: if
         (signedIn() && request.auth.uid == uid
+          // البريد مش بيتغيّر من التطبيق: القيمة المقبولة هي بريد الحساب الموثّق نفسه، فحساب ما
+          // يقدرش يكتب بريد حد تاني على نفسه. المستند القديم اللي مالوش بريد خالص بيمشي عادي.
+          // The address cannot be changed from the app: the only accepted value is the account's own
+          // verified address, so no account can write someone else's address on itself. A legacy
+          // document with no address at all still passes.
+          && request.resource.data.get('email', request.auth.token.email) == request.auth.token.email
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['email', 'name', 'gender', 'birthdate', 'blind', 'governorate', 'university', 'faculty', 'lastSeen']))
         // التوثيق بكود: صاحب الحساب بيقدر يكتب verified ونوعه وكوده في نفس المعاملة اللي بتحجز
         // الكود، والقواعد بتشترط إن الكود ده نفسه بقى used لصاحب الحساب في نفس الكتابة وبنفس النوع.
