@@ -166,7 +166,10 @@ class AdminTest {
         dlg.listView.performItemClick(null, 1, dlg.listView.getItemIdAtPosition(1))
         dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick()
         val made = fb.codes.drop(before)
-        assertEquals("كود لكل طالب مختار", 2, made.size)
+        // سطر الحالة معاه في الرسالة عشان يبان الفرق بين «الاختيار ضاع» و«مفيش طلاب في القايمة».
+        // The status line rides along in the message so "the selection was lost" and "the list had no
+        // students" can be told apart.
+        assertEquals("كود لكل طالب مختار — admin_status: " + a.txt("admin_status"), 2, made.size)
         assertEquals(
             "الأكواد بإيميلات الطالبين المختارين",
             setOf("a@example.com", "b@example.com"),

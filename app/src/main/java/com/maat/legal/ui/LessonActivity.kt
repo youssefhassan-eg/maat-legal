@@ -406,12 +406,15 @@ class LessonActivity : BaseActivity() {
             dialog.setOnShowListener {
                 val sheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
                 sheet?.setBackgroundColor(android.graphics.Color.TRANSPARENT)
-                // تعتيم الخلفية ٤٥٪ زي الملف.
-                // The backdrop dim at 45%, as the file says.
-                dialog.window?.setDimAmount(0.45f)
                 AccessibilityHelper.focusFor(input)
             }
             dialog.show()
+            // تعتيم الخلفية ٤٥٪ زي قائمة سميرة (بند الورقة)، وبيتظبط بعد العرض على طول: onShow بيتنفذ
+            // في الطابور، فالتعتيم الافتراضي للورقة (٦٠٪) كان بيفضل ظاهر لحد ما الطابور يتحرك.
+            // The backdrop dim at 45%, as Samira's list says for the sheet, applied right after showing:
+            // onShow runs through the queue, so the sheet's default dim (60%) stayed on screen until the
+            // queue moved.
+            dialog.window?.setDimAmount(0.45f)
         }
         box.addView(edit, Tiles.lp(this, 12))
         binding.content.addView(box, Tiles.lp(this, 16))

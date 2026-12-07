@@ -411,33 +411,32 @@ class AdminActivity : BaseActivity() {
             (u.name.ifBlank { getString(R.string.admin_no_name) }) + " — " + u.email
         }.toTypedArray()
         val checked = BooleanArray(students.size)
-        val dlg = AlertDialog.Builder(this)
+        // القايمة بتاعتنا إحنا، مش اللي النافذة بتعملها لوحدها: صفوف بعلاماتها ومعرّف ثابت لكل صف،
+        // ومستمعنا هو الوحيد اللي بيقلب العلامة. القايمة الداخلية للنافذة مالها معرّفات ثابتة، وضغط
+        // الصف فيها مش بيقلب حالته، فالاختيار كان بيضيع والشاشة تقرا «مفيش طالب مختار» وتولّد صفر.
+        // The list is ours, not the one the window builds for itself: marked rows with a stable id each,
+        // and our listener is the only thing that flips the mark. The window's own list has no stable
+        // ids and a row press does not flip its state, so the selection was lost, the screen read "no
+        // student picked", and no code was made.
+        val list = android.widget.ListView(this)
+        list.id = android.R.id.list
+        list.adapter = CheckedRows(this, labels)
+        list.choiceMode = android.widget.ListView.CHOICE_MODE_MULTIPLE
+        list.setOnItemClickListener { _, _, position, _ ->
+            if (position !in checked.indices) return@setOnItemClickListener
+            checked[position] = !checked[position]
+            list.setItemChecked(position, checked[position])
+        }
+        AlertDialog.Builder(this)
             .setTitle(R.string.admin_pick_students)
-            .setMultiChoiceItems(labels, checked) { _, which, on -> checked[which] = on }
+            .setView(list)
             .setPositiveButton(R.string.admin_gen_selected) { _, _ ->
                 val picked = students.filterIndexed { i, _ -> checked[i] }
                 if (picked.isEmpty()) { say(getString(R.string.admin_pick_students_none)); return@setPositiveButton }
                 generateFor(picked)
             }
             .setNegativeButton(R.string.admin_pick_cancel, null)
-            .create()
-        dlg.show()
-        // قايمة النافذة الداخلية مالها معرّفات ثابتة، وضغطة الصف مش بتقلب علامتها من غيرها، فالاختيار
-        // كان بيضيع والشاشة تشوف «مفيش طالب مختار» وتولّد صفر كود. بندي القايمة صفوفها بعلاماتها
-        // ومعرّف ثابت لكل صف، فالضغط بيقلب العلامة من جوه القايمة نفسها، والمصفوفة بتتحدّث معاها.
-        // The window's own list has no stable ids, and a row press does not flip its mark without
-        // them, so the selection was lost, the screen read "no student picked", and no code was made.
-        // The list gets its own marked rows with a stable id each, so the press flips the mark inside
-        // the list itself, and the array follows it.
-        dlg.listView?.let { list ->
-            list.adapter = CheckedRows(this, labels)
-            list.choiceMode = android.widget.ListView.CHOICE_MODE_MULTIPLE
-            list.setOnItemClickListener { _, _, position, _ ->
-                if (position !in checked.indices) return@setOnItemClickListener
-                checked[position] = !checked[position]
-                list.setItemChecked(position, checked[position])
-            }
-        }
+            .show()
     }
 
     /**
