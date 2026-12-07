@@ -8,9 +8,11 @@ import android.widget.Button
 import android.widget.TextView
 import com.maat.legal.ui.SettingsActivity
 import com.maat.legal.update.ReleaseInfo
+import com.maat.legal.update.UpdateCenter
 import com.maat.legal.update.UpdateChecker
 import com.maat.legal.util.toArabicDigitsOf
 import org.junit.After
+import org.junit.Before
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -33,7 +35,14 @@ class UpdateTest {
     @get:Rule val rule = createAndroidComposeRule<SettingsActivity>()
 
 
-    @After fun tearDown() { UpdateChecker.sourceOverride = null }
+    /** الحالة عايشة في UpdateCenter، فكل اختبار بيبدأ من الأول. / The state lives in UpdateCenter, so each test starts clean. */
+    @Before fun setUp() { UpdateCenter.reset(); UpdateCenter.downloaderOverride = null }
+
+    @After fun tearDown() {
+        UpdateChecker.sourceOverride = null
+        UpdateCenter.downloaderOverride = null
+        UpdateCenter.reset()
+    }
 
     private fun shot(a: Activity, name: String) {
         val decor = a.window.decorView
@@ -124,6 +133,41 @@ class UpdateTest {
         UpdateChecker.sourceOverride = { Result.success(ReleaseInfo(BuildConfig.VERSION_CODE +1, "v", "https://example.invalid/maat.apk", "", 11809369)) }
         check()
         rule.onNodeWithText(s(R.string.update_download, toArabicDigitsOf(BuildConfig.VERSION_CODE + 1))).assertExists()
+    }
+
+    /**
+     * تغيير الخط أو الثيم بيعيد الشاشة من أول وجديد. قبل كده التنزيل كان بيكمل في الخلفية والواجهة
+     * الجديدة بتنساه؛ دلوقتي الشاشة الجديدة بتلاقي التنزيل شغال وبتعرض نسبته.
+     *
+     * A font or theme change rebuilds the screen from scratch. The download used to keep running in
+     * the background while the new screen forgot it; the new screen now finds it running and shows
+     * its percentage.
+     */
+    @Test fun theDownloadSurvivesAScreenRebuild() {
+        var progress: ((Int) -> Unit)? = null
+        UpdateCenter.downloaderOverride = { _, _, onProgress, _ -> progress = onProgress }
+        UpdateChecker.sourceOverride = {
+            Result.success(ReleaseInfo(BuildConfig.VERSION_CODE + 1, "v", "https://example.invalid/maat.apk", "", 1))
+        }
+        check()
+        val downloadRow = s(R.string.update_download, toArabicDigitsOf(BuildConfig.VERSION_CODE + 1))
+        rule.onNodeWithText(downloadRow).performClick()
+        rule.waitForIdle()
+        progress?.invoke(40)
+        rule.waitForIdle()
+        val at40 = s(R.string.update_downloading, toArabicDigitsOf(40))
+        val checkingText = s(R.string.update_checking)
+        rule.onNodeWithText(at40).assertExists()
+
+        // الشاشة بتتعاد زي ما بيحصل مع تغيير الخط، والتنزيل والنسبة بيفضلوا معروضين.
+        // The screen is rebuilt the way a font change does it, and the download and its percentage
+        // stay on screen.
+        rule.activityRule.scenario.recreate()
+        rule.waitForIdle()
+        rule.onNodeWithText(at40).assertExists()
+        // والفحص مش بيرجع يشتغل من نفسه بعد الإعادة.
+        // And the check does not restart by itself after the rebuild.
+        rule.onNodeWithText(checkingText).assertDoesNotExist()
     }
 
     @Test fun aFailedCheckSaysWhy() {

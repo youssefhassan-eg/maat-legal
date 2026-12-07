@@ -13,9 +13,7 @@ import com.maat.legal.ui.compose.MaatTheme
 import com.maat.legal.ui.compose.SettingsActions
 import com.maat.legal.ui.compose.SettingsScreen
 import com.maat.legal.ui.compose.SettingsUiState
-import com.maat.legal.update.ReleaseInfo
-import com.maat.legal.update.UpdateChecker
-import com.maat.legal.update.UpdateDownloader
+import com.maat.legal.update.UpdateCenter
 import com.maat.legal.util.AccessibilityHelper
 import com.maat.legal.util.ThemeManager
 import com.maat.legal.util.toArabicDigitsOf
@@ -52,9 +50,9 @@ class SettingsActivity : BaseActivity(), SettingsActions {
         )
     )
     private var pendingAnnounce: String? = null
-    private var pendingRelease: ReleaseInfo? = null
-    private var checking = false
-    private var downloading = false
+    // التحديث التلقائي بيتنفذ أول ما الفحص يلاقي نسخة أحدث، وبعدها بيتشال.
+    // The automatic update runs as soon as the check finds a newer release, then it is cleared.
+    private var autoDownload = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -85,7 +83,13 @@ class SettingsActivity : BaseActivity(), SettingsActions {
             setContent { MaatTheme { SettingsScreen(state, this@SettingsActivity, ThemeManager.fontSteps.size) } }
         })
 
-        if (intent.getBooleanExtra(EXTRA_AUTO_UPDATE, false)) checkForUpdate()
+        // حالة التحديث بتتقرا من مكانها اللي بيعيش أطول من الشاشة، فلو الشاشة اتعادت (تغيير الخط
+        // أو الثيم) التنزيل بيكمل والنسبة بتفضل معروضة.
+        // The update state is read from where it outlives the screen, so a recreate (font or theme
+        // change) keeps the download and keeps its percentage on screen.
+        autoDownload = intent.getBooleanExtra(EXTRA_AUTO_UPDATE, false)
+        UpdateCenter.observe { renderUpdate(it) }
+        if (autoDownload && UpdateCenter.stage is UpdateCenter.Stage.Idle) UpdateCenter.check()
         pullCloudSettings()
     }
 
@@ -125,9 +129,15 @@ class SettingsActivity : BaseActivity(), SettingsActions {
         state.leaveText = leaveText()
     }
 
-    override fun onCheckUpdate() = checkForUpdate()
+    override fun onCheckUpdate() = UpdateCenter.check()
 
-    override fun onInstallUpdate() = startDownload()
+    override fun onInstallUpdate() {
+        when (val s = UpdateCenter.stage) {
+            is UpdateCenter.Stage.Available -> UpdateCenter.download(this, s.info)
+            is UpdateCenter.Stage.Downloaded -> installOnce(s.file, s.versionCode)
+            else -> Unit
+        }
+    }
 
     override fun onShareApp() {
         val send = android.content.Intent(android.content.Intent.ACTION_SEND)
@@ -510,55 +520,44 @@ dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEUTRAL).setOnClickLi
 
     // ------------------------------------------------------------- app update
 
-    private fun checkForUpdate() {
-        if (checking || downloading) return
-        checking = true
-        pendingRelease = null
+    /** الشاشة بتترجم حالة التحديث لكلام مفهوم، وبتسيب التنزيل يكمل لو الشاشة اتعادت. */
+    /** The screen turns the update stage into plain words, and lets a download survive a recreate. */
+    private fun renderUpdate(s: UpdateCenter.Stage) {
         state.updateInstallLabel = null
-        state.updateStatus = getString(R.string.update_checking)
-        UpdateChecker.fetchLatest { r ->
-            runOnUiThread {
-                checking = false
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                r.fold({ info ->
-                    if (UpdateChecker.isNewer(info, BuildConfig.VERSION_CODE)) {
-                        pendingRelease = info
-                        val v = toArabicDigitsOf(info!!.versionCode)
-                        state.updateStatus = getString(R.string.update_available, v)
-                        state.updateInstallLabel = getString(R.string.update_download, v)
-                        if (intent.getBooleanExtra(EXTRA_AUTO_UPDATE, false)) { intent.removeExtra(EXTRA_AUTO_UPDATE); startDownload() }
-                    } else {
-                        state.updateStatus = getString(R.string.update_none, toArabicDigitsOf(BuildConfig.VERSION_CODE))
-                    }
-                }, { e ->
-                    state.updateStatus = getString(R.string.update_failed) + " (" +failureCode(e) + ")"
-                })
+        when (s) {
+            UpdateCenter.Stage.Idle ->
+                state.updateStatus = getString(R.string.update_current, toArabicDigitsOf(BuildConfig.VERSION_CODE))
+            UpdateCenter.Stage.Checking ->
+                state.updateStatus = getString(R.string.update_checking)
+            UpdateCenter.Stage.NoUpdate ->
+                state.updateStatus = getString(R.string.update_none, toArabicDigitsOf(BuildConfig.VERSION_CODE))
+            is UpdateCenter.Stage.Available -> {
+                val v = toArabicDigitsOf(s.info.versionCode)
+                state.updateStatus = getString(R.string.update_available, v)
+                state.updateInstallLabel = getString(R.string.update_download, v)
+                if (autoDownload) {
+                    autoDownload = false
+                    UpdateCenter.download(this, s.info)
+                }
             }
+            is UpdateCenter.Stage.Downloading ->
+                state.updateStatus = getString(R.string.update_downloading, toArabicDigitsOf(s.percent))
+            is UpdateCenter.Stage.Downloaded -> {
+                state.updateStatus = getString(R.string.update_downloaded, toArabicDigitsOf(s.versionCode))
+                installOnce(s.file, s.versionCode)
+            }
+            is UpdateCenter.Stage.Failed ->
+                state.updateStatus = if (s.duringDownload) getString(R.string.update_download_failed) + " (" + s.code + ")"
+                    else getString(R.string.update_failed) + " (" + s.code + ")"
         }
     }
 
-    private fun startDownload() {
-        val info = pendingRelease ?: return
-        if (downloading) return
-        downloading = true
-        state.updateInstallLabel = null
-        state.updateStatus = getString(R.string.update_downloading, toArabicDigitsOf(0))
-        val dest = java.io.File(cacheDir, "updates/maat-${info.versionCode}.apk")
-        // Keep only the installer about to be downloaded; older ones used to pile up in the cache.
-        dest.parentFile?.listFiles()?.forEach { old -> if (old.name != dest.name) old.delete() }
-        UpdateDownloader.download(info.apkUrl, dest, { pct ->
-            runOnUiThread {
-                if (!isFinishing && !isDestroyed) state.updateStatus =getString(R.string.update_downloading, toArabicDigitsOf(pct))
-            }
-        }, { r ->
-            runOnUiThread {
-                downloading = false
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                r.fold({ file -> installApk(file, info.versionCode) }, { e ->
-                    state.updateStatus = getString(R.string.update_download_failed) + " (" +failureCode(e) + ")"
-                })
-            }
-        })
+    /** المثبّت بيتفتح مرة واحدة لكل تنزيل، مش مع كل شاشة بتتعاد. */
+    /** The installer opens once per download, not with every screen that is recreated. */
+    private fun installOnce(file: java.io.File, version: Int) {
+        if (UpdateCenter.installHandled) return
+        UpdateCenter.markInstallHandled()
+        installApk(file, version)
     }
 
     private fun installApk(file: java.io.File, version: Int) {
@@ -582,6 +581,11 @@ startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNK
         } catch (e: Throwable) {
             state.updateStatus = getString(R.string.update_install_failed) + " (" +failureCode(e) + ")"
         }
+    }
+
+    override fun onDestroy() {
+        UpdateCenter.stopObserving()
+        super.onDestroy()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
