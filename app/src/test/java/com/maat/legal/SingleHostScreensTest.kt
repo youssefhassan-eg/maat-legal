@@ -39,7 +39,7 @@ class SingleHostScreensTest {
 
     /** كل اختبار بيفتح شاشته، فالطقم بيتحط بالإيد حوالين جسم الاختبار. */
     /** Each test opens its own screen, so the rule is applied by hand around the body. */
-    private inline fun <reified A : Activity> withScreen(crossinline body: (AndroidComposeTestRule<ActivityScenarioRule<A>, A>) -> Unit) {
+    private inline fun <reified A : androidx.activity.ComponentActivity> withScreen(crossinline body: (AndroidComposeTestRule<ActivityScenarioRule<A>, A>) -> Unit) {
         org.robolectric.shadows.ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
         val scenarioRule = ActivityScenarioRule<A>(Intent(ctx, A::class.java))
         val rule = AndroidComposeTestRule(scenarioRule) { r ->
