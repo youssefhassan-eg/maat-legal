@@ -124,7 +124,10 @@ fun FavoritesScreen(
                     )
                     Text(
                         text = lastRead,
-                        color = c.text,
+                        // نص البطاقة #4A473F في الثيم الفاتح زي ملف التصميم، ولون النص في الكحلي.
+                        // The card's text is #4A473F in the light theme as the design file has it, and
+                        // the text colour in navy.
+                        color = if (c.isDark) c.text else Color(0xFF4A473F),
                         fontSize = 14.5.sp,
                         modifier = Modifier.padding(top = 4.dp)
                     )

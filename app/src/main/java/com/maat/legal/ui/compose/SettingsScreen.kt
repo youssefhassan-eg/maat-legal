@@ -274,7 +274,9 @@ private fun LookSection(state: SettingsUiState, actions: SettingsActions, fontSt
     }
 
     Heading(stringResource(R.string.settings_font_heading))
-    ActionRow(state.fontSizeLabel, actions::onFontSizePick)
+    // المؤشر وحده بيغيّر الحجم؛ مفيش سطر بياخدك لقايمة اختيار فوقه زي ملف التصميم.
+    // The slider alone changes the size; there is no row above it opening a list of choices, as the
+    // design file has it.
     FontSizeSlider(
         step = state.fontStep,
         max = fontSteps - 1,

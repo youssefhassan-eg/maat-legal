@@ -150,7 +150,13 @@ object CaseSheet {
         label.text = ctx.getString(R.string.case_source_line, d.sourceLabel)
         label.textSize = 12.5f
         label.typeface = android.graphics.Typeface.create(label.typeface, android.graphics.Typeface.BOLD)
-        label.setTextColor(Tiles.color(ctx, R.attr.maatText))
+        // لون سطر المصدر من ملف التصميم في الثيم الفاتح (#4A473F)، والكحلي بيفضل بلون نصه.
+        // The source line's colour is the design file's in the light theme (#4A473F); navy keeps its
+        // own text colour.
+        label.setTextColor(
+            if (com.maat.legal.util.ThemeManager.isDark(ctx)) Tiles.color(ctx, R.attr.maatText)
+            else 0xFF4A473F.toInt()
+        )
         line.addView(label)
         words.addView(line)
         // النطاق من رابط المصدر نفسه، مش مكتوب بإيدينا. / The domain comes from the link itself.
@@ -159,7 +165,13 @@ object CaseSheet {
             val domain = TextView(ctx)
             domain.text = host
             domain.textSize = 11f
-            domain.setTextColor(Tiles.color(ctx, R.attr.maatTextSecondary))
+            // النطاق رمادي فاتح (#A9A395) في الفاتح، ولون النص الثانوي في الكحلي.
+            // The domain is the pale grey (#A9A395) in the light theme, and the secondary text colour
+            // in navy.
+            domain.setTextColor(
+                if (com.maat.legal.util.ThemeManager.isDark(ctx)) Tiles.color(ctx, R.attr.maatTextSecondary)
+                else 0xFFA9A395.toInt()
+            )
             words.addView(domain)
         }
         card.addView(words, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))

@@ -492,7 +492,18 @@ com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("
         label.setTextAppearance(if (r.muted) R.style.Maat_Caption else R.style.Maat_Subtitle)
         label.text = r.label
         label.textSize = if (r.muted) 12.5f else 15f
-        label.setTextColor(themeColor(if (r.muted) R.attr.maatTextSecondary else R.attr.maatText))
+        // ألوان الملف للثيم الفاتح: أسفل اللوحة #8E8A7C والصف المحدد #3E3B33، والباقي لون النص؛
+        // والكحلي بيفضل بتوكناته زي ما هي.
+        // The design file's colours for the light theme: the foot of the panel #8E8A7C, the selected
+        // row #3E3B33, and the rest the text colour; navy keeps its own tokens as they are.
+        label.setTextColor(
+            when {
+                com.maat.legal.util.ThemeManager.isDark(this) -> themeColor(if (r.muted) R.attr.maatTextSecondary else R.attr.maatText)
+                r.muted -> 0xFF8E8A7C.toInt()
+                active -> 0xFF3E3B33.toInt()
+                else -> themeColor(R.attr.maatText)
+            }
+        )
         if (active) label.setTypeface(label.typeface, Typeface.BOLD)
         content.addView(label, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         row.addView(content, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
