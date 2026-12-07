@@ -201,6 +201,8 @@
     <string name="auth_hide_password">Hide the password</string>
     <string name="admin_pick_students">Choose the students</string>
     <string name="admin_pick_students_none">No student is chosen.</string>
+    <string name="admin_pick_checked">Selected</string>
+    <string name="admin_pick_unchecked">Not selected</string>
     <string name="admin_gen_selected">Generate a code for the chosen</string>
     <string name="admin_gen_selected_desc">Generate one code for each chosen student</string>
     <string name="admin_codes_generated_count">Codes generated just now, shown once: %1$s</string>
