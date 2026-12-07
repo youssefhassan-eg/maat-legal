@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -45,6 +46,7 @@ fun MaatScreenShell(
     showTopBar: Boolean,
     onBack: () -> Unit,
     onMenu: () -> Unit,
+    titleTag: String? = null,
     content: @Composable () -> Unit
 ) {
     Box(Modifier.fillMaxSize()) {
@@ -58,7 +60,7 @@ fun MaatScreenShell(
                     WindowInsets.systemBars.union(WindowInsets.displayCutout).union(WindowInsets.ime)
                 )
         ) {
-            if (showTopBar) MaatTopBar(title, onBack, onMenu)
+            if (showTopBar) MaatTopBar(title, onBack, onMenu, titleTag)
             Box(Modifier.fillMaxWidth().weight(1f)) { content() }
         }
     }
@@ -73,7 +75,7 @@ fun MaatScreenShell(
  * icons in accent2.
  */
 @Composable
-private fun MaatTopBar(title: CharSequence, onBack: () -> Unit, onMenu: () -> Unit) {
+private fun MaatTopBar(title: CharSequence, onBack: () -> Unit, onMenu: () -> Unit, titleTag: String?) {
     val colors = LocalMaatColors.current
     Row(
         Modifier.fillMaxWidth().padding(8.dp),
@@ -92,6 +94,9 @@ private fun MaatTopBar(title: CharSequence, onBack: () -> Unit, onMenu: () -> Un
             modifier = Modifier
                 .weight(1f)
                 .padding(start = 4.dp, end = 8.dp)
+                // الوسم اللي اختبارات الشاشات بتدوّر بيه على عنوان الشريط، زي ما كان على TextView.
+                // The tag the screen tests look for on the bar's title, the way it sat on the TextView.
+                .then(if (titleTag != null) Modifier.testTag(titleTag) else Modifier)
                 // نفس عنوان الشاشة اللي كان في الشريط: 28sp عريض، وبيروح لقارئ الشاشة كعنوان.
                 // The same screen title the bar had: 28sp bold, announced to the screen reader as a heading.
                 .semantics { heading() },

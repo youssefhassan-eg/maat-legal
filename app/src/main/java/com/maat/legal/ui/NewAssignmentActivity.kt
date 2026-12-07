@@ -2,10 +2,8 @@ package com.maat.legal.ui
 
 import android.os.Bundle
 import androidx.appcompat.app.AlertDialog
-import androidx.compose.ui.platform.ComposeView
 import com.maat.legal.R
 import com.maat.legal.lessons.*
-import com.maat.legal.ui.compose.MaatTheme
 import com.maat.legal.ui.compose.NewAssignmentActions
 import com.maat.legal.ui.compose.NewAssignmentScreen
 import com.maat.legal.ui.compose.NewAssignmentUiState
@@ -42,12 +40,11 @@ class NewAssignmentActivity : BaseActivity() {
             saveLabel = getString(R.string.assign_save)
         )
         actions = Actions()
-        setContentView(ComposeView(this).also { view ->
-            view.setContent { MaatTheme { NewAssignmentScreen(uiState, actions) } }
-        })
+        // الشاشة على مضيف كومبوز واحد، والوسم على عنوان الشريط جوه المضيف مش على TextView.
+        // The screen is on one Compose host, and the tag is on the bar's title inside it, not on a TextView.
+        setScreenContent(titleTag = "new_heading") { NewAssignmentScreen(uiState, actions) }
         // «تكليف جديد» مكتوبة في الشريط فوق، فوسم العنوان على الشريط مش عنوان تاني في الصفحة.
         // The bar above already says "new assignment", so the heading tag sits on the bar.
-        findViewById<android.widget.TextView?>(R.id.topTitle)?.tag = "new_heading"
         if (!Accounts.isTeacher(this, user?.email)) { uiState.teacherOnly = true; return }
         // المفضلة بتتقرا بره الخيط الرئيسي مرة واحدة، وبعدها السطور بتتحدث.
         // The favourites are read off the main thread once, then the labels refresh.

@@ -118,7 +118,7 @@ open class BaseActivity : AppCompatActivity() {
      * instead of Views over Views over Compose. A screen that uses this pays one measure pass, and
      * the screen reader reads one layer.
      */
-    protected fun setScreenContent(content: @Composable () -> Unit) {
+    protected fun setScreenContent(titleTag: String? = null, content: @Composable () -> Unit) {
         hostTitle.value = title ?: ""
         val host = ComposeView(this).apply {
             setContent {
@@ -127,7 +127,8 @@ open class BaseActivity : AppCompatActivity() {
                         title = hostTitle.value,
                         showTopBar = showTopBar,
                         onBack = { onBackPressedDispatcher.onBackPressed() },
-                        onMenu = { openMenuFromAnyScreen() }
+                        onMenu = { openMenuFromAnyScreen() },
+                        titleTag = titleTag
                     ) { content() }
                 }
             }

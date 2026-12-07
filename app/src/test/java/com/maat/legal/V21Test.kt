@@ -42,7 +42,6 @@ class V21Test {
         SubmissionService.backend = fb
         return Robolectric.buildActivity(ProfileActivity::class.java).setup().get()
     }
-    private fun ProfileActivity.t(tag: String) = window.decorView.findViewWithTag<TextView> (tag)
 
     @Test fun roleWordIsTeacherForTheTeacherEmailAndStudentOtherwise() {
         assertEquals("المعلم", StudentProfile.roleName(ctx, TEST_ADMIN_EMAIL))
@@ -62,7 +61,11 @@ class V21Test {
         assertEquals("حالة البريد: مُفعّل.", a.uiState.verifiedLine)
         assertNull("a teacher account is not shown student progress", a.uiState.progressLine)
         assertEquals("تسجيل الخروج", a.uiState.signOutLabel)
-        assertTrue(a.t("profile_heading") != null)
+        // الوسم بقى في شجرة الكومبوز على عنوان الشريط، والشاشة نفسها مابتكررش العنوان: العنوان
+        // اللي بيوصل قارئ الشاشة هو عنوان الشريط.
+        // The tag lives in the Compose tree on the bar's title, and the screen does not repeat the
+        // title: what reaches the screen reader is the bar's title.
+        assertEquals(a.getString(R.string.profile_heading), a.title.toString())
     }
 
     @Test fun aStudentIsLabelledStudentAndNoNameSaysSo() {

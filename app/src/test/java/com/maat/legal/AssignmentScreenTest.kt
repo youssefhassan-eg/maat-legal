@@ -57,10 +57,10 @@ class AssignmentScreenTest {
         assertFalse("a teacher stays on the screen", compose.activity.isFinishing)
         // «تكليف جديد» في الشريط مرة واحدة، ومفيش عنوان تاني في الصفحة.
         // "New assignment" is in the bar once, and there is no second title in the page.
-        assertNotNull(
-            "the heading tag sits on the bar",
-            compose.activity.window.decorView.findViewWithTag<android.view.View> ("new_heading")
-        )
+        // الوسم بقى في شجرة الكومبوز (المضيف الواحد)، فبنقراه من الـsemantics مش من شجرة الـViews.
+        // The tag lives in the Compose tree now (the one host), so it is read from the semantics
+        // instead of the View tree.
+        compose.onNodeWithTag("new_heading").assertExists()
         compose.onNodeWithTag("new_title").assertExists()
         compose.onNodeWithTag("new_kind").assertExists()
         compose.onNodeWithTag("new_target").assertExists()

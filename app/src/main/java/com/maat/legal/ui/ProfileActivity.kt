@@ -4,7 +4,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
-import androidx.compose.ui.platform.ComposeView
 import com.maat.legal.MainActivity
 import com.maat.legal.R
 import com.maat.legal.lessons.LessonRepository
@@ -13,7 +12,6 @@ import com.maat.legal.lessons.SubmissionBackend
 import com.maat.legal.lessons.SubmissionService
 import com.maat.legal.lessons.VerifyResend
 import com.maat.legal.lessons.failureCode
-import com.maat.legal.ui.compose.MaatTheme
 import com.maat.legal.ui.compose.ProfileActions
 import com.maat.legal.ui.compose.ProfileButton
 import com.maat.legal.ui.compose.ProfileScreen
@@ -93,18 +91,17 @@ class ProfileActivity : BaseActivity() {
         show()
         // «الملف الشخصي» مكتوبة في الشريط فوق، فوسم العنوان على الشريط مش عنوان تاني في الصفحة.
         // The bar above already says "account", so the heading tag sits on the bar, not on a second title.
-        findViewById<TextView?>(R.id.topTitle)?.tag = "profile_heading"
+        // الوسم بقى على عنوان الشريط جوه المضيف الواحد، مش على TextView.
+        // The tag is on the bar's title inside the one host now, not on a TextView.
         // رابط التفعيل متاح بعد أي تسجيل دخول، لأي حساب طالب أو معلم، مش وقت التسجيل بس.
         // The activation link is available after any sign-in, for any account, student or teacher,
         // not only at sign-up.
     }
 
     private fun show() {
-        val view = ComposeView(this)
-        view.setContent {
-            MaatTheme { ProfileScreen(uiState, actions) }
-        }
-        setContentView(view)
+        // الشاشة على مضيف كومبوز واحد، والوسم على عنوان الشريط جوه المضيف.
+        // The screen is on one Compose host, and the tag sits on the bar's title inside it.
+        setScreenContent(titleTag = "profile_heading") { ProfileScreen(uiState, actions) }
     }
 
     /** سطر التقدم للطالب بس: دروس مكتملة، والمتوسط، والمستوى. / The student's progress line only. */
