@@ -121,9 +121,6 @@ interface SettingsActions {
     fun onOpenSection(section: String)
     fun onBackToSections()
     fun onLanguage(language: String)
-    fun onPickGovernorate()
-    fun onPickUniversity()
-    fun onPickFaculty()
     fun onSaveGeneral()
     fun onFontPreview(step: Int)
     fun onFontSet(step: Int)
@@ -218,14 +215,10 @@ private fun GeneralSection(state: SettingsUiState, actions: SettingsActions) {
     ChoiceRow(stringResource(R.string.settings_language_ar), state.language ==UserSettings.AR) { actions.onLanguage(UserSettings.AR) }
     ChoiceRow(stringResource(R.string.settings_language_en), state.language ==UserSettings.EN) { actions.onLanguage(UserSettings.EN) }
 
-    Heading(stringResource(R.string.settings_governorate_heading))
-    ActionRow(state.governorate.ifBlank { stringResource(R.string.settings_choose) }, actions::onPickGovernorate)
-
-    Heading(stringResource(R.string.settings_university_heading))
-    ActionRow(state.university.ifBlank { stringResource(R.string.settings_choose) }, "settings_university", actions::onPickUniversity)
-
-    Heading(stringResource(R.string.settings_faculty_heading))
-    ActionRow(state.faculty.ifBlank { stringResource(R.string.settings_choose) }, actions::onPickFaculty)
+    // المحافظة والجامعة انتقلوا لشاشة إنشاء الحساب، والكلية بقت وصف ثابت للتطبيق كله، فمفيش
+    // اختيار مكان الدراسة هنا خلاص.
+    // The governorate and the university moved to the create-account screen, and the faculty is now
+    // a fixed label for the whole app, so there is no place-of-study choice here any more.
 
     GoldButton(stringResource(R.string.settings_save), actions::onSaveGeneral)
     if (state.savedMessage.isNotEmpty()) {

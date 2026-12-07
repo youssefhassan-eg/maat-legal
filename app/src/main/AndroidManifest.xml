@@ -117,6 +117,11 @@
             android:label="@string/profile_title" />
 
         <activity
+            android:name=".ui.EditProfileActivity"
+            android:exported="false"
+            android:label="@string/profile_edit" />
+
+        <activity
             android:name=".ui.TeacherActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />

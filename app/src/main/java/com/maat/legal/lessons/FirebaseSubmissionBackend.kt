@@ -28,6 +28,27 @@ class FirebaseSubmissionBackend : SubmissionBackend {
     override fun signIn(email: String, password: String, done: (Result<SignedInUser>) -> Unit) = sign(true, email, password, done)
     override fun signUp(email: String, password: String, done: (Result<SignedInUser>) -> Unit) = sign(false, email, password, done)
 
+    /**
+     * الدخول بجوجل: التوكن بيتحول لبيانات اعتماد فايربيز، والحساب بيرجع زي أي دخول تاني.
+     * أي فشل بيرجع Result، ومش بيطلع استثناء للشاشة.
+     *
+     * Google sign-in: the token becomes a Firebase credential, and the account comes back like any
+     * other sign-in. Every failure comes back as a Result, never as an exception thrown at the screen.
+     */
+    override fun signInWithGoogle(idToken: String, done: (Result<SignedInUser>) -> Unit) {
+        try {
+            if (idToken.isBlank()) return done(Result.failure(IllegalStateException(SubmissionBackend.GOOGLE_NO_TOKEN)))
+            val a = auth() ?: return done(Result.failure(IllegalStateException("no auth")))
+            val credential = com.google.firebase.auth.GoogleAuthProvider.getCredential(idToken, null)
+            a.signInWithCredential(credential).addOnCompleteListener { t ->
+                val u = a.currentUser
+                if (t.isSuccessful && u != null) {
+                    done(Result.success(SignedInUser(u.uid, u.email.orEmpty(), u.displayName.orEmpty())))
+                } else done(Result.failure(t.exception ?: IllegalStateException("failed")))
+            }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
     private fun sign(existing: Boolean, email: String, password: String, done:(Result<SignedInUser>) -> Unit) {
         try {
             val a = auth() ?: return done(Result.failure(IllegalStateException("no auth")))
@@ -251,6 +272,15 @@ d.collection(SubmissionPayload.COLLECTION).document(SubmissionPayload.docId(user
                 // النوع بيتقرا من نفس مستند الحساب، وفاضي لو المستند قديم.
                 // The gender is read from the same account document, empty when the document is old.
                 val gender = u.result?.getString("gender").orEmpty()
+                // الاسم والبريد وتاريخ الميلاد وكفيف/مبصر من نفس المستند، وفاضيين لو المستند قديم.
+                // The name, address, birthdate and blind/sighted come from the same document, empty
+                // when the document is old.
+                val name = u.result?.getString("name").orEmpty()
+                val email = u.result?.getString("email").orEmpty()
+                val birthdate = u.result?.getString("birthdate").orEmpty()
+                val blind = u.result?.getString("blind").orEmpty()
+                val governorate = u.result?.getString("governorate").orEmpty()
+                val university = u.result?.getString("university").orEmpty()
 
 d.collection("teachers").document(user.email.lowercase()).get().addOnCompleteListener { t ->
                     val approved = t.isSuccessful && t.result?.exists() == true
@@ -261,7 +291,7 @@ d.collection("teacherRequests").document(user.uid).get().addOnCompleteListener {
                         // The permission document: read quietly; when it is absent the role is not admin.
                         d.collection("roles").document(user.uid).get().addOnCompleteListener { ro ->
                             val isAdmin = ro.isSuccessful && adminRoleOf(ro.result?.data)
-                            done(Result.success(AccountState(suspended, approved, status, isAdmin, gender)))
+                            done(Result.success(AccountState(suspended, approved, status, isAdmin, gender, name, email, birthdate, blind, governorate, university)))
                         }
                     }
                 }

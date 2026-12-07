@@ -52,9 +52,13 @@ class SettingsScreenTest {
             2,
             com.maat.legal.data.UserSettings.LANGUAGES.size
         )
-        rule.onNodeWithText(s(R.string.settings_governorate_heading)).assertExists()
-        rule.onNodeWithText(s(R.string.settings_university_heading)).assertExists()
-        rule.onNodeWithText(s(R.string.settings_faculty_heading)).assertExists()
+        // المحافظة والجامعة انتقلوا لشاشة إنشاء الحساب، والكلية وصف ثابت للتطبيق كله، فمفيش
+        // اختيار مكان دراسة هنا خلاص.
+        // The governorate and the university moved to the create-account screen, and the faculty is a
+        // fixed label for the whole app, so there is no place-of-study choice here any more.
+        rule.onNodeWithText(s(R.string.settings_governorate_heading)).assertDoesNotExist()
+        rule.onNodeWithText(s(R.string.settings_university_heading)).assertDoesNotExist()
+        rule.onNodeWithText(s(R.string.settings_faculty_heading)).assertDoesNotExist()
         rule.onNodeWithText(s(R.string.settings_save)).assertExists()
         // الرجوع موجود، ومفيش إعدادات الشكل هنا.
         rule.onNodeWithText(s(R.string.settings_back)).assertExists()

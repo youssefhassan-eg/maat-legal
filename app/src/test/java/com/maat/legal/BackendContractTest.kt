@@ -32,6 +32,7 @@ class BackendContractTest {
         override fun currentUser(): SignedInUser? = null
         override fun signIn(email: String, password: String, done: (Result<SignedInUser>) -> Unit) = fail(done)
         override fun signUp(email: String, password: String, done: (Result<SignedInUser>) -> Unit) = fail(done)
+        override fun signInWithGoogle(idToken: String, done: (Result<SignedInUser>) -> Unit) = fail(done)
         override fun signOut() {}
         override fun upsert(user: SignedInUser, lessonId: String, fields: Map<String, Any>, done: (Result<Unit>) -> Unit) = fail(done)
         override fun fetch(user: SignedInUser, lessonId: String, done: (Result<RemoteSubmission?>) -> Unit) = fail(done)

@@ -60,8 +60,28 @@ data class AccountState(
     val admin: Boolean = false,
     /** النوع زي ما هو مكتوب على مستند الحساب: male أو female، وفاضي لو المستند قديم أو ناقص. */
     /** The gender as written on the account document: male or female, empty when the document is old or missing it. */
-    val gender: String = ""
-)
+    val gender: String = "",
+    /** الاسم والبريد وتاريخ الميلاد وكفيف/مبصر زي ما هما مكتوبين على مستند الحساب. */
+    /** The name, address, birthdate and blind/sighted as written on the account document. */
+    val name: String = "",
+    val email: String = "",
+    val birthdate: String = "",
+    val blind: String = "",
+    /** المحافظة والجامعة زي ما هما مكتوبين على مستند المستخدم. */
+    /** The governorate and the university as written on the user document. */
+    val governorate: String = "",
+    val university: String = ""
+) {
+    /**
+     * الأربعة اللي بيسأل عنها التسجيل موجودة على المستند. حساب جوجل بيدخل من غيرها، فده اللي بيقرر
+     * هل خطوة تكميل البيانات لازم تسبق فتح التطبيق.
+     *
+     * The four things registration asks for are on the document. A Google account signs in without
+     * them, so this is what decides whether the profile step has to come before the app opens.
+     */
+    val hasProfile: Boolean
+        get() = name.isNotEmpty() && gender.isNotEmpty() && birthdate.isNotEmpty() && blind.isNotEmpty()
+}
 
 /** One registered student as the admin dashboard shows them. */
 data class UserRow(
@@ -216,10 +236,22 @@ interface SubmissionBackend {
     companion object {
         /** كود الفشل اللي بيتعرض على الشاشة وسجل الأخطاء. / The failure code the screen and log show. */
         const val NO_BACKEND = "NO_BACKEND"
+        /** جوجل رجّع من غير توكن هوية، فمفيش بيانات اعتماد تتكوّن. */
+        /** Google came back without an identity token, so no credential can be built. */
+        const val GOOGLE_NO_TOKEN = "GOOGLE_NO_TOKEN"
     }
     fun currentUser(): SignedInUser?
     fun signIn(email: String, password: String, done: (Result<SignedInUser>) -> Unit)
     fun signUp(email: String, password: String, done: (Result<SignedInUser>) -> Unit)
+    /**
+     * دخول بحساب جوجل: شاشة جوجل بترجع توكن الهوية، والباك إند بيحوله لبيانات اعتماد ويدخل بيه.
+     * زي باقي كتابات الباك إند، مفيش ديفولت: كل باك إند لازم يعملها.
+     *
+     * Signing in with a Google account: Google's screen returns the identity token, and the backend
+     * turns it into a credential and signs in with it. Like the backend's other writes there is no
+     * default: every backend has to implement it.
+     */
+    fun signInWithGoogle(idToken: String, done: (Result<SignedInUser>) -> Unit)
     fun signOut()
     /** Merges [fields] into the student's document; adds createdAt only when the document does not exist yet. */
     fun upsert(user: SignedInUser, lessonId: String, fields: Map<String, Any>, done:(Result<Unit>) -> Unit)

@@ -560,6 +560,33 @@
     <string name="auth_sighted">مبصر</string>
     <string name="auth_need_all">لإنشاء حساب لازم الاسم والنوع وتاريخ الميلاد وكفيف أو مبصر.</string>
     <string name="auth_birthdate_set">تاريخ الميلاد: %1$s</string>
+    <string name="auth_or">أو</string>
+    <string name="auth_google">الدخول بجوجل</string>
+    <string name="auth_google_working">بيفتح شاشة جوجل…</string>
+    <string name="auth_google_cancelled">تم إلغاء الدخول بجوجل، والشاشة زي ما هي.</string>
+    <string name="auth_google_failed">تعذر الدخول بجوجل.</string>
+    <string name="auth_google_misconfigured">إعداد الدخول بجوجل ناقص على المشروع.</string>
+    <string name="auth_register_title">إنشاء حساب</string>
+    <string name="auth_register_intro">الاسم والبريد وكلمة المرور والنوع وتاريخ الميلاد وكفيف أو مبصر بتتكتب مرة واحدة عند إنشاء الحساب.</string>
+    <string name="auth_create_account">إنشاء الحساب</string>
+    <string name="auth_back_to_login">رجوع للدخول</string>
+    <string name="auth_profile_title">تكميل بيانات الحساب</string>
+    <string name="auth_profile_intro">حساب جوجل مش فيه النوع وتاريخ الميلاد وكفيف أو مبصر. لازم يتكتبوا قبل ما التطبيق يفتح.</string>
+    <string name="auth_need_all_profile">لازم الاسم والنوع وتاريخ الميلاد وكفيف أو مبصر قبل ما التطبيق يفتح.</string>
+    <string name="auth_pick_governorate">اختر المحافظة</string>
+    <string name="auth_pick_university">اختر الجامعة</string>
+    <string name="auth_faculty_line">الكلية: %1$s</string>
+    <string name="faculty_fixed">كلية الحقوق</string>
+    <string name="auth_need_study">لازم المحافظة والجامعة.</string>
+    <string name="auth_pick_governorate_first">اختر المحافظة الأول، وبعدها الجامعة.</string>
+    <string name="auth_profile_save">حفظ ومتابعة</string>
+    <string name="profile_detail_line">%1$s: %2$s</string>
+    <string name="profile_detail_missing">مش محدد</string>
+    <string name="profile_edit">تعديل الملف الشخصي</string>
+    <string name="profile_edit_intro">عدّل الاسم أو المحافظة أو الجامعة أو النوع أو تاريخ الميلاد أو الإبصار. الكلية ثابتة: كلية الحقوق.</string>
+    <string name="profile_edit_save">حفظ التعديلات</string>
+    <string name="edit_need_fields">لازم الاسم والنوع وتاريخ الميلاد وكفيف أو مبصر.</string>
+    <string name="edit_saved">تم حفظ التعديلات.</string>
 
     <!-- عنوان قسم تعديل الاسم -->
     <!-- The title of the name-editing section -->

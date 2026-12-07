@@ -800,6 +800,13 @@ com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("
         return HomeRow(text = sentence, description = sentence, onClick = { ArticleActions.showArticle(this, a) })
     }
 
+    // نتيجة شاشة جوجل بترجع للنشاط، وبنمررها لشاشة الدخول اللي طلبتها.
+    // Google's answer comes back to the activity, and it is handed to the sign-in screen that asked.
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        com.maat.legal.ui.AuthPrompt.onActivityResult(this, requestCode, resultCode, data)
+    }
+
     override fun onResume() {
         super.onResume()
         // الحساب مطلوب دايمًا، مش بس أول ما يكون فيه اتصال: الشاشة بتظهر حتى والإنترنت مقطوع،
