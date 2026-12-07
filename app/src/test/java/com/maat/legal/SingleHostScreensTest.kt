@@ -71,7 +71,7 @@ class SingleHostScreensTest {
      * مضيف واحد، وغلاف الفيوز خلص، والشريط لسه بوصفه الصوتي.
      * One host, the View shell is gone, and the bar still carries its spoken description.
      */
-    private fun <A : Activity> assertOneHost(rule: AndroidComposeTestRule<ActivityScenarioRule<A>, A>) {
+    private fun <A : androidx.activity.ComponentActivity> assertOneHost(rule: AndroidComposeTestRule<ActivityScenarioRule<A>, A>) {
         val a = rule.activity
         assertEquals("one Compose host on ${a.javaClass.simpleName}", 1, countComposeViews(a.window.decorView))
         assertNull("no View shell on ${a.javaClass.simpleName}", a.findViewById<View>(R.id.screenRoot))
