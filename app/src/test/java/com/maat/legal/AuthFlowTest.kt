@@ -169,7 +169,12 @@ class AuthFlowTest {
         (viewIn(prompt, "auth_blind") as RadioButton).performClick()
         (viewIn(prompt, "auth_profile_save") as Button).performClick()
 
-        assertTrue("الأربعة اتجمعوا فدخل", entered)
+        assertTrue(
+            "الأربعة اتجمعوا فدخل: birth=[" + (viewIn(prompt, "auth_birthdate") as Button).text +
+                "] message=[" + ((viewIn(prompt, "auth_message") as? TextView)?.text ?: "") +
+                "] saved=" + fake.savedProfile + " name=" + fake.displayName,
+            entered
+        )
         assertEquals("النوع وتاريخ الميلاد وكفيف اتكتبوا", listOf("male", "2005-11-22", "blind"), fake.savedProfile)
         assertEquals("الاسم من جوجل اتكتب", "حساب جوجل", fake.displayName)
     }
