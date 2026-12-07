@@ -12,10 +12,8 @@ import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
-import androidx.compose.ui.platform.ComposeView
 import com.maat.legal.R
 import com.maat.legal.record.*
-import com.maat.legal.ui.compose.MaatTheme
 import com.maat.legal.ui.compose.RecItem
 import com.maat.legal.ui.compose.RecorderActions
 import com.maat.legal.ui.compose.RecorderScreen
@@ -109,9 +107,9 @@ class RecorderActivity : BaseActivity() {
         uiState.counter = clock(0)
         uiState.timeLine = getString(R.string.rec_time, timeWords(0))
         actions = Actions()
-        setContentView(ComposeView(this).also { view ->
-            view.setContent { MaatTheme { RecorderScreen(uiState, actions) } }
-        })
+        // الشاشة على مضيف كومبوز واحد: الخلفية والشريط والمحتوى في تركيب واحد.
+        // The screen is on one Compose host: backdrop, bar and content in a single composition.
+        setScreenContent { RecorderScreen(uiState, actions) }
 
         controller.onAutoStop = { runOnUiThread {
             main.removeCallbacks(ticker); main.removeCallbacks(meterTick)

@@ -1,13 +1,11 @@
 package com.maat.legal.ui
 
 import android.os.Bundle
-import androidx.compose.ui.platform.ComposeView
 import com.maat.legal.R
 import com.maat.legal.lessons.Accounts
 import com.maat.legal.lessons.SignedInUser
 import com.maat.legal.lessons.SubmissionService
 import com.maat.legal.lessons.TeacherMessage
-import com.maat.legal.ui.compose.MaatTheme
 import com.maat.legal.ui.compose.MessageBubbleUi
 import com.maat.legal.ui.compose.MessageRowUi
 import com.maat.legal.ui.compose.MessagesActions
@@ -70,9 +68,9 @@ class MessagesActivity : BaseActivity() {
                 if (uiState.openThreadId != null) actions.onBack() else finish()
             }
         })
-        setContentView(ComposeView(this).also { view ->
-            view.setContent { MaatTheme { MessagesScreen(uiState, actions) } }
-        })
+        // الشاشة على مضيف كومبوز واحد: الخلفية والشريط والمحتوى في تركيب واحد.
+        // The screen is on one Compose host: backdrop, bar and content in a single composition.
+        setScreenContent { MessagesScreen(uiState, actions) }
 
         val user = SubmissionService.backend.currentUser()
         me = user

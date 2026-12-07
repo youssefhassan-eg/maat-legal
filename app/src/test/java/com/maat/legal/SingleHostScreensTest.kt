@@ -90,4 +90,8 @@ class SingleHostScreensTest {
     @Test fun sourcesIsOnOneHost() = withScreen<com.maat.legal.ui.SourcesActivity> { rule -> assertOneHost(rule) }
 
     @Test fun notificationsIsOnOneHost() = withScreen<com.maat.legal.ui.NotificationsActivity> { rule -> assertOneHost(rule) }
+
+    @Test fun contactsIsOnOneHost() = withScreen<com.maat.legal.ui.ContactsActivity> { rule -> assertOneHost(rule) }
+
+    @Test fun messagesIsOnOneHost() = withScreen<com.maat.legal.ui.MessagesActivity> { rule -> assertOneHost(rule) }
 }
