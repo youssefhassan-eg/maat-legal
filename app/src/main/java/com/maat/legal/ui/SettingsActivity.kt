@@ -562,6 +562,15 @@ dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEUTRAL).setOnClickLi
 
     private fun installApk(file: java.io.File, version: Int) {
         state.updateStatus = getString(R.string.update_downloaded, toArabicDigitsOf(version))
+        // البصمة قبل التثبيت: الملف لازم يكون موقّع بنفس توقيع التطبيق المستطّب. توقيع مختلف — أو
+        // توقيع مش مقروء — معناه إن الملف مش من عندنا، فالتثبيت بيترفض ويبان السبب.
+        // The fingerprint before installing: the file has to be signed with the same certificate as
+        // the installed app. A different one — or one that cannot be read — means the file is not
+        // ours, so the install is refused and the reason is shown.
+        if (!signedLikeUs(file)) {
+            state.updateStatus = getString(R.string.update_signature_failed)
+            return
+        }
         if (android.os.Build.VERSION.SDK_INT >= 26 &&!packageManager.canRequestPackageInstalls()) {
             state.updateStatus = getString(R.string.update_need_permission)
             try {
@@ -581,6 +590,20 @@ startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNK
         } catch (e: Throwable) {
             state.updateStatus = getString(R.string.update_install_failed) + " (" +failureCode(e) + ")"
         }
+    }
+
+    /** بيقارن توقيع ملف الـAPK اللي نزل بتوقيع التطبيق المستطّب. */
+    /** Compares the downloaded APK's certificate with the installed app's. */
+    @Suppress("DEPRECATION")
+    private fun signedLikeUs(file: java.io.File): Boolean = try {
+        val flags = android.content.pm.PackageManager.GET_SIGNATURES
+        val mine = packageManager.getPackageInfo(packageName, flags).signatures
+            ?.map { it.toCharsString() }?.toSet().orEmpty()
+        val theirs = packageManager.getPackageArchiveInfo(file.absolutePath, flags)?.signatures
+            ?.map { it.toCharsString() }?.toSet().orEmpty()
+        mine.isNotEmpty() && theirs.isNotEmpty() && mine == theirs
+    } catch (e: Throwable) {
+        false
     }
 
     override fun onDestroy() {

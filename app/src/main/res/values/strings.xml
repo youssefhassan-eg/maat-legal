@@ -304,6 +304,7 @@
     <string name="update_failed">تعذر التحقق من التحديثات</string>
     <string name="update_download_failed">تعذر تنزيل التحديث</string>
     <string name="update_install_failed">تعذر فتح ملف التثبيت</string>
+    <string name="update_signature_failed">الملف اللي نزل مش موقّع بتوقيع ماعت، فمش هيتثبّت. جرّب تنزيل التحديث تاني.</string>
 
     <string name="teacher_heading">لوحة المتابعة</string>
     <string name="teacher_open">لوحة المتابعة</string>

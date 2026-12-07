@@ -10,7 +10,12 @@ data class ReleaseInfo(
     val tag: String,
     val apkUrl: String,
     val notes: String,
-    val sizeBytes: Long
+    val sizeBytes: Long,
+    /**
+     * بصمة SHA-256 اللي GitHub بينشرها مع الأصل، بحروف صغيرة، أو فاضية لو الإصدار مش ناشرها.
+     * The SHA-256 GitHub publishes for the asset, in lower case, or empty when the release has none.
+     */
+    val sha256: String = ""
 )
 
 /**
@@ -52,6 +57,21 @@ object UpdateChecker {
      * failure, never "no update". No APK asset is a success with null, because there is genuinely
      * nothing to install.
      */
+    /**
+     * بصمة الأصل زي ما GitHub بيكتبها: "sha256:abc..." بتتحول لـ"abc..." بحروف صغيرة. أي صيغة
+     * تانية (أو مفيش بصمة) بترجع فاضي، وساعتها البصمة بتتأكد من توقيع الـAPK قبل التثبيت.
+     *
+     * The asset fingerprint as GitHub writes it: "sha256:abc..." becomes "abc..." in lower case. Any
+     * other form, or no digest, gives empty, and the APK's signing certificate is then the check
+     * before installing.
+     */
+    fun digestOf(digest: String): String {
+        val d = digest.trim()
+        if (!d.startsWith("sha256:", ignoreCase = true)) return ""
+        val hex = d.substring("sha256:".length).trim().lowercase()
+        return if (hex.length == 64 && hex.all { it in "0123456789abcdef" }) hex else ""
+    }
+
     fun parseResult(json: String): Result<ReleaseInfo?> {
         return try {
             val o = JSONObject(json)
@@ -70,7 +90,10 @@ object UpdateChecker {
                         val name = a.optString("name", "")
                         val url = a.optString("browser_download_url", "")
                         if (name.endsWith(".apk", true) && url.isNotBlank()) {
-                            found = ReleaseInfo(code, tag, url, o.optString("body", ""), a.optLong("size", 0L))
+                            found = ReleaseInfo(
+                                code, tag, url, o.optString("body", ""), a.optLong("size", 0L),
+                                digestOf(a.optString("digest", ""))
+                            )
                             break
                         }
                     }

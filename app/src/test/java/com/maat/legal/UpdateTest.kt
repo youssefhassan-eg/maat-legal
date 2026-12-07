@@ -145,7 +145,7 @@ class UpdateTest {
      */
     @Test fun theDownloadSurvivesAScreenRebuild() {
         var progress: ((Int) -> Unit)? = null
-        UpdateCenter.downloaderOverride = { _, _, onProgress, _ -> progress = onProgress }
+        UpdateCenter.downloaderOverride = { _, _, _, onProgress, _ -> progress = onProgress }
         UpdateChecker.sourceOverride = {
             Result.success(ReleaseInfo(BuildConfig.VERSION_CODE + 1, "v", "https://example.invalid/maat.apk", "", 1))
         }

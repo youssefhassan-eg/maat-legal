@@ -35,7 +35,7 @@ object UpdateCenter {
     }
 
     /** الاختبارات بتحطّ هنا؛ الإنتاج بيسيبه null. / Tests replace these; production leaves them null. */
-    @Volatile var downloaderOverride: ((String, File, (Int) -> Unit, (Result<File>) -> Unit) -> Unit)? = null
+    @Volatile var downloaderOverride: ((String, File, String, (Int) -> Unit, (Result<File>) -> Unit) -> Unit)? = null
 
     @Volatile
     var stage: Stage = Stage.Idle
@@ -121,8 +121,9 @@ object UpdateCenter {
         dest.parentFile?.listFiles()?.forEach { old -> if (old.name != dest.name) old.delete() }
         installHandled = false
         publish(Stage.Downloading(0))
-        val run = downloaderOverride ?: { url, file, onProgress, done -> UpdateDownloader.download(url, file, onProgress, done) }
-        run(info.apkUrl, dest, { pct -> publish(Stage.Downloading(pct.coerceIn(0, 100))) }, { r ->
+        val run = downloaderOverride
+            ?: { url, file, sha, onProgress, done -> UpdateDownloader.download(url, file, sha, onProgress, done) }
+        run(info.apkUrl, dest, info.sha256, { pct -> publish(Stage.Downloading(pct.coerceIn(0, 100))) }, { r ->
             publish(
                 r.fold(
                     { file -> Stage.Downloaded(info.versionCode, file) },
