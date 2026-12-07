@@ -55,7 +55,7 @@ object AuthMessages {
             status == 12501 -> R.string.auth_google_cancelled
             status == 10 -> R.string.auth_google_misconfigured
             status == 7 || status == 8 -> R.string.auth_need_network
-            msg == com.maat.legal.lessons.SubmissionBackend.GOOGLE_NO_WEB_CLIENT -> R.string.auth_google_misconfigured
+            msg == AuthGoogle.NO_WEB_CLIENT -> R.string.auth_google_misconfigured
             msg == com.maat.legal.lessons.SubmissionBackend.GOOGLE_NO_TOKEN -> R.string.auth_google_failed
             t.javaClass.simpleName.contains("Network") -> R.string.auth_need_network
             else -> R.string.auth_google_failed
