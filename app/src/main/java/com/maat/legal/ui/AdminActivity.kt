@@ -419,9 +419,15 @@ class AdminActivity : BaseActivity() {
         // row press does not flip its mark without them, so the selection was lost, the screen read "no
         // student picked", and no code was made.
         var dlg: AlertDialog? = null
+        val rows = CheckedRows(this, labels) { position, value ->
+            if (position in checked.indices) {
+                checked[position] = value
+                dlg?.listView?.setItemChecked(position, value)
+            }
+        }
         val dialog = AlertDialog.Builder(this)
             .setTitle(R.string.admin_pick_students)
-            .setAdapter(CheckedRows(this, labels), null)
+            .setAdapter(rows, null)
             .setPositiveButton(R.string.admin_gen_selected) { _, _ ->
                 // الاختيار بيتقري من المصفوفة ومن علامة الصف في القايمة: الضغط بيقلب العلامة في القايمة،
                 // والمستمع بيقلب المصفوفة، وأي واحد فيهم بيكفي عشان ما يضيعش اختيار.
@@ -455,7 +461,8 @@ class AdminActivity : BaseActivity() {
      */
     private class CheckedRows(
         private val ctx: android.content.Context,
-        private val labels: Array<String>
+        private val labels: Array<String>,
+        private val onToggle: (Int, Boolean) -> Unit
     ) : android.widget.BaseAdapter() {
         private val density = ctx.resources.displayMetrics.density
         override fun getCount(): Int = labels.size
@@ -471,7 +478,33 @@ class AdminActivity : BaseActivity() {
                     setTextAppearance(R.style.Maat_Body)
                 }
             row.text = labels[position]
-            (parent as? android.widget.ListView)?.let { row.isChecked = it.isItemChecked(position) }
+            val list = parent as? android.widget.ListView
+            row.isChecked = list?.isItemChecked(position) ?: false
+            // الحالة بتتقال بالكلام كمان، مش بالعلامة بس: الدكتور مش شايف العلامة، فلازم يسمع «مختار»
+            // أو «غير مختار» بعد كل ضغطة.
+            // The state is spoken too, not only drawn: the doctor cannot see the mark, so he has to hear
+            // "selected" or "not selected" after every press.
+            fun speakState(v: android.widget.CheckedTextView) {
+                androidx.core.view.ViewCompat.setStateDescription(
+                    v,
+                    ctx.getString(if (v.isChecked) R.string.admin_pick_checked else R.string.admin_pick_unchecked)
+                )
+            }
+            speakState(row)
+            // الصف نفسه هو اللي بيستقبل اللمس، ومستمع الضغط بتاعه هو اللي بيقلب الحالة. الصف اللي
+            // بيتوقف عليه قارئ الشاشة لازم يكون ليه مستمع، وإلا الدبل تاب بينادي performClick على
+            // عنصر مالوش مستمع فما بيحصلش حاجة.
+            // The row itself takes the touch, and its own click listener flips the state. A row the screen
+            // reader stops on must have a listener, or the double tap calls performClick on a view with
+            // no listener and nothing happens.
+            row.isClickable = true
+            row.setOnClickListener {
+                val now = !row.isChecked
+                row.isChecked = now
+                list?.setItemChecked(position, now)
+                speakState(row)
+                onToggle(position, now)
+            }
             return row
         }
     }
