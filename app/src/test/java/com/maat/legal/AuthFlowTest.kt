@@ -77,6 +77,10 @@ class AuthFlowTest {
 
     private fun latest(): android.app.Dialog = ShadowDialog.getLatestDialog()
 
+    /** العنصر بالوسم في نافذة بعينها. / The view with this tag in a given window. */
+    private fun viewIn(dlg: android.app.Dialog, tag: String): View? =
+        dlg.window?.decorView?.findViewWithTag(tag)
+
     /** العنصر بالوسم في النافذة اللي على الشاشة. / The view with this tag in the window on screen. */
     private fun view(tag: String): View? = latest().window?.decorView?.findViewWithTag(tag)
 
@@ -146,19 +150,24 @@ class AuthFlowTest {
         fake.accountState = AccountState(false, false, null, false, "", "", "g@example.com", "", "")
         openSignIn()
         press("auth_google")
+        // شاشة التكميل هي آخر نافذة دلوقتي؛ بنمسكها في إيدنا لأن منتقي التاريخ بعد كده بيفتح نافذة
+        // تانية وgetLatestDialog بيرجّعها هي.
+        // The completion prompt is the latest window now; it is held here because the date picker
+        // opens another window after it and getLatestDialog returns that one instead.
+        val prompt = latest()
         assertFalse("حساب ناقص ميفتحش التطبيق", entered)
         assertEquals("التوكن وصل الباك إند", "google-id-token", fake.googleToken)
-        assertNotNull("شاشة تكميل البيانات ظهرت", view("auth_profile_save"))
-        assertNull("مفيش خانة بريد في شاشة التكميل", view("auth_email"))
+        assertNotNull("شاشة تكميل البيانات ظهرت", viewIn(prompt, "auth_profile_save"))
+        assertNull("مفيش خانة بريد في شاشة التكميل", viewIn(prompt, "auth_email"))
 
-        press("auth_profile_save")
+        (viewIn(prompt, "auth_profile_save") as Button).performClick()
         assertFalse("لسه ناقص، فمفيش دخول", entered)
         assertTrue("السبب مكتوب: " + message(), message().contains("لازم"))
 
-        (view("auth_male") as RadioButton).performClick()
+        (viewIn(prompt, "auth_male") as RadioButton).performClick()
         pickBirthdate(2005, 10, 22)
-        (view("auth_blind") as RadioButton).performClick()
-        press("auth_profile_save")
+        (viewIn(prompt, "auth_blind") as RadioButton).performClick()
+        (viewIn(prompt, "auth_profile_save") as Button).performClick()
 
         assertTrue("الأربعة اتجمعوا فدخل", entered)
         assertEquals("النوع وتاريخ الميلاد وكفيف اتكتبوا", listOf("male", "2005-11-22", "blind"), fake.savedProfile)

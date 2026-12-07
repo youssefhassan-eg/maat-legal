@@ -129,7 +129,13 @@ status().startsWith("استنى "))
         compose.onNodeWithTag("profile_name_save").performClick()
         assertEquals("منى", fake.savedName)
         compose.onNodeWithTag("profile_teacher_request").performClick()
-        assertTrue(fake.requestFiled)
+        assertTrue(
+            "the request was filed: visible=" + compose.activity.uiState.teacherRequestVisible +
+                " state=[" + compose.activity.uiState.teacherState + "]" +
+                " online=" + SubmissionService.isOnline(ctx) +
+                " backend=" + SubmissionService.backend.javaClass.simpleName,
+            fake.requestFiled
+        )
         // الزرار بيختفي بعد ما الطلب يتسجل، والحالة بتقول إنه مستني المدير.
         // The button goes once the request is filed, and the state line says it waits on the admin.
         compose.onNodeWithTag("profile_teacher_request").assertDoesNotExist()
