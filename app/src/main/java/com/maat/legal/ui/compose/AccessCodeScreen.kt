@@ -140,8 +140,17 @@ class AccessCodeUiState(
     val fieldLabel: String,
     val hint: String,
     val submitLabel: String,
-    var status: String = ""
+    initialStatus: String = ""
 ) {
+    /**
+     * سطر الحالة: حالته حالة مراقبة زي الكود المكتوب، فأي تغيير فيه بيعيد رسم السطر على الشاشة.
+     * متغيّر عادي مش بيوصل للتركيب، فالسطر كان بيفضل فاضي بعد التحقق.
+     *
+     * The status line: observed state like the typed code, so a change to it redraws the line on
+     * screen. A plain variable never reaches the composition, so the line stayed empty after a check.
+     */
+    var status: String by mutableStateOf(initialStatus)
+
     /** الكود اللي بيتكتب دلوقتي. / The code being typed right now. */
     var typed: String by mutableStateOf("")
 }
