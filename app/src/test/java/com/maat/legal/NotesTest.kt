@@ -84,7 +84,7 @@ class NotesTest {
         db.setNote(a.lawId, a.articleNumber, "")
         ArticleActions.showArticle(act, a)
         assertEquals(a.lawId + "|" + a.articleNumber, PreferencesManager(ctx).lastRead)
-        assertEquals(a.articleNumber, db.getArticleByNumber(a.lawId, a.articleNumber)!!.articleNumber)
+        assertEquals(a.articleNumber, com.maat.legal.data.Db.content(ctx).getArticleByNumber(a.lawId, a.articleNumber)!!.articleNumber)
     }
 
     @Test fun pdfExportWritesAFileWithEveryChosenArticleAndTheDisclaimer() {
