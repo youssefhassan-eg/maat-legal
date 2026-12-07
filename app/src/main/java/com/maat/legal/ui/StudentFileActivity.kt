@@ -3,9 +3,7 @@ package com.maat.legal.ui
 import android.content.Intent
 import android.os.Bundle
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
-import com.maat.legal.ui.compose.MaatTheme
 import com.maat.legal.ui.compose.ReportLine
 import com.maat.legal.ui.compose.StudentFileScreen
 import com.maat.legal.R
@@ -47,19 +45,15 @@ class StudentFileActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(ComposeView(this).apply {
-
-setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-            setContent {
-                MaatTheme {
-                    StudentFileScreen(
-                        header = header.value,
-                        status = status.value,
-                        lines = lines.value
-                    )
-                }
-            }
-        })
+        // الشاشة على مضيف كومبوز واحد: الخلفية والشريط والمحتوى في تركيب واحد.
+        // The screen is on one Compose host: backdrop, bar and content in a single composition.
+        setScreenContent {
+            StudentFileScreen(
+                                    header = header.value,
+                                    status = status.value,
+                                    lines = lines.value
+                                )
+        }
         title = getString(R.string.student_file_title)
         val me = SubmissionService.backend.currentUser()
         if (!Accounts.isTeacher(this, me?.email)) {

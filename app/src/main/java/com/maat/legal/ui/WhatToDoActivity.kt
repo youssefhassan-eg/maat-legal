@@ -1,10 +1,8 @@
 package com.maat.legal.ui
 
 import android.os.Bundle
-import androidx.compose.ui.platform.ComposeView
 import com.maat.legal.R
 import com.maat.legal.lessons.WhatToDoRepository
-import com.maat.legal.ui.compose.MaatTheme
 import com.maat.legal.ui.compose.WtdCaseScreen
 import com.maat.legal.ui.compose.WtdErrorScreen
 import com.maat.legal.ui.compose.WtdListScreen
@@ -21,22 +19,20 @@ class WhatToDoActivity : BaseActivity() {
         title = getString(R.string.wtd_title)
         val id = intent.getStringExtra(EXTRA_CASE_ID)
         val case = section?.cases?.firstOrNull { it.id == id }
-        setContentView(ComposeView(this).apply {
-            setContent {
-              MaatTheme {
-                when {
-                    section == null -> WtdErrorScreen(getString(R.string.wtd_load_failed))
-                    case == null -> WtdListScreen(section.disclaimer, section.cases) { c ->
-                        startActivity(android.content.Intent(this@WhatToDoActivity, WhatToDoActivity::class.java).putExtra(EXTRA_CASE_ID, c.id))
-                    }
-                    else -> {
-                        this@WhatToDoActivity.title = case.question
-                        WtdCaseScreen(case, section.disclaimer)
-                    }
-                }
-              }
-            }
-        })
+        // الشاشة على مضيف كومبوز واحد: الخلفية والشريط والمحتوى في تركيب واحد.
+        // The screen is on one Compose host: backdrop, bar and content in a single composition.
+        setScreenContent {
+            when {
+                                section == null -> WtdErrorScreen(getString(R.string.wtd_load_failed))
+                                case == null -> WtdListScreen(section.disclaimer, section.cases) { c ->
+                                    startActivity(android.content.Intent(this@WhatToDoActivity, WhatToDoActivity::class.java).putExtra(EXTRA_CASE_ID, c.id))
+                                }
+                                else -> {
+                                    this@WhatToDoActivity.title = case.question
+                                    WtdCaseScreen(case, section.disclaimer)
+                                }
+                            }
+        }
     }
 
     companion object { const val EXTRA_CASE_ID = "wtd_case_id" }

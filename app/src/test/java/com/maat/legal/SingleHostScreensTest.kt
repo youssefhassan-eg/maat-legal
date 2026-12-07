@@ -97,6 +97,10 @@ class SingleHostScreensTest {
 
     @Test fun qbankIsOnOneHost() = withScreen<com.maat.legal.ui.QbankActivity> { rule -> assertOneHost(rule) }
 
+    @Test fun lecturesIsOnOneHost() = withScreen<com.maat.legal.ui.LecturesActivity> { rule -> assertOneHost(rule) }
+
+    @Test fun whatToDoIsOnOneHost() = withScreen<com.maat.legal.ui.WhatToDoActivity> { rule -> assertOneHost(rule) }
+
     /** شاشة الإدارة بتفتح لدور الأدمن، فالدور بيتحط قبل ما الشاشة تفتح. */
     /** The admin screen opens for the admin role, so the role is set before the screen opens. */
     @Test fun adminIsOnOneHost() {

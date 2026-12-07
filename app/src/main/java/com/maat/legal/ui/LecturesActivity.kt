@@ -4,11 +4,9 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AlertDialog
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.maat.legal.ui.compose.LectureItem
 import com.maat.legal.ui.compose.LecturesScreen
-import com.maat.legal.ui.compose.MaatTheme
 import com.maat.legal.R
 import com.maat.legal.lessons.Lecture
 import com.maat.legal.lessons.LectureStore
@@ -41,20 +39,18 @@ class LecturesActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(ComposeView(this).apply { setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-            setContent {
-                MaatTheme {
-                    val (line, empty, rows) = screen.value
-                    LecturesScreen(
-                        status = line,
-                        emptyText = empty,
-                        items = rows,
-                        onAction = { item -> lectures.firstOrNull { it.id == item.id }?.let { act(it) } },
-                        onDelete = { item -> lectures.firstOrNull { it.id == item.id }?.let { confirmDelete(it) } }
-                    )
-                }
-            }
-        })
+        // الشاشة على مضيف كومبوز واحد: الخلفية والشريط والمحتوى في تركيب واحد.
+        // The screen is on one Compose host: backdrop, bar and content in a single composition.
+        setScreenContent {
+            val (line, empty, rows) = screen.value
+                                LecturesScreen(
+                                    status = line,
+                                    emptyText = empty,
+                                    items = rows,
+                                    onAction = { item -> lectures.firstOrNull { it.id == item.id }?.let { act(it) } },
+                                    onDelete = { item -> lectures.firstOrNull { it.id == item.id }?.let { confirmDelete(it) } }
+                                )
+        }
         title = getString(R.string.lec_title)
         say(getString(R.string.loading))
         load()

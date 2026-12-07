@@ -2,14 +2,12 @@ package com.maat.legal.ui
 
 import android.os.Bundle
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.maat.legal.R
 import com.maat.legal.lessons.LessonRepository
 import com.maat.legal.lessons.SubmissionRow
 import com.maat.legal.lessons.SubmissionService
 import com.maat.legal.lessons.failureCode
-import com.maat.legal.ui.compose.MaatTheme
 import com.maat.legal.ui.compose.TeacherDetail
 import com.maat.legal.ui.compose.TeacherRow
 import com.maat.legal.ui.compose.TeacherScreen
@@ -58,21 +56,17 @@ class TeacherActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(ComposeView(this).apply {
-
-setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-            setContent {
-                MaatTheme {
-                    TeacherScreen(
-                        status = status.value,
-                        refreshLabel = getString(R.string.teacher_refresh),
-                        onRefresh = { refreshThenLoad() },
-                        rows = listRows.value,
-                        detail = detail.value
-                    )
-                }
-            }
-        })
+        // الشاشة على مضيف كومبوز واحد: الخلفية والشريط والمحتوى في تركيب واحد.
+        // The screen is on one Compose host: backdrop, bar and content in a single composition.
+        setScreenContent {
+            TeacherScreen(
+                                    status = status.value,
+                                    refreshLabel = getString(R.string.teacher_refresh),
+                                    onRefresh = { refreshThenLoad() },
+                                    rows = listRows.value,
+                                    detail = detail.value
+                                )
+        }
         title = getString(R.string.teacher_heading)
         refreshThenLoad(pressed = false)
     }

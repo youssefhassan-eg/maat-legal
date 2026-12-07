@@ -4,11 +4,9 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
-import androidx.compose.ui.platform.ComposeView
 import com.maat.legal.R
 import com.maat.legal.lessons.DefinitionRepository
 import com.maat.legal.ui.compose.DefinitionScreen
-import com.maat.legal.ui.compose.MaatTheme
 
 /**
  * شاشة تعريف واحد. تجيب التعريف من المستودع ثم ترسمه بالكومبوز؛ ولو التعريف غير موجود تقول
@@ -30,20 +28,18 @@ class DefinitionActivity : BaseActivity() {
             return
         }
         title = entry.term
-        setContentView(ComposeView(this).apply {
-            setContent {
-                MaatTheme {
-                    DefinitionScreen(
-                        term = entry.term,
-                        definition = entry.definition,
-                        sourceLine = entry.sourceLine,
-                        verificationNote = entry.verificationNote,
-                        sourceUrl = entry.sourceUrl,
-                        onOpenSource = { openSource(entry.sourceUrl) }
-                    )
-                }
-            }
-        })
+        // الشاشة على مضيف كومبوز واحد: الخلفية والشريط والمحتوى في تركيب واحد.
+        // The screen is on one Compose host: backdrop, bar and content in a single composition.
+        setScreenContent {
+            DefinitionScreen(
+                                    term = entry.term,
+                                    definition = entry.definition,
+                                    sourceLine = entry.sourceLine,
+                                    verificationNote = entry.verificationNote,
+                                    sourceUrl = entry.sourceUrl,
+                                    onOpenSource = { openSource(entry.sourceUrl) }
+                                )
+        }
     }
 
     /**
