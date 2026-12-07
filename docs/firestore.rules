@@ -192,6 +192,16 @@ service cloud.firestore {
       allow read: if side();
       allow create: if signedIn() && notSuspended()
         && request.resource.data.fromUid == request.auth.uid
+        // البريد والصفة بيجوا من الحساب نفسه: البريد هو بريد الحساب الموثّق، وfromTeacher صح بس لو
+        // الحساب معلم فعلًا. من غير الشرطين دول كان طالب يقدر يكتب رسالة باينة إنها من معلم.
+        // The address and the role come from the account itself: the address is the account's own
+        // verified one, and fromTeacher is true only for a teacher account. Without the two, a
+        // student could write a message that reads as one from a teacher.
+        && request.auth.token.email != null
+        && request.resource.data.fromEmail == request.auth.token.email
+        && request.resource.data.fromTeacher == isTeacher()
+        && request.auth.uid in request.resource.data.participants
+        && request.resource.data.toUid in request.resource.data.participants
         && request.resource.data.keys().hasOnly(
           ['threadId', 'participants', 'fromUid', 'fromEmail', 'fromName', 'toUid', 'toEmail', 'lessonId', 'body', 'sentAt', 'fromTeacher', 'toRole']
         );
