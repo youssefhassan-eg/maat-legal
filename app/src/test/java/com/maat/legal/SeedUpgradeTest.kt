@@ -64,7 +64,12 @@ class SeedUpgradeTest {
     private fun installOldBuild(contentVersion: Int) {
         val path = ctx.getDatabasePath(LegalDatabaseHelper.DB_NAME)
         path.parentFile?.mkdirs()
+        // نفس وضع الكتابة اللي MaatDatabase بيفتح بيه (WAL). من غيره الصفوف بتتكتب في وضع تاني،
+        // والاتصال اللي بعده بيفتح القاعدة ومش لاقي صف المفضلة.
+        // The same journal mode MaatDatabase opens with (WAL). Without it the rows are written in
+        // another mode, and the connection that opens afterwards does not find the favourite row.
         val db = SQLiteDatabase.openOrCreateDatabase(path, null)
+        db.enableWriteAheadLogging()
         db.execSQL("CREATE TABLE laws (law_id TEXT PRIMARY KEY, law_title TEXT NOT NULL, hierarchy_level INTEGER NOT NULL, hierarchy_label TEXT NOT NULL, last_updated TEXT NOT NULL)")
         db.execSQL("CREATE TABLE articles (id INTEGER PRIMARY KEY AUTOINCREMENT, law_id TEXT NOT NULL, article_number TEXT NOT NULL, article_number_search TEXT NOT NULL, chapter TEXT NOT NULL, text TEXT NOT NULL, normalized_text TEXT NOT NULL, normalized_chapter TEXT NOT NULL, sort_order INTEGER NOT NULL, FOREIGN KEY(law_id) REFERENCES laws(law_id) ON DELETE CASCADE)")
         db.execSQL("CREATE TABLE favorites (law_id TEXT NOT NULL, article_number TEXT NOT NULL, saved_at INTEGER NOT NULL, PRIMARY KEY(law_id, article_number))")
@@ -77,6 +82,15 @@ class SeedUpgradeTest {
         db.execSQL("INSERT INTO saved_memos(template_id,title,sender_name,organization,recipient,facts,attached_articles,date_prefix,date_day,date_month,date_year,full_rendered_text,created_at,updated_at) VALUES ('t','my memo','n','o','r','f','a','p','1','1','2026','body',1,1)")
         db.version = 2
         db.close()
+        // الصف لازم يكون على القرص قبل أي حاجة: لو ضاع هنا، المشكلة في الكتابة مش في الزرع.
+        // The row must be on disk before anything else: if it is lost here, the write is at fault,
+        // not the seed.
+        val check = SQLiteDatabase.openDatabase(path.path, null, SQLiteDatabase.OPEN_READONLY)
+        val rows = check.rawQuery("SELECT COUNT(*) FROM favorites", null).use { c ->
+            if (c.moveToFirst()) c.getInt(0) else -1
+        }
+        check.close()
+        assertEquals("the old build's favourite row is on disk", 1, rows)
         val prefs = PreferencesManager(ctx)
         prefs.hasSeeded = true
         prefs.contentDataVersion = contentVersion
@@ -103,7 +117,15 @@ class SeedUpgradeTest {
         assertEquals(bundledSections, db.getSections().size)
         val a1 = db.searchArticles("1", "eg_const_2014").first { it.articleNumber == "1" }
         assertTrue(a1.text.contains("جمهورية مصر العربية"))
-        // user data survived and still resolves to the new text
+        // صف المفضلة الأول، وبعدين الـjoin: الرسالتين بيفرّقوا بين ضياع الصف وضياع الربط.
+        // The favourite row first, then the join: the two messages tell a lost row from a lost link.
+        assertEquals("the favourite row survived the upgrade and the seed", 1, db.countFavoriteRows())
+        // المفتاح اللي في الصف زي ما الزرع بيكتبه بالظبط، وإلا الـjoin هو اللي بيرمي الصف.
+        // The key in the row is exactly what the seed writes; otherwise the join is what drops it.
+        val key = db.readableDatabase.rawQuery("SELECT law_id, article_number FROM favorites", null).use { c ->
+            if (c.moveToFirst()) c.getString(0) + "|" + c.getString(1) else "none"
+        }
+        assertEquals("the stored favourite key matches the seeded article", "eg_const_2014|1", key)
         val fav = db.getFavorites().single()
         assertTrue(fav.text.contains("جمهورية مصر العربية") && !fav.text.contains("OLD WRONG"))
         assertEquals("my memo", db.getMemos().single().title)
