@@ -148,7 +148,7 @@ object ExamBuilder {
     )
 }
 
-/** Answers are final, so they are kept on the device per student and lesson. */
+/** Answers are kept on the device per student and lesson, and stay changeable until the exam is finished. */
 class ExamStore(context: Context, uid: String, lessonId: String) {
     private val prefs = context.applicationContext.getSharedPreferences("maat_exams", Context.MODE_PRIVATE)
     private val key = "exam_${uid}_$lessonId"
@@ -161,14 +161,16 @@ class ExamStore(context: Context, uid: String, lessonId: String) {
         return a.keys().asSequence().associateWith { a.getInt(it) }
     }
 
-    /** Locks the first answer. Returns false and changes nothing when the question was already answered. */
-    fun lock(questionId: String, originalIndex: Int): Boolean {
+    /**
+     * يحفظ الإجابة، أو يغيّرها لو كان فيه إجابة قبلها: الاختيار الجديد بيمسح القديم فورًا.
+     * Saves the answer, or replaces it when one was already there: a new choice takes the old one's
+     * place at once.
+     */
+    fun setAnswer(questionId: String, originalIndex: Int) {
         val o = load()
         val a = o.optJSONObject("a") ?: JSONObject().also { o.put("a", it) }
-        if (a.has(questionId)) return false
         a.put(questionId, originalIndex)
         save(o)
-        return true
     }
 
     var finished: Boolean

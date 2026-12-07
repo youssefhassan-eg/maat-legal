@@ -58,14 +58,6 @@
             android:label="@string/qbank_title" />
 
         <activity
-
-            android:name=".ui.AiChatActivity"
-
-            android:exported="false"
-
-            android:label="@string/ai_title" />
-
-        <activity
             android:name=".ui.SettingsActivity"
             android:exported="false"
             android:label="@string/settings_title" />
@@ -89,6 +81,11 @@
             android:name=".ui.ContactsActivity"
             android:exported="false"
             android:label="@string/contacts_title"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.AccessCodeActivity"
+            android:exported="false"
+            android:label="@string/code_title"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.NotificationsActivity"

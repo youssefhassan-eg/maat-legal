@@ -15,6 +15,12 @@ class FirebaseSubmissionBackend : SubmissionBackend {
         /** مجموعة الرسائل: كل رسالة فيها طرفيها، فالطالب والمعلم بيشوفوا نفس المحادثة. */
         /** The messages collection: each message carries both sides, so student and teacher see one conversation. */
         const val MESSAGES = "messages"
+        /** مجموعة الأكواد: مستند لكل كود، ومعرّفه هو الكود نفسه. */
+        /** The codes collection: one document per code, whose id is the code itself. */
+        const val CODES = "codes"
+        /** فهرس الأكواد: مستند لكل كود فيه الإيميل بس، ومقروء قبل الدخول. */
+        /** The code index: one document per code holding the address alone, readable before signing in. */
+        const val CODES_INDEX = "codeIndex"
     }
 
     private fun auth(): FirebaseAuth? = try { FirebaseAuth.getInstance() } catch (e:Throwable) { null }
@@ -56,7 +62,12 @@ class FirebaseSubmissionBackend : SubmissionBackend {
             task.addOnCompleteListener { t ->
                 val u = a.currentUser
                 if (t.isSuccessful && u != null) {
-                    if (!existing) try { u.sendEmailVerification() } catch (e: Throwable) { }
+                    // إيميل التوثيق بيتبعت مع التسجيل، وبيتبعت تاني مع أي دخول والحساب لسه مش موثّق،
+                    // عشان أول رسالة لو ضاعت أو اتقفلت يبقى فيه واحدة جديدة في البريد.
+                    // The verification email goes out at registration, and again on any sign-in while
+                    // the account is still unverified, so a first message that was lost or deleted is
+                    // replaced by a fresh one.
+                    if (!u.isEmailVerified) try { u.sendEmailVerification() } catch (e: Throwable) { }
                     done(Result.success(SignedInUser(u.uid, u.email.orEmpty(), u.displayName.orEmpty())))
                 }
                 else done(Result.failure(t.exception ?: IllegalStateException("failed")))
@@ -281,6 +292,12 @@ d.collection(SubmissionPayload.COLLECTION).document(SubmissionPayload.docId(user
                 val blind = u.result?.getString("blind").orEmpty()
                 val governorate = u.result?.getString("governorate").orEmpty()
                 val university = u.result?.getString("university").orEmpty()
+                // التوثيق بالكود: المستند اللي مالوش حقل بيتقري موثّق، عشان الحسابات القديمة ماتتقفلش.
+                // Code verification: a document without the field reads as verified, so older accounts
+                // are never locked out.
+                val verified = u.result?.getBoolean("verified") ?: true
+                val codeType = u.result?.getString("codeType").orEmpty()
+                val code = u.result?.getString("code").orEmpty()
 
 d.collection("teachers").document(user.email.lowercase()).get().addOnCompleteListener { t ->
                     val approved = t.isSuccessful && t.result?.exists() == true
@@ -291,7 +308,7 @@ d.collection("teacherRequests").document(user.uid).get().addOnCompleteListener {
                         // The permission document: read quietly; when it is absent the role is not admin.
                         d.collection("roles").document(user.uid).get().addOnCompleteListener { ro ->
                             val isAdmin = ro.isSuccessful && adminRoleOf(ro.result?.data)
-                            done(Result.success(AccountState(suspended, approved, status, isAdmin, gender, name, email, birthdate, blind, governorate, university)))
+                            done(Result.success(AccountState(suspended, approved, status, isAdmin, gender, name, email, birthdate, blind, governorate, university, verified, codeType, code)))
                         }
                     }
                 }
@@ -355,12 +372,16 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
      */
     override fun watchAdminUsers(onData: (Result<List<UserRow>>) -> Unit): () -> Unit = watch(
         "users", null, onData
-    ) { doc ->
+    ) { doc -> userRowOf(doc) }
+
+    /** مستند الطالب زي ما الشاشة والأدمن بيقراه. / A student's document as the screen and the admin read it. */
+    internal fun userRowOf(doc: com.google.firebase.firestore.DocumentSnapshot): UserRow =
         UserRow(doc.id, doc.getString("email").orEmpty(), doc.getString("name").orEmpty(),
             doc.getBoolean("suspended") == true, doc.getTimestamp("lastSeen")?.toDate()?.time,
             doc.getString("governorate").orEmpty(), doc.getString("university").orEmpty(),
-            doc.getString("faculty").orEmpty())
-    }
+            doc.getString("faculty").orEmpty(),
+            doc.getBoolean("verified") ?: true, doc.getString("codeType").orEmpty(),
+            doc.getString("code").orEmpty())
 
     override fun watchAdminRequests(onData: (Result<List<TeacherRequest>>) -> Unit): () -> Unit = watch(
         "teacherRequests", "pending", onData
@@ -420,8 +441,212 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
                     UserRow(doc.id, doc.getString("email").orEmpty(), doc.getString("name").orEmpty(),
                         doc.getBoolean("suspended") == true, doc.getTimestamp("lastSeen")?.toDate()?.time,
                         doc.getString("governorate").orEmpty(), doc.getString("university").orEmpty(),
-                        doc.getString("faculty").orEmpty())
+                        doc.getString("faculty").orEmpty(),
+                        doc.getBoolean("verified") ?: true, doc.getString("codeType").orEmpty(),
+                        doc.getString("code").orEmpty())
                 }.orEmpty()))
+            }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    // ===== نظام الأكواد =====
+    // حروف وأرقام من غير المتشابه (0/O و1/I)، عشان الكود يتقري بصوت واضح من غير لبس.
+    // Letters and digits with no lookalikes (0/O and 1/I), so a code reads out loud without confusion.
+    private val codeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+    /**
+     * الكود بيتقري بالحروف الكبيرة والمسافات بتتشال، عشان اللي بيتكتب بالإيد أو بيتقال بصوت يعدي.
+     * A code is read in capitals with the spaces removed, so one typed by hand or read out loud works.
+     */
+    internal fun cleanCode(code: String): String = code.trim().uppercase().replace(" ", "")
+
+    /** كود جديد بالشكل MAAT-XXXX-XXXX. / A new code shaped MAAT-XXXX-XXXX. */
+    internal fun newCode(random: java.util.Random = java.security.SecureRandom()): String {
+        val sb = StringBuilder("MAAT-")
+        repeat(8) { i ->
+            if (i == 4) sb.append('-')
+            sb.append(codeAlphabet[random.nextInt(codeAlphabet.length)])
+        }
+        return sb.toString()
+    }
+
+    override fun adminGenerateCodesFor(targets: List<CodeTarget>, adminEmail: String, done: (Result<List<AccessCode>>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            val wanted = targets.filter { it.email.isNotBlank() }.take(100)
+            if (wanted.isEmpty()) return done(Result.failure(IllegalStateException("no students")))
+            val made = ArrayList<AccessCode>()
+            val b = d.batch()
+            wanted.forEach { t ->
+                val code = newCode()
+                val data = HashMap<String, Any>()
+                data["code"] = code
+                data["type"] = t.type
+                data["status"] = AccessCode.STATUS_UNUSED
+                // كود الخريج مش مربوط بجامعة، فمفيش حقل جامعة أصلًا.
+                // A graduate's code is not tied to a university, so there is no university field at all.
+                if (t.type == AccessCode.TYPE_STUDENT) data["university"] = t.university
+                data["email"] = t.email
+                data["createdBy"] = adminEmail
+                data["createdAt"] = FieldValue.serverTimestamp()
+                b.set(d.collection(CODES).document(code), data)
+                // الفهرس: الإيميل بس، ومعرّفه من غير شُرَط عشان اللي بيكتب الكود بالإيد يوصل له.
+                // The index: the address alone, with a dash-free id so a code typed by hand finds it.
+                b.set(d.collection(CODES_INDEX).document(code.replace("-", "")), mapOf("email" to t.email))
+                made += AccessCode(
+                    code, t.type, if (t.type == AccessCode.TYPE_STUDENT) t.university else "",
+                    AccessCode.STATUS_UNUSED, "", t.email
+                )
+            }
+            b.commit().addOnCompleteListener { t ->
+                done(if (t.isSuccessful) Result.success(made)
+                else Result.failure(t.exception ?: IllegalStateException("failed")))
+            }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    override fun adminFindByCode(code: String, done: (Result<UserRow>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            val keys = codeKeys(code)
+            if (keys.isEmpty()) return done(Result.failure(IllegalStateException(AccessCode.NOT_FOUND)))
+            // الفهرس بيدي الإيميل، وبعده الطالب من users. الشكلين (بالشُرَط ومن غيرها) بيتجربوا.
+            // The index gives the address, then the student comes from users. Both forms are tried.
+            fun emailAt(i: Int, then: (String?) -> Unit) {
+                if (i >= keys.size) return then(null)
+                d.collection(CODES_INDEX).document(keys[i]).get().addOnCompleteListener { t ->
+                    val found = t.result
+                    val email = found?.getString("email").orEmpty().trim()
+                    if (t.isSuccessful && found?.exists() == true && email.isNotEmpty()) then(email)
+                    else emailAt(i + 1, then)
+                }
+            }
+            emailAt(0) { email ->
+                if (email == null) return@emailAt done(Result.failure(IllegalStateException(AccessCode.NOT_FOUND)))
+                d.collection("users").whereEqualTo("email", email).limit(1).get().addOnCompleteListener { t ->
+                    if (!t.isSuccessful) {
+                        return@addOnCompleteListener done(Result.failure(t.exception ?: IllegalStateException("failed")))
+                    }
+                    val doc = t.result?.documents?.firstOrNull()
+                    if (doc == null) done(Result.failure(IllegalStateException(AccessCode.NOT_FOUND)))
+                    else done(Result.success(userRowOf(doc)))
+                }
+            }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    override fun watchAdminCodes(onData: (Result<List<AccessCode>>) -> Unit): () -> Unit {
+        try {
+            val d = db() ?: run { onData(Result.failure(IllegalStateException("no db"))); return { } }
+            val reg = d.collection(CODES).addSnapshotListener { snap, err ->
+                if (err != null) { onData(Result.failure(err)); return@addSnapshotListener }
+                val list = snap?.documents?.map { doc ->
+                    AccessCode(
+                        doc.getString("code").orEmpty().ifBlank { doc.id },
+                        doc.getString("type").orEmpty(),
+                        doc.getString("university").orEmpty(),
+                        doc.getString("status").orEmpty(),
+                        doc.getString("usedBy").orEmpty()
+                    )
+                }.orEmpty()
+                onData(Result.success(list.filter { it.status == AccessCode.STATUS_UNUSED }))
+            }
+            return { try { reg.remove() } catch (e: Throwable) { } }
+        } catch (e: Throwable) { onData(Result.failure(e)); return { } }
+    }
+
+    override fun redeemCode(code: String, done: (Result<AccessCode>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            val u = auth()?.currentUser ?: return done(Result.failure(IllegalStateException("no user")))
+            val clean = cleanCode(code)
+            if (clean.isBlank()) return done(Result.failure(IllegalStateException(AccessCode.NOT_FOUND)))
+            val codeRef = d.collection(CODES).document(clean)
+            val userRef = d.collection("users").document(u.uid)
+            val task = d.runTransaction<AccessCode> { tr ->
+                val snap = tr.get(codeRef)
+                if (!snap.exists()) throw IllegalStateException(AccessCode.NOT_FOUND)
+                if (snap.getString("status").orEmpty() != AccessCode.STATUS_UNUSED) throw IllegalStateException(AccessCode.USED)
+                val type = snap.getString("type").orEmpty()
+                if (type != AccessCode.TYPE_STUDENT && type != AccessCode.TYPE_GRADUATE) throw IllegalStateException(AccessCode.NOT_FOUND)
+                // الكود بيتحجز للحساب، ونوعه بيتكتب على مستنده في نفس المعاملة.
+                // The code is taken for the account, and its type is written onto its document in the same transaction.
+                tr.update(codeRef, "status", AccessCode.STATUS_USED, "usedBy", u.uid, "usedAt", FieldValue.serverTimestamp())
+                tr.update(userRef, "verified", true, "codeType", type, "code", clean, "codeVerifiedAt", FieldValue.serverTimestamp())
+                AccessCode(clean, type, snap.getString("university").orEmpty(), AccessCode.STATUS_USED, u.uid)
+            }
+            task.addOnCompleteListener { t ->
+                val made = t.result
+                done(if (t.isSuccessful && made != null) Result.success(made)
+                else Result.failure(t.exception ?: IllegalStateException("failed")))
+            }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    /**
+     * الأشكال اللي الكود بيتقري بيها: زي ما هو، ومن غير الشُرَط. الطالب اللي بيسمع الكود أو بيكتبه
+     * بالإيد ممكن يسيب الشُرَط، والاتنين بيوصلوا لنفس المستند.
+     *
+     * The forms a code is read in: as it is, and without the dashes. A student who hears the code or
+     * types it by hand may leave the dashes out, and both reach the same document.
+     */
+    internal fun codeKeys(code: String): List<String> {
+        val clean = cleanCode(code)
+        if (clean.isBlank()) return emptyList()
+        val tight = clean.replace("-", "")
+        return if (tight == clean) listOf(clean) else listOf(clean, tight)
+    }
+
+    override fun resolveStudentCode(code: String, done: (Result<String>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            val keys = codeKeys(code)
+            if (keys.isEmpty()) return done(Result.failure(IllegalStateException(AccessCode.NOT_FOUND)))
+            // قراءة مستند واحد بمعرّفه، من غير أي سرد: اللي معاه الكود بس هو اللي بيوصل للإيميل.
+            // One document read by its id, with no listing: only whoever holds the code reaches the address.
+            fun tryAt(i: Int) {
+                if (i >= keys.size) return done(Result.failure(IllegalStateException(AccessCode.NOT_FOUND)))
+                d.collection(CODES_INDEX).document(keys[i]).get().addOnCompleteListener { t ->
+                    if (!t.isSuccessful) {
+                        return@addOnCompleteListener done(Result.failure(t.exception ?: IllegalStateException("failed")))
+                    }
+                    val snap = t.result
+                    val email = snap?.getString("email").orEmpty().trim()
+                    if (snap?.exists() == true && email.isNotEmpty()) done(Result.success(email))
+                    else tryAt(i + 1)
+                }
+            }
+            tryAt(0)
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    override fun sendPasswordReset(email: String, done: (Result<Unit>) -> Unit) {
+        try {
+            val a = auth() ?: return done(Result.failure(IllegalStateException("no auth")))
+            val to = email.trim()
+            if (to.isEmpty()) return done(Result.failure(IllegalStateException("no email")))
+            a.sendPasswordResetEmail(to).addOnCompleteListener { t ->
+                if (t.isSuccessful) done(Result.success(Unit))
+                else done(Result.failure(t.exception ?: IllegalStateException("failed")))
+            }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    override fun adminBackfillVerified(done: (Result<Int>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            d.collection("users").get().addOnCompleteListener { t ->
+                if (!t.isSuccessful) return@addOnCompleteListener done(Result.failure(t.exception ?: IllegalStateException("failed")))
+                // اللي مالوش حقل verified هو حساب قديم، فبيتعلم موثّق مرة واحدة.
+                // Whoever has no verified field is an old account, so it is marked verified once.
+                val old = t.result?.documents.orEmpty().filter { !it.contains("verified") }
+                if (old.isEmpty()) return@addOnCompleteListener done(Result.success(0))
+                val b = d.batch()
+                old.forEach { b.update(it.reference, "verified", true) }
+                b.commit().addOnCompleteListener { c ->
+                    done(if (c.isSuccessful) Result.success(old.size)
+                    else Result.failure(c.exception ?: IllegalStateException("failed")))
+                }
             }
         } catch (e: Throwable) { done(Result.failure(e)) }
     }

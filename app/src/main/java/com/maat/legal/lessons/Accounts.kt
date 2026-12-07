@@ -46,6 +46,23 @@ object Accounts {
     fun isSuspended(c: Context, uid: String): Boolean = prefs(c).getBoolean("suspended_$uid", false)
 
     /**
+     * الحساب موثّق بكود ولا لأ. الافتراضي موثّق، لأن أي حساب موجود قبل نظام الأكواد مالوش كود
+     * ومش المفروض يتقفل؛ السحابة هي اللي بتقول غير كده لما تلاقي الحقل false.
+     * Whether the account is verified by a code. The default is verified, because any account that
+     * existed before the code system has no code and must not be locked out; the cloud says otherwise
+     * only when it carries the field as false.
+     */
+    fun verified(c: Context, uid: String?): Boolean = uid == null || prefs(c).getBoolean("verified_$uid", true)
+
+    /** نوع الكود: student أو graduate، وفاضي للحسابات القديمة. / The code's type, empty on old accounts. */
+    fun codeType(c: Context, uid: String?): String =
+        if (uid == null) "" else prefs(c).getString("code_type_$uid", "").orEmpty()
+
+    /** الكود المحفوظ على الحساب، وفاضي لو مفيش. / The code stored on the account, empty when none. */
+    fun code(c: Context, uid: String?): String =
+        if (uid == null) "" else prefs(c).getString("code_$uid", "").orEmpty()
+
+    /**
      * النوع من الكاش، والمذكر هو الاحتياطي لما المستند قديم أو ناقص أو مفيش حساب.
      * The gender from the cache, with the masculine as the fallback when the document is old,
      * missing the field, or there is no account at all.
@@ -80,6 +97,9 @@ object Accounts {
             .putBoolean("admin_${user.uid}", s.admin)
             .putBoolean("admin_email_" + user.email.lowercase(), s.admin)
             .putBoolean("teacher_" + user.email.lowercase(), s.approvedTeacher)
+            .putBoolean("verified_${user.uid}", s.verified)
+            .putString("code_type_${user.uid}", s.codeType)
+            .putString("code_${user.uid}", s.code)
             // النوع بيتكتب بس لما المستند فيه قيمة، عشان مستند قديم من غير النوع ميمسحش آخر قيمة معروفة.
             // The gender is written only when the document carries one, so an old document without it
             // never wipes the last known value.

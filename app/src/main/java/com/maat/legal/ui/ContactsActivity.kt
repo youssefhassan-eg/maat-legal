@@ -55,6 +55,9 @@ class ContactsActivity : BaseActivity() {
             // الدور من الكاش المحفوظ عند تسجيل الدخول؛ الشاشة بتفتح بيه أدوات المعلم.
             // The role comes from the cache saved at sign-in; the screen opens a teacher's tools with it.
             isTeacher = com.maat.legal.lessons.Accounts.isTeacher(this, SubmissionService.backend.currentUser()?.email),
+            // نفس السؤال اللي فوق: سويتش الدليل للمعلمين بس.
+            // The same question as above: the directory switch is for teachers only.
+            showListed = com.maat.legal.lessons.Accounts.isTeacher(this, SubmissionService.backend.currentUser()?.email),
             fileLabel = getString(R.string.contacts_file)
         )
         actions = Actions()
@@ -72,8 +75,15 @@ class ContactsActivity : BaseActivity() {
         // The doctor decided for v29 that students see each other: the card is published automatically
         // for every signed-in account, with the name, faculty and university only. The choice left to
         // a student is accepting or rejecting a friend request.
-        uiState.listed = true
-        publishCard(user)
+        // الدكتور قرر في ٣٢ إن الدليل يبقى دليل معلمين: المعلم هو اللي بينشر كارت (الاسم والكلية
+        // والجامعة بس)، والطالب مابينشرش كارت، وكرته القديمة بتتشال أول ما يفتح النسخة دي. القواعد
+        // مابتسمحش لأي حساب يكتب كارت غيره، فده الطريق الوحيد من غير تعديل قواعد.
+        // The doctor decided for v32 that the directory is a teachers' directory: a teacher publishes
+        // a card (name, faculty and university only), a student publishes none, and an old card is
+        // removed the first time they open this version. The rules let no account write another
+        // person's card, so this is the only way without a rules change.
+        uiState.listed = uiState.showListed
+        if (uiState.showListed) publishCard(user) else removeCard(user)
         stopConnections = SubmissionService.backend.watchMyConnections(user.uid) { r ->
             runOnUiThread { r.fold({ connections = it; render() }, { uiState.status =getString(R.string.contacts_load_failed, com.maat.legal.lessons.failureCode(it)) }) }
         }
@@ -94,6 +104,14 @@ class ContactsActivity : BaseActivity() {
             faculty = settings?.faculty.orEmpty(),
             university = settings?.university.orEmpty()
         ) { }
+    }
+
+    /**
+     * بيشيل كارت الطالب لو كان اتنشر في النسخ القديمة، عشان الدليل مايفضلش فيه طلبة.
+     * Removes a student's card if an older version published one, so the directory holds no students.
+     */
+    private fun removeCard(user: SignedInUser) {
+        SubmissionService.backend.removeDirectoryCard(user.uid) { }
     }
 
     private fun loadDirectory() {
@@ -204,6 +222,10 @@ class ContactsActivity : BaseActivity() {
 
         override fun onListedChange(listed: Boolean) {
             val user = me ?: return
+            // الدليل دليل معلمين: الطالب مالوش سويتش، ولو النداء جه من مكان تاني مابيعملش حاجة.
+            // The directory is a teachers' directory: a student has no switch, and a call from
+            // anywhere else does nothing.
+            if (!com.maat.legal.lessons.Accounts.isTeacher(this@ContactsActivity, user.email)) return
             uiState.listed = listed
             com.maat.legal.data.SettingsStore.setListedInDirectory(this@ContactsActivity, listed)
             if (listed) {

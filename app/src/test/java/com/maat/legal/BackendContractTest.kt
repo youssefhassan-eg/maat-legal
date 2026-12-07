@@ -55,6 +55,13 @@ class BackendContractTest {
         override fun adminDecide(req: TeacherRequest, approve: Boolean, adminEmail: String, done: (Result<Unit>) -> Unit) = fail(done)
         override fun adminSetSuspended(uid: String, suspended: Boolean, done: (Result<Unit>) -> Unit) = fail(done)
         override fun adminDeleteStudent(uid: String, email: String, done: (Result<Unit>) -> Unit) = fail(done)
+        override fun adminGenerateCodesFor(targets: List<com.maat.legal.lessons.CodeTarget>, adminEmail: String, done: (Result<List<com.maat.legal.lessons.AccessCode>>) -> Unit) = fail(done)
+        override fun adminFindByCode(code: String, done: (Result<com.maat.legal.lessons.UserRow>) -> Unit) = fail(done)
+        override fun watchAdminCodes(onData: (Result<List<com.maat.legal.lessons.AccessCode>>) -> Unit): () -> Unit { onData(Result.failure(UnsupportedOperationException(SubmissionBackend.NO_BACKEND))); return { } }
+        override fun redeemCode(code: String, done: (Result<com.maat.legal.lessons.AccessCode>) -> Unit) = fail(done)
+        override fun adminBackfillVerified(done: (Result<Int>) -> Unit) = fail(done)
+        override fun resolveStudentCode(code: String, done: (Result<String>) -> Unit) = fail(done)
+        override fun sendPasswordReset(email: String, done: (Result<Unit>) -> Unit) = fail(done)
         override fun createAssignment(a: Assignment, teacherEmail: String, done: (Result<Unit>) -> Unit) = fail(done)
         override fun deleteAssignment(id: String, done: (Result<Unit>) -> Unit) = fail(done)
         override fun markAssignmentDone(a: Assignment, user: SignedInUser, done: (Result<Unit>) -> Unit) = fail(done)

@@ -4,27 +4,33 @@ import android.content.Context
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.maat.legal.R
-import com.maat.legal.util.AccessibilityHelper
 
 /**
- * اختيار واحد في التمارين: حرف في دايرة على أول السطر (يمين في العربية)، ونص الاختيار،
- * وقفل بيظهر لما الإجابة تتقفل. المحدد بياخد حد ذهبي، والباقي حد رفيع بلون الفواصل.
+ * اختيار واحد في التمارين: حرف في دايرة على أول السطر (يمين في العربية)، ونص الاختيار. المحدد
+ * بياخد إطار ذهبي وتعبئة كريمي ودائرة ذهبية ممتلئة بحرف أبيض، والباقي حد رفيع بلون الفواصل
+ * ويفضل قابل للاختيار — الإجابة بتتغير لحد ما المستخدم ينتقل.
  *
- * One exam option: a letter in a circle at the start of the row (the right, in Arabic), the
- * option's text, and a lock that appears once the answer is locked. The chosen one takes a gold
- * border; the rest keep a thin divider-coloured edge.
+ * One exam option: a letter in a circle at the start of the row (the right, in Arabic) and the
+ * option's text. The chosen one takes a gold edge, a cream fill and a filled gold circle with a
+ * white letter; the rest keep a thin divider-coloured edge and stay selectable — the answer changes
+ * until the reader moves on.
  */
 class ChoiceCard(ctx: Context) : LinearLayout(ctx) {
 
     val letterView = TextView(ctx)
     val textView = TextView(ctx)
-    val lockView = ImageView(ctx)
     private var chosen = false
+
+    private companion object {
+        /** التعبئة الكريمية للخيار المختار. / The cream fill of the chosen option. */
+        const val CREAM = 0xFFFBF3DE.toInt()
+        /** حبر غامق على الكريمي، في الوضعين. / Dark ink on the cream, in both themes. */
+        const val INK_ON_CREAM = 0xFF241F16.toInt()
+    }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
@@ -46,13 +52,6 @@ class ChoiceCard(ctx: Context) : LinearLayout(ctx) {
         textParams.marginStart = dp(12)
         addView(textView, textParams)
 
-        lockView.setImageResource(R.drawable.ic_lock)
-        lockView.visibility = GONE
-        lockView.isFocusable = false
-        val lockParams = LayoutParams(dp(22), dp(22))
-        lockParams.marginStart = dp(10)
-        addView(lockView, lockParams)
-
         paint()
     }
 
@@ -64,17 +63,13 @@ class ChoiceCard(ctx: Context) : LinearLayout(ctx) {
         contentDescription = description
     }
 
-    /** الحالة بعد القفل: المحدد بحد ذهبي وقفل، والباقي مقفول من غير حد ذهبي. */
-    /** The locked state: the chosen option takes the gold edge and the lock, the rest stay plain. */
-    fun setChosen(isChosen: Boolean, locked: Boolean) {
+    /** الحالة بعد الاختيار: المحدد بإطاره الذهبي وتعبئته الكريمية، والباقي زي ما هو وقابل للاختيار. */
+    /** The chosen state: the chosen option takes its gold edge and cream fill, the rest stay as they are and stay selectable. */
+    fun setChosen(isChosen: Boolean) {
         chosen = isChosen
-        isEnabled = !locked
+        isEnabled = true
         isSelected = isChosen
-        lockView.visibility = if (isChosen && locked) VISIBLE else GONE
-        // الاختيارات اللي ما اتاختارتش بتبهت بعد الإجابة، زي الملف.
-        // The options nobody chose fade once the answer is locked, as the file shows.
-        alpha = if (locked && !isChosen) 0.55f else 1f
-        if (isChosen && locked) lockView.contentDescription =context.getString(R.string.exam_locked_mark_desc)
+        alpha = 1f
         paint()
     }
 
@@ -85,22 +80,28 @@ class ChoiceCard(ctx: Context) : LinearLayout(ctx) {
         val accent = Tiles.color(context, R.attr.maatAccent2)
         val card = Tiles.color(context, R.attr.maatCard)
 
-        // بطاقة الاختيار: زوايا مدورة وحد رفيع، والحد الذهبي للمحدد بس.
-        // The option card: rounded corners and a thin edge; the gold edge is for the chosen one only.
+        // بطاقة الاختيار: المختار إطار ذهبي ٢ وتعبئة كريمي، وغيره حد رفيع بلون الفواصل.
+        // The option card: the chosen one takes a 2dp gold edge and a cream fill; the others keep a
+        // thin divider-coloured edge.
         background = GradientDrawable().apply {
             cornerRadius = dp(16).toFloat()
-            setColor(card)
+            setColor(if (chosen) CREAM else card)
             setStroke(dp(if (chosen) 2 else 1), if (chosen) gold else edge)
         }
-        // الدايرة بتاعة الحرف: حد ذهبي للمحدد، وحد أزرق فاتح لغيره.
-        // The letter's circle: gold for the chosen one, light blue for the others.
+        // الدايرة بتاعة الحرف: ذهبية ممتلئة وحرف أبيض للمختار، وحد أزرق فاتح لغيره.
+        // The letter's circle: filled gold with a white letter for the chosen one, a light blue edge
+        // for the others.
         letterView.background = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
-            setColor(0x00000000)
-            setStroke(dp(if (chosen) 2 else 1), if (chosen) gold else accent)
+            if (chosen) {
+                setColor(gold)
+                setStroke(0, gold)
+            } else {
+                setColor(0x00000000)
+                setStroke(dp(1), accent)
+            }
         }
-        letterView.setTextColor(if (chosen) gold else accent)
-        textView.setTextColor(ink)
-        lockView.imageTintList = android.content.res.ColorStateList.valueOf(gold)
+        letterView.setTextColor(if (chosen) android.graphics.Color.WHITE else accent)
+        textView.setTextColor(if (chosen) INK_ON_CREAM else ink)
     }
 }

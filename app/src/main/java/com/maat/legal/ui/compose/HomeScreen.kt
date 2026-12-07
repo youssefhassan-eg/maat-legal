@@ -122,12 +122,19 @@ fun HomeScreen(state: HomeState, actions: HomeActions) {
         ) {
             Header(colors, actions.onMenu, actions.onProfile)
             if (state.rows.isEmpty()) {
-                // الصفحة الهادية: التحية والشعار والسؤال والاقتراحات والبطاقتان، والبحث مثبت تحت.
-                // The quiet page: the greeting, the logo, the question, the suggestions and the two
-                // cards, with the search pinned at the bottom.
-                LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
-                    item { HomeGreeting(state, colors) }
-                    item { Suggestions(actions, colors) }
+                // الصفحة الهادية: التحية والسؤال والاقتراحات في منتصف المساحة بين الشريط العلوي
+                // وخانة البحث، والبحث مثبت تحت. مفيش كروت فوق الخانة خلاص.
+                // The quiet page: the greeting, the question and the suggestions in the middle of the
+                // space between the top bar and the search box, with the search pinned below. No
+                // cards above the box any more.
+                Box(
+                    Modifier.fillMaxWidth().weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(Modifier.fillMaxWidth()) {
+                        HomeGreeting(state, colors)
+                        Suggestions(actions, colors)
+                    }
                 }
             } else {
                 LazyColumn(
@@ -139,12 +146,8 @@ fun HomeScreen(state: HomeState, actions: HomeActions) {
                     items(state.rows) { row -> ResultRow(row, colors) }
                 }
             }
-            // الكرتان فوق حقل البحث مباشرة، وبينهم وبينه 12.
-            // The two chips sit directly above the search box, 12dp clear of it.
-            HomeChips(actions, colors)
-            // خط فاصل رفيع فوق خانة البحث، عشان تبان منفصلة عن الكروت اللي بتتقص عند حدها.
-            // A thin line above the search box, so it reads as separate from the cards that clip
-            // at its edge.
+            // خط فاصل رفيع فوق خانة البحث، عشان تبان منفصلة عن المحتوى اللي فوقها.
+            // A thin line above the search box, so it reads as separate from the content above it.
             Box(
                 Modifier
                     .fillMaxWidth()
@@ -168,11 +171,12 @@ fun HomeScreen(state: HomeState, actions: HomeActions) {
 }
 
 /**
- * وسط الصفحة: تحية باسم اللي سجل، وسؤال «كيف أساعدك؟». مفيش شعار، ومفيش فراغ مكانه،
- * والكتلة كلها لسه متمركزة رأسيًا زي ما هي.
+ * وسط الصفحة: تحية باسم اللي سجل، وسؤال «كيف أساعدك؟». مفيش شعار، ومفيش فراغ مكانه، ومفيش كروت
+ * فوق خانة البحث — والكتلة كلها في منتصف المساحة بين الشريط العلوي وخانة البحث.
  *
- * The middle of the page: the greeting with the signed-in name and the question. No logo and no
- * gap where it was; the whole block stays vertically centred as it is.
+ * The middle of the page: the greeting with the signed-in name and the question. No logo, no gap
+ * where it was, and no cards above the search box — the whole block sits in the middle of the space
+ * between the top bar and the search box.
  */
 @Composable
 private fun HomeGreeting(state: HomeState, colors: MaatColors) {
@@ -247,68 +251,6 @@ private fun Suggestions(actions: HomeActions, colors: MaatColors) {
     }
 }
 
-/** الكرتان فوق حقل البحث: «تعلّم موجّه» و«المحفوظات»، بفجوة 12 بينهم. */
-/** The two chips above the search box: guided learning and saved, 12dp apart. */
-@Composable
-private fun HomeChips(actions: HomeActions, colors: MaatColors) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(start = 20.dp, end = 20.dp, bottom = 12.dp),
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)
-    ) {
-        HomeChip(
-            title = stringResource(R.string.home_card_guided),
-            icon = R.drawable.ic_lesson,
-            colors = colors,
-            modifier = Modifier.weight(1f).testTag("home_card_guided"),
-            onClick = actions.onGuided
-        )
-        HomeChip(
-            title = stringResource(R.string.home_card_smart),
-            icon = R.drawable.ic_bookmark,
-            colors = colors,
-            modifier = Modifier.weight(1f).testTag("home_card_smart"),
-            onClick = actions.onSaved
-        )
-    }
-}
-
-/** كرة واحدة: دائرة 38 فيها أيقونة 20، وحشوة 10 رأسيًا و14 أفقيًا، والعنوان 13.5 بوزن 600. */
-/** One chip: a 38dp circle holding a 20dp icon, 10dp vertical and 14dp horizontal padding, 13.5/600 title. */
-@Composable
-private fun HomeChip(
-    title: String, icon: Int, colors: MaatColors,
-    modifier: Modifier = Modifier, onClick: () -> Unit
-) {
-    // الدائرة كريمية في الفاتح وكارت في الكحلي، والأيقونة ذهبية في الوضعين.
-    // The circle is cream in the light theme and a card tone in the navy one; the icon is gold in both.
-    val disc = if (colors.isDark) colors.card else Color(0xFFFBF3DE)
-    Row(
-        modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
-            .clickable { onClick() }
-            .heightIn(min = 48.dp)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(Modifier.size(38.dp).clip(CircleShape).background(disc), contentAlignment = Alignment.Center) {
-            Icon(
-                painter = painterResource(icon),
-                contentDescription = null,
-                tint = colors.accent2,
-                modifier = Modifier.size(20.dp)
-            )
-        }
-        Text(
-            text = title,
-            color = colors.text,
-            fontSize = 13.5.sp,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(start = 8.dp)
-        )
-    }
-}
 /**
  * أعلى الرئيسية: صورة الحساب على اليمين 18 وأيقونة القائمة على الشمال، ومن غير شريط عنوان.
  * الصورة شكلها 34 جوه مساحة لمس 48، والقائمة بتتفتح من زرارها هي بس.

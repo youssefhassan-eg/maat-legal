@@ -127,17 +127,8 @@ class LecturePlayerActivity : BaseActivity() {
         content.addView(row, Tiles.lp(this, 14))
 
         speedButton = speedPill(content) { cycleSpeed() }
-        // سطر إن التسجيل بيشتغل من غير نت، تحت زر السرعة زي الملف.
-        // The line saying the recording plays offline, under the speed button as the file has it.
-        val offline = TextView(this)
-        offline.setTextAppearance(R.style.Maat_Secondary)
-        offline.textSize = 15f
-        offline.setTextColor(Tiles.color(this, R.attr.maatTextSecondary))
-        offline.text = getString(R.string.player_offline)
-        offline.contentDescription = offline.text
-        offline.isFocusable = true
-        offline.gravity = Gravity.CENTER
-        content.addView(offline, Tiles.lp(this, 8))
+        // سطر «التسجيل بيشتغل من غير نت» اتشال من الشاشة بقرار التصميم.
+        // The "the recording plays offline" line left the screen by the design decision.
     }
 
     private var durationSeconds: Int = 0
@@ -145,11 +136,14 @@ class LecturePlayerActivity : BaseActivity() {
     private lateinit var wave: WaveView
 
     /**
-     * الموجة: أعمدة حقيقية بدل خط بيتعبى. ٤٤ عمودًا بعرض ٣ بكسل، ارتفاع كل عمود بين ٩ و٣٤،
-     * والمسموع بلون B08A2E والباقي EFE6CB في الفاتح، والحاوية ٤٠ بكسل.
+     * الموجة: أعمدة حقيقية بدل خط بيتعبى. ٤٤ عمودًا بعرض ٣ بكسل، وارتفاع كل عمود من نمط ثابت
+     * غير متساوي (قمم حادة ومتغيرة تعكس كلامًا سريعًا، مش تمويج ناعم متساوي)، والمسموع بلون
+     * B08A2E والباقي EFE6CB في الفاتح، والحاوية ٤٠ بكسل.
      *
-     * The wave: real columns instead of a filling line. 44 columns 3px wide, each 9 to 34 tall,
-     * the listened part in B08A2E and the rest in EFE6CB in the light theme, inside a 40px holder.
+     * The wave: real columns instead of a filling line. 44 columns 3px wide, each column's height
+     * from a fixed uneven pattern (sharp, changing peaks that read as fast speech, not one smooth
+     * even ripple), the listened part in B08A2E and the rest in EFE6CB in the light theme, inside a
+     * 40px holder.
      */
     private class WaveView(ctx: android.content.Context) : View(ctx) {
         var progress = 0f
@@ -166,15 +160,24 @@ class LecturePlayerActivity : BaseActivity() {
         private val off = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
             color = if (dark) 0x33D6B05C else 0xFFEFE6CB.toInt()
         }
+        /** قمم حادة متغيرة: نمط ثابت غير متساوي، وبيتكرر على الأعمدة. / Sharp, changing peaks: a fixed uneven pattern, repeated over the columns. */
+        private val peaks = floatArrayOf(
+            0.95f, 0.22f, 0.68f, 0.12f, 0.86f, 0.44f, 1f, 0.30f, 0.58f, 0.18f,
+            0.90f, 0.52f, 0.74f, 0.08f, 0.80f, 0.34f, 0.64f, 0.55f, 0.98f, 0.26f
+        )
+
         override fun onDraw(c: android.graphics.Canvas) {
             val gap = ((width - bars * barWidth) / (bars - 1)).coerceAtLeast(1f)
             val mid = height / 2f
             for (i in 0 until bars) {
-                val t = Math.abs(Math.sin(i * 0.55) * Math.cos(i * 0.17)).toFloat()
+                // قمم حادة: أعمدة مستقيمة من غير زوايا مدورة، وارتفاعها متغير من عمود للتاني.
+                // Sharp peaks: straight columns with no rounded corners, their heights changing from
+                // one column to the next.
+                val t = peaks[i % peaks.size]
                 val h = shortBar + (tallBar - shortBar) * t
                 val left = i * (barWidth + gap)
                 val paint = if ((i + 0.5f) / bars <= progress) on else off
-                c.drawRoundRect(left, mid - h / 2f, left + barWidth, mid + h / 2f, barWidth / 2f, barWidth / 2f, paint)
+                c.drawRect(left, mid - h / 2f, left + barWidth, mid + h / 2f, paint)
             }
         }
     }

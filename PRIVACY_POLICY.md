@@ -1,7 +1,7 @@
 # سياسة الخصوصية · Privacy Policy
 
 **التطبيق · App:** ماعت · Maat — `com.maat.legal`
-**آخر تحديث · Last updated:** ٥ ديسمبر ٢٠٢٦ · 5 December 2026
+**آخر تحديث · Last updated:** ٧ ديسمبر ٢٠٢٦ · 7 December 2026
 **تاريخ السريان · Effective:** ٥ ديسمبر ٢٠٢٦ · 5 December 2026
 
 ---
@@ -24,11 +24,11 @@ Maat is a reference app for Egyptian law, developed and run by the project owner
 
 ## الإعلانات والتحليلات · Ads and analytics
 
-**لا إعلانات.** لا توجد في التطبيق أي حزمة إعلانات: لا AdMob ولا غيرها، ولا يأخذ التطبيق إذن معرّف الإعلان (`AD_ID`). تحقّقنا من ذلك في ملف APK المنشور نفسه (الإصدار ٢٦)، لا في الكود المصدري فقط. ولو أُضيفت إعلانات مستقبلًا، فسيُحدَّث هذا الملف قبل الإصدار الذي يحتويها، وسيُذكر فيه نوع البيانات التي تجمعها شبكة الإعلانات والجهة التي تجمعها.
+**لا إعلانات.** لا توجد في التطبيق أي حزمة إعلانات: لا AdMob ولا غيرها، ولا يأخذ التطبيق إذن معرّف الإعلان (`AD_ID`). تحقّقنا من ذلك في ملف APK المنشور نفسه، لا في الكود المصدري فقط. ولو أُضيفت إعلانات مستقبلًا، فسيُحدَّث هذا الملف قبل الإصدار الذي يحتويها، وسيُذكر فيه نوع البيانات التي تجمعها شبكة الإعلانات والجهة التي تجمعها.
 
 **لا تحليلات سلوكية.** لا يوجد في التطبيق Firebase Analytics ولا أي أداة تحليلات أو تتبّع، ولا معرّفات إعلانية، ولا بيع بيانات ولا مشاركتها مع أطراف ثالثة لأغراض تسويقية.
 
-**No ads.** The app contains no advertising SDK of any kind (no AdMob or others) and does not request the advertising ID permission (`AD_ID`). This was verified against the published APK of version 26, not only the source code. If ads are ever added, this file will be updated before the release that contains them and will name what the ad network collects and who collects it.
+**No ads.** The app contains no advertising SDK of any kind (no AdMob or others) and does not request the advertising ID permission (`AD_ID`). This was verified against the published APK itself, not only the source code. If ads are ever added, this file will be updated before the release that contains them and will name what the ad network collects and who collects it.
 
 **No behavioural analytics.** There is no Firebase Analytics, no other analytics or tracking tool, no advertising identifiers, and no selling or sharing of data with third parties for marketing.
 
@@ -42,9 +42,9 @@ Maat is a reference app for Egyptian law, developed and run by the project owner
 - لا نقرأ جهات اتصالك ولا صورك ولا ملفاتك ولا رسائلك.
 
   No contacts, photos, files or messages.
-- لا نرسل الصوت ولا النصوص التي تكتبها إلى أي خادم، إلا ما تسلّمه بنفسك في قسم الدروس.
+- لا نرسل الصوت إلى أي خادم. والنصوص التي تكتبها تبقى على هاتفك، إلا ما ترسله بنفسك: إجاباتك وواجباتك في قسم الدروس، والرسائل التي ترسلها إلى مدرّس من داخل التطبيق، وبيانات حسابك (الاسم والبريد والنوع وتاريخ الميلاد وكفيف أم مبصر والمحافظة والجامعة).
 
-  Audio and the text you type are not sent to any server, except what you submit yourself in the lessons section.
+  Audio is never sent to any server. Text you type stays on your phone, except what you send yourself: your answers and assignments in the lessons section, messages you send to a teacher inside the app, and your account details (name, email, gender, birthdate, blind or sighted, governorate and university).
 - لا نبيع بيانات ولا نشاركها مع أطراف ثالثة لأغراض تسويقية.
 
   No selling or sharing of data with third parties for marketing.
@@ -70,9 +70,15 @@ Laws, articles, definitions, saved articles, memos, notes and audio recordings a
 | البريد الإلكتروني<br>Email address | تعريف الحساب وتسجيل الدخول واستعادة الوصول<br>identifying the account, signing in, recovering access |
 | كلمة المرور<br>Password | تُديرها خدمة Firebase Authentication وتُخزَّن مشفّرة عندها؛ التطبيق لا يراها ولا يحفظها<br>handled and stored encrypted by Firebase Authentication; the app never sees or stores it |
 | الاسم إن كتبته<br>Name, if you enter one | عرضه في ملفك الشخصي<br>showing it on your profile |
+| النوع: مذكر أو مؤنث<br>Gender: male or female | صيغة الخطاب في كل نص موجّه إليك، وإحصاء عدد الطلبة والمحامين<br>the form of address in every string shown to you, and counting students and lawyers |
+| تاريخ الميلاد<br>Birthdate | يُعرض في ملفك الشخصي، وهو جزء من بيانات الحساب<br>shown on your profile; part of the account details |
+| كفيف أم مبصر<br>Blind or sighted | يُعرض في ملفك الشخصي<br>shown on your profile |
+| المحافظة والجامعة<br>Governorate and university | تظهر في ملف الطالب عند المدرّس<br>shown in the student file a teacher sees |
+| الكلية<br>Faculty | نص ثابت «كلية الحقوق» يُكتب مع الجامعة، ويظهر في ملف الطالب<br>the fixed text "كلية الحقوق", written with the university and shown in the student file |
 | إجابات الاختبارات<br>Multiple-choice and true/false answers | حساب الدرجة وحفظ التقدّم<br>scoring and progress |
 | نص الإجابة المقالية<br>Essay text | تصحيحها وإضافة ملاحظات المدرّس<br>grading and teacher feedback |
 | الدرجة والملاحظات<br>Grade and feedback | عرض النتيجة ومراجعة التقدّم<br>showing results and progress |
+| الرسائل التي ترسلها<br>Messages you send | توصيل سؤالك إلى المدرّس وردّه عليك<br>carrying your question to a teacher and their reply |
 
 يُحصى وجود الحساب نفسه في عدد المستخدمين، وهذا هو سبب اشتراطه لاستخدام التطبيق.
 
@@ -114,6 +120,14 @@ The app uses Google's Firebase Cloud Messaging so a notification about an update
 
 When the app checks for updates it reads the latest release from GitHub (`api.github.com`). The request carries nothing about you beyond what any network request carries, such as your IP address, and is subject to GitHub's privacy policy.
 
+**٧) الرسائل**
+
+لما تبعت رسالة لمدرّس من داخل التطبيق، تُخزَّن في Google Cloud Firestore: نص الرسالة، ومعرّف الطرفين وبريدهما واسماهما، ووقت الإرسال، ومعرّف الدرس لو الرسالة متعلقة بدرس. لا يقرأها غير المرسل والمستقبل.
+
+**7) Messages**
+
+When you send a message to a teacher inside the app, it is stored in Google Cloud Firestore: the message text, both parties' identifiers, email addresses and names, the time it was sent, and the lesson it belongs to if the message is about one. Nobody but the sender and the recipient can read it.
+
 ---
 
 ## أذونات التطبيق ولماذا · Permissions and why
@@ -141,6 +155,10 @@ The app does not request location, camera, contacts or storage permissions.
 
 Firebase (Authentication, Cloud Firestore and Cloud Messaging) by Google runs the account, the lessons and the notifications. Data travels over HTTPS and is stored on Google's servers under Google's terms and privacy policy: <https://firebase.google.com/support/privacy>. Google acts as a data processor for the app's project, not as a party we share data with for its own purposes.
 
+التطبيق يهيّئ Firebase App Check عند التشغيل للتحقق من أن الطلب صادر من نسخة أصلية من التطبيق، لكن نسخة الإصدار المنشورة لا تثبّت مزوّد App Check، فهو غير فعّال فيها. ولو فُعّل، سيُحدَّث هذا الملف قبل الإصدار الذي يفعّله.
+
+The app initialises Firebase App Check at startup to verify that a request comes from an unmodified copy of the app, but the published release installs no App Check provider, so it is not active there. If it is ever turned on, this file will be updated before the release that turns it on.
+
 ---
 
 ## مدة الاحتفاظ والحذف · Retention and deletion
@@ -148,6 +166,9 @@ Firebase (Authentication, Cloud Firestore and Cloud Messaging) by Google runs th
 - تُحفظ بيانات الحساب والإجابات ما دام الحساب قائمًا.
 
   Account data and submissions are kept while the account exists.
+- تُحفظ الرسائل ما دام الحسابان قائمين، وتُحذف مع حذف الحساب.
+
+  Messages are kept while both accounts exist, and deleting the account deletes them.
 - لحذف حسابك وكل ما يتصل به من إجابات ودرجات، أرسل من البريد المسجَّل في الحساب إلى **yousefjooa70@gmail.com** بعنوان «حذف حساب ماعت». يُنفَّذ الحذف خلال ٣٠ يومًا على الأكثر، ويشمل حساب المصادقة ووثائق الإجابات، ويُبلَّغ صاحب الطلب عند التنفيذ.
 
   To delete your account and everything attached to it, email **yousefjooa70@gmail.com** from the address registered on the account with the subject "delete my Maat account". Deletion is completed within 30 days, covers the authentication account and the submission documents, and you are told when it is done.

@@ -37,7 +37,8 @@ class SettingsActivity : BaseActivity(), SettingsActions {
             modeLabel = "",
             isNavy = false,
             fontStatus = "",
-            fontStep = 1f,
+            fontScale = 1f,
+            fontScaleNow = 1f,
             fontSizeLabel = "",
             fontFamilyLabel = "",
             fontWeightLabel = "",
@@ -66,8 +67,9 @@ class SettingsActivity : BaseActivity(), SettingsActions {
             faculty = settings.faculty,
             modeLabel = modeLine(),
             isNavy = ThemeManager.isDark(this),
-            fontStatus = fontLine(ThemeManager.fontStep(this)),
-            fontStep = ThemeManager.fontStep(this).toFloat(),
+            fontStatus = fontLine(ThemeManager.fontScaleValue(this)),
+            fontScale = ThemeManager.fontScaleValue(this),
+            fontScaleNow = ThemeManager.fontScaleValue(this),
             fontSizeLabel = fontSizeLine(ThemeManager.fontStep(this)),
             fontFamilyLabel = fontFamilyLine(settings.fontFamily),
             fontWeightLabel = fontWeightLine(settings.fontWeight),
@@ -79,7 +81,7 @@ class SettingsActivity : BaseActivity(), SettingsActions {
 
         // الشاشة على مضيف كومبوز واحد: الخلفية والشريط والمحتوى في تركيب واحد.
         // The screen is on one Compose host: backdrop, bar and content in a single composition.
-        setScreenContent { SettingsScreen(state, this@SettingsActivity, ThemeManager.fontSteps.size) }
+        setScreenContent { SettingsScreen(state, this@SettingsActivity) }
 
         // حالة التحديث بتتقرا من مكانها اللي بيعيش أطول من الشاشة، فلو الشاشة اتعادت (تغيير الخط
         // أو الثيم) التنزيل بيكمل والنسبة بتفضل معروضة.
@@ -95,30 +97,37 @@ class SettingsActivity : BaseActivity(), SettingsActions {
         if (SessionGuard.goesHome(this)) R.string.leave_row_home else R.string.leave_row_same
     )
 
-    private fun fontLine(step: Int): String {
-        var line = getString(R.string.font_status, ThemeManager.percent(step))
-        if (step == 0) line += ". " + getString(R.string.font_at_min)
-        if (step == ThemeManager.fontSteps.size - 1) line += ". " +getString(R.string.font_at_max)
+    private fun fontLine(scale: Float): String {
+        var line = getString(R.string.font_status, ThemeManager.percent(scale))
+        if (scale <= ThemeManager.MIN_SCALE + 0.001f) line += ". " + getString(R.string.font_at_min)
+        if (scale >= ThemeManager.MAX_SCALE - 0.001f) line += ". " + getString(R.string.font_at_max)
         return line
     }
 
     // ------------------------------------------------------------ SettingsActions
 
-    /** While the finger drags, only the spoken percentage follows; the screen rebuilds on release. */
-    override fun onFontPreview(step: Int) {
-        val s = step.coerceIn(0, ThemeManager.fontSteps.size - 1)
-        state.fontStep = s.toFloat()
-        state.fontStatus = fontLine(s)
+    /**
+     * أثناء السحب: النسبة المنطوقة والمقياس اللي المؤشر عليه بيتحركوا مع الإصبع على طول، والشاشة
+     * بتتعاد مرة واحدة عند رفع الإصبع.
+     *
+     * While dragging: the spoken percentage and the scale under the handle follow the finger at
+     * once, and the screen rebuilds once when the finger lifts.
+     */
+    override fun onFontPreview(scale: Float) {
+        val v = scale.coerceIn(ThemeManager.MIN_SCALE, ThemeManager.MAX_SCALE)
+        state.fontScale = v
+        state.fontStatus = fontLine(v)
     }
 
-    override fun onFontSet(step: Int) {
-        val s = step.coerceIn(0, ThemeManager.fontSteps.size - 1)
-        if (s == ThemeManager.fontStep(this)) {
-            state.fontStatus = fontLine(s)
+    override fun onFontSet(scale: Float) {
+        val v = scale.coerceIn(ThemeManager.MIN_SCALE, ThemeManager.MAX_SCALE)
+        if (Math.abs(v - ThemeManager.fontScaleValue(this)) < 0.005f) {
+            state.fontScale = v
+            state.fontStatus = fontLine(v)
             return
         }
-        ThemeManager.setFontStep(this, s)
-        pendingAnnounce = fontLine(s)
+        ThemeManager.setFontScaleValue(this, v)
+        pendingAnnounce = fontLine(v)
         recreate()
     }
 
@@ -334,7 +343,7 @@ class SettingsActivity : BaseActivity(), SettingsActions {
                 medium -> n / 2
                 else -> n - 1
             }
-            onFontSet(step)
+            onFontSet(ThemeManager.fontSteps[step])
             state.fontSizeLabel = fontSizeLine(ThemeManager.fontStep(this))
         }
     }

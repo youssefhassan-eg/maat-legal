@@ -256,12 +256,32 @@ jobs:
           echo "the release APK is a release build"
 
       - name: Publish the release asset
+        id: release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: |
             ${{ env.APK }}
             ${{ env.APK }}.sha256
+
+      # إشعار التحديث بيتنفذ هنا، جوه نفس الجوب: الإصدار بيتعمل بتوكن GitHub، والأحداث اللي بتتعمل
+      # بالتوكن ده مابتبدأش تشغيل workflow تاني، فـnotify-update.yml (release: published) عمره ما
+      # بيشتغل لوحده. الخطوة بتقرأ نفس السر الموجود (FCM_SERVICE_ACCOUNT_JSON) من غير أي سر جديد
+      # ومن غير PAT، وبتتخطى بهدوء لو السر مش موجود، وفشلها مايفشّلش النشر بعد ما اتنشر خلاص.
+      # The update notification runs here, in the same job: the release is created with the GitHub
+      # token, and events caused by that token never start another workflow, so notify-update.yml
+      # (release: published) does not fire on its own. The step reads the same existing secret
+      # (FCM_SERVICE_ACCOUNT_JSON), needs no new secret and no PAT, skips quietly when the secret is
+      # missing, and a failure never fails a release that is already published.
+      - name: Send the update notification
+        if: startsWith(github.ref, 'refs/tags/v')
+        continue-on-error: true
+        env:
+          FCM_SERVICE_ACCOUNT_JSON: ${{ secrets.FCM_SERVICE_ACCOUNT_JSON }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_NAME: ${{ github.ref_name }}
+          RELEASE_URL: ${{ steps.release.outputs.url }}
+        run: python3 tools/notify_update.py
 
       - name: Checksums
         if: always()

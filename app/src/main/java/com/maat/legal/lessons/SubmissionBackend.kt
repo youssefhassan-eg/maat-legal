@@ -70,17 +70,25 @@ data class AccountState(
     /** المحافظة والجامعة زي ما هما مكتوبين على مستند المستخدم. */
     /** The governorate and the university as written on the user document. */
     val governorate: String = "",
-    val university: String = ""
+    val university: String = "",
+    /** موثّق بكود ولا لأ، ونوع الكود، والكود. الحساب القديم اللي مالوش حقل بيتقري موثّق. */
+    /** Verified by a code or not, the code's type, and the code. An old account without the field reads as verified. */
+    val verified: Boolean = true,
+    val codeType: String = "",
+    val code: String = ""
 ) {
     /**
-     * الأربعة اللي بيسأل عنها التسجيل موجودة على المستند. حساب جوجل بيدخل من غيرها، فده اللي بيقرر
-     * هل خطوة تكميل البيانات لازم تسبق فتح التطبيق.
+     * الستة اللي بيسأل عنهم التسجيل موجودين على المستند: الاسم والنوع وتاريخ الميلاد وكفيف أو مبصر،
+     * والمحافظة والجامعة. حساب جوجل بيدخل من غيرهم، فده اللي بيقرر هل خطوة تكميل البيانات لازم
+     * تسبق فتح التطبيق.
      *
-     * The four things registration asks for are on the document. A Google account signs in without
+     * The six things registration asks for are on the document: the name, the gender, the birthdate,
+     * blind or sighted, and the governorate and the university. A Google account signs in without
      * them, so this is what decides whether the profile step has to come before the app opens.
      */
     val hasProfile: Boolean
         get() = name.isNotEmpty() && gender.isNotEmpty() && birthdate.isNotEmpty() && blind.isNotEmpty()
+                && governorate.isNotEmpty() && university.isNotEmpty()
 }
 
 /** One registered student as the admin dashboard shows them. */
@@ -93,8 +101,43 @@ data class UserRow(
     /** المحافظة والجامعة والكلية زي ما الطالب اختارهم. */
     val governorate: String = "",
     val university: String = "",
-    val faculty: String = ""
+    val faculty: String = "",
+    /** الحساب موثّق بكود، والحسابات القديمة بتتقري موثّقة من غير كود. */
+    /** The account is verified by a code; older accounts read as verified with no code. */
+    val verified: Boolean = true,
+    /** نوع الكود: student أو graduate، وفاضي للحسابات القديمة. */
+    /** The code's type: student or graduate, empty on older accounts. */
+    val codeType: String = "",
+    /** الكود نفسه زي ما هو محفوظ على المستند. / The code itself as stored on the document. */
+    val code: String = ""
 )
+
+/**
+ * كود دخول: بيتولّد من لوحة الإدارة، ونوعه بيحدد نوع الحساب. كود الخريج مش مربوط بجامعة.
+ * An access code: generated from the admin dashboard, and its type sets the account's type. A
+ * graduate's code is not tied to a university.
+ */
+data class AccessCode(
+    val code: String,
+    val type: String,
+    val university: String = "",
+    val status: String = STATUS_UNUSED,
+    val usedBy: String = "",
+    /** إيميل الطالب اللي الكود بتاعه، عشان الأدمن يشوفه وقت التوليد. */
+    /** The address of the student the code belongs to, so the admin sees it at generation. */
+    val email: String = ""
+) {
+    companion object {
+        const val TYPE_STUDENT = "student"
+        const val TYPE_GRADUATE = "graduate"
+        const val STATUS_UNUSED = "unused"
+        const val STATUS_USED = "used"
+        /** الكود مش موجود خالص. / The code does not exist at all. */
+        const val NOT_FOUND = "CODE_NOT_FOUND"
+        /** الكود مستعمل قبل كده. / The code was used before. */
+        const val USED = "CODE_USED"
+    }
+}
 
 /**
  * مستند الصلاحية roles/{uid}: الدور أدمن بس لما admin يكون بوليان true.
@@ -108,6 +151,16 @@ fun adminRoleOf(data: Map<String, Any?>?): Boolean = data?.get("admin") == true
 /** مكان دراسة الطالب زي ما هو مكتوب على مستنده. */
 /** Where the student studies, as written on their document. */
 data class UserPlace(val governorate: String = "", val university: String = "", val faculty:String = "")
+
+/**
+ * طالب الأدمن بيولّد له كود: معرّفه وإيميله ونوع الكود والجامعة. النوع والجامعة بيتحددوا من ملف
+ * الطالب نفسه، لأن الكود بقى لكل طالب مش لكل مقعد.
+ *
+ * A student the admin generates a code for: the id, the address, the code's type and the university.
+ * The type and the university come from the student's own file, because a code is now per student,
+ * not per seat.
+ */
+data class CodeTarget(val uid: String, val email: String, val type: String, val university: String)
 
 /** A teacher request waiting for the admin. */
 data class TeacherRequest(val uid: String, val email: String, val name: String)
@@ -378,6 +431,44 @@ interface SubmissionBackend {
     fun adminSetSuspended(uid: String, suspended: Boolean, done: (Result<Unit>) -> Unit)
     /** Admin only: deletes the student's Firestore data and results. The Auth account is not touched. */
     fun adminDeleteStudent(uid: String, email: String, done: (Result<Unit>) -> Unit)
+    /**
+     * توليد أكواد جديدة: الأدمن بس، والقواعد هي اللي بتمنع غيره. بيرجع الأكواد اللي اتولدت عشان
+     * تتقرا وتتنسخ من الشاشة.
+     *
+     * Generating new codes: admin only, and the rules are what stop anyone else. It returns the codes
+     * that were made so the screen can read them out and copy them.
+     */
+    fun adminGenerateCodesFor(targets: List<CodeTarget>, adminEmail: String, done: (Result<List<AccessCode>>) -> Unit)
+
+    /**
+     * البحث بكود الطالب: الفهرس بيدي الإيميل، والإيميل بيدي الطالب في `users`. الكود مش موجود =
+     * فشل بكود [AccessCode.NOT_FOUND].
+     *
+     * The search by student code: the index gives the address, and the address gives the student in
+     * `users`. An unknown code fails with [AccessCode.NOT_FOUND].
+     */
+    fun adminFindByCode(code: String, done: (Result<UserRow>) -> Unit)
+    /** أكواد لسه مااستعملتش. / The codes not used yet. */
+    fun watchAdminCodes(onData: (Result<List<AccessCode>>) -> Unit): () -> Unit
+    /** يتحقق من كود ويحجزه للحساب الحالي، ويكتب نوعه على مستند الحساب. */
+    /** Redeems a code for the signed-in account and writes its type onto the account document. */
+    fun redeemCode(code: String, done: (Result<AccessCode>) -> Unit)
+
+    /**
+     * بيرجّع إيميل صاحب كود الطالب. الكود معرّف مش سر، والقراءة دي بتحصل قبل الدخول لأن الدخول
+     * بالإيميل والباسورد، والفهرس فيه الإيميل بس. الكود مش موجود = فشل بكود [AccessCode.NOT_FOUND].
+     *
+     * Returns the address behind a student code. The code is an identifier, not a secret, and this read
+     * happens before signing in because sign-in is by address and password, and the index holds the
+     * address alone. An unknown code fails with [AccessCode.NOT_FOUND].
+     */
+    fun resolveStudentCode(code: String, done: (Result<String>) -> Unit)
+
+    /** رابط إعادة تعيين كلمة المرور على إيميل الحساب. / The password-reset link sent to the account's address. */
+    fun sendPasswordReset(email: String, done: (Result<Unit>) -> Unit)
+    /** يعلّم كل حساب موجود قبل النسخة دي إنه موثّق من غير كود، وبيرجع العدد. */
+    /** Marks every account that existed before this version as verified with no code, and returns the count. */
+    fun adminBackfillVerified(done: (Result<Int>) -> Unit)
     /** Teacher: creates an assignment. */
     fun createAssignment(a: Assignment, teacherEmail: String, done: (Result<Unit>) -> Unit)
     /** Teacher: every assignment, newest due date first. */

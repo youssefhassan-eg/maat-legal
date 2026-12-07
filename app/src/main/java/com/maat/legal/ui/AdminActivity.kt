@@ -1,6 +1,10 @@
 package com.maat.legal.ui
 
 import android.os.Bundle
+import android.view.Gravity
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.ViewCompositionStrategy
@@ -9,12 +13,13 @@ import com.maat.legal.ui.compose.AdminSection
 import com.maat.legal.ui.compose.AssignAction
 import com.maat.legal.ui.compose.AssignCard
 import com.maat.legal.R
+import com.maat.legal.lessons.AccessCode
 import com.maat.legal.lessons.Accounts
+import com.maat.legal.lessons.CodeTarget
 import com.maat.legal.lessons.SubmissionRow
 import com.maat.legal.lessons.SubmissionService
 import com.maat.legal.lessons.TeacherRequest
 import com.maat.legal.lessons.UserRow
-import com.maat.legal.lessons.failureCode
 import com.maat.legal.util.toArabicDigitsOf
 
 /**
@@ -22,6 +27,12 @@ import com.maat.legal.util.toArabicDigitsOf
  * their exam state, a suspend switch and a delete. Only the admin account can use it; the Firestore rules enforce that.
  */
 class AdminActivity : BaseActivity() {
+
+    private companion object {
+        /** عدد الأجزاء اللي الشاشة بتستناها قبل ما ترسم: الطلبات، الطلاب، التسليمات، المعلمين. */
+        /** How many parts the screen waits for before it draws: requests, students, submissions, teachers. */
+        const val PARTS = 4
+    }
 
     private var busy = false
     /** الشاشة بترسم: سطر الحالة، زرار التحديث، وقسمين. */
@@ -42,11 +53,48 @@ class AdminActivity : BaseActivity() {
         setScreenContent { AdminScreen( note = note.value, status = status.value, topActions = topActions.value, sections = sections.value ) }
         title = getString(R.string.admin_heading)
         val user = SubmissionService.backend.currentUser()
-        if (!Accounts.isAdmin(this, user?.uid)) {
-            renderedLines["admin_denied"] = getString(R.string.admin_denied)
-            status.value = getString(R.string.admin_denied)
-            return
+        if (user == null) { showDenied(getString(R.string.admin_denied)); return }
+        if (Accounts.isAdmin(this, user.uid)) { enterAdmin(); return }
+        // مش أدمن في الكاش. السطر بيتقال على طول، وبعده الحساب والتوكن بيتحدثوا مرة: التوثيق اللي
+        // بيتم من البريد مش بيوصل للتطبيق غير بعد التحديث ده، فمن غيره حساب اتوثّق فعلاً يفضل
+        // بيتقال له إن إيميله مش موثّق. وبعد التحديث الحساب بيتقرا من السحابة مرة قبل ما «مش أدمن»
+        // يبقى الجواب النهائي، لأن الصلاحية ممكن تكون اتضافت بعد آخر مزامنة.
+        // Not the admin in the cache. The line goes up at once, then the account and its token are
+        // refreshed once: a verification done in the mailbox reaches the app only after that refresh,
+        // so without it an account that is verified is still told its email is not. After the refresh
+        // the account is read from the cloud once before "not the admin" is the final answer, because
+        // the permission may have been added after the last sync.
+        showDenied(AdminErrors.deniedLine(this, SubmissionService.backend.isEmailVerified()))
+        SubmissionService.backend.reloadUser {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (!SubmissionService.backend.isEmailVerified()) {
+                    showDenied(AdminErrors.deniedLine(this, verified = false))
+                    return@runOnUiThread
+                }
+                Accounts.sync(this) {
+                    runOnUiThread {
+                        if (isFinishing || isDestroyed) return@runOnUiThread
+                        if (Accounts.isAdmin(this, user.uid)) enterAdmin()
+                        else showDenied(getString(R.string.admin_denied))
+                    }
+                }
+            }
         }
+    }
+
+    /** سطر الرفض اللي الشاشة بتفتح بيه، ومقروء بالصوت. / The refusal line the screen opens with, read aloud. */
+    private fun showDenied(line: String) {
+        renderedLines["admin_denied"] = line
+        status.value = line
+    }
+
+    /** اللوحة نفسها: الملاحظة، وزرار التحديث، والتحميل. / The board itself: the note, the refresh, and the load. */
+    private fun enterAdmin() {
+        // سطر الرفض اللي اتقال قبل التحديث بيتشال، عشان الشاشة مايفضلش فيها سبب مابقاش صحيح.
+        // The refusal line said before the refresh is removed, so the screen keeps no cause that is
+        // no longer true.
+        renderedLines.remove("admin_denied")
         val adminNote = getString(R.string.admin_note)
         renderedLines["admin_note"] = adminNote
         note.value = adminNote
@@ -80,23 +128,47 @@ class AdminActivity : BaseActivity() {
     private var snapUsers: List<UserRow>? = null
     private var snapSubs: List<SubmissionRow>? = null
     private var snapTeachers: Set<String>? = null
+    /** الأكواد اللي اتولدت دلوقتي: بتتعرض مرة واحدة بعد التوليد، وأي تحديث تاني بيشيلها من الشاشة. */
+    /** The codes generated just now: shown once after generation, and any other refresh clears them. */
+    private var generated: List<AccessCode> = emptyList()
+    /** الأكواد اللي لسه مااستعملتش. مش جزء من شرط الرسم: لو فشلت، الشاشة بترسم الباقي وتحط سطر. */
+    /** The codes not used yet. Not part of the drawing condition: if it fails, the rest still draws with a line. */
+    private var snapCodes: List<AccessCode>? = null
+    private var codesError: String? = null
     private val failedParts = LinkedHashSet<String>()
     private var lastError: Throwable? = null
+    /** عدد الأجزاء اللي ردّت لحد دلوقتي، وصلت أو فشلت. / How many parts have answered so far, arrived or failed. */
+    private var reported = 0
 
-    private fun load(then: String? = null) {
+    private fun load(then: String? = null, keepGenerated: Boolean = false) {
         if (busy) return
         busy = true
         pendingThen = then
+        // الأكواد اللي اتولدت بتتشال مع أي تحديث، إلا التحديث اللي جاي بعد التوليد نفسه.
+        // The generated codes are cleared on any refresh, except the one that follows generation itself.
+        if (!keepGenerated) generated = emptyList()
         say(getString(R.string.admin_loading))
         detachAll()
         snapRequests = null; snapUsers = null; snapSubs = null; snapTeachers = null
+        snapCodes = null; codesError = null
         failedParts.clear(); lastError = null
+        reported = 0
         val b = SubmissionService.backend
         detach = listOf(
             b.watchAdminRequests { r -> onPart(r, R.string.admin_part_requests) { snapRequests = it } },
             b.watchAdminUsers { r -> onPart(r, R.string.admin_part_users) { snapUsers = it } },
             b.watchAdminSubmissions { r -> onPart(r, R.string.admin_part_submissions) { snapSubs = it } },
-            b.watchAdminTeacherEmails { r -> onPart(r, R.string.admin_part_teachers) { snapTeachers = it } }
+            b.watchAdminTeacherEmails { r -> onPart(r, R.string.admin_part_teachers) { snapTeachers = it } },
+            // الأكواد مستمع خامس، ومش بيمنع الرسم: القواعد ممكن ترفضه دلوقتي، فبيتحول لسطر واحد.
+            // The codes are a fifth listener and never block drawing: the rules may refuse it now, so
+            // it becomes one line on the screen.
+            b.watchAdminCodes { r ->
+                runOnUiThread {
+                    if (isFinishing || isDestroyed) return@runOnUiThread
+                    r.fold({ snapCodes = it; codesError = null }, { codesError = AdminErrors.code(this, it) })
+                    maybeRender()
+                }
+            }
         )
     }
 
@@ -114,26 +186,35 @@ class AdminActivity : BaseActivity() {
     private fun <T> onPart(r: Result<T>, partName: Int, keep: (T) -> Unit) {
         runOnUiThread {
             if (isFinishing || isDestroyed) return@runOnUiThread
+            reported++
             r.fold({ keep(it) }, { failedParts += getString(partName); lastError = it })
             maybeRender()
         }
     }
 
     private fun maybeRender() {
-        val requests = snapRequests ?: return
-        val users = snapUsers ?: return
-        val subs = snapSubs ?: return
-        val teachers = snapTeachers ?: return
+        // الشاشة بترسم لما الأربع أجزاء ترد كلها: اللي وصلت نسختها، واللي فشلت اتسجل اسمها. ولو
+        // كلهم فشلوا لازم برضه يظهر سطر يقول السبب، وإلا الشاشة تفضل على «جاري التحميل» من غير أي
+        // تفسير — وده بالظبط اللي بيحصل لما الحساب يترفض من القواعد.
+        // The screen draws once all four parts have answered: the ones that arrived carry their copy,
+        // and the ones that failed have their name recorded. If every one of them failed, a line must
+        // still say why, or the screen sits on "loading" with no explanation at all — which is
+        // exactly what happens when the rules refuse the account.
+        if (reported < PARTS) return
         busy = false
         if (failedParts.isNotEmpty()) {
             val err = lastError ?: IllegalStateException("UNKNOWN")
             say(getString(
                 R.string.admin_load_failed_parts,
                 failedParts.joinToString(getString(R.string.admin_parts_sep)),
-                failureCode(err)
+                AdminErrors.code(this, err)
             ))
             return
         }
+        val requests = snapRequests ?: return
+        val users = snapUsers ?: return
+        val subs = snapSubs ?: return
+        val teachers = snapTeachers ?: return
         val then = pendingThen
         pendingThen = null
         render(requests, users, subs, teachers, then)
@@ -226,9 +307,56 @@ class AdminActivity : BaseActivity() {
             }
         }
 
+        // أكواد الطلاب: العدد اللي لسه مااستعملش، والتوليد لطلاب مختارين، والبحث بالكود، وترحيل
+        // الموجودين لموثّق. الأكواد نفسها مش بتتعرض هنا: بتتعرض مرة واحدة وقت التوليد.
+        // Student codes: how many are still unused, generation for selected students, the search by
+        // code, and the backfill. The codes themselves are not listed here: they show once, when they
+        // are generated.
+        val codeLines = ArrayList<String>()
+        val codeCards = ArrayList<AssignCard>()
+        val unused = snapCodes.orEmpty()
+        if (codesError != null) {
+            val line = getString(R.string.admin_codes_unavailable, codesError)
+            renderedLines["admin_codes_unavailable"] = line
+            codeLines += line
+        } else {
+            val line = getString(
+                R.string.admin_codes_count,
+                toArabicDigitsOf(unused.count { it.type == AccessCode.TYPE_STUDENT }),
+                toArabicDigitsOf(unused.count { it.type == AccessCode.TYPE_GRADUATE })
+            )
+            renderedLines["admin_codes_count"] = line
+            codeLines += line
+        }
+        // الأكواد اللي اتولدت في التوليد الأخير بس، ومعاها إيميل صاحبها وزرار نسخ.
+        // Only the codes from the last generation, with their owner's address and a copy button.
+        if (generated.isNotEmpty()) {
+            val head = getString(R.string.admin_codes_generated_count, toArabicDigitsOf(generated.size))
+            renderedLines["admin_codes_generated_count"] = head
+            codeLines += head
+            generated.forEach { code ->
+                val one = getString(R.string.admin_code_for, code.code, code.email)
+                renderedLines["admin_code_${code.code}"] = one
+                val copy = AssignAction(
+                    getString(R.string.admin_code_copy),
+                    getString(R.string.admin_code_copy_desc, code.code)
+                ) { copyCode(code.code) }
+                renderedActions["admin_code_copy_${code.code}"] = copy
+                codeCards += AssignCard(one, listOf(copy))
+            }
+        }
+        val genSelected = AssignAction(getString(R.string.admin_gen_selected), getString(R.string.admin_gen_selected_desc)) { pickStudents(students) }
+        val findCode = AssignAction(getString(R.string.admin_find_code), getString(R.string.admin_find_code_desc)) { askCode() }
+        val backfill = AssignAction(getString(R.string.admin_backfill), getString(R.string.admin_backfill_desc)) { backfillVerified() }
+        renderedActions["admin_gen_selected"] = genSelected
+        renderedActions["admin_find_code"] = findCode
+        renderedActions["admin_backfill"] = backfill
+        codeCards += AssignCard(getString(R.string.admin_codes_tools), listOf(genSelected, findCode, backfill))
+
         sections.value = listOf(
             AdminSection(getString(R.string.admin_requests_heading), reqLines, reqCards),
-            AdminSection(getString(R.string.admin_students_heading), stuLines, stuCards)
+            AdminSection(getString(R.string.admin_students_heading), stuLines, stuCards),
+            AdminSection(getString(R.string.admin_codes_heading), codeLines, codeCards)
         )
         say(
             then ?: (
@@ -240,6 +368,149 @@ class AdminActivity : BaseActivity() {
                     )
                 )
         )
+    }
+
+    /**
+     * الكود بقى لكل طالب، فالأدمن بيختار الطلاب من قايمة الطلاب نفسها (الاسم والإيميل) ويولّد
+     * لكل واحد كود. الاختيار متعدد، والاختيار الفاضي مش بيولّد حاجة.
+     *
+     * A code is per student now, so the admin picks the students from the students list itself (name
+     * and address) and generates one code each. The selection is multiple, and an empty one generates
+     * nothing.
+     */
+    private fun pickStudents(students: List<UserRow>) {
+        if (students.isEmpty()) { say(getString(R.string.admin_students_none)); return }
+        val labels = students.map { u ->
+            (u.name.ifBlank { getString(R.string.admin_no_name) }) + " — " + u.email
+        }.toTypedArray()
+        val checked = BooleanArray(students.size)
+        AlertDialog.Builder(this)
+            .setTitle(R.string.admin_pick_students)
+            .setMultiChoiceItems(labels, checked) { _, which, on -> checked[which] = on }
+            .setPositiveButton(R.string.admin_gen_selected) { _, _ ->
+                val picked = students.filterIndexed { i, _ -> checked[i] }
+                if (picked.isEmpty()) { say(getString(R.string.admin_pick_students_none)); return@setPositiveButton }
+                generateFor(picked)
+            }
+            .setNegativeButton(R.string.admin_pick_cancel, null)
+            .show()
+    }
+
+    private fun generateFor(students: List<UserRow>) {
+        val adminEmail = SubmissionService.backend.currentUser()?.email.orEmpty()
+        // النوع والجامعة من ملف الطالب نفسه: «خريج» بيبقى كود خريج، وغيره كود طالب بجامعته.
+        // The type and the university come from the student's own file: "graduate" gets a graduate
+        // code, anyone else gets a student code with their university.
+        val targets = students.map { u ->
+            val graduate = u.university == com.maat.legal.data.Universities.GRADUATE
+            CodeTarget(
+                u.uid,
+                u.email,
+                if (graduate) AccessCode.TYPE_GRADUATE else AccessCode.TYPE_STUDENT,
+                if (graduate) "" else u.university
+            )
+        }
+        say(getString(R.string.admin_gen_working))
+        SubmissionService.backend.adminGenerateCodesFor(targets, adminEmail) { r ->
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                r.fold(
+                    { made ->
+                        generated = made
+                        load(getString(R.string.admin_gen_done, toArabicDigitsOf(made.size)), keepGenerated = true)
+                    },
+                    { e -> say(getString(R.string.admin_gen_failed, AdminErrors.code(this, e))) }
+                )
+            }
+        }
+    }
+
+    /**
+     * البحث بكود الطالب: خانة كود، والنتيجة اسمها وإيميلها على الشاشة، والكود المش موجود ليه سطره.
+     *
+     * The search by student code: one code field, the result shows the name and the address, and a
+     * code that is not there has its own line.
+     */
+    private fun askCode() {
+        val box = EditText(this).apply {
+            tag = "admin_code_field"; hint = getString(R.string.admin_find_code_hint)
+            contentDescription = hint; setSingleLine()
+        }
+        val msg = TextView(this).apply {
+            tag = "admin_code_message"; textSize = 16f; isFocusable = true
+        }
+        val col = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.START
+            setPadding(dp(20), dp(8), dp(20), 0)
+        }
+        col.addView(box); col.addView(msg)
+        val dlg = AlertDialog.Builder(this)
+            .setTitle(R.string.admin_find_code)
+            .setView(col)
+            .setPositiveButton(R.string.admin_find_code_go, null)
+            .setNegativeButton(R.string.admin_pick_cancel, null)
+            .create()
+        // الزرار بمعالجه عشان النافذة تفضل مفتوحة والنتيجة تظهر جوّاها.
+        // The button gets its own handler so the window stays open and the answer shows inside it.
+        dlg.setOnShowListener {
+            dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val typed = box.text.toString().trim()
+                if (typed.isEmpty()) { answer(msg, getString(R.string.admin_find_code_empty)); return@setOnClickListener }
+                SubmissionService.backend.adminFindByCode(typed) { r ->
+                    runOnUiThread {
+                        r.fold(
+                            { u ->
+                                val who = u.name.ifBlank { getString(R.string.admin_no_name) }
+                                answer(msg, getString(R.string.admin_find_code_found, typed, who, u.email))
+                            },
+                            { e ->
+                                val code = AdminErrors.code(this, e)
+                                answer(
+                                    msg,
+                                    if (code == AccessCode.NOT_FOUND) getString(R.string.admin_find_code_none, typed)
+                                    else getString(R.string.admin_action_failed, code)
+                                )
+                            }
+                        )
+                    }
+                }
+            }
+        }
+        dlg.show()
+        box.requestFocus()
+    }
+
+    /** سطر جوّه نافذة البحث، ومقروء بالصوت. / A line inside the search window, read aloud. */
+    private fun answer(v: TextView, text: String) {
+        v.text = text
+        v.announceForAccessibility(text)
+    }
+
+    /** نسخ الكود للحافظة عشان الأدمن يبعته للطالب. / Copies a code to the clipboard so the admin can send it. */
+    private fun copyCode(code: String) {
+        try {
+            val cm = getSystemService(android.content.ClipboardManager::class.java)
+            cm?.setPrimaryClip(android.content.ClipData.newPlainText(getString(R.string.code_title), code))
+            say(getString(R.string.admin_code_copied, code))
+        } catch (e: Throwable) {
+            say(getString(R.string.admin_code_copy_failed, AdminErrors.code(this, e)))
+        }
+    }
+
+    /** الحسابات اللي موجودة قبل نظام الأكواد بتتعلم موثّقة من غير كود. */
+    /** The accounts that existed before the code system are marked verified with no code. */
+    private fun backfillVerified() {
+        say(getString(R.string.admin_gen_working))
+        SubmissionService.backend.adminBackfillVerified { r ->
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                r.fold(
+                    { n -> load(getString(R.string.admin_backfill_done, toArabicDigitsOf(n))) },
+                    { e -> say(getString(R.string.admin_gen_failed, AdminErrors.code(this, e))) }
+                )
+            }
+        }
     }
 
     /** The teacher opens one student's file: his lessons, scores, average and last activity.*/
@@ -259,7 +530,7 @@ class AdminActivity : BaseActivity() {
                 r.fold({
                     val who = rq.name.ifBlank { rq.email }
                     load(getString(if (approve) R.string.admin_approved_done else R.string.admin_rejected_done, who))
-                }, { say(getString(R.string.admin_action_failed, failureCode(it))) })
+                }, { say(getString(R.string.admin_action_failed, AdminErrors.code(this, it))) })
             }
         }
     }
@@ -270,7 +541,7 @@ class AdminActivity : BaseActivity() {
                 r.fold({
                     val who = u.name.ifBlank { u.email }
                     load(getString(if (on) R.string.admin_suspended_done else R.string.admin_unsuspended_done, who))
-                }, { say(getString(R.string.admin_action_failed, failureCode(it))) })
+                }, { say(getString(R.string.admin_action_failed, AdminErrors.code(this, it))) })
             }
         }
     }
@@ -283,7 +554,7 @@ class AdminActivity : BaseActivity() {
                 SubmissionService.backend.adminDeleteStudent(u.uid, u.email) { r ->
                     runOnUiThread {
                         r.fold({ load(getString(R.string.admin_deleted_done, who)) },
-                            { say(getString(R.string.admin_action_failed, failureCode(it))) })
+                            { say(getString(R.string.admin_action_failed, AdminErrors.code(this, it))) })
                     }
                 }
             }

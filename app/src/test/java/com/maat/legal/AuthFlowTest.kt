@@ -2,6 +2,7 @@ package com.maat.legal
 
 import android.app.DatePickerDialog
 import android.content.Context
+import android.text.InputType
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
@@ -9,6 +10,7 @@ import android.widget.RadioButton
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.test.core.app.ApplicationProvider
+import com.google.firebase.auth.FirebaseAuthException
 import com.maat.legal.lessons.AccountState
 import com.maat.legal.lessons.FirebaseSubmissionBackend
 import com.maat.legal.lessons.SignedInUser
@@ -53,7 +55,11 @@ class AuthFlowTest {
         ctx.getSharedPreferences("maat_account", Context.MODE_PRIVATE).edit().clear().commit()
         fake.user = null
         fake.accountState = AccountState(false, false, null)
+        fake.signInFailure = null
         entered = false
+        // زرار إظهار الكلمة حالة محفوظة بره الشاشة، فبتترجع مخفية قبل كل اختبار.
+        // The show-password state lives outside the screen, so it is reset to hidden before each test.
+        com.maat.legal.ui.PasswordToggle.set(false)
         SubmissionService.backend = fake
         SubmissionService.onlineOverride = true
         // جوجل من غير خدمات جوجل: المشغّل بيرجع توكن على طول، والمسار اللي بعده هو اللي بيتجرب.
@@ -150,7 +156,7 @@ class AuthFlowTest {
         assertEquals("s@example.com", fake.user?.email)
     }
 
-    @Test fun aGoogleAccountWithoutTheFourCannotEnterUntilTheyAreFilled() {
+    @Test fun aGoogleAccountWithoutItsDetailsCannotEnterUntilTheyAreFilled() {
         fake.googleUser = SignedInUser("u-google", "g@example.com", "حساب جوجل")
         fake.accountState = AccountState(false, false, null, false, "", "", "g@example.com", "", "")
         openSignIn()
@@ -173,21 +179,85 @@ class AuthFlowTest {
         pickBirthdate(2005, 10, 22)
         (viewIn(prompt, "auth_blind") as RadioButton).performClick()
         (viewIn(prompt, "auth_profile_save") as Button).performClick()
+        // الأربعة لوحدهم مش كفاية: المحافظة والجامعة مطلوبين كمان.
+        // The four alone are not enough: the governorate and the university are needed too.
+        assertFalse("من غير المحافظة والجامعة مفيش دخول", entered)
+        val said = (viewIn(prompt, "auth_message") as? TextView)?.text?.toString().orEmpty()
+        assertTrue("والسبب مكتوب: " + said, said.contains("المحافظة"))
 
-        assertTrue(
-            "الأربعة اتجمعوا فدخل: " + ((viewIn(prompt, "auth_message") as? TextView)?.text ?: ""),
-            entered
-        )
+        fun v(tag: String): View? = viewIn(prompt, tag)
+        fun pick(tag: String, index: Int) {
+            (v(tag) as Button).performClick()
+            val chooser = ShadowDialog.getLatestDialog() as android.app.AlertDialog
+            chooser.listView.performItemClick(null, index, chooser.listView.getItemIdAtPosition(index))
+        }
+        pick("auth_profile_governorate", 0)
+        pick("auth_profile_university", 0)
+        (v("auth_profile_save") as Button).performClick()
+
+        assertTrue("الستة اتجمعوا فدخل", entered)
         assertEquals("النوع وتاريخ الميلاد وكفيف اتكتبوا", listOf("male", "2005-11-22", "blind"), fake.savedProfile)
         assertEquals("الاسم من جوجل اتكتب", "حساب جوجل", fake.displayName)
+        assertEquals(
+            "والمحافظة والجامعة والكلية اتكتبوا بنفس مسار التسجيل",
+            listOf(com.maat.legal.data.Governorates.ALL[0], com.maat.legal.data.Universities.GRADUATE, ctx.getString(R.string.faculty_fixed)),
+            fake.savedPlace
+        )
     }
 
-    @Test fun aGoogleAccountThatAlreadyHasTheFourEntersDirectly() {
-        fake.accountState = AccountState(false, false, null, false, "male", "يوسف", "g@example.com", "2005-11-22", "blind")
+    @Test fun aGoogleAccountWithAllItsDetailsEntersDirectly() {
+        fake.accountState = AccountState(
+            false, false, null, false, "male", "يوسف", "g@example.com", "2005-11-22", "blind",
+            "القاهرة", "جامعة القاهرة"
+        )
         openSignIn()
         press("auth_google")
         assertTrue("مستند كامل بيدخل على طول", entered)
         assertNull("مفيش شاشة تكميل", view("auth_profile_save"))
+    }
+
+    /**
+     * الفحص بيتكرر في كل دخول جوجل: حساب ناقص المحافظة مايدخلش، وبعد التكميل بيدخل، والدخول التاني
+     * بيعدي على طول من غير شاشة.
+     *
+     * The check runs on every Google sign-in: an account missing the governorate does not enter, after
+     * completing it does, and the next sign-in goes straight through with no screen.
+     */
+    @Test fun aGoogleAccountWithoutTheGovernorateIsStoppedAndTheNextSignInPasses() {
+        fake.googleUser = SignedInUser("u-google", "g@example.com", "حساب جوجل")
+        // الاسم والنوع وتاريخ الميلاد وكفيف موجودين، والمحافظة والجامعة ناقصين.
+        // The name, gender, birthdate and blind or sighted are there; the governorate and university are not.
+        fake.accountState = AccountState(
+            false, false, null, false, "male", "حساب جوجل", "g@example.com", "2005-11-22", "blind"
+        )
+        openSignIn()
+        press("auth_google")
+        assertFalse("ناقص المحافظة ميفتحش التطبيق", entered)
+        assertNotNull("وشاشة التكميل ظهرت", view("auth_profile_save"))
+
+        val screen = latest()
+        fun v(tag: String): View? = screen.window?.decorView?.findViewWithTag(tag)
+        fun pick(tag: String, index: Int) {
+            (v(tag) as Button).performClick()
+            val chooser = ShadowDialog.getLatestDialog() as android.app.AlertDialog
+            chooser.listView.performItemClick(null, index, chooser.listView.getItemIdAtPosition(index))
+        }
+        pick("auth_profile_governorate", 0)
+        pick("auth_profile_university", 0)
+        (v("auth_profile_save") as Button).performClick()
+        assertTrue("بعد التكميل دخل", entered)
+
+        // الدخول التاني: المستند بقى كامل، فبيعدي على طول.
+        // The second sign-in: the document is complete now, so it goes straight through.
+        fake.accountState = fake.accountState.copy(
+            governorate = com.maat.legal.data.Governorates.ALL[0],
+            university = com.maat.legal.data.Universities.GRADUATE
+        )
+        entered = false
+        openSignIn()
+        press("auth_google")
+        assertTrue("الدخول التاني عدّى", entered)
+        assertNull("من غير شاشة تكميل", view("auth_profile_save"))
     }
 
     @Test fun aFailedGoogleSignInSaysTheReasonAndDoesNotEnter() {
@@ -231,5 +301,156 @@ class AuthFlowTest {
         assertEquals("مفيش سطر مخفي", 3, st.details.size)
         assertTrue("كل قيمة ناقصة بتقول مش محدد: " + st.details.map { it.line }, st.details.all { it.line.endsWith("مش محدد") })
         assertEquals("الاسم الناقص بيتقال برضه", "الاسم: لم يُسجَّل اسم في هذا الحساب.", st.nameLine)
+    }
+
+    @Test fun theSignInFieldsAcceptAutofillFromThePasswordManager() {
+        openSignIn()
+        val email = view("auth_email") as EditText
+        val pass = view("auth_password") as EditText
+        assertEquals("خانة البريد مسموح فيها الملء", View.IMPORTANT_FOR_AUTOFILL_YES, email.importantForAutofill)
+        assertEquals("خانة الكلمة مسموح فيها الملء", View.IMPORTANT_FOR_AUTOFILL_YES, pass.importantForAutofill)
+        assertTrue(
+            "النظام عارف إنها بريد: " + email.autofillHints?.toList(),
+            email.autofillHints?.contains(View.AUTOFILL_HINT_EMAIL_ADDRESS) == true
+        )
+        assertTrue(
+            "النظام عارف إنها كلمة مرور: " + pass.autofillHints?.toList(),
+            pass.autofillHints?.contains(View.AUTOFILL_HINT_PASSWORD) == true
+        )
+        // الملء بيكتب في الخانتين زي المستخدم بالظبط، والدخول بيمشي بالقيم اللي اتملت.
+        // Autofill writes into the two fields exactly as the person would, and sign-in goes with them.
+        email.setText("s@example.com")
+        pass.setText("secret123")
+        press("auth_login_button")
+        assertEquals("الدخول اتبعت بالبريد اللي اتملى", "u-s@example.com", fake.user?.uid)
+        assertTrue("دخل بعد الملء", entered)
+    }
+
+    @Test fun theRegistrationFieldsAcceptAutofillToo() {
+        openSignIn()
+        press("auth_register_open")
+        val name = view("auth_name") as EditText
+        val email = view("auth_email") as EditText
+        val pass = view("auth_password") as EditText
+        assertTrue(
+            "الاسم بيتقبل الملء كاسم: " + name.autofillHints?.toList(),
+            name.autofillHints?.contains(View.AUTOFILL_HINT_NAME) == true
+        )
+        assertTrue(
+            "البريد بيتقبل الملء: " + email.autofillHints?.toList(),
+            email.autofillHints?.contains(View.AUTOFILL_HINT_EMAIL_ADDRESS) == true
+        )
+        assertTrue(
+            "الكلمة بتتقبل الملء: " + pass.autofillHints?.toList(),
+            pass.autofillHints?.contains(View.AUTOFILL_HINT_PASSWORD) == true
+        )
+        assertEquals("كل خانات التسجيل مسموح فيها الملء", View.IMPORTANT_FOR_AUTOFILL_YES, pass.importantForAutofill)
+    }
+
+    @Test fun aFailedSignInShowsTheRealCodeAndTheReason() {
+        fake.signInFailure = FirebaseAuthException(
+            "ERROR_WRONG_PASSWORD",
+            "The password is invalid or the user does not have a password."
+        )
+        openSignIn()
+        type("auth_email", "s@example.com")
+        type("auth_password", "typed-by-hand")
+        press("auth_login_button")
+        val m = message()
+        assertTrue("الكود الحقيقي ظاهر: $m", m.contains("ERROR_WRONG_PASSWORD"))
+        assertTrue("وبيقول إن الحساب ممكن يكون معمول بجوجل: $m", m.contains("جوجل"))
+        assertFalse("ومش دخل", entered)
+    }
+
+    @Test fun anUnknownCodeStillReachesTheScreenWithItsText() {
+        fake.signInFailure = FirebaseAuthException("ERROR_SOMETHING_NEW", "the server said no")
+        openSignIn()
+        type("auth_email", "s@example.com")
+        type("auth_password", "x")
+        press("auth_login_button")
+        val m = message()
+        assertTrue("الكود الغريب ظاهر زي ما هو: $m", m.contains("ERROR_SOMETHING_NEW"))
+        assertTrue("ونص الاستثناء جنبه: $m", m.contains("the server said no"))
+    }
+
+    @Test fun signingInWithAStudentCodeFindsItsAddressFirst() {
+        openSignIn()
+        type("auth_email", "MAAT-AAAA-2222")
+        type("auth_password", "secret123")
+        press("auth_login_button")
+        assertEquals("الكود اتحوّل لإيميل صاحبه قبل الدخول", "u-s@example.com", fake.user?.uid)
+        assertTrue("ودخل", entered)
+    }
+
+    @Test fun theFieldTakesAnAddressWithoutLookingAnythingUp() {
+        openSignIn()
+        type("auth_email", "n@example.com")
+        type("auth_password", "secret123")
+        press("auth_login_button")
+        assertEquals("الإيميل دخل زي ما هو", "u-n@example.com", fake.user?.uid)
+        assertTrue("ودخل", entered)
+    }
+
+    @Test fun anUnknownStudentCodeSaysSoWithItsCode() {
+        openSignIn()
+        type("auth_email", "MAAT-ZZZZ-9999")
+        type("auth_password", "secret123")
+        press("auth_login_button")
+        val m = message()
+        assertTrue("بيقول مفيش كود طالب: $m", m.contains("مفيش كود طالب"))
+        assertTrue("وبكوده الحقيقي: $m", m.contains("CODE_NOT_FOUND"))
+        assertFalse("ومش دخل", entered)
+    }
+
+    @Test fun forgotPasswordSendsTheResetToTheTypedAddress() {
+        openSignIn()
+        press("auth_forgot")
+        val dlg = latest() as androidx.appcompat.app.AlertDialog
+        (view("auth_reset_email") as EditText).setText("s@example.com")
+        dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick()
+        assertEquals("الرابط اتبعت على البريد المكتوب", "s@example.com", fake.resetSent)
+        assertFalse("والنافذة قفلت بعد الإرسال", dlg.isShowing)
+    }
+
+    @Test fun aMissingAddressInTheResetWindowKeepsItOpen() {
+        openSignIn()
+        press("auth_forgot")
+        val dlg = latest() as androidx.appcompat.app.AlertDialog
+        (view("auth_reset_email") as EditText).setText("")
+        dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick()
+        assertNull("مفيش رابط اتبعت", fake.resetSent)
+        assertTrue("والنافذة لسه مفتوحة", dlg.isShowing)
+    }
+
+    @Test fun thePasswordStartsHiddenAndTheButtonFlipsItOnBothScreens() {
+        openSignIn()
+        val pass = view("auth_password") as EditText
+        val toggle = view("auth_password_toggle") as Button
+        assertEquals("الكلمة مخفية في الأول", "إخفاء كلمة المرور", toggle.text.toString())
+        assertTrue(
+            "ونوع الخانة مخفي",
+            pass.inputType == (InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
+        )
+        toggle.performClick()
+        assertEquals("الزرار بقى بيقول إخفاء", "إظهار كلمة المرور", toggle.text.toString())
+        assertTrue(
+            "ونوع الخانة بقى ظاهر",
+            pass.inputType == (InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD)
+        )
+        // الشاشة بتتبني تاني: الحالة مش بتتنسى.
+        // The screen is built again: the state is not forgotten.
+        openSignIn()
+        assertEquals(
+            "الحالة فضلت زي ما هي بعد إعادة البناء",
+            "إظهار كلمة المرور",
+            (view("auth_password_toggle") as Button).text.toString()
+        )
+        // ونفس الزرار في شاشة التسجيل، وبيبدّل نفس الحالة.
+        // The same button is on the registration screen, and it flips the same state.
+        press("auth_register_open")
+        val reg = view("auth_password_toggle") as Button
+        assertEquals("زرار التسجيل بيقول الحالة الحالية", "إظهار كلمة المرور", reg.text.toString())
+        reg.performClick()
+        assertEquals("والضغط بيرجّعها مخفية", "إخفاء كلمة المرور", reg.text.toString())
     }
 }

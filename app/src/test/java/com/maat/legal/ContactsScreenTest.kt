@@ -109,12 +109,12 @@ class ContactsFake(user: SignedInUser?) : FakeBackend(user) {
 }
 
 /**
- * قسم تواصل الطلاب: طلب الصداقة بيتقبل أو بيترفض لصاحبه، والبحث بيرشّح، والمتابعة بتتقفل من كارت
- * صاحبها، والدليل مقفول لحد ما الطالب يفتحه بنفسه.
+ * قسم تواصل المعلمين: طلب الصداقة بيتقبل أو بيترفض لصاحبه، والبحث بيرشّح، والمتابعة بتتقفل من كارت
+ * صاحبها، والدليل بقى دليل معلمين: المعلم بس هو اللي بينشر كارت وبيشوف السويتش.
  *
- * The student-contact section: a friend request is accepted or rejected for the right person, the
- * search narrows the list, a follow ends from its own person's card, and the directory stays off
- * until the student turns it on.
+ * The teachers-contact section: a friend request is accepted or rejected for the right person, the
+ * search narrows the list, a follow ends from its own person's card, and the directory is a
+ * teachers' directory now: only a teacher publishes a card and sees the switch.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "ar-rEG-w360dp-h800dp-xxhdpi")
@@ -172,16 +172,32 @@ class ContactsScreenTest {
         assertFalse("she is no longer followed", "s5" in fake.follows)
     }
 
-    @Test fun aFriendRequestIsSentFromTheSearchResults() {
-        // النتايج في آخر الشاشة، فبننزل لها الأول قبل ما ندوس.
-        // The results sit at the bottom, so the test scrolls to them before clicking.
-        compose.onNodeWithTag("contact_add_0").performScrollTo().performClick()
-        assertEquals("a request went to the searched student", listOf("s4"), fake.requests)
+    @Test fun theSearchRowSendsAMessageAndOffersNothingElse() {
+        // كل صف في دليل المعلمين فيه «مراسلة» بس: مفيش طلب صداقة ولا متابعة.
+        // Every row in the teachers' directory has "message" only: no friend request, no follow.
+        compose.onNodeWithTag("contact_message_0").assertExists()
+        compose.onNodeWithTag("contact_add_0").assertDoesNotExist()
+        compose.onNodeWithTag("contact_follow_0").assertDoesNotExist()
+        // والنقر بيفتح محادثة، مش بيبعت طلب صداقة.
+        // The click opens a conversation; it sends no friend request.
+        compose.onNodeWithTag("contact_message_0").performScrollTo().performClick()
+        val started = org.robolectric.Shadows.shadowOf(compose.activity).nextStartedActivity
+        assertEquals(
+            "the conversation opened for the teacher in that row",
+            com.maat.legal.ui.MessagesActivity::class.java.name,
+            started?.component?.className
+        )
+        assertTrue("no friend request went out", fake.requests.isEmpty())
     }
 
-    @Test fun followingStartsFromTheSearchResults() {
-        compose.onNodeWithTag("contact_follow_0").performScrollTo().performClick()
-        assertEquals("followed the searched student", listOf("s4"), fake.followed)
+    @Test fun aStudentPublishesNoCardAndHasNoSwitch() {
+        // الدكتور قرر إن الدليل دليل معلمين: الطالب مابينشرش كارت، وكرته القديمة بتتشال أول ما يفتح،
+        // ومفيش سويتش ظهور في شاشته.
+        // The doctor decided the directory is a teachers' directory: a student publishes no card, an
+        // old card is removed on open, and there is no listing switch on their screen.
+        assertTrue("a student published nothing", fake.published.isEmpty())
+        assertEquals("the old student card came down", listOf("s1"), fake.removed)
+        compose.onNodeWithTag("contact_listed").assertDoesNotExist()
     }
 
     @Test fun theSearchNarrowsTheResults() {
@@ -197,13 +213,19 @@ class ContactsScreenTest {
         compose.onNodeWithTag("contact_empty").assertExists()
     }
 
-    @Test fun theCardGoesUpOnOpenAndTheStudentCanTakeItDown() {
-        // قرار الدكتور في ٢٩: البطاقة بتتنشر تلقائيًا (الاسم والكلية والجامعة بس) والطالب يقدر يشيلها.
-        // The doctor's v29 decision: the card is published on open (name, faculty, university only),
-        // and the student can take it down.
-        assertEquals("my card went up on open", listOf("s1"), fake.published)
+    @Test fun theTeacherCardGoesUpOnOpenAndComesDownFromTheSwitch() {
+        // المعلم هو الوحيد اللي ليه كارت وسويتش. الدور بيتقري من الكاش عند الفتح، فبنحطه وبعيد الفتح.
+        // A teacher is the only one with a card and a switch. The role is read from the cache at open,
+        // so the test sets it and reopens the screen.
+        ctx.getSharedPreferences("maat_account", Context.MODE_PRIVATE).edit()
+            .putBoolean("teacher_s@example.com", true).commit()
+        compose.activityRule.scenario.recreate()
+        assertEquals("the teacher card went up on open", listOf("s1"), fake.published)
         compose.onNodeWithTag("contact_listed").assertExists()
 
+        // بنصفّر المسجّل بعد الفتح عشان نشوف أثر السويتش لوحده.
+        // The record is cleared after the open so the switch's own effect is visible.
+        fake.removed.clear()
         compose.onNodeWithTag("contact_listed").performClick()
         assertEquals("my card came down", listOf("s1"), fake.removed)
         assertFalse(SettingsStore.listedInDirectory(ctx))

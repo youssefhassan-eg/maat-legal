@@ -15,7 +15,7 @@ android {
         targetSdk = 36
         // رقم الإصدار هو المصدر الوحيد، والاسم بيتولد منه فمش ممكن يتفرقوا.
         // The version code is the only source; the name is derived from it so they cannot drift.
-        versionCode = 31
+        versionCode = 32
         versionName = "0.1." + versionCode
 
         // إيميلات مالكي التطبيق (مفصولة بفواصل) بتيجي من متغيّر في المستودع، عشان حساباتهم تبان
@@ -178,9 +178,6 @@ dependencies {
     implementation("com.google.android.gms:play-services-auth:21.3.0")
     implementation("com.google.firebase:firebase-firestore-ktx")
     implementation("com.google.firebase:firebase-messaging-ktx")
-    // Firebase AI Logic: النداء على Gemini بيعدي على الخدمة، والمفتاح مش في الكود.
-    // Firebase AI Logic: the Gemini call goes through the service, and no key sits in the code.
-    implementation("com.google.firebase:firebase-ai:16.2.0")
     // App Check: التوكن بيتبعت مع كل نداء للخدمة، وقيمته بتجيله من البناء مش من الكود.
     // App Check: the token rides with every service call, and its value comes from the build, not the code.
     implementation("com.google.firebase:firebase-appcheck")

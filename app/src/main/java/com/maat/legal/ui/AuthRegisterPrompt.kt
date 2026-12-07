@@ -14,6 +14,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.maat.legal.R
 import com.maat.legal.data.Governorates
+import com.maat.legal.util.Autofill
 import com.maat.legal.data.SettingsStore
 import com.maat.legal.data.Universities
 import com.maat.legal.lessons.SignedInUser
@@ -38,6 +39,8 @@ object AuthRegisterPrompt {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
             minHeight = dp(56)
             setText(nameValue)
+            // خانة الاسم بتتقبل الملء كاسم شخص. / The name field fills as a person's name.
+            Autofill.name(this)
         }
         val genderLabel = TextView(activity).apply {
             text = activity.getString(R.string.auth_gender); setTextAppearance(R.style.Maat_Body)
@@ -159,6 +162,23 @@ object AuthRegisterPrompt {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
             minHeight = dp(56); layoutDirection = View.LAYOUT_DIRECTION_LTR; gravity = Gravity.START
         }
+        // خانة البريد وخانة الكلمة بيتقبلوا الملء، والاسم جوه `ProfileFields` فوق.
+        // The address and the password accept autofill here, and the name does inside `ProfileFields`.
+        Autofill.email(email)
+        Autofill.password(pass)
+        // زرار إظهار وإخفاء الكلمة جنب الخانة، ووصفه بيتغير مع الحالة.
+        // The show/hide button sits beside the field, and its description follows the state.
+        val passToggle = Button(activity).apply {
+            tag = "auth_password_toggle"; minHeight = dp(56); minWidth = dp(56)
+        }
+        PasswordToggle.attach(activity, pass, passToggle)
+        val passRow = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        passRow.addView(pass, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        passRow.addView(passToggle, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         val fields = ProfileFields(activity, { v: Int -> dp(v) }, "")
         val msg = TextView(activity).apply {
             tag = "auth_message"; setTextAppearance(R.style.Maat_Body)
@@ -220,7 +240,7 @@ object AuthRegisterPrompt {
             tag = "auth_back_to_login"; text = activity.getString(R.string.auth_back_to_login)
             contentDescription = text; minHeight = dp(56)
         }
-        col.addView(intro); col.addView(email); col.addView(pass)
+        col.addView(intro); col.addView(email); col.addView(passRow)
         for (v in fields.views()) col.addView(v)
         col.addView(govButton); col.addView(uniButton); col.addView(facultyLine)
         col.addView(msg); col.addView(create); col.addView(back)
@@ -299,12 +319,14 @@ object AuthRegisterPrompt {
     }
 
     /**
-     * حساب جوجل بيدخل من غير الأربعة، والشاشة دي بتجمعهم قبل ما التطبيق يفتح: النوع مستخدم في كل
-     * نص موجّه للمستخدم، وتاريخ الميلاد وكفيف أو مبصر جزء من ملفه.
+     * حساب جوجل بيدخل من غير الستة، والشاشة دي بتجمعهم قبل ما التطبيق يفتح: النوع مستخدم في كل نص
+     * موجّه للمستخدم، وتاريخ الميلاد وكفيف أو مبصر جزء من ملفه، والمحافظة والجامعة زي التسجيل
+     * بالبريد بالظبط، والكلية نص ثابت.
      *
-     * A Google account signs in without the four, and this screen collects them before the app opens:
-     * the gender drives every string addressed to the user, and the birthdate and blind or sighted are
-     * part of the file.
+     * A Google account signs in without the six, and this screen collects them before the app opens:
+     * the gender drives every string addressed to the user, the birthdate and blind or sighted are
+     * part of the file, and the governorate and the university are exactly as in email registration,
+     * with the faculty as a fixed label.
      */
     fun showProfile(activity: AppCompatActivity, user: SignedInUser, onSignedIn: () -> Unit) {
         val density = activity.resources.displayMetrics.density
@@ -326,8 +348,57 @@ object AuthRegisterPrompt {
             tag = "auth_profile_save"; text = activity.getString(R.string.auth_profile_save)
             contentDescription = text; minHeight = dp(56)
         }
+        // المحافظة والجامعة زي شاشة التسجيل بالظبط: الكلية نص ثابت، والجامعة بتتبع المحافظة.
+        // The governorate and the university exactly as on the registration screen: the faculty is a
+        // fixed label, and the university follows the governorate.
+        var governorate = ""
+        var university = ""
+        val facultyFixed = activity.getString(R.string.faculty_fixed)
+        val govButton = Button(activity).apply {
+            tag = "auth_profile_governorate"; text = activity.getString(R.string.auth_pick_governorate)
+            contentDescription = text; minHeight = dp(56)
+        }
+        val uniButton = Button(activity).apply {
+            tag = "auth_profile_university"; text = activity.getString(R.string.auth_pick_university)
+            contentDescription = text; minHeight = dp(56)
+        }
+        val facultyLine = TextView(activity).apply {
+            tag = "auth_profile_faculty"; text = activity.getString(R.string.auth_faculty_line, facultyFixed)
+            setTextAppearance(R.style.Maat_Body); isFocusable = true; contentDescription = text
+        }
+        govButton.setOnClickListener {
+            choose(activity, activity.getString(R.string.settings_governorate_heading), Governorates.ALL, governorate) { chosen ->
+                governorate = chosen
+                govButton.text = chosen
+                govButton.contentDescription = chosen
+                // الجامعة بتتبع المحافظة: جامعة من محافظة تانية بتتشال معاها.
+                // The university follows the governorate: one outside it is dropped with it.
+                val u = Universities.named(university)
+                if (u != null && u.governorate != chosen) {
+                    university = ""
+                    uniButton.text = activity.getString(R.string.auth_pick_university)
+                    uniButton.contentDescription = uniButton.text
+                }
+            }
+        }
+        uniButton.setOnClickListener {
+            if (governorate.isEmpty()) {
+                AuthPrompt.say(activity, msg, activity.getString(R.string.auth_pick_governorate_first))
+                return@setOnClickListener
+            }
+            // «خريج» أول اختيار في نفس قايمة جامعات المحافظة، زي شاشة التسجيل.
+            // "Graduate" is the first choice in the same list of the governorate's universities, as on
+            // the registration screen.
+            val list = listOf(Universities.GRADUATE) + Universities.inGovernorate(governorate).map { it.name }
+            choose(activity, activity.getString(R.string.settings_university_heading), list, university) { chosen ->
+                university = chosen
+                uniButton.text = chosen
+                uniButton.contentDescription = chosen
+            }
+        }
         col.addView(intro)
         for (v in fields.views()) col.addView(v)
+        col.addView(govButton); col.addView(uniButton); col.addView(facultyLine)
         col.addView(msg); col.addView(save)
         val dlg = AlertDialog.Builder(activity)
             .setTitle(R.string.auth_profile_title)
@@ -340,6 +411,12 @@ object AuthRegisterPrompt {
             if (!fields.complete()) {
                 AuthPrompt.say(activity, msg, activity.getString(R.string.auth_need_all_profile)); return@setOnClickListener
             }
+            // المحافظة والجامعة جزء من الحساب دلوقتي، فمفيش دخول من غيرهم.
+            // The governorate and the university are part of the account now, so there is no entry
+            // without them.
+            if (governorate.isEmpty() || university.isEmpty()) {
+                AuthPrompt.say(activity, msg, activity.getString(R.string.auth_need_study)); return@setOnClickListener
+            }
             if (!SubmissionService.isOnline(activity)) {
                 AuthPrompt.say(activity, msg, activity.getString(R.string.auth_need_network)); return@setOnClickListener
             }
@@ -348,12 +425,38 @@ object AuthRegisterPrompt {
             val backend = SubmissionService.backend
             backend.setDisplayName(fields.name()) {
                 backend.saveProfile(fields.gender(), fields.birth, fields.sight()) { saved ->
-                    activity.runOnUiThread {
-                        save.isEnabled = true
-                        saved.fold(
-                            { AuthPrompt.finish(activity, dlg, onSignedIn) },
-                            { t -> AuthPrompt.say(activity, msg, AuthMessages.describe(activity, t)) }
-                        )
+                    val bad = saved.exceptionOrNull()
+                    if (bad != null) {
+                        activity.runOnUiThread {
+                            save.isEnabled = true
+                            AuthPrompt.say(activity, msg, AuthMessages.describe(activity, bad))
+                        }
+                        return@saveProfile
+                    }
+                    // المحافظة والجامعة بيتكتبوا على المستند زي التسجيل بالبريد، والكلية ثابتة.
+                    // The governorate and the university go on the document as in email registration,
+                    // and the faculty is fixed.
+                    backend.saveStudyPlace(governorate, university, facultyFixed) { place ->
+                        activity.runOnUiThread {
+                            save.isEnabled = true
+                            val fail = place.exceptionOrNull()
+                            if (fail != null) {
+                                AuthPrompt.say(activity, msg, AuthMessages.describe(activity, fail))
+                            } else {
+                                // ونفس القيم على الجهاز، عشان الدليل وملف الطالب يقرأوها.
+                                // The same values on the device, so the directory and the student file
+                                // read them.
+                                SettingsStore.saveLocal(
+                                    activity,
+                                    SettingsStore.load(activity).copy(
+                                        governorate = governorate,
+                                        university = university,
+                                        faculty = facultyFixed
+                                    )
+                                )
+                                AuthPrompt.finish(activity, dlg, onSignedIn)
+                            }
+                        }
                     }
                 }
             }

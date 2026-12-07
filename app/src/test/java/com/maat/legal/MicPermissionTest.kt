@@ -128,7 +128,8 @@ class MicPermissionTest {
 
     @Test fun everyScreenThatUsesTheMicrophoneGoesThroughTheSamePermission() {
         // المسجّل والبحث بالصوت بس هما اللي بيفتحوا الميكروفون، والاتنين بيسألوا.
-        // Only the recorder and voice search open the microphone, and both ask first.
+        // Only the recorder and voice search open the microphone, and both ask first. The assistant
+        // screen is gone, so it is not in the list any more.
         val src = java.io.File("src/main/java/com/maat/legal")
         val users = src.walkTopDown().filter { it.extension == "kt" }
             .filter { f ->
@@ -137,7 +138,7 @@ class MicPermissionTest {
             }.map { it.name }.toSet()
         assertEquals(
             "only the capture class and the two voice screens touch the microphone: " + users,
-            setOf("Recording.kt", "MainActivity.kt", "AiChatActivity.kt"),
+            setOf("Recording.kt", "MainActivity.kt"),
             users
         )
         // والمسجّل بيسأل قبل ما ينادي على الالتقاط، والبحث بالصوت بيسأل قبل ما يفتح الميكروفون.
@@ -147,9 +148,9 @@ class MicPermissionTest {
         assertTrue(rec.contains("MicPermission.granted") || rec.contains("checkSelfPermission(Manifest.permission.RECORD_AUDIO)"))
         val main = java.io.File("src/main/java/com/maat/legal/MainActivity.kt").readText()
         assertTrue(main.contains("MicPermission.granted(this)"))
-        // شاشة المساعد بقت بتفتح ميكروفون الكلام كمان، وبرضه عن طريق نفس الإذن.
-        // The assistant screen opens the speech microphone too, also through the same permission.
-        val chat = java.io.File("src/main/java/com/maat/legal/ui/AiChatActivity.kt").readText()
-        assertTrue("the assistant asks before it opens the microphone", chat.contains("MicPermission.granted"))
+        // ومفيش شاشة تالتة بتفتح الميكروفون من غير الإذن: القايمة اللي فوق هي كل الملفات اللي
+        // بتلمس الالتقاط، والاتنين اللي فيها بيسألوا.
+        // And no third screen opens the microphone without the permission: the list above is every
+        // file that touches capture, and both of them ask.
     }
 }

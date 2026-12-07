@@ -1,6 +1,10 @@
 # بيبعت إشعار تحديث بعد ما الإصدار يتنشر. لو السر مش موجود، الخطوة بتتخطى وبتقول كده، والبناء مش بيفشل.
+# الإرسال التلقائي بقى جوه android.yml في نفس الجوب بعد الرفع، لأن إصدار بيتعمل بتوكن GitHub مايشغّلش
+# الـworkflow ده. الملف ده فضل لإعادة الإرسال يدوي من workflow_dispatch.
 # Sends the update notification after a release is published. With no secret the step skips,
-# says so in the log, and the release build does not fail.
+# says so in the log, and the release build does not fail. The automatic send now happens inside
+# android.yml in the same job after the upload, because a release created with the GitHub token does
+# not start this workflow. This file stays for a manual re-send from workflow_dispatch.
 name: Notify the app about a new release
 
 on:
