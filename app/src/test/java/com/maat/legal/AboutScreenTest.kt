@@ -23,8 +23,12 @@ class AboutScreenTest {
     @get:Rule val rule = createAndroidComposeRule<com.maat.legal.ui.AboutActivity>()
 
     @Test fun showsEverySectionAndTheBuildVersion() {
+        // عنوان الشاشة مش في القايمة دي عن قصد: بقى في الشريط العلوي، وبنختبره تحت لوحده
+        // إنه بيظهر مرة واحدة بس.
+        // The screen title is deliberately not in this list: it lives in the top bar now, and it is
+        // checked below on its own, that it shows exactly once.
         val texts = listOf(
-            R.string.about_screen_title, R.string.about_app_tagline,
+            R.string.about_app_tagline,
             R.string.about_what_h, R.string.about_idea_h, R.string.about_who_h,
             R.string.about_access_h, R.string.about_story_h, R.string.about_credit_h,
             R.string.about_content_h, R.string.about_rulings_h
@@ -32,6 +36,9 @@ class AboutScreenTest {
         // Exists, not displayed: sections below the fold are still in the semantics tree,
         // and that tree is what TalkBack reads.
         for (t in texts) rule.onNodeWithText(t).assertExists()
+        // العنوان في الشريط العلوي مرة واحدة، مش في الشريط وفي المحتوى.
+        // The title in the top bar, once — not in the bar and again in the content.
+        rule.onAllNodesWithText(rule.activity.getString(R.string.about_screen_title)).assertCountEquals(1)
         val version = rule.activity.getString(
             R.string.about_version_b, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toString()
         )

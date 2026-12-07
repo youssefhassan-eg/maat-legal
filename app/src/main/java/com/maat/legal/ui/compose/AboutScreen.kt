@@ -50,7 +50,11 @@ fun AboutScreen(versionText: String, onOpen: (String) -> Unit) {
             .verticalScroll(rememberScrollState())
             .padding(24.dp)
     ) {
-        Heading(stringResource(R.string.about_screen_title))
+        // عنوان الشاشة بقى في الشريط العلوي على نفس التركيب، فمش بيتكرر جوه المحتوى —
+        // قبل كده كان بيتقري مرتين على قارئ الشاشة: مرة في الشريط ومرة كعنوان في المحتوى.
+        // The screen title now lives in the top bar on the same composition, so it is not
+        // repeated in the content — it used to be read twice: once in the bar, once as a
+        // content heading.
         // العالمة في وسط أعلى الشاشة: لوحة 96×96 بنصف قطر 26 وتدرّج 158 درجة من D8B463 لـA8852B،
         // والعالمة بيضاء بعرض 26 من غير ظل، وتحتها سطر الإصدار 13 بلون A9A395 بمسافة 14.
         // لا سطر اسم بعد.
