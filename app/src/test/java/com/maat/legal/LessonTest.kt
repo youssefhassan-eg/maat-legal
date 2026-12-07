@@ -83,6 +83,46 @@ open class FakeBackend(var user: SignedInUser? = null) : SubmissionBackend {
         val d = docs[SubmissionPayload.docId(user.uid, lessonId)]
         done(Result.success(d?.let { RemoteSubmission(it["essay"] as? String, it["feedback"] as? String) }))
     }
+
+    // الباك إند بقى صارم: مفيش ميثود كتابة ليها ديفولت، والقراءة اللي مش متعملة بترجع فشل واضح.
+    // الفيك ده بيعمل الاتنين، وبيرجّع نفس اللي كانت الديفولت بترجعه بالظبط، فمفيش اختبار بيتغير.
+    // The backend is strict now: no write has a default, and a read that is not implemented comes
+    // back as a clear failure. This fake implements both and returns exactly what the defaults used
+    // to return, so no test changes behaviour.
+    override fun setDisplayName(name: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    override fun registerUser(user: SignedInUser, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    override fun saveProfile(gender: String, birthdate: String, blind: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    override fun saveStudyPlace(governorate: String, university: String, faculty: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    override fun requestTeacher(user: SignedInUser, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    override fun sendMessage(m: TeacherMessage, done: (Result<String>) -> Unit) { done(Result.success(m.threadId.ifEmpty { m.id })) }
+    override fun publishDirectoryCard(user: SignedInUser, faculty: String, university: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    override fun removeDirectoryCard(uid: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    override fun sendFriendRequest(fromUid: String, toUid: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    override fun respondToConnection(id: String, accept: Boolean, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    override fun setFollowing(followerUid: String, followeeUid: String, following: Boolean, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    override fun markMessageRead(id: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    override fun adminDecide(req: TeacherRequest, approve: Boolean, adminEmail: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    override fun adminSetSuspended(uid: String, suspended: Boolean, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    override fun adminDeleteStudent(uid: String, email: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    override fun createAssignment(a: Assignment, teacherEmail: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    override fun deleteAssignment(id: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    override fun markAssignmentDone(a: Assignment, user: SignedInUser, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    override fun saveUserSettings(user: SignedInUser, values: Map<String, Any>, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    override fun deleteLecture(id: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    override fun submitErrorReport(fields: Map<String, Any>, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+
+    override fun listMySubmissions(user: SignedInUser, done: (Result<List<SubmissionRow>>) -> Unit) { done(Result.success(emptyList())) }
+    override fun fetchAccount(user: SignedInUser, done: (Result<AccountState>) -> Unit) { done(Result.success(AccountState(false, false, null))) }
+    override fun adminListUsers(done: (Result<List<UserRow>>) -> Unit) { done(Result.success(emptyList())) }
+    override fun adminListTeacherEmails(done: (Result<Set<String>>) -> Unit) { done(Result.success(emptySet())) }
+    override fun adminListRequests(done: (Result<List<TeacherRequest>>) -> Unit) { done(Result.success(emptyList())) }
+    override fun listDirectory(done: (Result<List<StudentCard>>) -> Unit) { done(Result.success(emptyList())) }
+    override fun listAssignments(done: (Result<List<Assignment>>) -> Unit) { done(Result.success(emptyList())) }
+    override fun listMyAssignments(user: SignedInUser, done: (Result<List<Assignment>>) -> Unit) { done(Result.success(emptyList())) }
+    override fun listMyDone(user: SignedInUser, done: (Result<Set<String>>) -> Unit) { done(Result.success(emptySet())) }
+    override fun listAllDone(done: (Result<Set<String>>) -> Unit) { done(Result.success(emptySet())) }
+    override fun getUserSettings(user: SignedInUser, done: (Result<Map<String, Any>?>) -> Unit) { done(Result.success(null)) }
+    override fun listLectures(done: (Result<List<Lecture>>) -> Unit) { done(Result.success(emptyList())) }
 }
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "ar-rEG-w360dp-h800dp-xxhdpi")

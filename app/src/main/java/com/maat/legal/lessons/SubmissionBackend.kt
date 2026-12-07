@@ -200,6 +200,23 @@ data class RemoteSubmission(val essay: String?, val feedback: String?)
 
 /** Everything the lesson screen needs from the cloud. All calls are asynchronous and never throw. */
 interface SubmissionBackend {
+
+    /**
+     * ميثود قراءة مش متعملة في الباك إند بترجع فشل واضح بكود، مش نجاح فاضي. النجاح الفاضي كان
+     * بيخلي الشاشة تقول «مفيش حاجة» وهي أصلًا مش عارفة تسأل.
+     *
+     * A read the backend does not implement comes back as a clear failure with a code, never as an
+     * empty success. An empty success made the screen say "nothing here" when it had not been able
+     * to ask at all.
+     */
+    fun <T> noBackend(done: (Result<T>) -> Unit) {
+        done(Result.failure(UnsupportedOperationException(NO_BACKEND)))
+    }
+
+    companion object {
+        /** كود الفشل اللي بيتعرض على الشاشة وسجل الأخطاء. / The failure code the screen and log show. */
+        const val NO_BACKEND = "NO_BACKEND"
+    }
     fun currentUser(): SignedInUser?
     fun signIn(email: String, password: String, done: (Result<SignedInUser>) -> Unit)
     fun signUp(email: String, password: String, done: (Result<SignedInUser>) -> Unit)
@@ -220,27 +237,25 @@ interface SubmissionBackend {
      * The user's own submissions, with the teacher's note and the essay grade: the material the
      * student's notifications page shows.
      */
-    fun listMySubmissions(user: SignedInUser, done: (Result<List<SubmissionRow>>) -> Unit) {
-        done(Result.success(emptyList()))
-    }
+    fun listMySubmissions(user: SignedInUser, done: (Result<List<SubmissionRow>>) -> Unit) = noBackend(done)
 
     fun listSubmissions(done: (Result<List<SubmissionRow>>) -> Unit)
     /** Sets the account display name. */
-    fun setDisplayName(name: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    fun setDisplayName(name: String, done: (Result<Unit>) -> Unit)
     /** Writes this account into the users collection (created on first call, last-seen and name afterwards). */
-    fun registerUser(user: SignedInUser, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    fun registerUser(user: SignedInUser, done: (Result<Unit>) -> Unit)
     /** بيكتب النوع وتاريخ الميلاد وكفيف/مبصر على مستند المستخدم. */
     /** Writes gender, birthdate and blind/sighted onto the user's document. */
-    fun saveProfile(gender: String, birthdate: String, blind: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    fun saveProfile(gender: String, birthdate: String, blind: String, done: (Result<Unit>) -> Unit)
     /** بيكتب المحافظة والجامعة والكلية على مستند المستخدم علشان تظهر في ملف الطالب. */
     /** Writes governorate, university and faculty onto the user's document so they show in the student file. */
-    fun saveStudyPlace(governorate: String, university: String, faculty: String, done:(Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    fun saveStudyPlace(governorate: String, university: String, faculty: String, done:(Result<Unit>) -> Unit)
     /** Suspended flag, teacher approval and teacher-request state for the signed-in account.*/
-    fun fetchAccount(user: SignedInUser, done: (Result<AccountState>) -> Unit) { done(Result.success(AccountState(false, false, null))) }
+    fun fetchAccount(user: SignedInUser, done: (Result<AccountState>) -> Unit) = noBackend(done)
     /** Files a pending teacher request for the signed-in account. */
-    fun requestTeacher(user: SignedInUser, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    fun requestTeacher(user: SignedInUser, done: (Result<Unit>) -> Unit)
     /** Admin only (enforced by the rules): every registered student. */
-    fun adminListUsers(done: (Result<List<UserRow>>) -> Unit) { done(Result.success(emptyList())) }
+    fun adminListUsers(done: (Result<List<UserRow>>) -> Unit) = noBackend(done)
     /**
      * الأدمن بس، ومستمع مش قراءة مرة واحدة: كل تغيير في المجموعة بيوصل لوحده.
      * بيرجّع دالة بتفصل المستمع. الافتراضي بيقرا مرة واحدة ويسلّم، وبعدها مفيش تحديث.
@@ -267,9 +282,9 @@ interface SubmissionBackend {
      * Admin only: the approved teacher emails. The role comes from the teachers documents, not
      * from the student's own record.
      */
-    fun adminListTeacherEmails(done: (Result<Set<String>>) -> Unit) { done(Result.success(emptySet())) }
+    fun adminListTeacherEmails(done: (Result<Set<String>>) -> Unit) = noBackend(done)
     /** Admin only: pending teacher requests. */
-    fun adminListRequests(done: (Result<List<TeacherRequest>>) -> Unit) { done(Result.success(emptyList())) }
+    fun adminListRequests(done: (Result<List<TeacherRequest>>) -> Unit) = noBackend(done)
 
     /**
      * بيبعت رسالة، ويرجّع رقم المحادثة اللي بقت موجودة. أول رسالة بتفتح محادثة جديدة، والرد
@@ -277,71 +292,74 @@ interface SubmissionBackend {
      * Sends a message and returns the conversation it landed in: the first message opens a new
      * conversation, and a reply carries the same conversation id.
      */
-    fun sendMessage(m: TeacherMessage, done: (Result<String>) -> Unit) {
-        done(Result.success(m.threadId.ifEmpty { m.id }))
-    }
+    fun sendMessage(m: TeacherMessage, done: (Result<String>) -> Unit)
 
     /**
      * كل رسائل المستخدم، اللي بعتها واللي جاتله، أول بأول. بيرجّع دالة بتوقف الاستماع.
      * Every message the user sent or received, oldest first. Returns a function that stops listening.
      */
-    fun watchMyMessages(user: SignedInUser, teacherInbox: Boolean, onData:(Result<List<TeacherMessage>>) -> Unit): () -> Unit = { }
+    fun watchMyMessages(user: SignedInUser, teacherInbox: Boolean, onData:(Result<List<TeacherMessage>>) -> Unit): () -> Unit {
+        onData(Result.failure(UnsupportedOperationException(NO_BACKEND)))
+        return { }
+    }
 
     /**
      * بينشر بطاقة المستخدم في دليل الطلبة (الاسم والكلية والجامعة)، عشان زمايله يلاقوه.
      * Publishes the user's card in the student directory (name, faculty, university) so classmates
      * can find them.
      */
-    fun publishDirectoryCard(user: SignedInUser, faculty: String, university: String, done:(Result<Unit>) -> Unit) {
-        done(Result.success(Unit))
-    }
+    fun publishDirectoryCard(user: SignedInUser, faculty: String, university: String, done:(Result<Unit>) -> Unit)
 
     /** بيشيل بطاقة الطالب من الدليل لما يقفل الظهور. / Removes the card when the student opts out. */
-    fun removeDirectoryCard(uid: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    fun removeDirectoryCard(uid: String, done: (Result<Unit>) -> Unit)
 
     /** دليل الطلبة، والباقي بيتفلتر عند العرض. / The student directory; filtering happens on screen. */
-    fun listDirectory(done: (Result<List<StudentCard>>) -> Unit) { done(Result.success(emptyList())) }
+    fun listDirectory(done: (Result<List<StudentCard>>) -> Unit) = noBackend(done)
 
     /** علاقاتي: صداقات وطلبات في الاتجاهين. بيرجّع دالة بتوقف الاستماع. */
     /** My relations: friendships and requests both ways. Returns a function that stops listening. */
-    fun watchMyConnections(uid: String, onData: (Result<List<Connection>>) -> Unit): () -> Unit = { }
-
-    /** بيبعت طلب صداقة. / Sends a friend request. */
-    fun sendFriendRequest(fromUid: String, toUid: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
-
-    /** بيقبل الطلب أو يرفضه. / Accepts or rejects the request. */
-    fun respondToConnection(id: String, accept: Boolean, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
-
-    /** متابعة طالب من غير صداقة. / Following a student without friendship. */
-    fun setFollowing(followerUid: String, followeeUid: String, following: Boolean, done:(Result<Unit>) -> Unit) {
-        done(Result.success(Unit))
+    fun watchMyConnections(uid: String, onData: (Result<List<Connection>>) -> Unit): () -> Unit {
+        onData(Result.failure(UnsupportedOperationException(NO_BACKEND)))
+        return { }
     }
 
+    /** بيبعت طلب صداقة. / Sends a friend request. */
+    fun sendFriendRequest(fromUid: String, toUid: String, done: (Result<Unit>) -> Unit)
+
+    /** بيقبل الطلب أو يرفضه. / Accepts or rejects the request. */
+    fun respondToConnection(id: String, accept: Boolean, done: (Result<Unit>) -> Unit)
+
+    /** متابعة طالب من غير صداقة. / Following a student without friendship. */
+    fun setFollowing(followerUid: String, followeeUid: String, following: Boolean, done:(Result<Unit>) -> Unit)
+
     /** اللي بيتابعهم المستخدم. / The students the user follows. */
-    fun watchFollowing(uid: String, onData: (Result<Set<String>>) -> Unit): () -> Unit = { }
+    fun watchFollowing(uid: String, onData: (Result<Set<String>>) -> Unit): () -> Unit {
+        onData(Result.failure(UnsupportedOperationException(NO_BACKEND)))
+        return { }
+    }
 
     /** بيعلم الرسالة كمقروءة. / Marks a message as read. */
-    fun markMessageRead(id: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    fun markMessageRead(id: String, done: (Result<Unit>) -> Unit)
     /** Admin only: approve (stores the email in teachers) or reject a request. */
-    fun adminDecide(req: TeacherRequest, approve: Boolean, adminEmail: String, done:(Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    fun adminDecide(req: TeacherRequest, approve: Boolean, adminEmail: String, done:(Result<Unit>) -> Unit)
     /** Admin only: sets or clears the suspended flag on the student's users document. */
-    fun adminSetSuspended(uid: String, suspended: Boolean, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    fun adminSetSuspended(uid: String, suspended: Boolean, done: (Result<Unit>) -> Unit)
     /** Admin only: deletes the student's Firestore data and results. The Auth account is not touched. */
-    fun adminDeleteStudent(uid: String, email: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    fun adminDeleteStudent(uid: String, email: String, done: (Result<Unit>) -> Unit)
     /** Teacher: creates an assignment. */
-    fun createAssignment(a: Assignment, teacherEmail: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    fun createAssignment(a: Assignment, teacherEmail: String, done: (Result<Unit>) -> Unit)
     /** Teacher: every assignment, newest due date first. */
-    fun listAssignments(done: (Result<List<Assignment>>) -> Unit) { done(Result.success(emptyList())) }
+    fun listAssignments(done: (Result<List<Assignment>>) -> Unit) = noBackend(done)
     /** Teacher: deletes an assignment. */
-    fun deleteAssignment(id: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    fun deleteAssignment(id: String, done: (Result<Unit>) -> Unit)
     /** Student: the assignments given to this account. */
-    fun listMyAssignments(user: SignedInUser, done: (Result<List<Assignment>>) -> Unit) { done(Result.success(emptyList())) }
+    fun listMyAssignments(user: SignedInUser, done: (Result<List<Assignment>>) -> Unit) = noBackend(done)
     /** Student: marks an articles assignment as done. */
-    fun markAssignmentDone(a: Assignment, user: SignedInUser, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    fun markAssignmentDone(a: Assignment, user: SignedInUser, done: (Result<Unit>) -> Unit)
     /** Ids of the assignments this student has marked done. */
-    fun listMyDone(user: SignedInUser, done: (Result<Set<String>>) -> Unit) { done(Result.success(emptySet())) }
+    fun listMyDone(user: SignedInUser, done: (Result<Set<String>>) -> Unit) = noBackend(done)
     /** Teacher: every done mark, as "assignmentId|uid". */
-    fun listAllDone(done: (Result<Set<String>>) -> Unit) { done(Result.success(emptySet())) }
+    fun listAllDone(done: (Result<Set<String>>) -> Unit) = noBackend(done)
 
     // ------------------------------------------------------------- settings
 
@@ -349,14 +367,10 @@ interface SubmissionBackend {
      * إعدادات المستخدم من مستنده على Firebase، أو null لو لسه محفوظش حاجة.
      * The user's settings from their Firebase document, or null when nothing is stored yet.
      */
-    fun getUserSettings(user: SignedInUser, done: (Result<Map<String, Any>?>) -> Unit) {
-        done(Result.success(null))
-    }
+    fun getUserSettings(user: SignedInUser, done: (Result<Map<String, Any>?>) -> Unit) = noBackend(done)
 
     /** بيحفظ إعدادات المستخدم على مستنده هو بس. / Saves the settings on the user's own document. */
-    fun saveUserSettings(user: SignedInUser, values: Map<String, Any>, done: (Result<Unit>) -> Unit) {
-        done(Result.success(Unit))
-    }
+    fun saveUserSettings(user: SignedInUser, values: Map<String, Any>, done: (Result<Unit>) -> Unit)
 
     // ------------------------------------------------------------- lectures
 
@@ -393,17 +407,17 @@ interface SubmissionBackend {
     }
 
     /** Newest first. */
-    fun listLectures(done: (Result<List<Lecture>>) -> Unit) { done(Result.success(emptyList())) }
+    fun listLectures(done: (Result<List<Lecture>>) -> Unit) = noBackend(done)
 
     /** One chunk of a lecture's audio, by index. */
     fun fetchLectureChunk(lectureId: String, index: Int, done: (Result<ByteArray>) -> Unit) {
         done(Result.failure(UnsupportedOperationException("NO_CLOUD")))
     }
 
-    fun deleteLecture(id: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    fun deleteLecture(id: String, done: (Result<Unit>) -> Unit)
 
     /** One entry of the in-app error log, written to the "errorReports" collection. Read by the admin only. */
-    fun submitErrorReport(fields: Map<String, Any>, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    fun submitErrorReport(fields: Map<String, Any>, done: (Result<Unit>) -> Unit)
     /** Writes the teacher note and the essay grade (never an exam score) with merge, so nothing else on the document changes. */
     fun saveGrade(row: SubmissionRow, note: String, essayScore: Int?, teacherEmail: String, done: (Result<Unit>) -> Unit)
 }
