@@ -214,6 +214,8 @@
     <string name="auth_hide_password">إخفاء كلمة المرور</string>
     <string name="admin_pick_students">اختر الطلاب</string>
     <string name="admin_pick_students_none">مفيش طالب مختار.</string>
+    <string name="admin_pick_checked">مختار</string>
+    <string name="admin_pick_unchecked">غير مختار</string>
     <string name="admin_gen_selected">توليد كود للمختارين</string>
     <string name="admin_gen_selected_desc">توليد كود لكل طالب مختار</string>
     <string name="admin_codes_generated_count">أكواد اتولدت دلوقتي، وبتتعرض مرة واحدة: %1$s</string>
