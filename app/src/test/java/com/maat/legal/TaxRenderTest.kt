@@ -18,14 +18,14 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [34], qualifiers = "ar-rEG-w360dp-h800dp-xxhdpi")
 class TaxRenderTest {
 
-    private fun shot(a: Activity, name: String, h: Int = 2400) {
+    private fun assertShot(a: Activity, name: String, h: Int = 2400) {
         val decor = a.window.decorView
         val w = 1080
         decor.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
         decor.layout(0, 0, w, h)
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         decor.draw(Canvas(bmp))
-        java.io.FileOutputStream("/tmp/$name.png").use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        saveShot("$name", bmp)
     }
 
     private fun settle(ms: Long) {
@@ -36,7 +36,7 @@ class TaxRenderTest {
         }
     }
 
-    private fun dialogShot(name: String) {
+    private fun assertDialogShot(name: String) {
         val d = org.robolectric.shadows.ShadowDialog.getLatestDialog() ?: return
         val decor = d.window!!.decorView
         val w = 1000
@@ -47,7 +47,7 @@ class TaxRenderTest {
         val c = Canvas(bmp)
         c.drawColor(android.graphics.Color.WHITE)
         decor.draw(c)
-        java.io.FileOutputStream("/tmp/$name.png").use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        saveShot("$name", bmp)
     }
 
     @Test
@@ -63,9 +63,9 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
             settle(1500)
         }
         clickRow("القوانين الضريبية")
-        shot(a, "tax_laws")
+        assertShot(a, "tax_laws")
         clickRow("الضريبة على الدخل")
-        shot(a, "tax_income_articles")
+        assertShot(a, "tax_income_articles")
         // the header text the screen actually shows for this law
         val headerTexts = StringBuilder()
         frag.rowTextsForTest().filter { it.contains("حالة التحقق") || it.contains("ثانوية تجارية") }
@@ -80,7 +80,7 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
             java.io.File("/tmp/$name.txt").writeText(
                 "marker=" + art.marker + "\n" + art.statusBlock() + "\n---\n" +art.bodyText.take(240) + "\n---\n" + art.provenanceLines()
             )
-            dialogShot(name)
+            assertDialogShot(name)
         }
         dump("tax_dlg_uncompared", "eg_incometax_91_2005", "2")
         dump("tax_dlg_partial", "eg_incometax_91_2005", "1")

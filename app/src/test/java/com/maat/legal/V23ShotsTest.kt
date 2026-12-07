@@ -48,7 +48,7 @@ class V23ShotsTest {
         RecordingStore.dir(ctx).listFiles()?.forEach { it.delete() }
     }
 
-    private fun shot(a: Activity, name: String, fullScroll: Boolean = false) {
+    private fun assertShot(a: Activity, name: String, fullScroll: Boolean = false) {
         val decor = a.window.decorView
         val w = 1080
         var h = 2400
@@ -66,17 +66,17 @@ class V23ShotsTest {
         decor.layout(0, 0, w, h)
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         decor.draw(Canvas(bmp))
-        java.io.FileOutputStream("/tmp/$name.png").use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        saveShot("$name", bmp)
     }
 
-    private fun shotDialog(name: String) {
+    private fun assertShotDialog(name: String) {
         val d = org.robolectric.shadows.ShadowDialog.getLatestDialog() ?: return
         val decor = d.window!!.decorView
         decor.measure(View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(1800, View.MeasureSpec.EXACTLY))
         decor.layout(0, 0, 1000, 1800)
         val bmp = Bitmap.createBitmap(1000, 1800, Bitmap.Config.ARGB_8888)
         decor.draw(Canvas(bmp))
-        java.io.FileOutputStream("/tmp/$name.png").use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        saveShot("$name", bmp)
     }
 
     private fun findScroll(v: View?): ScrollView? {
@@ -108,7 +108,7 @@ class V23ShotsTest {
         SubmissionService.backend = LectureFake(student)
         val main = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         settle(700)
-        shot(main, "v23_home")
+        assertShot(main, "v23_home")
     }
 
     @Test fun drawer() {
@@ -129,7 +129,7 @@ class V23ShotsTest {
         )
         panel.layout(0, 0, pw, 2400)
         panel.translationX = 0f
-        shot(main, "v23_drawer")
+        assertShot(main, "v23_drawer")
     }
 
     @Test fun definitionsList() {
@@ -139,7 +139,7 @@ class V23ShotsTest {
         settle(700)
         menuRow(main, "التعريفات")?.performClick()
         settle(600)
-        shot(main, "v23_definitions", fullScroll = true)
+        assertShot(main, "v23_definitions", fullScroll = true)
     }
 
     @Test fun definitionDetail() {
@@ -147,7 +147,7 @@ class V23ShotsTest {
         val i = Intent(ctx, DefinitionActivity::class.java).putExtra(DefinitionActivity.EXTRA_ID, "def-049")
         val a = Robolectric.buildActivity(DefinitionActivity::class.java, i).setup().get()
         settle(400)
-        shot(a, "v23_definition_detail", fullScroll = true)
+        assertShot(a, "v23_definition_detail", fullScroll = true)
     }
 
     @Test fun searchResult() {
@@ -157,7 +157,7 @@ class V23ShotsTest {
         settle(2500)
         a.searchAsTypedForTest("القاعدة القانونية")
         settle(4000)
-        shot(a, "v23_search")
+        assertShot(a, "v23_search")
     }
 
     @Test fun lawsList() {
@@ -167,7 +167,7 @@ class V23ShotsTest {
         settle(700)
         menuRow(main, "الأقسام")?.performClick()
         settle(600)
-        shot(main, "v23_laws", fullScroll = true)
+        assertShot(main, "v23_laws", fullScroll = true)
     }
 
     @Test fun casesList() {
@@ -177,7 +177,7 @@ class V23ShotsTest {
         settle(700)
         menuRow(main, "السوابق")?.performClick()
         settle(600)
-        shot(main, "v23_cases", fullScroll = true)
+        assertShot(main, "v23_cases", fullScroll = true)
     }
 
     @Test fun rulingDetail() {
@@ -196,7 +196,7 @@ class V23ShotsTest {
         org.junit.Assert.assertNotNull(screen)
         org.junit.Assert.assertTrue(screen!!.clickRowForTest(""))
         settle(700)
-        shotDialog("v23_ruling_detail")
+        assertShotDialog("v23_ruling_detail")
     }
 
     private fun firstClickableRow(v: View?): View? {
@@ -218,7 +218,7 @@ class V23ShotsTest {
         }
         val a = Robolectric.buildActivity(RecorderActivity::class.java).setup().get()
         settle(400)
-        shot(a, "v23_recorder_idle", fullScroll = true)
+        assertShot(a, "v23_recorder_idle", fullScroll = true)
     }
 
     @Test fun recorderMidRecording() {
@@ -237,7 +237,7 @@ class V23ShotsTest {
         a.window.decorView.findViewWithTag<View>("rec_start")?.performClick()
         clock += 42_000
         settle(1500)
-        shot(a, "v23_recorder_recording", fullScroll = true)
+        assertShot(a, "v23_recorder_recording", fullScroll = true)
     }
 
     @Test fun recordingsListWithDenoiseButtons() {
@@ -255,7 +255,7 @@ class V23ShotsTest {
         }
         val a = Robolectric.buildActivity(RecorderActivity::class.java).setup().get()
         settle(500)
-        shot(a, "v23_recordings", fullScroll = true)
+        assertShot(a, "v23_recordings", fullScroll = true)
         raw.delete(); raw2.delete()
     }
 
@@ -263,7 +263,7 @@ class V23ShotsTest {
         AssetJsonLoader(ctx).seedIfNeeded()
         val a = Robolectric.buildActivity(SettingsActivity::class.java).setup().get()
         settle(400)
-        shot(a, "v23_settings", fullScroll = true)
+        assertShot(a, "v23_settings", fullScroll = true)
     }
 
     @Test fun teacherProfile() {
@@ -271,6 +271,6 @@ class V23ShotsTest {
         SubmissionService.backend = LectureFake(teacher)
         val a = Robolectric.buildActivity(ProfileActivity::class.java).setup().get()
         settle(500)
-        shot(a, "v23_profile_teacher", fullScroll = true)
+        assertShot(a, "v23_profile_teacher", fullScroll = true)
     }
 }

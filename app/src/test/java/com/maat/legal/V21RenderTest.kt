@@ -40,7 +40,7 @@ class V21RenderTest {
     }
     private val ctx get() = ApplicationProvider.getApplicationContext<Context>()
 
-    private fun shot(a: Activity, name: String, fullScroll: Boolean = false) {
+    private fun assertShot(a: Activity, name: String, fullScroll: Boolean = false) {
         val decor = a.window.decorView
         val w = 1080
         var h = 2400
@@ -58,7 +58,7 @@ class V21RenderTest {
         decor.layout(0, 0, w, h)
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         decor.draw(Canvas(bmp))
-        java.io.FileOutputStream("/tmp/$name.png").use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        saveShot("$name", bmp)
     }
 
     private fun findScroll(v: View?): ScrollView? {
@@ -86,17 +86,17 @@ class V21RenderTest {
         SubmissionService.backend = fake
         val main = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         settle(500)
-        shot(main, "v21_main")
+        assertShot(main, "v21_main")
         val profile = Robolectric.buildActivity(ProfileActivity::class.java).setup().get()
         settle(400)
-        shot(profile, "v21_profile", fullScroll = true)
+        assertShot(profile, "v21_profile", fullScroll = true)
     }
 
     @Test fun settingsScreen() {
         AssetJsonLoader(ctx).seedIfNeeded()
         val s = Robolectric.buildActivity(SettingsActivity::class.java).setup().get()
         settle(400)
-        shot(s, "v21_settings", fullScroll = true)
+        assertShot(s, "v21_settings", fullScroll = true)
     }
 
     @Test fun modeListDialog() {
@@ -113,7 +113,11 @@ class V21RenderTest {
         decor.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(1600, View.MeasureSpec.EXACTLY))
         decor.layout(0, 0, 1080, 1600)
         decor.draw(Canvas(bmp))
-        java.io.FileOutputStream("/tmp/v21_theme_list.png").use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        saveShot("v21_theme_list", bmp)
+        // القايمة اللي اتفتحت هي قايمة الأوضاع: النافذة ظاهرة وفيها صفوف.
+        // The list that opened is the modes list: the window is showing and it carries rows.
+        org.junit.Assert.assertTrue("the modes dialog is showing", d.isShowing)
+        org.junit.Assert.assertTrue("the modes dialog lists its choices", (d.listView?.childCount ?: 0) > 0)
     }
 
     @Test fun notesAndFavorites() {
@@ -129,7 +133,7 @@ class V21RenderTest {
         }
         val main = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         settle(600)
-        shot(main, "v21_notes", fullScroll = true)
+        assertShot(main, "v21_notes", fullScroll = true)
         rows.forEach { (law, num) -> user.toggleFavorite(law, num); user.setNote(law, num, "") }
     }
 
@@ -141,7 +145,7 @@ class V21RenderTest {
         SubmissionService.backend = fake
         val a = Robolectric.buildActivity(LecturesActivity::class.java).setup().get()
         settle(500)
-        shot(a, "v21_lectures", fullScroll = true)
+        assertShot(a, "v21_lectures", fullScroll = true)
     }
 
     @Test fun player() {
@@ -154,7 +158,7 @@ class V21RenderTest {
                 .putExtra(LecturePlayerActivity.EXTRA_DURATION, 780)
         ).setup().get()
         settle(300)
-        shot(a, "v21_player")
+        assertShot(a, "v21_player")
     }
 
     @Test fun assignmentsTeacherView() {
@@ -166,6 +170,6 @@ class V21RenderTest {
         SubmissionService.backend = fake
         val a = Robolectric.buildActivity(AssignmentsActivity::class.java).setup().get()
         settle(500)
-        shot(a, "v21_assignments", fullScroll = true)
+        assertShot(a, "v21_assignments", fullScroll = true)
     }
 }

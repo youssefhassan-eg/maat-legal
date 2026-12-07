@@ -23,14 +23,14 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "ar-rEG-w360dp-h800dp-xxhdpi")
 class ThemeRenderTest {
-    private fun shot(a: Activity, name: String) {
+    private fun assertShot(a: Activity, name: String) {
         val decor = a.window.decorView
         val w = 1080; val h = 2400
         decor.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
         decor.layout(0, 0, w, h)
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         decor.draw(Canvas(bmp))
-        java.io.FileOutputStream("/tmp/$name.png").use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        saveShot("$name", bmp)
     }
     private fun settle(ms: Long) {
         val end = System.currentTimeMillis() + ms
@@ -46,7 +46,7 @@ class ThemeRenderTest {
         for (m in listOf(ThemeManager.MODE_DARK, ThemeManager.MODE_LIGHT)) {
             ThemeManager.setMode(ctx, m); ThemeManager.setFontStep(ctx, 1)
             val s = Robolectric.buildActivity(SourcesActivity::class.java).setup().get(); settle(300)
-            shot(s, "sources_" + m)
+            assertShot(s, "sources_" + m)
         }
         ThemeManager.setMode(ctx, ThemeManager.MODE_DARK)
     }
@@ -63,9 +63,9 @@ class ThemeRenderTest {
         for (m in listOf(ThemeManager.MODE_DARK, ThemeManager.MODE_LIGHT)) {
             ThemeManager.setMode(ctx, m); ThemeManager.setFontStep(ctx, 1)
             val a = Robolectric.buildActivity(MainActivity::class.java).setup().get(); settle(2500)
-            shot(a, "th_main_" + m)
+            assertShot(a, "th_main_" + m)
             val s = Robolectric.buildActivity(SettingsActivity::class.java).setup().get(); settle(300)
-            shot(s, "th_settings_" + m)
+            assertShot(s, "th_settings_" + m)
         }
         ThemeManager.setMode(ctx, ThemeManager.MODE_DARK)
     }
@@ -81,7 +81,7 @@ class ThemeRenderTest {
         for (m in listOf(ThemeManager.MODE_DARK, ThemeManager.MODE_LIGHT)) {
             ThemeManager.setMode(ctx, m); ThemeManager.setFontStep(ctx, 1)
             val a = Robolectric.buildActivity(MainActivity::class.java).setup().get(); settle(2500)
-            shot(a, "home_" + m + "_greeting")
+            assertShot(a, "home_" + m + "_greeting")
         }
         ThemeManager.setMode(ctx, ThemeManager.MODE_DARK)
         SubmissionService.backend = com.maat.legal.lessons.FirebaseSubmissionBackend()
@@ -102,7 +102,7 @@ class ThemeRenderTest {
             // القائمة بتتفتح من نفس الدالة اللي الزرار بينادي عليها، وبعدين بنستنى لحد ما تبان.
             // The menu opens through the same call the button makes, then we wait until it shows.
             a.openMenu(); settle(1500)
-            shot(a, "drawer_" + m)
+            assertShot(a, "drawer_" + m)
         }
         ThemeManager.setMode(ctx, ThemeManager.MODE_DARK)
         SubmissionService.backend = com.maat.legal.lessons.FirebaseSubmissionBackend()
@@ -125,7 +125,7 @@ class ThemeRenderTest {
             val labels = (0 until box.childCount).map { box.getChildAt(it).contentDescription?.toString().orEmpty() }
             val i = labels.indexOfFirst { it.startsWith(a.getString(R.string.drawer_sections)) }
             box.getChildAt(i).performClick(); settle(2500)
-            shot(a, "sections_" + m)
+            assertShot(a, "sections_" + m)
         }
         ThemeManager.setMode(ctx, ThemeManager.MODE_DARK)
         SubmissionService.backend = com.maat.legal.lessons.FirebaseSubmissionBackend()
@@ -142,7 +142,7 @@ class ThemeRenderTest {
             ThemeManager.setMode(ctx, m); ThemeManager.setFontStep(ctx, 1)
             val a =Robolectric.buildActivity(com.maat.legal.ui.WhatToDoActivity::class.java).setup().get()
             settle(2500)
-            shot(a, "wtd_" + m)
+            assertShot(a, "wtd_" + m)
         }
         ThemeManager.setMode(ctx, ThemeManager.MODE_DARK)
     }
@@ -151,9 +151,9 @@ class ThemeRenderTest {
         com.maat.legal.data.AssetJsonLoader(ctx).seedIfNeeded()
         ThemeManager.setMode(ctx, ThemeManager.MODE_DARK); ThemeManager.setFontStep(ctx, ThemeManager.fontSteps.size - 1)
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get(); settle(2500)
-        shot(a, "th_main_dark_2x")
+        assertShot(a, "th_main_dark_2x")
         val s = Robolectric.buildActivity(SettingsActivity::class.java).setup().get(); settle(300)
-        shot(s, "th_settings_dark_2x")
+        assertShot(s, "th_settings_dark_2x")
         // أكبر درجة بتوصل لأعلى سقف، والسقف ده تحت الضعف بعد ملاحظة الدكتور.
         // The top step reaches the highest cap, and that cap stays under double after the doctor's note.
         assertEquals(ThemeManager.fontSteps.last(), s.resources.configuration.fontScale /s.applicationContext.resources.configuration.fontScale, 0.01f)
@@ -228,7 +228,7 @@ class ThemeRenderTest {
 
     @Test fun aboutWithLogo() {
         val a = Robolectric.buildActivity(AboutActivity::class.java).setup().get()
-        shot(a, "th_about")
+        assertShot(a, "th_about")
     }
 
     /**
@@ -286,9 +286,9 @@ class ThemeRenderTest {
                 ThemeManager.setMode(ctx, mode)
                 ThemeManager.setFontStep(ctx, 1)
                 val a = Robolectric.buildActivity(MainActivity::class.java).setup().get(); settle(2500)
-                shot(a, "combo_" + colour.key + "_" + mode + "_main")
+                assertShot(a, "combo_" + colour.key + "_" + mode + "_main")
                 val s = Robolectric.buildActivity(SettingsActivity::class.java).setup().get(); settle(300)
-                shot(s, "combo_" + colour.key + "_" + mode + "_settings")
+                assertShot(s, "combo_" + colour.key + "_" + mode + "_settings")
             }
         }
         ThemeManager.setColour(ctx, ThemeManager.COLOUR_NAVY)
