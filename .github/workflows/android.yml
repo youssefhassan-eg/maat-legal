@@ -179,6 +179,50 @@ jobs:
           sha256sum "$APK" | tee "$APK.sha256"
           echo "APK=$APK" >> "$GITHUB_ENV"
 
+      # بوابة: توكن App Check بتاع الديبج ممنوع يتشحن في نسخة إصدار. النسخة ٢٩ طلعت بتوكن شغّال جوه
+      # الـdex، وأي حد نزّل الـAPK قدر يطلّعه. الخطوة دي بتفحص الـAPK بعد التوقيع وقبل النشر: كل dex
+      # جوه الـAPK بيتفتح، ولو قيمة التوكن موجودة فيهم البناء بيفشل. وكمان بتتأكد إن ثابت التوكن في
+      # BuildConfig بتاع الإصدار فاضي، فالطريق الوحيد للتوكن مسدود مش بس القيمة دي.
+      # A gate: a debug App Check token must never ship inside a release. Version 29 went out with a
+      # live token inside the dex, and anyone who downloaded the APK could read it. This step checks
+      # the signed APK before it is published: every dex inside it is opened, and the build fails when
+      # the token's value is in there. It also asserts the token constant in the release BuildConfig is
+      # empty, so the whole route is closed and not just this one value. The value itself is never
+      # written into the repository; it is read from the secret.
+      - name: No App Check debug token in the release APK
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          APP_CHECK_TOKEN: ${{ secrets.MAAT_APP_CHECK_DEBUG_TOKEN }}
+          APK: ${{ env.APK }}
+        run: |
+          set -euo pipefail
+          test -n "${APK:-}" || { echo "::error::no release APK to check"; exit 1; }
+          DEX="$RUNNER_TEMP/maat-dex"
+          rm -rf "$DEX"; mkdir -p "$DEX"
+          unzip -o -q "$APK" 'classes*.dex' -d "$DEX"
+          COUNT=$(ls "$DEX"/classes*.dex 2>/dev/null | wc -l)
+          [ "$COUNT" -gt 0 ] || { echo "::error::the release APK has no dex to check"; exit 1; }
+          BC=$(find app/build/generated -path '*buildConfig*release*' -name BuildConfig.java 2>/dev/null | head -1)
+          if [ -n "$BC" ]; then
+            LINE=$(grep -E 'MAAT_APP_CHECK_DEBUG_TOKEN' "$BC" || true)
+            echo "release BuildConfig: ${LINE:-<no token field>}"
+            if [ -n "$LINE" ] && ! printf '%s' "$LINE" | grep -qE 'MAAT_APP_CHECK_DEBUG_TOKEN[[:space:]]*=[[:space:]]*""[[:space:]]*;'; then
+              echo "::error::the release BuildConfig carries a value for the App Check debug token"
+              exit 1
+            fi
+          else
+            echo "::warning::no release BuildConfig.java was found; checking the dex only"
+          fi
+          if [ -n "${APP_CHECK_TOKEN:-}" ]; then
+            if grep -qaF -- "$APP_CHECK_TOKEN" "$DEX"/classes*.dex; then
+              echo "::error::the App Check debug token is inside the release dex. A debug token must never ship."
+              exit 1
+            fi
+            echo "checked $COUNT dex files: the App Check debug token is not in the release APK"
+          else
+            echo "::warning::MAAT_APP_CHECK_DEBUG_TOKEN is not set here; the dex was not checked for the token value"
+          fi
+
       - name: Publish the release asset
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
