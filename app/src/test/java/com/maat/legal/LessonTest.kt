@@ -375,6 +375,9 @@ assertFalse(t.contains("الإجابة الصحيحة")); assertFalse(t.contains
      */
     @Test fun theLessonScreenSurvivesARotation() {
         fake.user = me
+        // نفس اللي open() بتعمله: من غير فتح الدرس الشاشة بتعرض رسالة القفل، مش الاختبار.
+        // What open() does: without unlocking the lesson the screen shows the lock message, not the exam.
+        unlock(me.uid)
         val controller = Robolectric.buildActivity(
             LessonActivity::class.java,
             Intent(ctx, LessonActivity::class.java)
