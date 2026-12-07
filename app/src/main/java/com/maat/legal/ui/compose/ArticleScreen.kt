@@ -9,11 +9,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -49,6 +50,9 @@ fun ArticleScreen(
     // The article parts arrive ready from the screen that read them off the main thread, so nothing
     // touches the database while drawing.
     val gazetteDesc = stringResource(R.string.gazette_link_desc)
+    // مفتاح ثابت لكل جزء، من وسمه، فالليستة ما بتبدأش من الأول كل ما المادة تتغير.
+    // A fixed key per part, from its tag, so the list does not start over when the article changes.
+    val keys = remember(parts) { rowKeys(parts.map { it.tag }) }
     Column(Modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.fillMaxWidth().weight(1f),
@@ -64,10 +68,13 @@ fun ArticleScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 12.dp)
-                        .semantics { heading(); contentDescription = "${article.lawTitle} -${article.displayNumber}" }
+                        // العنوان بيتقرا كعنوان، ونصه هو اسمه: مفيش وصف تاني بيتكرر مكانه.
+                        // The title is read as a heading, and its text is its name: no second description
+                        // repeats it.
+                        .semantics { heading() }
                 )
             }
-            items(parts) { part ->
+            itemsIndexed(parts, key = { index, _ -> keys[index] }) { _, part ->
                 if (part.tag == "gazette_link") {
                     Text(
                         text = part.text,
@@ -92,7 +99,6 @@ fun ArticleScreen(
                             .fillMaxWidth()
                             .heightIn(min = 56.dp)
                             .padding(vertical = 8.dp)
-                            .semantics { contentDescription = part.text }
                     )
                 }
             }

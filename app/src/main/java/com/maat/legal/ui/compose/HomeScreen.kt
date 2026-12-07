@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -137,13 +137,18 @@ fun HomeScreen(state: HomeState, actions: HomeActions) {
                     }
                 }
             } else {
+                // مفتاح ثابت لكل نتيجة، من نصها، فالليستة ما بتبدأش من الأول كل ما البحث يتغير.
+                // A fixed key per result, from its text, so the list does not start over on every search.
+                val keys = remember(state.rows) { rowKeys(state.rows.map { it.text }) }
                 LazyColumn(
                     Modifier
                         .fillMaxWidth()
                         .weight(1f)
                         .padding(top = 8.dp)
                 ) {
-                    items(state.rows) { row -> ResultRow(row, colors) }
+                    itemsIndexed(state.rows, key = { index, _ -> keys[index] }) { _, row ->
+                        ResultRow(row, colors)
+                    }
                 }
             }
             // خط فاصل رفيع فوق خانة البحث، عشان تبان منفصلة عن المحتوى اللي فوقها.

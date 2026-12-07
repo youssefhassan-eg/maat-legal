@@ -60,3 +60,21 @@ fun MaatDivider(modifier: Modifier = Modifier) {
     val c = LocalMaatColors.current
     Box(modifier.fillMaxWidth().height(1.dp).background(c.divider))
 }
+
+/**
+ * مفتاح لكل صف في قايمة، من نصه: النص نفسه، ورقم بيتزاد بس لما نفس النص يتكرر في نفس القايمة.
+ * المفتاح بيثبّت هوية الصف لما القايمة تتبني من جديد، فالقايمة ما بتبدأش من الأول كل مرة، ومفيش
+ * مفتاحين متساويين في نفس القايمة.
+ *
+ * One key per row in a list, taken from its own text: the text itself, with a counter added only
+ * when the same text appears twice in the same list. The key keeps a row's identity when the list is
+ * rebuilt, so the list does not start over on every change, and no two keys in one list collide.
+ */
+fun rowKeys(labels: List<String>): List<String> {
+    val seen = HashMap<String, Int>(labels.size)
+    return labels.map { label ->
+        val n = seen[label] ?: 0
+        seen[label] = n + 1
+        if (n == 0) label else "$label#$n"
+    }
+}
