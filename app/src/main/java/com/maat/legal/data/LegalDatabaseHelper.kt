@@ -488,7 +488,7 @@ class LegalDatabaseHelper private constructor(context: Context) {
 
         /** 2: saved_memos.sender_capacity added. */
         /** Shown for any law whose file gives no section, so a law can never vanish from the tree. */
-        const val UNCLASSIFIED_SECTION = "غير مصنّف"
+        const val UNCLASSIFIED_SECTION = ContentStore.UNCLASSIFIED_SECTION
         const val DB_VERSION = 6
 
         /** Bump together with the bundled assets to trigger a one-time re-seed. */

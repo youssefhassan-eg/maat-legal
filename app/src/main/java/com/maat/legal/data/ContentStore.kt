@@ -161,4 +161,15 @@ class ContentStore(base: Context) {
             return if (c.moveToNext()) c.getInt(0) else 1
         }
     }
+
+    companion object {
+        /**
+         * عنوان قسم القوانين اللي مفيهاش قسم في ملفاتها. الثابت مكانه هنا لأنه بيخص المحتوى،
+         * والغلاف القديم سايب عليه اسم بديل فمفيش منادي بيتغير.
+         *
+         * The section title for laws whose files carry no section. The constant lives here because it
+         * belongs to the content; the old wrapper keeps an alias, so no caller changes.
+         */
+        const val UNCLASSIFIED_SECTION = "غير مصنّف"
+    }
 }
