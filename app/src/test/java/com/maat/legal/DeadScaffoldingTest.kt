@@ -60,6 +60,10 @@ class DeadScaffoldingTest {
         val marks = listOf("HiltAndroidApp", "AndroidEntryPoint", "dagger.hilt", "hilt-android")
         val hits = ArrayList<String>()
         for (f in sourceFiles(File(root, "app/src"), ".kt", ".java", ".xml", ".kts", ".gradle")) {
+            // الاختبار ده بيكتب أسماء العلامات كنصوص عشان يبحث عنها، فبيتخطى نفسه ومش بيتخطى غيره.
+            // This acceptance test spells the marks out as text to search for them, so it skips
+            // itself and nothing else: a mark in any other file still fails the check.
+            if (f.name == "DeadScaffoldingTest.kt") continue
             val text = f.readText()
             for (mark in marks) {
                 if (text.contains(mark)) hits.add(f.relativeTo(root).path + ": " + mark)
