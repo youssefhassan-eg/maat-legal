@@ -411,32 +411,41 @@ class AdminActivity : BaseActivity() {
             (u.name.ifBlank { getString(R.string.admin_no_name) }) + " — " + u.email
         }.toTypedArray()
         val checked = BooleanArray(students.size)
-        // القايمة بتاعتنا إحنا، مش اللي النافذة بتعملها لوحدها: صفوف بعلاماتها ومعرّف ثابت لكل صف،
-        // ومستمعنا هو الوحيد اللي بيقلب العلامة. القايمة الداخلية للنافذة مالها معرّفات ثابتة، وضغط
-        // الصف فيها مش بيقلب حالته، فالاختيار كان بيضيع والشاشة تقرا «مفيش طالب مختار» وتولّد صفر.
-        // The list is ours, not the one the window builds for itself: marked rows with a stable id each,
-        // and our listener is the only thing that flips the mark. The window's own list has no stable
-        // ids and a row press does not flip its state, so the selection was lost, the screen read "no
+        // القايمة هي قايمة النافذة نفسها (setAdapter) عشان getListView يرجّعها، بس الأدابتر أدابترنا:
+        // صفوف بعلاماتها ومعرّف ثابت لكل صف. أدابتر الاختيار المتعدد اللي النافذة بتعمله مالوش معرّفات
+        // ثابتة، وضغط الصف مش بيقلب علامته من غيرها، فالاختيار كان بيضيع والشاشة تقرا «مفيش طالب مختار».
+        // The list is the window's own (setAdapter) so getListView returns it, but the adapter is ours:
+        // marked rows with a stable id each. The window's multi-choice adapter has no stable ids, and a
+        // row press does not flip its mark without them, so the selection was lost, the screen read "no
         // student picked", and no code was made.
-        val list = android.widget.ListView(this)
-        list.id = android.R.id.list
-        list.adapter = CheckedRows(this, labels)
-        list.choiceMode = android.widget.ListView.CHOICE_MODE_MULTIPLE
-        list.setOnItemClickListener { _, _, position, _ ->
-            if (position !in checked.indices) return@setOnItemClickListener
-            checked[position] = !checked[position]
-            list.setItemChecked(position, checked[position])
-        }
-        AlertDialog.Builder(this)
+        var dlg: AlertDialog? = null
+        val dialog = AlertDialog.Builder(this)
             .setTitle(R.string.admin_pick_students)
-            .setView(list)
+            .setAdapter(CheckedRows(this, labels), null)
             .setPositiveButton(R.string.admin_gen_selected) { _, _ ->
-                val picked = students.filterIndexed { i, _ -> checked[i] }
+                // الاختيار بيتقري من المصفوفة ومن علامة الصف في القايمة: الضغط بيقلب العلامة في القايمة،
+                // والمستمع بيقلب المصفوفة، وأي واحد فيهم بيكفي عشان ما يضيعش اختيار.
+                // The choice is read from the array and from the row's mark in the list: a press flips
+                // the mark in the list, the listener flips the array, and either one is enough so a
+                // choice is never lost.
+                val picked = students.filterIndexed { i, _ ->
+                    checked[i] || (dlg?.listView?.isItemChecked(i) == true)
+                }
                 if (picked.isEmpty()) { say(getString(R.string.admin_pick_students_none)); return@setPositiveButton }
                 generateFor(picked)
             }
             .setNegativeButton(R.string.admin_pick_cancel, null)
-            .show()
+            .create()
+        dlg = dialog
+        dialog.show()
+        dialog.listView?.let { list ->
+            list.choiceMode = android.widget.ListView.CHOICE_MODE_MULTIPLE
+            list.setOnItemClickListener { _, _, position, _ ->
+                if (position !in checked.indices) return@setOnItemClickListener
+                checked[position] = !checked[position]
+                list.setItemChecked(position, checked[position])
+            }
+        }
     }
 
     /**
