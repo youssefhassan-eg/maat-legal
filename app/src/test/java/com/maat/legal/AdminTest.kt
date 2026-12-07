@@ -161,7 +161,7 @@ class AdminTest {
         fb.push()
         val before = fb.codes.size
         a.press("admin_gen_selected")
-        val dlg = org.robolectric.shadows.ShadowDialog.getLatestDialog() as android.app.AlertDialog
+        val dlg = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
         dlg.listView.performItemClick(null, 0, dlg.listView.getItemIdAtPosition(0))
         dlg.listView.performItemClick(null, 1, dlg.listView.getItemIdAtPosition(1))
         dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick()
@@ -198,7 +198,7 @@ class AdminTest {
         val (fb, a) = admin()
         fb.codeIndex["MAAT-AAAA-2222"] = "a@example.com"
         a.press("admin_find_code")
-        val dlg = org.robolectric.shadows.ShadowDialog.getLatestDialog() as android.app.AlertDialog
+        val dlg = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
         val box = dlg.window?.decorView?.findViewWithTag("admin_code_field") as android.widget.EditText
         box.setText("MAAT-AAAA-2222")
         dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick()

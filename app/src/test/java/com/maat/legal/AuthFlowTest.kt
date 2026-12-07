@@ -188,7 +188,7 @@ class AuthFlowTest {
         fun v(tag: String): View? = viewIn(prompt, tag)
         fun pick(tag: String, index: Int) {
             (v(tag) as Button).performClick()
-            val chooser = ShadowDialog.getLatestDialog() as android.app.AlertDialog
+            val chooser = ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
             chooser.listView.performItemClick(null, index, chooser.listView.getItemIdAtPosition(index))
         }
         pick("auth_profile_governorate", 0)
@@ -239,7 +239,7 @@ class AuthFlowTest {
         fun v(tag: String): View? = screen.window?.decorView?.findViewWithTag(tag)
         fun pick(tag: String, index: Int) {
             (v(tag) as Button).performClick()
-            val chooser = ShadowDialog.getLatestDialog() as android.app.AlertDialog
+            val chooser = ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
             chooser.listView.performItemClick(null, index, chooser.listView.getItemIdAtPosition(index))
         }
         pick("auth_profile_governorate", 0)
