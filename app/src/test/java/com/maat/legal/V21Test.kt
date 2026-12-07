@@ -65,7 +65,7 @@ class V21Test {
         // اللي بيوصل قارئ الشاشة هو عنوان الشريط.
         // The tag lives in the Compose tree on the bar's title, and the screen does not repeat the
         // title: what reaches the screen reader is the bar's title.
-        assertEquals(a.getString(R.string.profile_heading), a.title.toString())
+        assertEquals(a.getString(R.string.profile_title), a.title.toString())
     }
 
     @Test fun aStudentIsLabelledStudentAndNoNameSaysSo() {
