@@ -15,6 +15,11 @@ on:
       - '**/*.md'
   workflow_dispatch:
 
+permissions:
+  # النشر محتاج كتابة على contents: التوكن الافتراضي للمستودع للقراءة بس، فخطوة الرفع كانت بتفشل.
+  # Publishing needs contents write: the repository's default token is read-only, so the upload step failed.
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
