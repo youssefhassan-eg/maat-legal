@@ -13,8 +13,19 @@ import android.database.sqlite.SQLiteOpenHelper
  * the favourites and the memos used to share one 900-line class; this file is now the only one that
  * knows the file name, the version and the tables, and every read and write still goes through it.
  */
+/**
+ * للاختبارات: اسم ملف بديل لقاعدة البيانات. الاختبار اللي بيتعامل مع ملف على القرص بياخد اسم
+ * فريد ليه، فمفيش شغل خلفي من اختبار تاني ولا ملف قديم يقدر يلمسه. التطبيق نفسه مابيلمسهوش أبدًا.
+ *
+ * For tests: an alternative database file name. A test that works with a file on disk takes a name
+ * of its own, so no background work from another test and no old file can touch it. The app itself
+ * never sets it.
+ */
+@Volatile
+var maatDatabaseFileName: String? = null
+
 class MaatDatabase private constructor(context: Context) :
-    SQLiteOpenHelper(context.applicationContext, DB_NAME, null, DB_VERSION) {
+    SQLiteOpenHelper(context.applicationContext, maatDatabaseFileName ?: DB_NAME, null, DB_VERSION) {
 
     init {
         // WAL: القراءة مش بتاخد قفل الكتابة، فالقراءة اللي بتعملها الشاشة مش بتستنى كتابة طويلة.

@@ -34,9 +34,13 @@ class SeedUpgradeTest {
      * diskIO task behind that outlives its test and opens the database here, which is what lost the
      * user's data. We also delete the file itself, so every test starts from nothing.
      */
-    @org.junit.Before fun resetSingleton() {
-        org.robolectric.shadows.ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
-        com.maat.legal.util.AppExecutors.drain()
+    /** اسم الملف اللي الاختبار الحالي بيشتغل عليه. */
+    /** The file name the current test is working on. */
+    private fun dbName(): String = com.maat.legal.data.maatDatabaseFileName ?: LegalDatabaseHelper.DB_NAME
+
+    /** بيقفل الاتصال ويصفّر الـsingleton، فالاختبار اللي بعده بيبدأ من اتصال جديد. */
+    /** Closes the connection and resets the singleton, so the next test starts from a new one. */
+    private fun resetDatabaseSingletons() {
         val f = LegalDatabaseHelper::class.java.getDeclaredField("instance")
         f.isAccessible = true
         (f.get(null) as? LegalDatabaseHelper)?.close()
@@ -45,7 +49,19 @@ class SeedUpgradeTest {
         g.isAccessible = true
         (g.get(null) as? com.maat.legal.data.MaatDatabase)?.close()
         g.set(null, null)
-        ctx.deleteDatabase(LegalDatabaseHelper.DB_NAME)
+    }
+
+    @org.junit.Before fun resetSingleton() {
+        org.robolectric.shadows.ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
+        com.maat.legal.util.AppExecutors.drain()
+        // ملف باسم فريد للاختبار ده: العزل بالقوة مش بالتوقيت. حتى لو تاسك قديم فتح قاعدة
+        // البيانات بعد ما الاختبار يبدأ، بيفتح ملف تاني خالص.
+        // A file with a name of its own for this test: isolation by force, not by timing. Even if an
+        // old task opens the database after the test starts, it opens a different file entirely.
+        com.maat.legal.data.maatDatabaseFileName =
+            "maat_seed_" + java.util.UUID.randomUUID().toString().replace("-", "") + ".db"
+        resetDatabaseSingletons()
+        ctx.deleteDatabase(dbName())
         PreferencesManager(ctx).apply {
             hasSeeded = false
             contentDataVersion = 0
@@ -58,11 +74,18 @@ class SeedUpgradeTest {
      */
     @org.junit.After fun flushWork() {
         com.maat.legal.util.AppExecutors.drain()
+        // ملف الاختبار ده بيتقفل ويتشال، والاسم البديل بيرجع لاسم التطبيق، فمفيش أثر بيفضل وراه.
+        // This test's file is closed and removed and the alternative name goes back to the app's, so
+        // nothing is left behind.
+        val name = dbName()
+        resetDatabaseSingletons()
+        ctx.deleteDatabase(name)
+        com.maat.legal.data.maatDatabaseFileName = null
     }
 
     /** Builds the on-disk state an installed build 2 leaves behind (DB v2, content version 2). */
     private fun installOldBuild(contentVersion: Int) {
-        val path = ctx.getDatabasePath(LegalDatabaseHelper.DB_NAME)
+        val path = ctx.getDatabasePath(dbName())
         path.parentFile?.mkdirs()
         // نفس وضع الكتابة اللي MaatDatabase بيفتح بيه (WAL). من غيره الصفوف بتتكتب في وضع تاني،
         // والاتصال اللي بعده بيفتح القاعدة ومش لاقي صف المفضلة.
@@ -105,7 +128,7 @@ class SeedUpgradeTest {
      * failure says exactly where the row was lost.
      */
     private fun fileFacts(label: String): String {
-        val expected = ctx.getDatabasePath(LegalDatabaseHelper.DB_NAME).path
+        val expected = ctx.getDatabasePath(dbName()).path
         val db = LegalDatabaseHelper.getInstance(ctx)
         val raw = db.readableDatabase
         val version = raw.rawQuery("PRAGMA user_version", null).use { c -> if (c.moveToFirst()) c.getInt(0) else -1 }
