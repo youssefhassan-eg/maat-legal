@@ -102,7 +102,7 @@ class LessonActivity : BaseActivity() {
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
-    private fun addText(text: String, style: TextStyle, live: Boolean = false): TextView {
+    private fun makeText(text: String, style: TextStyle, live: Boolean = false): TextView {
         // Every kind of text has its own tile: a big title with a line under it, a gold sub-title,
         // a boxed paragraph, or a quiet secondary line.
         val tv = when (style) {
@@ -115,6 +115,12 @@ class LessonActivity : BaseActivity() {
             }
         }
         if (live) tv.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        return tv
+    }
+
+    /** بيضيف النص للصفحة بمسافته. / Adds the text to the page with its own spacing. */
+    private fun addText(text: String, style: TextStyle, live: Boolean = false): TextView {
+        val tv = makeText(text, style, live)
         binding.content.addView(tv, Tiles.lp(this, if (style == TextStyle.HEADING || style ==TextStyle.SUB_HEADING) 16 else 8))
         return tv
     }
@@ -341,14 +347,16 @@ class LessonActivity : BaseActivity() {
 
     private fun buildExam() {
         val n = exam.size
-        // شرح الاختبار مرة واحدة فوق، وبعده شريط تقدم وسطره «أجبت عن ١ من ٠١ والنسبة».
-        // The exam's explanation once at the top, then a progress bar and its "answered 1 of 10 // with the percentage" line.
+        // شرح الاختبار مرة واحدة فوق، وبعده كارت واحد فيه العداد والشرطات والأسئلة.
+        // The exam's explanation once at the top, then one card holding the counter, the dashes and
+        // the questions.
         addText(getString(R.string.exam_rules, toArabicDigitsOf(n)), TextStyle.SECONDARY).tag = "exam_rules"
-        // شرطة قصيرة لكل سؤال بدل شريط متصل: العرض للشرطة 26.7 والفجوة بينها 5، فالمجموع نفس
-        // امتداد الشريط القديم. الأوزان بالنسبة دي بالظبط، فالامتداد بيتوزع على أي عدد أسئلة.
-        // One short dash per question instead of a continuous bar: the dash is 26.7 wide and the gap
-        // between dashes is 5, so the row spans what the old bar did. The weights carry that ratio
-        // exactly, so any number of questions spreads over the same span.
+        // شرطة قصيرة لكل سؤال بدل شريط متصل: العرض للشرطة 17.2 والفجوة بينها 5، فالمجموع 216.5
+        // على الحاوية الصح — نفس امتداد الشريط اللي كان جنب سطر العداد. الأوزان بالنسبة دي بالظبط،
+        // فالامتداد بيتوزع على أي عدد أسئلة.
+        // One short dash per question instead of a continuous bar: the dash is 17.2 wide with a 5 gap,
+        // so the total is 216.5 on the right container — the span the bar beside the counter used to
+        // take. The weights carry that ratio exactly, so any number of questions spreads over it.
         val dashes = LinearLayout(this)
         dashes.orientation = LinearLayout.HORIZONTAL
         dashes.tag = "exam_dashes"
@@ -371,25 +379,51 @@ class LessonActivity : BaseActivity() {
             examDashViews.add(dash)
         }
         examDashes = dashes
-        val trackWrap = LinearLayout(this)
-        trackWrap.addView(dashes, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, thick))
-        trackWrap.setPadding(0, dp(4), 0, dp(6))
-        binding.content.addView(trackWrap, Tiles.lp(this, 6))
-        // سطر التقدم نص عادي تحت الشريط، مش بطاقة، عشان يقرا مع الشريط كسطر واحد.
-        // The progress line is plain text under the bar, not a card, so it reads with the bar as one line.
-        val status = addText("", TextStyle.SECONDARY, live = true)
+        // كارت واحد شايل العداد والشرطات والأسئلة، زي الصورة المعتمدة: صندوق بحدود مدوّرة.
+        // One card holds the counter, the dashes and the questions, as the approved image shows: a
+        // box with rounded edges.
+        val examCard = LinearLayout(this)
+        examCard.orientation = LinearLayout.VERTICAL
+        examCard.tag = "exam_card"
+        examCard.background = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.bg_card)
+        examCard.setPadding(dp(14), dp(14), dp(14), dp(14))
+        // العداد والشرطات في سطر واحد: العداد أول عنصر (اليمين في العربي) والشرطات على شماله،
+        // والتعبية من اليمين للشمال، فأول شرطة على اليمين.
+        // The counter and the dashes on one line: the counter is the first child (the right in Arabic)
+        // and the dashes sit to its left, filling right to left, so the first dash is the rightmost.
+        val progressRow = LinearLayout(this)
+        progressRow.orientation = LinearLayout.HORIZONTAL
+        progressRow.gravity = Gravity.CENTER_VERTICAL
+        progressRow.tag = "exam_progress_row"
+        val status = makeText("", TextStyle.SECONDARY, live = true)
+        status.minHeight = 0
+        status.setPadding(0, 0, 0, 0)
         status.tag = "exam_status"
         examStatus = status
+        progressRow.addView(
+            status,
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                .also { it.marginEnd = dp(12) }
+        )
+        progressRow.addView(dashes, LinearLayout.LayoutParams(0, thick, 1f))
+        examCard.addView(
+            progressRow,
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                .also { it.bottomMargin = dp(8) }
+        )
+        binding.content.addView(examCard, Tiles.lp(this, 6))
         val answers = store.answers()
         setExamProgress(answers.size, n)
         for ((qi, e) in exam.withIndex()) {
             val kind = getString(if (e.q.isTrueFalse) R.string.exam_kind_tf else R.string.exam_kind_mcq)
             // رقم السؤال سطر صغير فوق، والسؤال نفسه بخط عريض من غير بطاقة.
             // The question number is a small line above; the question itself is bold and unboxed.
-            addText(
+            val qn = makeText(
                 getString(R.string.exam_question_number, toArabicDigitsOf(qi + 1), toArabicDigitsOf(n), kind),
                 TextStyle.SECONDARY
-            ).tag = "exam_qn_$qi"
+            )
+            qn.tag = "exam_qn_$qi"
+            examCard.addView(qn, Tiles.lp(this, 8))
             val question = TextView(this)
             question.setTextAppearance(R.style.Maat_Title)
             question.textSize = 19f
@@ -399,7 +433,7 @@ class LessonActivity : BaseActivity() {
             question.isFocusable = true
             question.setPadding(dp(2), dp(6), dp(2), dp(10))
             question.tag = "exam_q_$qi"
-            binding.content.addView(question, Tiles.lp(this, 8))
+            examCard.addView(question, Tiles.lp(this, 8))
             val cards = ArrayList<ChoiceCard>()
             for ((pos, orig) in e.order.withIndex()) {
                 val text = e.q.options[orig]
@@ -409,7 +443,7 @@ class LessonActivity : BaseActivity() {
                 card.bind(if (e.q.isTrueFalse) null else letters.getOrElse(pos) { "" }, text, desc)
                 card.tag = "exam_o_${qi}_$pos"
                 card.setOnClickListener { choose(qi, orig) }
-                binding.content.addView(card, Tiles.lp(this, 8))
+                examCard.addView(card, Tiles.lp(this, 8))
                 cards.add(card)
             }
             optionButtons[qi] = cards
@@ -426,11 +460,9 @@ class LessonActivity : BaseActivity() {
         examDashes?.contentDescription = getString(
             R.string.exam_dashes_a11y, toArabicDigitsOf(d), toArabicDigitsOf(n)
         )
-        val percent = if (n <= 0) 0 else (done * 100) / n
-        examStatus?.text = getString(
-            R.string.exam_progress_percent,
-            toArabicDigitsOf(done), toArabicDigitsOf(n), toArabicDigitsOf(percent)
-        )
+        // سطر العداد زي الصورة المعتمدة: «أجبت عن ٣ من ١٠» من غير نسبة مئوية.
+        // The counter line as the approved image has it: "you answered 3 of 10", no percentage.
+        examStatus?.text = getString(R.string.exam_progress, toArabicDigitsOf(done), toArabicDigitsOf(n))
     }
 
     private fun choose(qi: Int, orig: Int) {
@@ -751,7 +783,7 @@ class LessonActivity : BaseActivity() {
          * The dash and the gap as weights: 26.7 for a dash and 5 for a gap, the file's own ratio, so
          * the whole span spreads over any number of questions. Filled is B08A2E and empty is EFE6CB.
          */
-        private const val DASH_WEIGHT = 26.7f
+        private const val DASH_WEIGHT = 17.2f
         private const val DASH_GAP_WEIGHT = 5f
         private val DASH_FILLED = 0xFFB08A2E.toInt()
         private val DASH_EMPTY = 0xFFEFE6CB.toInt()
