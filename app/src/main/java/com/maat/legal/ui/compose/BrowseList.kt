@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -45,13 +46,20 @@ import com.maat.legal.ui.RowKind
  */
 @Composable
 fun BrowseList(rows: List<Row>, modifier: Modifier = Modifier) {
+    // مفتاح ثابت لكل صف، من نوعه ونصه، فالقايمة ما بتبدأش من الأول كل ما تتغير.
+    // A fixed key per row, from its kind and text, so the list does not start over on every change.
+    val keys = remember(rows) { rowKeys(rows.map { browseKey(it) }) }
     LazyColumn(
         modifier = modifier.fillMaxWidth(),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp)
     ) {
-        browseRows(rows)
+        browseRows(rows, keys)
     }
 }
+
+/** مفتاح الصف: نوعه الفعلي ونصه. / A row's key: the kind it is drawn as, and its text. */
+private fun browseKey(row: Row): String =
+    (if (row.isHeader) RowKind.HEADER.name else row.kind.name) + "|" + row.text
 
 /**
  * الصفوف في قائمة موجودة أصلًا: بيستخدمها أي شاشة عندها سطور فوق القائمة عايزة تتمرر معاها.
@@ -59,8 +67,8 @@ fun BrowseList(rows: List<Row>, modifier: Modifier = Modifier) {
  * The same rows inside a list a screen already owns, so a screen with its own lines above the
  * list keeps them scrolling together with it.
  */
-fun androidx.compose.foundation.lazy.LazyListScope.browseRows(rows: List<Row>) {
-    itemsIndexed(rows) { index, row -> BrowseRow(row, index) }
+fun androidx.compose.foundation.lazy.LazyListScope.browseRows(rows: List<Row>, keys: List<String>) {
+    itemsIndexed(rows, key = { index, _ -> keys[index] }) { index, row -> BrowseRow(row, index) }
 }
 
 /**
@@ -93,7 +101,13 @@ private fun HeaderRow(row: Row) {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 4.dp, vertical = 12.dp)
-                .semantics { heading(); contentDescription = row.description }
+                // الوصف بيتقال بس لما يختلف عن النص الظاهر، وإلا كان اسم تاني لنفس السطر أو اسم فاضي.
+                // The description is set only when it differs from the visible text; otherwise it is a
+                // second name for the same line, or an empty one that silences the title.
+                .semantics {
+                    heading()
+                    if (row.description != row.text) contentDescription = row.description
+                }
         )
         Divider(c.divider)
     }
@@ -221,11 +235,14 @@ fun BrowseGrid(rows: List<Row>, modifier: Modifier = Modifier) {
             i += 1
         }
     }
+    // مفتاح ثابت لكل سطر، من صفوفه، فالشبكة ما بتبدأش من الأول كل ما تتغير.
+    // A fixed key per line, from the rows it carries, so the grid does not start over on every change.
+    val keys = remember(lines) { rowKeys(lines.map { line -> line.joinToString("|") { browseKey(it) } }) }
     LazyColumn(
         modifier = modifier.fillMaxWidth(),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp)
     ) {
-        itemsIndexed(lines) { index, line ->
+        itemsIndexed(lines, key = { index, _ -> keys[index] }) { index, line ->
             val first = line[0]
             val kind = if (first.isHeader) RowKind.HEADER else first.kind
             when (kind) {
