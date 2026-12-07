@@ -158,7 +158,7 @@ class AdminTest {
         // The second student is a graduate in their own file, so their code is a graduate code with
         // no university.
         fb.users[1] = fb.users[1].copy(university = com.maat.legal.data.Universities.GRADUATE)
-        a.push()
+        fb.push()
         val before = fb.codes.size
         a.press("admin_gen_selected")
         val dlg = org.robolectric.shadows.ShadowDialog.getLatestDialog() as android.app.AlertDialog
