@@ -253,6 +253,11 @@ class AuthFlowTest {
             governorate = com.maat.legal.data.Governorates.ALL[0],
             university = com.maat.legal.data.Universities.GRADUATE
         )
+        // الخروج الأول: نافذة الدخول بتفتح بس لما مفيش حساب داخل، والتست بيدخل تاني عشان يشوف إن
+        // الحساب المكمّل بيعدي على طول من غير شاشة تكميل.
+        // Sign out first: the sign-in window opens only when no account is in, and the test signs in
+        // again to see that the completed account goes straight through with no completion screen.
+        fake.signOut()
         entered = false
         openSignIn()
         press("auth_google")

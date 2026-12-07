@@ -422,15 +422,49 @@ class AdminActivity : BaseActivity() {
             .setNegativeButton(R.string.admin_pick_cancel, null)
             .create()
         dlg.show()
-        // ضغطة الصف بتقلب العلامة بنفسها، والاختيار بيتحفظ في المصفوفة دي مش في حالة القايمة الداخلية:
-        // الاعتماد على حالة القايمة كان بيخلي الاختيار يضيع، والشاشة تشوف «مفيش طالب مختار» وتولّد صفر.
-        // A row press flips the mark itself, and the choice is kept in this array rather than in the
-        // list's internal state: trusting the list made the selection disappear, so the screen read
-        // "no student picked" and generated nothing.
-        dlg.listView?.setOnItemClickListener { _, _, position, _ ->
-            if (position !in checked.indices) return@setOnItemClickListener
-            checked[position] = !checked[position]
-            dlg.listView.setItemChecked(position, checked[position])
+        // قايمة النافذة الداخلية مالها معرّفات ثابتة، وضغطة الصف مش بتقلب علامتها من غيرها، فالاختيار
+        // كان بيضيع والشاشة تشوف «مفيش طالب مختار» وتولّد صفر كود. بندي القايمة صفوفها بعلاماتها
+        // ومعرّف ثابت لكل صف، فالضغط بيقلب العلامة من جوه القايمة نفسها، والمصفوفة بتتحدّث معاها.
+        // The window's own list has no stable ids, and a row press does not flip its mark without
+        // them, so the selection was lost, the screen read "no student picked", and no code was made.
+        // The list gets its own marked rows with a stable id each, so the press flips the mark inside
+        // the list itself, and the array follows it.
+        dlg.listView?.let { list ->
+            list.adapter = CheckedRows(this, labels)
+            list.choiceMode = android.widget.ListView.CHOICE_MODE_MULTIPLE
+            list.setOnItemClickListener { _, _, position, _ ->
+                if (position !in checked.indices) return@setOnItemClickListener
+                checked[position] = !checked[position]
+                list.setItemChecked(position, checked[position])
+            }
+        }
+    }
+
+    /**
+     * صفوف نافذة اختيار الطلاب: علامة على كل صف، ومعرّف ثابت لكل صف عشان القايمة تقلب العلامة بنفسها.
+     * The student picker's rows: a mark on each row and a stable id per row, so the list flips the mark
+     * itself.
+     */
+    private class CheckedRows(
+        private val ctx: android.content.Context,
+        private val labels: Array<String>
+    ) : android.widget.BaseAdapter() {
+        private val density = ctx.resources.displayMetrics.density
+        override fun getCount(): Int = labels.size
+        override fun getItem(position: Int): Any = labels[position]
+        override fun getItemId(position: Int): Long = position.toLong()
+        override fun hasStableIds(): Boolean = true
+        override fun getView(position: Int, convertView: android.view.View?, parent: android.view.ViewGroup): android.view.View {
+            val row = convertView as? android.widget.CheckedTextView
+                ?: android.widget.CheckedTextView(ctx).apply {
+                    setPadding((18 * density).toInt(), (14 * density).toInt(), (18 * density).toInt(), (14 * density).toInt())
+                    minHeight = (56 * density).toInt()
+                    isFocusable = true
+                    setTextAppearance(R.style.Maat_Body)
+                }
+            row.text = labels[position]
+            (parent as? android.widget.ListView)?.let { row.isChecked = it.isItemChecked(position) }
+            return row
         }
     }
 

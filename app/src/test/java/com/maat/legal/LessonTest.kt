@@ -768,6 +768,11 @@ assertFalse(t.contains("الإجابة الصحيحة")); assertFalse(t.contains
 
     @Test fun theSummarySheetOpensWithACloseButtonAndSavesTheText() {
         fake.user = me
+        // الدرس مقفول لحد ما اللي قبله يعدّي، والتست ده بيبني الشاشة على طول من غير open()، فبيفتح
+        // القفل بنفسه زي ما open() بيعمل.
+        // The lesson stays locked until the one before it is passed, and this test builds the screen
+        // directly instead of through open(), so it unlocks the same way open() does.
+        unlock(me.uid)
         // ملخص محفوظ قبل فتح الدرس، عشان الصندوق يظهر وزرار التعديل يكون موجود.
         // A summary saved before the lesson opens, so the box appears and the edit button exists.
         com.maat.legal.data.Db.user(ctx).setLessonSummary("ll-09-parties", "ملخصي القديم")
