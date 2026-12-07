@@ -419,13 +419,11 @@ class AdminActivity : BaseActivity() {
             (u.name.ifBlank { getString(R.string.admin_no_name) }) + " — " + u.email
         }.toTypedArray()
         val checked = BooleanArray(students.size)
-        // القايمة هي قايمة النافذة نفسها (setAdapter) عشان getListView يرجّعها، بس الأدابتر أدابترنا:
-        // صفوف بعلاماتها ومعرّف ثابت لكل صف. أدابتر الاختيار المتعدد اللي النافذة بتعمله مالوش معرّفات
-        // ثابتة، وضغط الصف مش بيقلب علامته من غيرها، فالاختيار كان بيضيع والشاشة تقرا «مفيش طالب مختار».
-        // The list is the window's own (setAdapter) so getListView returns it, but the adapter is ours:
-        // marked rows with a stable id each. The window's multi-choice adapter has no stable ids, and a
-        // row press does not flip its mark without them, so the selection was lost, the screen read "no
-        // student picked", and no code was made.
+        // القايمة هي قايمة النافذة نفسها (setAdapter) عشان getListView يرجّعها، والأدابتر أدابترنا:
+        // صف بعلامته ومعرّف ثابت، والاختيار متعدد، والمستمع اللي تحت هو اللي بيقلب العلامة والمصفوفة مع بعض.
+        // The list is the dialog's own (setAdapter) so getListView returns it, and the adapter is ours:
+        // a marked row with a stable id each, in multiple-choice mode, with the listener below flipping
+        // the mark and the array together.
         var dlg: AlertDialog? = null
         val rows = CheckedRows(this, labels) { position, value ->
             if (position in checked.indices) {
@@ -463,9 +461,10 @@ class AdminActivity : BaseActivity() {
     }
 
     /**
-     * صفوف نافذة اختيار الطلاب: علامة على كل صف، ومعرّف ثابت لكل صف عشان القايمة تقلب العلامة بنفسها.
-     * The student picker's rows: a mark on each row and a stable id per row, so the list flips the mark
-     * itself.
+     * صفوف نافذة اختيار الطلاب: علامة على كل صف، ومعرّف ثابت لكل صف عشان القايمة تفضل عارفة علامة
+     * كل صف وهي بتعيد استخدام صفوفها.
+     * The student picker's rows: a mark on each row and a stable id per row, so the list keeps each
+     * row's mark while it recycles its views.
      */
     private class CheckedRows(
         private val ctx: android.content.Context,
