@@ -8,6 +8,9 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.ComposeView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.maat.legal.R
@@ -21,6 +24,9 @@ import com.maat.legal.util.ThemeManager
 open class BaseActivity : AppCompatActivity() {
     private var appliedSignature = ""
     private var topTitle: TextView? = null
+
+    /** عنوان الشاشة وهي على المضيف الواحد. / The screen title while it is on the single host. */
+    private val hostTitle = mutableStateOf<CharSequence>("")
 
     /** The home screen draws its own header. */
     protected open val showTopBar: Boolean = true
@@ -99,6 +105,54 @@ open class BaseActivity : AppCompatActivity() {
     override fun onTitleChanged(title: CharSequence?, color: Int) {
         super.onTitleChanged(title, color)
         topTitle?.text = title
+        hostTitle.value = title ?: ""
+    }
+
+    // ------------------------------------------------------------ one Compose host
+
+    /**
+     * شاشة على مضيف كومبوز واحد: الخلفية والشريط والمحتوى في تركيب واحد بدل فيوز فوق فيوز فوق
+     * كومبوز. الشاشات اللي بتستخدم دي مابتدفعش تلات حسابات قياس، وقارئ الشاشة بيقرا طبقة واحدة.
+     *
+     * A screen on one Compose host: the backdrop, the bar and the content in a single composition
+     * instead of Views over Views over Compose. A screen that uses this pays one measure pass, and
+     * the screen reader reads one layer.
+     */
+    protected fun setScreenContent(content: @Composable () -> Unit) {
+        hostTitle.value = title ?: ""
+        val host = ComposeView(this).apply {
+            setContent {
+                com.maat.legal.ui.compose.MaatTheme {
+                    com.maat.legal.ui.compose.MaatScreenShell(
+                        title = hostTitle.value,
+                        showTopBar = showTopBar,
+                        onBack = { onBackPressedDispatcher.onBackPressed() },
+                        onMenu = { openMenuFromAnyScreen() }
+                    ) { content() }
+                }
+            }
+        }
+        super.setContentView(host)
+    }
+
+    /**
+     * زر القائمة بيفتح قائمة الرئيسية، ومن أي شاشة تانية بيفتح الرئيسية على القائمة — نفس اللي
+     * ScreenBar كان بيعمله بالحرف.
+     *
+     * The menu button opens the home screen's menu, and from any other screen it opens the home
+     * screen with the menu showing — exactly what ScreenBar did.
+     */
+    private fun openMenuFromAnyScreen() {
+        val main = this as? com.maat.legal.MainActivity
+        if (main != null) {
+            main.openMenu()
+        } else {
+            startActivity(
+                Intent(this, com.maat.legal.MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    .putExtra(com.maat.legal.MainActivity.EXTRA_OPEN_MENU, true)
+            )
+        }
     }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()

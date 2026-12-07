@@ -4,12 +4,10 @@ import android.os.Bundle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.ComposeView
 import com.maat.legal.BuildConfig
 import com.maat.legal.R
 import com.maat.legal.lessons.SubmissionService
 import com.maat.legal.lessons.failureCode
-import com.maat.legal.ui.compose.MaatTheme
 import com.maat.legal.ui.compose.SettingsActions
 import com.maat.legal.ui.compose.SettingsScreen
 import com.maat.legal.ui.compose.SettingsUiState
@@ -79,9 +77,9 @@ class SettingsActivity : BaseActivity(), SettingsActions {
             leaveText = leaveText()
         )
 
-        setContentView(ComposeView(this).apply {
-            setContent { MaatTheme { SettingsScreen(state, this@SettingsActivity, ThemeManager.fontSteps.size) } }
-        })
+        // الشاشة على مضيف كومبوز واحد: الخلفية والشريط والمحتوى في تركيب واحد.
+        // The screen is on one Compose host: backdrop, bar and content in a single composition.
+        setScreenContent { SettingsScreen(state, this@SettingsActivity, ThemeManager.fontSteps.size) }
 
         // حالة التحديث بتتقرا من مكانها اللي بيعيش أطول من الشاشة، فلو الشاشة اتعادت (تغيير الخط
         // أو الثيم) التنزيل بيكمل والنسبة بتفضل معروضة.
