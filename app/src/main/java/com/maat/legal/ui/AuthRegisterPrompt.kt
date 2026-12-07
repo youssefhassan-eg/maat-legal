@@ -32,7 +32,14 @@ object AuthRegisterPrompt {
 
     /** الخانات الأربعة المشتركة بين التسجيل وتكميل بيانات حساب جوجل. */
     /** The four fields shared by registration and by completing a Google account's details. */
-    internal class ProfileFields(activity: AppCompatActivity, dp: (Int) -> Int, nameValue: String) {
+    internal class ProfileFields(
+        activity: AppCompatActivity,
+        dp: (Int) -> Int,
+        nameValue: String,
+        genderValue: String = "",
+        birthValue: String = "",
+        sightValue: String = ""
+    ) {
 
         val nameField = EditText(activity).apply {
             tag = "auth_name"; hint = activity.getString(R.string.auth_name); contentDescription = hint
@@ -86,6 +93,19 @@ object AuthRegisterPrompt {
             genderGroup.addView(femaleRadio)
             sightGroup.addView(blindRadio)
             sightGroup.addView(sightedRadio)
+            // اللي على المستند بيتحط في مكانه: الحساب الناقص بيتكمّل على الموجود بدل ما الطالب
+            // يعيد كتابة اللي عنده أصلاً.
+            // What the document already carries is put in place: an incomplete account is completed on
+            // top of it instead of asking the student to type it again.
+            if (genderValue == "male") maleRadio.isChecked = true
+            else if (genderValue == "female") femaleRadio.isChecked = true
+            if (sightValue == "blind") blindRadio.isChecked = true
+            else if (sightValue == "sighted") sightedRadio.isChecked = true
+            if (birthValue.isNotEmpty()) {
+                birth = birthValue
+                birthButton.text = activity.getString(R.string.auth_birthdate_set, birth)
+                birthButton.contentDescription = birthButton.text
+            }
             birthButton.setOnClickListener {
                 val today = java.util.Calendar.getInstance()
                 val picker = android.app.DatePickerDialog(activity, { _, y, m, d ->
@@ -328,7 +348,12 @@ object AuthRegisterPrompt {
      * part of the file, and the governorate and the university are exactly as in email registration,
      * with the faculty as a fixed label.
      */
-    fun showProfile(activity: AppCompatActivity, user: SignedInUser, onSignedIn: () -> Unit) {
+    fun showProfile(
+        activity: AppCompatActivity,
+        user: SignedInUser,
+        state: com.maat.legal.lessons.AccountState? = null,
+        onSignedIn: () -> Unit
+    ) {
         val density = activity.resources.displayMetrics.density
         fun dp(v: Int) = (v * density).toInt()
         val col = LinearLayout(activity).apply {
@@ -339,7 +364,14 @@ object AuthRegisterPrompt {
             text = activity.getString(R.string.auth_profile_intro)
             setTextAppearance(R.style.Maat_Body); isFocusable = true; contentDescription = text
         }
-        val fields = ProfileFields(activity, { v: Int -> dp(v) }, user.name)
+        // النوع وتاريخ الميلاد وكفيف/مبصر من مستند الحساب: الحساب اللي جاي من جوجل ناقص المحافظة
+        // بس، فمش منطقي نطلب منه الأربعة من الأول.
+        // The gender, birthdate and blind/sighted come from the account document: the account arriving
+        // from Google is missing only the governorate, so asking for the four again makes no sense.
+        val fields = ProfileFields(
+            activity, { v: Int -> dp(v) }, user.name.ifBlank { state?.name.orEmpty() },
+            state?.gender.orEmpty(), state?.birthdate.orEmpty(), state?.blind.orEmpty()
+        )
         val msg = TextView(activity).apply {
             tag = "auth_message"; setTextAppearance(R.style.Maat_Body)
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE; isFocusable = true
