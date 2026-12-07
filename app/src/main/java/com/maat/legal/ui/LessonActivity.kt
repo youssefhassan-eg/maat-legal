@@ -272,17 +272,12 @@ class LessonActivity : BaseActivity() {
         // الملخص: جمل «احفظ» اللي في الدرس، وفوقهم ملخص الطالب اللي بيكتبه بنفسه، وزرار تعديل.
         // The summary: the lesson's own "remember this" sentences, with the student's own summary
         // above them and a button to edit it.
-        // ملخص الطالب بيتقرا من قاعدة البيانات بره الخيط الرئيسي، والصندوق بيتضاف لما يوصل.
-        // The student's summary is read off the main thread, and the box is added when it arrives.
-        com.maat.legal.util.AppExecutors.diskIO.execute {
-            val saved = runCatching {
-                com.maat.legal.data.Db.user(this).getLessonSummary(lesson.lessonId)
-            }.getOrDefault("")
-            com.maat.legal.util.AppExecutors.main {
-                if (isFinishing || isDestroyed) return@main
-                addSummaryBox(summary, saved)
-            }
-        }
+        // الصندوق بيتضاف على طول والملخص المحفوظ بيتقرا بره الخيط الرئيسي وبيتحط في مكانه لما يوصل:
+        // استنّى القراءة قبل ما الصندوق يتضاف كان بيخلي الزرار يتأخر أو ما يظهرش خالص.
+        // The box is added straight away and the saved summary is read off the main thread and placed
+        // in it when it arrives: waiting for the read before adding the box delayed the button or left
+        // it off the screen entirely.
+        addSummaryBox(summary)
         // The exercise sits at the very bottom, in a strong tile; pressing it opens the exam on its own screen.
         val ex = Tiles.tile(this, getString(R.string.lesson_exercises_open), Tiles.Tone.STRONG, 22f, bold = true, tag = "open_exercises")
         ex.isClickable = true
@@ -299,7 +294,15 @@ class LessonActivity : BaseActivity() {
 
     /** صندوق الملخص: جمل الدرس المحفوظة، وفوقهم ملخص الطالب، وزرار تعديل بيحفظ بره الخيط الرئيسي. */
     /** The summary box: the lesson's own lines with the student's above them, and an edit button that saves off the main thread. */
-    private fun addSummaryBox(summary: List<String>, savedSummary: String) {
+    private fun addSummaryBox(summary: List<String>) {
+        // الملخص المحفوظ بيتحط هنا لما القراءة ترجع، ومربع التعديل بيقرا القيمة دي وقت الضغط.
+        // The saved summary lands here when the read returns, and the edit box reads this value when
+        // it is pressed.
+        var savedSummary = ""
+        // اتحفظ ملخص جديد قبل ما القراءة ترجع؟ ساعتها القراءة ما بتغطّيش على اللي الطالب كتبه.
+        // Has a new summary been saved before the read returned? Then the read must not overwrite what
+        // the student wrote.
+        var savedByUser = false
         val box = LinearLayout(this)
         box.orientation = LinearLayout.VERTICAL
         box.background = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.bg_tile)
@@ -310,9 +313,11 @@ class LessonActivity : BaseActivity() {
         // write one.
         val mine = paragraph(savedSummary)
         mine.tag = "summary_mine"
-        // وهو فاضي ما بيتوقفش عليه قارئ الشاشة: العنصر الفاضي مش حاجة تتقري.
-        // While it is empty the screen reader does not stop on it: an empty element is nothing to read.
-        mine.isFocusable = savedSummary.isNotEmpty()
+        // وهو فاضي ما بيتوقفش عليه قارئ الشاشة: العنصر الفاضي مش حاجة تتقري، ولما الملخص يوصل
+        // بيتوقف عليه.
+        // While it is empty the screen reader does not stop on it: an empty element is nothing to read,
+        // and it becomes focusable once the summary arrives.
+        mine.isFocusable = false
         box.addView(mine, Tiles.lp(this, 8))
         for ((i, p) in summary.withIndex()) {
             val tv = paragraph(p)
@@ -384,6 +389,8 @@ class LessonActivity : BaseActivity() {
                     }
                     com.maat.legal.util.AppExecutors.main {
                         if (isFinishing || isDestroyed) return@main
+                        savedByUser = true
+                        savedSummary = text.trim()
                         mine.text = text.trim()
                         mine.isFocusable = text.trim().isNotEmpty()
                         Toast.makeText(this, R.string.lesson_summary_saved, Toast.LENGTH_SHORT).show()
@@ -408,6 +415,20 @@ class LessonActivity : BaseActivity() {
         }
         box.addView(edit, Tiles.lp(this, 12))
         binding.content.addView(box, Tiles.lp(this, 16))
+        // القراءة بره الخيط الرئيسي، والملخص بيتحط في الصندوق اللي على الشاشة.
+        // The read runs off the main thread, and the summary is placed in the box already on screen.
+        com.maat.legal.util.AppExecutors.diskIO.execute {
+            val saved = runCatching {
+                com.maat.legal.data.Db.user(this).getLessonSummary(lesson.lessonId)
+            }.getOrDefault("")
+            com.maat.legal.util.AppExecutors.main {
+                if (isFinishing || isDestroyed) return@main
+                if (savedByUser) return@main
+                savedSummary = saved
+                mine.text = saved
+                mine.isFocusable = saved.isNotEmpty()
+            }
+        }
     }
 
     private fun buildExam() {

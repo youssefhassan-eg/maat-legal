@@ -411,7 +411,7 @@ class AdminActivity : BaseActivity() {
             (u.name.ifBlank { getString(R.string.admin_no_name) }) + " — " + u.email
         }.toTypedArray()
         val checked = BooleanArray(students.size)
-        AlertDialog.Builder(this)
+        val dlg = AlertDialog.Builder(this)
             .setTitle(R.string.admin_pick_students)
             .setMultiChoiceItems(labels, checked) { _, which, on -> checked[which] = on }
             .setPositiveButton(R.string.admin_gen_selected) { _, _ ->
@@ -420,7 +420,18 @@ class AdminActivity : BaseActivity() {
                 generateFor(picked)
             }
             .setNegativeButton(R.string.admin_pick_cancel, null)
-            .show()
+            .create()
+        dlg.show()
+        // ضغطة الصف بتقلب العلامة بنفسها، والاختيار بيتحفظ في المصفوفة دي مش في حالة القايمة الداخلية:
+        // الاعتماد على حالة القايمة كان بيخلي الاختيار يضيع، والشاشة تشوف «مفيش طالب مختار» وتولّد صفر.
+        // A row press flips the mark itself, and the choice is kept in this array rather than in the
+        // list's internal state: trusting the list made the selection disappear, so the screen read
+        // "no student picked" and generated nothing.
+        dlg.listView?.setOnItemClickListener { _, _, position, _ ->
+            if (position !in checked.indices) return@setOnItemClickListener
+            checked[position] = !checked[position]
+            dlg.listView.setItemChecked(position, checked[position])
+        }
     }
 
     private fun generateFor(students: List<UserRow>) {
@@ -478,33 +489,35 @@ class AdminActivity : BaseActivity() {
             .setPositiveButton(R.string.admin_find_code_go, null)
             .setNegativeButton(R.string.admin_pick_cancel, null)
             .create()
-        // الزرار بمعالجه عشان النافذة تفضل مفتوحة والنتيجة تظهر جوّاها.
-        // The button gets its own handler so the window stays open and the answer shows inside it.
-        dlg.setOnShowListener {
-            dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val typed = box.text.toString().trim()
-                if (typed.isEmpty()) { answer(msg, getString(R.string.admin_find_code_empty)); return@setOnClickListener }
-                SubmissionService.backend.adminFindByCode(typed) { r ->
-                    runOnUiThread {
-                        r.fold(
-                            { u ->
-                                val who = u.name.ifBlank { getString(R.string.admin_no_name) }
-                                answer(msg, getString(R.string.admin_find_code_found, typed, who, u.email))
-                            },
-                            { e ->
-                                val code = AdminErrors.code(this, e)
-                                answer(
-                                    msg,
-                                    if (code == AccessCode.NOT_FOUND) getString(R.string.admin_find_code_none, typed)
-                                    else getString(R.string.admin_action_failed, code)
-                                )
-                            }
-                        )
-                    }
+        // الزرار بمعالجه عشان النافذة تفضل مفتوحة والنتيجة تظهر جوّاها. المعالج بيتحط بعد show() على
+        // طول مش من onShow: onShow بيتنفذ في الطابور، فلو الزرار اتضغط قبلها بيقفل النافذة من غير
+        // ما يسأل عن الكود خالص.
+        // The button gets its own handler so the window stays open and the answer shows inside it. The
+        // handler goes on right after show(), not from onShow: onShow runs through the queue, so a press
+        // before it closed the window without looking the code up at all.
+        dlg.show()
+        dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val typed = box.text.toString().trim()
+            if (typed.isEmpty()) { answer(msg, getString(R.string.admin_find_code_empty)); return@setOnClickListener }
+            SubmissionService.backend.adminFindByCode(typed) { r ->
+                runOnUiThread {
+                    r.fold(
+                        { u ->
+                            val who = u.name.ifBlank { getString(R.string.admin_no_name) }
+                            answer(msg, getString(R.string.admin_find_code_found, typed, who, u.email))
+                        },
+                        { e ->
+                            val code = AdminErrors.code(this, e)
+                            answer(
+                                msg,
+                                if (code == AccessCode.NOT_FOUND) getString(R.string.admin_find_code_none, typed)
+                                else getString(R.string.admin_action_failed, code)
+                            )
+                        }
+                    )
                 }
             }
         }
-        dlg.show()
         box.requestFocus()
     }
 

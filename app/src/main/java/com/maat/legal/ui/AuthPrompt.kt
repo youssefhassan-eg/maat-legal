@@ -346,7 +346,7 @@ object AuthPrompt {
                     finish(activity, dlg, onSignedIn)
                 } else {
                     dlg.dismiss()
-                    AuthRegisterPrompt.showProfile(activity, user, onSignedIn)
+                    AuthRegisterPrompt.showProfile(activity, user, state, onSignedIn)
                 }
             }
         }
