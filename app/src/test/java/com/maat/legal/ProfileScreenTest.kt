@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -128,7 +129,10 @@ status().startsWith("استنى "))
         compose.onNodeWithTag("profile_name_field").performTextReplacement("منى")
         compose.onNodeWithTag("profile_name_save").performClick()
         assertEquals("منى", fake.savedName)
-        compose.onNodeWithTag("profile_teacher_request").performClick()
+        // الشاشة أطول من الشاشة الواحدة بعد ما الخمس قيم وزرار التعديل اتضافوا، فالزرار بيتزحلق له الأول.
+        // The page is taller than one screen now that the five values and the edit button are there,
+        // so the button is scrolled to before it is pressed.
+        compose.onNodeWithTag("profile_teacher_request").performScrollTo().performClick()
         assertTrue(
             "the request was filed: visible=" + compose.activity.uiState.teacherRequestVisible +
                 " state=[" + compose.activity.uiState.teacherState + "]" +
