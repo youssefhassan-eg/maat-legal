@@ -29,6 +29,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
+import org.robolectric.shadows.ShadowLooper
 
 /**
  * شاشة الدخول وشاشة إنشاء الحساب مفصولتين، والدخول بجوجل، والخطوة اللي بتكمّل بيانات حساب جوجل
@@ -96,6 +97,10 @@ class AuthFlowTest {
         val picker = ShadowDialog.getLatestDialog() as DatePickerDialog
         picker.datePicker.updateDate(year, month, day)
         picker.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick()
+        // زرار النافذة بيبعت رسالة للمنتقي بدل ما ينادي المستمع على طول، فالرسالة بتتنفذ لما اللوبي يلف.
+        // A dialog button posts a message to the picker instead of calling the listener directly, so
+        // the message runs when the looper idles.
+        ShadowLooper.idleMainLooper()
     }
 
     @Test fun theSignInScreenAsksForTheAddressAndThePasswordOnly() {
@@ -170,9 +175,7 @@ class AuthFlowTest {
         (viewIn(prompt, "auth_profile_save") as Button).performClick()
 
         assertTrue(
-            "الأربعة اتجمعوا فدخل: birth=[" + (viewIn(prompt, "auth_birthdate") as Button).text +
-                "] message=[" + ((viewIn(prompt, "auth_message") as? TextView)?.text ?: "") +
-                "] saved=" + fake.savedProfile + " name=" + fake.displayName,
+            "الأربعة اتجمعوا فدخل: " + ((viewIn(prompt, "auth_message") as? TextView)?.text ?: ""),
             entered
         )
         assertEquals("النوع وتاريخ الميلاد وكفيف اتكتبوا", listOf("male", "2005-11-22", "blind"), fake.savedProfile)
