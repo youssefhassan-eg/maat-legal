@@ -12,10 +12,14 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
+import androidx.core.widget.NestedScrollView
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.maat.legal.ui.BaseActivity
 import com.maat.legal.R
 import com.maat.legal.databinding.ActivityLessonBinding
@@ -26,8 +30,8 @@ import org.json.JSONObject
 
 /**
  * One lesson. Opening it needs a signed-in account (the rest of the app does not).
- * Teaching sections, then a seeded exam whose answers lock on first tap and whose result
- * appears only after the last question, then the essay. Every part is its own focusable view.
+ * Teaching sections, then a seeded exam whose answers can be changed until the exam is finished and
+ * whose result appears only after the last question, then the essay. Every part is its own focusable view.
  */
 class LessonActivity : BaseActivity() {
 
@@ -213,7 +217,11 @@ class LessonActivity : BaseActivity() {
     private fun buildGate() {
         addText(getString(R.string.gate_heading), TextStyle.HEADING).tag = "gate_heading"
         addText(getString(R.string.gate_text), TextStyle.BODY).tag = "gate_text"
-        optionButton(getString(R.string.account_sign_in), getString(R.string.account_sign_in)) { showAuthDialog() }.tag = "gate_button"
+        // شاشة الدخول المشتركة، نفس اللي بيفتحها التطبيق كله — مفيش نافذة دخول خاصة بشاشة الدرس.
+        // The shared sign-in screen, the one the whole app opens — no sign-in window of its own here.
+        optionButton(getString(R.string.account_sign_in), getString(R.string.account_sign_in)) {
+            AuthPrompt.require(this) { render(); fetchFeedback() }
+        }.tag = "gate_button"
     }
 
     private fun buildLesson() {
@@ -311,34 +319,86 @@ class LessonActivity : BaseActivity() {
             val edit = Tiles.tile(this, getString(R.string.lesson_summary_edit), Tiles.Tone.SOFT, 18f, gold = true, bold = true, tag = "edit_summary")
             edit.isClickable = true
             edit.setOnClickListener {
+                // ورقة تنزلق من تحت، بنفس نمط ورقة السوابق: زوايا عليا مستديرة، مقبض، زر إغلاق،
+                // وتعتيم ٤٥٪. مش صفحة كاملة.
+                // A sheet rising from the bottom, in the same style as the case sheet: rounded top
+                // corners, a handle, a close button, and a 45% dim. Not a full page.
+                val dialog = BottomSheetDialog(this)
+                val root = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    background = ContextCompat.getDrawable(this@LessonActivity, R.drawable.bg_sheet)
+                }
+                val handle = View(this).apply {
+                    background = ContextCompat.getDrawable(this@LessonActivity, R.drawable.bg_nav_line)
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                }
+                root.addView(handle, LinearLayout.LayoutParams(dp(44), dp(4)).also {
+                    it.gravity = Gravity.CENTER_HORIZONTAL; it.topMargin = dp(10)
+                })
+                // زر الإغلاق على يمين الشاشة، ووصفه مقروء بصوت.
+                // The close button on the physical right, with a spoken description.
+                val top = FrameLayout(this)
+                val close = ImageButton(this).apply {
+                    id = R.id.sheetClose
+                    setImageResource(R.drawable.ic_close)
+                    imageTintList = android.content.res.ColorStateList.valueOf(Tiles.color(this@LessonActivity, R.attr.maatAccent2))
+                    background = ContextCompat.getDrawable(this@LessonActivity, R.drawable.bg_person_circle)
+                    contentDescription = getString(R.string.sheet_close_desc)
+                    setPadding(dp(12), dp(12), dp(12), dp(12))
+                    setOnClickListener { dialog.dismiss() }
+                }
+                top.addView(close, FrameLayout.LayoutParams(dp(56), dp(56), Gravity.RIGHT or Gravity.CENTER_VERTICAL))
+                root.addView(top, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(64)).also {
+                    it.setMargins(dp(12), dp(4), dp(12), 0)
+                })
+                val body = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(20), 0, dp(20), dp(24))
+                }
+                body.addView(Tiles.heading(this, getString(R.string.lesson_summary_heading), 20f, "summary_sheet_heading"), Tiles.lp(this, 0))
                 val input = EditText(this).apply {
                     setText(savedSummary.ifEmpty { summary.joinToString("\n") })
                     inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
                     minLines = 4
                     hint = getString(R.string.lesson_summary_hint)
                     contentDescription = getString(R.string.lesson_summary_edit)
+                    tag = "summary_editor"
                 }
-                AlertDialog.Builder(this)
-                    .setTitle(R.string.lesson_summary_heading)
-                    .setView(input)
-                    .setPositiveButton(R.string.note_save) { _, _ ->
-                        val text = input.text.toString()
-                        // الحفظ بره الخيط الرئيسي، والرسالة والتحديث بعد ما يرجع.
-                        // The save runs off the main thread; the toast and the update follow when it returns.
-                        com.maat.legal.util.AppExecutors.diskIO.execute {
-                            runCatching {
-                                com.maat.legal.data.Db.user(this).setLessonSummary(lesson.lessonId, text)
-                            }
-                            com.maat.legal.util.AppExecutors.main {
-                                if (isFinishing || isDestroyed) return@main
-                                mine.text = text.trim()
-                                Toast.makeText(this, R.string.lesson_summary_saved, Toast.LENGTH_SHORT).show()
-                                AccessibilityHelper.announce(this, getString(R.string.lesson_summary_saved))
-                            }
+                body.addView(input, Tiles.lp(this, 12))
+                val save = Tiles.tile(this, getString(R.string.note_save), Tiles.Tone.SOFT, 18f, gold = true, bold = true, tag = "summary_save")
+                save.isClickable = true
+                save.isFocusable = true
+                save.setOnClickListener {
+                    val text = input.text.toString()
+                    dialog.dismiss()
+                    // الحفظ بره الخيط الرئيسي، والرسالة والتحديث بعد ما يرجع.
+                    // The save runs off the main thread; the toast and the update follow when it returns.
+                    com.maat.legal.util.AppExecutors.diskIO.execute {
+                        runCatching {
+                            com.maat.legal.data.Db.user(this).setLessonSummary(lesson.lessonId, text)
+                        }
+                        com.maat.legal.util.AppExecutors.main {
+                            if (isFinishing || isDestroyed) return@main
+                            mine.text = text.trim()
+                            Toast.makeText(this, R.string.lesson_summary_saved, Toast.LENGTH_SHORT).show()
+                            AccessibilityHelper.announce(this, getString(R.string.lesson_summary_saved))
                         }
                     }
-                    .setNegativeButton(R.string.close, null)
-                    .show()
+                }
+                body.addView(save, Tiles.lp(this, 16))
+                val scroll = NestedScrollView(this)
+                scroll.addView(body)
+                root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+                dialog.setContentView(root)
+                dialog.setOnShowListener {
+                    val sheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+                    sheet?.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                    // تعتيم الخلفية ٤٥٪ زي الملف.
+                    // The backdrop dim at 45%, as the file says.
+                    dialog.window?.setDimAmount(0.45f)
+                    AccessibilityHelper.focusFor(input)
+                }
+                dialog.show()
             }
             box.addView(edit, Tiles.lp(this, 12))
             binding.content.addView(box, Tiles.lp(this, 16))
@@ -447,7 +507,7 @@ class LessonActivity : BaseActivity() {
                 cards.add(card)
             }
             optionButtons[qi] = cards
-            answers[e.q.id]?.let { applyLock(qi, it) }
+            answers[e.q.id]?.let { applyChoice(qi, it) }
         }
         optionButton(getString(R.string.exam_finish), getString(R.string.exam_finish)) { finishExam() }.tag = "exam_finish"
     }
@@ -465,32 +525,39 @@ class LessonActivity : BaseActivity() {
         examStatus?.text = getString(R.string.exam_progress, toArabicDigitsOf(done), toArabicDigitsOf(n))
     }
 
+    /**
+     * الاختيار بيتسجل، ولو كان فيه اختيار قبله بيتبدل بيه على طول: الإجابة بتفضل قابلة للتغيير
+     * لحد ما المستخدم ينتقل. سطر الحالة بيقول الحكاية دي ويحط العداد جنبها.
+     *
+     * The choice is saved, and any earlier choice is replaced at once: the answer stays changeable
+     * until the reader moves on. The status line says so and keeps the counter beside it.
+     */
     private fun choose(qi: Int, orig: Int) {
         val e = exam[qi]
-        if (!store.lock(e.q.id, orig)) {
-            examStatus?.text = getString(R.string.exam_already_locked)
-            return
-        }
-        applyLock(qi, orig)
+        store.setAnswer(e.q.id, orig)
+        applyChoice(qi, orig)
         val n = exam.size
         val done = store.answers().size
         setExamProgress(done, n)
-        examStatus?.text = getString(R.string.exam_locked, toArabicDigitsOf(qi + 1)) + " " +
-            if (done >= n) getString(R.string.exam_all_answered) else examStatus?.text?.toString().orEmpty()
+        val counter = examStatus?.text?.toString().orEmpty()
+        examStatus?.text = counter + " " + getString(R.string.exam_change_hint) +
+            if (done >= n) " " + getString(R.string.exam_all_answered) else ""
     }
 
-    /** Marks the chosen option, makes every option of the question unavailable, and says why.Never reveals correctness. */
-    private fun applyLock(qi: Int, chosenOriginal: Int) {
+    /** Marks the chosen option and leaves every option of the question open to another choice. Never reveals correctness. */
+    private fun applyChoice(qi: Int, chosenOriginal: Int) {
         val e = exam[qi]
         val cards = optionButtons[qi] ?: return
         for ((pos, card) in cards.withIndex()) {
             val orig = e.order[pos]
             val text = e.q.options[orig]
-            val name = if (e.q.isTrueFalse) text else getString(R.string.exam_option_name, letters.getOrElse(pos) { "" }, text)
+            val letter = letters.getOrElse(pos) { "" }
+            val plain = if (e.q.isTrueFalse) getString(R.string.exam_option_tf_desc, text)
+            else getString(R.string.exam_option_desc, letter, text)
+            val named = if (e.q.isTrueFalse) text else getString(R.string.exam_option_name, letter, text)
             val chosen = orig == chosenOriginal
-            card.setChosen(chosen, locked = true)
-            card.contentDescription = if (chosen) getString(R.string.exam_chosen_desc, name)
-            else getString(R.string.exam_unavailable_desc, name)
+            card.setChosen(chosen)
+            card.contentDescription = if (chosen) getString(R.string.exam_chosen_desc, named) else plain
         }
     }
 
@@ -643,60 +710,6 @@ class LessonActivity : BaseActivity() {
     private fun say(text: String) {
         sendStatus.visibility = View.VISIBLE
         sendStatus.text = text
-    }
-
-    private fun showAuthDialog() {
-        val pad = dp(20)
-        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(pad, dp(8), pad, 0) }
-        val email = EditText(this).apply {
-            tag = "auth_email"; hint = getString(R.string.auth_email); contentDescription =getString(R.string.auth_email)
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
-            minHeight = dp(56); layoutDirection = View.LAYOUT_DIRECTION_LTR; gravity =Gravity.START
-        }
-        val pass = EditText(this).apply {
-            tag = "auth_password"; hint = getString(R.string.auth_password); contentDescription = getString(R.string.auth_password)
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-            minHeight = dp(56); layoutDirection = View.LAYOUT_DIRECTION_LTR; gravity =Gravity.START
-        }
-        val msg = TextView(this).apply { tag = "auth_message"; setTextAppearance(R.style.Maat_Body); accessibilityLiveRegion =View.ACCESSIBILITY_LIVE_REGION_POLITE; isFocusable = true }
-        col.addView(email); col.addView(pass); col.addView(msg)
-        val dlg = AlertDialog.Builder(this)
-            .setTitle(R.string.auth_title)
-            .setView(col)
-            .setPositiveButton(R.string.auth_login, null)
-            .setNeutralButton(R.string.auth_register, null)
-            .setNegativeButton(R.string.auth_cancel, null)
-            .create()
-        dlg.show()
-        fun go(register: Boolean) {
-            val e = email.text.toString().trim(); val p = pass.text.toString()
-            if (e.isEmpty() || p.isEmpty()) { msg.text = getString(R.string.auth_need_fields); return }
-            if (!SubmissionService.isOnline(this)) { msg.text =getString(R.string.auth_need_network); return }
-            val cb: (Result<SignedInUser>) -> Unit = { r ->
-                main.post {
-                    if (isFinishing || isDestroyed) return@post
-                    r.fold({
-                        dlg.dismiss(); render(); fetchFeedback()
-                    }, { msg.text = authMessage(it) })
-                }
-            }
-            if (register) backend.signUp(e, p, cb) else backend.signIn(e, p, cb)
-        }
-        dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { go(false) }
-        dlg.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener { go(true) }
-    }
-
-    private fun authMessage(t: Throwable): String {
-        val n = t.javaClass.simpleName
-        val res = when {
-            n.contains("Network") -> R.string.auth_need_network
-            n.contains("WeakPassword") -> R.string.auth_weak_password
-            n.contains("UserCollision") -> R.string.auth_email_taken
-            n.contains("InvalidCredentials") || n.contains("InvalidUser") -> R.string.auth_bad_credentials
-            t.message?.contains("badly formatted") == true -> R.string.auth_bad_email
-            else -> R.string.auth_failed
-        }
-        return if (res == R.string.auth_failed) getString(res) + " (" + failureCode(t) + ")" else getString(res)
     }
 
     // ------------------------------------------------------------- sending the essay

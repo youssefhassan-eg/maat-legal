@@ -35,6 +35,9 @@ class StudentFileActivity : BaseActivity() {
     private var busy = false
     /** مكان دراسة الطالب زي ما هو على مستنده. */
     private var place = com.maat.legal.lessons.UserPlace()
+    /** سطر الكود: موثّق بكود طالب أو خريج، أو حساب قديم، أو لسه محتاج كود. */
+    /** The code line: verified by a student or graduate code, an old account, or one still needing a code. */
+    private var verifyLine = ""
     /** سطور الملف زي ما الشاشة بترسمها، عشان الاختبارات تقرا اللي قارئ الشاشة بيقراه. */
     /** The file's lines as the screen draws them, so tests read what a screen reader reads.*/
     val rendered = LinkedHashMap<String, String>()
@@ -99,6 +102,18 @@ class StudentFileActivity : BaseActivity() {
                         }
                         val row = us.getOrNull()?.firstOrNull { it.uid == uid }
                         val lastSeen = row?.lastSeenMillis
+                        // الكود ونوعه من مستند الحساب، والحساب اللي مالوش حقل بيتقري قديم مش موقوف.
+                        // The code and its type come from the account document; an account with no
+                        // field reads as old, never as blocked.
+                        verifyLine = when {
+                            row == null -> ""
+                            !row.verified -> getString(R.string.student_file_code_missing)
+                            row.codeType == com.maat.legal.lessons.AccessCode.TYPE_GRADUATE ->
+                                getString(R.string.student_file_code_graduate, row.code)
+                            row.codeType == com.maat.legal.lessons.AccessCode.TYPE_STUDENT ->
+                                getString(R.string.student_file_code_student, row.code)
+                            else -> getString(R.string.student_file_code_legacy)
+                        }
                         place = com.maat.legal.lessons.UserPlace(
                             row?.governorate.orEmpty(), row?.university.orEmpty(), row?.faculty.orEmpty()
                         )
@@ -127,6 +142,9 @@ class StudentFileActivity : BaseActivity() {
         val uniText = if (com.maat.legal.data.Universities.isGraduate(place.university)) getString(R.string.university_graduate) else place.university
         if (uniText.isNotEmpty()) put("sf_university", getString(R.string.student_file_university, uniText))
         if (place.faculty.isNotEmpty()) put("sf_faculty", getString(R.string.student_file_faculty, place.faculty))
+        // سطر الكود بعد مكان الدراسة وقبل الأرقام: هو جزء من هوية الحساب.
+        // The code line sits after the study place and before the numbers: it is part of the account's identity.
+        if (verifyLine.isNotEmpty()) put("sf_code", verifyLine)
         if (r.lessons.isEmpty()) {
             put("student_file_no_data", getString(R.string.student_file_no_data))
         } else {

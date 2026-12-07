@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.maat.legal.R
 import com.maat.legal.data.UserSettings
+import com.maat.legal.util.ThemeManager
 import kotlin.math.roundToInt
 
 /** القسمين اللي الدكتور طلبهم: عام، وتخصيص شكل التطبيق. */
@@ -83,7 +84,10 @@ class SettingsUiState(
     /** الوضع الحالي كحلي ولا أبيض وذهبي. / Whether the current look is navy or white and gold. */
     isNavy: Boolean,
     fontStatus: String,
-    fontStep: Float,
+    /** المقياس اللي المؤشر واقف عليه دلوقتي، وممكن يكون تحت السحب. / The scale the handle is on now, possibly mid-drag. */
+    fontScale: Float,
+    /** المقياس المطبوع على الشاشة حاليًا، وبيتحسب منه حجم سطر المعاينة. / The scale the screen is drawn at now, the base for the preview line's size. */
+    fontScaleNow: Float,
     fontSizeLabel: String,
     fontFamilyLabel: String,
     fontWeightLabel: String,
@@ -104,7 +108,8 @@ class SettingsUiState(
     var modeLabel by mutableStateOf(modeLabel)
     var isNavy by mutableStateOf(isNavy)
     var fontStatus by mutableStateOf(fontStatus)
-    var fontStep by mutableStateOf(fontStep)
+    var fontScale by mutableStateOf(fontScale)
+    var fontScaleNow by mutableStateOf(fontScaleNow)
     var fontSizeLabel by mutableStateOf(fontSizeLabel)
     var fontFamilyLabel by mutableStateOf(fontFamilyLabel)
     var fontWeightLabel by mutableStateOf(fontWeightLabel)
@@ -122,8 +127,8 @@ interface SettingsActions {
     fun onBackToSections()
     fun onLanguage(language: String)
     fun onSaveGeneral()
-    fun onFontPreview(step: Int)
-    fun onFontSet(step: Int)
+    fun onFontPreview(scale: Float)
+    fun onFontSet(scale: Float)
     fun onModePick()
     /** اختيار السمة: أبيض وذهبي، أو كحلي. / Pick the theme: white and gold, or navy. */
     fun onThemeOption(navy: Boolean)
@@ -149,7 +154,7 @@ interface SettingsActions {
  * one and announces the chosen one; a plain Android dropdown is harder for it.
  */
 @Composable
-fun SettingsScreen(state: SettingsUiState, actions: SettingsActions, fontSteps: Int) {
+fun SettingsScreen(state: SettingsUiState, actions: SettingsActions) {
     Column(
         Modifier
             .fillMaxSize()
@@ -159,7 +164,7 @@ fun SettingsScreen(state: SettingsUiState, actions: SettingsActions, fontSteps: 
         when (state.section) {
             null -> SectionsMenu(state, actions)
             SettingsSection.GENERAL -> GeneralSection(state, actions)
-            else -> LookSection(state, actions, fontSteps)
+            else -> LookSection(state, actions)
         }
     }
 }
@@ -237,7 +242,7 @@ private fun GeneralSection(state: SettingsUiState, actions: SettingsActions) {
 }
 
 @Composable
-private fun LookSection(state: SettingsUiState, actions: SettingsActions, fontSteps: Int) {
+private fun LookSection(state: SettingsUiState, actions: SettingsActions) {
     Heading(stringResource(R.string.settings_section_look))
 
     Heading(stringResource(R.string.settings_theme_heading))
@@ -271,19 +276,21 @@ private fun LookSection(state: SettingsUiState, actions: SettingsActions, fontSt
     // The slider alone changes the size; there is no row above it opening a list of choices, as the
     // design file has it.
     FontSizeSlider(
-        step = state.fontStep,
-        max = fontSteps - 1,
+        scale = state.fontScale,
         statusLine = state.fontStatus,
         name = stringResource(R.string.settings_font_heading),
-        onPreview = { actions.onFontPreview(it.toInt()) },
+        onPreview = { actions.onFontPreview(it) },
         onCommit = { actions.onFontSet(it) }
     )
-    // معاينة حجم الخط: السطر ده نفسه بيتكتب بالحجم المختار، عشان المستخدم يشوفه قبل ما يحفظ.
-    // A font-size preview: this line itself is drawn at the chosen size, so it is seen before saving.
+    // معاينة حجم الخط: السطر ده نفسه بيتكتب بالحجم اللي المؤشر عليه، فبيتبع الإصبع لحظة بلحظة
+    // من غير ما الشاشة تتعاد. النسبة بين مقياس السحب والمقياس المطبوع هي اللي بتكبر النص.
+    // A font-size preview: this line is drawn at the size the handle is on, so it follows the finger
+    // at once without rebuilding the screen. The ratio between the dragged scale and the applied one
+    // is what grows the text.
     Text(
         text = state.fontStatus,
         color = Color(0xFF6B675C),
-        fontSize = 14.5.sp,
+        fontSize = (14.5f * (state.fontScale / state.fontScaleNow.coerceAtLeast(0.01f))).sp,
         modifier = Modifier.padding(top = 6.dp)
     )
 
@@ -362,27 +369,34 @@ private fun ThemeOptionCard(
 
 /**
  * مؤشر حجم الخط: مسار 6 كريمي والممتلئ ذهبي والمقبض 24 أبيض بحد ذهبي 1.6، و«أ» صغيرة على اليمين
- * و«أ» كبيرة على الشمال. بيتسحب بالإصبع، وقارئ الشاشة بيزوّد وينقص من غير ما يشوف الشاشة،
- * لأن الشريط معلن كـadjustable بقيمته وحدوده.
+ * و«أ» كبيرة على الشمال. السحب مستمر: المؤشر والنص بيتحركوا مع الإصبع في كل بكسل، مفيش قفزات
+ * بين أحجام ثابتة. وقارئ الشاشة بيزوّد وينقص من غير ما يشوف الشاشة، لأن الشريط معلن كـadjustable
+ * بمدى مستمر.
  *
  * The text-size slider: a 6 cream track with a gold filled part and a 24 white handle edged in
- * gold, a small "أ" on the right and a large one on the left. It drags with a finger, and a screen
- * reader raises and lowers it without seeing the screen, because the bar is declared adjustable
- * with its value and range.
+ * gold, a small "أ" on the right and a large one on the left. The drag is continuous: the handle and
+ * the text move with the finger pixel by pixel, with no jumps between fixed sizes. A screen reader
+ * raises and lowers it without seeing the screen, because the bar is declared adjustable over a
+ * continuous range.
  */
 @Composable
 private fun FontSizeSlider(
-    step: Float,
-    max: Int,
+    scale: Float,
     statusLine: String,
     name: String,
     onPreview: (Float) -> Unit,
-    onCommit: (Int) -> Unit
+    onCommit: (Float) -> Unit
 ) {
     val c = LocalMaatColors.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val gold = Color(0xFFB08A2E)
     val cream = Color(0xFFEFE6CB)
+    val min = ThemeManager.MIN_SCALE
+    val max = ThemeManager.MAX_SCALE
+    // النسبة اللي المؤشر عليها من أول الشريط: صفر عند أصغر حجم وواحد عند أكبره.
+    // The handle's fraction along the track: zero at the smallest size and one at the largest.
+    fun fractionOf(v: Float): Float = (v.coerceIn(min, max) - min) / (max - min)
+    fun scaleAt(fraction: Float): Float = min + (max - min) * fraction.coerceIn(0f, 1f)
     Row(
         modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -399,35 +413,39 @@ private fun FontSizeSlider(
                 .semantics {
                     contentDescription = name
                     stateDescription = statusLine
-                    progressBarRangeInfo = ProgressBarRangeInfo(step, 0f..max.toFloat(), max - 1)
+                    // مدى مستمر: قارئ الشاشة بيحرك المؤشر حركات صغيرة، مفيش درجات ثابتة.
+                    // A continuous range: the screen reader moves the handle in small moves, with no
+                    // fixed steps.
+                    progressBarRangeInfo = ProgressBarRangeInfo(scale, min..max)
                     setProgress { target ->
-                        val v = target.roundToInt().coerceIn(0, max)
-                        onPreview(v.toFloat())
+                        val v = target.coerceIn(min, max)
+                        onPreview(v)
                         onCommit(v)
                         true
                     }
                 }
-                .pointerInput(max, rtl) {
-                    fun pick(x: Float) {
+                .pointerInput(min, max, rtl) {
+                    fun xFraction(x: Float): Float {
                         val f = (x / size.width).coerceIn(0f, 1f)
-                        val fraction = if (rtl) 1f - f else f
-                        val v = (fraction * max).roundToInt().coerceIn(0, max)
-                        onPreview(v.toFloat())
+                        return if (rtl) 1f - f else f
                     }
-                    detectTapGestures { off -> pick(off.x); onCommit(((if (rtl) 1f - (off.x / size.width).coerceIn(0f, 1f) else (off.x / size.width).coerceIn(0f, 1f)) * max).roundToInt().coerceIn(0, max)) }
+                    detectTapGestures { off ->
+                        val v = scaleAt(xFraction(off.x))
+                        onPreview(v)
+                        onCommit(v)
+                    }
                 }
-                .pointerInput(max, rtl) {
-                    // آخر قيمة وصلها السحب هي اللي بتتحفظ عند رفع الإصبع، مش قيمة أول الرسم.
-                    // The value the drag last reached is the one saved on lift, not the one from the
-                    // first composition.
-                    var last = step.roundToInt().coerceIn(0, max)
-                    fun valueAt(x: Float): Int {
+                .pointerInput(min, max, rtl) {
+                    // القيمة بتتغير مع كل حركة إصبع، والحفظ عند رفع الإصبع.
+                    // The value changes with every finger movement, and it is saved on lift.
+                    var last = scale
+                    fun xFraction(x: Float): Float {
                         val f = (x / size.width).coerceIn(0f, 1f)
-                        return ((if (rtl) 1f - f else f) * max).roundToInt().coerceIn(0, max)
+                        return if (rtl) 1f - f else f
                     }
                     detectDragGestures(
-                        onDragStart = { off -> last = valueAt(off.x); onPreview(last.toFloat()) },
-                        onDrag = { change, _ -> last = valueAt(change.position.x); onPreview(last.toFloat()) },
+                        onDragStart = { off -> last = scaleAt(xFraction(off.x)); onPreview(last) },
+                        onDrag = { change, _ -> last = scaleAt(xFraction(change.position.x)); onPreview(last) },
                         onDragEnd = { onCommit(last) }
                     )
                 }
@@ -436,7 +454,7 @@ private fun FontSizeSlider(
                 val midY = size.height / 2f
                 val inset = 12.dp.toPx()
                 val usable = size.width - inset * 2
-                val f = (step / max).coerceIn(0f, 1f)
+                val f = fractionOf(scale)
                 val handleX = if (rtl) inset + usable * (1f - f) else inset + usable * f
                 drawRoundRect(
                     color = cream,

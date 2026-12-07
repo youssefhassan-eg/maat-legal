@@ -71,6 +71,12 @@ class ContactsUiState(
     /** الحساب معلم ولا طالب؛ بيغيّر أدوات كل بطاقة في الدليل. */
     /** Whether the account is a teacher or a student; it decides the tools on each directory card. */
     val isTeacher: Boolean = false,
+    /**
+     * سويتش الظهور في الدليل للمعلمين بس: الدليل بقى دليل معلمين، والطالب مالوش كارت فيه.
+     * The directory switch is for teachers only: the directory is a teachers' directory now, and a
+     * student has no card in it.
+     */
+    val showListed: Boolean = false,
     /** نص زرار ملف الطالب، للمعلم بس. / The student-file button label, for a teacher only. */
     val fileLabel: String = ""
 ) {
@@ -155,61 +161,63 @@ fun ContactsScreen(state: ContactsUiState, actions: ContactsActions) {
         // The directory choice: a real switch beside the title, so the screen reader announces its
         // state and says it can be changed. The card itself is not tappable, so there is only one
         // touch target for one thing.
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .padding(top = 8.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(c.card)
-                .border(
-                    BorderStroke(1.dp, if (state.listed) c.accent2 else c.textSecondary),
-                    RoundedCornerShape(16.dp)
-                )
-                .padding(horizontal = 16.dp, vertical = 12.dp)
-        ) {
-            androidx.compose.foundation.layout.Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement =androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)
+        if (state.showListed) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(c.card)
+                    .border(
+                        BorderStroke(1.dp, if (state.listed) c.accent2 else c.textSecondary),
+                        RoundedCornerShape(16.dp)
+                    )
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
+                androidx.compose.foundation.layout.Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement =androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = state.listedLabel,
+                        color = if (state.listed) c.accent2 else c.text,
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.weight(1f)
+                    )
+                    androidx.compose.material3.Switch(
+                        checked = state.listed,
+                        onCheckedChange = actions::onListedChange,
+                        // ألوان السويتش من الثيم، عشان يبان على الكحلي في الوضعين.
+                        // The switch colours come from the theme, so it reads on navy in both states.
+                        colors = androidx.compose.material3.SwitchDefaults.colors(
+                            checkedThumbColor = c.onAccent2,
+                            checkedTrackColor = c.accent2,
+                            checkedBorderColor = c.accent2,
+                            uncheckedThumbColor = c.textSecondary,
+                            uncheckedTrackColor = c.card,
+                            uncheckedBorderColor = c.textSecondary
+                        ),
+                        modifier = Modifier
+                            .semantics { contentDescription = state.listedLabel }
+                            .testTag("contact_listed")
+                    )
+                }
                 Text(
-                    text = state.listedLabel,
-                    color = if (state.listed) c.accent2 else c.text,
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier.weight(1f)
+                    text = if (state.listed) state.listedOnLabel else state.listedOffLabel,
+                    color = if (state.listed) c.accent2 else c.textSecondary,
+                    fontSize = 15.sp,
+                    lineHeight = 23.sp
                 )
-                androidx.compose.material3.Switch(
-                    checked = state.listed,
-                    onCheckedChange = actions::onListedChange,
-                    // ألوان السويتش من الثيم، عشان يبان على الكحلي في الوضعين.
-                    // The switch colours come from the theme, so it reads on navy in both states.
-                    colors = androidx.compose.material3.SwitchDefaults.colors(
-                        checkedThumbColor = c.onAccent2,
-                        checkedTrackColor = c.accent2,
-                        checkedBorderColor = c.accent2,
-                        uncheckedThumbColor = c.textSecondary,
-                        uncheckedTrackColor = c.card,
-                        uncheckedBorderColor = c.textSecondary
-                    ),
-                    modifier = Modifier
-                        .semantics { contentDescription = state.listedLabel }
-                        .testTag("contact_listed")
+                Text(
+                    text = state.listedHint,
+                    color = c.textSecondary,
+                    fontSize = 14.sp,
+                    lineHeight = 21.sp,
+                    modifier = Modifier.padding(top = 2.dp)
                 )
             }
-            Text(
-                text = if (state.listed) state.listedOnLabel else state.listedOffLabel,
-                color = if (state.listed) c.accent2 else c.textSecondary,
-                fontSize = 15.sp,
-                lineHeight = 23.sp
-            )
-            Text(
-                text = state.listedHint,
-                color = c.textSecondary,
-                fontSize = 14.sp,
-                lineHeight = 21.sp,
-                modifier = Modifier.padding(top = 2.dp)
-            )
         }
 
         if (state.requests.isNotEmpty()) {
@@ -272,28 +280,19 @@ fun ContactsScreen(state: ContactsUiState, actions: ContactsActions) {
                     .testTag("contact_empty")
             )
         }
+        // كل صف هنا معلم، والزرار الوحيد اللي عليه «مراسلة»، جوه كارت المعلم نفسه عشان القارئ
+        // يعرف هو بيكلم مين. مفيش طلب صداقة ولا متابعة في دليل المعلمين.
+        // Every row here is a teacher, and the only button is "message", inside the teacher's own
+        // card so the reader knows who it reaches. No friend request and no follow in a teachers'
+        // directory.
         state.results.forEachIndexed { i, p ->
-            PersonCard(p, "contact_result_$i")
-            Box(Modifier.padding(top = 8.dp)) {
-                if (state.isTeacher) {
-                    // أدوات المعلم: ملف الطالب ونتايجه، ومراسلته. الزرارين جوه كارت الطالب نفسه.
-                    // A teacher's tools: the student's file and results, and a message to them. Both
-                    // sit inside the student's own card.
-                    ActionRow(
-                        left = state.fileLabel to "contact_file_$i",
-                        right = state.messageLabel to "contact_message_$i",
-                        onLeft = { actions.onOpenFile(p.uid) },
-                        onRight = { actions.onMessage(p.uid) }
-                    )
-                } else {
-                    ActionRow(
-                        left = state.addLabel to "contact_add_$i",
-                        right = state.followLabel to "contact_follow_$i",
-                        onLeft = { actions.onAddFriend(p.uid) },
-                        onRight = { actions.onFollow(p.uid) }
-                    )
-                }
-            }
+            PersonCard(
+                p,
+                "contact_result_$i",
+                actionLabel = state.messageLabel,
+                actionTag = "contact_message_$i",
+                onAction = { actions.onMessage(p.uid) }
+            )
         }
 
         if (state.status.isNotBlank()) {

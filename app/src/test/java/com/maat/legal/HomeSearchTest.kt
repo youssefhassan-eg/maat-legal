@@ -154,8 +154,21 @@ class HomeSearchTest {
             // The logo left the home page; it lives on the splash screen and in "About" only.
             rule.onNodeWithContentDescription("شعار ماعت").assertDoesNotExist()
             rule.onNodeWithTag("home_suggestion_1").assertExists()
-            rule.onNodeWithTag("home_card_guided").assertExists()
-            rule.onNodeWithTag("home_card_smart").assertExists()
+            // الكرتان اتشالوا من الرئيسية نهائيًا، ومن غير بديل.
+            // The two cards are gone from the home page for good, with no replacement.
+            rule.onNodeWithTag("home_card_guided").assertDoesNotExist()
+            rule.onNodeWithTag("home_card_smart").assertDoesNotExist()
+            // وكتلة التحية والجمل الثلاث في منتصف الشاشة، مش ملزوقة فوق.
+            // And the greeting block with the three lines sits in the middle of the screen, not stuck
+            // at the top. The band allows for the top bar and the search block not being equal heights.
+            val greetingBox = rule.onNodeWithText("مرحبا مريم").fetchSemanticsNode().boundsInRoot
+            val lastLine = rule.onNodeWithTag("home_suggestion_3").fetchSemanticsNode().boundsInRoot
+            val centre = (greetingBox.top + lastLine.bottom) / 2f
+            val screenHeight = rule.activity.window.decorView.height.toFloat()
+            assertTrue(
+                "مركز الكتلة $centre لازم يبقى في وسط ارتفاع الشاشة $screenHeight",
+                centre > screenHeight * 0.4f && centre < screenHeight * 0.62f
+            )
             // الخانة تحت السؤال والاقتراحات، مش فوقهم.
             // The box sits below the question and the suggestions, not above them.
             val box =rule.onNodeWithTag("home_search_field").fetchSemanticsNode().boundsInRoot

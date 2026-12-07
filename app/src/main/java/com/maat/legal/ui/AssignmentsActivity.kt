@@ -118,7 +118,7 @@ class AssignmentsActivity : BaseActivity() {
                         say(getString(
                             R.string.admin_load_failed_parts,
                             failed.joinToString(getString(R.string.admin_parts_sep)),
-                            failureCode(err ?: IllegalStateException("UNKNOWN"))
+                            AdminErrors.code(this, err ?: IllegalStateException("UNKNOWN"))
                         ))
                         return@runOnUiThread
                     }
@@ -219,7 +219,7 @@ class AssignmentsActivity : BaseActivity() {
                 AlertDialog.Builder(this).setMessage(getString(R.string.assign_delete_ask, a.title))
                     .setPositiveButton(R.string.assign_delete_yes) { _, _ ->
                         SubmissionService.backend.deleteAssignment(a.id) { r -> runOnUiThread {
-                            r.fold({ load() }, { say(getString(R.string.admin_action_failed, failureCode(it))) })
+                            r.fold({ load() }, { say(getString(R.string.admin_action_failed, AdminErrors.code(this, it))) })
                         } }
                     }.setNegativeButton(R.string.admin_delete_no, null).show()
             }

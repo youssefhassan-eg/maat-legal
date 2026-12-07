@@ -6,10 +6,12 @@ import com.maat.legal.R
 
 /**
  * رسالة فشل الدخول أو التسجيل: النص العربي اللي المستخدم بيفهمه، وبعده كود الخطأ الحقيقي
- * بين قوسين — من غير الكود ده مفيش طريقة نعرف السبب من غير logcat.
+ * بين قوسين — من غير الكود ده مفيش طريقة نعرف السبب من غير logcat. والكود بيظهر دايمًا، حتى لو
+ * إحنا مش عارفينه: السطر بيوصل زي ما هو، ومنه بنعرف السبب.
  *
  * The sign-in/sign-up failure line: the Arabic wording the user understands, followed by the real
- * error code in brackets. Without that code there is no way to tell the cause without logcat.
+ * error code in brackets. Without that code there is no way to tell the cause without logcat. The
+ * code always shows, even when we do not know it: the line comes back as it is, and it names the cause.
  */
 object AuthMessages {
 
@@ -24,21 +26,72 @@ object AuthMessages {
         // نفس السطر بيتسجل من مسار الدخول كمان، والحارس جوه بيمنع التكرار.
         // The same line is recorded from the sign-in path too; the guard inside stops a repeat.
         com.maat.legal.ai.AppCheckSetup.noteRejection(t)
-        val n = t.javaClass.simpleName
-        val res = when {
-            n.contains("Network") -> R.string.auth_need_network
-            n.contains("WeakPassword") -> R.string.auth_weak_password
-            n.contains("UserCollision") -> R.string.auth_email_taken
-            n.contains("InvalidCredentials") || n.contains("InvalidUser") -> R.string.auth_bad_credentials
-            t.message?.contains("badly formatted") == true -> R.string.auth_bad_email
-            else -> R.string.auth_failed
-        }
         val c = code(t)
+        val res = line(t, c)
         val base = activity.getString(res)
         // الخطأ العام مش بيقول حاجة، فبنضيف نص الاستثناء نفسه جنب الكود.
         // The generic line says nothing, so the exception's own message is added next to the code.
         val detail = if (res == R.string.auth_failed) t.message?.take(120)?.trim().orEmpty() else ""
         return if (detail.isEmpty()) "$base ($c)" else "$base ($c: $detail)"
+    }
+
+    /**
+     * السطر حسب كود فايربيس الحقيقي، مش حسب اسم كلاس الاستثناء. الكلاس واحد (`FirebaseAuthException`)
+     * في معظم الحالات، وكل الأسباب بتوصل بنفس النوع وبكود مختلف، فمن غير قراءة الكود الشاشة مش بتفرّق
+     * بين باسورد غلط وحساب مش موجود ومزوّد مقفول وحساب متوقف ومحاولات كتير ورفض App Check.
+     *
+     * The line by Firebase's real error code, not by the exception's class name. The class is the same
+     * (`FirebaseAuthException`) in most cases, and every cause arrives as that one type with a different
+     * code, so without reading the code the screen cannot tell a wrong password from a missing account,
+     * a switched-off provider, a disabled account, too many attempts or an App Check refusal.
+     */
+    internal fun line(t: Throwable, code: String): Int {
+        val c = code.uppercase()
+        when {
+            c.contains("NETWORK") || c.contains("UNAVAILABLE") -> return R.string.auth_need_network
+            // «الحساب معمول بجوجل» بيوصل بنفس الكود: فايربيس بتقول «The password is invalid or the
+            // user does not have a password»، وكود تعداد الحسابات المخفي بيغطي الحالتين في رد واحد.
+            // "The account was made with Google" arrives on the same code: Firebase says "The password
+            // is invalid or the user does not have a password", and the hidden-enumeration code covers
+            // both cases in one answer.
+            c.contains("WRONG_PASSWORD") || c.contains("INVALID_CREDENTIAL") ||
+                c.contains("INVALID_LOGIN_CREDENTIALS") -> return R.string.auth_password_or_google
+            c.contains("USER_NOT_FOUND") -> return R.string.auth_no_account
+            c.contains("OPERATION_NOT_ALLOWED") || c.contains("INVALID_PROVIDER_ID") ->
+                return R.string.auth_provider_off
+            c.contains("USER_DISABLED") -> return R.string.auth_account_disabled
+            c.contains("QUOTA") || c.contains("TOO_MANY") -> return R.string.auth_too_many
+            c.contains("APP_NOT_AUTHORIZED") || c.contains("INVALID_API_KEY") || c.contains("APP_CHECK") ->
+                return R.string.auth_app_check
+            c.contains("WEAK_PASSWORD") -> return R.string.auth_weak_password
+            c.contains("EMAIL_ALREADY_IN_USE") || c.contains("CREDENTIAL_ALREADY_IN_USE") ->
+                return R.string.auth_email_taken
+            c.contains("INVALID_EMAIL") || c.contains("BADLY_FORMATTED") -> return R.string.auth_bad_email
+        }
+        // مش خطأ فايربيس بكود معروف: بنرجع لاسم الكلاس، وبعدها للسطر العام ومعاه الكود والنص.
+        // Not a Firebase error with a known code: fall back to the class name, then to the generic
+        // line with the code and the message next to it.
+        val n = t.javaClass.simpleName
+        return when {
+            n.contains("Network") -> R.string.auth_need_network
+            t.message?.contains("badly formatted") == true -> R.string.auth_bad_email
+            else -> R.string.auth_failed
+        }
+    }
+
+    /**
+     * فشل تحويل كود الطالب لإيميل: «مفيش كود بالرقم ده» وكوده، أو أي فشل تاني بسطوره. الكود نفسه مش
+     * خطأ فايربيس، فبيتعرف من نص الاستثناء.
+     *
+     * A student code that could not be turned into an address: the "no code with this number" line and
+     * its code, or any other failure with its own line. The code is not a Firebase error, so it is
+     * recognised by the exception's message.
+     */
+    internal fun describeCodeLookup(activity: Context, t: Throwable): String {
+        val missing = t.message == com.maat.legal.lessons.AccessCode.NOT_FOUND
+        return if (missing) {
+            activity.getString(R.string.auth_code_not_found) + " (" + com.maat.legal.lessons.AccessCode.NOT_FOUND + ")"
+        } else describe(activity, t)
     }
 
     /**

@@ -64,15 +64,15 @@ fun AboutScreen(versionText: String, onOpen: (String) -> Unit) {
         // في الكحلي اللوحة كحلية متدرجة بحد أزرق شفاف، والعالمة بتفضل بيضاء — مش سودة على الكحلي.
         // In navy the panel is a navy gradient edged in translucent blue, and the logo stays white,
         // never black on navy.
-        val navy = LocalMaatColors.current.isDark
-        val panel = if (navy) listOf(Color(0xFF2E5185), Color(0xFF1B3357)) else listOf(Color(0xFFD8B463), Color(0xFFA8852B))
+        val ink = LocalMaatColors.current
+        val navy = ink.isDark
+        // العالمة على الخلفية مباشرة: اللوحة والمستطيل والتدرّج اللي كانوا وراها اتشالوا، والمساحة
+        // 96 زي ما هي عشان العناصر اللي تحتها ماتتحركش.
+        // The logo sits straight on the background: the panel, the rectangle and the gradient behind
+        // it are gone, and the 96dp space stays exactly as it was so nothing below it moves.
         Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
             Box(
-                Modifier
-                    .size(96.dp)
-                    .clip(RoundedCornerShape(26.dp))
-                    .background(Brush.linearGradient(colors = panel, start = Offset(0f, 0f), end = Offset(96f, 96f)))
-                    .border(1.dp, if (navy) Color(0x4D9DBEEA) else Color(0x00000000), RoundedCornerShape(26.dp)),
+                Modifier.size(96.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Image(
@@ -85,7 +85,10 @@ fun AboutScreen(versionText: String, onOpen: (String) -> Unit) {
         }
         Text(
             text = versionText,
-            color = Color(0xFFA9A395),
+            // الإصدار: نفس الرمادي الذهبي في الفاتح، ولون النص الثانوي في الكحلي عشان يفضل فاتح.
+            // The version: the same grey-gold in the light theme, and the secondary text colour in
+            // navy so it stays light.
+            color = if (navy) ink.textSecondary else Color(0xFFA9A395),
             fontSize = 13.sp,
             textAlign = TextAlign.Center,
             modifier = Modifier
@@ -96,6 +99,7 @@ fun AboutScreen(versionText: String, onOpen: (String) -> Unit) {
         Text(
             text = stringResource(R.string.about_app_tagline),
             style = MaterialTheme.typography.bodyMedium,
+            color = ink.text,
             modifier = Modifier.padding(top = 4.dp)
         )
         Section(R.string.about_what_h, R.string.about_what_b)
@@ -112,6 +116,7 @@ fun AboutScreen(versionText: String, onOpen: (String) -> Unit) {
         Text(
             text = stringResource(R.string.rulings_source_line),
             style = MaterialTheme.typography.bodyLarge,
+            color = LocalMaatColors.current.text,
             modifier = Modifier.padding(top = 4.dp)
         )
         LinkRow(
@@ -126,6 +131,7 @@ fun AboutScreen(versionText: String, onOpen: (String) -> Unit) {
 private fun Heading(text: String) {
     Text(
         text = text,
+        color = LocalMaatColors.current.heading,
         fontSize = 22.sp,
         fontWeight = FontWeight.Bold,
         modifier = Modifier
@@ -141,6 +147,7 @@ private fun Section(headingRes: Int, bodyRes: Int) {
     Text(
         text = stringResource(bodyRes),
         style = MaterialTheme.typography.bodyLarge,
+        color = LocalMaatColors.current.text,
         modifier = Modifier.padding(top = 4.dp)
     )
 }

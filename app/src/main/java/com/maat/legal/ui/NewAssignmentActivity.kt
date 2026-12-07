@@ -63,7 +63,7 @@ class NewAssignmentActivity : BaseActivity() {
                 students = it.filter { u -> u.uid != me }.sortedBy { u -> u.email.lowercase() }
                 refreshLabels()
             }
-            r.onFailure { uiState.status = getString(R.string.admin_load_failed, failureCode(it)) }
+            r.onFailure { uiState.status = getString(R.string.admin_load_failed, AdminErrors.code(this, it)) }
         } }
     }
 
@@ -155,7 +155,7 @@ class NewAssignmentActivity : BaseActivity() {
         val me = SubmissionService.backend.currentUser()?.email.orEmpty()
         val a = Assignment("", t, kind, lessonId, arts, due, chosen.toList())
         SubmissionService.backend.createAssignment(a, me) { r -> runOnUiThread {
-            r.fold({ finish() }, { uiState.status = getString(R.string.admin_action_failed, failureCode(it)) })
+            r.fold({ finish() }, { uiState.status = getString(R.string.admin_action_failed, AdminErrors.code(this, it)) })
         } }
     }
 

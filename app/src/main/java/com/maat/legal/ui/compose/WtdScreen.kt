@@ -98,6 +98,11 @@ fun WtdListScreen(disclaimer: String, cases: List<WtdCase>, onCase: (WtdCase) ->
 
 @Composable
 fun WtdCaseScreen(c: WtdCase, disclaimer: String = "") {
+    // كل نص في الشاشة بياخد لونه من السمة: فاتح في الكحلي، والعناوين ذهبية. من غير كده النص
+    // بيطلع أسود على الكحلي.
+    // Every text on the screen takes its colour from the theme: light in navy, headings gold.
+    // Without that the text comes out black on navy.
+    val ink = LocalMaatColors.current
     Column(
         Modifier
             .fillMaxSize()
@@ -106,6 +111,7 @@ fun WtdCaseScreen(c: WtdCase, disclaimer: String = "") {
     ) {
         Text(
             text = c.question,
+            color = ink.heading,
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.semantics { heading(); contentDescription = c.question }
@@ -113,7 +119,7 @@ fun WtdCaseScreen(c: WtdCase, disclaimer: String = "") {
         if (c.needsConfirmation) {
             val note = stringResource(R.string.wtd_status_prefix) +
                 if (c.needsConfirmationNote.isNotEmpty()) " " + c.needsConfirmationNote else ""
-            Text(note, style = MaterialTheme.typography.bodyLarge, modifier =Modifier.padding(top = 8.dp))
+            Text(note, style = MaterialTheme.typography.bodyLarge, color = ink.text, modifier =Modifier.padding(top = 8.dp))
         }
         if (c.steps.isNotEmpty()) {
             WtdHeading(stringResource(R.string.wtd_steps))
@@ -121,6 +127,7 @@ fun WtdCaseScreen(c: WtdCase, disclaimer: String = "") {
                 Text(
                     stringResource(R.string.wtd_step_n, toArabicDigitsOf(i + 1), toArabicDigitsOf(c.steps.size), s),
                     style = MaterialTheme.typography.bodyLarge,
+                    color = ink.text,
                     modifier = Modifier.padding(top = 8.dp)
                 )
             }
@@ -153,7 +160,7 @@ fun WtdErrorScreen(message: String) {
             .fillMaxSize()
             .padding(24.dp)
     ) {
-        Text(message, style = MaterialTheme.typography.bodyLarge)
+        Text(message, style = MaterialTheme.typography.bodyLarge, color = LocalMaatColors.current.text)
     }
 }
 
@@ -161,6 +168,7 @@ fun WtdErrorScreen(message: String) {
 private fun WtdHeading(text: String) {
     Text(
         text = text,
+        color = LocalMaatColors.current.heading,
         fontSize = 20.sp,
         fontWeight = FontWeight.Bold,
         modifier = Modifier
@@ -175,6 +183,11 @@ private fun WtdSection(title: String, items: List<String>) {
     if (shown.isEmpty()) return
     WtdHeading(title)
     shown.forEach {
-        Text(it, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top =8.dp))
+        Text(
+            it,
+            style = MaterialTheme.typography.bodyLarge,
+            color = LocalMaatColors.current.text,
+            modifier = Modifier.padding(top = 8.dp)
+        )
     }
 }

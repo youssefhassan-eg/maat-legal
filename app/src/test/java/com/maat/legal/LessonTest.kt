@@ -21,7 +21,14 @@ open class FakeBackend(var user: SignedInUser? = null) : SubmissionBackend {
     val writes = ArrayList<Map<String, Any>>()
     var failWrites = false
     override fun currentUser() = user
-    override fun signIn(email: String, password: String, done: (Result<SignedInUser>) -> Unit) { user = SignedInUser("u-" + email, email); done(Result.success(user!!)) }
+    /** لو مش null، الدخول بيرجع الفشل ده بدل ما ينجح، عشان الاختبار يشوف السطر اللي على الشاشة. */
+    /** When set, sign-in returns this failure instead of succeeding, so a test can read the screen's line. */
+    var signInFailure: Throwable? = null
+    override fun signIn(email: String, password: String, done: (Result<SignedInUser>) -> Unit) {
+        val bad = signInFailure
+        if (bad != null) { user = null; done(Result.failure(bad)); return }
+        user = SignedInUser("u-" + email, email); done(Result.success(user!!))
+    }
     override fun signUp(email: String, password: String, done: (Result<SignedInUser>) -> Unit) = signIn(email, password, done)
     /** توكن جوجل اللي الشاشة بعتته، والحساب اللي رجع منه. */
     /** The Google token the screen sent, and the account that came back from it. */
@@ -134,6 +141,76 @@ open class FakeBackend(var user: SignedInUser? = null) : SubmissionBackend {
     override fun adminDecide(req: TeacherRequest, approve: Boolean, adminEmail: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
     override fun adminSetSuspended(uid: String, suspended: Boolean, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
     override fun adminDeleteStudent(uid: String, email: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    /** أكواد في الذاكرة بنفس شكل اللي في السحابة. / Codes in memory, the same shape as the cloud's. */
+    val codes = mutableListOf(
+        AccessCode("MAAT-AAAA-2222", AccessCode.TYPE_STUDENT, "جامعة القاهرة"),
+        AccessCode("MAAT-BBBB-3333", AccessCode.TYPE_GRADUATE),
+        AccessCode("MAAT-CCCC-4444", AccessCode.TYPE_STUDENT, "جامعة عين شمس", AccessCode.STATUS_USED, "u-old")
+    )
+    val codeWatchers = mutableListOf<() -> Unit>()
+    override fun adminGenerateCodesFor(targets: List<CodeTarget>, adminEmail: String, done: (Result<List<AccessCode>>) -> Unit) {
+        val made = targets.map { t ->
+            val code = "MAAT-TEST-" + (codes.size + 1).toString().padStart(4, '0')
+            val one = AccessCode(
+                code, t.type,
+                if (t.type == AccessCode.TYPE_STUDENT) t.university else "",
+                AccessCode.STATUS_UNUSED, "", t.email
+            )
+            // زي الإنتاج: الكود بيتكتب في الفهرس بإيميل صاحبه، والفهرس بيتقري بالكود من غير دخول.
+            // As in production: the code goes into the index with its owner's address, and the index
+            // is read by the code without signing in.
+            codeIndex[code] = t.email
+            codes += one
+            one
+        }
+        codeWatchers.toList().forEach { it() }
+        done(Result.success(made))
+    }
+    override fun adminFindByCode(code: String, done: (Result<UserRow>) -> Unit) {
+        val email = codeIndex[code.trim().uppercase().replace(" ", "")]
+        if (email == null) done(Result.failure(IllegalStateException(AccessCode.NOT_FOUND)))
+        else done(Result.success(UserRow("u-" + email, email, "", false, null)))
+    }
+    override fun watchAdminCodes(onData: (Result<List<AccessCode>>) -> Unit): () -> Unit {
+        val f = { onData(Result.success(codes.filter { it.status == AccessCode.STATUS_UNUSED })) }
+        f(); codeWatchers += f
+        return { codeWatchers -= f }
+    }
+    /** فهرس الأكواد: الكود → الإيميل، زي المستند العام اللي التطبيق بيقراه قبل الدخول. */
+    /** The code index: code → address, like the public document the app reads before signing in. */
+    val codeIndex = mutableMapOf(
+        "MAAT-AAAA-2222" to "s@example.com",
+        "MAAT-BBBB-3333" to "g@example.com"
+    )
+    override fun resolveStudentCode(code: String, done: (Result<String>) -> Unit) {
+        val clean = code.trim().uppercase().replace(" ", "")
+        // زي الإنتاج: الشكل بالشُرَط ومن غيرها بيوصلوا لنفس الإيميل.
+        // As in production: the form with the dashes and the one without reach the same address.
+        val email = codeIndex[clean] ?: codeIndex[clean.replace("-", "")]
+        if (email == null) done(Result.failure(IllegalStateException(AccessCode.NOT_FOUND)))
+        else done(Result.success(email))
+    }
+    /** آخر بريد اتبعتله رابط إعادة التعيين. / The last address a reset link was sent to. */
+    var resetSent: String? = null
+    override fun sendPasswordReset(email: String, done: (Result<Unit>) -> Unit) {
+        resetSent = email
+        done(Result.success(Unit))
+    }
+    /** آخر كود اتحقق، عشان الاختبار يتأكد إن الشاشة بعتت الكود الصح. */
+    /** The last code redeemed, so a test can check the screen sent the right one. */
+    var redeemed: String? = null
+    override fun redeemCode(code: String, done: (Result<AccessCode>) -> Unit) {
+        val i = codes.indexOfFirst { it.code == code }
+        if (i < 0) return done(Result.failure(IllegalStateException(AccessCode.NOT_FOUND)))
+        if (codes[i].status != AccessCode.STATUS_UNUSED) return done(Result.failure(IllegalStateException(AccessCode.USED)))
+        redeemed = code
+        val used = codes[i].copy(status = AccessCode.STATUS_USED, usedBy = user?.uid.orEmpty())
+        codes[i] = used
+        done(Result.success(used))
+    }
+    /** العدد اللي رجع من الترحيل. / The count the backfill returned. */
+    var backfilled = 0
+    override fun adminBackfillVerified(done: (Result<Int>) -> Unit) { done(Result.success(backfilled)) }
     override fun createAssignment(a: Assignment, teacherEmail: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
     override fun deleteAssignment(id: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
     override fun markAssignmentDone(a: Assignment, user: SignedInUser, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
@@ -404,47 +481,54 @@ com.maat.legal.ui.Row("الدرس ٦١: حياة الدعوى\nقريبًا، غ
 
     private fun answerAll(a: LessonActivity, n: Int = ExamBuilder.EXAM_SIZE) { for (i in 0 until n) a.v<View>("exam_o_${i}_0").performClick() }
 
-    @Test fun answerLocksOnFirstTapAndRevealsNothing() {
+    @Test fun theAnswerCanChangeUntilMovingOnAndRevealsNothing() {
         fake.user = me
         val a = open()
         val n = ExamBuilder.build(LessonRepository.lesson(ctx, "ll-09-parties")!!.bank, me.uid, "ll-09-parties").size
         a.v<View>("exam_o_0_0").performClick()
         val opts = (0 until 4).mapNotNull { a.window.decorView.findViewWithTag<View> ("exam_o_0_$it") }
-        assertTrue(opts.all { !it.isEnabled })
+        // كل الخيارات لسه قابلة للاختيار، والمختار بس هو المتحدد.
+        // Every option stays selectable, and only the chosen one is selected.
+        assertTrue(opts.all { it.isEnabled })
         assertTrue(opts[0].isSelected); assertTrue(opts.drop(1).none { it.isSelected })
-        assertTrue(opts[0].contentDescription.toString().contains("مقفلة"))
+        assertTrue(opts[0].contentDescription.toString().contains("اخترت"))
         val st = a.v<TextView>("exam_status")
-        assertTrue(st.text.contains("قفل") && st.text.contains("لا يمكن تغييرها"))
+        assertTrue(st.text.contains("يمكنك تغيير إجابتك"))
         assertEquals(View.ACCESSIBILITY_LIVE_REGION_POLITE, st.accessibilityLiveRegion)
-        // a second tap on another option changes nothing
+        // اختيار خيار تاني بينقل الحالة إليه ويغيّر الإجابة المحفوظة.
+        // Choosing another option moves the state to it and changes the saved answer.
         val store = ExamStore(ctx, me.uid, "ll-09-parties")
         val first = store.answers().toMap()
         (opts.getOrNull(1) ?: opts[0]).performClick()
-        assertEquals(first, store.answers())
+        assertTrue("الإجابة اتغيرت", first != store.answers())
+        assertTrue(opts[1].isSelected); assertFalse(opts[0].isSelected)
+        assertTrue("كل الخيارات لسه متاحة", opts.all { it.isEnabled })
         val t = a.allText()
         assertFalse(t.contains("إجابة صحيحة")); assertFalse(t.contains("إجابة خاطئة"));
 assertFalse(t.contains("الإجابة الصحيحة")); assertFalse(t.contains("الشرح:"))
         assertTrue(n >= 1)
     }
 
-    @Test fun lockSurvivesLeavingTheScreen() {
+    @Test fun theAnswerSurvivesLeavingTheScreen() {
         fake.user = me
         val a = open()
         a.v<View>("exam_o_0_1").performClick()
         val b = open()
-        assertFalse(b.v<View>("exam_o_0_1").isEnabled)
         assertTrue(b.v<View>("exam_o_0_1").isSelected)
-        assertFalse(b.v<View>("exam_o_0_0").isEnabled)
+        assertTrue("الاختيار لسه قابل للتغيير", b.v<View>("exam_o_0_1").isEnabled)
+        assertFalse(b.v<View>("exam_o_0_0").isSelected)
+        assertTrue("والتاني برضه", b.v<View>("exam_o_0_0").isEnabled)
         assertTrue(b.v<TextView>("exam_status").text.contains("أجبت عن"))
     }
 
     /**
      * الدوران: الشاشة بتتبني من أول وجديد، والمفروض تفتح على نفس الاختبار بنفس الإجابات —
-     * الاختيار اللي اتقفل يفضل مقفول ومتفعّلش، وسطر التقدم والشرطات يفضلوا زي ما هم.
+     * الاختيار اللي اتاختار يفضل متحدد، وكل الاختيارات لسه قابلة للتغيير، وسطر التقدم
+     * والشرطات يفضلوا زي ما هم.
      *
      * A rotation: the screen is built from scratch, and it has to open on the same exam with the
-     * same answers — a locked choice stays locked and unselected elsewhere, and the progress line
-     * and dashes stay as they were.
+     * same answers — the chosen choice stays selected, every choice stays open to a change, and
+     * the progress line and dashes stay as they were.
      */
     @Test fun theLessonScreenSurvivesARotation() {
         fake.user = me
@@ -476,11 +560,11 @@ assertFalse(t.contains("الإجابة الصحيحة")); assertFalse(t.contains
         assertTrue("the exam is still on screen after the rotation", b.has("exam_rules"))
         assertFalse("no lock message after the rotation", b.has("lesson_locked"))
         assertFalse("no summary instead of the exam", b.has("summary_score"))
-        // الإجابة اللي اتقفلت فضلت مقفولة، والاختيار التاني مقفول ومش متحدد.
-        // The answered choice is still locked, and the other choices are locked and not selected.
-        assertFalse(b.v<View>("exam_o_0_0").isEnabled)
+        // الإجابة اللي اتاختارت فضلت متحددة، وكل الاختيارات لسه متاحة للتغيير.
+        // The answered choice is still selected, and every choice is still open to a change.
+        assertTrue(b.v<View>("exam_o_0_0").isEnabled)
         assertTrue(b.v<View>("exam_o_0_0").isSelected)
-        assertFalse(b.v<View>("exam_o_0_1").isEnabled)
+        assertTrue(b.v<View>("exam_o_0_1").isEnabled)
         assertFalse(b.v<View>("exam_o_0_1").isSelected)
         // سطر التقدم والشرطات على نفس الحالة.
         // The progress line and the dashes are on the same state.
@@ -675,5 +759,44 @@ assertFalse(t.contains("الإجابة الصحيحة")); assertFalse(t.contains
         a.v<EditText>("essay_input").setText("مسودتي")
         a.v<Button>("essay_show_model").performClick()
         assertEquals("مسودتي", open().v<EditText>("essay_input").text.toString())
+    }
+
+    @Test fun theSummarySheetOpensWithACloseButtonAndSavesTheText() {
+        fake.user = me
+        // ملخص محفوظ قبل فتح الدرس، عشان الصندوق يظهر وزرار التعديل يكون موجود.
+        // A summary saved before the lesson opens, so the box appears and the edit button exists.
+        com.maat.legal.data.Db.user(ctx).setLessonSummary("ll-09-parties", "ملخصي القديم")
+        val a = Robolectric.buildActivity(
+            LessonActivity::class.java,
+            Intent(ctx, LessonActivity::class.java).putExtra(LessonActivity.EXTRA_LESSON_ID, "ll-09-parties")
+        ).setup().get()
+        com.maat.legal.util.AppExecutors.drain()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        assertTrue("زرار التعديل ظاهر", a.has("edit_summary"))
+        a.v<View>("edit_summary").performClick()
+        val d = org.robolectric.shadows.ShadowDialog.getLatestDialog()
+        val root = d.window!!.decorView
+        // ورقة مش صفحة كاملة: زر إغلاق موصوف، وعنوان، ومربع كتابة فيه المحفوظ، وزرار حفظ، وتعتيم ٤٥٪.
+        // A sheet, not a full page: a described close button, a heading, a text box holding what is
+        // saved, a save button, and a 45% dim.
+        val close = d.findViewById<View>(R.id.sheetClose)
+        assertNotNull("زر الإغلاق", close)
+        assertEquals(a.getString(R.string.sheet_close_desc), close.contentDescription.toString())
+        val heading = root.findViewWithTag<View>("summary_sheet_heading")
+        assertNotNull("عنوان الورقة", heading)
+        assertTrue(androidx.core.view.ViewCompat.isAccessibilityHeading(heading))
+        val editor = root.findViewWithTag<EditText>("summary_editor")
+        assertEquals("ملخصي القديم", editor.text.toString())
+        assertEquals("مربع الكتابة موصوف", a.getString(R.string.lesson_summary_edit), editor.contentDescription.toString())
+        val save = root.findViewWithTag<View>("summary_save")
+        assertNotNull("زرار الحفظ", save)
+        assertEquals(0.45f, d.window!!.attributes.dimAmount, 0.001f)
+        editor.setText("ملخصي الجديد")
+        save.performClick()
+        com.maat.legal.util.AppExecutors.drain()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        assertEquals("ملخصي الجديد", com.maat.legal.data.Db.user(ctx).getLessonSummary("ll-09-parties"))
+        assertEquals("ملخصي الجديد", a.v<TextView>("summary_mine").text.toString())
+        assertFalse("الورقة اتقفلت بعد الحفظ", d.isShowing)
     }
 }

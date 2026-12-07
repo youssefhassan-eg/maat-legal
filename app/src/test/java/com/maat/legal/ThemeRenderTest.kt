@@ -161,25 +161,43 @@ class ThemeRenderTest {
         ThemeManager.setFontStep(ctx, 1); ThemeManager.setMode(ctx, ThemeManager.MODE_SYSTEM)
     }
 
-    // حجم الخط بقى شريط سحب، فالمعنى اللي بنفحصه زي ما هو: بيتحرك بين الدرجات وبيقف عند الطرفين.
-    // The text size is a slider now, so the meaning under test is unchanged: it moves through the steps and stops at the ends.
-    @Test fun fontSizeMovesThroughStepsAndStopsAtTheEnds() {
+    // حجم الخط بقى شريط سحب مستمر: بيتحرك في المدى كله، وبيقف عند الطرفين، وبيتحفظ بالكسر مش
+    // بدرجة ثابتة، والمعاينة بتتحرك من غير ما الشاشة تتحفظ.
+    // The text size is a continuous slider now: it moves through the whole range, stops at the ends,
+    // saves the fraction rather than a fixed step, and previews without saving.
+    @Test fun fontSizeMovesThroughTheRangeAndStopsAtTheEnds() {
         val last = ThemeManager.fontSteps.size - 1
         ThemeManager.setFontStep(ctx, 1)
-        Robolectric.buildActivity(SettingsActivity::class.java).setup().get().onFontSet(3)
+        Robolectric.buildActivity(SettingsActivity::class.java).setup().get()
+            .onFontSet(ThemeManager.fontSteps[3])
         assertEquals(3, ThemeManager.fontStep(ctx))
 
-        Robolectric.buildActivity(SettingsActivity::class.java).setup().get().onFontSet(last +5)
+        Robolectric.buildActivity(SettingsActivity::class.java).setup().get().onFontSet(99f)
+        assertEquals(ThemeManager.MAX_SCALE, ThemeManager.fontScaleValue(ctx), 0.001f)
         assertEquals(last, ThemeManager.fontStep(ctx))
 
-        Robolectric.buildActivity(SettingsActivity::class.java).setup().get().onFontSet(-4)
+        Robolectric.buildActivity(SettingsActivity::class.java).setup().get().onFontSet(-4f)
+        assertEquals(ThemeManager.MIN_SCALE, ThemeManager.fontScaleValue(ctx), 0.001f)
         assertEquals(0, ThemeManager.fontStep(ctx))
 
+        // الحجم بيتحفظ بالكسر: قيمة بين درجتين بتفضل زي ما هي، مش بتقفز لدرجة ثابتة.
+        // The size is saved as a fraction: a value between two steps stays as it is, no jumping to a
+        // fixed step.
+        ThemeManager.setFontScaleValue(ctx, 1.37f)
+        assertEquals(1.37f, ThemeManager.fontScaleValue(ctx), 0.001f)
+        assertEquals(3, ThemeManager.fontStep(ctx))
+
+        // وحفظ درجة كاملة لما المقياس واقع على نفس الدرجة ما بيرجّعش الحجم لدرجة ثابتة.
+        // And saving the same whole step does not snap a dragged size back.
+        ThemeManager.setFontStep(ctx, ThemeManager.fontStep(ctx))
+        assertEquals(1.37f, ThemeManager.fontScaleValue(ctx), 0.001f)
+
         // الشريط بيعلن النسبة في نفس اللحظة اللي بتتسحب فيها، من غير ما يحفظ.
-        ThemeManager.setFontStep(ctx, 1)
+        ThemeManager.setFontScaleValue(ctx, ThemeManager.fontSteps[1])
         val s = Robolectric.buildActivity(SettingsActivity::class.java).setup().get()
-        s.onFontPreview(last)
-        assertEquals(1, ThemeManager.fontStep(ctx))
+        s.onFontPreview(1.6f)
+        assertEquals(ThemeManager.fontSteps[1], ThemeManager.fontScaleValue(ctx), 0.001f)
+        assertEquals(1.6f, s.state.fontScale, 0.001f)
         ThemeManager.setFontStep(ctx, 1)
     }
 

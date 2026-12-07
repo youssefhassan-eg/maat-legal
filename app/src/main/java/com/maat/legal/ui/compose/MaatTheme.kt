@@ -165,13 +165,13 @@ fun MaatTheme(colors: MaatColors = maatColors(LocalContext.current), content: @C
             outlineVariant = colors.divider
         )
     }
-    // The reading size the person picked in settings: sp grows, dp stays where it is.
+    // The reading size the person picked in settings, continuously: sp grows, dp stays where it is.
     val context = LocalContext.current
-    val step = ThemeManager.fontSteps[ThemeManager.fontStep(context)]
+    val scale = ThemeManager.fontScaleValue(context)
     val density = LocalDensity.current
     CompositionLocalProvider(
         LocalMaatColors provides colors,
-        LocalDensity provides Density(density.density, density.fontScale * step)
+        LocalDensity provides Density(density.density, density.fontScale * scale)
     ) {
         MaterialTheme(colorScheme = scheme, content = content)
     }

@@ -14,6 +14,7 @@ object ThemeManager {
     private const val KEY_COLOUR = "colour"
     private const val KEY_MODE = "mode"
     private const val KEY_STEP = "font_step"
+    private const val KEY_SCALE = "font_scale"
     private const val KEY_FONT_FAMILY = "font_family"
     private const val KEY_FONT_WEIGHT = "font_weight"
 
@@ -64,6 +65,11 @@ object ThemeManager {
     // سقف حجم الخط تحت الضعف: ملاحظة الدكتور إن السقف كان مبالغًا فيه.
     // The top text size stays under double: the doctor's note was that the cap was too much.
     val fontSteps = floatArrayOf(0.9f, 1.0f, 1.15f, 1.3f, 1.45f, 1.6f, 1.75f)
+
+    /** أدنى وأعلى مقياس للخط على الشريط المستمر: نفس طرفي الدرجات. */
+    /** The lowest and highest text scale on the continuous slider: the same ends as the steps. */
+    val MIN_SCALE: Float get() = fontSteps.first()
+    val MAX_SCALE: Float get() = fontSteps.last()
 
     // لون التطبيق منفصل عن وضع الإضاءة: كحلي أو ذهبي، وكل لون له نسخة فاتحة ونسخة داكنة،
     // فالمستخدم عنده أربع توليفات، وده اللي في ملفي التصميم.
@@ -126,13 +132,57 @@ object ThemeManager {
         return t
     }
 
-    fun fontStep(c: Context): Int = prefs(c).getInt(KEY_STEP, DEFAULT_STEP).coerceIn(0, fontSteps.size - 1)
-    fun setFontStep(c: Context, step: Int) { prefs(c).edit().putInt(KEY_STEP, step.coerceIn(0, fontSteps.size - 1)).apply() }
+    /** أقرب درجة من الدرجات السبع لمقياس مستمر. / The nearest of the seven steps to a continuous scale. */
+    fun nearestStep(scale: Float): Int =
+        fontSteps.indices.minByOrNull { Math.abs(fontSteps[it] - scale) } ?: DEFAULT_STEP
+
+    private fun stepIndex(c: Context): Int =
+        prefs(c).getInt(KEY_STEP, DEFAULT_STEP).coerceIn(0, fontSteps.size - 1)
+
+    /**
+     * مقياس الخط المحفوظ بالسحب المستمر، وهو اللي بيتطبق على النص في كل الشاشات. لو مفيش مقياس
+     * محفوظ (نسخة قديمة من التطبيق) بنرجع لدرجته المحفوظة.
+     *
+     * The saved text scale from the continuous drag, which is what every screen's text follows. With
+     * no saved scale (an older install) it falls back to the saved step.
+     */
+    fun fontScaleValue(c: Context): Float {
+        val saved = prefs(c).getFloat(KEY_SCALE, 0f)
+        val value = if (saved > 0f) saved else fontSteps[stepIndex(c)]
+        return value.coerceIn(MIN_SCALE, MAX_SCALE)
+    }
+
+    /** المقياس بيتحفظ، ودرجته الأقرب بتتحفظ معاه للتسميات والقوايم. */
+    /** The scale is saved, and its nearest step is saved with it for the labels and the pickers. */
+    fun setFontScaleValue(c: Context, scale: Float) {
+        val v = scale.coerceIn(MIN_SCALE, MAX_SCALE)
+        prefs(c).edit().putFloat(KEY_SCALE, v).putInt(KEY_STEP, nearestStep(v)).apply()
+    }
+
+    /** الدرجة كفهرس، والأقرب للمقياس المحفوظ. / The step as an index: the one nearest the saved scale. */
+    fun fontStep(c: Context): Int = nearestStep(fontScaleValue(c))
+
+    /**
+     * حفظ درجة كاملة. لو الدرجة دي هي اللي المقياس الحالي واقع عليها، المقياس المستمر بيفضل زي
+     * ما هو، عشان حفظ الإعدادات العامة ما يرجّعش حجمًا ظبطه المستخدم بالسحب لدرجة ثابتة.
+     *
+     * Saving a whole step. When it is already the step the current scale falls on, the continuous
+     * scale is left alone, so saving the general settings does not snap a dragged size back.
+     */
+    fun setFontStep(c: Context, step: Int) {
+        val s = step.coerceIn(0, fontSteps.size - 1)
+        val e = prefs(c).edit().putInt(KEY_STEP, s)
+        if (nearestStep(fontScaleValue(c)) != s) e.putFloat(KEY_SCALE, fontSteps[s])
+        e.apply()
+    }
 
     /** One string that changes whenever the look changes; activities compare it to know when to recreate. */
-    fun signature(c: Context): String = themeKey(c) + "|" + colourKey(c) + "|" + mode(c) + "|" + isDark(c) + "|" +fontStep(c)
+    fun signature(c: Context): String =
+        themeKey(c) + "|" + colourKey(c) + "|" + mode(c) + "|" + isDark(c) + "|" + fontStep(c) +
+            "|" + Math.round(fontScaleValue(c) * 1000f)
 
     fun percent(step: Int): Int = Math.round(fontSteps[step] * 100f)
+    fun percent(scale: Float): Int = Math.round(scale * 100f)
 
     // ---------------------------------------------------------------- font family and weight
 
@@ -168,7 +218,7 @@ object ThemeManager {
     /** The context with the chosen text size applied on top of the phone's own setting. */
     fun wrap(base: Context): Context {
         val cfg = Configuration(base.resources.configuration)
-        cfg.fontScale = base.resources.configuration.fontScale * fontSteps[fontStep(base)]
+        cfg.fontScale = base.resources.configuration.fontScale * fontScaleValue(base)
         return base.createConfigurationContext(cfg)
     }
 }

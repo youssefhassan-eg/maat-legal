@@ -61,6 +61,22 @@ open class BaseActivity : AppCompatActivity() {
         appliedSignature = ThemeManager.signature(this)
         openedLanguage = com.maat.legal.util.AppLanguage.current(this)
         super.onCreate(savedInstanceState)
+        // شريط التنقل السفلي بياخد لون خلفية التطبيق بدل الرمادي الافتراضي، والشاشة بتمتد تحت
+        // أشرطة النظام (edge-to-edge) زي ما الملف بيطلب؛ الهوامش بتيجي من مستمع الـinsets اللي
+        // في كل شاشة.
+        // The bottom navigation bar takes the app's background colour instead of the default grey,
+        // and the screen runs under the system bars (edge-to-edge) as the file asks; the margins come
+        // from the insets listener every screen already installs.
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.navigationBarColor = Tiles.color(this, R.attr.maatBg)
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            // بلا طبقة رمادية فوق اللون في الأندرويد الحديث. / No grey scrim over the colour on newer Android.
+            window.isNavigationBarContrastEnforced = false
+        }
+        // أيقونات الشريط غامقة على الخلفية الفاتحة وفاتحة على الداكنة، عشان تبان.
+        // The bar's icons are dark on the light background and light on the dark one, so they show.
+        androidx.core.view.WindowInsetsControllerCompat(window, window.decorView)
+            .isAppearanceLightNavigationBars = !ThemeManager.isDark(this)
     }
 
     override fun onStart() {

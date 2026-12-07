@@ -60,7 +60,20 @@ service cloud.firestore {
       allow update: if
         (signedIn() && request.auth.uid == uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['email', 'name', 'gender', 'birthdate', 'blind', 'governorate', 'university', 'faculty', 'lastSeen']))
-        || (admin() &&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['suspended']));
+        // التوثيق بكود: صاحب الحساب بيقدر يكتب verified ونوعه وكوده في نفس المعاملة اللي بتحجز
+        // الكود، والقواعد بتشترط إن الكود ده نفسه بقى used لصاحب الحساب في نفس الكتابة وبنفس النوع.
+        // Verifying with a code: the owner may write verified, its type and its code in the same
+        // transaction that takes the code, and the rules require that very code to be used by this
+        // account in the same write, with the same type.
+        || (signedIn() && request.auth.uid == uid && notSuspended()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['verified', 'codeType', 'code', 'codeVerifiedAt'])
+          && request.resource.data.verified == true
+          && request.resource.data.code is string
+          && request.resource.data.codeType in ['student', 'graduate']
+          && getAfter(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.status == 'used'
+          && getAfter(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.usedBy == uid
+          && getAfter(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.type == request.resource.data.codeType)
+        || (admin() &&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['suspended', 'verified']));
       allow delete: if admin();
 
       // عدّاد أسئلة المساعد: مستند لكل يوم، وصاحبه بس بيقراه ويكتبه، ومفيش قراءة لغيره.
@@ -102,6 +115,35 @@ service cloud.firestore {
     // Approved teacher emails (document id = lower-case email). Only the admin writes; an account can read its own.
     match /teachers/{emailId} {
       allow read: if signedIn() && (admin() || request.auth.token.email.lower() == emailId);
+      allow write: if admin();
+    }
+
+    // أكواد الدخول: الأدمن بس هو اللي بيولّدها ويعدّلها ويسردها. أي حساب مسجّل يقدر يقرا مستند كود
+    // واحد بمعرّفه عشان يتحقق منه، ويقدر يحجزه لنفسه مرة واحدة: من unused لـused باسمه وبس.
+    // Access codes: only the admin generates, changes or lists them. Any signed-in account may read
+    // one code document by its id to redeem it, and may take it once for itself: from unused to used,
+    // under its own uid, and nothing else.
+    match /codes/{code} {
+      allow get: if signedIn();
+      allow list: if admin();
+      allow create, delete: if admin();
+      allow update: if admin() || (signedIn()
+        && resource.data.status == 'unused'
+        && request.resource.data.status == 'used'
+        && request.resource.data.usedBy == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'usedBy', 'usedAt']));
+    }
+
+    // فهرس أكواد الطلاب: الكود معرّف مش سر، والتطبيق بيحتاج يحوّله لإيميل قبل ما يكون فيه حساب،
+    // فالمستند ده مقروء بالكود نفسه بالظبط. فيه الإيميل بس — لا اسم ولا معرّف حساب — ومفيش سرد خالص،
+    // فالتعداد محتاج قراءة لكل كود واللي بيرجع إيميل واحد.
+    // The student-code index: the code is an identifier, not a secret, and the app has to turn it into
+    // an address before an account exists, so this document is readable by the exact code. It holds the
+    // address alone — no name and no account id — and there is no listing at all, so enumerating it
+    // costs one read per code and returns one address.
+    match /codeIndex/{code} {
+      allow get: if true;
+      allow list: if false;
       allow write: if admin();
     }
 

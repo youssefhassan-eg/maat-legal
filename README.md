@@ -1,8 +1,8 @@
 # ماعت · Maat
 
-مرجع قانوني مصري على أندرويد، عربي بالكامل، يعمل دون إنترنت، ومبني ليعمل مع قارئ الشاشة TalkBack.
+مرجع قانوني مصري على أندرويد، عربي بالكامل، مبني ليعمل مع قارئ الشاشة TalkBack. الحساب مطلوب لاستخدام التطبيق، وبعد أول تسجيل دخول يعمل دون إنترنت.
 
-An Egyptian legal reference app for Android. Fully Arabic and right-to-left, offline, and built from the first screen to work with the TalkBack screen reader.
+An Egyptian legal reference app for Android. Fully Arabic and right-to-left, built from the first screen to work with the TalkBack screen reader. An account is required to use it, and after the first sign-in it works offline.
 
 [![آخر إصدار متاح](https://img.shields.io/github/v/release/youssefhassan-eg/maat-legal?label=latest)](https://github.com/youssefhassan-eg/maat-legal/releases/latest)
 [![الرخصة](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
@@ -17,18 +17,17 @@ An Egyptian legal reference app for Android. Fully Arabic and right-to-left, off
 
 ## حالة الإصدار · Release status
 
-**النسخة المتاحة للتحميل الآن هي v29.**
+**النسخة المنشورة الآن هي v31**، والوسم `v31` على كوميت البناء نفسه، وفرع `main` يحمل الكود المنشور.
 
-**The version available to download today is v29.**
+**The published version is v31.** The `v31` tag sits on the commit that built it, and `main` holds the published code.
 
-| | v28 — السابقة | v29 — متاحة |
-| --- | --- | --- |
-| الحالة<br>State | منشورة على صفحة الإصدارات<br>Published on the Releases page | منشورة على صفحة الإصدارات<br>Published on the Releases page |
-| المحتوى<br>Content | ٢٤ قانونًا و٤٧٩٩ مادة<br>24 laws and 4,799 articles | ٣٢ قانونًا و٥٦٣٠ مادة<br>32 laws and 5,630 articles |
+المحتوى: ٣٢ قانونًا و٥٦٣٠ مادة في اثني عشر قسمًا، مقيسة من ملفات المحتوى في المستودع.
 
-ما يوصَف في هذا الملف عن الشاشات والميزات هو ما تحتويه v29. وما لم يُكتمل منها مذكور صراحةً.
+Content: 32 laws and 5,630 articles in twelve sections, counted from the content files in the repository.
 
-What this file describes about screens and features is what v29 contains. Whatever is not finished is stated plainly.
+ما يوصَف في هذا الملف عن الشاشات والميزات هو ما تحتويه v31، وما لم يُكتمل مذكور صراحةً.
+
+What this file says about screens and features is what v31 contains, and whatever is unfinished is stated plainly.
 
 ---
 
@@ -41,6 +40,43 @@ What this file describes about screens and features is what v29 contains. Whatev
 Maat is developed and run by **Yousef Hassan**, a law student at Cairo University. The original idea for the app came from Samira, and the design, the visual structure and the logo are her work. The features, the development, the programming, the project's story and the engineering plan are Yousef's. The project is independent and not affiliated with any organisation or company; direct contact is **yousefjooa70@gmail.com**.
 
 The app is not on Google Play yet; builds are downloaded from the Releases page and installed manually. The `main` branch holds the code that is published now; details under Releases.
+
+---
+
+## الحساب والبيانات · The account and the data
+
+**الحساب إجباري لاستخدام التطبيق، وهذا مقصود.** لا تُفتح أي شاشة قبل تسجيل الدخول أو إنشاء حساب: شاشة الدخول تغطي التطبيق ولا تُغلق، وتُعاد كلما رجع التطبيق إلى المقدمة. السبب أن عدد المستخدمين يُحصى بعدد الحسابات الموجودة، وهو ما يبيّن كم طالبًا وكم محاميًا يستخدم التطبيق فعلًا.
+
+**An account is required to use the app, and that is deliberate.** No screen opens before signing in or creating an account: the sign-in screen covers the app, cannot be dismissed, and comes back every time the app returns to the foreground. The reason is that the number of users is counted by the number of accounts, which is what shows how many students and how many lawyers actually use the app.
+
+**أوفلاين بعد أول دخول، لا قبله.** أول تسجيل دخول يحتاج إنترنت، لأن الحساب يُنشأ في Firebase Authentication. بعد ذلك تبقى الجلسة محفوظة على الهاتف، فيفتح التطبيق ويُقرأ ويُبحث ويُحفظ ويُكتب دون إنترنت. هذا هو معنى «يعمل دون إنترنت» في هذا الملف.
+
+**Offline after the first sign-in, not before.** The first sign-in needs the internet, because the account is created in Firebase Authentication. After that the session stays on the phone, so the app opens, reads, searches, saves and writes with no internet. That is what "works offline" means in this file.
+
+**ما يُخزَّن عنك بالضبط.** عند إنشاء الحساب تُكتب هذه القيم على مستند المستخدم `users/{uid}` في Cloud Firestore داخل مشروع Firebase الخاص بالتطبيق:
+
+**What is stored about you, exactly.** When the account is created these values are written to the user document `users/{uid}` in Cloud Firestore inside the app's own Firebase project:
+
+| القيمة<br>Value | من أين تجيء<br>Where it comes from |
+| --- | --- |
+| البريد الإلكتروني<br>Email | خانة البريد في التسجيل، أو حساب جوجل<br>the email field at registration, or the Google account |
+| الاسم<br>Name | خانة الاسم في التسجيل<br>the name field at registration |
+| النوع: مذكر أو مؤنث<br>Gender: male or female | اختيار في التسجيل، وهو ما يحدد صيغة كل نص موجّه إليك<br>a choice at registration; it sets the wording of every string addressed to you |
+| تاريخ الميلاد<br>Birthdate | اختيار في التسجيل<br>a choice at registration |
+| كفيف أم مبصر<br>Blind or sighted | اختيار في التسجيل<br>a choice at registration |
+| المحافظة والجامعة<br>Governorate and university | اختياران في التسجيل<br>two choices at registration |
+
+كلمة المرور لا يراها التطبيق ولا يحفظها: Firebase Authentication وحدها تديرها. والكلية ليست اختيارًا: تُكتب على المستند بقيمة ثابتة «كلية الحقوق»، لأنها كلية المشروع.
+
+The password is never seen or stored by the app: Firebase Authentication alone handles it. The faculty is not a choice: it is written to the document as the fixed text "كلية الحقوق", the project's own faculty.
+
+**الغرض.** القيم دي تُخزَّن لثلاثة أسباب: إحصاء عدد المستخدمين ومعرفة من يستخدم التطبيق (طلبة ومحامون)، وعرضها في ملفك الشخصي، واختيار صيغة الخطاب (مذكر أو مؤنث) في كل شاشة. لا تُستخدم في إعلانات ولا في تتبّع، ولا تُباع ولا تُشارك مع أي طرف لأغراض تجارية. وإجابات الاختبارات والدرجات تُخزَّن كذلك لأن قسم الدروس يعمل بها.
+
+**The purpose.** These values are stored for three reasons: counting the users and knowing who uses the app (students and lawyers), showing them on your profile, and choosing the form of address (masculine or feminine) on every screen. They are not used for ads or tracking, and are not sold or shared with anyone for commercial purposes. Test answers and grades are stored as well, because the lessons section runs on them.
+
+التفاصيل الكاملة، ومدة الاحتفاظ، وطريقة حذف الحساب في [PRIVACY_POLICY.md](PRIVACY_POLICY.md).
+
+Full details, retention and how to delete the account are in [PRIVACY_POLICY.md](PRIVACY_POLICY.md).
 
 ---
 
@@ -180,11 +216,11 @@ The student section: lessons and questions, their file and grades, and the assig
 
 **١٦. المعلم والإدارة** — *(متاحة)*
 
-ملف المعلم، وإدارة الأكواد والطلاب.
+ملف المعلم، وطلبات المعلمين، وإدارة الطلاب (إيقاف طالب أو حذف بياناته). ونظام أكواد الطلبة لسه مااتنفذش.
 
 **16. Teacher and admin** — *(available)*
 
-The teacher's profile, and managing codes and students.
+The teacher's profile, teacher requests, and managing students (suspending one or deleting their data). The student code system is not built yet.
 
 **١٧. مشغّل المحاضرة والملف الشخصي والتكليف الجديد** — *(متاحة بتصميم قديم)*
 
@@ -345,9 +381,13 @@ The app reads the latest release from the Releases page, compares it with its ow
 
   On-device speech recognition with a sherpa-onnx model and voice cleanup with an ONNX model, both shipped inside the app.
 
-- Firebase Authentication وCloud Firestore وCloud Messaging، لقسم الطالب والإشعارات.
+- Firebase Authentication وCloud Firestore وCloud Messaging: للدخول في التطبيق كله، وقسم الطالب، والإشعارات.
 
-  Firebase Authentication, Cloud Firestore and Cloud Messaging, for the student section and notifications.
+  Firebase Authentication, Cloud Firestore and Cloud Messaging: sign-in for the whole app, the student section, and notifications.
+
+- Firebase App Check: بيتثبت بتوكن ديبج في بناء الـdebug بس، ونسخة الإصدار مابتثبتش أي مزوّد ومابتشيلش أي توكن. البناء على GitHub Actions بيرفض النشر لو لقى توكن ديبج داخل الـAPK.
+
+  Firebase App Check: installed with a debug token in debug builds only; a release build installs no provider and carries no token. The GitHub Actions build refuses to publish if it finds a debug token inside the APK.
 
 - `minSdk 24`، و`compileSdk` و`targetSdk 36`.
 
@@ -373,9 +413,9 @@ Requirements: JDK 17, Android SDK 36, Gradle 8.11.1 or `./gradlew`.
 
 Output: `app/build/outputs/apk/debug/app-debug.apk`
 
-الاختبارات تُشغَّل على GitHub Actions مع كل دفع إلى `main`: ٥٠ ملف اختبار و٢٩٥ اختبارًا.
+الاختبارات تُشغَّل على GitHub Actions مع كل دفع إلى `main`: أكثر من ٣٤٠ اختبارًا في أكثر من ٦٠ ملفًا، ومعظمها يشغّل شاشة حقيقية على Robolectric.
 
-Tests run on GitHub Actions on every push to `main`: 50 test files, 295 tests.
+Tests run on GitHub Actions on every push to `main`: more than 340 tests across more than 60 files, most of them driving a real screen under Robolectric.
 
 ملف `app/google-services.json` غير مرفوع في المستودع لأنه إعداد عميل Firebase. لبناء قسم الطالب محليًا، ضع ملفك الخاص للباقة `com.maat.legal`. البناء في GitHub Actions يأخذ الملف من السرّ `GOOGLE_SERVICES_JSON_BASE64`. وبدونه يفشل البناء في خطوة `assembleDebug`، لأن إضافة `com.google.gms.google-services` تحتاجه، فلا تعطّل هذا السرّ في المستودع.
 
@@ -393,21 +433,17 @@ Each version is built and published from the [Releases](https://github.com/youss
 
 Publishing steps are in [PUBLISH.md](PUBLISH.md).
 
-ملاحظة عن الوسوم: الوسوم من `v19` إلى `v25` كانت تشير كلها إلى الـcommit `7860597`، وهو كود الإصدار 17، فحُذفت هذه الوسوم وبقي كل إصدار بوسم من `v19-apk` إلى `v25-apk`، وروابط تحميله صارت تحت الوسم الجديد مثل `releases/download/v19-apk/maat-v19.apk`. الملف المرفق بكل إصدار هو البناء الحقيقي لتلك النسخة. مصدر ٢٣ ومصدر ٢٧ محفوظان أيضًا داخل ملفات `bundle` على الفرعين `v23-source` و`v27-source`. النسخة ٢٩ منشورة في الإصدارات، والفرع `main` يحمل الكود المنشور الآن، والوسم `v29` هو النسخة المنشورة. وسم `v17` سليم لأنه يشير فعلًا إلى كود 0.1.16. أما `v26` فيشير إلى الكوميت `7860597` نفسه، أي كود 0.1.16 لا كود 0.1.26، وقد تُرك كما هو ولم يُصحَّح. والوسم `v27` يشير إلى كوميت توثيق على `main` لا إلى كود 27؛ كود 27 كامل في `1-maat-v27-source.bundle` على فرع `v27-source`، ويُفتح بأمرين: `curl -L -o 1-maat-v27-source.bundle https://github.com/youssefhassan-eg/maat-legal/raw/refs/heads/v27-source/1-maat-v27-source.bundle` ثم `git clone -b main 1-maat-v27-source.bundle maat-v27-source`.
+**القاعدة من `v30` ورايح:** تاج واحد لكل إصدار على كوميت البناء نفسه، ومع كل إصدار ملف `maat-vNN.apk` وسيرة تحقّق `sha256`. الوسوم اللي قبل `v30` تاريخية: بعضها بيشاور على كود نسخة تانية، وملف الـAPK المرفق بكل إصدار قديم هو البناء الحقيقي لتلك النسخة. النسخة المنشورة الآن هي `v31`.
 
-Tag note: the tags `v19` through `v25` all pointed at commit `7860597`, which is the version 17 code, so those tags were deleted and each release now sits on a tag from `v19-apk` to `v25-apk`, with its download under the new tag, such as `releases/download/v19-apk/maat-v19.apk`. The file attached to each release is the real build of that version. The v23 and v27 sources also sit inside bundle files on the `v23-source` and `v27-source` branches. Version 29 is published in Releases, `main` holds the code that is published now, and the `v29` tag is the published version. The `v17` tag is accurate because it really points at the 0.1.16 code. The `v26` tag points at the same commit `7860597`, that is the 0.1.16 code and not the 0.1.26 code, and it has been left as it is rather than corrected. The `v27` tag points at a documentation commit on `main`, not at the 27 code; the complete 27 source is in `1-maat-v27-source.bundle` on the `v27-source` branch, opened with the two commands above.
-
-**القاعدة من `v30` ورايح:** تاج واحد لكل إصدار على كوميت البناء نفسه، والوسوم اللي قبل `v30` تاريخية ومش بتشاور بالضرورة على كود نسختها.
-
-**From `v30` on:** one tag per release, on the commit that built it. Tags before `v30` are historical and do not necessarily point at their version's code.
+**From `v30` on:** one tag per release, on the commit that built it, with a `maat-vNN.apk` asset and its `sha256` checksum. Tags before `v30` are historical: some point at another version's code, and the APK attached to each old release is the real build of that version. The version published now is `v31`.
 
 ---
 
 ## الخصوصية · Privacy
 
-التطبيق لا يجمع بيانات لأغراض تجارية ولا يتتبّع ولا يعرض إعلانات. قسم الطالب وحده ينشئ حسابًا بالبريد وكلمة المرور، ويحفظ الإجابات والدرجات في Firebase. التفاصيل كاملة في [PRIVACY_POLICY.md](PRIVACY_POLICY.md).
+التطبيق لا يجمع بيانات لأغراض تجارية ولا يتتبّع ولا يعرض إعلانات، ولا يطلب إذن الموقع ولا الكاميرا ولا جهات الاتصال. الحساب إجباري لاستخدام التطبيق كله، لا لقسم الطالب وحده، ويُحفظ فيه البريد والاسم والنوع وتاريخ الميلاد وكفيف أو مبصر والمحافظة والجامعة، مع الإجابات والدرجات. اللي يُخزَّن بالتفصيل، والغرض من كل قيمة، ومدة الاحتفاظ، وطريقة حذف الحساب في [PRIVACY_POLICY.md](PRIVACY_POLICY.md) وفي قسم «الحساب والبيانات» أعلاه.
 
-The app collects no data for commercial purposes, tracks nothing and shows no ads. Only the student section creates an account, by email and password, and keeps answers and grades in Firebase. Details in [PRIVACY_POLICY.md](PRIVACY_POLICY.md).
+The app collects no data for commercial purposes, tracks nothing and shows no ads, and asks for no location, camera or contacts permission. An account is required for the whole app, not only the student section, and it holds the email, name, gender, birthdate, blind or sighted, governorate and university, with answers and grades. What is stored in detail, the purpose of each value, retention, and how to delete the account are in [PRIVACY_POLICY.md](PRIVACY_POLICY.md) and in "The account and the data" above.
 
 ---
 
@@ -448,6 +484,8 @@ app/src/main/assets/
   definitions/ definitions and their sources
   lessons/     lessons and question banks
   cases/       precedents
+  sources/     content sources
+  wtd/         "what should I do" cases
   memos/       memo templates
   search/      search synonyms
   denoise/     voice cleanup model
@@ -460,6 +498,7 @@ app/src/main/assets/
 | `lessons/` | الدروس والاختبارات والإرسال إلى Firebase<br>lessons, exams and submission |
 | `model/` | نماذج البيانات<br>data models |
 | `record/` | التسجيل الصوتي وتنقيته<br>audio recording and cleanup |
+| `ai/` | المساعد وApp Check<br>the assistant and App Check |
 | `ui/` | الشاشات<br>screens |
 | `ui/compose/` | الشاشات الجديدة المرسومة بـ Compose<br>newer screens drawn in Compose |
 | `update/` | فحص التحديثات<br>update check |
@@ -470,6 +509,8 @@ app/src/main/assets/
 | `assets/cases/` | السوابق<br>precedents |
 | `assets/memos/` | صيغ المذكرات<br>memo templates |
 | `assets/search/` | المترادفات للبحث الذكي<br>search synonyms |
+| `assets/sources/` | مصادر المحتوى داخل التطبيق<br>content sources shipped in the app |
+| `assets/wtd/` | ملف «أعمل إيه؟»<br>the "what should I do" file |
 | `assets/denoise/` | نموذج تنقية الصوت<br>voice cleanup model |
 
 | الملف<br>File | الغرض<br>Purpose |

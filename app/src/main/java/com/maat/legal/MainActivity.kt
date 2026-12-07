@@ -346,18 +346,12 @@ com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("
         rows += MenuRow(getString(R.string.drawer_lessons), R.drawable.ic_lesson, tab = 3)
         rows += MenuRow(getString(R.string.drawer_defs), R.drawable.ic_book, tab = 5)
         // «بحث ذكي» اتشال من القائمة: خانة البحث في الرئيسية هي الباب الوحيد للبحث، وبنك الأسئلة
-        // والمساعد ليهم بنودهم. / "Smart search" is gone from the menu: the home search box is the
-        // one way in, and the question bank and the assistant have rows of their own.
+        // ليه بنده. / "Smart search" is gone from the menu: the home search box is the one way in,
+        // and the question bank has a row of its own.
         // بنك الأسئلة: بحث في صيغ الأسئلة المربوطة بالمواد، وكل نتيجة بتفتح المادة.
         // The question bank: search the question wordings linked to articles; a result opens the article.
         rows += MenuRow(getString(R.string.qbank_title), R.drawable.ic_search) {
             startActivity(Intent(this, com.maat.legal.ui.QbankActivity::class.java))
-        }
-        // المساعد: شات بيجاوب من مواد التطبيق وأحكامه بس، وبحد يومي لكل حساب.
-        // The assistant: a chat that answers from the app's own articles and rulings only, with a
-        // daily limit per account.
-        rows += MenuRow(getString(R.string.ai_title), R.drawable.ic_help) {
-            startActivity(Intent(this, com.maat.legal.ui.AiChatActivity::class.java))
         }
         rows += MenuRow(getString(R.string.wtd_button), R.drawable.ic_help) {
             startActivity(Intent(this, com.maat.legal.ui.WhatToDoActivity::class.java))
@@ -389,6 +383,11 @@ com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("
         // student's file and a message to them; a student adds and follows classmates.
         if (user != null) rows += MenuRow(getString(R.string.drawer_contacts), R.drawable.ic_list) {
             startActivity(Intent(this, com.maat.legal.ui.ContactsActivity::class.java))
+        }
+        // كود الحساب للطالب: المعلم مالوش كود، فالسطر مايبانش له.
+        // The account code is for a student: a teacher has no code, so the row is not shown to them.
+        if (user != null && !isTeacher) rows += MenuRow(getString(R.string.drawer_code), R.drawable.ic_check) {
+            startActivity(Intent(this, com.maat.legal.ui.AccessCodeActivity::class.java))
         }
         // The two dashboards stay reachable for the accounts that own them; nobody else sees them.
         if (isTeacher) rows += MenuRow(getString(R.string.drawer_teacher_panel), R.drawable.ic_check) {

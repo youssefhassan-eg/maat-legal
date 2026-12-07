@@ -27,6 +27,14 @@ open class AdminFake(user: SignedInUser?) : FakeBackend(user) {
     val approved = mutableListOf<String>(); val rejected = mutableListOf<String>()
     val deleted = mutableListOf<String>(); val suspendCalls = mutableListOf<Pair<String, Boolean>>()
     var requestFiled = false; var savedName: String? = null
+    /** البحث بكود: الفهرس بيدي الإيميل، والقايمة بيدّي الطالب نفسه. */
+    /** The search by code: the index gives the address, and the list gives the student. */
+    override fun adminFindByCode(code: String, done: (Result<UserRow>) -> Unit) {
+        val email = codeIndex[code.trim().uppercase().replace(" ", "")]
+        val row = users.firstOrNull { it.email == email }
+        if (row == null) done(Result.failure(IllegalStateException(AccessCode.NOT_FOUND)))
+        else done(Result.success(row))
+    }
     override fun adminListUsers(done: (Result<List<UserRow>>) -> Unit) =done(Result.success(users.toList()))
     override fun adminListRequests(done: (Result<List<TeacherRequest>>) -> Unit) =done(Result.success(requests.toList()))
     /** التسليمات اللي الشاشة بتشوفها؛ الفحص بيغيّرها. / The submissions the screen sees; a test can change them. */
@@ -41,20 +49,21 @@ open class AdminFake(user: SignedInUser?) : FakeBackend(user) {
     // the way Firestore does when the data changes.
     private val watchers = mutableListOf<() -> Unit>()
     fun push() { watchers.toList().forEach { it() } }
-    override fun watchAdminUsers(onData: (Result<List<UserRow>>) -> Unit): () -> Unit {
-        val f = { onData(Result.success(users.toList())) }
+    /** رفض القواعد: لو اتحط، كل مستمع بيرجع الرفض ده بدل البيانات، زي ما فايربيس بترفض الحساب. */
+    /** The rules' refusal: when set, every listener returns it instead of the data, the way Firebase refuses the account. */
+    var watchFailure: Throwable? = null
+    private fun <T> pushData(data: () -> List<T>, onData: (Result<List<T>>) -> Unit): () -> Unit {
+        val f = { onData(watchFailure?.let { Result.failure<List<T>>(it) } ?: Result.success(data())) }
         f(); watchers += f; return { watchers -= f }
     }
-    override fun watchAdminRequests(onData: (Result<List<TeacherRequest>>) -> Unit): () -> Unit {
-        val f = { onData(Result.success(requests.toList())) }
-        f(); watchers += f; return { watchers -= f }
-    }
-    override fun watchAdminSubmissions(onData: (Result<List<SubmissionRow>>) -> Unit): () -> Unit {
-        val f = { onData(Result.success(subs)) }
-        f(); watchers += f; return { watchers -= f }
-    }
+    override fun watchAdminUsers(onData: (Result<List<UserRow>>) -> Unit): () -> Unit =
+        pushData({ users.toList() }, onData)
+    override fun watchAdminRequests(onData: (Result<List<TeacherRequest>>) -> Unit): () -> Unit =
+        pushData({ requests.toList() }, onData)
+    override fun watchAdminSubmissions(onData: (Result<List<SubmissionRow>>) -> Unit): () -> Unit =
+        pushData({ subs }, onData)
     override fun watchAdminTeacherEmails(onData: (Result<Set<String>>) -> Unit): () -> Unit {
-        val f = { onData(Result.success(teacherEmails.toSet())) }
+        val f = { onData(watchFailure?.let { Result.failure<Set<String>>(it) } ?: Result.success(teacherEmails.toSet())) }
         f(); watchers += f; return { watchers -= f }
     }
     override fun adminDecide(req: TeacherRequest, approve: Boolean, adminEmail: String, done:(Result<Unit>) -> Unit) {
@@ -92,6 +101,7 @@ class AdminTest {
     private val ctx get() = ApplicationProvider.getApplicationContext<Context>()
     @After fun tearDown() {
         SubmissionService.backend = FirebaseSubmissionBackend()
+        SubmissionService.onlineOverride = null
         ctx.getSharedPreferences("maat_account", Context.MODE_PRIVATE).edit().clear().commit()
     }
     private fun admin(): Pair<AdminFake, AdminActivity> {
@@ -128,6 +138,80 @@ class AdminTest {
             assertTrue(t, desc.isNotBlank())
         }
         assertTrue(a.txt("admin_note").contains("لا يحذف حسابه"))
+    }
+
+    @Test fun theCodesSectionCountsTheUnusedCodesWithoutListingThem() {
+        val (_, a) = admin()
+        // كود طالب وكود خريج لسه مااستعملوش، وكود مستعمل واحد مش داخل في العد.
+        // One unused student code, one unused graduate code, and a used one that is not counted.
+        assertTrue("the count line is on the screen: " + a.txt("admin_codes_count"), a.txt("admin_codes_count").contains("١"))
+        // مفيش قايمة أكواد على الشاشة: عرضها = كشفها، فالكود بيتعرض مرة واحدة وقت التوليد بس.
+        // No code list on the screen: showing it reveals it, so a code shows once, at generation only.
+        assertTrue("the unused code is not listed", a.txt("admin_code_MAAT-AAAA-2222").isEmpty())
+        assertTrue("the used code is not listed either", a.txt("admin_code_MAAT-CCCC-4444").isEmpty())
+        assertNull("ولا زرار نسخ لكود مش معروض", a.renderedActions["admin_code_copy_MAAT-AAAA-2222"])
+    }
+
+    @Test fun generatingForChosenStudentsMakesOneCodeEachAndShowsItOnce() {
+        val (fb, a) = admin()
+        // الطالب التاني خريج في ملفه، فالكود بتاعه كود خريج من غير جامعة.
+        // The second student is a graduate in their own file, so their code is a graduate code with
+        // no university.
+        fb.users[1] = fb.users[1].copy(university = com.maat.legal.data.Universities.GRADUATE)
+        a.push()
+        val before = fb.codes.size
+        a.press("admin_gen_selected")
+        val dlg = org.robolectric.shadows.ShadowDialog.getLatestDialog() as android.app.AlertDialog
+        dlg.listView.performItemClick(null, 0, dlg.listView.getItemIdAtPosition(0))
+        dlg.listView.performItemClick(null, 1, dlg.listView.getItemIdAtPosition(1))
+        dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick()
+        val made = fb.codes.drop(before)
+        assertEquals("كود لكل طالب مختار", 2, made.size)
+        assertEquals(
+            "الأكواد بإيميلات الطالبين المختارين",
+            setOf("a@example.com", "b@example.com"),
+            made.map { it.email }.toSet()
+        )
+        val grad = made.first { it.email == "b@example.com" }
+        assertEquals("كود الخريج نوعه خريج", AccessCode.TYPE_GRADUATE, grad.type)
+        assertTrue("وكود الخريج من غير جامعة", grad.university.isEmpty())
+        // الفهرس اتكتب: الكود بيوصل لإيميل صاحبه من غير تسجيل دخول.
+        // The index is written: the code reaches its owner's address without signing in.
+        made.forEach { c -> assertEquals("الفهرس فيه إيميل صاحب الكود", c.email, fb.codeIndex[c.code]) }
+        // الكود بيتعرض مرة واحدة على الشاشة، ومعاه إيميل صاحبه وزرار نسخ باسم بيتقال.
+        // The code shows once on the screen, with its owner's address and a copy button that is named.
+        made.forEach { c ->
+            assertTrue("الكود ${c.code} معروض", a.txt("admin_code_${c.code}").contains(c.code))
+            assertTrue("ومعاه إيميل صاحبه", a.txt("admin_code_${c.code}").contains(c.email))
+            assertTrue(
+                "وزرار نسخ باسم بيتقال",
+                a.renderedActions["admin_code_copy_${c.code}"]?.description.orEmpty().isNotBlank()
+            )
+        }
+        // وأي تحديث تاني بيشيله من الشاشة.
+        // Any other refresh takes them off the screen.
+        a.press("admin_backfill")
+        made.forEach { c -> assertTrue("الكود ${c.code} اتشال بعد التحديث", a.txt("admin_code_${c.code}").isEmpty()) }
+    }
+
+    @Test fun theSearchByCodeFindsTheStudent() {
+        val (fb, a) = admin()
+        fb.codeIndex["MAAT-AAAA-2222"] = "a@example.com"
+        a.press("admin_find_code")
+        val dlg = org.robolectric.shadows.ShadowDialog.getLatestDialog() as android.app.AlertDialog
+        val box = dlg.window?.decorView?.findViewWithTag("admin_code_field") as android.widget.EditText
+        box.setText("MAAT-AAAA-2222")
+        dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick()
+        val found = (dlg.window?.decorView?.findViewWithTag("admin_code_message") as android.widget.TextView).text.toString()
+        assertTrue("بيجيب اسم صاحب الكود: $found", found.contains("أحمد"))
+        assertTrue("ومعاه إيميله: $found", found.contains("a@example.com"))
+        // كود مش موجود ليه سطره، والنافذة تفضل مفتوحة.
+        // A code that is not there has its own line, and the window stays open.
+        box.setText("MAAT-ZZZZ-9999")
+        dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick()
+        val missing = (dlg.window?.decorView?.findViewWithTag("admin_code_message") as android.widget.TextView).text.toString()
+        assertTrue("بيقول مفيش طالب بالكود ده: $missing", missing.contains("مفيش طالب بالكود ده"))
+        assertTrue("والنافذة لسه مفتوحة", dlg.isShowing)
     }
 
     /**
@@ -224,6 +308,64 @@ class AdminTest {
         SubmissionService.backend = AdminFake(SignedInUser("u1", "a@example.com"))
         val a = Robolectric.buildActivity(AdminActivity::class.java).setup().get()
         assertNotNull(a.v("admin_denied")); assertNull(a.v("admin_refresh"))
+    }
+
+    @Test fun anUnverifiedAdminIsToldTheEmailNeedsActivating() {
+        // الحساب أدمن في الكاش، بس إيميله مش موثّق: القواعد بترفض كل قراءة، والشاشة لازم تقول السبب
+        // بدل ما تفضل على «جاري التحميل» أو تطبع الرمز لوحده.
+        // The account is the admin in the cache but its email is not verified: the rules refuse every
+        // read, and the screen must say why instead of sitting on "loading" or printing the code alone.
+        val fb = AdminFake(SignedInUser("adm", TEST_ADMIN_EMAIL))
+        fb.verified = false
+        fb.watchFailure = IllegalStateException("PERMISSION_DENIED")
+        SubmissionService.backend = fb
+        Accounts.store(ctx, fb.user!!, AccountState(false, false, null, true))
+        val a = Robolectric.buildActivity(AdminActivity::class.java).setup().get()
+        val line = a.txt("admin_status")
+        assertTrue("السبب بالنص: $line", line.contains(ctx.getString(R.string.rules_email_unverified)))
+        assertTrue("والرمز الحقيقي معاه: $line", line.contains("PERMISSION_DENIED"))
+    }
+
+    @Test fun aRefusedAdminLoadOnAVerifiedAccountNamesTheMissingPermission() {
+        val fb = AdminFake(SignedInUser("adm", TEST_ADMIN_EMAIL))
+        fb.watchFailure = IllegalStateException("PERMISSION_DENIED")
+        SubmissionService.backend = fb
+        Accounts.store(ctx, fb.user!!, AccountState(false, false, null, true))
+        val a = Robolectric.buildActivity(AdminActivity::class.java).setup().get()
+        val line = a.txt("admin_status")
+        assertTrue("السبب بالنص: $line", line.contains(ctx.getString(R.string.rules_role_missing)))
+        assertTrue("والرمز الحقيقي معاه: $line", line.contains("PERMISSION_DENIED"))
+    }
+
+    @Test fun aStudentWithAnUnverifiedEmailIsToldWhichCauseItIs() {
+        // مش أدمن ومش موثّق: السطر بيقول الإيميل مش موثّق، مش «اللوحة للمدير فقط» اللي بتخفي السبب.
+        // Not the admin and not verified: the line says the email is unverified, not "admin only",
+        // which hid the real cause.
+        val fb = AdminFake(SignedInUser("u1", "a@example.com"))
+        fb.verified = false
+        SubmissionService.backend = fb
+        val a = Robolectric.buildActivity(AdminActivity::class.java).setup().get()
+        assertNotNull(a.v("admin_denied"))
+        assertEquals(ctx.getString(R.string.admin_needs_verified_email), a.txt("admin_denied"))
+        assertNull(a.v("admin_refresh"))
+    }
+
+    @Test fun anAdminWhoVerifiedInTheMailboxGetsInAfterTheRefresh() {
+        // التوثيق بيتم من البريد، والتطبيق مش بيعرف بيه غير بعد ما الحساب والتوكن يتحدثوا: الكاش
+        // لسه بيقول «مش موثّق»، وبعد التحديث الحساب بيتقرا من السحابة وبيبان إنه أدمن.
+        // Verification happens in the mailbox and the app learns of it only once the account and its
+        // token are refreshed: the cache still says "not verified", and after the refresh the cloud
+        // read says the account is the admin.
+        SubmissionService.onlineOverride = true
+        val fb = AdminFake(SignedInUser("adm", TEST_ADMIN_EMAIL))
+        fb.verified = false
+        fb.verifiedAfterReload = true
+        fb.accountState = AccountState(false, false, null, true)
+        SubmissionService.backend = fb
+        val a = Robolectric.buildActivity(AdminActivity::class.java).setup().get()
+        assertEquals("الحساب اتحدّث مرة", 1, fb.reloads)
+        assertTrue("اللوحة اتفتحت: " + a.txt("admin_note"), a.txt("admin_note").isNotEmpty())
+        assertTrue("ومافيش سطر رفض باقي", a.txt("admin_denied").isEmpty())
     }
 
     @Test fun anOwnerEmailInTheBuildListReadsAsTeacher() {
