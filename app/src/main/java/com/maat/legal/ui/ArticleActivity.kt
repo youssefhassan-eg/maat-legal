@@ -6,10 +6,8 @@ import android.os.Bundle
 import android.widget.Toast
 import com.maat.legal.R
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.platform.ComposeView
 import com.maat.legal.model.LawArticle
 import com.maat.legal.ui.compose.ArticleScreen
-import com.maat.legal.ui.compose.MaatTheme
 
 /**
  * One article, full screen. The text is read in place with nothing covering it, and the two
@@ -68,20 +66,18 @@ class ArticleActivity : BaseActivity() {
                 favorite.value = isFavorite
                 parts = builtParts
                 renderedParts = builtParts.map { it.text }
-                setContentView(ComposeView(this).apply {
-                    setContent {
-                        MaatTheme {
-                            ArticleScreen(
-                                context = this@ArticleActivity,
-                                article = found,
-                                parts = parts,
-                                isFavorite = favorite.value,
-                                onFavorite = { toggleFavorite() },
-                                onMore = { ArticleActions.showSheet(this@ArticleActivity, found) }
-                            )
-                        }
-                    }
-                })
+                // الشاشة على مضيف كومبوز واحد: الخلفية والشريط والمحتوى في تركيب واحد.
+                // The screen is on one Compose host: backdrop, bar and content in a single composition.
+                setScreenContent {
+                    ArticleScreen(
+                        context = this@ArticleActivity,
+                        article = found,
+                        parts = parts,
+                        isFavorite = favorite.value,
+                        onFavorite = { toggleFavorite() },
+                        onMore = { ArticleActions.showSheet(this@ArticleActivity, found) }
+                    )
+                }
                 loaded = true
             }
         }

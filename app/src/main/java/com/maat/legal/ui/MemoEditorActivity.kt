@@ -7,12 +7,9 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.maat.legal.R
 import com.maat.legal.model.MemoTemplate
 import com.maat.legal.model.SavedMemo
-import com.maat.legal.ui.compose.MaatTheme
 import com.maat.legal.ui.compose.MemoEditorScreen
 import com.maat.legal.ui.compose.MemoForm
 import com.maat.legal.util.MemoText
@@ -68,25 +65,21 @@ class MemoEditorActivity : BaseActivity() {
                 }
                 preview.value = render()
 
-                val root = ComposeView(this).apply {
-                    setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-                    setContent {
-                        MaatTheme {
-                            MemoEditorScreen(
-                                heading = getString(R.string.editor_heading) + ": " + tpl.title,
-                                form = form.value,
-                                preview = preview.value,
-                                onFormChange = {
-                                    form.value = it
-                                    preview.value = render()
-                                },
-                                onSave = { save() },
-                                onCopy = { copy() }
-                            )
-                        }
-                    }
+                // الشاشة على مضيف كومبوز واحد: الخلفية والشريط والمحتوى في تركيب واحد.
+                // The screen is on one Compose host: backdrop, bar and content in a single composition.
+                setScreenContent {
+                    MemoEditorScreen(
+                        heading = getString(R.string.editor_heading) + ": " + tpl.title,
+                        form = form.value,
+                        preview = preview.value,
+                        onFormChange = {
+                            form.value = it
+                            preview.value = render()
+                        },
+                        onSave = { save() },
+                        onCopy = { copy() }
+                    )
                 }
-                setContentView(root)
                 loaded = true
             }
         }

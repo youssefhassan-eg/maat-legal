@@ -3,12 +3,9 @@ package com.maat.legal.ui
 import android.os.Bundle
 import androidx.appcompat.app.AlertDialog
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.maat.legal.ui.compose.AssignAction
 import com.maat.legal.ui.compose.AssignCard
 import com.maat.legal.ui.compose.AssignmentsScreen
-import com.maat.legal.ui.compose.MaatTheme
 import com.maat.legal.R
 import com.maat.legal.lessons.*
 import com.maat.legal.util.toArabicDigits
@@ -49,20 +46,16 @@ class AssignmentsActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(ComposeView(this).apply {
-
-setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-            setContent {
-                MaatTheme {
-                    AssignmentsScreen(
-                        status = status.value,
-                        topActions = topActions.value,
-                        cards = cards.value,
-                        emptyLine = emptyLine.value
-                    )
-                }
-            }
-        })
+        // الشاشة على مضيف كومبوز واحد: الخلفية والشريط والمحتوى في تركيب واحد.
+        // The screen is on one Compose host: backdrop, bar and content in a single composition.
+        setScreenContent {
+            AssignmentsScreen(
+                status = status.value,
+                topActions = topActions.value,
+                cards = cards.value,
+                emptyLine = emptyLine.value
+            )
+        }
         val user = SubmissionService.backend.currentUser()
         teacher = Accounts.isTeacher(this, user?.email)
         title = getString(if (teacher) R.string.assign_teacher_heading else R.string.assign_student_heading)
