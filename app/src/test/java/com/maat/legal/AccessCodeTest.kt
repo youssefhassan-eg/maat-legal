@@ -3,6 +3,7 @@ package com.maat.legal
 import android.content.Context
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
@@ -71,6 +72,17 @@ class AccessCodeTest {
         val line = compose.activity.rendered["code_status"].orEmpty()
         assertTrue("the screen says it was accepted: " + line, line.contains("اتحقق"))
         assertFalse("the account is no longer waiting for a code", line.contains("مش موثّق"))
+    }
+
+    @Test
+    fun theStatusLineIsDrawnOnScreenNotOnlyKeptInTheState() {
+        type("MAAT-AAAA-2222")
+        val line = compose.activity.rendered["code_status"].orEmpty()
+        assertTrue("the activity recorded the line: " + line, line.isNotBlank())
+        // السطر اللي الحالة بتحمله لازم يكون مرسوم على الشاشة، مش محفوظ في الكائن وبس.
+        // The line the state holds has to be drawn on the screen, not only kept in the object.
+        compose.waitForIdle()
+        compose.onNodeWithText(line).assertExists()
     }
 
     @Test
