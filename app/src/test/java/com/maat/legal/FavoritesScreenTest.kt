@@ -4,6 +4,8 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.width
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.maat.legal.ui.compose.FavCard
 import com.maat.legal.ui.compose.FavItem
@@ -45,7 +47,7 @@ class FavoritesScreenTest {
                             icon = R.drawable.ic_bookmark,
                             count = 2,
                             empty = "لا يوجد شيء بعد",
-                            items = listOf(FavItem("مادة أولى", "قانون"), FavItem("مادة تانية", "قانون"))
+                            items = listOf(FavItem("مادة أولى", "قانون", {}), FavItem("مادة تانية", "قانون", {}))
                         ),
                         FavCard(
                             title = "ملاحظاتي",
@@ -54,7 +56,7 @@ class FavoritesScreenTest {
                             count = 1,
                             empty = "لا يوجد شيء بعد",
                             tiles = true,
-                            items = listOf(FavItem("ملاحظة"))
+                            items = listOf(FavItem("ملاحظة", "", {}))
                         ),
                         FavCard(
                             title = "المذكرات المحفوظة",
@@ -62,7 +64,7 @@ class FavoritesScreenTest {
                             icon = R.drawable.ic_file,
                             count = 1,
                             empty = "لا يوجد شيء بعد",
-                            items = listOf(FavItem("مذكرة"))
+                            items = listOf(FavItem("مذكرة", "", {}))
                         )
                     )
                 )
