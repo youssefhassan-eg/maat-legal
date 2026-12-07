@@ -5,9 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
-import androidx.compose.ui.platform.ComposeView
 import com.maat.legal.R
-import com.maat.legal.ui.compose.MaatTheme
 import com.maat.legal.ui.compose.SourceRow
 import com.maat.legal.ui.compose.SourcesScreen
 import org.json.JSONArray
@@ -31,9 +29,9 @@ class SourcesActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         title = getString(R.string.sources_title)
         rows = loadRows()
-        setContentView(ComposeView(this).apply {
-            setContent { MaatTheme { SourcesScreen(rows, ::open) } }
-        })
+        // الشاشة على مضيف كومبوز واحد: الخلفية والشريط والمحتوى في تركيب واحد.
+        // The screen is on one Compose host: backdrop, bar and content in a single composition.
+        setScreenContent { SourcesScreen(rows, ::open) }
     }
 
     /** المصادر زي ما هي في الملف، ولو الملف مش موجود الشاشة بتفضل فاضية مش بتقع. */

@@ -1,11 +1,9 @@
 package com.maat.legal.ui
 
 import android.os.Bundle
-import androidx.compose.ui.platform.ComposeView
 import com.maat.legal.R
 import com.maat.legal.lessons.LessonRepository
 import com.maat.legal.lessons.SubmissionService
-import com.maat.legal.ui.compose.MaatTheme
 import com.maat.legal.ui.compose.NoticeRowUi
 import com.maat.legal.ui.compose.NotificationsScreen
 import com.maat.legal.ui.compose.NotificationsUiState
@@ -34,9 +32,9 @@ class NotificationsActivity : BaseActivity() {
             heading = getString(R.string.notice_title),
             emptyLine = getString(R.string.notice_empty)
         )
-        setContentView(ComposeView(this).also { view ->
-            view.setContent { MaatTheme { NotificationsScreen(uiState) } }
-        })
+        // الشاشة على مضيف كومبوز واحد: الخلفية والشريط والمحتوى في تركيب واحد.
+        // The screen is on one Compose host: backdrop, bar and content in a single composition.
+        setScreenContent { NotificationsScreen(uiState) }
         val user = SubmissionService.backend.currentUser()
         if (user == null) { uiState.rows = emptyList(); return }
         SubmissionService.backend.listMySubmissions(user) { r ->
