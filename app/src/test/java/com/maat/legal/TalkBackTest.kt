@@ -174,25 +174,25 @@ it.name.startsWith("إغلاق")) }
     @Test fun home() {
         seed()
         val home = Robolectric.buildActivity(MainActivity::class.java, Intent(ctx, MainActivity::class.java)).setup().get()
-        Thread.sleep(1500)
+        settle(1500)
         assertEquals(emptyList<String>(), audit("home", activity = home))
     }
 
     @Test fun sectionsAndLaws() {
         seed()
         val a = Robolectric.buildActivity(MainActivity::class.java, Intent(ctx, MainActivity::class.java)).setup().get()
-        Thread.sleep(1500)
+        settle(1500)
         // the sections live in the encyclopedia tab
         openMenuTab(a, "الأقسام")
-        Thread.sleep(800)
+        settle(800)
         assertEquals(emptyList<String>(), audit("sections", mustSay = listOf("عدد الأقسام"), activity = a))
         val frag = a.supportFragmentManager.findFragmentByTag("search") as com.maat.legal.ui.SearchFragment
         assertTrue(frag.clickRowForTest("القانون الجنائي"))
-        Thread.sleep(800)
+        settle(800)
         assertEquals(emptyList<String>(), audit("laws", mustSay = listOf("عدد القوانين", "مادة بحسب ترقيم المصدر"), activity = a))
         // the new code, the one that has not come into force yet
         assertTrue(frag.clickRowForTest("الجديد"))
-        Thread.sleep(800)
+        settle(800)
         assertEquals(emptyList<String>(), audit("articles", mustSay = listOf("لم يبدأ سريانه"), activity = a))
     }
 
@@ -222,9 +222,9 @@ it.name.startsWith("إغلاق")) }
     @Test fun definitions() {
         seed()
         val a = Robolectric.buildActivity(MainActivity::class.java, Intent(ctx, MainActivity::class.java)).setup().get()
-        Thread.sleep(1500)
+        settle(1500)
         openMenuTab(a, "التعريفات")
-        Thread.sleep(1000)
+        settle(1000)
         assertEquals(emptyList<String>(), audit("definitions", mustSay = listOf("عدد التعريفات"), activity = a))
     }
 
@@ -233,34 +233,34 @@ it.name.startsWith("إغلاق")) }
         val i = Intent(ctx, com.maat.legal.ui.DefinitionActivity::class.java)
             .putExtra("definition_id", "def-049")
         val a = Robolectric.buildActivity(com.maat.legal.ui.DefinitionActivity::class.java, i).setup().get()
-        Thread.sleep(800)
+        settle(800)
         assertEquals(emptyList<String>(), audit("definition_detail", activity = a))
     }
 
     @Test fun cases() {
         seed()
         val a = Robolectric.buildActivity(MainActivity::class.java, Intent(ctx, MainActivity::class.java)).setup().get()
-        Thread.sleep(1500)
+        settle(1500)
         openMenuTab(a, "السوابق القضائية")
-        Thread.sleep(1500)
+        settle(1500)
         assertEquals(emptyList<String>(), audit("cases", mustSay = listOf("حكم"), activity =a))
     }
 
     @Test fun favorites() {
         seed()
         val a = Robolectric.buildActivity(MainActivity::class.java, Intent(ctx, MainActivity::class.java)).setup().get()
-        Thread.sleep(1500)
+        settle(1500)
         openMenuTab(a, "المحفوظات")
-        Thread.sleep(1200)
+        settle(1200)
         assertEquals(emptyList<String>(), audit("favorites", mustSay = listOf("المفضلة"), activity = a))
     }
 
     @Test fun memos() {
         seed()
         val a = Robolectric.buildActivity(MainActivity::class.java, Intent(ctx, MainActivity::class.java)).setup().get()
-        Thread.sleep(1500)
+        settle(1500)
         openMenuTab(a, "منشئ المذكرات")
-        Thread.sleep(1200)
+        settle(1200)
         assertEquals(emptyList<String>(), audit("memos", activity = a))
     }
 
@@ -274,7 +274,7 @@ it.name.startsWith("إغلاق")) }
             // The role comes from the permission document, so the cache takes it before the screen opens.
             com.maat.legal.lessons.Accounts.store(ctx, fb.user!!, com.maat.legal.lessons.AccountState(false, false, null, true))
             val a =Robolectric.buildActivity(com.maat.legal.ui.AdminActivity::class.java).setup().get()
-            Thread.sleep(1000)
+            settle(1000)
             assertEquals(
                 emptyList<String>(),
                 audit("admin", mustSay = listOf(ctx.getString(R.string.admin_refresh)), activity = a)
@@ -305,7 +305,7 @@ it.name.startsWith("إغلاق")) }
             )
             com.maat.legal.lessons.SubmissionService.backend = fake
             val a =Robolectric.buildActivity(com.maat.legal.ui.TeacherActivity::class.java).setup().get()
-            Thread.sleep(1000)
+            settle(1000)
             assertEquals(
                 emptyList<String>(),
                 audit("teacher_panel", mustSay =listOf(ctx.getString(R.string.teacher_refresh)), activity = a)
@@ -313,7 +313,7 @@ it.name.startsWith("إغلاق")) }
             // وفتح التسليم نفسه: نفس الفحص على الخانات والأزرار.
             // And the open submission itself: the same check on its fields and buttons.
             a.openRow(docId)
-            Thread.sleep(600)
+            settle(600)
             assertEquals(
                 emptyList<String>(),
                 audit("teacher_detail", mustSay = listOf(
@@ -341,7 +341,7 @@ it.name.startsWith("إغلاق")) }
             com.maat.legal.lessons.SubmissionService.backend = fb
             com.maat.legal.lessons.Accounts.store(ctx, fb.user!!, com.maat.legal.lessons.AccountState(false, false, null, true))
             val a =Robolectric.buildActivity(com.maat.legal.ui.AssignmentsActivity::class.java).setup().get()
-            Thread.sleep(1000)
+            settle(1000)
             assertEquals(
                 emptyList<String>(),
                 audit("assignments", mustSay = listOf(ctx.getString(R.string.assign_new)), activity = a, barIsTheHeading = true)
@@ -378,7 +378,7 @@ it.name.startsWith("إغلاق")) }
                 .putExtra(com.maat.legal.ui.StudentFileActivity.EXTRA_NAME, "مريم")
                 .putExtra(com.maat.legal.ui.StudentFileActivity.EXTRA_EMAIL, "m@example.com")
             val a =Robolectric.buildActivity(com.maat.legal.ui.StudentFileActivity::class.java, intent).setup().get()
-            Thread.sleep(1000)
+            settle(1000)
             assertEquals(
                 emptyList<String>(),
                 audit("student_file", mustSay = listOf(
@@ -395,16 +395,16 @@ it.name.startsWith("إغلاق")) }
     @Test fun curriculum() {
         seed()
         val a = Robolectric.buildActivity(MainActivity::class.java, Intent(ctx, MainActivity::class.java)).setup().get()
-        Thread.sleep(1500)
+        settle(1500)
         openMenuTab(a, "اللغة القانونية")
-        Thread.sleep(1200)
+        settle(1200)
         assertEquals(emptyList<String>(), audit("curriculum", activity = a))
     }
 
     @Test fun lectures() {
         seed()
         val a =Robolectric.buildActivity(com.maat.legal.ui.LecturesActivity::class.java).setup().get()
-        Thread.sleep(1200)
+        settle(1200)
         assertEquals(
             emptyList<String>(),
             audit("lectures", mustSay = listOf(ctx.getString(R.string.lec_title)), activity =a)
@@ -432,21 +432,21 @@ it.name.startsWith("إغلاق")) }
     @Test fun about() {
         seed()
         val about =Robolectric.buildActivity(com.maat.legal.ui.AboutActivity::class.java).setup().get()
-        Thread.sleep(800)
+        settle(800)
         assertEquals(emptyList<String>(), audit("about", activity = about))
     }
 
     @Test fun settings() {
         seed()
         val set =Robolectric.buildActivity(com.maat.legal.ui.SettingsActivity::class.java).setup().get()
-        Thread.sleep(800)
+        settle(800)
         assertEquals(emptyList<String>(), audit("settings", activity = set))
     }
 
     @Test fun whatToDo() {
         seed()
         val wtd =Robolectric.buildActivity(com.maat.legal.ui.WhatToDoActivity::class.java).setup().get()
-        Thread.sleep(800)
+        settle(800)
         assertEquals(emptyList<String>(), audit("wtd", activity = wtd))
     }
 }
