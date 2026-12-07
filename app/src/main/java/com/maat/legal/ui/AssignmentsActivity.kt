@@ -228,7 +228,41 @@ setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDes
         say(getString(R.string.assign_count, toArabicDigitsOf(items.size)))
     }
 
-    private fun renderStudent(user: SignedInUser, items: List<Assignment>, doneMarks:Set<String>) {
+    /**
+     * نفس مسار المدرّس للطالب: أسماء المواد بتتقرا من قاعدة البيانات بره الخيط الرئيسي، والبطاقات
+     * بتترسم لما توصل. قبل كده البلوك ده كان بيستخدم map اسمه articles مش موجود في الـscope خالص،
+     * فالكود ماكانش بيترجم.
+     *
+     * The same path the teacher view takes, for the student: the article labels are read from the
+     * database off the main thread and the cards are drawn when they arrive. The block used to
+     * reference a map called `articles` that was not in scope at all, so it did not compile.
+     */
+    private fun renderStudent(user: SignedInUser, items: List<Assignment>, doneMarks: Set<String>) {
+        val keys = items
+            .filter { it.kind != Assignment.KIND_LESSON }
+            .flatMap { it.articles }
+            .distinct()
+        if (keys.isEmpty()) { renderStudentNow(user, items, doneMarks, emptyMap()); return }
+        com.maat.legal.util.AppExecutors.diskIO.execute {
+            val db = com.maat.legal.data.Db.content(this)
+            val found = HashMap<String, com.maat.legal.model.LawArticle?>()
+            keys.forEach { key ->
+                val p = key.split("|")
+                found[key] = if (p.size == 2) try { db.getArticleByNumber(p[0], p[1]) } catch (e: Exception) { null } else null
+            }
+            com.maat.legal.util.AppExecutors.main {
+                if (isFinishing || isDestroyed) return@main
+                renderStudentNow(user, items, doneMarks, found)
+            }
+        }
+    }
+
+    private fun renderStudentNow(
+        user: SignedInUser,
+        items: List<Assignment>,
+        doneMarks: Set<String>,
+        articles: Map<String, com.maat.legal.model.LawArticle?>
+    ) {
         val now = System.currentTimeMillis()
         renderedLines.clear(); renderedActions.clear()
         val out = ArrayList<AssignCard>()
