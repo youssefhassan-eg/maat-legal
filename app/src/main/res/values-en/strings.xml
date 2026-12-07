@@ -286,6 +286,7 @@
     <string name="update_need_permission">Maat needs your permission to install apps the first time. The permission page is open: turn it on, come back and press download again.</string>
     <string name="update_failed">Could not check for updates</string>
     <string name="update_download_failed">Could not download the update</string>
+    <string name="update_no_digest">Could not verify the update file: the published release carries no fingerprint (SHA-256), so the file was not installed. Try again in a little while.</string>
     <string name="update_install_failed">Could not open the install file</string>
     <string name="update_signature_failed">The downloaded file is not signed with Maat\'s certificate, so it will not be installed. Download the update again.</string>
 

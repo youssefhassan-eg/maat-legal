@@ -125,16 +125,20 @@ object UpdateDownloader {
     }
 
     /**
-     * بيتأكد إن الملف اللي نزل هو اللي اتعلن عنه. البصمة الفاضية معناها إن الإصدار مش ناشر بصمة،
-     * وساعتها مفيش حاجة نقارنها — الفحص الحقيقي وقتها هو بصمة التوقيع بتاعة الـAPK قبل التثبيت.
+     * بيتأكد إن الملف اللي نزل هو اللي اتعلن عنه. البصمة الفاضية أو الناقصة أو اللي مش ٦٤ حرف
+     * hex معناها إن مفيش بصمة ننشرها، فالتحديث بيترفض بكود NO_DIGEST بدل ما يعدي من غير تحقق.
      *
-     * Checks the downloaded file is the one that was announced. An empty fingerprint means the
-     * release publishes none, so there is nothing to compare — the real check then is the APK's
-     * signing certificate before installing.
+     * Checks the downloaded file is the one that was announced. An empty fingerprint, a short one or
+     * one that is not 64 hex characters means there is no fingerprint to publish, so the update is
+     * refused with the NO_DIGEST code instead of going through unverified.
      */
     fun verify(file: File, sha256: String): Result<Unit> {
         val expected = sha256.trim().lowercase()
-        if (expected.isEmpty()) return Result.success(Unit)
+        // مفيش بصمة نقارنها: فشل صريح، مش نجاح صامت.
+        // Nothing to compare: an explicit failure, not a silent success.
+        if (expected.length != 64 || !expected.all { it in "0123456789abcdef" }) {
+            return Result.failure(IllegalStateException("NO_DIGEST"))
+        }
         val actual = sha256Of(file)
         return if (actual.equals(expected, ignoreCase = true)) Result.success(Unit)
         else Result.failure(IllegalStateException("SHA256"))

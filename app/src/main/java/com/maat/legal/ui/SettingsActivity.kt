@@ -545,8 +545,13 @@ dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEUTRAL).setOnClickLi
                 installOnce(s.file, s.versionCode)
             }
             is UpdateCenter.Stage.Failed ->
-                state.updateStatus = if (s.duringDownload) getString(R.string.update_download_failed) + " (" + s.code + ")"
-                    else getString(R.string.update_failed) + " (" + s.code + ")"
+                // كود NO_DIGEST ليه جملة بتقول السبب للدكتور، مش «تعذّر التحديث» وبس.
+                // The NO_DIGEST code gets a line that says the reason, not just "could not update".
+                state.updateStatus = when (s.code) {
+                    "NO_DIGEST" -> getString(R.string.update_no_digest) + " (" + s.code + ")"
+                    else -> if (s.duringDownload) getString(R.string.update_download_failed) + " (" + s.code + ")"
+                        else getString(R.string.update_failed) + " (" + s.code + ")"
+                }
         }
     }
 

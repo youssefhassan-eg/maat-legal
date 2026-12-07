@@ -95,9 +95,14 @@ class UpdateIntegrityTest {
         val bad = UpdateDownloader.verify(f, "0".repeat(64))
         assertTrue(bad.isFailure)
         assertEquals("SHA256", bad.exceptionOrNull()?.message)
-        // ومفيش بصمة منشورة معناها مفيش حاجة نقارنها.
-        // No published fingerprint means there is nothing to compare.
-        assertTrue(UpdateDownloader.verify(f, "").isSuccess)
+        // ومفيش بصمة منشورة، أو بصمة ناقصة، أو واحدة مش ٦٤ حرف hex: فشل صريح بكود NO_DIGEST.
+        // No published fingerprint, a short one, or one that is not 64 hex characters: an explicit
+        // NO_DIGEST failure.
+        val none = UpdateDownloader.verify(f, "")
+        assertTrue(none.isFailure)
+        assertEquals("NO_DIGEST", none.exceptionOrNull()?.message)
+        assertEquals("NO_DIGEST", UpdateDownloader.verify(f, "abc").exceptionOrNull()?.message)
+        assertEquals("NO_DIGEST", UpdateDownloader.verify(f, "z".repeat(64)).exceptionOrNull()?.message)
     }
 
     @Test fun aDroppedConnectionLeavesThePartAndTheNextAttemptResumesIt() {
@@ -139,6 +144,25 @@ class UpdateIntegrityTest {
         assertTrue("the part file is gone once the file is complete", !part.exists())
         val secondRange = synchronized(ranges) { ranges.getOrNull(1) }
         assertEquals("the second attempt asks for the rest", "bytes=80000-", secondRange)
+    }
+
+    @Test fun aDownloadWithoutADigestIsRefusedAndTheFileIsNotHandedOver() {
+        val payload = ByteArray(1000) { (it % 97).toByte() }
+        val srv = LocalServer { _, out ->
+            respond(out, "200 OK", payload.size.toLong())
+            out.write(payload)
+            out.flush()
+        }
+        srv.start()
+        server = srv
+        val dest = File(dir, "maat.apk")
+        val result = download("http://127.0.0.1:" + srv.port + "/apk", dest, "")
+        // إصدار من غير بصمة: التنزيل بينجح في السكة وبيترفض في الآخر، والملف مايتسلّمش.
+        // A release with no fingerprint: the download runs, then it is refused, and no file is handed over.
+        assertTrue("a release with no fingerprint is refused", result.isFailure)
+        assertEquals("NO_DIGEST", result.exceptionOrNull()?.message)
+        assertTrue("no finished file is handed over", !dest.exists())
+        assertTrue("the part file is thrown away", !UpdateDownloader.partFileFor(dest).exists())
     }
 
     /** بينادي التنزيل وبينتظر النتيجة. */
