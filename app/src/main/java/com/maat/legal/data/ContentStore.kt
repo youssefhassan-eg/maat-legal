@@ -4,6 +4,9 @@ import android.content.Context
 import com.maat.legal.model.LawArticle
 import com.maat.legal.model.LawDocument
 import com.maat.legal.model.LawSection
+import com.maat.legal.model.LegalCase
+import com.maat.legal.model.MemoTemplate
+import com.maat.legal.util.ArabicTextNormalizer
 
 /**
  * قراءة المحتوى: القوانين والأقسام والمواد والهوامش. اتطلعت من كلاس قاعدة البيانات الكبير ومفيش
@@ -160,6 +163,97 @@ class ContentStore(base: Context) {
         db.readableDatabase.rawQuery("SELECT COALESCE(MAX(sort_order), 0) + 1 FROM articles WHERE law_id = ?", arrayOf(lawId)).use { c ->
             return if (c.moveToNext()) c.getInt(0) else 1
         }
+    }
+
+    // ------------------------------------------------------- memo templates and cases
+
+
+    fun getTemplateCategories(): List<String> {
+        val out = ArrayList<String>()
+        db.readableDatabase.rawQuery(
+            "SELECT DISTINCT category FROM memo_templates ORDER BY category ASC", null
+        ).use { c -> while (c.moveToNext()) out.add(c.getString(0)) }
+        return out
+    }
+
+
+    fun getTemplates(category: String?): List<MemoTemplate> {
+        val sql = "SELECT template_id, category, title, default_recipient_hint, header_formula, " +
+            "body_structure, closing_formula FROM memo_templates"
+        val args: Array<String>? = if (category != null) {
+            arrayOf(category)
+        } else null
+        val fullSql = if (category != null) "$sql WHERE category = ? ORDER BY title ASC" else "$sql ORDER BY title ASC"
+
+        val out = ArrayList<MemoTemplate>()
+        db.readableDatabase.rawQuery(fullSql, args).use { c ->
+            while (c.moveToNext()) {
+                out.add(
+                    MemoTemplate(
+                        templateId = c.getString(0),
+                        category = c.getString(1),
+                        title = c.getString(2),
+                        defaultRecipientHint = c.getString(3),
+                        headerFormula = c.getString(4),
+                        bodyStructure = c.getString(5),
+                        closingFormula = c.getString(6)
+                    )
+                )
+            }
+        }
+        return out
+    }
+
+
+    fun getTemplate(templateId: String): MemoTemplate? = getTemplates(null).firstOrNull { it.templateId == templateId }
+
+
+    fun getCaseCategories(): List<String> {
+        val out = ArrayList<String>()
+        db.readableDatabase.rawQuery(
+            "SELECT DISTINCT category FROM legal_cases ORDER BY category ASC", null
+        ).use { c -> while (c.moveToNext()) out.add(c.getString(0)) }
+        return out
+    }
+
+
+    fun getCases(category: String?, query: String?): List<LegalCase> {
+        val where = StringBuilder("1 = 1")
+        val args = ArrayList<String>()
+
+        if (category != null) {
+            where.append(" AND category = ?")
+            args.add(category)
+        }
+        val normalized = ArabicTextNormalizer.normalize(query)
+        if (normalized.isNotEmpty()) {
+            where.append(" AND normalized_search LIKE ?")
+            args.add("%$normalized%")
+        }
+
+        val out = ArrayList<LegalCase>()
+        db.readableDatabase.rawQuery(
+            "SELECT case_id, court, year, category, title, facts, defenses, legal_basis, ruling " +
+                "FROM legal_cases WHERE $where ORDER BY year DESC, title ASC",
+            args.toTypedArray()
+        ).use { c ->
+            while (c.moveToNext()) {
+                out.add(
+                    LegalCase(
+                        caseId = c.getString(0),
+                        court = c.getString(1),
+                        year = c.getString(2),
+                        category = c.getString(3),
+                        title = c.getString(4),
+                        facts = c.getString(5),
+                        defenses = c.getString(6),
+                        legalBasis = c.getString(7),
+                        ruling = c.getString(8)
+                    )
+                )
+            }
+        }
+        return out
     }
 
     companion object {
