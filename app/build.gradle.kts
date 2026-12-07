@@ -173,6 +173,9 @@ dependencies {
 
     implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
     implementation("com.google.firebase:firebase-auth-ktx")
+    // الدخول بجوجل: play-services-auth بيرجع توكن الهوية، وفايربيز بيحوله لبيانات اعتماد.
+    // Google sign-in: play-services-auth returns the identity token, and Firebase turns it into a credential.
+    implementation("com.google.android.gms:play-services-auth:21.3.0")
     implementation("com.google.firebase:firebase-firestore-ktx")
     implementation("com.google.firebase:firebase-messaging-ktx")
     // Firebase AI Logic: النداء على Gemini بيعدي على الخدمة، والمفتاح مش في الكود.

@@ -40,4 +40,29 @@ object AuthMessages {
         val detail = if (res == R.string.auth_failed) t.message?.take(120)?.trim().orEmpty() else ""
         return if (detail.isEmpty()) "$base ($c)" else "$base ($c: $detail)"
     }
+
+    /**
+     * رسالة فشل الدخول بجوجل: السبب الحقيقي من كود جوجل أو من الاستثناء، وبعده الكود نفسه —
+     * مش رسالة عامة تقول «حصل خطأ» وتسيب السبب في اللوج بس.
+     *
+     * Google's sign-in failure line: the real reason from Google's code or from the exception, then
+     * the code itself — not a generic "something went wrong" that leaves the cause in the log alone.
+     */
+    fun describeGoogle(activity: Context, t: Throwable): String {
+        val status = (t as? com.google.android.gms.common.api.ApiException)?.statusCode
+        val msg = t.message.orEmpty()
+        val res = when {
+            status == 12501 -> R.string.auth_google_cancelled
+            status == 10 -> R.string.auth_google_misconfigured
+            status == 7 || status == 8 -> R.string.auth_need_network
+            msg == com.maat.legal.lessons.SubmissionBackend.GOOGLE_NO_WEB_CLIENT -> R.string.auth_google_misconfigured
+            msg == com.maat.legal.lessons.SubmissionBackend.GOOGLE_NO_TOKEN -> R.string.auth_google_failed
+            t.javaClass.simpleName.contains("Network") -> R.string.auth_need_network
+            else -> R.string.auth_google_failed
+        }
+        val c = if (status != null) "google:$status" else code(t)
+        val base = activity.getString(res)
+        val detail = if (res == R.string.auth_google_failed) msg.take(120).trim() else ""
+        return if (detail.isEmpty()) "$base ($c)" else "$base ($c: $detail)"
+    }
 }

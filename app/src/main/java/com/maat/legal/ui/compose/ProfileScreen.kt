@@ -46,8 +46,10 @@ import androidx.compose.ui.unit.sp
 class ProfileUiState(
     val signedOut: Boolean,
     val signedOutLine: String,
-    val nameLine: String,
-    val emailValue: String,
+    nameLine: String,
+    emailValue: String,
+    details: List<ProfileDetail>,
+    val editLabel: String,
     val roleLine: String,
     val verifiedLine: String,
     val progressHeading: String,
@@ -69,6 +71,12 @@ class ProfileUiState(
     /** الاسم اللي بيتكتب في الخانة. / The name typed into the field. */
     var name by mutableStateOf(name)
 
+    /** الاسم والبريد والخمس قيم بيتحدّثوا لما ييجي مستند الحساب من فايرستور. */
+    /** The name, the address and the five values update when the account document arrives from Firestore. */
+    var nameLine by mutableStateOf(nameLine)
+    var emailValue by mutableStateOf(emailValue)
+    var details by mutableStateOf(details)
+
     /** رسالة حفظ الاسم. / The name-save message. */
     var nameStatus by mutableStateOf("")
 
@@ -86,6 +94,10 @@ class ProfileUiState(
     val tools: List<ProfileButton> = tools
 }
 
+/** سطر بيانات بعنوانه: العنوان والقيمة في سطر واحد، وبيتقري لوحده. */
+/** A data line with its label: the label and the value on one line, read as its own item. */
+data class ProfileDetail(val tag: String, val line: String)
+
 /** اللي الشاشة بتطلبه من النشاط. / What the screen asks the activity to do. */
 interface ProfileActions {
     fun onNameChange(name: String)
@@ -94,6 +106,8 @@ interface ProfileActions {
     fun onResendVerification()
     fun onSignOut()
     fun onOpenTool(tag: String)
+    /** يفتح شاشة تعديل الملف الشخصي. / Opens the profile edit screen. */
+    fun onEditProfile()
 }
 
 @Composable
@@ -114,6 +128,14 @@ fun ProfileScreen(state: ProfileUiState, actions: ProfileActions) {
         // The address shares its label's line like the other lines, and the value starts from the
         // right with it.
         Line(state.emailValue, "profile_email")
+        // الخمس قيم بعناوينها: النوع وتاريخ الميلاد وكفيف أو مبصر تحت الاسم والبريد، كل واحدة سطر
+        // لوحده بيتقري عند قارئ الشاشة بعنوانه.
+        // The five values with their labels: gender, birthdate and blind or sighted under the name
+        // and the address, each on its own line that the screen reader reads with its label.
+        for (d in state.details) Line(d.line, d.tag)
+        // زرار التعديل: بيفتح شاشة تعديل كاملة، واسمه المسموع هو نفسه المكتوب عليه.
+        // The edit button: it opens a full edit screen, and its spoken name is its own label.
+        ActionButton(state.editLabel, "profile_edit", onClick = actions::onEditProfile)
         Line(state.roleLine, "profile_role")
         Line(state.verifiedLine, "profile_verified")
 

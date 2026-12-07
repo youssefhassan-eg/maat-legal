@@ -16,6 +16,7 @@ import com.maat.legal.ui.compose.ProfileActions
 import com.maat.legal.ui.compose.ProfileButton
 import com.maat.legal.ui.compose.ProfileScreen
 import com.maat.legal.ui.compose.ProfileUiState
+import com.maat.legal.util.toArabicDigits
 import com.maat.legal.util.toArabicDigitsOf
 
 /**
@@ -45,7 +46,7 @@ class ProfileActivity : BaseActivity() {
             uiState = ProfileUiState(
                 signedOut = true,
                 signedOutLine = getString(R.string.profile_signed_out_msg),
-                nameLine = "", emailValue = "", roleLine = "", verifiedLine = "",
+                nameLine = "", emailValue = "", details = emptyList(), editLabel = "", roleLine = "", verifiedLine = "",
                 progressHeading = "", progressLine = null,
                 nameHeading = "", nameHint = "", nameSaveLabel = "",
                 teacherHeading = "", teacherRequestLabel = "", teacherToolsHeading = "",
@@ -69,6 +70,8 @@ class ProfileActivity : BaseActivity() {
             // The address sits on its label's line like every other line, isolated so it keeps its
             // own left-to-right order inside an Arabic line.
             emailValue = getString(R.string.profile_email_value, com.maat.legal.util.BidiText.ltr(user.email)),
+            details = detailRows(null),
+            editLabel = getString(R.string.profile_edit),
             roleLine = getString(R.string.profile_role, StudentProfile.roleName(this, user.email)),
             verifiedLine = getString(if (verified) R.string.profile_verified_yes else R.string.profile_verified_no),
             progressHeading = getString(R.string.profile_progress_heading),
@@ -89,6 +92,7 @@ class ProfileActivity : BaseActivity() {
         )
         actions = ProfileActionsImpl(user, backend)
         show()
+        loadDetails(user)
         // «الملف الشخصي» مكتوبة في الشريط فوق، فوسم العنوان على الشريط مش عنوان تاني في الصفحة.
         // The bar above already says "account", so the heading tag sits on the bar, not on a second title.
         // الوسم بقى على عنوان الشريط جوه المضيف الواحد، مش على TextView.
@@ -98,10 +102,78 @@ class ProfileActivity : BaseActivity() {
         // not only at sign-up.
     }
 
+    override fun onResume() {
+        super.onResume()
+        // الرجوع من شاشة التعديل بيعيد القراءة من المستند، فالتعديل بيبان على طول.
+        // Coming back from the edit screen reads the document again, so an edit shows at once.
+        val user = SubmissionService.backend.currentUser() ?: return
+        loadDetails(user)
+    }
+
     private fun show() {
         // الشاشة على مضيف كومبوز واحد، والوسم على عنوان الشريط جوه المضيف.
         // The screen is on one Compose host, and the tag sits on the bar's title inside it.
         setScreenContent(titleTag = "profile_heading") { ProfileScreen(uiState, actions) }
+    }
+
+    /**
+     * الخمس قيم بعناوينها: النوع وتاريخ الميلاد وكفيف أو مبصر. المستند اللي لسه ما وصلش بيتعرض
+     * «مش محدد»، مش سطر مخفي — القيمة الغايبة لازم تتقال.
+     *
+     * The five values with their own labels: the gender, the birthdate and blind or sighted. A
+     * document that has not arrived yet shows "not set", not a hidden line: a missing value has to
+     * be said out loud.
+     */
+    private fun detailRows(doc: com.maat.legal.lessons.AccountState?): List<com.maat.legal.ui.compose.ProfileDetail> {
+        val missing = getString(R.string.profile_detail_missing)
+        val gender = when (doc?.gender) {
+            "male" -> getString(R.string.auth_male)
+            "female" -> getString(R.string.auth_female)
+            else -> missing
+        }
+        val rawBirth = doc?.birthdate.orEmpty()
+        val birth = if (rawBirth.isBlank()) missing else rawBirth.toArabicDigits()
+        val sight = when (doc?.blind) {
+            "blind" -> getString(R.string.auth_blind)
+            "sighted" -> getString(R.string.auth_sighted)
+            else -> missing
+        }
+        return listOf(
+            com.maat.legal.ui.compose.ProfileDetail(
+                "profile_gender",
+                getString(R.string.profile_detail_line, getString(R.string.auth_gender), gender)
+            ),
+            com.maat.legal.ui.compose.ProfileDetail(
+                "profile_birthdate",
+                getString(R.string.profile_detail_line, getString(R.string.auth_birthdate), birth)
+            ),
+            com.maat.legal.ui.compose.ProfileDetail(
+                "profile_sight",
+                getString(R.string.profile_detail_line, getString(R.string.auth_sight), sight)
+            )
+        )
+    }
+
+    /**
+     * الخمس قيم من مستند المستخدم في فايرستور، مش من كاش محلي ناقص. القراءة بترجع بعد أول رسم،
+     * والحالة بتتحدّث لما توصل.
+     *
+     * The five values come from the user document in Firestore, not from an incomplete local cache.
+     * The read lands after the first draw, and the state updates when it does.
+     */
+    private fun loadDetails(user: com.maat.legal.lessons.SignedInUser) {
+        SubmissionService.backend.fetchAccount(user) { r ->
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                val doc = r.getOrNull() ?: return@runOnUiThread
+                uiState.nameLine = if (doc.name.isNotBlank()) getString(R.string.profile_name, doc.name)
+                else getString(R.string.profile_name_missing)
+                val email = if (doc.email.isNotBlank()) doc.email else user.email
+                uiState.emailValue = getString(R.string.profile_email_value, com.maat.legal.util.BidiText.ltr(email))
+                uiState.details = detailRows(doc)
+                if (doc.name.isNotBlank()) uiState.name = doc.name
+            }
+        }
     }
 
     /** سطر التقدم للطالب بس: دروس مكتملة، والمتوسط، والمستوى. / The student's progress line only. */
@@ -211,6 +283,10 @@ class ProfileActivity : BaseActivity() {
                 .show()
         }
 
+        override fun onEditProfile() {
+            startActivity(android.content.Intent(this@ProfileActivity, EditProfileActivity::class.java))
+        }
+
         override fun onOpenTool(tag: String) {
             val target = when (tag) {
                 "profile_tool_record" -> RecorderActivity::class.java
@@ -231,5 +307,6 @@ class ProfileActivity : BaseActivity() {
         override fun onResendVerification() {}
         override fun onSignOut() {}
         override fun onOpenTool(tag: String) {}
+        override fun onEditProfile() {}
     }
 }

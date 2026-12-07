@@ -194,45 +194,6 @@ class SettingsActivity : BaseActivity(), SettingsActions {
 
     override fun onLanguage(language: String) { state.language = language }
 
-    override fun onPickGovernorate() {
-        pick(getString(R.string.settings_governorate_heading), com.maat.legal.data.Governorates.ALL, state.governorate) { chosen ->
-            state.governorate = chosen
-            // الجامعة بتتبع المحافظة، فلو المحافظة اتغيرت والجامعة مش فيها، الاختيار بيتشال.
-            // The university follows the governorate: a university outside the new one is dropped.
-            val uni = com.maat.legal.data.Universities.named(state.university)
-            if (uni != null && chosen.isNotEmpty() && uni.governorate != chosen) {
-                state.university = ""
-                state.faculty = ""
-            }
-        }
-    }
-
-    override fun onPickUniversity() {
-        pick(getString(R.string.settings_university_heading), com.maat.legal.data.Universities.choices(), state.university) { chosen ->
-            state.university = chosen
-            val faculties = com.maat.legal.data.Universities.facultiesOf(chosen)
-            if (state.faculty.isNotEmpty() && state.faculty !in faculties) state.faculty = ""
-        }
-    }
-
-    override fun onPickFaculty() {
-        // الخريج مالوش كلية حالية، فالكلية مش مطلوبة منه ومفيش حاجة تقفله.
-        // A graduate has no current faculty, so the faculty is not asked of them and nothing blocks
-        // them.
-        if (com.maat.legal.data.Universities.isGraduate(state.university)) {
-            state.faculty = ""
-            state.savedMessage = getString(R.string.settings_faculty_not_needed)
-            return
-        }
-        if (state.university.isEmpty()) {
-            state.savedMessage = getString(R.string.settings_faculty_needs_university)
-            return
-        }
-        pick(getString(R.string.settings_faculty_heading), com.maat.legal.data.Universities.facultiesOf(state.university), state.faculty) { chosen ->
-            state.faculty = chosen
-        }
-    }
-
     /**
      * «حفظ» بيحفظ القسم العام كله مرة واحدة، وبيقول «تم حفظ التغييرات» بصوت مسموع.
      * "Save" stores the whole general section at once and says the changes were saved, aloud.

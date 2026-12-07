@@ -6,6 +6,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.maat.legal.data.SettingsStore
@@ -52,29 +53,21 @@ class GraduateChoiceTest {
         assertEquals("a graduate is not a university", null, Universities.named(Universities.GRADUATE))
     }
 
-    @Test fun theSettingsTakeAGraduateAndAskForNoFaculty() {
-        SettingsStore.clear(ctx)
-        // الخريج بيتحفظ زي أي اختيار، والكلية مش بتطلبه ولا بتقفله.
-        // The graduate choice is stored like any other, and the faculty is neither asked nor a block.
-        rule.activity.state.university = Universities.GRADUATE
-        rule.activity.onPickFaculty()
-        rule.waitForIdle()
-        assertEquals("no faculty is forced on a graduate", "", rule.activity.state.faculty)
-        assertTrue(
-            "the screen says the faculty is not asked",
-            rule.activity.state.savedMessage.isNotEmpty()
-        )
-        // الإعدادات بقت أقسام في v28، فبنفتح قسم «عام» الأول وبعدها نتأكد من سطر الجامعة.
-        // Settings became sections in v28, so open the "general" section before checking the row.
+    @Test fun theGraduateChoiceLivesOnTheCreateAccountScreenAndTheFacultyIsFixed() {
+        // «خريج» بقى اختيار في قايمة جامعات شاشة إنشاء الحساب، والكلية بقت وصف ثابت في التطبيق كله
+        // — والخريج خريج حقوق برضه، فبتتكتب له.
+        // "Graduate" is now a choice in the create-account screen's university list, and the faculty
+        // is a fixed label for the whole app — and a graduate is a law graduate too, so it is written
+        // for them as well.
+        assertEquals("كلية الحقوق", ctx.getString(R.string.faculty_fixed))
+        assertEquals("graduate comes first", Universities.GRADUATE, Universities.choices().first())
+        assertTrue("the universities are still there", Universities.choices().size > 10)
+        // ومكان الدراسة مابقاش في الإعدادات خلاص.
+        // The place of study is not in the settings any more.
         rule.activity.onOpenSection(SettingsSection.GENERAL)
         rule.waitForIdle()
-        assertEquals("the graduate is still the stored choice", Universities.GRADUATE, rule.activity.state.university)
-        // والشاشة بتعرض «خريج» في سطر الجامعة.
-        // The screen shows "Graduate" in the university row.
-        rule.onNodeWithTag("settings_university").assertExists()
-        rule.onNode(
-            hasTestTag("settings_university") and hasAnyDescendant(hasText(Universities.GRADUATE)),
-            useUnmergedTree = true
-        ).assertExists()
+        rule.onNodeWithTag("settings_university").assertDoesNotExist()
+        rule.onNodeWithText(ctx.getString(R.string.settings_university_heading)).assertDoesNotExist()
+        rule.onNodeWithText(ctx.getString(R.string.settings_governorate_heading)).assertDoesNotExist()
     }
 }

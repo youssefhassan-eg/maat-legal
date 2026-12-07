@@ -23,6 +23,15 @@ open class FakeBackend(var user: SignedInUser? = null) : SubmissionBackend {
     override fun currentUser() = user
     override fun signIn(email: String, password: String, done: (Result<SignedInUser>) -> Unit) { user = SignedInUser("u-" + email, email); done(Result.success(user!!)) }
     override fun signUp(email: String, password: String, done: (Result<SignedInUser>) -> Unit) = signIn(email, password, done)
+    /** توكن جوجل اللي الشاشة بعتته، والحساب اللي رجع منه. */
+    /** The Google token the screen sent, and the account that came back from it. */
+    var googleToken: String? = null
+    var googleUser = SignedInUser("u-google", "g@example.com", "حساب جوجل")
+    override fun signInWithGoogle(idToken: String, done: (Result<SignedInUser>) -> Unit) {
+        googleToken = idToken
+        user = googleUser
+        done(Result.success(googleUser))
+    }
     override fun signOut() { user = null }
     override fun upsert(user: SignedInUser, lessonId: String, fields: Map<String, Any>, done:(Result<Unit>) -> Unit) {
         if (failWrites) return done(Result.failure(RuntimeException("x")))
@@ -89,10 +98,31 @@ open class FakeBackend(var user: SignedInUser? = null) : SubmissionBackend {
     // The backend is strict now: no write has a default, and a read that is not implemented comes
     // back as a clear failure. This fake implements both and returns exactly what the defaults used
     // to return, so no test changes behaviour.
-    override fun setDisplayName(name: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
-    override fun registerUser(user: SignedInUser, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
-    override fun saveProfile(gender: String, birthdate: String, blind: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
-    override fun saveStudyPlace(governorate: String, university: String, faculty: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    /** الاسم اللي اتكتب على الحساب، والنوع وتاريخ الميلاد وكفيف/مبصر اللي اتكتبوا على المستند. */
+    /** The name written to the account, and the gender, birthdate and blind/sighted written to the document. */
+    var displayName: String? = null
+    var savedProfile: List<String>? = null
+    override fun setDisplayName(name: String, done: (Result<Unit>) -> Unit) {
+        displayName = name
+        done(Result.success(Unit))
+    }
+    /** المستند اللي اتبعت في آخر `registerUser`. / The document sent in the last `registerUser`. */
+    var registered: SignedInUser? = null
+    override fun registerUser(user: SignedInUser, done: (Result<Unit>) -> Unit) {
+        registered = user
+        done(Result.success(Unit))
+    }
+    override fun saveProfile(gender: String, birthdate: String, blind: String, done: (Result<Unit>) -> Unit) {
+        savedProfile = listOf(gender, birthdate, blind)
+        done(Result.success(Unit))
+    }
+    /** المحافظة والجامعة والكلية اللي اتكتبوا على المستند. */
+    /** The governorate, the university and the faculty written to the document. */
+    var savedPlace: List<String>? = null
+    override fun saveStudyPlace(governorate: String, university: String, faculty: String, done: (Result<Unit>) -> Unit) {
+        savedPlace = listOf(governorate, university, faculty)
+        done(Result.success(Unit))
+    }
     override fun requestTeacher(user: SignedInUser, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
     override fun sendMessage(m: TeacherMessage, done: (Result<String>) -> Unit) { done(Result.success(m.threadId.ifEmpty { m.id })) }
     override fun publishDirectoryCard(user: SignedInUser, faculty: String, university: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
@@ -112,7 +142,10 @@ open class FakeBackend(var user: SignedInUser? = null) : SubmissionBackend {
     override fun submitErrorReport(fields: Map<String, Any>, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
 
     override fun listMySubmissions(user: SignedInUser, done: (Result<List<SubmissionRow>>) -> Unit) { done(Result.success(emptyList())) }
-    override fun fetchAccount(user: SignedInUser, done: (Result<AccountState>) -> Unit) { done(Result.success(AccountState(false, false, null))) }
+    /** حالة مستند الحساب اللي الشاشة بتقراها؛ الاختبار بيغيّرها عشان الخمس قيم تبان. */
+    /** The account-document state the screen reads; a test changes it so the five values show. */
+    var accountState: AccountState = AccountState(false, false, null)
+    override fun fetchAccount(user: SignedInUser, done: (Result<AccountState>) -> Unit) { done(Result.success(accountState)) }
     override fun adminListUsers(done: (Result<List<UserRow>>) -> Unit) { done(Result.success(emptyList())) }
     override fun adminListTeacherEmails(done: (Result<Set<String>>) -> Unit) { done(Result.success(emptySet())) }
     override fun adminListRequests(done: (Result<List<TeacherRequest>>) -> Unit) { done(Result.success(emptyList())) }
