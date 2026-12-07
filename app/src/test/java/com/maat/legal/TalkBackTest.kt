@@ -106,8 +106,18 @@ class TalkBackTest {
 
     private data class NodeLine(val name: String, val clickable: Boolean, val heading:Boolean, val state: String, val role: String)
 
-    /** The gate. Returns the problems found so a screen can be reported pass or fail by name.*/
-    private fun audit(name: String, mustSay: List<String> = emptyList(), activity:android.app.Activity? = null): List<String> {
+    /**
+     * The gate. Returns the problems found so a screen can be reported pass or fail by name.
+     *
+     * [barIsTheHeading] is for a screen whose whole title lives in the top bar: there its only
+     * heading is the bar's, and that is the title it announces.
+     */
+    private fun audit(
+        name: String,
+        mustSay: List<String> = emptyList(),
+        activity:android.app.Activity? = null,
+        barIsTheHeading: Boolean = false
+    ): List<String> {
         val lines = dump(name) + viewLines(activity)
         // The dump is the whole screen as the reader gets it, XML chrome included.
         java.io.File("/tmp/talkback_$name.txt").writeText(
@@ -126,7 +136,20 @@ class TalkBackTest {
 it.name.startsWith("إغلاق")) }
         if (waysBack > 1) problems += "أكثر من طريقة للرجوع في نفس الشاشة: $waysBack"
         spoken.zipWithNext().forEach { (a, b) -> if (a == b && a.isNotBlank()) problems +="اسم متكرر مرتين ورا بعض: $a" }
-        if (lines.none { it.heading }) problems += "الشاشة مالهاش عنوان معّلَم كعنوان"
+        // الشريط العلوي بيرسم عنوان الشاشة كعنوان في كل الشاشات، فلو الفحص بيعدّه كل شاشة محتواها
+        // مالهوش عنوان بتعدّي. العنوان بيتحسب بس لما يبقى غير عنوان الشريط.
+        // The top bar draws the screen's title as a heading on every screen, so counting it would let
+        // a screen whose own content has no heading pass. A heading counts only when it is not the
+        // bar's own title.
+        val headings = lines.filter { it.heading }
+        val barTitle = activity?.title?.toString()?.trim().orEmpty()
+        val fromBar =
+            if (barTitle.isEmpty()) 0 else headings.count { it.name.trim() == barTitle }.coerceAtMost(1)
+        if (barIsTheHeading) {
+            if (headings.isEmpty()) problems += "الشاشة مالهاش عنوان معّلَم كعنوان"
+        } else if (headings.size - fromBar <= 0) {
+            problems += "الشاشة مالهاش عنوان معّلَم كعنوان غير عنوان الشريط"
+        }
         mustSay.forEach { want -> if (spoken.none { it.contains(want) }) problems += "ناقص:$want" }
         java.io.File("/tmp/talkback_${name}_result.txt").writeText(
             if (problems.isEmpty()) "PASS" else problems.joinToString("\n")
@@ -321,7 +344,7 @@ it.name.startsWith("إغلاق")) }
             Thread.sleep(1000)
             assertEquals(
                 emptyList<String>(),
-                audit("assignments", mustSay = listOf(ctx.getString(R.string.assign_new)), activity = a)
+                audit("assignments", mustSay = listOf(ctx.getString(R.string.assign_new)), activity = a, barIsTheHeading = true)
             )
         } finally {
             com.maat.legal.lessons.SubmissionService.backend = previous
