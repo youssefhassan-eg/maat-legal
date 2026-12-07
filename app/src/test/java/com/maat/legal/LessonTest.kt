@@ -365,6 +365,49 @@ assertFalse(t.contains("الإجابة الصحيحة")); assertFalse(t.contains
         assertTrue(b.v<TextView>("exam_status").text.contains("أجبت عن"))
     }
 
+    /**
+     * الدوران: الشاشة بتتبني من أول وجديد، والمفروض تفتح على نفس الاختبار بنفس الإجابات —
+     * الاختيار اللي اتقفل يفضل مقفول ومتفعّلش، وسطر التقدم والشرطات يفضلوا زي ما هم.
+     *
+     * A rotation: the screen is built from scratch, and it has to open on the same exam with the
+     * same answers — a locked choice stays locked and unselected elsewhere, and the progress line
+     * and dashes stay as they were.
+     */
+    @Test fun theLessonScreenSurvivesARotation() {
+        fake.user = me
+        val controller = Robolectric.buildActivity(
+            LessonActivity::class.java,
+            Intent(ctx, LessonActivity::class.java)
+                .putExtra(LessonActivity.EXTRA_LESSON_ID, "ll-09-parties")
+                .putExtra(LessonActivity.EXTRA_EXAM, true)
+        ).setup()
+        val a = controller.get()
+        val n = ExamBuilder.build(LessonRepository.lesson(ctx, "ll-09-parties")!!.bank, me.uid, "ll-09-parties").size
+        a.v<View>("exam_o_0_0").performClick()
+        assertTrue(a.v<TextView>("exam_status").text.contains("أجبت عن"))
+
+        controller.recreate()
+
+        val b = controller.get()
+        // الشاشة الجديدة لسه على الاختبار، مش على الملخص ولا رسالة قفل.
+        // The new screen is still on the exam, not on the summary and not on a lock message.
+        assertTrue("the exam is still on screen after the rotation", b.has("exam_rules"))
+        assertFalse("no lock message after the rotation", b.has("lesson_locked"))
+        assertFalse("no summary instead of the exam", b.has("summary_score"))
+        // الإجابة اللي اتقفلت فضلت مقفولة، والاختيار التاني مقفول ومش متحدد.
+        // The answered choice is still locked, and the other choices are locked and not selected.
+        assertFalse(b.v<View>("exam_o_0_0").isEnabled)
+        assertTrue(b.v<View>("exam_o_0_0").isSelected)
+        assertFalse(b.v<View>("exam_o_0_1").isEnabled)
+        assertFalse(b.v<View>("exam_o_0_1").isSelected)
+        // سطر التقدم والشرطات على نفس الحالة.
+        // The progress line and the dashes are on the same state.
+        assertTrue(b.v<TextView>("exam_status").text.contains("أجبت عن"))
+        val row = b.v<android.view.ViewGroup>("exam_dashes")
+        assertEquals(n * 2 - 1, row.childCount)
+        assertTrue(row.contentDescription.toString().contains("السؤال ٠ من"))
+    }
+
     @Test fun theProgressIsOneDashPerQuestionAndFillsInOrder() {
         fake.user = me
         val a = open()
