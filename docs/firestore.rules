@@ -252,9 +252,31 @@ service cloud.firestore {
       allow update: if false;
     }
 
-    // The in-app error log: any signed-in account may file a report; only the admin reads them.
+    // سجل الأخطاء من التطبيق: أي حساب داخل يقدر يبعت تقرير، والأدمن بس بيقراه. الحقول محدودة
+    // بأسمائها وأطوالها، والتقرير مالوش أكتر من الحد اللي التطبيق نفسه بيبعته، فمفيش مستند بحجم
+    // مفتوح ولا حقول زيادة.
+    // The in-app error log: any signed-in account may file a report, and only the admin reads them.
+    // The fields are limited by name and length, and a report is no larger than what the app itself
+    // sends, so no document can be unbounded in size or carry extra fields.
     match /errorReports/{reportId} {
-      allow create: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(
+          ['area', 'message', 'versionCode', 'versionName', 'device', 'android', 'uid', 'createdAt']
+        )
+        && request.resource.data.area is string && request.resource.data.area.size() <= 64
+        && request.resource.data.message is string && request.resource.data.message.size() <= 400
+        && request.resource.data.versionName is string && request.resource.data.versionName.size() <= 32
+        && request.resource.data.device is string && request.resource.data.device.size() <= 120
+        && request.resource.data.android is string && request.resource.data.android.size() <= 16
+        && request.resource.data.versionCode is int
+        // صاحب التقرير هو اللي بيبعته، أو حساب مش مسجل وقت الانهيار، ومش حد تاني.
+        // The report belongs to whoever sent it, or to nobody when the crash came before sign-in,
+        // and never to someone else.
+        && request.resource.data.uid is string && request.resource.data.uid.size() <= 128
+        && request.resource.data.uid in ['', request.auth.uid]
+        // الوقت وقت السيرفر، فمفيش تقرير بتاريخ مكتوب من الجهاز.
+        // The time is the server's, so no report carries a date written by the device.
+        && request.resource.data.createdAt == request.time;
       allow read, update, delete: if admin();
     }
 
