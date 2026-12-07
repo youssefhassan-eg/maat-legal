@@ -109,8 +109,16 @@ class AdminActivity : BaseActivity() {
     /** سطر الحالة بيتعلن لوحده لما يتغير. */
     /** The status line is announced on its own when it changes. */
     private fun say(s: String) {
+        val changed = status.value != s
         status.value = s
         renderedLines["admin_status"] = s
+        // السطر بيتقال بالصوت كمان، مش بس بيتغيّر على الشاشة: الأدمن بيدوس زرار وبيستنى يسمع النتيجة،
+        // ولو الإعلان اتكل على سطر الشاشة لوحده ممكن ما يتقالش. وبيتنطق بس لما النص يتغيّر، عشان
+        // التحديثات اللي بتوصل من فايرستور ما تعيدش نفس السطر كل شوية.
+        // The line is spoken too, not only changed on screen: the admin presses a button and waits to
+        // hear the result, and relying on the screen line alone can leave it unspoken. It is only
+        // spoken when the text actually changes, so Firestore updates do not repeat the same line.
+        if (changed) com.maat.legal.util.AccessibilityHelper.announce(this, s)
     }
 
     /**
