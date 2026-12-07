@@ -223,6 +223,33 @@ jobs:
             echo "::warning::MAAT_APP_CHECK_DEBUG_TOKEN is not set here; the dex was not checked for the token value"
           fi
 
+      # بوابة: النسخة اللي هتترفع لازم تكون نسخة release فعلًا. نسخة ٢٩ طلعت بناء debug موقّع
+      # بمفتاح الإصدار: debuggable=true وBUILD_TYPE=debug جوه الـdex. الخطوة دي بتقرا الملف المبني
+      # نفسه قبل الرفع وبترفض أي variant تاني، وبتختبر نفسها على الـAPK بتاع الـdebug في نفس التشغيل.
+      # A gate: what gets published has to be a release build. Version 29 went out as a debug build
+      # signed with the release key: debuggable=true and BUILD_TYPE=debug inside the dex. This step
+      # reads the built file itself before the upload and refuses any other variant, and it tests
+      # itself against the debug APK in the same run.
+      - name: The release APK is a release build
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          APK: ${{ env.APK }}
+        run: |
+          set -euo pipefail
+          test -n "${APK:-}" || { echo "::error::no release APK to check"; exit 1; }
+          DEBUG_APK=$(find app/build/outputs/apk/debug -name '*.apk' | head -1)
+          if [ -n "$DEBUG_APK" ]; then
+            if python3 tools/check-release-variant.py "$DEBUG_APK"; then
+              echo "::error::the check passed a debug APK, so it cannot be trusted"
+              exit 1
+            fi
+            echo "self-test ok: the check rejects the debug APK"
+          else
+            echo "::warning::there was no debug APK to self-test against"
+          fi
+          python3 tools/check-release-variant.py "$APK"
+          echo "the release APK is a release build"
+
       - name: Publish the release asset
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
