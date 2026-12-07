@@ -386,6 +386,7 @@ assertFalse(t.contains("الإجابة الصحيحة")); assertFalse(t.contains
         ).setup()
         val a = controller.get()
         val n = ExamBuilder.build(LessonRepository.lesson(ctx, "ll-09-parties")!!.bank, me.uid, "ll-09-parties").size
+        assertTrue("the exam choices are on screen", a.has("exam_o_0_0"))
         a.v<View>("exam_o_0_0").performClick()
         assertTrue(a.v<TextView>("exam_status").text.contains("أجبت عن"))
 
