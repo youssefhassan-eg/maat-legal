@@ -2,7 +2,6 @@ package com.maat.legal
 
 import com.maat.legal.update.UpdateChecker
 import com.maat.legal.update.UpdateDownloader
-import com.sun.net.httpserver.HttpServer
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -12,8 +11,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.io.BufferedInputStream
 import java.io.File
-import java.net.InetSocketAddress
+import java.io.InputStream
+import java.io.OutputStream
+import java.net.InetAddress
+import java.net.ServerSocket
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
@@ -24,6 +27,10 @@ import java.util.concurrent.TimeUnit
  * - لو النت قطع في النص، الجزء اللي نزل بيفضل، والمرة الجاية بتنزّل من عنده بـRange بدل ما تبدأ من
  *   الصفر — والاختبار ده بيشغّل سيرفر محلي بيقطع الاتصال فعلًا.
  *
+ * السيرفر هنا مبني على [ServerSocket] وبس: مفيش سيرفر HTTP جاهز من الـJDK، عشان اختبارات الوحدة
+ * بتترجم على `android.jar` المزيّف اللي مفيهوش الحزم الداخلية بتاعة الـJDK. البورت بيختاره النظام (0) فمفيش
+ * تعارض، والسوكيت بيتقفل في `finally` فمفيش thread بيفضل شغال.
+ *
  * Item 9: the fingerprint and resuming.
  *
  * - The fingerprint the release publishes is read, and a file that does not match comes back as a
@@ -31,13 +38,17 @@ import java.util.concurrent.TimeUnit
  * - A dropped connection keeps the bytes received, and the next attempt asks for the rest with a
  *   Range request instead of starting over — this test runs a local server that really does cut the
  *   connection.
+ *
+ * The server here is built on [ServerSocket] alone: no ready-made JDK HTTP server, because unit tests
+ * compile against the mockable `android.jar`, which carries none of the JDK's internal packages. The port is picked by
+ * the system (0) so nothing collides, and the socket is closed in `finally` so no thread stays alive.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class UpdateIntegrityTest {
 
     private lateinit var dir: File
-    private var server: HttpServer? = null
+    private var server: LocalServer? = null
 
     @Before fun setUp() {
         dir = File(System.getProperty("java.io.tmpdir"), "maat-update-test-" + System.nanoTime())
@@ -45,7 +56,7 @@ class UpdateIntegrityTest {
     }
 
     @After fun tearDown() {
-        server?.stop(0)
+        server?.close()
         dir.deleteRecursively()
     }
 
@@ -94,33 +105,25 @@ class UpdateIntegrityTest {
         val full = File(dir, "full.bin").apply { writeBytes(payload) }
         val expected = UpdateDownloader.sha256Of(full)
         val ranges = ArrayList<String?>()
-        val srv = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
-        srv.createContext("/apk") { ex ->
-            val range = ex.requestHeaders.getFirst("Range")
+        val srv = LocalServer { range, out ->
             synchronized(ranges) { ranges.add(range) }
             val first = synchronized(ranges) { ranges.size == 1 }
-            try {
-                if (first) {
-                    // أول محاولة: بيعلن الطول الكامل وبيبعت جزء وبعدها يقفل الاتصال.
-                    // First attempt: announces the full length, sends part of it, then closes.
-                    ex.sendResponseHeaders(200, payload.size.toLong())
-                    ex.responseBody.write(payload, 0, 80_000)
-                    ex.responseBody.flush()
-                } else {
-                    val from = range?.removePrefix("bytes=")?.removeSuffix("-")?.toIntOrNull() ?: 0
-                    ex.sendResponseHeaders(206, (payload.size - from).toLong())
-                    ex.responseBody.write(payload, from, payload.size - from)
-                    ex.responseBody.flush()
-                }
-            } catch (e: Throwable) {
-                // قفل الاتصال في النص هو اللي الاختبار عايزه. / Cutting it short is the point.
-            } finally {
-                try { ex.close() } catch (e: Throwable) { }
+            if (first) {
+                // أول محاولة: بيعلن الطول الكامل وبيبعت جزء بس، وبعدها السوكيت بيتقفل.
+                // First attempt: announces the full length, sends part of it only, then the socket closes.
+                respond(out, "200 OK", payload.size.toLong())
+                out.write(payload, 0, 80_000)
+                out.flush()
+            } else {
+                val from = range?.removePrefix("bytes=")?.removeSuffix("-")?.toIntOrNull() ?: 0
+                respond(out, "206 Partial Content", (payload.size - from).toLong())
+                out.write(payload, from, payload.size - from)
+                out.flush()
             }
         }
         srv.start()
         server = srv
-        val url = "http://127.0.0.1:" + srv.address.port + "/apk"
+        val url = "http://127.0.0.1:" + srv.port + "/apk"
         val dest = File(dir, "maat.apk")
 
         val first = download(url, dest, expected)
@@ -146,5 +149,89 @@ class UpdateIntegrityTest {
         UpdateDownloader.download(url, dest, sha256, { }) { r -> answer = r; latch.countDown() }
         assertTrue("the download has to answer", latch.await(30, TimeUnit.SECONDS))
         return answer!!
+    }
+
+    /** سطر حالة الرد مع الطول اللي إحنا هنبعته بالظبط. */
+    /** The response's status line with exactly the length we are about to send. */
+    private fun respond(out: OutputStream, status: String, length: Long) {
+        out.write(
+            ("HTTP/1.1 " + status + "\r\n" +
+                "Content-Length: " + length + "\r\n" +
+                "Content-Type: application/octet-stream\r\n" +
+                "Connection: close\r\n\r\n").toByteArray()
+        )
+        out.flush()
+    }
+
+    /** بيقرا سطر الطلب والهيدرز لحد سطر فاضي، وبيرجع قيمة Range لو موجودة. */
+    /** Reads the request line and the headers up to the empty line, and returns the Range value if any. */
+    private fun readRequest(input: InputStream): String? {
+        val head = StringBuilder()
+        var state = 0
+        while (head.length < 8192) {
+            val b = input.read()
+            if (b < 0) break
+            head.append(b.toChar())
+            state = when {
+                b == '\r'.code && (state == 0 || state == 2) -> state + 1
+                b == '\n'.code && (state == 1 || state == 3) -> state + 1
+                else -> 0
+            }
+            if (state == 4) break
+        }
+        for (line in head.lineSequence()) {
+            if (line.startsWith("Range:", ignoreCase = true)) {
+                return line.substringAfter(':').trim()
+            }
+        }
+        return null
+    }
+
+    /**
+     * سيرفر محلي على 127.0.0.1 ببورت بيختاره النظام، بيخدم طلب ورا طلب على thread واحد شغال في
+     * الخلفية. `ServerSocket` و`java.io` وبس — مفيش أي مكتبة زيادة على classpath الاختبارات.
+     *
+     * A local server on 127.0.0.1 with a port the system picks, serving one request after another on
+     * a single background thread. `ServerSocket` and `java.io` only — nothing extra on the test
+     * classpath.
+     */
+    private inner class LocalServer(private val handler: (String?, OutputStream) -> Unit) {
+        private val socket = ServerSocket(0, 8, InetAddress.getLoopbackAddress())
+
+        val port: Int get() = socket.localPort
+
+        private val thread = Thread {
+            try {
+                while (!socket.isClosed) {
+                    val client = socket.accept()
+                    try {
+                        client.soTimeout = 20_000
+                        val input = BufferedInputStream(client.getInputStream())
+                        val range = readRequest(input)
+                        val out = client.getOutputStream()
+                        handler(range, out)
+                        out.flush()
+                    } catch (e: Throwable) {
+                        // القطع في نص الرد هو اللي الاختبار عايزه، مش خطأ.
+                        // A cut in the middle of a response is the point, not a failure.
+                    } finally {
+                        try { client.close() } catch (e: Throwable) { }
+                    }
+                }
+            } catch (e: Throwable) {
+                // السوكيت اتقفل في نهاية الاختبار، فـaccept رمى — ده الطبيعي.
+                // The socket was closed at the end of the test, so accept threw — that is expected.
+            }
+        }
+
+        fun start() {
+            thread.isDaemon = true
+            thread.start()
+        }
+
+        fun close() {
+            try { socket.close() } catch (e: Throwable) { }
+            try { thread.join(5_000) } catch (e: Throwable) { }
+        }
     }
 }
