@@ -287,7 +287,7 @@
     <string name="update_failed">Could not check for updates</string>
     <string name="update_download_failed">Could not download the update</string>
     <string name="update_install_failed">Could not open the install file</string>
-    <string name="update_signature_failed">The downloaded file is not signed with Maat's certificate, so it will not be installed. Download the update again.</string>
+    <string name="update_signature_failed">The downloaded file is not signed with Maat\'s certificate, so it will not be installed. Download the update again.</string>
 
     <string name="teacher_heading">Follow-up board</string>
     <string name="teacher_open">Follow-up board</string>
