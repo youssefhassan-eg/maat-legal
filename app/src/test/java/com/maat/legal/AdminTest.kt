@@ -165,6 +165,11 @@ class AdminTest {
         dlg.listView.performItemClick(null, 0, dlg.listView.getItemIdAtPosition(0))
         dlg.listView.performItemClick(null, 1, dlg.listView.getItemIdAtPosition(1))
         dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick()
+        // زرار النافذة بيبعت رسالة للطابور الأول وبعدها بينادي معالجه، فمن غير ما الطابور يتحرك
+        // المعالج ما بيتناداش خالص — وده اللي كان بيخلي سطر الحالة يفضل سطر الأعداد العادي.
+        // The window's button posts a message before it calls its handler, so without the queue moving
+        // the handler never runs at all — which is why the status stayed on the plain counts line.
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
         val made = fb.codes.drop(before)
         // سطر الحالة معاه في الرسالة عشان يبان الفرق بين «الاختيار ضاع» و«مفيش طلاب في القايمة».
         // The status line rides along in the message so "the selection was lost" and "the list had no
