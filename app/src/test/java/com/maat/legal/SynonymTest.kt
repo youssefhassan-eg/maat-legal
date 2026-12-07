@@ -2,7 +2,6 @@ package com.maat.legal
 
 import androidx.test.core.app.ApplicationProvider
 import com.maat.legal.data.AssetJsonLoader
-import com.maat.legal.data.LegalDatabaseHelper
 import com.maat.legal.util.SmartSearch
 import com.maat.legal.util.SynonymExpander
 import org.junit.Assert.*
@@ -14,10 +13,10 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class SynonymTest {
-    private fun setup(): LegalDatabaseHelper {
+    private fun setup(): com.maat.legal.data.ArticleSearchStore {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         AssetJsonLoader(ctx).seedIfNeeded()
-        return LegalDatabaseHelper.getInstance(ctx)
+        return com.maat.legal.data.Db.search(ctx)
     }
 
     @Test fun everyFormalTermAppearsInTheCorpus() {

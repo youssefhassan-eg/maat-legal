@@ -10,7 +10,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.maat.legal.R
-import com.maat.legal.data.LegalDatabaseHelper
 import com.maat.legal.model.MemoTemplate
 import com.maat.legal.model.SavedMemo
 import com.maat.legal.ui.compose.MaatTheme
@@ -43,7 +42,7 @@ class MemoEditorActivity : BaseActivity() {
         // The template is read from the database off the main thread, and the screen is built when
         // it arrives.
         com.maat.legal.util.AppExecutors.diskIO.execute {
-            val tpl = runCatching { LegalDatabaseHelper.getInstance(this).getTemplate(id) }.getOrNull()
+            val tpl = runCatching { com.maat.legal.data.Db.content(this).getTemplate(id) }.getOrNull()
             com.maat.legal.util.AppExecutors.main {
                 if (isFinishing || isDestroyed) return@main
                 if (tpl == null) {
@@ -145,7 +144,7 @@ class MemoEditorActivity : BaseActivity() {
             fullRenderedText = render()
         )
         com.maat.legal.util.AppExecutors.diskIO.execute {
-            LegalDatabaseHelper.getInstance(applicationContext).saveMemo(memo)
+            com.maat.legal.data.Db.user(applicationContext).saveMemo(memo)
             runOnUiThread {
                 Toast.makeText(this, R.string.memo_saved, Toast.LENGTH_SHORT).show()
                 finish()

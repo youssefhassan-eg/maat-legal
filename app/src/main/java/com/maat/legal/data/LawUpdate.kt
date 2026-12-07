@@ -114,7 +114,7 @@ object LawUpdate {
         val prefs = PreferencesManager(context)
         if (payload.version <= prefs.lawUpdateVersion) return 0
         return try {
-            val applied =LegalDatabaseHelper.getInstance(context).applyLawUpdate(payload.version, payload.items)
+            val applied =Db.updates(context).applyLawUpdate(payload.version, payload.items)
             if (applied > 0) prefs.lawUpdateVersion = payload.version
             applied
         } catch (e: Throwable) {

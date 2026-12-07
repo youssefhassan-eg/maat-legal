@@ -2,7 +2,6 @@ package com.maat.legal
 
 import androidx.test.core.app.ApplicationProvider
 import com.maat.legal.data.AssetJsonLoader
-import com.maat.legal.data.LegalDatabaseHelper
 import com.maat.legal.util.SmartSearch
 import org.junit.Assert.*
 import org.junit.Test
@@ -16,7 +15,7 @@ class SmartSearchTest {
     @Test fun rankingOnRealCorpus() {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         AssetJsonLoader(ctx).seedIfNeeded()
-        val all = LegalDatabaseHelper.getInstance(ctx).searchArticles(null, null, 100000)
+        val all = com.maat.legal.data.Db.search(ctx).searchArticles(null, null, 100000)
         val se = SmartSearch(all)
         val qs = listOf("ما هي شروط الترشح لرئاسة الجمهورية", "حرية الرأي والتعبير", "مدة ولاية رئيس الجمهورية",
             "حق الملكية الخاصة", "التقادم المسقط للالتزام", "عقد البيع وتسليم المبيع", "الإيجار", "المسؤولية عن الفعل الضار",
@@ -55,7 +54,7 @@ class SmartSearchTest {
         assertTrue("the question is linked to article 1 of 174/2025", (scores["eg_crimproc_174_2025|1"] ?: 0.0) > 0.0)
         assertTrue("a nonsense query matches nothing", index.scores("ظظظظ ظظظظ").isEmpty())
 
-        val all = LegalDatabaseHelper.getInstance(ctx).searchArticles(null, null, 100000)
+        val all = com.maat.legal.data.Db.search(ctx).searchArticles(null, null, 100000)
         val withIndex = SmartSearch(all, null, index).search(q, 3)
         assertTrue("the article comes up in the top three",
             withIndex.any { it.article.lawId == "eg_crimproc_174_2025" && it.article.articleNumber.trim() == "1" })

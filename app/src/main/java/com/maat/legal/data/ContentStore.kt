@@ -265,5 +265,8 @@ class ContentStore(base: Context) {
          * belongs to the content; the old wrapper keeps an alias, so no caller changes.
          */
         const val UNCLASSIFIED_SECTION = "غير مصنّف"
+
+        /** بترتفع مع الملفات المرفقة عشان الزرع يحصل مرة واحدة. / Bump with the bundled assets to re-seed once. */
+        const val CONTENT_VERSION = 11
     }
 }

@@ -4,7 +4,6 @@ import android.content.Context
 import android.widget.EditText
 import androidx.test.core.app.ApplicationProvider
 import com.maat.legal.data.AssetJsonLoader
-import com.maat.legal.data.LegalDatabaseHelper
 import com.maat.legal.data.PreferencesManager
 import com.maat.legal.ui.ArticleActions
 import org.junit.Assert.*
@@ -23,14 +22,14 @@ class NotesTest {
 
     private fun firstArticle(): com.maat.legal.model.LawArticle {
         AssetJsonLoader(ctx).seedIfNeeded()
-        val db = LegalDatabaseHelper.getInstance(ctx)
-        val c = db.readableDatabase.rawQuery("SELECT law_id, article_number FROM articles ORDER BY id LIMIT 1", null)
+        val db = com.maat.legal.data.Db.content(ctx)
+        val c = com.maat.legal.data.MaatDatabase.getInstance(ctx).readableDatabase.rawQuery("SELECT law_id, article_number FROM articles ORDER BY id LIMIT 1", null)
         c.moveToFirst(); val l = c.getString(0); val n = c.getString(1); c.close()
         return db.getArticleByNumber(l, n)!!
     }
 
     @Test fun noteIsSavedEditedAndRemovedByEmptyText() {
-        val a = firstArticle(); val db = LegalDatabaseHelper.getInstance(ctx)
+        val a = firstArticle(); val db = com.maat.legal.data.Db.user(ctx)
         assertEquals("", db.getNote(a.lawId, a.articleNumber))
         db.setNote(a.lawId, a.articleNumber, " ملاحظة أولى ")
         assertEquals("ملاحظة أولى", db.getNote(a.lawId, a.articleNumber))
@@ -42,7 +41,7 @@ class NotesTest {
         assertTrue(db.getNotedArticles().isEmpty())
     }
     @Test fun noteSurvivesAContentReseedAndShowsInTheArticle() {
-        val a = firstArticle(); val db = LegalDatabaseHelper.getInstance(ctx)
+        val a = firstArticle(); val db = com.maat.legal.data.Db.user(ctx)
         db.setNote(a.lawId, a.articleNumber, "ملاحظتي الباقية")
         PreferencesManager(ctx).contentDataVersion = 0
         AssetJsonLoader(ctx).seedIfNeeded()
@@ -54,7 +53,7 @@ class NotesTest {
     }
 
     @Test fun editorDialogSavesAndLastReadIsRecorded() {
-        val a = firstArticle(); val db = LegalDatabaseHelper.getInstance(ctx)
+        val a = firstArticle(); val db = com.maat.legal.data.Db.user(ctx)
         val act = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         ArticleActions.editNote(act, a)
         // الحوار بيفتح بعد ما الملاحظة المحفوظة تتقرا بره الخيط الرئيسي، فبنستنى لحد ما يظهر.

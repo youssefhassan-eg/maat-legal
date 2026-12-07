@@ -9,7 +9,6 @@ import android.view.ViewGroup
 import androidx.appcompat.app.AlertDialog
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.maat.legal.R
-import com.maat.legal.data.LegalDatabaseHelper
 import com.maat.legal.databinding.FragmentFavoritesBinding
 import com.maat.legal.model.LawArticle
 import com.maat.legal.util.toArabicDigits
@@ -57,7 +56,7 @@ class FavoritesFragment : BaseFragment() {
     private fun reload() {
         val ctx = requireContext().applicationContext
         io.execute {
-            val db = LegalDatabaseHelper.getInstance(ctx)
+            val db = com.maat.legal.data.Db.user(ctx)
             val favs = try { db.getFavorites() } catch (e: Exception) { emptyList() }
             val totalRows = try { db.countFavoriteRows() } catch (e: Exception) { 0 }
             val memos = try { db.getMemos() } catch (e: Exception) { emptyList() }

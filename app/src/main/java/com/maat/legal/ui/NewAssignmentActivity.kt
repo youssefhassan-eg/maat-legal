@@ -4,7 +4,6 @@ import android.os.Bundle
 import androidx.appcompat.app.AlertDialog
 import androidx.compose.ui.platform.ComposeView
 import com.maat.legal.R
-import com.maat.legal.data.LegalDatabaseHelper
 import com.maat.legal.lessons.*
 import com.maat.legal.ui.compose.MaatTheme
 import com.maat.legal.ui.compose.NewAssignmentActions
@@ -73,7 +72,7 @@ class NewAssignmentActivity : BaseActivity() {
 
     private fun fmt(ms: Long) = SimpleDateFormat("yyyy/MM/dd", Locale.US).format(Date(ms)).toArabicDigits()
     private fun lessons() = LessonGate.curriculumLessons(this).filter { it.available }
-    private fun favs() = try { LegalDatabaseHelper.getInstance(this).getFavorites() } catch (e: Exception) { emptyList() }
+    private fun favs() = try { com.maat.legal.data.Db.user(this).getFavorites() } catch (e: Exception) { emptyList() }
 
     /** عدد المفضلة اللي اتقرا مرة واحدة بره الخيط الرئيسي، عشان السطر مايقراش القاعدة كل مرة. */
     /** The favourite count, read once off the main thread, so the line does not hit the database each time. */

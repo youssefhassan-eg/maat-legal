@@ -262,7 +262,7 @@ class LessonActivity : BaseActivity() {
         // The student's summary is read off the main thread, and the box is added when it arrives.
         com.maat.legal.util.AppExecutors.diskIO.execute {
             val saved = runCatching {
-                com.maat.legal.data.LegalDatabaseHelper.getInstance(this).getLessonSummary(lesson.lessonId)
+                com.maat.legal.data.Db.user(this).getLessonSummary(lesson.lessonId)
             }.getOrDefault("")
             com.maat.legal.util.AppExecutors.main {
                 if (isFinishing || isDestroyed) return@main
@@ -321,7 +321,7 @@ class LessonActivity : BaseActivity() {
                         // The save runs off the main thread; the toast and the update follow when it returns.
                         com.maat.legal.util.AppExecutors.diskIO.execute {
                             runCatching {
-                                com.maat.legal.data.LegalDatabaseHelper.getInstance(this).setLessonSummary(lesson.lessonId, text)
+                                com.maat.legal.data.Db.user(this).setLessonSummary(lesson.lessonId, text)
                             }
                             com.maat.legal.util.AppExecutors.main {
                                 if (isFinishing || isDestroyed) return@main

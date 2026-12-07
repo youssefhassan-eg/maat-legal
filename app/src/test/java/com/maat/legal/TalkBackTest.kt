@@ -185,7 +185,7 @@ it.name.startsWith("إغلاق")) }
 
     @Test fun article() {
         seed()
-        val art = com.maat.legal.data.LegalDatabaseHelper.getInstance(ctx)
+        val art = com.maat.legal.data.Db.search(ctx)
             .searchArticles("1", "eg_labour_14_2025").first { it.articleNumber == "1" }
         val intent = Intent(ctx, com.maat.legal.ui.ArticleActivity::class.java)
             .putExtra("law_id", art.lawId).putExtra("article_number", art.articleNumber)

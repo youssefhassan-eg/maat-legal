@@ -5,7 +5,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import com.maat.legal.R
-import com.maat.legal.data.LegalDatabaseHelper
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.ComposeView
 import com.maat.legal.model.LawArticle
@@ -46,7 +45,7 @@ class ArticleActivity : BaseActivity() {
         // Reading the article and its favourite state happens off the main thread; the screen stays
         // empty for a moment and then draws. Both reads used to sit on the main thread.
         com.maat.legal.util.AppExecutors.diskIO.execute {
-            val db = LegalDatabaseHelper.getInstance(this)
+            val db = com.maat.legal.data.Db.user(this)
             val found = runCatching { com.maat.legal.data.Db.content(this).getArticleByNumber(lawId, number) }.getOrNull()
             val isFavorite = found?.let {
                 runCatching { db.isFavorite(it.lawId, it.articleNumber) }.getOrDefault(false)
@@ -93,7 +92,7 @@ class ArticleActivity : BaseActivity() {
     private fun toggleFavorite() {
         val a = article ?: return
         com.maat.legal.util.AppExecutors.diskIO.execute {
-            val db = LegalDatabaseHelper.getInstance(this)
+            val db = com.maat.legal.data.Db.user(this)
             val added = runCatching { db.toggleFavorite(a.lawId, a.articleNumber) }.getOrDefault(favorite.value)
             com.maat.legal.util.AppExecutors.main {
                 if (isFinishing || isDestroyed) return@main

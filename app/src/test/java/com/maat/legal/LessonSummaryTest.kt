@@ -2,7 +2,6 @@ package com.maat.legal
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import com.maat.legal.data.LegalDatabaseHelper
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -20,7 +19,7 @@ class LessonSummaryTest {
     private val ctx get() = ApplicationProvider.getApplicationContext<Context>()
 
     @Test fun theSummaryIsSavedPerLessonAndCanBeCleared() {
-        val db = LegalDatabaseHelper.getInstance(ctx)
+        val db = com.maat.legal.data.Db.user(ctx)
         db.setLessonSummary("ll-01", "ملخصي الأول")
         assertEquals("ملخصي الأول", db.getLessonSummary("ll-01"))
         // درس تاني مالوش علاقة بملخص ده.

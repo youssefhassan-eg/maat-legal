@@ -30,7 +30,7 @@ class AssetJsonLoader(private val context: Context) {
     /** @return the seed result, or null when the bundled content is already loaded. */
     fun seedIfNeeded(): SeedResult? = synchronized(SEED_LOCK) {
         val versionMatches = prefs.hasSeeded &&
-            prefs.contentDataVersion >= LegalDatabaseHelper.CONTENT_VERSION
+            prefs.contentDataVersion >= ContentStore.CONTENT_VERSION
         // A version bump on the database side wipes the static tables. Check the
         // tables themselves as well, so a forgotten CONTENT_VERSION bump cannot
         // leave the app running on an empty encyclopedia.
@@ -98,7 +98,7 @@ class AssetJsonLoader(private val context: Context) {
 
     fun seed(): SeedResult {
         val started = System.currentTimeMillis()
-        val db = LegalDatabaseHelper.getInstance(context).writableDatabase
+        val db = MaatDatabase.getInstance(context).writableDatabase
 
         var laws = 0
         var articles = 0
@@ -238,12 +238,12 @@ class AssetJsonLoader(private val context: Context) {
         // A seed replaced the article rows; published text corrections are kept
         // in their own table and are put back here.
         try {
-            LegalDatabaseHelper.getInstance(context).applyStoredUpdates()
+            Db.updates(context).applyStoredUpdates()
         } catch (e: Exception) {
             Log.w(TAG, "Could not restore stored law-text corrections", e)
         }
 
-        prefs.contentDataVersion = LegalDatabaseHelper.CONTENT_VERSION
+        prefs.contentDataVersion = ContentStore.CONTENT_VERSION
         prefs.hasSeeded = true
         rememberSeedManifest()
 

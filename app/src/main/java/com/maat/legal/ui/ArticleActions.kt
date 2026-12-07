@@ -8,7 +8,6 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.maat.legal.R
-import com.maat.legal.data.LegalDatabaseHelper
 import com.maat.legal.databinding.SheetArticleActionsBinding
 import com.maat.legal.model.LawArticle
 
@@ -31,12 +30,12 @@ import com.maat.legal.model.LawArticle
      * XML column both take their words from here, so the two can never drift apart.
      */
     fun articleParts(context: Context, article: LawArticle): List<ArticlePart> {
-        val db = LegalDatabaseHelper.getInstance(context)
+        val user = com.maat.legal.data.Db.user(context)
         val out = ArrayList<ArticlePart>()
-        val note = db.getNote(article.lawId, article.articleNumber)
+        val note = user.getNote(article.lawId, article.articleNumber)
         if (note.isNotBlank()) out += ArticlePart("my_note", context.getString(R.string.note_shown, note))
         out += ArticlePart("status", article.statusBlock())
-        if (db.hasArticleUpdate(article.lawId, article.articleNumber)) {
+        if (com.maat.legal.data.Db.updates(context).hasArticleUpdate(article.lawId, article.articleNumber)) {
             out += ArticlePart("update_marker", context.getString(R.string.article_updated_marker))
         }
         out += ArticlePart("body", article.bodyText)
@@ -172,14 +171,14 @@ import com.maat.legal.model.LawArticle
         // The saved note is read off the main thread, and the dialog opens with it.
         com.maat.legal.util.AppExecutors.diskIO.execute {
             val existing = runCatching {
-                LegalDatabaseHelper.getInstance(context).getNote(article.lawId, article.articleNumber)
+                com.maat.legal.data.Db.user(context).getNote(article.lawId, article.articleNumber)
             }.getOrDefault("")
             com.maat.legal.util.AppExecutors.main { showNoteDialog(context, article, existing, onSaved) }
         }
     }
 
     private fun showNoteDialog(context: Context, article: LawArticle, existing: String, onSaved: () -> Unit) {
-        val db = LegalDatabaseHelper.getInstance(context)
+        val db = com.maat.legal.data.Db.user(context)
         val dp = context.resources.displayMetrics.density
         val field = android.widget.EditText(context).apply {
             tag = "note_field"
@@ -215,7 +214,7 @@ import com.maat.legal.model.LawArticle
         // قايمة القوالب بتتقرا بره الخيط الرئيسي، والحوار بيفتح عليها.
         // The template list is read off the main thread, and the dialog opens with it.
         com.maat.legal.util.AppExecutors.diskIO.execute {
-            val templates = runCatching { LegalDatabaseHelper.getInstance(context).getTemplates(null) }.getOrDefault(emptyList())
+            val templates = runCatching { com.maat.legal.data.Db.content(context).getTemplates(null) }.getOrDefault(emptyList())
             com.maat.legal.util.AppExecutors.main { showTemplateDialog(context, article, templates) }
         }
     }

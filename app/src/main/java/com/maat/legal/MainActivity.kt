@@ -17,7 +17,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.fragment.app.Fragment
 import com.maat.legal.data.AssetJsonLoader
-import com.maat.legal.data.LegalDatabaseHelper
 import com.maat.legal.databinding.ActivityMainBinding
 import com.maat.legal.model.LawArticle
 import com.maat.legal.ui.ArticleActions

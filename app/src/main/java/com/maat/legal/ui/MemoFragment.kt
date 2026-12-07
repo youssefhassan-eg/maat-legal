@@ -7,7 +7,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import com.maat.legal.R
-import com.maat.legal.data.LegalDatabaseHelper
 import com.maat.legal.databinding.FragmentMemoBinding
 import com.maat.legal.model.MemoTemplate
 import java.util.concurrent.Executors
@@ -42,7 +41,7 @@ class MemoFragment : BaseFragment() {
         }
         val ctx = requireContext().applicationContext
         io.execute {
-            val templates = try { LegalDatabaseHelper.getInstance(ctx).getTemplates(null) } catch (e: Exception) { emptyList() }
+            val templates = try { com.maat.legal.data.Db.content(ctx).getTemplates(null) } catch (e: Exception) { emptyList() }
             main.post {
                 if (_binding == null) return@post
                 // The section name on top, then big rectangular tiles for its templates.

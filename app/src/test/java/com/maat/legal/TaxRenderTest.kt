@@ -72,7 +72,7 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
             .forEach { headerTexts.append(it).append("\n===\n") }
         java.io.File("/tmp/tax_header.txt").writeText(headerTexts.toString())
 
-        val db = com.maat.legal.data.LegalDatabaseHelper.getInstance(a)
+        val db = com.maat.legal.data.Db.search(a)
         fun dump(name: String, lawId: String, number: String) {
             val art = db.searchArticles(number, lawId).first { it.articleNumber == number }
             ArticleActions.showArticle(a, art)

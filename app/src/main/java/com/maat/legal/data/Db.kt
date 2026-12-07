@@ -13,6 +13,8 @@ object Db {
 
     @Volatile private var contentStore: ContentStore? = null
     @Volatile private var searchStore: ArticleSearchStore? = null
+    @Volatile private var userStore: UserStore? = null
+    @Volatile private var updateStore: ContentUpdateStore? = null
 
     fun content(context: Context): ContentStore =
         contentStore ?: synchronized(this) {
@@ -24,11 +26,23 @@ object Db {
             searchStore ?: ArticleSearchStore(context.applicationContext).also { searchStore = it }
         }
 
+    fun user(context: Context): UserStore =
+        userStore ?: synchronized(this) {
+            userStore ?: UserStore(context.applicationContext).also { userStore = it }
+        }
+
+    fun updates(context: Context): ContentUpdateStore =
+        updateStore ?: synchronized(this) {
+            updateStore ?: ContentUpdateStore(context.applicationContext).also { updateStore = it }
+        }
+
     /** للاختبارات: ترجّع الحالة لأولها. / For tests: back to the starting state. */
     fun reset() {
         synchronized(this) {
             contentStore = null
             searchStore = null
+            userStore = null
+            updateStore = null
         }
     }
 }

@@ -8,7 +8,6 @@ import android.view.View
 import android.widget.ScrollView
 import androidx.test.core.app.ApplicationProvider
 import com.maat.legal.data.AssetJsonLoader
-import com.maat.legal.data.LegalDatabaseHelper
 import com.maat.legal.lessons.Assignment
 import com.maat.legal.lessons.Lecture
 import com.maat.legal.lessons.SignedInUser
@@ -119,19 +118,19 @@ class V21RenderTest {
 
     @Test fun notesAndFavorites() {
         AssetJsonLoader(ctx).seedIfNeeded()
-        val db = LegalDatabaseHelper.getInstance(ctx)
-        val c = db.readableDatabase.rawQuery("SELECT law_id, article_number FROM articles ORDER BY id LIMIT 2", null)
+        val user = com.maat.legal.data.Db.user(ctx)
+        val c = com.maat.legal.data.MaatDatabase.getInstance(ctx).readableDatabase.rawQuery("SELECT law_id, article_number FROM articles ORDER BY id LIMIT 2", null)
         val rows = ArrayList<Pair<String, String>>()
         while (c.moveToNext()) rows.add(c.getString(0) to c.getString(1))
         c.close()
         rows.forEach { (law, num) ->
-            db.toggleFavorite(law, num)
-            db.setNote(law, num, "ملاحظة على هذه المادة: نقطة تحتاج مراجعة قبل الجلسة.")
+            user.toggleFavorite(law, num)
+            user.setNote(law, num, "ملاحظة على هذه المادة: نقطة تحتاج مراجعة قبل الجلسة.")
         }
         val main = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         settle(600)
         shot(main, "v21_notes", fullScroll = true)
-        rows.forEach { (law, num) -> db.toggleFavorite(law, num); db.setNote(law, num, "") }
+        rows.forEach { (law, num) -> user.toggleFavorite(law, num); user.setNote(law, num, "") }
     }
 
     @Test fun lecturesList() {

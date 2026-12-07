@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.maat.legal.data.AssetJsonLoader
 import com.maat.legal.data.LawUpdate
-import com.maat.legal.data.LegalDatabaseHelper
 import com.maat.legal.data.PreferencesManager
 import com.maat.legal.model.LawArticle
 import com.maat.legal.ui.ArticleActions
@@ -23,11 +22,17 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [34], qualifiers = "ar-rEG-w360dp-h800dp-xxhdpi")
 class LawUpdateTest {
     private val ctx get() = ApplicationProvider.getApplicationContext<Context>()
-    private val db get() = LegalDatabaseHelper.getInstance(ctx)
+    // المخازن الأربعة، كل واحد للحاجة اللي بيقراها الاختبار ده.
+    // The four stores, one per thing this test reads.
+    private val db get() = com.maat.legal.data.Db.content(ctx)
+    private val search get() = com.maat.legal.data.Db.search(ctx)
+    private val user get() = com.maat.legal.data.Db.user(ctx)
+    private val updates get() = com.maat.legal.data.Db.updates(ctx)
+    private val raw get() = com.maat.legal.data.MaatDatabase.getInstance(ctx)
 
     private fun seededArticle(): LawArticle {
         AssetJsonLoader(ctx).seedIfNeeded()
-        val c = db.readableDatabase.rawQuery("SELECT law_id, article_number FROM articles ORDER BY id LIMIT 1", null)
+        val c = raw.readableDatabase.rawQuery("SELECT law_id, article_number FROM articles ORDER BY id LIMIT 1", null)
         c.moveToFirst(); val l = c.getString(0); val n = c.getString(1); c.close()
         return db.getArticleByNumber(l, n)!!
     }
@@ -43,7 +48,7 @@ class LawUpdateTest {
     /** Robolectric keeps the app's database between test methods in a class, so start from the bundled text. */
     @Before fun resetContent() {
         try {
-            db.writableDatabase.execSQL("DELETE FROM article_updates")
+            raw.writableDatabase.execSQL("DELETE FROM article_updates")
         } catch (e: Throwable) {
             // The table does not exist yet on a fresh install.
         }
@@ -92,19 +97,19 @@ class LawUpdateTest {
 
     @Test fun correctedTextReplacesTheBundledTextEverywhere() {
         val a = seededArticle()
-        db.toggleFavorite(a.lawId, a.articleNumber)
+        user.toggleFavorite(a.lawId, a.articleNumber)
         val newText = "٩٨٧٦ نص مصحح لأجل الاختبار رقم"
         assertEquals(1, LawUpdate.applyIfNewer(ctx, payload(2, a, newText)))
 
         val after = db.getArticleByNumber(a.lawId, a.articleNumber)!!
         assertEquals(newText, after.text)
-        assertTrue(db.hasArticleUpdate(a.lawId, a.articleNumber))
+        assertTrue(updates.hasArticleUpdate(a.lawId, a.articleNumber))
         // Search finds the new text and no longer the old body.
-        assertTrue(db.searchArticles("٩٨٧٦", null).any { it.lawId == a.lawId &&it.articleNumber == a.articleNumber })
-        assertFalse(db.searchArticles(a.text.take(40), a.lawId).any { it.articleNumber ==a.articleNumber })
+        assertTrue(search.searchArticles("٩٨٧٦", null).any { it.lawId == a.lawId &&it.articleNumber == a.articleNumber })
+        assertFalse(search.searchArticles(a.text.take(40), a.lawId).any { it.articleNumber ==a.articleNumber })
         // The user's own data still points at the same article.
-        assertTrue(db.isFavorite(a.lawId, a.articleNumber))
-        db.toggleFavorite(a.lawId, a.articleNumber)
+        assertTrue(user.isFavorite(a.lawId, a.articleNumber))
+        user.toggleFavorite(a.lawId, a.articleNumber)
     }
 
     @Test fun onlyANewerVersionIsApplied() {
@@ -128,7 +133,7 @@ class LawUpdateTest {
         LawUpdate.sync(ctx)
         assertEquals(0, PreferencesManager(ctx).lawUpdateVersion)
         assertEquals(before, db.getArticleByNumber(a.lawId, a.articleNumber)!!.text)
-        assertFalse(db.hasArticleUpdate(a.lawId, a.articleNumber))
+        assertFalse(updates.hasArticleUpdate(a.lawId, a.articleNumber))
 
         // No document at all is equally harmless.
         LawUpdate.sourceOverride = { Result.success(null) }
@@ -162,7 +167,7 @@ class LawUpdateTest {
         PreferencesManager(ctx).contentDataVersion = 0
         AssetJsonLoader(ctx).seedIfNeeded()
         assertEquals("نص يبقى بعد إعادة التهيئة", db.getArticleByNumber(a.lawId, a.articleNumber)!!.text)
-        assertTrue(db.hasArticleUpdate(a.lawId, a.articleNumber))
+        assertTrue(updates.hasArticleUpdate(a.lawId, a.articleNumber))
     }
 
     // ---------------------------------------------------------------- voice

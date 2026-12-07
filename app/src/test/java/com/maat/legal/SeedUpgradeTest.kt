@@ -4,7 +4,9 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import androidx.test.core.app.ApplicationProvider
 import com.maat.legal.data.AssetJsonLoader
-import com.maat.legal.data.LegalDatabaseHelper
+import com.maat.legal.data.ContentStore
+import com.maat.legal.data.Db
+import com.maat.legal.data.MaatDatabase
 import com.maat.legal.data.PreferencesManager
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -36,19 +38,16 @@ class SeedUpgradeTest {
      */
     /** اسم الملف اللي الاختبار الحالي بيشتغل عليه. */
     /** The file name the current test is working on. */
-    private fun dbName(): String = com.maat.legal.data.maatDatabaseFileName ?: LegalDatabaseHelper.DB_NAME
+    private fun dbName(): String = com.maat.legal.data.maatDatabaseFileName ?: MaatDatabase.DB_NAME
 
     /** بيقفل الاتصال ويصفّر الـsingleton، فالاختبار اللي بعده بيبدأ من اتصال جديد. */
     /** Closes the connection and resets the singleton, so the next test starts from a new one. */
     private fun resetDatabaseSingletons() {
-        val f = LegalDatabaseHelper::class.java.getDeclaredField("instance")
-        f.isAccessible = true
-        (f.get(null) as? LegalDatabaseHelper)?.close()
-        f.set(null, null)
-        val g = com.maat.legal.data.MaatDatabase::class.java.getDeclaredField("instance")
+        val g = MaatDatabase::class.java.getDeclaredField("instance")
         g.isAccessible = true
-        (g.get(null) as? com.maat.legal.data.MaatDatabase)?.close()
+        (g.get(null) as? MaatDatabase)?.close()
         g.set(null, null)
+        Db.reset()
     }
 
     @org.junit.Before fun resetSingleton() {
@@ -129,17 +128,19 @@ class SeedUpgradeTest {
      */
     private fun fileFacts(label: String): String {
         val expected = ctx.getDatabasePath(dbName()).path
-        val db = LegalDatabaseHelper.getInstance(ctx)
-        val raw = db.readableDatabase
+        val db = Db.content(ctx)
+        val raw = MaatDatabase.getInstance(ctx).readableDatabase
         val version = raw.rawQuery("PRAGMA user_version", null).use { c -> if (c.moveToFirst()) c.getInt(0) else -1 }
         val table = raw.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='favorites'", null).use { c -> c.count }
-        val rows = db.countFavoriteRows()
+        val rows = Db.user(ctx).countFavoriteRows()
         return "$label: path=${raw.path} expected=$expected samePath=${raw.path == expected} " +
             "user_version=$version favoritesTable=$table favoritesRows=$rows"
     }
 
     private fun assertHealthyAfterSeed() {
-        val db = LegalDatabaseHelper.getInstance(ctx)
+        val db = Db.content(ctx)
+        val search = Db.search(ctx)
+        val user = Db.user(ctx)
         val laws = db.getLaws()
         // العدد بيتقري من الملفات نفسها، مش رقم ثابت: كل قانون متحطّ في assets لازم يكون موجود بعد الزرع.
         // The count is read from the assets themselves, not a fixed number: every bundled law must be seeded.
@@ -157,20 +158,20 @@ class SeedUpgradeTest {
             .map { n -> org.json.JSONObject(ctx.assets.open("laws/$n").bufferedReader().use { r -> r.readText() }).optString("section") }
             .filter { it.isNotEmpty() }.toSet().size
         assertEquals(bundledSections, db.getSections().size)
-        val a1 = db.searchArticles("1", "eg_const_2014").first { it.articleNumber == "1" }
+        val a1 = search.searchArticles("1", "eg_const_2014").first { it.articleNumber == "1" }
         assertTrue(a1.text.contains("جمهورية مصر العربية"))
         // صف المفضلة الأول، وبعدين الـjoin: الرسالتين بيفرّقوا بين ضياع الصف وضياع الربط.
         // The favourite row first, then the join: the two messages tell a lost row from a lost link.
-        assertEquals("the favourite row survived the upgrade and the seed\n" + fileFacts("in assertHealthyAfterSeed"), 1, db.countFavoriteRows())
+        assertEquals("the favourite row survived the upgrade and the seed\n" + fileFacts("in assertHealthyAfterSeed"), 1, user.countFavoriteRows())
         // المفتاح اللي في الصف زي ما الزرع بيكتبه بالظبط، وإلا الـjoin هو اللي بيرمي الصف.
         // The key in the row is exactly what the seed writes; otherwise the join is what drops it.
-        val key = db.readableDatabase.rawQuery("SELECT law_id, article_number FROM favorites", null).use { c ->
+        val key = MaatDatabase.getInstance(ctx).readableDatabase.rawQuery("SELECT law_id, article_number FROM favorites", null).use { c ->
             if (c.moveToFirst()) c.getString(0) + "|" + c.getString(1) else "none"
         }
         assertEquals("the stored favourite key matches the seeded article", "eg_const_2014|1", key)
-        val fav = db.getFavorites().single()
+        val fav = user.getFavorites().single()
         assertTrue(fav.text.contains("جمهورية مصر العربية") && !fav.text.contains("OLD WRONG"))
-        assertEquals("my memo", db.getMemos().single().title)
+        assertEquals("my memo", user.getMemos().single().title)
     }
 
     @Test fun oldBuildWithOlderContentVersionReseeds() {
@@ -182,64 +183,65 @@ class SeedUpgradeTest {
         val before = fileFacts("after installOldBuild")
         AssetJsonLoader(ctx).seedIfNeeded()
         val after = fileFacts("after seed")
-        assertEquals("the favourite row is gone\n$before\n$after", 1, LegalDatabaseHelper.getInstance(ctx).countFavoriteRows())
+        assertEquals("the favourite row is gone\n$before\n$after", 1, Db.user(ctx).countFavoriteRows())
         assertHealthyAfterSeed()
     }
 
     @Test fun oldBuildWithStaleContentVersionAndEmptyTablesStillSeeds() {
-        installOldBuild(contentVersion = LegalDatabaseHelper.CONTENT_VERSION)
+        installOldBuild(contentVersion = ContentStore.CONTENT_VERSION)
         val before = fileFacts("after installOldBuild")
         AssetJsonLoader(ctx).seedIfNeeded() // tables are dropped by onUpgrade, guard must reseed
         val after = fileFacts("after seed")
-        assertEquals("the favourite row is gone\n$before\n$after", 1, LegalDatabaseHelper.getInstance(ctx).countFavoriteRows())
+        assertEquals("the favourite row is gone\n$before\n$after", 1, Db.user(ctx).countFavoriteRows())
         assertHealthyAfterSeed()
     }
 
     @Test fun freshInstall() {
         AssetJsonLoader(ctx).seedIfNeeded()
-        val db = LegalDatabaseHelper.getInstance(ctx)
+        val db = Db.content(ctx)
         assertEquals(257, db.getLawsInSection("القانون العام").single().articleCount)
     }
 
     @Test fun currentVersionButLawRowHasNoSectionIsRepaired() {
         AssetJsonLoader(ctx).seedIfNeeded()
-        val helper = LegalDatabaseHelper.getInstance(ctx)
-        helper.writableDatabase.execSQL("UPDATE laws SET section = '', total_articles = 0 WHERE law_id = 'eg_const_2014'")
+        val helper = Db.content(ctx)
+        MaatDatabase.getInstance(ctx).writableDatabase.execSQL("UPDATE laws SET section = '', total_articles = 0 WHERE law_id = 'eg_const_2014'")
         // blank section must still be visible in the tree
-        assertTrue(helper.getSections().any { it.title ==LegalDatabaseHelper.UNCLASSIFIED_SECTION })
-        assertEquals(1, helper.getLawsInSection(LegalDatabaseHelper.UNCLASSIFIED_SECTION).size)
+        assertTrue(helper.getSections().any { it.title == ContentStore.UNCLASSIFIED_SECTION })
+        assertEquals(1, helper.getLawsInSection(ContentStore.UNCLASSIFIED_SECTION).size)
         AssetJsonLoader(ctx).seedIfNeeded()
         assertEquals(257, helper.getLawsInSection("القانون العام").single().articleCount)
     }
 
     @Test fun currentVersionButLawMissingIsRepaired() {
         AssetJsonLoader(ctx).seedIfNeeded()
-        val helper = LegalDatabaseHelper.getInstance(ctx)
-        helper.writableDatabase.execSQL("DELETE FROM articles WHERE law_id = 'eg_const_2014'")
-        helper.writableDatabase.execSQL("DELETE FROM laws WHERE law_id = 'eg_const_2014'")
+        val helper = Db.content(ctx)
+        MaatDatabase.getInstance(ctx).writableDatabase.execSQL("DELETE FROM articles WHERE law_id = 'eg_const_2014'")
+        MaatDatabase.getInstance(ctx).writableDatabase.execSQL("DELETE FROM laws WHERE law_id = 'eg_const_2014'")
         AssetJsonLoader(ctx).seedIfNeeded()
         assertEquals(257, helper.getLawsInSection("القانون العام").single().articleCount)
     }
     @Test fun articleNumberSearchAndFootnotes() {
         AssetJsonLoader(ctx).seedIfNeeded()
-        val db = LegalDatabaseHelper.getInstance(ctx)
+        val db = Db.content(ctx)
+        val search = Db.search(ctx)
         val report = StringBuilder()
         // TODO(restore): سطر الـPDF ملزوق ومقلوب، والقايمة اتبنت من قراءته الحرفية — تراجع.
         // TODO(restore): the PDF line is glued and reordered; this list is its literal reading — verify.
         for (q in listOf("150 مكرر 241", "المادة 150 مكرر", "150", "150مكرر", "١٥٠ مكرر", "مكرر 999")) {
-            val r = db.searchArticles(q, null)
+            val r = search.searchArticles(q, null)
             report.append("Q[$q] -> ${r.size} results; first5=${r.take(5).map { it.articleNumber }}\n")
         }
         java.io.File("/tmp/search_report.txt").writeText(report.toString())
-        assertEquals("150 مكرر", db.searchArticles("150 مكرر", null).first().articleNumber)
-        assertEquals("150 مكرر", db.searchArticles("١٥٠ مكرر", null).first().articleNumber)
-        assertEquals("150 مكرر", db.searchArticles("150مكرر", null).first().articleNumber)
-        assertEquals("150", db.searchArticles("150", null).first().articleNumber)
+        assertEquals("150 مكرر", search.searchArticles("150 مكرر", null).first().articleNumber)
+        assertEquals("150 مكرر", search.searchArticles("١٥٠ مكرر", null).first().articleNumber)
+        assertEquals("150 مكرر", search.searchArticles("150مكرر", null).first().articleNumber)
+        assertEquals("150", search.searchArticles("150", null).first().articleNumber)
         assertEquals(1, db.getFootnotes("eg_const_2014", "150 مكرر").size)
         assertTrue(db.getFootnotes("eg_const_2014", "190").single().contains("لم يُحدد موضع"))
         assertTrue(db.getFootnotes("eg_const_2014", "1").isEmpty())
         // article body must not carry the footnote text any more
-        val a150 = db.searchArticles("150", "eg_const_2014").first { it.articleNumber == "150" }
+        val a150 = search.searchArticles("150", "eg_const_2014").first { it.articleNumber == "150" }
         assertTrue(!a150.text.contains("مضافة بموجب"))
     }
 }

@@ -3,7 +3,6 @@ package com.maat.legal
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.maat.legal.data.AssetJsonLoader
-import com.maat.legal.data.LegalDatabaseHelper
 import com.maat.legal.model.LawDocument
 import com.maat.legal.util.LawPresence
 import org.junit.Assert.assertEquals
@@ -46,7 +45,7 @@ class LawPresenceTest {
 
     @Test fun everyLawInTheAppHasTextNow() {
         AssetJsonLoader(ctx).seedIfNeeded()
-        val laws = LegalDatabaseHelper.getInstance(ctx).getAllLaws()
+        val laws = com.maat.legal.data.Db.content(ctx).getAllLaws()
         val bundled = bundledCounts()
         // كل قانون في الأصول لازم يكون في القاعدة بعدد مواده، ومفيش قانون في القاعدة مش في الأصول.
         // Every bundled law must be in the database with its article count, and nothing extra.
@@ -68,7 +67,7 @@ class LawPresenceTest {
 
     @Test fun namingALawThatIsInTheAppSaysNothing() {
         AssetJsonLoader(ctx).seedIfNeeded()
-        val laws = LegalDatabaseHelper.getInstance(ctx).getAllLaws()
+        val laws = com.maat.legal.data.Db.content(ctx).getAllLaws()
         assertNull(LawPresence.missingTextLaw("قانون الإجراءات الجنائية الجديد", laws))
         assertNull(LawPresence.missingTextLaw("قانون العقوبات", laws))
         assertNull(LawPresence.missingTextLaw("المادة 14 قانون عقوبات", laws))
@@ -77,7 +76,7 @@ class LawPresenceTest {
 
     @Test fun theTwoFilledLawsCarryTheirOwnStatusAndSource() {
         AssetJsonLoader(ctx).seedIfNeeded()
-        val laws = LegalDatabaseHelper.getInstance(ctx).getAllLaws()
+        val laws = com.maat.legal.data.Db.content(ctx).getAllLaws()
         val new = laws.first { it.lawId == "eg_crimproc_174_2025" }
         assertTrue("the new code still says it is not in force yet", new.statusLine.isNotBlank())
         assertTrue("the new code has a recorded notice", new.notices.isNotBlank())

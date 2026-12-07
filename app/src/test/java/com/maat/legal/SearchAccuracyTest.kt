@@ -2,7 +2,6 @@ package com.maat.legal
 
 import androidx.test.core.app.ApplicationProvider
 import com.maat.legal.data.AssetJsonLoader
-import com.maat.legal.data.LegalDatabaseHelper
 import com.maat.legal.model.LawArticle
 import com.maat.legal.util.ArabicTextNormalizer
 import org.junit.Assert.assertTrue
@@ -34,7 +33,7 @@ class SearchAccuracyTest {
 
     @Test fun numberQueriesFindTheArticle() {
         AssetJsonLoader(ctx).seedIfNeeded()
-        val db = LegalDatabaseHelper.getInstance(ctx)
+        val db = com.maat.legal.data.Db.search(ctx)
         val all = db.searchArticles(null, null, 100000)
         val laws = all.groupBy { it.lawId }
         val targets = ArrayList<LawArticle>()
@@ -110,7 +109,7 @@ class SearchAccuracyTest {
 
     @Test fun textQueriesFindTheArticle() {
         AssetJsonLoader(ctx).seedIfNeeded()
-        val db = LegalDatabaseHelper.getInstance(ctx)
+        val db = com.maat.legal.data.Db.search(ctx)
         val all = db.searchArticles(null, null, 100000)
         val picks = all.filter { it.text.length in 120..900 }.let { l -> (0 until 60).map { l[(it * l.size) / 60] } }
         val fails = LinkedHashMap<String, MutableList<String>>()
@@ -133,7 +132,7 @@ class SearchAccuracyTest {
      */
     @Test fun doctorQueriesFindPenalArticle14() {
         AssetJsonLoader(ctx).seedIfNeeded()
-        val db = LegalDatabaseHelper.getInstance(ctx)
+        val db = com.maat.legal.data.Db.search(ctx)
         val queries = listOf(
             "المادة رقم 14 قانون عقوبات", // what he said
             "الماده 14 قانون عقوبات", // the screenshot: no ta marbuta, Latin digits
@@ -166,7 +165,7 @@ class SearchAccuracyTest {
     /** The doctor's call: an article number that a named law does not hold says "no results".*/
     @Test fun missingArticleInNamedLawReturnsNoResults() {
         AssetJsonLoader(ctx).seedIfNeeded()
-        val db = LegalDatabaseHelper.getInstance(ctx)
+        val db = com.maat.legal.data.Db.search(ctx)
         val rows = db.searchArticles("المادة 999 عقوبات", null, 50)
         assertTrue(
             "expected no article, got ${rows.firstOrNull()?.lawId} ${rows.firstOrNull()?.articleNumber}",
@@ -187,7 +186,7 @@ class SearchAccuracyTest {
      */
     @Test fun repeatedLettersFindTheArticle() {
         AssetJsonLoader(ctx).seedIfNeeded()
-        val db = LegalDatabaseHelper.getInstance(ctx)
+        val db = com.maat.legal.data.Db.search(ctx)
         val all = db.searchArticles(null, null, 100000)
         val engine = com.maat.legal.util.SmartSearch(all)
         val fails = ArrayList<String>()

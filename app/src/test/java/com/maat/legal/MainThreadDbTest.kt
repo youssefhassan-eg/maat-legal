@@ -2,7 +2,6 @@ package com.maat.legal
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import com.maat.legal.data.LegalDatabaseHelper
 import com.maat.legal.util.DbThreadGuard
 import org.junit.After
 import org.junit.Assert.assertTrue
@@ -46,7 +45,7 @@ class MainThreadDbTest {
     @Test
     fun theGuardCatchesAMainThreadRead() {
         try {
-            LegalDatabaseHelper.getInstance(ctx).getLaws()
+            com.maat.legal.data.Db.content(ctx).getLaws()
             fail("a main-thread read was not caught")
         } catch (e: IllegalStateException) {
             assertTrue("the guard said why", e.message.orEmpty().contains("الخيط الرئيسي"))
@@ -105,10 +104,10 @@ class MainThreadDbTest {
     }
 
     /** قراءة إعداد للاختبار من بره الخيط الرئيسي. / A test fixture read from off the main thread. */
-    private fun <T> offMain(block: (LegalDatabaseHelper) -> T): T {
+    private fun <T> offMain(block: (com.maat.legal.data.ArticleSearchStore) -> T): T {
         DbThreadGuard.enforce = false
         try {
-            return block(LegalDatabaseHelper.getInstance(ctx))
+            return block(com.maat.legal.data.Db.search(ctx))
         } finally {
             DbThreadGuard.enforce = true
         }

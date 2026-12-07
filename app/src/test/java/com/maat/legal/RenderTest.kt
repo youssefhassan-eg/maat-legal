@@ -63,7 +63,7 @@ class RenderTest {
     @Test fun articleScreen() {
 
 com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.getApplicationContext()).seedIfNeeded()
-        val db =com.maat.legal.data.LegalDatabaseHelper.getInstance(androidx.test.core.app.ApplicationProvider .getApplicationContext())
+        val db =com.maat.legal.data.Db.search(androidx.test.core.app.ApplicationProvider .getApplicationContext())
         val a = db.searchArticles("1", "eg_labour_14_2025").first { it.articleNumber == "1" }
         val intent =com.maat.legal.ui.ArticleActivity.intent(androidx.test.core.app.ApplicationProvider.getApplicationContext(), a)
         val act =org.robolectric.Robolectric.buildActivity(com.maat.legal.ui.ArticleActivity::class.java, intent).setup().get()
@@ -281,7 +281,7 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
 com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.getApplicationContext()).seedIfNeeded()
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         settle(3000)
-        val db = com.maat.legal.data.LegalDatabaseHelper.getInstance(a)
+        val db = com.maat.legal.data.Db.search(a)
         // The app opens on the home question; the sections live one tap away in the menu.
         openMenuTab(a, "الأقسام")
         settle(500)
@@ -369,7 +369,7 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
 
 com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.getApplicationContext()).seedIfNeeded()
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
-        val db = com.maat.legal.data.LegalDatabaseHelper.getInstance(a)
+        val db = com.maat.legal.data.Db.search(a)
         // An article opens as its own full screen now, not as a dialog.
         val with = db.searchArticles("102", "eg_const_2014").first { it.articleNumber == "102" }
         val articleWith = Robolectric.buildActivity(
