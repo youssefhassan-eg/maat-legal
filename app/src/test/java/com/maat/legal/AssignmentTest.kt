@@ -43,6 +43,23 @@ class AssignmentTest {
     private fun AssignmentsActivity.desc(tag: String): String =renderedActions[tag]?.description.orEmpty()
     private fun lessonId() = LessonGate.curriculumLessons(ctx).first { it.available }.lessonId!!
 
+    /**
+     * بيستنى لحد ما الشرط يتحقق وبيعمل idle للخيط الرئيسي في كل لفة. الشاشة بتقرا المقالات على
+     * الخيط التاني، فالقراءة على طول بتلقط النسخة القديمة.
+     *
+     * Waits until the condition holds, idling the main looper on every turn. The screen reads its
+     * articles on the other thread, so reading straight away catches the old version.
+     */
+    private fun waitFor(what: String, cond: () -> Boolean) {
+        val end = System.currentTimeMillis() + 10_000
+        while (System.currentTimeMillis() < end) {
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            if (cond()) return
+            Thread.sleep(20)
+        }
+        assertTrue(what, cond())
+    }
+
     @Test fun teacherSeesWhoFinishedAndWhoDidNot() {
         SubmissionService.onlineOverride = true
         com.maat.legal.data.AssetJsonLoader(ctx).seedIfNeeded()
@@ -57,6 +74,7 @@ class AssignmentTest {
         fb2.assignments += fb.assignments
         SubmissionService.backend = fb2
         val a = Robolectric.buildActivity(AssignmentsActivity::class.java).setup().get()
+        waitFor("the teacher's line is on screen") { a.line("assign_line_a1").contains("١ من ٢") }
         val line = a.line("assign_line_a1")
         assertTrue(line, line.contains("١ من ٢"))
         a.press("assign_details_a1")
@@ -73,11 +91,14 @@ class AssignmentTest {
         fb.assignments += Assignment("a1", "قراءة", Assignment.KIND_ARTICLES, "", listOf("zz|1"), 1, listOf("u1"))
         fb.assignments += Assignment("a2", "ليس لي", Assignment.KIND_LESSON, lessonId(), emptyList(), 1, listOf("u9"))
         val a = Robolectric.buildActivity(AssignmentsActivity::class.java).setup().get()
-        assertNotNull(a.v("assign_line_a1")); assertNull(a.v("assign_line_a2"))
+        waitFor("the student's own line is on screen") { a.v("assign_line_a1") != null }
+        assertNull(a.v("assign_line_a2"))
         assertTrue(a.line("assign_line_a1").contains("متأخر"))
         a.press("assign_done_a1")
         assertTrue("a1|u1" in fb.doneMarks)
-        assertTrue(a.line("assign_line_a1").contains("تم الإنجاز"))
+        // السطر بيتحدث بعد ما الشاشة ترجع تقرا، فبنستنى السطر مش بنقراه على طول.
+        // The line updates after the screen reads again, so we wait for the line, not read it at once.
+        waitFor("the line says it is done") { a.line("assign_line_a1").contains("تم الإنجاز") }
         assertNull(a.v("assign_done_a1"))
     }
 }

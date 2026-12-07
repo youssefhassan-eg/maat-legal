@@ -25,8 +25,18 @@ class SeedUpgradeTest {
      *
      * Both are process-wide singletons: the read/write class, and the connection itself in
      * MaatDatabase. Tests must not share a handle to a previous test's file, so both are reset here.
+     *
+     * وقبل التصفير بنستنى شغل الشاشات اللي فاتت: شاشة بتتقفل وسايبة تاسك على diskIO بيعيش بعد
+     * اختباره ويفتح قاعدة البيانات هنا، وده اللي كان بيضيّع بيانات المستخدم. وبنمسح الملف نفسه،
+     * فكل اختبار بيبدأ من لا شيء.
+     *
+     * And before resetting we wait for the work of the screens before: a screen that closes leaves a
+     * diskIO task behind that outlives its test and opens the database here, which is what lost the
+     * user's data. We also delete the file itself, so every test starts from nothing.
      */
     @org.junit.Before fun resetSingleton() {
+        org.robolectric.shadows.ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
+        com.maat.legal.util.AppExecutors.drain()
         val f = LegalDatabaseHelper::class.java.getDeclaredField("instance")
         f.isAccessible = true
         (f.get(null) as? LegalDatabaseHelper)?.close()
@@ -35,6 +45,19 @@ class SeedUpgradeTest {
         g.isAccessible = true
         (g.get(null) as? com.maat.legal.data.MaatDatabase)?.close()
         g.set(null, null)
+        ctx.deleteDatabase(LegalDatabaseHelper.DB_NAME)
+        PreferencesManager(ctx).apply {
+            hasSeeded = false
+            contentDataVersion = 0
+        }
+    }
+
+    /**
+     * الشغل اللي على الخيط التاني بيتصفّى بعد الاختبار كمان، فمايلحقش الاختبار اللي بعده.
+     * The work on the other thread is flushed after the test too, so it cannot reach the next one.
+     */
+    @org.junit.After fun flushWork() {
+        com.maat.legal.util.AppExecutors.drain()
     }
 
     /** Builds the on-disk state an installed build 2 leaves behind (DB v2, content version 2). */

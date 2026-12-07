@@ -36,6 +36,17 @@ class AssignmentsActivity : BaseActivity() {
     val renderedLines = LinkedHashMap<String, String>()
     val renderedActions = LinkedHashMap<String, AssignAction>()
 
+    // الشغل اللي على الخيط التاني بيتلغي مع الشاشة، فمايقدرش يفتح قاعدة البيانات بعد ما تقفل.
+    // The work on the other thread is cancelled with the screen, so it cannot open the database
+    // after the screen has closed.
+    private val diskJobs = java.util.concurrent.CopyOnWriteArrayList<java.util.concurrent.Future<*>>()
+
+    override fun onDestroy() {
+        diskJobs.forEach { it.cancel(true) }
+        diskJobs.clear()
+        super.onDestroy()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(ComposeView(this).apply {
@@ -172,7 +183,7 @@ setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDes
             .flatMap { it.articles }
             .distinct()
         if (keys.isEmpty()) { renderTeacherNow(items, doneMarks, users, subs, emptyMap()); return }
-        com.maat.legal.util.AppExecutors.diskIO.execute {
+        diskJobs += com.maat.legal.util.AppExecutors.diskIO.submit(java.lang.Runnable {
             val db = com.maat.legal.data.Db.content(this)
             val found = HashMap<String, com.maat.legal.model.LawArticle?>()
             keys.forEach { key ->
@@ -183,7 +194,7 @@ setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDes
                 if (isFinishing || isDestroyed) return@main
                 renderTeacherNow(items, doneMarks, users, subs, found)
             }
-        }
+        })
     }
 
     private fun renderTeacherNow(
@@ -243,7 +254,7 @@ setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDes
             .flatMap { it.articles }
             .distinct()
         if (keys.isEmpty()) { renderStudentNow(user, items, doneMarks, emptyMap()); return }
-        com.maat.legal.util.AppExecutors.diskIO.execute {
+        diskJobs += com.maat.legal.util.AppExecutors.diskIO.submit(java.lang.Runnable {
             val db = com.maat.legal.data.Db.content(this)
             val found = HashMap<String, com.maat.legal.model.LawArticle?>()
             keys.forEach { key ->
@@ -254,7 +265,7 @@ setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDes
                 if (isFinishing || isDestroyed) return@main
                 renderStudentNow(user, items, doneMarks, found)
             }
-        }
+        })
     }
 
     private fun renderStudentNow(
