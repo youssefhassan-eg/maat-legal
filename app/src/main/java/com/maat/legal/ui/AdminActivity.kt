@@ -123,6 +123,16 @@ class AdminActivity : BaseActivity() {
      * It draws once all four have a copy, and after that on every update from any of them.
      */
     private var detach: List<() -> Unit> = emptyList()
+    /**
+     * رقم التحميل الحالي. كل مستمع بيمسك الرقم اللي اتولد فيه، وردّ جاي من تحميل قديم بيتشال بدل ما
+     * يعدّ في الجديد — من غير كده ردود قديمة بتوصل بعد التحديث فبتخلي الشاشة ترسم تاني وتسطر
+     * «تم حذف ...» اللي كان المفروض يفضل على الشاشة.
+     *
+     * The current load's number. Each listener holds the number it was created in, and an answer from
+     * an older load is dropped instead of counting toward the new one. Without it, stale answers land
+     * after a refresh, make the screen draw again, and wipe the "deleted ..." line that should stay.
+     */
+    private var loadGen = 0
     private var pendingThen: String? = null
     private var snapRequests: List<TeacherRequest>? = null
     private var snapUsers: List<UserRow>? = null
@@ -141,7 +151,15 @@ class AdminActivity : BaseActivity() {
     private var reported = 0
 
     private fun load(then: String? = null, keepGenerated: Boolean = false) {
-        if (busy) return
+        if (busy) {
+            // تحميل شغال دلوقتي، والرسم بتاعه لسه مجاش: السطر اللي جاي مع التحميل ده بيتحفظ ويتقال
+            // مع الرسم الجاي بدل ما يتشال، وإلا «تم حذف ...» تضيع والإجراء يبان كأنه ما حصلش.
+            // A load is in flight and has not drawn yet: the line that came with this call is kept and
+            // said with the next draw instead of being dropped, otherwise "deleted ..." is lost and the
+            // action looks like it never happened.
+            if (then != null) pendingThen = then
+            return
+        }
         busy = true
         pendingThen = then
         // الأكواد اللي اتولدت بتتشال مع أي تحديث، إلا التحديث اللي جاي بعد التوليد نفسه.
@@ -153,22 +171,28 @@ class AdminActivity : BaseActivity() {
         snapCodes = null; codesError = null
         failedParts.clear(); lastError = null
         reported = 0
+        val gen = ++loadGen
         val b = SubmissionService.backend
         detach = listOf(
-            b.watchAdminRequests { r -> onPart(r, R.string.admin_part_requests) { snapRequests = it } },
-            b.watchAdminUsers { r -> onPart(r, R.string.admin_part_users) { snapUsers = it } },
-            b.watchAdminSubmissions { r -> onPart(r, R.string.admin_part_submissions) { snapSubs = it } },
-            b.watchAdminTeacherEmails { r -> onPart(r, R.string.admin_part_teachers) { snapTeachers = it } },
-            // الأكواد مستمع خامس، ومش بيمنع الرسم: القواعد ممكن ترفضه دلوقتي، فبيتحول لسطر واحد.
-            // The codes are a fifth listener and never block drawing: the rules may refuse it now, so
-            // it becomes one line on the screen.
+            // الأكواد أول مستمع، ومش بيمنع الرسم: القواعد ممكن ترفضه دلوقتي، فبيتحول لسطر واحد.
+            // وبيتسجل الأول عشان ردّه يوصل قبل الأربع أجزاء: لو وصل بعدهم كان بيرسم الشاشة مرة
+            // تانية بعد الرسم اللي حط سطر «تم حذف ...» فيمسحه ويرجع سطر الأعداد.
+            // The codes are the first listener and never block drawing: the rules may refuse them now,
+            // so they become one line on the screen. It is registered first so its answer arrives
+            // before the four parts: arriving after them made the screen draw a second time, after the
+            // draw that put "deleted ..." up, and wiped it back to the counts line.
             b.watchAdminCodes { r ->
                 runOnUiThread {
+                    if (gen != loadGen) return@runOnUiThread
                     if (isFinishing || isDestroyed) return@runOnUiThread
                     r.fold({ snapCodes = it; codesError = null }, { codesError = AdminErrors.code(this, it) })
                     maybeRender()
                 }
-            }
+            },
+            b.watchAdminRequests { r -> onPart(gen, r, R.string.admin_part_requests) { snapRequests = it } },
+            b.watchAdminUsers { r -> onPart(gen, r, R.string.admin_part_users) { snapUsers = it } },
+            b.watchAdminSubmissions { r -> onPart(gen, r, R.string.admin_part_submissions) { snapSubs = it } },
+            b.watchAdminTeacherEmails { r -> onPart(gen, r, R.string.admin_part_teachers) { snapTeachers = it } }
         )
     }
 
@@ -183,8 +207,11 @@ class AdminActivity : BaseActivity() {
     }
 
     /** جزء وصل (أو فشل): بيتسجل، والرسم بيحصل لما الأربعة يوصلوا. / One part arrived or failed; drawing waits for all four. */
-    private fun <T> onPart(r: Result<T>, partName: Int, keep: (T) -> Unit) {
+    private fun <T> onPart(gen: Int, r: Result<T>, partName: Int, keep: (T) -> Unit) {
         runOnUiThread {
+            // ردّ من تحميل قديم بيتشال: الشاشة بتسمع على التحميل الأخير بس.
+            // An answer from an old load is dropped: the screen listens to the latest load only.
+            if (gen != loadGen) return@runOnUiThread
             if (isFinishing || isDestroyed) return@runOnUiThread
             reported++
             r.fold({ keep(it) }, { failedParts += getString(partName); lastError = it })

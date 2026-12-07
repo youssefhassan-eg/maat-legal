@@ -442,7 +442,10 @@ com.maat.legal.ui.Row("الدرس ٦١: حياة الدعوى\nقريبًا، غ
         // This student has passed the earlier lesson, so the lesson opens after signing in; the
         // test still proves that signing in from inside the lesson renders the lesson itself.
         unlock("u-t@x.com")
-        d.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).performClick()
+        // الدخول بزرار الشاشة نفسه: نافذة الدخول مالهاش زرار positive، الزرار اللي بيدخل جواها.
+        // Sign-in goes through the screen's own button: the sign-in window has no positive button,
+        // the button that signs in sits inside it.
+        root.findViewWithTag<Button>("auth_login_button").performClick()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
         assertTrue(a.has("lesson_title")); assertFalse(a.has("gate_heading")); assertTrue(a.has("exam_q_0"))
     }
@@ -456,7 +459,9 @@ com.maat.legal.ui.Row("الدرس ٦١: حياة الدعوى\nقريبًا، غ
         val root = d.window!!.decorView
         root.findViewWithTag<EditText>("auth_email").setText("new@x.com")
         root.findViewWithTag<EditText>("auth_password").setText("secret1")
-        d.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).performClick()
+        // نفس السبب: زرار الدخول اللي جوه النافذة، مش زرار positive مش موجود.
+        // Same reason: the login button inside the window, not a positive button that is not there.
+        root.findViewWithTag<Button>("auth_login_button").performClick()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
         // حساب جديد لسه ما عدّ اش اللي قبله: الشاشة بتقول مقفول وتعلنه، والامتحان ما بيفتحش.
         // A fresh account has not passed the earlier lesson: the screen says locked, announces it,

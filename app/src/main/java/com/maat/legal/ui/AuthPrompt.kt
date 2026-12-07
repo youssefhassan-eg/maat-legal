@@ -301,27 +301,29 @@ object AuthPrompt {
             .setPositiveButton(R.string.auth_reset_send, null)
             .setNegativeButton(R.string.auth_cancel, null)
             .create()
-        // الزرار بيتبدل بمعالجه عشان النافذة تفضل مفتوحة لو البريد ناقص، وتقفل لما يتبعت.
-        // The button gets its own handler so the window stays open when the address is missing, and
-        // closes once the link is sent.
-        dlg.setOnShowListener {
-            dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val to = box.text.toString().trim()
-                if (to.isEmpty() || !to.contains("@")) {
-                    say(activity, msg, activity.getString(R.string.auth_reset_need_email))
-                    return@setOnClickListener
-                }
-                SubmissionService.backend.sendPasswordReset(to) { r ->
-                    activity.runOnUiThread {
-                        r.fold(
-                            { say(activity, msg, activity.getString(R.string.auth_reset_sent, to)); dlg.dismiss() },
-                            { t -> say(activity, msg, AuthMessages.describe(activity, t)) }
-                        )
-                    }
+        // الزرار بياخد معالجه بعد ما النافذة تتعرض على طول، مش من onShow: النافذة بتتنفذ رسايلها في
+        // الطابور، فممكن الزرار يتضغط قبل ما المعالج يتحط فيقفل النافذة من غير ما يبعت حاجة. وهنا
+        // النافذة بتفضل مفتوحة لو البريد ناقص، وبتقفل لما يتبعت.
+        // The button takes its handler right after the window shows, not from onShow: the window's
+        // messages run through the queue, so the button can be pressed before the handler is in place
+        // and then close the window without sending anything. Here the window stays open when the
+        // address is missing, and closes once the link is sent.
+        dlg.show()
+        dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val to = box.text.toString().trim()
+            if (to.isEmpty() || !to.contains("@")) {
+                say(activity, msg, activity.getString(R.string.auth_reset_need_email))
+                return@setOnClickListener
+            }
+            SubmissionService.backend.sendPasswordReset(to) { r ->
+                activity.runOnUiThread {
+                    r.fold(
+                        { say(activity, msg, activity.getString(R.string.auth_reset_sent, to)); dlg.dismiss() },
+                        { t -> say(activity, msg, AuthMessages.describe(activity, t)) }
+                    )
                 }
             }
         }
-        dlg.show()
         box.requestFocus()
     }
 
