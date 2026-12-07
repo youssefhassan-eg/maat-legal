@@ -25,7 +25,7 @@ class RenderTest {
         c.getSharedPreferences("maat_account", android.content.Context.MODE_PRIVATE).edit()
             .putBoolean("admin_email_" + TEST_ADMIN_EMAIL, true).apply()
     }
-    private fun shot(a: Activity, name: String, fullScroll: Boolean) {
+    private fun assertShot(a: Activity, name: String, fullScroll: Boolean) {
         val decor = a.window.decorView
         val w = 1080
         var h = 2400
@@ -40,7 +40,7 @@ class RenderTest {
         decor.layout(0, 0, w, h)
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         decor.draw(Canvas(bmp))
-        java.io.FileOutputStream("/tmp/$name.png").use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        saveShot("$name", bmp)
     }
     private fun findScroll(v: View): ScrollView? {
         if (v is ScrollView) return v
@@ -49,8 +49,8 @@ class RenderTest {
     }
     @Test fun about() {
         val a = Robolectric.buildActivity(AboutActivity::class.java).setup().get()
-        shot(a, "about_top", false)
-        shot(a, "about_full", true)
+        assertShot(a, "about_top", false)
+        assertShot(a, "about_full", true)
     }
 
     private fun settle(ms: Long) {
@@ -68,7 +68,7 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
         val intent =com.maat.legal.ui.ArticleActivity.intent(androidx.test.core.app.ApplicationProvider.getApplicationContext(), a)
         val act =org.robolectric.Robolectric.buildActivity(com.maat.legal.ui.ArticleActivity::class.java, intent).setup().get()
         settle(1200)
-        shot(act, "article_screen", false)
+        assertShot(act, "article_screen", false)
         // One way out: the top bar's arrow, and no second close button at the bottom.
         val names = ArrayList<String>()
         fun walk(v: View) {
@@ -92,7 +92,7 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
         com.maat.legal.lessons.SubmissionService.backend = fb
         val act =org.robolectric.Robolectric.buildActivity(com.maat.legal.ui.AssignmentsActivity::class.java).setup().get()
         settle(1200)
-        shot(act, "assignments", true)
+        assertShot(act, "assignments", true)
         com.maat.legal.lessons.SubmissionService.backend =com.maat.legal.lessons.FirebaseSubmissionBackend()
         com.maat.legal.lessons.SubmissionService.onlineOverride = null
     }
@@ -125,7 +125,7 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
             .putExtra(com.maat.legal.ui.StudentFileActivity.EXTRA_EMAIL, "m@example.com")
         val act =org.robolectric.Robolectric.buildActivity(com.maat.legal.ui.StudentFileActivity::class.java, intent).setup().get()
         settle(1500)
-        shot(act, "student_file", true)
+        assertShot(act, "student_file", true)
         com.maat.legal.lessons.SubmissionService.backend =com.maat.legal.lessons.FirebaseSubmissionBackend()
     }
 
@@ -134,7 +134,7 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
 com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.getApplicationContext()).seedIfNeeded()
         val act =org.robolectric.Robolectric.buildActivity(com.maat.legal.ui.LecturesActivity::class.java).setup().get()
         settle(1500)
-        shot(act, "lectures", false)
+        assertShot(act, "lectures", false)
     }
 
     @Test fun memoEditor() {
@@ -143,7 +143,7 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
         val intent =com.maat.legal.ui.MemoEditorActivity.intent(androidx.test.core.app.ApplicationProvider.getApplicationContext(), "univ_exam_grievance")
         val act =org.robolectric.Robolectric.buildActivity(com.maat.legal.ui.MemoEditorActivity::class.java, intent).setup().get()
         settle(1500)
-        shot(act, "memo_editor", true)
+        assertShot(act, "memo_editor", true)
     }
 
     @Test fun smart() {
@@ -151,25 +151,25 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
 com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.getApplicationContext()).seedIfNeeded()
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         settle(3000)
-        shot(a, "home_search_empty", false)
+        assertShot(a, "home_search_empty", false)
         a.searchAsTypedForTest("المادة 14 قانون عقوبات")
         settle(4000)
-        shot(a, "home_search_results", false)
+        assertShot(a, "home_search_results", false)
         a.searchAsTypedForTest("ظظظظ")
         settle(2000)
-        shot(a, "home_search_none", false)
+        assertShot(a, "home_search_none", false)
         a.searchAsTypedForTest("حرامي سرق مني")
         settle(4000)
-        shot(a, "home_search_colloquial", false)
+        assertShot(a, "home_search_colloquial", false)
     }
     @Test fun mainScreen() {
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         settle(5000)
-        shot(a, "main", false)
+        assertShot(a, "main", false)
         // The menu as a person opens it: the current section carries the filled row.
         a.openMenu()
         settle(800)
-        shot(a, "drawer", false)
+        assertShot(a, "drawer", false)
     }
 
     @Test fun lessonsList() {
@@ -181,7 +181,7 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
         settle(4000)
         openMenuTab(a, "اللغة القانونية")
         settle(800)
-        shot(a, "lessons_list_top", false)
+        assertShot(a, "lessons_list_top", false)
         val frag = a.supportFragmentManager.findFragmentByTag("lessons") as com.maat.legal.ui.LegalLanguageFragment
         val decor = a.window.decorView
         val w = 1080
@@ -190,7 +190,7 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
         decor.layout(0, 0, w, tall)
         val bmp = Bitmap.createBitmap(w, tall, Bitmap.Config.ARGB_8888)
         decor.draw(Canvas(bmp))
-        java.io.FileOutputStream("/tmp/lessons_list_full.png").use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        saveShot("lessons_list_full", bmp)
         // The rows the screen actually built: a unit title is a heading with no tap, a lesson is one
         // tappable tile, and a closed lesson says so instead of opening.
         val rows = frag.renderedRows
@@ -231,7 +231,7 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
         decor.layout(0, 0, dw, decor.measuredHeight)
         val db = Bitmap.createBitmap(dw, decor.measuredHeight, Bitmap.Config.ARGB_8888)
         decor.draw(Canvas(db))
-        java.io.FileOutputStream("/tmp/signin_required.png").use { db.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        saveShot("signin_required", db)
         java.io.File("/tmp/signin_required.txt").writeText(
             "shown=true\n" +
                 (dlg.findViewById<android.widget.TextView> (android.R.id.title)?.text?.toString() ?: "") + "\n" +
@@ -249,7 +249,7 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
         org.junit.Assert.assertTrue("the teacher row is in the menu", menuHas(t, "لوحة المتابعة"))
         openMenuTab(t, "اللغة القانونية")
         settle(600)
-        shot(t, "lessons_teacher_unverified", false)
+        assertShot(t, "lessons_teacher_unverified", false)
         val tf = t.supportFragmentManager.findFragmentByTag("lessons") as com.maat.legal.ui.LegalLanguageFragment
         val tView = tf.view!!
         java.io.File("/tmp/lessons_teacher_unverified.txt").writeText(
@@ -267,7 +267,7 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
         org.junit.Assert.assertFalse("no teacher row for a student", menuHas(st, "لوحة المتابعة"))
         openMenuTab(st, "اللغة القانونية")
         settle(600)
-        shot(st, "lessons_student_profile", false)
+        assertShot(st, "lessons_student_profile", false)
         val sf = st.supportFragmentManager.findFragmentByTag("lessons") as com.maat.legal.ui.LegalLanguageFragment
         java.io.File("/tmp/lessons_student_profile.txt").writeText(
             "profile=" + sf.renderedProfile + "\n" +
@@ -297,22 +297,22 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
         // The back arrow now goes up one level at a time and leaves the tab only from the top level,
         // so "back to the sections list" means pressing back while a section or law is open.
         fun up() { var n = 0; while (!frag.isHidden && (fld(frag, "section") != null || fld(frag, "law") != null) && n++ < 4) { a.onBackPressedDispatcher.onBackPressed(); settle(1000) } }
-        shot(a, "sections", false)
+        assertShot(a, "sections", false)
         clickRow("القانون الجنائي")
-        shot(a, "criminal_laws", false)
+        assertShot(a, "criminal_laws", false)
         clickRow("الإجراءات الجنائية")
-        shot(a, "crimproc_articles", false)
+        assertShot(a, "crimproc_articles", false)
         up()
-        clickRow("القانون الجنائي"); clickRow("العقوبات"); shot(a, "penal_articles", false)
-        up(); clickRow("قانون العمل"); shot(a, "labour_laws", false)
-        clickRow("العمل"); shot(a, "labour_articles", false)
-        up(); clickRow("حقوق ذوي الهمم"); shot(a, "disability_laws", false)
-        clickRow("ذوي"); shot(a, "disability_articles", false)
-        up(); clickRow("التعليم العالي"); shot(a, "he_laws", false)
-        up(); clickRow("القانون الجنائي"); shot(a, "criminal_laws", false)
-        clickRow("الجديد"); shot(a, "crimproc174_law", false)
-        up(); clickRow("الأحوال الشخصية"); shot(a, "personal_laws", false)
-        clickRow("100 لسنة 1985"); shot(a, "law100_1985", false)
+        clickRow("القانون الجنائي"); clickRow("العقوبات"); assertShot(a, "penal_articles", false)
+        up(); clickRow("قانون العمل"); assertShot(a, "labour_laws", false)
+        clickRow("العمل"); assertShot(a, "labour_articles", false)
+        up(); clickRow("حقوق ذوي الهمم"); assertShot(a, "disability_laws", false)
+        clickRow("ذوي"); assertShot(a, "disability_articles", false)
+        up(); clickRow("التعليم العالي"); assertShot(a, "he_laws", false)
+        up(); clickRow("القانون الجنائي"); assertShot(a, "criminal_laws", false)
+        clickRow("الجديد"); assertShot(a, "crimproc174_law", false)
+        up(); clickRow("الأحوال الشخصية"); assertShot(a, "personal_laws", false)
+        clickRow("100 لسنة 1985"); assertShot(a, "law100_1985", false)
         val lw = db.searchArticles("7", "eg_labour_14_2025").firstOrNull { it.articleNumber =="7" }
             ?: error("missing eg_labour_14_2025 article 7")
         com.maat.legal.ui.ArticleActions.showArticle(a, lw); settle(500)
@@ -337,7 +337,7 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
         java.io.File("/tmp/dlg_110.txt").writeText(un.statusBlock() + un.bodyText.take(400) +"\n\n" + un.provenanceLines())
     }
 
-    private fun dialogShot(name: String): View {
+    private fun assertDialogShot(name: String): View {
         val d = org.robolectric.shadows.ShadowDialog.getLatestDialog()
             ?: throw AssertionError("no dialog is open for " + name)
         val decor = d.window!!.decorView
@@ -346,7 +346,7 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
         decor.layout(0, 0, w, decor.measuredHeight)
         val bmp = Bitmap.createBitmap(w, decor.measuredHeight, Bitmap.Config.ARGB_8888)
         decor.draw(Canvas(bmp))
-        java.io.FileOutputStream("/tmp/$name.png").use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        saveShot("$name", bmp)
         // full-length snapshot of the dialog body (the dialog window itself clips at its scroll area)
         val sv = decor.findViewWithTag<View>("amendment").parent.parent as android.widget.ScrollView
         val child = sv.getChildAt(0)
@@ -354,7 +354,7 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
         child.layout(0, 0, 900, child.measuredHeight)
         val b2 = Bitmap.createBitmap(900, child.measuredHeight, Bitmap.Config.ARGB_8888)
         val cv = Canvas(b2); cv.drawColor(android.graphics.Color.WHITE); child.draw(cv)
-        java.io.FileOutputStream("/tmp/${name}_full.png").use { b2.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        saveShot("${name}_full", b2)
         return decor
     }
 
@@ -379,7 +379,7 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
         // المادة بتتقرا بره الخيط الرئيسي، فالمهلة أطول شوية.
         // The article is read off the main thread, so the wait is a little longer.
         settle(1200)
-        shot(articleWith, "article_amended", true)
+        assertShot(articleWith, "article_amended", true)
         // الشاشة بقت Compose، فبنقرا الأجزاء اللي بترسمها بدل ما ندوّر على TextView.
         // The screen is Compose now, so we read the parts it draws instead of hunting a TextView.
         val amended = articleWith.renderedParts.firstOrNull { it.contains("سجل التعديل") }
@@ -392,7 +392,7 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
             com.maat.legal.ui.ArticleActivity.intent(a, without)
         ).setup().get()
         settle(1200)
-        shot(articleWithout, "article_unamended", true)
+        assertShot(articleWithout, "article_unamended", true)
         val unamended = articleWithout.renderedParts.firstOrNull { it.contains("تاريخ التعديل غير موثق.") }
         org.junit.Assert.assertNotNull("an article with no recorded amendment must say so", unamended)
         org.junit.Assert.assertTrue(without.toCitation().contains("تاريخ التعديل غير موثق."))
@@ -408,18 +408,18 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
         com.maat.legal.lessons.SubmissionService.backend = fb
         fun lesson() = Robolectric.buildActivity(com.maat.legal.ui.LessonActivity::class.java, android.content.Intent(ctx, com.maat.legal.ui.LessonActivity::class.java).putExtra("lesson_id", "ll-01-legal-language").putExtra(com.maat.legal.ui.LessonActivity.EXTRA_EXAM, true)).setup().get()
         val g = lesson()
-        shot(g, "lesson_gate", false)
+        assertShot(g, "lesson_gate", false)
         fb.user = com.maat.legal.lessons.SignedInUser("render-uid", "student@example.com")
         val a = lesson()
         fun find(t: String) = a.window.decorView.findViewWithTag<View>(t)
         find("exam_o_0_1").performClick()
         find("exam_o_1_0").performClick()
         settle(200)
-        shot(a, "exam_mid_full", true)
+        assertShot(a, "exam_mid_full", true)
         for (i in 2 until 10) find("exam_o_${i}_0").performClick()
         find("exam_finish").performClick()
         settle(300)
-        shot(a, "exam_summary_full", true)
+        assertShot(a, "exam_summary_full", true)
     }
 
     /** The menu row with this label, as the screen builds it. */
@@ -452,10 +452,10 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
         settle(2500)
         openMenuTab(a, "المحفوظات")
         settle(1500)
-        shot(a, "favorites_screen", false)
+        assertShot(a, "favorites_screen", false)
         openMenuTab(a, "منشئ المذكرات")
         settle(1500)
-        shot(a, "memos_screen", false)
+        assertShot(a, "memos_screen", false)
     }
 
     @Test fun lessonReader() {
@@ -473,8 +473,8 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
         ).putExtra(com.maat.legal.ui.LessonActivity.EXTRA_LESSON_ID, "ll-01-legal-language")
         val a =org.robolectric.Robolectric.buildActivity(com.maat.legal.ui.LessonActivity::class.java, i).setup().get()
         settle(1500)
-        shot(a, "lesson_reader", false)
-        shot(a, "lesson_reader_full", true)
+        assertShot(a, "lesson_reader", false)
+        assertShot(a, "lesson_reader_full", true)
         a.finish()
     }
 
@@ -483,7 +483,7 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
         // Settings: the section list, then the look section that holds the theme and the font size.com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.getApplicationContext()).seedIfNeeded()
         val a =org.robolectric.Robolectric.buildActivity(com.maat.legal.ui.SettingsActivity::class.java).setup().get()
         settle(1500)
-        shot(a, "settings_menu", true)
+        assertShot(a, "settings_menu", true)
         a.finish()
     }
 
@@ -501,7 +501,7 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
             .putExtra(com.maat.legal.ui.LecturePlayerActivity.EXTRA_DURATION, 900)
         val a =org.robolectric.Robolectric.buildActivity(com.maat.legal.ui.LecturePlayerActivity::class.java, i).setup().get()
         settle(1200)
-        shot(a, "lecture_player", false)
+        assertShot(a, "lecture_player", false)
         a.finish()
     }
 
@@ -513,7 +513,7 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
             com.maat.legal.lessons.SignedInUser("t1", TEST_ADMIN_EMAIL).let { FakeBackend(it) }
         val a =org.robolectric.Robolectric.buildActivity(com.maat.legal.ui.RecorderActivity::class.java).setup().get()
         settle(1200)
-        shot(a, "recorder_screen", true)
+        assertShot(a, "recorder_screen", true)
         a.finish()
     }
     @Test fun profileShot() {
@@ -524,7 +524,7 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
             com.maat.legal.lessons.SignedInUser("u1", "s@example.com").let { FakeBackend(it).apply { verified = false } }
         val a =org.robolectric.Robolectric.buildActivity(com.maat.legal.ui.ProfileActivity::class.java).setup ().get()
         settle(1200)
-        shot(a, "profile_screen", true)
+        assertShot(a, "profile_screen", true)
         a.finish()
     }
 
@@ -538,7 +538,7 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
             com.maat.legal.lessons.SignedInUser("t1", TEST_ADMIN_EMAIL, "يوسف").let { FakeBackend(it) }
         val a =org.robolectric.Robolectric.buildActivity(com.maat.legal.ui.NewAssignmentActivity::class.java) .setup().get()
         settle(1200)
-        shot(a, "new_assignment", true)
+        assertShot(a, "new_assignment", true)
         a.finish()
     }
 
@@ -552,11 +552,11 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
         prefs.edit().putString("language", "en").commit()
         val a =org.robolectric.Robolectric.buildActivity(com.maat.legal.MainActivity::class.java).setup().get ()
         settle(1200)
-        shot(a, "home_en", true)
+        assertShot(a, "home_en", true)
         a.finish()
         val s2 =org.robolectric.Robolectric.buildActivity(com.maat.legal.ui.SettingsActivity::class.java).setup().get()
         settle(1000)
-        shot(s2, "settings_en", true)
+        assertShot(s2, "settings_en", true)
         s2.finish()
         prefs.edit().putString("language", "ar").commit()
     }
@@ -581,11 +581,11 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
         com.maat.legal.lessons.SubmissionService.backend = fake
         val a =org.robolectric.Robolectric.buildActivity(com.maat.legal.ui.MessagesActivity::class.java).setup().get()
         settle(1200)
-        shot(a, "messages_list", true)
+        assertShot(a, "messages_list", true)
         a.actions.onOpen("m1")
         a.uiState.reply = "أكيد، بكرا نشرحها تاني"
         settle(800)
-        shot(a, "messages_thread", true)
+        assertShot(a, "messages_thread", true)
         a.finish()
     }
 
@@ -599,7 +599,7 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
 "s@example.com", "منى"))
         val a =org.robolectric.Robolectric.buildActivity(com.maat.legal.ui.NotificationsActivity::class.java) .setup().get()
         settle(1200)
-        shot(a, "notifications", true)
+        assertShot(a, "notifications", true)
         a.finish()
     }
 
@@ -639,7 +639,7 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
         com.maat.legal.lessons.SubmissionService.backend = fake
         val a =org.robolectric.Robolectric.buildActivity(com.maat.legal.ui.ContactsActivity::class.java).setup().get()
         settle(1200)
-        shot(a, "contacts", true)
+        assertShot(a, "contacts", true)
         a.finish()
     }
 
@@ -648,7 +648,7 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
         settle(2500)
         openMenuTab(a, "السوابق القضائية")
         settle(1500)
-        shot(a, "cases_list", false)
+        assertShot(a, "cases_list", false)
         val frag = a.supportFragmentManager.fragments
             .filterIsInstance<com.maat.legal.ui.CasesFragment>().first()
         // The list is drawn in Compose; rows are opened through the same action the drawn row runs.
@@ -673,7 +673,7 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
             dv.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
             dv.layout(0, 0, w, h)
             dv.draw(canvas)
-            java.io.FileOutputStream("/tmp/case_sheet.png").use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            saveShot("case_sheet", bmp)
         }
         val dlg = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog()
         val msg = dlg?.findViewById<android.widget.TextView> (android.R.id.message)?.text?.toString() ?: "NO_DIALOG"
