@@ -3,13 +3,11 @@ package com.maat.legal.ui
 import android.os.Bundle
 import androidx.appcompat.app.AlertDialog
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.maat.legal.ui.compose.AdminScreen
 import com.maat.legal.ui.compose.AdminSection
 import com.maat.legal.ui.compose.AssignAction
 import com.maat.legal.ui.compose.AssignCard
-import com.maat.legal.ui.compose.MaatTheme
 import com.maat.legal.R
 import com.maat.legal.lessons.Accounts
 import com.maat.legal.lessons.SubmissionRow
@@ -39,20 +37,9 @@ class AdminActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(ComposeView(this).apply {
-
-setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-            setContent {
-                MaatTheme {
-                    AdminScreen(
-                        note = note.value,
-                        status = status.value,
-                        topActions = topActions.value,
-                        sections = sections.value
-                    )
-                }
-            }
-        })
+        // الشاشة على مضيف كومبوز واحد: الخلفية والشريط والمحتوى في تركيب واحد.
+        // The screen is on one Compose host: backdrop, bar and content in a single composition.
+        setScreenContent { AdminScreen( note = note.value, status = status.value, topActions = topActions.value, sections = sections.value ) }
         title = getString(R.string.admin_heading)
         val user = SubmissionService.backend.currentUser()
         if (!Accounts.isAdmin(this, user?.uid)) {

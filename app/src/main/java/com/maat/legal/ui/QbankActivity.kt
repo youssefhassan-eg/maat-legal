@@ -2,9 +2,7 @@ package com.maat.legal.ui
 
 import android.os.Bundle
 import android.widget.Toast
-import androidx.compose.ui.platform.ComposeView
 import com.maat.legal.R
-import com.maat.legal.ui.compose.MaatTheme
 import com.maat.legal.ui.compose.QbankRow
 import com.maat.legal.ui.compose.QbankScreen
 import com.maat.legal.ui.compose.QbankUiState
@@ -55,9 +53,9 @@ class QbankActivity : BaseActivity() {
             emptyLine = getString(R.string.qbank_empty)
         )
         actions = Actions()
-        setContentView(ComposeView(this).also { view ->
-            view.setContent { MaatTheme { QbankScreen(uiState, actions) } }
-        })
+        // الشاشة على مضيف كومبوز واحد: الخلفية والشريط والمحتوى في تركيب واحد.
+        // The screen is on one Compose host: backdrop, bar and content in a single composition.
+        setScreenContent { QbankScreen(uiState, actions) }
         render("")
         // الفهرس وأسماء القوانين بيتقروا بره الخيط الرئيسي، والشاشة بتترسم فاضية وبعدين تتملى.
         // The index and the law titles are read off the main thread; the screen draws empty first

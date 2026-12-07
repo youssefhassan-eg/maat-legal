@@ -1,7 +1,6 @@
 package com.maat.legal.ui
 
 import android.os.Bundle
-import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.lifecycleScope
 import com.maat.legal.R
 import com.maat.legal.ai.AiAnswerer
@@ -17,7 +16,6 @@ import com.maat.legal.lessons.failureCode
 import com.maat.legal.ui.compose.AiChatActions
 import com.maat.legal.ui.compose.AiChatScreen
 import com.maat.legal.ui.compose.AiChatUiState
-import com.maat.legal.ui.compose.MaatTheme
 import com.maat.legal.util.AccessibilityHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -61,9 +59,9 @@ class AiChatActivity : BaseActivity() {
             limitLine = getString(R.string.ai_limit_done)
         )
         actions = Actions()
-        setContentView(ComposeView(this).also { view ->
-            view.setContent { MaatTheme { AiChatScreen(uiState, actions) } }
-        })
+        // الشاشة على مضيف كومبوز واحد: الخلفية والشريط والمحتوى في تركيب واحد.
+        // The screen is on one Compose host: backdrop, bar and content in a single composition.
+        setScreenContent { AiChatScreen(uiState, actions) }
         val uid = SubmissionService.backend.currentUser()?.uid
         if (uid == null) { uiState.status = getString(R.string.msg_signed_out); return }
         AiUsage.read(uid) { used, allowed ->

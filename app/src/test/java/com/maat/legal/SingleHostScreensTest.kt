@@ -94,4 +94,14 @@ class SingleHostScreensTest {
     @Test fun contactsIsOnOneHost() = withScreen<com.maat.legal.ui.ContactsActivity> { rule -> assertOneHost(rule) }
 
     @Test fun messagesIsOnOneHost() = withScreen<com.maat.legal.ui.MessagesActivity> { rule -> assertOneHost(rule) }
+
+    @Test fun qbankIsOnOneHost() = withScreen<com.maat.legal.ui.QbankActivity> { rule -> assertOneHost(rule) }
+
+    /** شاشة الإدارة بتفتح لدور الأدمن، فالدور بيتحط قبل ما الشاشة تفتح. */
+    /** The admin screen opens for the admin role, so the role is set before the screen opens. */
+    @Test fun adminIsOnOneHost() {
+        ctx.getSharedPreferences("maat_account", Context.MODE_PRIVATE).edit()
+            .putBoolean("admin_email_" + TEST_ADMIN_EMAIL, true).apply()
+        withScreen<com.maat.legal.ui.AdminActivity> { rule -> assertOneHost(rule) }
+    }
 }
