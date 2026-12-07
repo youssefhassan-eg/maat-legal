@@ -2,6 +2,7 @@ package com.maat.legal.data
 
 import android.content.ContentValues
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
 import com.maat.legal.model.LawArticle
 import com.maat.legal.model.SavedMemo
 
