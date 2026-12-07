@@ -244,7 +244,10 @@ fun ContactsScreen(state: ContactsUiState, actions: ContactsActions) {
                     p,
                     "contact_friend_$i",
                     actionLabel = state.messageLabel,
-                    actionTag = "contact_message_$i",
+                    // وسم مختلف عن صفوف النتائج: الوسم الواحد ما يتكررش في الشجرة مرتين.
+                    // A tag of its own, apart from the results rows: one tag never appears twice in
+                    // the tree.
+                    actionTag = "contact_friend_message_$i",
                     onAction = { actions.onMessage(p.uid) }
                 )
             }

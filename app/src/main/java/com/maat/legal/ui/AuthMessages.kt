@@ -22,6 +22,21 @@ object AuthMessages {
         else -> t.javaClass.simpleName
     }
 
+    /**
+     * الأكواد التلاتة دي فايربيس بترجعها لنفس الحالة: كلمة مرور غلط، أو حساب معمول بجوجل مفيش له
+     * كلمة. السطر بيسمّي الحالة مرة واحدة بالكود القانوني، فالمستخدم بيشوف سطر واحد مش تلاتة.
+     *
+     * These three codes come back for one situation: a wrong password, or a Google account with no
+     * password. The line names the situation once, by its canonical code, so the user sees one line
+     * rather than three.
+     */
+    private fun canonical(code: String): String {
+        val c = code.uppercase()
+        val same = c.contains("WRONG_PASSWORD") || c.contains("INVALID_CREDENTIAL") ||
+            c.contains("INVALID_LOGIN_CREDENTIALS")
+        return if (same) "ERROR_WRONG_PASSWORD" else code
+    }
+
     fun describe(activity: Context, t: Throwable): String {
         // نفس السطر بيتسجل من مسار الدخول كمان، والحارس جوه بيمنع التكرار.
         // The same line is recorded from the sign-in path too; the guard inside stops a repeat.
@@ -32,7 +47,8 @@ object AuthMessages {
         // الخطأ العام مش بيقول حاجة، فبنضيف نص الاستثناء نفسه جنب الكود.
         // The generic line says nothing, so the exception's own message is added next to the code.
         val detail = if (res == R.string.auth_failed) t.message?.take(120)?.trim().orEmpty() else ""
-        return if (detail.isEmpty()) "$base ($c)" else "$base ($c: $detail)"
+        val shown = canonical(c)
+        return if (detail.isEmpty()) "$base ($shown)" else "$base ($shown: $detail)"
     }
 
     /**

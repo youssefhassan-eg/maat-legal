@@ -67,6 +67,20 @@ open class BaseActivity : AppCompatActivity() {
         // The bottom navigation bar takes the app's background colour instead of the default grey,
         // and the screen runs under the system bars (edge-to-edge) as the file asks; the margins come
         // from the insets listener every screen already installs.
+        applyWindowChrome()
+    }
+
+    /**
+     * شريط التنقل السفلي: لون خلفية التطبيق، وبلا طبقة رمادية فوقه، وأيقونات على حسب الوضع،
+     * والواجهة بتمتد تحت أشرطة النظام. بيتنادى عند الفتح وعند كل رجوع للشاشة، لأن النظام بيرجّع
+     * إعداداته الافتراضية في حالات (إعادة بناء الشاشة، تغيير الوضع، رجوع من شاشة تانية).
+     *
+     * The bottom navigation bar: the app's background colour, no grey scrim over it, icons that suit
+     * the mode, and the screen running under the system bars. It is applied on open and on every
+     * return to the screen, because the platform restores its defaults in some cases (a rebuild, a
+     * mode change, coming back from another screen).
+     */
+    private fun applyWindowChrome() {
         androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
         window.navigationBarColor = Tiles.color(this, R.attr.maatBg)
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
@@ -93,6 +107,7 @@ open class BaseActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        applyWindowChrome()
         if (appliedSignature != ThemeManager.signature(this)) return recreate()
         // لو اللغة اتغيرت والشاشة دي رجعت للمقدمة، بتتعاد باللغة الجديدة.
         // When the language changed and this screen is back in front, it reopens in the new one.
