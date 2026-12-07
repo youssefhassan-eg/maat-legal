@@ -96,6 +96,25 @@ class SeedUpgradeTest {
         prefs.contentDataVersion = contentVersion
     }
 
+    /**
+     * حقائق الملف اللي الزرع بيتعامل معاه: المسار الفعلي، وإصدار المخطط، وهل جدول favorites موجود،
+     * وكام صف فيه. الرسالة بتتحط جوه التأكيدات عشان أي فشل يقول مكان الضياع بالظبط.
+     *
+     * The facts about the file the seed is working on: the real path, the schema version, whether the
+     * favourites table exists, and how many rows it holds. The string goes into the assertions so any
+     * failure says exactly where the row was lost.
+     */
+    private fun fileFacts(label: String): String {
+        val expected = ctx.getDatabasePath(LegalDatabaseHelper.DB_NAME).path
+        val db = LegalDatabaseHelper.getInstance(ctx)
+        val raw = db.readableDatabase
+        val version = raw.rawQuery("PRAGMA user_version", null).use { c -> if (c.moveToFirst()) c.getInt(0) else -1 }
+        val table = raw.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='favorites'", null).use { c -> c.count }
+        val rows = db.countFavoriteRows()
+        return "$label: path=${raw.path} expected=$expected samePath=${raw.path == expected} " +
+            "user_version=$version favoritesTable=$table favoritesRows=$rows"
+    }
+
     private fun assertHealthyAfterSeed() {
         val db = LegalDatabaseHelper.getInstance(ctx)
         val laws = db.getLaws()
@@ -119,7 +138,7 @@ class SeedUpgradeTest {
         assertTrue(a1.text.contains("جمهورية مصر العربية"))
         // صف المفضلة الأول، وبعدين الـjoin: الرسالتين بيفرّقوا بين ضياع الصف وضياع الربط.
         // The favourite row first, then the join: the two messages tell a lost row from a lost link.
-        assertEquals("the favourite row survived the upgrade and the seed", 1, db.countFavoriteRows())
+        assertEquals("the favourite row survived the upgrade and the seed\n" + fileFacts("in assertHealthyAfterSeed"), 1, db.countFavoriteRows())
         // المفتاح اللي في الصف زي ما الزرع بيكتبه بالظبط، وإلا الـjoin هو اللي بيرمي الصف.
         // The key in the row is exactly what the seed writes; otherwise the join is what drops it.
         val key = db.readableDatabase.rawQuery("SELECT law_id, article_number FROM favorites", null).use { c ->
@@ -133,13 +152,23 @@ class SeedUpgradeTest {
 
     @Test fun oldBuildWithOlderContentVersionReseeds() {
         installOldBuild(contentVersion = 2)
+        // بعد installOldBuild مباشرة: الفتح هنا هو اللي بيشغّل onUpgrade، فالحقائق دي بتقول
+        // هل الصف ضاع في الترقية نفسها.
+        // Straight after installOldBuild: opening here is what runs onUpgrade, so these facts say
+        // whether the row was lost in the upgrade itself.
+        val before = fileFacts("after installOldBuild")
         AssetJsonLoader(ctx).seedIfNeeded()
+        val after = fileFacts("after seed")
+        assertEquals("the favourite row is gone\n$before\n$after", 1, LegalDatabaseHelper.getInstance(ctx).countFavoriteRows())
         assertHealthyAfterSeed()
     }
 
     @Test fun oldBuildWithStaleContentVersionAndEmptyTablesStillSeeds() {
         installOldBuild(contentVersion = LegalDatabaseHelper.CONTENT_VERSION)
+        val before = fileFacts("after installOldBuild")
         AssetJsonLoader(ctx).seedIfNeeded() // tables are dropped by onUpgrade, guard must reseed
+        val after = fileFacts("after seed")
+        assertEquals("the favourite row is gone\n$before\n$after", 1, LegalDatabaseHelper.getInstance(ctx).countFavoriteRows())
         assertHealthyAfterSeed()
     }
 
