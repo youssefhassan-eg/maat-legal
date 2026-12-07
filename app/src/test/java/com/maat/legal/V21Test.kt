@@ -4,6 +4,7 @@ import android.content.Context
 import android.view.View
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
+import com.maat.legal.lessons.AccountState
 import com.maat.legal.lessons.FirebaseSubmissionBackend
 import com.maat.legal.lessons.SignedInUser
 import com.maat.legal.lessons.StudentProfile
@@ -39,6 +40,15 @@ class V21Test {
 
     private fun open(user: SignedInUser?, verified: Boolean = true): ProfileActivity {
         val fb = FakeBackend(user); fb.verified = verified
+        // الاسم والبريد بقوا بيتقروا من مستند الحساب، فالكاش بيرجع نفس المستند اللي الباك إند الحقيقي
+        // بيرجعه للحساب ده.
+        // The name and the address come from the account document now, so the fake returns the
+        // document the real backend would return for this account.
+        fb.accountState = AccountState(
+            false, false, null,
+            name = user?.name.orEmpty(),
+            email = user?.email.orEmpty()
+        )
         SubmissionService.backend = fb
         return Robolectric.buildActivity(ProfileActivity::class.java).setup().get()
     }
