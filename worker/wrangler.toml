@@ -1,0 +1,33 @@
+# ماعت — الـWorker الواحد: المساعد المنشور + مسارات المكالمات فوقه.
+# Maat's single Worker: the published assistant plus the call routes on top of it.
+#
+# النشر: من الفولدر ده، `wrangler deploy`. الأسرار بتتحط مرة واحدة بـ`wrangler secret put <الاسم>`،
+# ومابتدخلش الملف ده.
+# Deploy: from this folder, `wrangler deploy`. Secrets are set once with `wrangler secret put <name>`
+# and never live in this file.
+
+name = "maat-assistant"
+main = "router.js"
+compatibility_date = "2026-12-01"
+
+# حساب الدكتور يوسف. / Dr. Yousef's account.
+account_id = "f4084e91642e9484ad25c1e592e03959"
+
+# نفس الـnamespace اللي المساعد بيستخدمه: حدود الأسئلة وحدود المكالمات، كل واحد بمفتاحه.
+# The same namespace the assistant uses: question limits and call limits, each under its own key.
+[[kv_namespaces]]
+binding = "RATE"
+id = "3283cfbfca3f422c9c3506747414ed61"
+
+[vars]
+# المساعد (زي ما هو منشور دلوقتي). / The assistant, as deployed today.
+MODEL = "gemini-3.5-flash-lite"
+HOURLY_LIMIT = "20"
+# المكالمات: حد البدء والـTURN في الساعة للشخص الواحد. / Calls: hourly start/TURN limit per person.
+CALL_HOURLY_LIMIT = "30"
+
+# الأسرار المطلوبة (مش في الملف ده): / Required secrets (not in this file):
+#   GEMINI_API_KEY          — المساعد / the assistant
+#   TURN_KEY_ID             — مفتاح TURN من كلاودفلير / the Cloudflare TURN key id
+#   TURN_KEY_API_TOKEN      — سر مفتاح TURN / the TURN key secret
+#   FIREBASE_SERVICE_ACCOUNT — JSON حساب الخدمة (FCM + Firestore) / the service-account JSON
