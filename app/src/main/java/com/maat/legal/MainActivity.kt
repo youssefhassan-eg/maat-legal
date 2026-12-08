@@ -109,6 +109,9 @@ class MainActivity : BaseActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         title = getString(R.string.app_name)
+        // توكن الجهاز: الـWorker بيبعت المكالمة الجاية للجهاز ده بالظبط، فبيتكتب كل مرة التطبيق يفتح.
+        // The device token: the Worker rings this exact phone, so it is written every time the app opens.
+        com.maat.legal.calls.DeviceTokens.sync(applicationContext)
         // Every launch and every return opens on the home question, never where the person left off.
         current = HOME
         // الخلفية: تدرّج الصفحة من السمة، مرة واحدة لكل الشاشات اللي جوه التطبيق.
