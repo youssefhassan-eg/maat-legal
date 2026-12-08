@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Icon
@@ -41,12 +41,14 @@ import androidx.compose.ui.unit.sp
 
 import com.maat.legal.R
 
-/** سؤال من الفهرس: صيغته، والمادة اللي بيشير لها، وعنوان قانونها. */
+/** سؤال من الفهرس: صيغته، والمادة اللي بيشير لها، وعنوان قانونها، وشرحه المبسط. */
 data class QbankRow(
     val question: String,
     val lawId: String,
     val number: String,
-    val lawTitle: String
+    val lawTitle: String,
+    /** الشرح المبسط؛ فاضي يعني مفيش سطر شرح في الكارت. / The short explanation; empty means no line. */
+    val explanation: String = ""
 )
 
 /**
@@ -60,7 +62,9 @@ class QbankUiState(
     /** النص النائب جوه الحقل الظاهر. / The placeholder inside the visible field. */
     val fieldHint: String,
     countLine: String,
-    val emptyLine: String
+    val emptyLine: String,
+    /** تسمية سطر الشرح في الكارت. / The label above the explanation in the card. */
+    val explanationLabel: String = ""
 ) {
     var hint by mutableStateOf(hint)
     var query by mutableStateOf("")
@@ -157,8 +161,15 @@ fun QbankScreen(state: QbankUiState, actions: QbankActions) {
                     )
                 }
             }
-            items(state.rows) { row ->
-                val spoken = row.question + ". " + row.lawTitle + ". " + state.heading
+            itemsIndexed(state.rows) { i, row ->
+                // الشرح جزء من نفس الوصف، فالكارت بيتقري كوحدة واحدة: السؤال، وبعده الشرح كامل،
+                // وبعده اسم القانون. مفيش `take` ولا سطر مقصوص: اللي في الفهرس بيتقري لآخره.
+                // The explanation is part of the same description, so the card reads as one unit: the
+                // question, then the whole explanation, then the law's name. Nothing is cut with
+                // `take`: what the index holds is read to the end.
+                val spoken = row.question + ". " +
+                    (if (row.explanation.isNotBlank()) state.explanationLabel + ". " + row.explanation + ". " else "") +
+                    row.lawTitle + ". " + state.heading
                 MaatCard(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -167,8 +178,29 @@ fun QbankScreen(state: QbankUiState, actions: QbankActions) {
                             contentDescription = spoken
                             role = Role.Button
                         }
+                        .testTag("qbank_row_" + i)
                 ) {
                     Text(row.question, color = c.text, fontSize = 17.sp)
+                    // سطر الشرح تحت السؤال، وفوقه تسميته. لو المدخل ملوش شرح، مفيش تسمية ولا سطر،
+                    // والكارت بيفضل زي ما كان.
+                    // The explanation sits under the question, with its label above it. A row with no
+                    // explanation gets neither, and the card stays as it was.
+                    if (row.explanation.isNotBlank()) {
+                        Text(
+                            text = state.explanationLabel,
+                            color = c.heading,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(top = 6.dp)
+                        )
+                        Text(
+                            text = row.explanation,
+                            color = c.text,
+                            fontSize = 15.sp,
+                            lineHeight = 23.sp,
+                            modifier = Modifier.padding(top = 2.dp)
+                        )
+                    }
                     Text(
                         text = row.lawTitle + " · " + row.number,
                         color = c.heading,
