@@ -14,6 +14,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import com.maat.legal.R
 import com.maat.legal.util.AccessibilityHelper
+import com.maat.legal.util.dp
 import com.maat.legal.util.toArabicDigitsOf
 import java.io.File
 
@@ -181,8 +182,6 @@ class LecturePlayerActivity : BaseActivity() {
             }
         }
     }
-
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
     /**
      * الثيم الكحلي (كحلي وداكن): زرار التشغيل بيتقلب أزرق 7FA6DA برمز 152B4E. الفاتح والذهبي

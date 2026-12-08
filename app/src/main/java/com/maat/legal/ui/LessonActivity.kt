@@ -25,6 +25,7 @@ import com.maat.legal.R
 import com.maat.legal.databinding.ActivityLessonBinding
 import com.maat.legal.lessons.*
 import com.maat.legal.util.AccessibilityHelper
+import com.maat.legal.util.dp
 import com.maat.legal.util.toArabicDigitsOf
 import org.json.JSONObject
 
@@ -103,8 +104,6 @@ class LessonActivity : BaseActivity() {
     // ------------------------------------------------------------- building
 
     private enum class TextStyle { HEADING, SUB_HEADING, BODY, SECONDARY }
-
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
     private fun makeText(text: String, style: TextStyle, live: Boolean = false): TextView {
         // Every kind of text has its own tile: a big title with a line under it, a gold sub-title,

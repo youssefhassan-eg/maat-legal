@@ -12,6 +12,7 @@ import com.maat.legal.lessons.Lecture
 import com.maat.legal.lessons.LectureStore
 import com.maat.legal.lessons.SubmissionService
 import com.maat.legal.lessons.failureCode
+import com.maat.legal.util.dp
 import com.maat.legal.util.toArabicDigitsOf
 
 /**
@@ -62,8 +63,6 @@ class LecturesActivity : BaseActivity() {
     private fun act(l: Lecture) {
         if (store.isDownloaded(l)) openPlayer(l) else download(l)
     }
-
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
     /** السطر اللي بيتقال لوحده: بيتغير في الشاشة وفي سطر الحالة اللي قارئ الشاشة بيعلنه. */
     /** The spoken status line: it changes on screen and in the live line the reader announces. */
