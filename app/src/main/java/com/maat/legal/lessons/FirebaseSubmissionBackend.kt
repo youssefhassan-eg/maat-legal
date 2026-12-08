@@ -458,7 +458,15 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
      * الكود بيتقري بالحروف الكبيرة والمسافات بتتشال، عشان اللي بيتكتب بالإيد أو بيتقال بصوت يعدي.
      * A code is read in capitals with the spaces removed, so one typed by hand or read out loud works.
      */
-    internal fun cleanCode(code: String): String = code.trim().uppercase().replace(" ", "")
+    internal fun cleanCode(code: String): String {
+        val tight = code.trim().uppercase().replace(" ", "")
+        // الكلمة اللي في آخر الكود بترجع لشكلها القياسي الصغير، عشان مفتاح المستند يبقى واحد مهما
+        // كتبها اللي بيكتب بحروف كبيرة ولا صغيرة.
+        // The word at the end of the code goes back to its canonical small form, so the document key is
+        // one whatever case the person typing used.
+        val suffix = AccessCode.suffixOf(tight)
+        return if (suffix.isEmpty()) tight else AccessCode.digitsOf(tight) + suffix
+    }
 
     /**
      * كود الطالب ١٤ رقم بالظبط، أرقام بس: ٣ كود الجامعة، و٤ سنة الإصدار، و٧ عشوائية.
@@ -470,7 +478,24 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
         university: String = "",
         year: Int = currentYear(),
         random: java.util.Random = java.security.SecureRandom()
-    ): String {
+    ): String = digitsFor(university, year, random) + AccessCode.TYPE_STUDENT
+
+    /**
+     * كود الخريج: نفس الأربعتاشر رقم، وبعدهم كلمة graduate. الخريج مش مربوط بجامعة، فأرقامه بتاخد
+     * كود «غير ذلك» زي ما كانت.
+     *
+     * A graduate's code: the same fourteen digits, then the word graduate. A graduate is not tied to a
+     * university, so the digits take the "other" code the way they did.
+     */
+    internal fun newGraduateCode(
+        university: String = "",
+        year: Int = currentYear(),
+        random: java.util.Random = java.security.SecureRandom()
+    ): String = digitsFor(university, year, random) + AccessCode.TYPE_GRADUATE
+
+    /** الأربعتاشر رقم اللي قبل كلمة النوع: ٣ كود الجامعة، و٤ سنة الإصدار، و٧ عشوائية. */
+    /** The fourteen digits before the type word: three for the university, four for the year, seven random. */
+    internal fun digitsFor(university: String, year: Int, random: java.util.Random): String {
         val sb = StringBuilder(14)
         sb.append(com.maat.legal.data.Universities.codeOf(university))
         sb.append(year.toString().padStart(4, '0'))
@@ -489,7 +514,11 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
     internal fun newTeacherCode(
         year: Int = currentYear(),
         random: java.util.Random = java.security.SecureRandom()
-    ): String {
+    ): String = teacherDigitsFor(year, random) + AccessCode.TYPE_TEACHER
+
+    /** الأربعتاشر رقم بتاعة المدرّس: ٦٠٠، وسنة الإصدار، و٧ عشوائية. */
+    /** A teacher's fourteen digits: 600, the issue year, and seven random ones. */
+    internal fun teacherDigitsFor(year: Int, random: java.util.Random): String {
         val sb = StringBuilder(14)
         sb.append(AccessCode.TEACHER_PREFIX)
         sb.append(year.toString().padStart(4, '0'))
@@ -510,7 +539,11 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
             wanted.forEach { t ->
                 // كود المدرّس بيتولّد ببادئته هو، ومش بيدخل في بادئات الجامعات.
                 // A teacher's code is generated with its own prefix, never with a university's.
-                val code = if (t.type == AccessCode.TYPE_TEACHER) newTeacherCode() else newCode(t.university)
+                val code = when (t.type) {
+                    AccessCode.TYPE_TEACHER -> newTeacherCode()
+                    AccessCode.TYPE_GRADUATE -> newGraduateCode(t.university)
+                    else -> newCode(t.university)
+                }
                 val data = HashMap<String, Any>()
                 data["code"] = code
                 data["type"] = t.type
@@ -551,7 +584,7 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
     override fun adminFindByCode(code: String, done: (Result<UserRow>) -> Unit) {
         try {
             val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
-            val keys = codeKeys(code)
+            val keys = codeCandidates(code) ?: return done(Result.failure(IllegalStateException(AccessCode.BAD_CODE)))
             if (keys.isEmpty()) return done(Result.failure(IllegalStateException(AccessCode.NOT_FOUND)))
             // الفهرس بيدي الإيميل، وبعده الطالب من users. الشكلين (بالشُرَط ومن غيرها) بيتجربوا.
             // The index gives the address, then the student comes from users. Both forms are tried.
@@ -604,26 +637,56 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
             val u = auth()?.currentUser ?: return done(Result.failure(IllegalStateException("no user")))
             val clean = cleanCode(code)
             if (clean.isBlank()) return done(Result.failure(IllegalStateException(AccessCode.NOT_FOUND)))
-            val codeRef = d.collection(CODES).document(clean)
+            // أشكال البحث بالترتيب: الشكل اللي اتكتب، وبعده — لو كان أربعتاشر رقم بس — التلاتة أشكال
+            // بالكلمة. اللي بيسمع الكود أو بيكتبه على موبايل ممكن يفوّت الكلمة، ومش منطقي يتقاله الكود
+            // مش موجود. والكلمة اللي في آخر الكود لازم تكون واحدة من التلاتة، وأي كلمة تانية بترجع بكود
+            // الشكل بدل ما تدور في السحابة.
+            // The lookup forms in order: the shape as typed, then — when it is the fourteen digits alone —
+            // the three forms with the word. Someone who hears the code or types it on a phone may drop the
+            // word, and it is not reasonable to be told the code does not exist. The word at the end has to
+            // be one of the three, and any other word comes back with the shape's code instead of searching
+            // the cloud.
+            val candidates = codeCandidates(clean)
+                ?: return done(Result.failure(IllegalStateException(AccessCode.BAD_CODE)))
+            if (candidates.isEmpty()) return done(Result.failure(IllegalStateException(AccessCode.NOT_FOUND)))
             val userRef = d.collection("users").document(u.uid)
             val task = d.runTransaction<AccessCode> { tr ->
-                val snap = tr.get(codeRef)
-                if (!snap.exists()) throw IllegalStateException(AccessCode.NOT_FOUND)
-                if (snap.getString("status").orEmpty() != AccessCode.STATUS_UNUSED) throw IllegalStateException(AccessCode.USED)
+                var key: String? = null
+                var status = ""
+                var assigned = ""
+                var storedType = ""
+                var university = ""
+                for (c in candidates) {
+                    val s = tr.get(d.collection(CODES).document(c))
+                    if (!s.exists()) continue
+                    key = c
+                    status = s.getString("status").orEmpty()
+                    assigned = s.getString("assignedTo").orEmpty()
+                    storedType = s.getString("type").orEmpty()
+                    university = s.getString("university").orEmpty()
+                    break
+                }
+                val found = key ?: throw IllegalStateException(AccessCode.NOT_FOUND)
+                if (status != AccessCode.STATUS_UNUSED) throw IllegalStateException(AccessCode.USED)
                 // الكود المحجوز لصاحبه مايتصرفش لحساب تاني.
                 // A code reserved for its owner cannot be taken by another account.
-                val assigned = snap.getString("assignedTo").orEmpty()
                 if (assigned.isNotEmpty() && assigned != u.uid) throw IllegalStateException(AccessCode.RESERVED)
-                val type = snap.getString("type").orEmpty()
+                // النوع بيتقري من لاحقة الكود اللي لقيناه الأول، وحقل type احتياطي للأكواد القديمة اللي
+                // أرقام بس.
+                // The type is read from the suffix of the code that was found first, and the type field is
+                // the fallback for old codes that are digits only.
+                val type = AccessCode.suffixOf(found).ifEmpty { storedType }
                 // التلاتة أنواع المعروفة بس اللي بتتصرف: طالب وخريج ومدرّس.
                 // Only the three known types are redeemed: student, graduate and teacher.
                 if (type != AccessCode.TYPE_STUDENT && type != AccessCode.TYPE_GRADUATE &&
                     type != AccessCode.TYPE_TEACHER) throw IllegalStateException(AccessCode.NOT_FOUND)
-                // الكود بيتحجز للحساب، ونوعه بيتكتب على مستنده في نفس المعاملة.
-                // The code is taken for the account, and its type is written onto its document in the same transaction.
-                tr.update(codeRef, "status", AccessCode.STATUS_USED, "usedBy", u.uid, "usedAt", FieldValue.serverTimestamp())
-                tr.update(userRef, "verified", true, "codeType", type, "code", clean, "codeVerifiedAt", FieldValue.serverTimestamp())
-                AccessCode(clean, type, snap.getString("university").orEmpty(), AccessCode.STATUS_USED, u.uid)
+                // الكود بيتحجز للحساب، ونوعه بيتكتب على مستنده في نفس المعاملة، والكود اللي بيتكتب على
+                // المستند هو الشكل الكامل اللي اتلقى في السحابة.
+                // The code is taken for the account, and its type is written onto its document in the same
+                // transaction; the code written on the document is the full shape found in the cloud.
+                tr.update(d.collection(CODES).document(found), "status", AccessCode.STATUS_USED, "usedBy", u.uid, "usedAt", FieldValue.serverTimestamp())
+                tr.update(userRef, "verified", true, "codeType", type, "code", found, "codeVerifiedAt", FieldValue.serverTimestamp())
+                AccessCode(found, type, university, AccessCode.STATUS_USED, u.uid)
             }
             task.addOnCompleteListener { t ->
                 val made = t.result
@@ -634,23 +697,36 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
     }
 
     /**
-     * الأشكال اللي الكود بيتقري بيها: زي ما هو، ومن غير الشُرَط. الطالب اللي بيسمع الكود أو بيكتبه
-     * بالإيد ممكن يسيب الشُرَط، والاتنين بيوصلوا لنفس المستند.
+     * أشكال البحث عن الكود بالترتيب: زي ما اتكتب، ومن غير الشُرَط، وبعدهم — لو كان أربعتاشر رقم بس —
+     * التلاتة أشكال بالكلمة (student وteacher وgraduate)، وأول واحد بيلاقي مستنده هو اللي بيمشي.
+     * فاضية لو الكود فاضي، وnull لو شكله غلط.
      *
-     * The forms a code is read in: as it is, and without the dashes. A student who hears the code or
-     * types it by hand may leave the dashes out, and both reach the same document.
+     * The forms a code is looked up by, in order: as typed, without the dashes, then — when it is the
+     * fourteen digits alone — the three forms with the word (student, teacher and graduate); the first one
+     * whose document exists is the one that counts. Empty when the code is blank, and null when its shape
+     * is wrong.
      */
-    internal fun codeKeys(code: String): List<String> {
+    internal fun codeCandidates(code: String): List<String>? {
         val clean = cleanCode(code)
         if (clean.isBlank()) return emptyList()
         val tight = clean.replace("-", "")
-        return if (tight == clean) listOf(clean) else listOf(clean, tight)
+        if (!AccessCode.shapeOk(tight)) return null
+        val out = LinkedHashSet<String>()
+        out.add(clean)
+        out.add(tight)
+        if (AccessCode.suffixOf(tight).isEmpty()) {
+            val digits = AccessCode.digitsOf(tight)
+            out.add(digits + AccessCode.TYPE_STUDENT)
+            out.add(digits + AccessCode.TYPE_TEACHER)
+            out.add(digits + AccessCode.TYPE_GRADUATE)
+        }
+        return out.toList()
     }
 
     override fun resolveStudentCode(code: String, done: (Result<String>) -> Unit) {
         try {
             val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
-            val keys = codeKeys(code)
+            val keys = codeCandidates(code) ?: return done(Result.failure(IllegalStateException(AccessCode.BAD_CODE)))
             if (keys.isEmpty()) return done(Result.failure(IllegalStateException(AccessCode.NOT_FOUND)))
             // قراءة مستند واحد بمعرّفه، من غير أي سرد: اللي معاه الكود بس هو اللي بيوصل للإيميل.
             // One document read by its id, with no listing: only whoever holds the code reaches the address.

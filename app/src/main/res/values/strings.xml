@@ -233,8 +233,10 @@
     <string name="admin_find_code_empty">مفيش كود مكتوب.</string>
     <string name="admin_find_code_found">%1$s: %2$s (%3$s)</string>
     <string name="admin_find_code_none">مفيش حساب بالكود ده: %1$s</string>
+    <string name="admin_find_code_shape">شكل الكود غلط: %1$s — لازم ١٤ رقم وبعدهم الكلمة.</string>
     <string name="auth_login_id">بريدك الإلكتروني أو الكود</string>
     <string name="auth_code_not_found">مفيش كود بالرقم ده. راجع الرقم، أو ادخل بالبريد الإلكتروني.</string>
+    <string name="auth_code_shape">الكود لازم يكون ١٤ رقم وبعدهم كلمة student أو teacher أو graduate.</string>
     <string name="auth_forgot">نسيت كلمة المرور</string>
     <string name="auth_reset_title">إعادة تعيين كلمة المرور</string>
     <string name="auth_reset_intro">اكتب بريد الحساب، وهيوصلك رابط لإعادة تعيين كلمة المرور.</string>
@@ -1077,9 +1079,9 @@
     <string name="lesson_summary_saved">تم حفظ الملخص</string>
     <string name="code_title">كود الحساب</string>
     <string name="code_heading">الكود ونوع الحساب</string>
-    <string name="code_note">كل حساب بيتفعّل بكود من الإدارة، والكود بيثبت نوع الحساب: طالب أو خريج. الكود بيتكتب مرة واحدة، والحساب اللي موجود قبل نظام الأكواد مش محتاج كود.</string>
+    <string name="code_note">كل حساب بيتفعّل بكود من الإدارة، والكود بيثبت نوع الحساب: طالب أو مدرّس أو خريج. الكود بيتكتب مرة واحدة، والحساب اللي موجود قبل نظام الأكواد مش محتاج كود.</string>
     <string name="code_field">الكود</string>
-    <string name="code_hint">مثال: 48271930561284</string>
+    <string name="code_hint">مثال: 48271930561284student — أرقام وبعدهم كلمة النوع</string>
     <string name="code_submit">تحقق</string>
     <string name="code_empty">مفيش كود مكتوب.</string>
     <string name="code_checking">بنراجع الكود...</string>
@@ -1100,6 +1102,7 @@
     <string name="code_not_found">الكود ده مش موجود</string>
     <string name="code_reserved">الكود ده مش بتاع الحساب اللي داخل، فمش هيتصرف له</string>
     <string name="code_refused">الخدمة رفضت الطلب</string>
+    <string name="code_shape">شكل الكود غلط: ١٤ رقم وبعدهم كلمة student أو teacher أو graduate</string>
     <string name="drawer_code">كود الحساب</string>
     <string name="admin_codes_heading">الأكواد</string>
     <string name="admin_codes_count">أكواد لسه مااستعملتش: %1$s student، %2$s graduate، %3$s teacher.</string>

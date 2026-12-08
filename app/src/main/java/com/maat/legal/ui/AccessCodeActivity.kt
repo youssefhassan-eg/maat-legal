@@ -133,6 +133,7 @@ class AccessCodeActivity : BaseActivity() {
                         AccessCode.USED -> getString(R.string.code_used)
                         AccessCode.NOT_FOUND -> getString(R.string.code_not_found)
                         AccessCode.RESERVED -> getString(R.string.code_reserved)
+                        AccessCode.BAD_CODE -> getString(R.string.code_shape)
                         else -> getString(R.string.code_refused)
                     }
                     say(getString(R.string.code_failed, reason, raw))

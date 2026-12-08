@@ -220,8 +220,10 @@
     <string name="admin_find_code_empty">No code is typed.</string>
     <string name="admin_find_code_found">%1$s: %2$s (%3$s)</string>
     <string name="admin_find_code_none">No account has this code: %1$s</string>
+    <string name="admin_find_code_shape">The shape of this code is wrong: %1$s — 14 digits then the word.</string>
     <string name="auth_login_id">Your email or the code</string>
     <string name="auth_code_not_found">There is no code with this number. Check the number, or sign in with the email.</string>
+    <string name="auth_code_shape">A code is 14 digits followed by the word student, teacher or graduate.</string>
     <string name="auth_forgot">Forgot the password</string>
     <string name="auth_reset_title">Reset the password</string>
     <string name="auth_reset_intro">Type the account\'s address, and a link to reset the password is sent to it.</string>
@@ -1046,9 +1048,9 @@
     <string name="contacts_file">Student file</string>
     <string name="code_title">Account code</string>
     <string name="code_heading">The code and the account type</string>
-    <string name="code_note">Every account is activated with a code from the administration, and the code fixes the account type: student or graduate. A code is used once, and an account that predates the code system needs none.</string>
+    <string name="code_note">Every account is activated with a code from the administration, and the code fixes the account type: student, teacher or graduate. A code is used once, and an account that predates the code system needs none.</string>
     <string name="code_field">Code</string>
-    <string name="code_hint">For example: 48271930561284</string>
+    <string name="code_hint">For example: 48271930561284student — digits then the type word</string>
     <string name="code_submit">Check</string>
     <string name="code_empty">No code was typed.</string>
     <string name="code_checking">Checking the code...</string>
@@ -1069,6 +1071,7 @@
     <string name="code_not_found">this code does not exist</string>
     <string name="code_reserved">this code is not for the signed-in account, so it cannot be taken by it</string>
     <string name="code_refused">the service refused the request</string>
+    <string name="code_shape">The code's shape is wrong: 14 digits then the word student, teacher or graduate</string>
     <string name="drawer_code">Account code</string>
     <string name="admin_codes_heading">Codes</string>
     <string name="admin_codes_count">Codes not used yet: %1$s student, %2$s graduate, %3$s teacher.</string>
