@@ -9,7 +9,11 @@ import kotlin.math.ln
  * بترجّع المادة نفسها. الفهرس ده مش محتوى قانوني ومش بنك أسئلة للاختبارات — هو فهرس بحث بس،
  * زي قاموس المرادفات اللي جنبه.
  */
-class QuestionIndex(json: String) {
+class QuestionIndex private constructor(source: List<QbankIndex.Entry>) {
+
+    /** فهرس من نص JSON: للاختبارات، ولأي فهرس صغير جاي من بره الأصول. */
+    /** An index from a JSON string: for tests, and any small index from outside the assets. */
+    constructor(json: String) : this(parse(json))
 
     private class Entry(val terms: Set<String>, val lawId: String, val number: String)
 
@@ -17,21 +21,14 @@ class QuestionIndex(json: String) {
     private val df = HashMap<String, Int>()
 
     init {
-        try {
-            val arr = JSONObject(json).getJSONArray("entries")
-            for (i in 0 until arr.length()) {
-                val o = arr.getJSONObject(i)
-                // نص السؤال وكلماته المفتاحية بيتفهرسوا بنفس تطبيع وتجذيع البحث العادي.
-                // The question's wording and its keywords are indexed with the same normalization
-                // and stemming the ordinary search uses.
-                val t = (SmartSearch.terms(o.optString("q")) + SmartSearch.terms(o.optString("k"))).toSet()
-                if (t.isEmpty()) continue
-                entries.add(Entry(t, o.getString("l"), o.getString("n")))
-                for (x in t) df.merge(x, 1, Int::plus)
-            }
-        } catch (e: Exception) {
-            // فهرس مكسور معناه مفيش تعزيز بالأسئلة، مش انهيار في البحث.
-            // A broken index means no question boost, never a crash in search.
+        // الكلمات المفهرسة هي نفس النسخة المشتركة، من غير تفكيك تاني للملف: اللي بيتبني هنا جدول
+        // تكرار الكلمات بس، وهو خريطة صغيرة مقارنة بالكلمات نفسها.
+        // The indexed words are that same shared copy, with no second parse of the file: all that is
+        // built here is the term-frequency table, a small map compared with the words themselves.
+        for (e in source) {
+            if (e.terms.isEmpty()) continue
+            entries.add(Entry(e.terms, e.lawId, e.number))
+            for (x in e.terms) df.merge(x, 1, Int::plus)
         }
     }
 
@@ -68,9 +65,25 @@ class QuestionIndex(json: String) {
     }
 
     companion object {
-        /** بيقرا الفهرس من الأصول، ويرجّع null لو الملف مش موجود أو مكسور. */
+        /**
+         * الفهرس من النسخة المشتركة اللي شاشة بنك الأسئلة بتستخدمها كمان، ويرجّع null لو الملف مش
+         * موجود أو مكسور.
+         */
         fun load(ctx: Context): QuestionIndex? = try {
-            ctx.assets.open("search/qbank_index.json").bufferedReader().use { QuestionIndex(it.readText()) }
+            QuestionIndex(QbankIndex.entries(ctx))
         } catch (e: Exception) { null }
+
+        /** صفوف نص JSON لفهرس جاي من بره الأصول. / JSON rows for an index from outside the assets. */
+        private fun parse(json: String): List<QbankIndex.Entry> {
+            val out = ArrayList<QbankIndex.Entry>()
+            try {
+                val arr = JSONObject(json).getJSONArray("entries")
+                for (i in 0 until arr.length()) out.add(QbankIndex.entry(arr.getJSONObject(i)))
+            } catch (e: Exception) {
+                // فهرس مكسور معناه مفيش تعزيز بالأسئلة، مش انهيار في البحث.
+                // A broken index means no question boost, never a crash in search.
+            }
+            return out
+        }
     }
 }

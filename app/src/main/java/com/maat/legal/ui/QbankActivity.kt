@@ -8,19 +8,21 @@ import com.maat.legal.ui.compose.QbankScreen
 import com.maat.legal.ui.compose.QbankUiState
 import com.maat.legal.util.toArabicDigits
 import com.maat.legal.util.SmartSearch
-import org.json.JSONObject
+import com.maat.legal.util.QbankIndex
 
 /**
- * بنك الأسئلة كواجهة: بيقرا `assets/search/qbank_index.json` (٧٨٧٤ سؤال) وبيعرض بحث فيه، وكل
- * نتيجة بتفتح المادة اللي السؤال بيشير لها. الفهرس نفسه مش محتوى قانوني، فالشاشة دي مش بتضيف
- * نص ولا اختيارات — بتوصل للي موجود.
+ * بنك الأسئلة كواجهة: بيبحث في فهرس بنك الأسئلة المشترك (`QbankIndex`، ٧٨٧٤ سؤال من
+ * `assets/search/qbank_index.json`) وبيعرض النتيجة، وكل نتيجة بتفتح المادة اللي السؤال بيشير لها.
+ * الفهرس نفسه مش محتوى قانوني، فالشاشة دي مش بتضيف نص ولا اختيارات — بتوصل للي موجود.
  */
 class QbankActivity : BaseActivity() {
 
-    private class Entry(val question: String, val terms: Set<String>, val lawId: String, val number: String)
-
-    /** كل سؤال في الفهرس، مرة واحدة عند فتح الشاشة. / Every question in the index, read once when the screen opens. */
-    private var entries: List<Entry> = emptyList()
+    /**
+     * كل سؤال في الفهرس، من نفس النسخة اللي بحث المواد بيستخدمها: مفيش قراية ولا تفكيك تاني للملف.
+     * Every question in the index, from the same copy the article search uses: no new read or parse
+     * of the file.
+     */
+    private var entries: List<QbankIndex.Entry> = emptyList()
 
     /** عنوان كل قانون بالمعرّف، من قاعدة البيانات، عشان النتيجة تقول اسم القانون. */
     private var titles: Map<String, String> = emptyMap()
@@ -69,23 +71,12 @@ class QbankActivity : BaseActivity() {
         }
     }
 
-    /** الفهرس زي ما هو في الملف، ولو الملف مكسور الشاشة بتفضل فاضية مش بتقع. */
-    private fun loadEntries(): List<Entry> {
-        val text = runCatching {
-            assets.open("search/qbank_index.json").bufferedReader().use { it.readText() }
-        }.getOrNull() ?: return emptyList()
-        return runCatching {
-            val arr = JSONObject(text).getJSONArray("entries")
-            (0 until arr.length()).mapNotNull { i ->
-                val o = arr.getJSONObject(i)
-                val q = o.optString("q").trim()
-                val law = o.optString("l").trim()
-                val n = o.optString("n").trim()
-                if (q.isEmpty() || law.isEmpty()) return@mapNotNull null
-                Entry(q, (SmartSearch.terms(q) + SmartSearch.terms(o.optString("k"))).toSet(), law, n)
-            }
-        }.getOrDefault(emptyList())
-    }
+    /**
+     * الأسئلة من الفهرس المشترك اللي بحث المواد بيستخدمه، والصفوف الناقصة (سؤال فاضي أو قانون فاضي)
+     * بتتشال زي الأول.
+     */
+    private fun loadEntries(): List<QbankIndex.Entry> =
+        QbankIndex.entries(this).filter { it.question.isNotEmpty() && it.lawId.isNotEmpty() }
 
     /**
      * البحث: كل كلمات الاستعلام لازم تكون في السؤال، وبنفس تطبيع وتجذيع البحث العادي.
