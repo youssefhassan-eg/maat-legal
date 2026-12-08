@@ -84,7 +84,7 @@ class SettingsScreenTest {
         // the account document from the create-account or profile-edit screens, once the student
         // picks them.
         val before = com.maat.legal.lessons.SubmissionService.backend
-        val fake = com.maat.legal.lessons.LessonTest.FakeBackend(
+        val fake = com.maat.legal.LessonTest.FakeBackend(
             com.maat.legal.lessons.SignedInUser("u1", "s@example.com")
         )
         try {
@@ -138,7 +138,7 @@ class SettingsScreenTest {
      */
     @Test fun theAccountsPlaceIsWhatTheScreenShows() {
         val before = com.maat.legal.lessons.SubmissionService.backend
-        val cloud = mapOf<String, Any?>(
+        val cloud = mapOf<String, Any>(
             "governorate" to "الجيزة",
             "university" to "جامعة القاهرة",
             "faculty" to s(R.string.faculty_fixed)
@@ -233,8 +233,8 @@ class SettingsScreenTest {
      */
     private class RecordingBackend(
         user: com.maat.legal.lessons.SignedInUser,
-        private val cloud: Map<String, Any?>
-    ) : com.maat.legal.lessons.LessonTest.FakeBackend(user) {
+        private val cloud: Map<String, Any>
+    ) : com.maat.legal.LessonTest.FakeBackend(user) {
         var savedSettings: Map<String, Any>? = null
 
         override fun getUserSettings(
