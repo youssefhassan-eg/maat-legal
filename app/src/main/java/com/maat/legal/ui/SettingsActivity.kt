@@ -58,7 +58,11 @@ class SettingsActivity : BaseActivity(), SettingsActions {
         title = getString(R.string.settings_title)
         pendingAnnounce = savedInstanceState?.getString(KEY_ANNOUNCE)
 
+        // مكان الدراسة مابيتقراش من الجهاز خالص: الشاشة بتفتح بيه فاضي، والسحابة هي اللي بتملاه.
+        // The study place is never read from the device: the screen opens with it empty and the
+        // cloud is what fills it.
         settings = com.maat.legal.data.SettingsStore.load(this)
+            .copy(governorate = "", university = "", faculty = "")
         state = SettingsUiState(
             section = null,
             language = settings.language,
@@ -176,11 +180,19 @@ class SettingsActivity : BaseActivity(), SettingsActions {
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 val map = r.getOrNull() ?: return@runOnUiThread
-                val merged = com.maat.legal.data.SettingsStore.fromMap(map, settings)
-                if (merged == settings) return@runOnUiThread
+                val merged = com.maat.legal.data.SettingsStore.fromCloud(map, settings)
+                // مكان الدراسة بيتعرض من السحابة على طول من غير إعادة بناء؛ وإعادة البناء بتفضل
+                // للشكل واللغة، لأنهم هما اللي بيتطبقوا من جديد.
+                // The study place shows from the cloud at once with no rebuild; the rebuild stays
+                // for the look and the language, which are what apply again.
+                state.governorate = merged.governorate
+                state.university = merged.university
+                state.faculty = merged.faculty
+                val lookBefore = settings.copy(governorate = "", university = "", faculty = "")
+                val lookAfter = merged.copy(governorate = "", university = "", faculty = "")
                 settings = merged
-                com.maat.legal.data.SettingsStore.saveLocal(this, settings)
-                recreate()
+                com.maat.legal.data.SettingsStore.saveAppearance(this, merged)
+                if (lookAfter != lookBefore) recreate()
             }
         }
     }
@@ -191,7 +203,7 @@ class SettingsActivity : BaseActivity(), SettingsActions {
         val user = SubmissionService.backend.currentUser() ?: return
         SubmissionService.backend.saveUserSettings(
             user,
-            com.maat.legal.data.SettingsStore.toMap(settings)
+            com.maat.legal.data.SettingsStore.toAppearanceMap(settings)
         ) { }
     }
 
@@ -213,17 +225,21 @@ class SettingsActivity : BaseActivity(), SettingsActions {
      */
     override fun onSaveGeneral() {
         val languageBefore = com.maat.legal.util.AppLanguage.current(this)
-        settings = settings.copy(
-            language = state.language,
-            governorate = state.governorate,
-            university = state.university,
-            faculty = state.faculty
-        )
-        com.maat.legal.data.SettingsStore.saveLocal(this, settings)
+        // الشاشة دي مابقاش فيها اختيار محافظة ولا جامعة، فاللي بيتحفظ هو اللي بيتعرض فيها بس:
+        // اللغة. مكان الدراسة بيتكتب من شاشة إنشاء الحساب أو تعديل الملف، بمجرد ما الطالب يختاره.
+        // This screen has no governorate or university choice any more, so what is saved is what it
+        // shows: the language. The study place is written from the create-account or profile-edit
+        // screen, once the student picks it.
+        settings = settings.copy(language = state.language)
+        com.maat.legal.data.SettingsStore.saveAppearance(this, settings)
         pushCloudSettings()
-        // المحافظة والجامعة والكلية بيظهروا في ملف الطالب عند المدرّس، فبيتكتبوا على مستند المستخدم كمان.
-        // The governorate, university and faculty show in the student file for a teacher, so they go on the user document too.
-        SubmissionService.backend.saveStudyPlace(settings.governorate, settings.university, settings.faculty) {}
+        // مفيش كتابة مكان الدراسة على مستند الحساب من هنا: الشاشة دي مابقاش فيها اختيار محافظة ولا
+        // جامعة، والقيم اللي جواها بتيجي من مخزن الجهاز اللي ممكن يكون فيه مكان حساب تاني. المكانين
+        // الشرعيين هما شاشة إنشاء الحساب وشاشة تعديل الملف، واللي بيكتبهم هو اختيار الطالب نفسه.
+        // Nothing writes the study place onto the account document from here: this screen has no
+        // governorate or university choice any more, and its values come from a device-wide store that
+        // may hold another account's place. The two legitimate writers are the create-account screen
+        // and the profile-edit screen, and what they write is the student's own choice.
         state.savedMessage = getString(R.string.settings_saved)
         AccessibilityHelper.announce(this, state.savedMessage)
         // اللغة الجديدة بتتطبق أول ما تفتح أي شاشة، والشاشة دي بتفضل زي ما هي علشان رسالة الحفظ
@@ -262,7 +278,7 @@ class SettingsActivity : BaseActivity(), SettingsActions {
         ThemeManager.setMode(this, mode)
         ThemeManager.setColour(this, colour)
         settings = settings.copy(appTheme = mode)
-        com.maat.legal.data.SettingsStore.saveLocal(this, settings)
+        com.maat.legal.data.SettingsStore.saveAppearance(this, settings)
         pushCloudSettings()
         AccessibilityHelper.announce(this, getString(R.string.theme_selected_announce, getString(if (navy) R.string.theme_navy else R.string.theme_gold)))
         if (!same) recreate()
@@ -291,7 +307,7 @@ class SettingsActivity : BaseActivity(), SettingsActions {
                 }
                 ThemeManager.setMode(this, mode)
                 settings = settings.copy(appTheme = mode)
-                com.maat.legal.data.SettingsStore.saveLocal(this, settings)
+                com.maat.legal.data.SettingsStore.saveAppearance(this, settings)
                 pushCloudSettings()
                 dialog.dismiss()
                 recreate()
@@ -361,7 +377,7 @@ class SettingsActivity : BaseActivity(), SettingsActions {
                 else -> com.maat.legal.data.UserSettings.FONT_DEFAULT
             }
             settings = settings.copy(fontFamily = key)
-            com.maat.legal.data.SettingsStore.saveLocal(this, settings)
+            com.maat.legal.data.SettingsStore.saveAppearance(this, settings)
             pushCloudSettings()
             state.fontFamilyLabel = fontFamilyLine(key)
             recreate()
@@ -381,7 +397,7 @@ class SettingsActivity : BaseActivity(), SettingsActions {
                 else -> com.maat.legal.data.UserSettings.WEIGHT_NORMAL
             }
             settings = settings.copy(fontWeight = key)
-            com.maat.legal.data.SettingsStore.saveLocal(this, settings)
+            com.maat.legal.data.SettingsStore.saveAppearance(this, settings)
             pushCloudSettings()
             state.fontWeightLabel = fontWeightLine(key)
             recreate()
