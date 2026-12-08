@@ -359,6 +359,7 @@
     <string name="teacher_denied_hint">If the code is PERMISSION_DENIED, the email is probably not activated, or the rules change has not gone out yet.</string>
     <string name="teacher_grade_expect">Type a number from zero to a hundred, and leave the field empty if you do not want a mark</string>
     <string name="lesson_locked">The lesson is locked</string>
+    <string name="lesson_graduate_none">A graduate has no lessons or submissions. Your details are in the profile.</string>
     <string name="lesson_locked_no_exam">You need to open %1$s: %2$s and score at least %3$s percent on its first exam.</string>
     <string name="lesson_locked_low">The previous lesson is %1$s: %2$s. You need at least %3$s percent and your result there is %4$s percent. Review the previous lesson and try its exam again.</string>
     <string name="teacher_back_to_lessons">Back to the lessons</string>
@@ -376,6 +377,7 @@
     <string name="profile_line">%1$s %2$s. Lessons done: %3$s of %4$s. Average: %5$s. Level:%6$s.</string>
     <string name="role_teacher">Teacher</string>
     <string name="role_student">Student</string>
+    <string name="role_graduate">Graduate</string>
     <string name="profile_button">Profile</string>
     <string name="profile_title">Profile</string>
     <string name="profile_name_missing">Name: no name is recorded on this account.</string>
@@ -540,7 +542,8 @@
     <string name="admin_students_heading">Registered students</string>
     <string name="admin_students_none">No students registered yet.</string>
     <string name="admin_students_count">Students: %1$s. Took an exam: %2$s. Did not: %3$s.Suspended: %4$s</string>
-    <string name="admin_student_line">%1$s, email %2$s. %3$s. %4$s</string>
+    <string name="admin_student_line">%1$s, email %2$s. %3$s. %4$s. Account type: %5$s.</string>
+    <string name="admin_type_student">Student</string>
     <string name="admin_exam_yes">Took at least one exam</string>
     <string name="admin_exam_no">Took no exam</string>
     <string name="admin_state_active">Account active</string>
