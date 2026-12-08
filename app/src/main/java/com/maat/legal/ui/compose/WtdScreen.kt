@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.maat.legal.R
 import com.maat.legal.lessons.WtdCase
-import com.maat.legal.util.toArabicDigitsOf
+import com.maat.legal.util.toArabicDigits
 
 /**
  * «أعمل إيه؟» in Compose: the case list (question as the card label), or one case read in its
@@ -40,10 +40,6 @@ import com.maat.legal.util.toArabicDigitsOf
  * «أعمل إيه؟» زي الملف: العنوان في الشريط العلوي، وتحته سطر صغير رمادي ذهبي، وبعدها الأسئلة
  * مجمّعة تحت عناوين فئات ذهبية صغيرة، كل سؤال سطر واحد بخط عادي، بينه وبين اللي بعده خط فاصل
  * رفيع، وسهم صغير في الشمال. الضغط على السؤال بيفتح الحالة.
- *
- * The case list as the design file has it: the title in the top bar, a small grey-gold line under
- * it, then the questions grouped under small gold category titles, each question one plain line
- * with a hairline under it and a small arrow on the left. Tapping a question opens the case.
  */
 @Composable
 fun WtdListScreen(disclaimer: String, cases: List<WtdCase>, onCase: (WtdCase) -> Unit) {
@@ -125,7 +121,7 @@ fun WtdCaseScreen(c: WtdCase, disclaimer: String = "") {
             WtdHeading(stringResource(R.string.wtd_steps))
             c.steps.forEachIndexed { i, s ->
                 Text(
-                    stringResource(R.string.wtd_step_n, toArabicDigitsOf(i + 1), toArabicDigitsOf(c.steps.size), s),
+                    stringResource(R.string.wtd_step_n, (i + 1).toArabicDigits(), c.steps.size.toArabicDigits(), s),
                     style = MaterialTheme.typography.bodyLarge,
                     color = ink.text,
                     modifier = Modifier.padding(top = 8.dp)

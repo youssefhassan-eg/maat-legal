@@ -44,7 +44,6 @@ class CasesFragment : BaseFragment() {
         val sourceUrl: String,
         val sourceLabel: String,
         /** صفحة الحكم على موقع مركز الذاكرة والمعرفة، أو نص فاضي لما لسه مفيش رابط. */
-        /** The ruling's page on the Knowledge and Memory Centre site, or empty when there is no link yet. */
         val mksegyptUrl: String
     )
 

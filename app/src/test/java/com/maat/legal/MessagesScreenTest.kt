@@ -47,9 +47,6 @@ class MessageFake(user: SignedInUser?) : FakeBackend(user) {
 
 /**
  * شاشة الرسائل: المحادثة بتفتح، والرد بيروح لصاحب الرسالة بس، والرد الفاضي ما بيتبعتش.
- *
- * The messages screen: a conversation opens, a reply goes only to the person who wrote, and an
- * empty reply is not sent.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "ar-rEG-w360dp-h800dp-xxhdpi")

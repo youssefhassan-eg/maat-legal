@@ -18,11 +18,6 @@ import org.robolectric.annotation.Config
  * الخيط الرئيسي. أي قراءة أو كتابة على الخيط الرئيسي بترمي استثناء، فالشاشة اللي رجعت للمسار القديم
  * بتوقّع الاختبار. في الأول فحص إيجابي: الحارس نفسه بيرصد قراءة على الخيط الرئيسي، عشان الاختبار
  * ما يبقاش ناجح من غير ما يفحص حاجة.
- *
- * The acceptance test for database calls: the guard is on, and the screens that used to read the
- * database on the main thread are opened. Any read or write on the main thread throws, so a screen
- * that went back to the old path fails the test. A positive control comes first: the guard itself
- * catches a main-thread read, so the test can never pass without checking anything.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -53,7 +48,6 @@ class MainThreadDbTest {
     }
 
     /** فتح المادة: قراءتها وحالة التفضيل بتيجي من بره الخيط الرئيسي. */
-    /** Opening an article: the article and its favourite state come from off the main thread. */
     @Test
     fun theArticleScreenLoadsWithoutTouchingTheDatabaseOnTheMainThread() {
         val article = offMain { db -> db.searchArticles("1", "eg_labour_14_2025").first { it.articleNumber == "1" } }
@@ -66,7 +60,6 @@ class MainThreadDbTest {
     }
 
     /** فتح بنك الأسئلة: الفهرس وأسماء القوانين بتيجي من بره الخيط الرئيسي. */
-    /** Opening the question bank: the index and the law titles come from off the main thread. */
     @Test
     fun theQuestionBankLoadsWithoutTouchingTheDatabaseOnTheMainThread() {
         val a = Robolectric.buildActivity(com.maat.legal.ui.QbankActivity::class.java).setup().get()
@@ -76,7 +69,6 @@ class MainThreadDbTest {
     }
 
     /** فتح صف في بنك الأسئلة: المادة بتتقرا بره الخيط الرئيسي زي باقي الشاشة. */
-    /** Opening a question-bank row: the article is read off the main thread, like the rest of the screen. */
     @Test
     fun openingAQuestionBankRowDoesNotReadTheDatabaseOnTheMainThread() {
         val a = Robolectric.buildActivity(com.maat.legal.ui.QbankActivity::class.java).setup().get()

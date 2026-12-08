@@ -32,11 +32,6 @@ import androidx.compose.ui.semantics.Role
  * شاشة الواجبات: سطر الحالة، وأزرار المعلم فوق (واجب جديد / تحديث)، وبعدهم كارت لكل واجب.
  * الكارت بيقول الواجب في سطر واحد، وتحت السطر أزراره: تفاصيل وحذف للمعلم، وفتح وتسجيل إنجاز
  * للطالب. الشاشة واحدة للحالتين، والفرق في الأزرار اللي بتتبعت لها.
- *
- * The assignments screen: the status line, the teacher's buttons on top (new assignment, refresh),
- * then one card per assignment. The card says the assignment in one line and carries its own
- * buttons: details and delete for a teacher, open and mark-done for a student. One screen serves
- * both, and the buttons it is given are the difference.
  */
 @Composable
 fun AssignmentsScreen(

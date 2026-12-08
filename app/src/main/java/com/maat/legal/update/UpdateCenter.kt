@@ -44,9 +44,6 @@ object UpdateCenter {
     /**
      * التثبيت بيتعمل مرة واحدة لكل تنزيل: الشاشة اللي بتشوف الملف الجاهز بتفتح المثبّت، وأي شاشة
      * بتتعاد بعدها مش هتفتحه تاني من نفسها.
-     *
-     * The install runs once per download: the screen that sees the finished file opens the installer,
-     * and a screen recreated afterwards does not open it again on its own.
      */
     @Volatile
     var installHandled: Boolean = false
@@ -60,10 +57,6 @@ object UpdateCenter {
     /**
      * الشاشة بتتابع من هنا. الحالة الحالية بتوصل فورًا (الشاشة بتنادي في onCreate، يعني على الخيط
      * الرئيسي)، والتحديثات اللي جاية من الخلفية بتتبعت على الخيط الرئيسي.
-     *
-     * The screen watches from here. The current stage arrives at once (the screen calls this in
-     * onCreate, so on the main thread), and later changes come from the background and are posted to
-     * the main thread.
      */
     fun observe(onStage: (Stage) -> Unit) {
         listener = onStage
@@ -78,10 +71,6 @@ object UpdateCenter {
      * بيسيب الحالة لأولها من غير ما يقطع متابعة الشاشة: الحالة الجديدة بتوصل للمستمع المسجل
      * بالفعل. قبل كده كان بيمسح المستمع، فأي شاشة سجلت في onCreate قبل reset() كانت بتفضل من غير
      * ولا تحديث واحد. الاختبارات بتناديها قبل كل اختبار.
-     *
-     * Back to the start without cutting the screen's watch: the new stage reaches whoever is already
-     * listening. It used to clear the listener, so a screen that registered in onCreate before
-     * reset() never got a single update. Tests call it before each test.
      */
     fun reset() {
         installHandled = false
@@ -89,7 +78,6 @@ object UpdateCenter {
     }
 
     /** فحص التحديث. لو فيه نسخة أحدث بقت متاحة، ولو لأ الحالة بتقول «أنت على آخر نسخة». */
-    /** Checks for an update: a newer release becomes available, otherwise the stage says up to date. */
     fun check() {
         if (stage is Stage.Checking || stage is Stage.Downloading) return
         publish(Stage.Checking)
@@ -109,9 +97,6 @@ object UpdateCenter {
     /**
      * بينزّل الـAPK في الكاش. النسبة بتتحدّث هنا، والملف الجاهز بيفضل في [Stage.Downloaded] حتى لو
      * الشاشة اللي بدأت التنزيل راحت.
-     *
-     * Downloads the APK into the cache. Progress is updated here, and the finished file stays in
-     * [Stage.Downloaded] even when the screen that started the download is gone.
      */
     fun download(context: Context, info: ReleaseInfo) {
         if (stage is Stage.Downloading) return

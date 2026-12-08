@@ -2,10 +2,6 @@ package com.maat.legal.util
 
 /**
  * عزل الاتجاه للأجزاء اللي اتجاهها غير اتجاه السطر، زي بريد إلكتروني جوه سطر عربي.
- *
- * Wrapping a run that reads left-to-right, such as an email address, inside an Arabic line, so the
- * line stays right to left and the address still reads the right way round. The two characters are
- * invisible; they only tell the text engine where the run starts and ends.
  */
 object BidiText {
 

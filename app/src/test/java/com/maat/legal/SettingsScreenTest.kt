@@ -187,10 +187,6 @@ class SettingsScreenTest {
     /**
      * قسم الشكل: سمة واحدة (الوضع: نظام/فاتح/داكن) وحجم الخط واسم الخط ووزنه.
      * ملف التصميم شال صف «لون التطبيق» لأن بقى فيه سمة واحدة بمتغيرين.
-     *
-     * The look section: one theme (the mode: system/light/dark), the text size, the font name and
-     * its weight. The design file dropped the app-colour row because one theme with two variants
-     * replaced the two colour themes.
      */
     @Test fun theLookSectionHasEveryAppearanceControl() {
         rule.onNodeWithText(s(R.string.settings_section_look)).performClick()

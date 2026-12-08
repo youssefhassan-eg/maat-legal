@@ -12,7 +12,8 @@ import com.maat.legal.lessons.Lecture
 import com.maat.legal.lessons.LectureStore
 import com.maat.legal.lessons.SubmissionService
 import com.maat.legal.lessons.failureCode
-import com.maat.legal.util.toArabicDigitsOf
+import com.maat.legal.util.dp
+import com.maat.legal.util.toArabicDigits
 
 /**
  * The published lectures. Newest first. Each one says its length and its size
@@ -22,19 +23,16 @@ class LecturesActivity : BaseActivity() {
 
     private val store by lazy { LectureStore(this) }
     /** الحالة اللي الشاشة بترسمها: سطر الحالة وقائمة التسجيلات. */
-    /** What the screen draws: the status line and the list of recordings. */
     private val screen = mutableStateOf<Triple<String, String?, List<LectureItem>>>(Triple("", null, emptyList()))
     private var lectures: List<Lecture> = emptyList()
 
     private val backend get() = SubmissionService.backend
 
     /** للاختبارات: اللي الشاشة بترسمه بالاسم، عشان الاختبار يقرا اللي بيتعرض مش الـviews. */
-    /** For tests: what the screen draws, by name, so a test reads what is shown rather than views. */
     val renderedLines = java.util.concurrent.ConcurrentHashMap<String, String>()
     val renderedActions = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     /** ترتيب الصفوف زي ما بترسم. */
-    /** Row order as drawn. */
     val renderedOrder = java.util.Collections.synchronizedList(ArrayList<String>())
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -58,15 +56,11 @@ class LecturesActivity : BaseActivity() {
     }
 
     /** الزرار الواحد في الكارت: تشغيل لو متحمّل، وإلا تنزيل أو متابعة. */
-    /** The card's one action: play when downloaded, otherwise download or resume. */
     private fun act(l: Lecture) {
         if (store.isDownloaded(l)) openPlayer(l) else download(l)
     }
 
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
-
     /** السطر اللي بيتقال لوحده: بيتغير في الشاشة وفي سطر الحالة اللي قارئ الشاشة بيعلنه. */
-    /** The spoken status line: it changes on screen and in the live line the reader announces. */
     private fun say(s: String, empty: String? = screen.value.second) {
         screen.value = Triple(s, empty, screen.value.third)
     }
@@ -77,9 +71,9 @@ class LecturesActivity : BaseActivity() {
         val mb = bytes / (1024.0 * 1024.0)
         val rounded = Math.round(mb * 10.0) / 10.0
         val shown = if (rounded >= 10 || rounded == Math.floor(rounded)) {
-            toArabicDigitsOf(rounded.toInt())
+            (rounded.toInt()).toArabicDigits()
         } else {
-            toArabicDigitsOf(rounded.toInt()) + "٫" + toArabicDigitsOf(Math.round((rounded -Math.floor(rounded)) * 10).toInt())
+            (rounded.toInt()).toArabicDigits() + "٫" + (Math.round((rounded -Math.floor(rounded)) * 10).toInt()).toArabicDigits()
         }
         return getString(R.string.lec_size_mb, shown)
     }
@@ -93,7 +87,7 @@ class LecturesActivity : BaseActivity() {
                     lectures = list
                     say(
                         if (list.isEmpty()) getString(R.string.lec_empty)
-                        else getString(R.string.lec_loaded, toArabicDigitsOf(list.size)),
+                        else getString(R.string.lec_loaded, list.size.toArabicDigits()),
                         empty = if (list.isEmpty()) getString(R.string.lec_empty) else null
                     )
                     render()
@@ -112,7 +106,7 @@ class LecturesActivity : BaseActivity() {
                 getString(R.string.lec_downloaded_line)
             } else {
                 val done = store.doneChunks(l)
-                if (done > 0) getString(R.string.lec_resume_line, toArabicDigitsOf(done), toArabicDigitsOf(l.chunkCount))
+                if (done > 0) getString(R.string.lec_resume_line, done.toArabicDigits(), l.chunkCount.toArabicDigits())
                 else sizeWords(l.sizeBytes)
             }
             val action = when {
@@ -143,11 +137,11 @@ class LecturesActivity : BaseActivity() {
     }
 
     private fun download(l: Lecture) {
-        say(getString(R.string.lec_downloading, l.title, toArabicDigitsOf(store.doneChunks(l)), toArabicDigitsOf(l.chunkCount)))
+        say(getString(R.string.lec_downloading, l.title, (store.doneChunks(l)).toArabicDigits(), l.chunkCount.toArabicDigits()))
         store.download(
             backend, l,
             onProgress = { done, total ->
-                runOnUiThread { if (!isFinishing && !isDestroyed) say(getString(R.string.lec_downloading, l.title, toArabicDigitsOf(done), toArabicDigitsOf(total))) }
+                runOnUiThread { if (!isFinishing && !isDestroyed) say(getString(R.string.lec_downloading, l.title, done.toArabicDigits(), total.toArabicDigits())) }
             },
             done = { r ->
                 runOnUiThread {
@@ -156,7 +150,7 @@ class LecturesActivity : BaseActivity() {
                     else {
                         val code = r.exceptionOrNull()?.let { failureCode(it) }.orEmpty()
                         if (code == "RESOURCE_EXHAUSTED") say(getString(R.string.lec_quota))
-                        else say(getString(R.string.lec_download_failed, toArabicDigitsOf(store.doneChunks(l)), toArabicDigitsOf(l.chunkCount)))
+                        else say(getString(R.string.lec_download_failed, (store.doneChunks(l)).toArabicDigits(), l.chunkCount.toArabicDigits()))
                     }
                     render()
                 }

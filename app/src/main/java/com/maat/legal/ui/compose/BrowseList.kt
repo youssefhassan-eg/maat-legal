@@ -63,9 +63,6 @@ private fun browseKey(row: Row): String =
 
 /**
  * الصفوف في قائمة موجودة أصلًا: بيستخدمها أي شاشة عندها سطور فوق القائمة عايزة تتمرر معاها.
- *
- * The same rows inside a list a screen already owns, so a screen with its own lines above the
- * list keeps them scrolling together with it.
  */
 fun androidx.compose.foundation.lazy.LazyListScope.browseRows(rows: List<Row>, keys: List<String>) {
     itemsIndexed(rows, key = { index, _ -> keys[index] }) { index, row -> BrowseRow(row, index) }

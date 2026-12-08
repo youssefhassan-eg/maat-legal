@@ -8,8 +8,8 @@ import com.maat.legal.ui.compose.AssignCard
 import com.maat.legal.ui.compose.AssignmentsScreen
 import com.maat.legal.R
 import com.maat.legal.lessons.*
+import com.maat.legal.util.dp
 import com.maat.legal.util.toArabicDigits
-import com.maat.legal.util.toArabicDigitsOf
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -23,13 +23,11 @@ class AssignmentsActivity : BaseActivity() {
     private var teacher = false
     private var busy = false
     /** الشاشة بترسم: سطر الحالة، أزرار فوق، وكروت الواجبات. */
-    /** What the screen draws: the status line, the buttons on top, and the assignment cards.*/
     private val status = mutableStateOf("")
     private val topActions = mutableStateOf<List<AssignAction>>(emptyList())
     private val cards = mutableStateOf<List<AssignCard>>(emptyList())
     private val emptyLine = mutableStateOf<String?>(null)
     /** سطور وأزرار الشاشة بالاسم، عشان الاختبارات تقرا اللي قارئ الشاشة بيقراه. */
-    /** The screen's lines and buttons by name, so tests read what a screen reader reads. */
     val renderedLines = LinkedHashMap<String, String>()
     val renderedActions = LinkedHashMap<String, AssignAction>()
 
@@ -80,10 +78,8 @@ class AssignmentsActivity : BaseActivity() {
         if (status.value.isNotEmpty() && SubmissionService.backend.currentUser() != null) load()
     }
 
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
     private fun fmt(ms: Long) = SimpleDateFormat("yyyy/MM/dd", Locale.US).format(Date(ms)).toArabicDigits()
     /** سطر الحالة بيتعلن لوحده لما يتغير. */
-    /** The status line is announced on its own when it changes. */
     private fun say(s: String) { status.value = s }
 
     private fun load() {
@@ -156,7 +152,7 @@ class AssignmentsActivity : BaseActivity() {
 
     private fun what(a: Assignment): String =
         if (a.kind == Assignment.KIND_LESSON) getString(R.string.assign_what_lesson, lessonName(a.lessonId))
-        else getString(R.string.assign_what_articles, toArabicDigitsOf(a.articles.size))
+        else getString(R.string.assign_what_articles, a.articles.size.toArabicDigits())
 
     /** Who finished: a lesson assignment is finished by submitting that lesson's exam, an articles assignment by the done mark. */
     private fun finishedUids(a: Assignment, doneMarks: Set<String>, subs:List<SubmissionRow>): Set<String> =
@@ -166,9 +162,6 @@ class AssignmentsActivity : BaseActivity() {
     /**
      * أسماء المواد بتتقرا من قاعدة البيانات بره الخيط الرئيسي، والبطاقات بتترسم لما توصل. قبل كده
      * كل مادة كانت بتتقرا على الخيط الرئيسي وقت الرسم.
-     *
-     * The article labels are read from the database off the main thread, and the cards are drawn when
-     * they arrive. Every article used to be read on the main thread while drawing.
      */
     private fun renderTeacher(items: List<Assignment>, doneMarks: Set<String>, users:List<UserRow>, subs: List<SubmissionRow>) {
         val keys = items
@@ -204,15 +197,15 @@ class AssignmentsActivity : BaseActivity() {
         items.forEach { a ->
             val fin = finishedUids(a, doneMarks, subs)
             val doneCount = a.assignedTo.count { it in fin }
-            val line = getString(R.string.assign_teacher_line, a.title, what(a), fmt(a.dueMillis), toArabicDigitsOf(doneCount), toArabicDigitsOf(a.assignedTo.size))
+            val line = getString(R.string.assign_teacher_line, a.title, what(a), fmt(a.dueMillis), doneCount.toArabicDigits(), a.assignedTo.size.toArabicDigits())
             renderedLines["assign_line_${a.id}"] = line
             val details = AssignAction(getString(R.string.assign_details), getString(R.string.assign_details_desc, a.title)) {
                 val done = a.assignedTo.filter { it in fin }.map { nameOf(it) }
                 val notDone = a.assignedTo.filter { it !in fin }.map { nameOf(it) }
                 AlertDialog.Builder(this).setTitle(a.title)
                     .setMessage(getString(R.string.assign_details_body,
-                        toArabicDigitsOf(done.size), done.joinToString("، ").ifBlank { getString(R.string.assign_nobody) },
-                        toArabicDigitsOf(notDone.size), notDone.joinToString("، ").ifBlank { getString(R.string.assign_nobody) }))
+                        done.size.toArabicDigits(), done.joinToString("، ").ifBlank { getString(R.string.assign_nobody) },
+                        notDone.size.toArabicDigits(), notDone.joinToString("، ").ifBlank { getString(R.string.assign_nobody) }))
                     .setNegativeButton(R.string.close, null).show()
             }
             val delete = AssignAction(getString(R.string.admin_delete), getString(R.string.assign_delete_desc, a.title)) {
@@ -229,17 +222,13 @@ class AssignmentsActivity : BaseActivity() {
         }
         cards.value = out
         emptyLine.value = if (items.isEmpty()) getString(R.string.assign_none_teacher) else null
-        say(getString(R.string.assign_count, toArabicDigitsOf(items.size)))
+        say(getString(R.string.assign_count, items.size.toArabicDigits()))
     }
 
     /**
      * نفس مسار المدرّس للطالب: أسماء المواد بتتقرا من قاعدة البيانات بره الخيط الرئيسي، والبطاقات
      * بتترسم لما توصل. قبل كده البلوك ده كان بيستخدم map اسمه articles مش موجود في الـscope خالص،
      * فالكود ماكانش بيترجم.
-     *
-     * The same path the teacher view takes, for the student: the article labels are read from the
-     * database off the main thread and the cards are drawn when they arrive. The block used to
-     * reference a map called `articles` that was not in scope at all, so it did not compile.
      */
     private fun renderStudent(user: SignedInUser, items: List<Assignment>, doneMarks: Set<String>) {
         val keys = items
@@ -308,6 +297,6 @@ class AssignmentsActivity : BaseActivity() {
         }
         cards.value = out
         emptyLine.value = if (items.isEmpty()) getString(R.string.assign_none_student) else null
-        say(getString(R.string.assign_count, toArabicDigitsOf(items.size)))
+        say(getString(R.string.assign_count, items.size.toArabicDigits()))
     }
 }

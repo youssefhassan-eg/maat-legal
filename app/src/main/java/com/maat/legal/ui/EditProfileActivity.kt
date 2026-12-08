@@ -18,11 +18,6 @@ import com.maat.legal.util.AccessibilityHelper
  * شاشة تعديل الملف الشخصي: الاسم والمحافظة والجامعة والنوع وتاريخ الميلاد وكفيف أو مبصر، والكلية
  * نص ثابت «كلية الحقوق» مش قابل للتعديل. الحفظ بيكتب على مستند المستخدم في فايرستور، والبروفايل
  * بيعيد القراءة لما ترجع فالتعديل بيبان على طول.
- *
- * The profile edit screen: the name, the governorate, the university, the gender, the birthdate and
- * blind or sighted, with the faculty as fixed text ("Faculty of Law") that cannot be edited. Saving
- * writes to the user document in Firestore, and the profile reads it again on the way back, so the
- * edit shows at once.
  */
 class EditProfileActivity : BaseActivity() {
 
@@ -156,10 +151,6 @@ class EditProfileActivity : BaseActivity() {
     /**
      * الحفظ: الاسم على الحساب وعلى المستند، والأربعة والمحافظة والجامعة على المستند، والكلية ثابتة.
      * والأربعة إجباريين زي التسجيل — لو واحد فاضي مفيش كتابة والرسالة بتقول السبب.
-     *
-     * Saving: the name on the account and on the document, the four plus the governorate and the
-     * university on the document, with the faculty fixed. The four are mandatory as in registration
-     * — with one empty nothing is written and the line says why.
      */
     private fun commit(backend: SubmissionBackend) {
         if (!fields.complete()) { say(getString(R.string.edit_need_fields)); return }
@@ -201,7 +192,6 @@ class EditProfileActivity : BaseActivity() {
     }
 
     /** قايمة اختيار واحدة: بيفتح نافذة فيها الاختيارات ويسلم اللي اتختار. */
-    /** A single-choice list: opens a window with the choices and hands back the one picked. */
     private fun choose(title: String, items: List<String>, current: String, onPick: (String) -> Unit) {
         try {
             val dlg = androidx.appcompat.app.AlertDialog.Builder(this)

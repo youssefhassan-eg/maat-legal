@@ -9,9 +9,6 @@ import com.maat.legal.model.SavedMemo
 /**
  * بيانات المستخدم: المفضلة والملاحظات وملخصات الدروس والمذكرات المحفوظة. دي الحاجة الوحيدة في
  * قاعدة البيانات اللي لازم تفضل بعد أي إعادة تحميل للمحتوى، فمكانها هنا لوحدها.
- *
- * The user's own data: favorites, notes, lesson summaries and saved memos. This is the only data in
- * the database that has to survive a content re-seed, so it lives here on its own.
  */
 class UserStore(base: Context) {
 

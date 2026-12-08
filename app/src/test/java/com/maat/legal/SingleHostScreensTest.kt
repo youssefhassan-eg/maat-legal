@@ -26,10 +26,6 @@ import org.robolectric.annotation.GraphicsMode
  * كل شاشة بقت على مضيف كومبوز واحد: الخلفية والشريط والمحتوى في تركيب واحد، مش فيوز فوق فيوز
  * فوق كومبوز. الاختبار بيتأكد من تلات حاجات لكل شاشة: ComposeView واحدة، مفيش غلاف فيوز ولا
  * شريط فيوز، والشريط لسه بيروح لقارئ الشاشة بنفس أوصافه.
- *
- * Every screen is on one Compose host: backdrop, bar and content in a single composition, not Views
- * over Views over Compose. For each screen this checks three things: one ComposeView, no View shell
- * and no View bar, and the bar still reaches the screen reader with the same descriptions.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -38,7 +34,6 @@ class SingleHostScreensTest {
     private val ctx get() = ApplicationProvider.getApplicationContext<Context>()
 
     /** كل اختبار بيفتح شاشته، فالطقم بيتحط بالإيد حوالين جسم الاختبار. */
-    /** Each test opens its own screen, so the rule is applied by hand around the body. */
     private inline fun <reified A : androidx.activity.ComponentActivity> withScreen(crossinline body: (AndroidComposeTestRule<ActivityScenarioRule<A>, A>) -> Unit) {
         org.robolectric.shadows.ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
         val scenarioRule = ActivityScenarioRule<A>(Intent(ctx, A::class.java))
@@ -106,7 +101,6 @@ class SingleHostScreensTest {
     @Test fun assignmentsIsOnOneHost() = withScreen<com.maat.legal.ui.AssignmentsActivity> { rule -> assertOneHost(rule) }
 
     /** شاشة الإدارة بتفتح لدور الأدمن، فالدور بيتحط قبل ما الشاشة تفتح. */
-    /** The admin screen opens for the admin role, so the role is set before the screen opens. */
     @Test fun adminIsOnOneHost() {
         ctx.getSharedPreferences("maat_account", Context.MODE_PRIVATE).edit()
             .putBoolean("admin_email_" + TEST_ADMIN_EMAIL, true).apply()

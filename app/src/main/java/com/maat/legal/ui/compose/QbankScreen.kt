@@ -42,7 +42,6 @@ import androidx.compose.ui.unit.sp
 import com.maat.legal.R
 
 /** سؤال من الفهرس: صيغته، والمادة اللي بيشير لها، وعنوان قانونها. */
-/** A question from the index: its wording, the article it points to, and that law's title. */
 data class QbankRow(
     val question: String,
     val lawId: String,
@@ -77,10 +76,6 @@ interface QbankActions {
 /**
  * بنك الأسئلة كواجهة: بحث في صيغ الأسئلة اللي في الفهرس، وكل نتيجة بتوصل للمادة اللي السؤال
  * بيشير لها. مفيش أسئلة جديدة ومفيش اختيارات — دي صيغ موجودة مربوطة بمواد موجودة.
- *
- * The question bank as a screen: search the question wordings held in the index, and every result
- * leads to the article the question points at. No new questions and no multiple choice: these are
- * existing wordings linked to existing articles.
  */
 @Composable
 fun QbankScreen(state: QbankUiState, actions: QbankActions) {
