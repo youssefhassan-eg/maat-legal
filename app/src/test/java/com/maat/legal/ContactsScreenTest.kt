@@ -265,9 +265,15 @@ class ContactsScreenTest {
             governorate = "الجيزة", university = "جامعة القاهرة", faculty = "كلية الحقوق"
         )
         compose.activityRule.scenario.recreate()
-        assertEquals("الكارت اتنشر", listOf("s1"), fake.published)
-        assertEquals("الجامعة من المستند", listOf("جامعة القاهرة"), fake.publishedUniversity)
-        assertEquals("والكلية من المستند", listOf("كلية الحقوق"), fake.publishedFaculty)
+        // الكارت بيطلع أول ما الشاشة تفتح بمكان الكاش (فاضي هنا)، وبعد قراءة المستند بيتحدّث بمكانه،
+        // فالمهم إن آخر مكان اتنشر هو مكان المستند، وإن مكان الجهاز ماتنشرش ولا مرة.
+        // The card goes up at open with the cached place (empty here), then it is updated with the
+        // document's place once the document is read, so what matters is that the last published place is
+        // the document's and that the device's place was never published at all.
+        assertTrue("الكارت اتنشر", fake.published.isNotEmpty())
+        assertEquals("الجامعة من المستند", "جامعة القاهرة", fake.publishedUniversity.last())
+        assertEquals("والكلية من المستند", "كلية الحقوق", fake.publishedFaculty.last())
+        assertFalse("ومكان الجهاز ماتنشرش", fake.publishedUniversity.contains("جامعة عين شمس"))
     }
 
     @Test fun theTeacherCardGoesUpOnOpenAndComesDownFromTheSwitch() {

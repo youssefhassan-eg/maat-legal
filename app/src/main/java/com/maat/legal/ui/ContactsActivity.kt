@@ -109,9 +109,14 @@ class ContactsActivity : BaseActivity() {
     private fun publishCard(user: SignedInUser) {
         val cachedFaculty = com.maat.legal.lessons.Accounts.faculty(this, user.uid)
         val cachedUniversity = com.maat.legal.lessons.Accounts.university(this, user.uid)
-        if (cachedFaculty.isNotEmpty() || cachedUniversity.isNotEmpty()) {
-            publish(user, cachedFaculty, cachedUniversity)
-        }
+        // الكارت بيطلع على طول مع فتح الشاشة، بمكان الدراسة اللي في كاش مستند الحساب — وفاضي لو الكاش
+        // لسه مافيهوش حاجة، لأن الكارت اسمه الأول ومكانه بيتظبط بعد لحظة من قراءة المستند. الشرط القديم
+        // كان بيخلّي المعلم اللي كاشه فاضي (أول فتح أو بعد مسح بيانات) من غير كارت خالص.
+        // The card goes up as soon as the screen opens, with the study place in the account document's
+        // cache — empty when the cache has nothing yet, because the card is the name first and its place
+        // is corrected a moment later from the document. The old condition left a teacher whose cache was
+        // empty (first open, or after clearing data) with no card at all.
+        publish(user, cachedFaculty, cachedUniversity)
         SubmissionService.backend.fetchAccount(user) { r ->
             val account = r.getOrNull() ?: return@fetchAccount
             runOnUiThread {
