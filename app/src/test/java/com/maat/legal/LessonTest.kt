@@ -269,7 +269,7 @@ class LessonTest {
 
     /** سطر في قايمة التطبيق زي ما قارئ الشاشة بيقراه. / A row in the app's menu as the screen reader reads it. */
     private fun hasDrawerRow(label: String): Boolean {
-        val a = Robolectric.buildActivity(com.maat.legal.ui.MainActivity::class.java).setup().get()
+        val a = Robolectric.buildActivity(com.maat.legal.MainActivity::class.java).setup().get()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
         val box = a.findViewById<android.view.ViewGroup>(R.id.drawerItems)
         for (i in 0 until box.childCount) {
