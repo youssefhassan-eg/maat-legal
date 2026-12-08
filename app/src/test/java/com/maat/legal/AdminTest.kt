@@ -175,7 +175,7 @@ class AdminTest {
         val dlg = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
         dlg.listView.performItemClick(null, 0, dlg.listView.getItemIdAtPosition(0))
         dlg.listView.performItemClick(null, 1, dlg.listView.getItemIdAtPosition(1))
-        dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick()
+        dlg.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
         // زرار النافذة بيبعت رسالة للطابور الأول وبعدها بينادي معالجه، فمن غير ما الطابور يتحرك
         // المعالج ما بيتناداش خالص — وده اللي كان بيخلي سطر الحالة يفضل سطر الأعداد العادي.
         // The window's button posts a message before it calls its handler, so without the queue moving
@@ -229,14 +229,14 @@ class AdminTest {
         val dlg = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
         val box = dlg.window?.decorView?.findViewWithTag("admin_code_field") as android.widget.EditText
         box.setText("MAAT-AAAA-2222")
-        dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick()
+        dlg.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
         val found = (dlg.window?.decorView?.findViewWithTag("admin_code_message") as android.widget.TextView).text.toString()
         assertTrue("بيجيب اسم صاحب الكود: $found", found.contains("أحمد"))
         assertTrue("ومعاه إيميله: $found", found.contains("a@example.com"))
         // كود مش موجود ليه سطره، والنافذة تفضل مفتوحة.
         // A code that is not there has its own line, and the window stays open.
         box.setText("MAAT-ZZZZ-9999")
-        dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick()
+        dlg.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
         val missing = (dlg.window?.decorView?.findViewWithTag("admin_code_message") as android.widget.TextView).text.toString()
         assertTrue("بيقول مفيش حساب بالكود ده: $missing", missing.contains("مفيش حساب بالكود ده"))
         assertTrue("والنافذة لسه مفتوحة", dlg.isShowing)
@@ -438,7 +438,7 @@ class AdminTest {
         fb.users[1] = fb.users[1].copy(verified = false)
         fb.push()
         a.press("admin_verify_selected")
-        val dlg = org.robolectric.shadows.ShadowDialog.getLatestDialog() as android.app.AlertDialog
+        val dlg = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
         // كل صف بيتقرا كامل: الاسم، الإيميل، الجامعة، وحالة التوثيق.
         // Every row reads in full: the name, the address, the university and the verification state.
         val label = dlg.listView.getItemAtPosition(1).toString()
@@ -447,7 +447,7 @@ class AdminTest {
         val verifiedLabel = dlg.listView.getItemAtPosition(0).toString()
         assertTrue("والمتوثّق سطره بيقول موثّق: $verifiedLabel", verifiedLabel.contains("موثّق"))
         dlg.listView.performItemClick(null, 1, dlg.listView.getItemIdAtPosition(1))
-        dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick()
+        dlg.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
         assertEquals("اتوثّق المختار بس", listOf("u2"), fb.verifiedUids)
     }
@@ -458,7 +458,7 @@ class AdminTest {
         // governorate's.
         val (fb, a) = admin()
         a.press("stu_university_u1")
-        val dlg = org.robolectric.shadows.ShadowDialog.getLatestDialog() as android.app.AlertDialog
+        val dlg = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
         val list = com.maat.legal.data.Universities.choices()
         val at = list.indexOf("جامعة عين شمس")
         assertTrue("القايمة فيها جامعة من محافظة تانية", at > 0)
@@ -478,7 +478,7 @@ class AdminTest {
         val dlg = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
         assertEquals("المدرّس بس في قايمة المدرسين", 1, dlg.listView.count)
         dlg.listView.performItemClick(null, 0, dlg.listView.getItemIdAtPosition(0))
-        dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick()
+        dlg.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
         val made = fb.codes.last()
         assertEquals("نوع كود المدرّس teacher", AccessCode.TYPE_TEACHER, made.type)
@@ -506,7 +506,7 @@ class AdminTest {
         val dlg = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
         assertEquals("المدرّس بس في القايمة", 1, dlg.listView.count)
         dlg.listView.performItemClick(null, 0, dlg.listView.getItemIdAtPosition(0))
-        dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick()
+        dlg.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
         assertEquals("اتوثّق المدرّس المختار", listOf("u2"), fb.verifiedUids)
     }
