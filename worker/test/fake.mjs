@@ -1,0 +1,167 @@
+/**
+ * بديل الشبكة في اختبارات الـWorker: مفيش نيتورك ولا كلاودفلير. جوجل (توكن حساب الخدمة، Firestore
+ * REST، FCM) وكلاودفلير (TURN) كلهم بيتحاكوا هنا، والحساب بيتوقّع بمفتاح RSA حقيقي بيتولد في وقت
+ * التشغيل — فمسار التوقيع نفسه بيتجرّب مش بيتخطى.
+ *
+ * The network stand-in for the Worker tests: no network and no Cloudflare. Google (service-account
+ * token, Firestore REST, FCM) and Cloudflare (TURN) are all faked here, and the token is signed with
+ * a real RSA key generated at run time — so the signing path itself is exercised, not skipped.
+ */
+import { decodeFields, encodeFields } from "../google.js";
+
+const PROJECT = "maat-legal";
+const DOCS = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
+
+let pemPromise = null;
+
+/** مفتاح RSA خاص بصيغة PEM، بيتولد مرة واحدة للاختبارات كلها. / One RSA PEM key for all the tests. */
+function pem() {
+  if (!pemPromise) {
+    pemPromise = (async () => {
+      const pair = await crypto.subtle.generateKey(
+        { name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" },
+        true,
+        ["sign", "verify"]
+      );
+      const pkcs8 = await crypto.subtle.exportKey("pkcs8", pair.privateKey);
+      const base64 = Buffer.from(pkcs8).toString("base64").match(/.{1,64}/g).join("\n");
+      return `-----BEGIN PRIVATE KEY-----\n${base64}\n-----END PRIVATE KEY-----\n`;
+    })();
+  }
+  return pemPromise;
+}
+
+/** بيئة فيها السرين والحساب والـKV الوهمي. / An env with the secrets, the account and a fake KV. */
+export async function makeEnv(overrides = {}) {
+  const kv = new Map();
+  const env = {
+    FIREBASE_SERVICE_ACCOUNT: JSON.stringify({
+      type: "service_account",
+      project_id: PROJECT,
+      client_email: "maat-calls@maat-legal.iam.gserviceaccount.com",
+      private_key: await pem()
+    }),
+    TURN_KEY_ID: "turn-key-id",
+    TURN_KEY_API_TOKEN: "turn-key-secret",
+    CALL_HOURLY_LIMIT: "30",
+    RATE: {
+      get: async (key) => (kv.has(key) ? kv.get(key) : null),
+      put: async (key, value) => {
+        kv.set(key, value);
+      }
+    }
+  };
+  Object.assign(env, overrides);
+  env.__kv = kv;
+  return env;
+}
+
+/** مخزن Firestore وهمي: المسار ← المستند بحقول JavaScript عادية. / A fake Firestore store. */
+export function makeStore(seed = {}) {
+  return new Map(Object.entries(seed));
+}
+
+function jsonResponse(body, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+}
+
+function docName(path) {
+  return `projects/${PROJECT}/databases/(default)/documents/${path}`;
+}
+
+/**
+ * بيحط `fetch` وهمي مكان العام، وبيرجع سجل بكل طلب عشان الاختبار يتأكد من اللي خرج فعلًا.
+ * Replaces the global `fetch` and returns a log of every request, so a test can check what went out.
+ */
+export function installFetch({ store, log = [], fcmError = null, turnError = null } = {}) {
+  globalThis.fetch = async (input, init = {}) => {
+    const url = typeof input === "string" ? input : input.url;
+    const method = (init.method || "GET").toUpperCase();
+    const body = typeof init.body === "string" ? init.body : null;
+    log.push({ url, method, body, headers: init.headers || {} });
+
+    if (url.startsWith("https://oauth2.googleapis.com/token")) {
+      return jsonResponse({ access_token: "sa-access-token", expires_in: 3600 });
+    }
+    if (url.startsWith("https://rtc.live.cloudflare.com/v1/turn/keys/")) {
+      if (turnError) return jsonResponse(turnError.body, turnError.status);
+      return jsonResponse({
+        iceServers: [
+          { urls: ["stun:stun.cloudflare.com:3478", "stun:stun.cloudflare.com:443"] },
+          {
+            urls: ["turn:turn.cloudflare.com:3478?transport=udp", "turns:turn.cloudflare.com:5349?transport=tcp"],
+            username: "turn-user",
+            credential: "turn-credential"
+          }
+        ]
+      }, 201);
+    }
+    if (url.startsWith("https://fcm.googleapis.com/v1/projects/")) {
+      if (fcmError) return jsonResponse(fcmError.body, fcmError.status);
+      return jsonResponse({ name: `projects/${PROJECT}/messages/1` });
+    }
+    if (url.startsWith(DOCS)) return firestore(url, method, body, store);
+    throw new Error("unexpected network call: " + url);
+  };
+  return log;
+}
+
+/** Firestore REST على المخزن الوهمي: قراءة، قائمة، إنشاء، تعديل، واستعلام شرط واحد. */
+function firestore(url, method, rawBody, store) {
+  const parsed = new URL(url);
+  const rest = decodeURIComponent(parsed.pathname.split("/documents")[1] || "");
+  const payload = rawBody ? JSON.parse(rawBody) : null;
+
+  if (rest === ":runQuery") {
+    const query = payload.structuredQuery;
+    const collection = query.from[0].collectionId;
+    const filter = query.where.fieldFilter;
+    const wanted = filter.value.stringValue ?? filter.value.integerValue ?? filter.value.booleanValue;
+    const rows = [];
+    for (const [path, doc] of store) {
+      const parts = path.split("/");
+      if (parts.length !== 2 || parts[0] !== collection) continue;
+      const value = doc[filter.field.fieldPath];
+      const hit = filter.op === "ARRAY_CONTAINS"
+        ? Array.isArray(value) && value.includes(wanted)
+        : value === wanted;
+      if (hit) rows.push({ document: { name: docName(path), fields: encodeFields(doc) } });
+    }
+    return jsonResponse(rows.slice(0, query.limit || 20));
+  }
+
+  const path = rest.replace(/^\//, "");
+  const segments = path.split("/");
+
+  if (segments.length % 2 === 0) {
+    if (method === "GET") {
+      if (!store.has(path)) return jsonResponse({ error: { status: "NOT_FOUND" } }, 404);
+      return jsonResponse({ name: docName(path), fields: encodeFields(store.get(path)) });
+    }
+    if (method === "PATCH") {
+      const merged = Object.assign({}, store.get(path) || {}, decodeFields(payload.fields));
+      store.set(path, merged);
+      return jsonResponse({ name: docName(path), fields: encodeFields(merged) });
+    }
+    return jsonResponse({ error: { status: "METHOD_NOT_ALLOWED" } }, 405);
+  }
+
+  if (method === "GET") {
+    const documents = [];
+    for (const [key, doc] of store) {
+      if (key.startsWith(path + "/") && key.split("/").length === segments.length + 1) {
+        documents.push({ name: docName(key), fields: encodeFields(doc) });
+      }
+    }
+    return jsonResponse(documents.length ? { documents } : {});
+  }
+  if (method === "POST") {
+    const id = parsed.searchParams.get("documentId");
+    if (!id) return jsonResponse({ error: { status: "INVALID_ARGUMENT" } }, 400);
+    const docPath = `${path}/${id}`;
+    if (store.has(docPath)) return jsonResponse({ error: { status: "ALREADY_EXISTS" } }, 409);
+    store.set(docPath, decodeFields(payload.fields));
+    return jsonResponse({ name: docName(docPath), fields: payload.fields });
+  }
+  return jsonResponse({ error: { status: "METHOD_NOT_ALLOWED" } }, 405);
+}
