@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
@@ -108,9 +107,11 @@ fun HomeScreen(state: HomeState, actions: HomeActions) {
     val colors = LocalMaatColors.current
     val density = LocalDensity.current
     Box(Modifier.fillMaxSize()) {
-        // تدرّج الصفحة بنفس درجات الملف، مرسوم في Compose مباشرة.
-        // The page gradient at the file's stops, drawn directly in Compose.
-        Box(Modifier.fillMaxSize().background(maatPageBrush(colors.isDark)))
+        // خلفية الصفحة زي كل الشاشات التانية: نفس التدرّج، ونفس التوهج الذهبي اللي بيصعد من
+        // الحد السفلي — قبل كده الرئيسية كانت بترسم التدرّج لوحدها من غير التوهج.
+        // The page backdrop every other screen has: the same gradient and the same gold rising
+        // from the bottom edge. Before this the home page drew the gradient alone, without the glow.
+        PageBackdrop()
         Column(
             Modifier
                 .fillMaxSize()
@@ -150,14 +151,10 @@ fun HomeScreen(state: HomeState, actions: HomeActions) {
                     }
                 }
             }
-            // خط فاصل رفيع فوق خانة البحث، عشان تبان منفصلة عن المحتوى اللي فوقها.
-            // A thin line above the search box, so it reads as separate from the content above it.
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .background(colors.divider)
-            )
+            // الخط الفاصل اللي كان فوق خانة البحث اتشال (سميرة، الجولة التانية، البند ٢):
+            // كان بقية عنصر قديم، وخانة البحث واضحة من غيرها.
+            // The line that used to sit above the search box is gone (Samira, round two, item 2):
+            // it was the leftover of an element that no longer exists, and the box reads fine without it.
             state.status?.let { s ->
                 Text(
                     text = s,
@@ -260,16 +257,16 @@ private fun Header(colors: MaatColors, onMenu: () -> Unit, onProfile: () -> Unit
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 11.dp, end = 16.dp, top = 8.dp),
+            .padding(start = 11.dp, end = 16.dp, top = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween
     ) {
-        // الصورة الرمزية: الدائرة 34 على 22 من فوق و18 من اليمين، واللمس 48 حوالين الشكل.
-        // The avatar: the 34dp circle sits 22dp from the top and 18dp from the right, with a 48dp
+        // الصورة الرمزية: الدائرة 34 على 12 من فوق و18 من اليمين، واللمس 48 حوالين الشكل.
+        // The avatar: the 34dp circle sits 12dp from the top and 18dp from the right, with a 48dp
         // touch area around the visual.
         Box(
             Modifier
-                .padding(top = 7.dp)
+                .padding(top = 3.dp)
                 .size(48.dp)
                 .clip(CircleShape)
                 .clickable { onProfile() }

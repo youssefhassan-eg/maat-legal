@@ -107,10 +107,12 @@ fun maatColors(context: Context): MaatColors {
  */
 fun maatPageBrush(isDark: Boolean): androidx.compose.ui.graphics.Brush {
     val stops = if (isDark) listOf(
-        // تدرّج ملف سميرة للكحلي: 132A4C فوق، وبعده 16304F و1A3757 و1C3A5C، والتوهج الذهبي
-        // بيتضاف فوقه في PageBackdrop. / Samira's navy gradient, with the gold glow added on top in
-        // PageBackdrop.
-        0f to Color(0xFF132A4C), 0.40f to Color(0xFF16304F), 0.70f to Color(0xFF1A3757), 1f to Color(0xFF1C3A5C)
+        // تدرّج ملف سميرة للكحلي: 132A4C فوق، وبعده 16304F و1A3757، والذهب بيصعد من الحد السفلي
+        // بنفس فكرة النسخة الفاتحة (سميرة، الجولة التانية، البند ١٥)، وفي PageBackdrop توهج ذهبي فوقه.
+        // Samira's navy gradient with the gold rising from the bottom edge, the way the light version
+        // has it (Samira, round two, item 15); PageBackdrop adds the gold glow on top.
+        0f to Color(0xFF132A4C), 0.40f to Color(0xFF16304F), 0.62f to Color(0xFF1A3757),
+        0.80f to Color(0xFF243450), 0.90f to Color(0xFF34354A), 1f to Color(0xFF4A3A2A)
     ) else listOf(
         0f to Color(0xFFFFFFFF), 0.42f to Color(0xFFFFFFFF), 0.62f to Color(0xFFFCF8ED),
         0.78f to Color(0xFFF7EDCF), 0.90f to Color(0xFFF0DEAB), 1f to Color(0xFFE7C987)

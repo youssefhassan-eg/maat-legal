@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- الكحلي والذهبي: كحلي بيفضل كحلي لآخر الصفحة، والذهب لمعة خفيفة عند الحرف بس. -->
-<!-- Navy and gold: the navy stays navy to the last of the page, with only a faint gold glint at
-     the very edge. There is no brown in a navy theme. -->
+<!-- الكحلي والذهبي: كحلي بيغطي أغلب الصفحة، والذهب بيصعد من الحد السفلي زي النسخة الفاتحة. -->
+<!-- Navy and gold: navy over most of the page, with the gold rising from the bottom edge the way
+     the light version has it. The stops are the same ones maatPageBrush draws in Compose. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <gradient android:type="linear" android:angle="270">
-        <item android:offset="0" android:color="#0F1D36" />
-        <item android:offset="0.4" android:color="#12223F" />
-        <item android:offset="0.6" android:color="#19294A" />
-        <item android:offset="0.76" android:color="#2A3250" />
-        <item android:offset="0.9" android:color="#2F3348" />
-        <item android:offset="1" android:color="#34344A" />
+        <item android:offset="0" android:color="#132A4C" />
+        <item android:offset="0.4" android:color="#16304F" />
+        <item android:offset="0.62" android:color="#1A3757" />
+        <item android:offset="0.8" android:color="#243450" />
+        <item android:offset="0.9" android:color="#34354A" />
+        <item android:offset="1" android:color="#4A3A2A" />
     </gradient>
 </shape>
