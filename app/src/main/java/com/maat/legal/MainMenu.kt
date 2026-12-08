@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.maat.legal.util.dp
 
 /**
  * لوحة القائمة الجانبية: بندها، وبنائها، والصف الواحد فيها، وسطر الحساب اللي فوقها.
@@ -257,8 +258,6 @@ internal fun MainActivity.themeColor(attr: Int): Int {
     a.recycle()
     return c
 }
-
-internal fun MainActivity.dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
 /** Called when the account changes, so the teacher and admin rows appear or disappear. */
 internal fun MainActivity.refreshMenu() {

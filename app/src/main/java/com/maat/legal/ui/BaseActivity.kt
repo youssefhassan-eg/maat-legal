@@ -15,6 +15,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.maat.legal.R
 import com.maat.legal.util.ThemeManager
+import com.maat.legal.util.dp
 
 /**
  * Every screen applies the chosen theme and text size, and rebuilds itself when they change.
@@ -186,8 +187,6 @@ open class BaseActivity : AppCompatActivity() {
             )
         }
     }
-
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
     private fun wrap(content: View): View {
         val root = LinearLayout(this)

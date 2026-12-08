@@ -20,6 +20,7 @@ import com.maat.legal.lessons.SubmissionRow
 import com.maat.legal.lessons.SubmissionService
 import com.maat.legal.lessons.TeacherRequest
 import com.maat.legal.lessons.UserRow
+import com.maat.legal.util.dp
 import com.maat.legal.util.toArabicDigitsOf
 
 /**
@@ -103,8 +104,6 @@ class AdminActivity : BaseActivity() {
         topActions.value = listOf(AssignAction(refresh, refresh) { load() })
         load()
     }
-
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
     /** سطر الحالة بيتعلن لوحده لما يتغير. */
     /** The status line is announced on its own when it changes. */

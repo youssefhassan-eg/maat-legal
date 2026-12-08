@@ -12,6 +12,7 @@ import com.maat.legal.lessons.StudentReport
 import com.maat.legal.lessons.StudentReportBuilder
 import com.maat.legal.lessons.SubmissionService
 import com.maat.legal.lessons.failureCode
+import com.maat.legal.util.dp
 import com.maat.legal.util.toArabicDigits
 import com.maat.legal.util.toArabicDigitsOf
 import java.text.SimpleDateFormat
@@ -44,7 +45,6 @@ class StudentFileActivity : BaseActivity() {
     private val header = mutableStateOf<List<String>>(emptyList())
     private val status = mutableStateOf("")
     private val lines = mutableStateOf<List<ReportLine>>(emptyList())
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

@@ -8,6 +8,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.maat.legal.R
+import com.maat.legal.util.dp
 
 /**
  * اختيار واحد في التمارين: حرف في دايرة على أول السطر (يمين في العربية)، ونص الاختيار. المحدد
@@ -32,24 +33,22 @@ class ChoiceCard(ctx: Context) : LinearLayout(ctx) {
         const val INK_ON_CREAM = 0xFF241F16.toInt()
     }
 
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
-
     init {
         orientation = HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         isFocusable = true
-        minimumHeight = dp(56)
-        setPadding(dp(12), dp(12), dp(12), dp(12))
+        minimumHeight = context.dp(56)
+        setPadding(context.dp(12), context.dp(12), context.dp(12), context.dp(12))
 
         letterView.setTextSize(16f)
         letterView.setTypeface(letterView.typeface, Typeface.BOLD)
         letterView.gravity = Gravity.CENTER
-        addView(letterView, LayoutParams(dp(34), dp(34)))
+        addView(letterView, LayoutParams(context.dp(34), context.dp(34)))
 
         textView.setTextSize(18f)
         textView.isFocusable = false
         val textParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
-        textParams.marginStart = dp(12)
+        textParams.marginStart = context.dp(12)
         addView(textView, textParams)
 
         paint()
@@ -84,9 +83,9 @@ class ChoiceCard(ctx: Context) : LinearLayout(ctx) {
         // The option card: the chosen one takes a 2dp gold edge and a cream fill; the others keep a
         // thin divider-coloured edge.
         background = GradientDrawable().apply {
-            cornerRadius = dp(16).toFloat()
+            cornerRadius = context.dp(16).toFloat()
             setColor(if (chosen) CREAM else card)
-            setStroke(dp(if (chosen) 2 else 1), if (chosen) gold else edge)
+            setStroke(context.dp(if (chosen) 2 else 1), if (chosen) gold else edge)
         }
         // الدايرة بتاعة الحرف: ذهبية ممتلئة وحرف أبيض للمختار، وحد أزرق فاتح لغيره.
         // The letter's circle: filled gold with a white letter for the chosen one, a light blue edge
@@ -98,7 +97,7 @@ class ChoiceCard(ctx: Context) : LinearLayout(ctx) {
                 setStroke(0, gold)
             } else {
                 setColor(0x00000000)
-                setStroke(dp(1), accent)
+                setStroke(context.dp(1), accent)
             }
         }
         letterView.setTextColor(if (chosen) android.graphics.Color.WHITE else accent)
