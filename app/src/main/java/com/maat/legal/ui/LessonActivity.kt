@@ -207,6 +207,14 @@ class LessonActivity : BaseActivity() {
             optionButton(getString(R.string.teacher_back_to_lessons), getString(R.string.teacher_back_to_lessons)) { finish() }.tag = "lesson_locked_back"
             return
         }
+        // الخريج مالوش دروس ولا تسليمات: ملفه بيبان فيه إنه خريج بس، فالشاشة بتقول كده وبتقف.
+        // A graduate has no lessons and no submissions: the file reads as a graduate only, so the
+        // screen says so and stops here.
+        if (com.maat.legal.lessons.StudentProfile.isGraduate(this, u.uid, u.email)) {
+            addText(getString(R.string.lesson_graduate_none), TextStyle.BODY, live = true).tag = "lesson_graduate_none"
+            optionButton(getString(R.string.teacher_back_to_lessons), getString(R.string.teacher_back_to_lessons)) { finish() }.tag = "graduate_back"
+            return
+        }
         user = u
         store = ExamStore(this, u.uid, lesson.lessonId)
         exam = ExamBuilder.build(lesson.bank, u.uid, lesson.lessonId)
