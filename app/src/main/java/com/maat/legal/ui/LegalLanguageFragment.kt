@@ -37,6 +37,8 @@ class LegalLanguageFragment : BaseFragment() {
     private val profileLine = mutableStateOf("")
     private val hint = mutableStateOf("")
     private val teacherNote = mutableStateOf<String?>(null)
+    /** سطر المدرّس بدل شريط التقدّم، وفاضي لأي حساب تاني. / The teacher's line instead of the bar. */
+    private val teacherLine = mutableStateOf<String?>(null)
     private val rows = mutableStateOf<List<Row>>(emptyList())
 
     /** الصفوف وسطور الشاشة زي ما اترسموا، عشان الاختبارات تقرا اللي قارئ الشاشة بيقراه. */
@@ -49,6 +51,8 @@ class LegalLanguageFragment : BaseFragment() {
     val renderedProfile: String get() = profileLine.value
     val renderedHint: String get() = hint.value
     val renderedTeacherNote: String? get() = teacherNote.value
+    /** سطر المدرّس بدل شريط التقدّم، وفاضي لأي حساب تاني. / The teacher's line instead of the bar, null otherwise. */
+    val renderedTeacherLine: String? get() = teacherLine.value
 
     override val headingView: View? get() = _binding?.heading
 
@@ -74,6 +78,7 @@ binding.compose.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnView
                     teacherNoteLine = teacherNote.value.orEmpty(),
                     hint = hint.value,
                     rows = rows.value,
+                    teacherLine = teacherLine.value,
                     onVerifySend = { verify(send = true) },
                     onVerifyCheck = { verify(send = false) }
                 )
@@ -191,7 +196,17 @@ binding.compose.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnView
         )
         val average = if (r.attempted == 0) getString(R.string.profile_no_average)
         else getString(R.string.profile_percent, com.maat.legal.util.toArabicDigitsOf(r.average))
-        profileLine.value = getString(
+        // المدرّس مش طالب: مفيش شريط تقدّم ولا عدّ دروس ناجحة، وبدالهم سطره هو.
+        // A teacher is not a student: no progress bar and no passed-lesson count, and their own line
+        // stands in their place.
+        val email = user?.email
+        val isTeacher = com.maat.legal.lessons.Accounts.isTeacher(ctx, email)
+        teacherLine.value = if (isTeacher) getString(R.string.exam_teacher_only) else null
+        profileLine.value = if (isTeacher) getString(
+            R.string.profile_line_teacher,
+            com.maat.legal.lessons.StudentProfile.roleName(ctx, email, user?.uid),
+            (email ?: getString(R.string.account_signed_out)).trimEnd('.')
+        ) else getString(
             R.string.profile_line,
             com.maat.legal.lessons.StudentProfile.roleName(ctx, user?.email, user?.uid),
             // النقطة في آخر «لم يسجّل الدخول.» كانت بتطلع نقطتين ورا بعض في السطر.
@@ -202,8 +217,6 @@ binding.compose.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnView
             average,
             com.maat.legal.lessons.StudentProfile.levelName(ctx, r.level)
         )
-        val email = user?.email
-        val isTeacher = com.maat.legal.lessons.Accounts.isTeacher(ctx, email)
         val unverified = isTeacher && !backend.isEmailVerified()
         teacherNote.value = if (unverified) getString(R.string.teacher_note_unverified, email) else null
     }

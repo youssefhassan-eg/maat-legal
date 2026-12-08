@@ -197,6 +197,17 @@ class LessonActivity : BaseActivity() {
             optionButton(getString(R.string.teacher_back_to_lessons), getString(R.string.teacher_back_to_lessons)) { finish() }.tag = "suspended_back"
             return
         }
+        // الاختبارات للطلاب بس: حساب المدرّس بيدخل الدروس يقراها، والامتحان مابيتفتحش له خالص.
+        // Exams are for students only: a teacher's account comes in to read the lessons, and the exam
+        // never opens for it.
+        if (examMode && com.maat.legal.lessons.Accounts.isTeacher(this, u.email)) {
+            addText(getString(R.string.exam_teacher_only), TextStyle.BODY, live = true).tag = "exam_teacher_only"
+            optionButton(
+                getString(R.string.teacher_back_to_lessons),
+                getString(R.string.teacher_back_to_lessons)
+            ) { finish() }.tag = "exam_teacher_back"
+            return
+        }
         // الامتحان بيتفتح بكود الطالب: اللي مش موثّق بيقرا دروسه عادي، لكن الامتحان بيقوله محتاج
         // الكود الأول. الحساب اللي مالوش حقل بيتقري موثّق، فمفيش حساب قديم بيتقفل عليه.
         // An exam opens with the student code: an account that is not verified still reads its
@@ -306,13 +317,20 @@ class LessonActivity : BaseActivity() {
         // it off the screen entirely.
         addSummaryBox(summary)
         // The exercise sits at the very bottom, in a strong tile; pressing it opens the exam on its own screen.
-        val ex = Tiles.tile(this, getString(R.string.lesson_exercises_open), Tiles.Tone.STRONG, 22f, bold = true, tag = "open_exercises")
-        ex.isClickable = true
-        ex.setOnClickListener {
-            startActivity(Intent(this, LessonActivity::class.java)
-                .putExtra(EXTRA_LESSON_ID, lesson.lessonId).putExtra(EXTRA_EXAM, true))
+        // المدرّس مابيشوفش زرار التمارين: بيقرا الدرس، والاختبارات للطلاب، والسطر بيقول كده.
+        // A teacher gets no exercises tile: the lesson is for reading, the exams are for students, and
+        // the line says so.
+        if (com.maat.legal.lessons.Accounts.isTeacher(this, user.email)) {
+            addText(getString(R.string.exam_teacher_only), TextStyle.BODY, live = true).tag = "exam_teacher_only"
+        } else {
+            val ex = Tiles.tile(this, getString(R.string.lesson_exercises_open), Tiles.Tone.STRONG, 22f, bold = true, tag = "open_exercises")
+            ex.isClickable = true
+            ex.setOnClickListener {
+                startActivity(Intent(this, LessonActivity::class.java)
+                    .putExtra(EXTRA_LESSON_ID, lesson.lessonId).putExtra(EXTRA_EXAM, true))
+            }
+            binding.content.addView(ex, Tiles.lp(this, 28))
         }
-        binding.content.addView(ex, Tiles.lp(this, 28))
     }
 
     // ------------------------------------------------------------- exam
@@ -663,6 +681,12 @@ class LessonActivity : BaseActivity() {
     private fun syncExam() {
         if (store.synced || examSending) return
         val sync = syncStatus ?: return
+        // حساب المدرّس مابيسجّلش نتيجة اختبار: الشاشة أصلاً مابتعرضش امتحان له، وده حاجز تاني على الكتابة.
+        // A teacher's account records no exam result: the screen shows no exam to them at all, and this
+        // is a second guard on the write.
+        if (com.maat.legal.lessons.Accounts.isTeacher(this, user.email)) {
+            sync.text = getString(R.string.exam_teacher_only); return
+        }
         if (!SubmissionService.isOnline(this)) { sync.text =getString(R.string.exam_sync_offline); return }
         examSending = true
         sync.text = getString(R.string.send_sending)
@@ -776,6 +800,11 @@ class LessonActivity : BaseActivity() {
     }
 
     private fun onSend() {
+        // حساب المدرّس مابيسلّمش مقال طالب: مفيش تسليم بيتسجل باسمه.
+        // A teacher's account sends no student essay: no submission is recorded in their name.
+        if (com.maat.legal.lessons.Accounts.isTeacher(this, user.email)) {
+            say(getString(R.string.exam_teacher_only)); return
+        }
         val text = essayInput?.text?.toString().orEmpty()
         if (text.isBlank()) { say(getString(R.string.send_need_text)); return }
         saveDraft()

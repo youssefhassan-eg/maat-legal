@@ -267,6 +267,17 @@ class LessonTest {
         return Robolectric.buildActivity(LessonActivity::class.java, Intent(ctx, LessonActivity::class.java).putExtra(LessonActivity.EXTRA_LESSON_ID, "ll-09-parties").putExtra(LessonActivity.EXTRA_EXAM, true)).setup().get()
     }
 
+    /** سطر في قايمة التطبيق زي ما قارئ الشاشة بيقراه. / A row in the app's menu as the screen reader reads it. */
+    private fun hasDrawerRow(label: String): Boolean {
+        val a = Robolectric.buildActivity(com.maat.legal.ui.MainActivity::class.java).setup().get()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        val box = a.findViewById<android.view.ViewGroup>(R.id.drawerItems)
+        for (i in 0 until box.childCount) {
+            if (box.getChildAt(i).contentDescription?.toString()?.startsWith(label) == true) return true
+        }
+        return false
+    }
+
     private fun <T : View> LessonActivity.v(tag: String): T =window.decorView.findViewWithTag<T>(tag)
     private fun LessonActivity.has(tag: String) = window.decorView.findViewWithTag<View>(tag) != null
     private fun LessonActivity.allText(): String {
@@ -688,11 +699,16 @@ assertFalse(t.contains("الإجابة الصحيحة")); assertFalse(t.contains
             androidx.test.core.app.ApplicationProvider.getApplicationContext(),
             fake.user!!, com.maat.legal.lessons.AccountState(false, false, null, true)
         )
-        val a = open()
-        assertTrue(a.has("teacher_open"))
+        // الاختبارات اتقفلت على حساب المدرّس، فباب لوحة المتابعة بقى سطر القايمة مش زرار جوه الامتحان.
+        // Exams are closed to a teacher's account now, so the dashboard's door is the app's menu row and
+        // not a button inside the exam.
+        assertTrue("المدرّس بيشوف لوحة المتابعة", hasDrawerRow(ctx.getString(R.string.drawer_teacher_panel)))
         fake.user = me
-        val b = open()
-        assertFalse(b.has("teacher_open"))
+        com.maat.legal.lessons.Accounts.store(
+            androidx.test.core.app.ApplicationProvider.getApplicationContext(),
+            fake.user!!, com.maat.legal.lessons.AccountState(false, false, null)
+        )
+        assertFalse("والطالب مابيشوفهاش", hasDrawerRow(ctx.getString(R.string.drawer_teacher_panel)))
     }
 
     @Test fun anUnverifiedEmailOffersTheVerificationButtons() {

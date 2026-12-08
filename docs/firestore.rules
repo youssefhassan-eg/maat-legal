@@ -36,10 +36,12 @@ service cloud.firestore {
       // resource == null: the app asks for a lesson document that may not exist yet; that read must return empty, not an error.
       allow read: if signedIn() && (resource == null || resource.data.userId ==request.auth.uid);
       allow read: if isTeacher();
-      allow create: if signedIn() && request.resource.data.userId == request.auth.uid &&notSuspended()
+      // حساب المدرّس مابيسجّلش تقدّم طالب: لا اختبار ولا مقال، لا إنشاء ولا تعديل.
+      // A teacher's account records no student progress: no exam and no essay, neither create nor update.
+      allow create: if signedIn() && !isTeacher() && request.resource.data.userId == request.auth.uid &&notSuspended()
         && !request.resource.data.keys().hasAny(['feedback', 'essayScore', 'gradedAt', 'gradedBy']);
       allow update: if
-        (signedIn() && resource.data.userId == request.auth.uid && notSuspended()
+        (signedIn() && !isTeacher() && resource.data.userId == request.auth.uid && notSuspended()
           && request.resource.data.userId == request.auth.uid
           && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['feedback', 'essayScore', 'gradedAt', 'gradedBy']))
         || (isTeacher()

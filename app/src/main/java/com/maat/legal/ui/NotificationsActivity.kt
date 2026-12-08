@@ -37,6 +37,9 @@ class NotificationsActivity : BaseActivity() {
         setScreenContent { NotificationsScreen(uiState) }
         val user = SubmissionService.backend.currentUser()
         if (user == null) { uiState.rows = emptyList(); return }
+        // صندوق إشعارات الطالب: حساب المدرّس مالوش نتائج طالب، فالصندوق بيفضل فاضي.
+        // The student's notices box: a teacher's account has no student results, so the box stays empty.
+        if (com.maat.legal.lessons.Accounts.isTeacher(this, user.email)) { uiState.rows = emptyList(); return }
         SubmissionService.backend.listMySubmissions(user) { r ->
             runOnUiThread {
                 r.fold({ subs ->

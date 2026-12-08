@@ -1084,6 +1084,8 @@
     <string name="code_empty">مفيش كود مكتوب.</string>
     <string name="code_checking">بنراجع الكود...</string>
     <string name="code_state_teacher">حساب معلم، فمفيش كود مطلوب.</string>
+    <string name="exam_teacher_only">الاختبارات للطلاب بس، والدروس للاطلاع.</string>
+    <string name="profile_line_teacher">%1$s — %2$s</string>
     <string name="code_state_missing">الحساب لسه مش موثّق بكود.</string>
     <string name="code_state_legacy">حساب موجود قبل نظام الأكواد، فمفيش كود عليه.</string>
     <string name="code_state_verified">الحساب موثّق بكود %1$s، ونوعه %2$s.</string>
