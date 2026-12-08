@@ -20,6 +20,8 @@ object GenderedStrings {
         R.string.essay_hint to R.string.essay_hint_female,
         R.string.essay_need_text to R.string.essay_need_text_female,
         R.string.exam_all_answered to R.string.exam_all_answered_female,
+        R.string.exam_needs_code to R.string.exam_needs_code_female,
+        R.string.exam_needs_code_button to R.string.exam_needs_code_button_female,
         R.string.lesson_locked_low to R.string.lesson_locked_low_female,
         R.string.lesson_status_locked to R.string.lesson_status_locked_female,
         R.string.lesson_status_open to R.string.lesson_status_open_female,

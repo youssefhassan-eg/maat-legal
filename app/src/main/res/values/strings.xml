@@ -272,6 +272,8 @@
     <string name="exam_option_tf_desc">الإجابة: %1$s</string>
     <string name="exam_option_name">الخيار %1$s: %2$s</string>
     <string name="exam_all_answered">أجبت عن جميع الأسئلة. اضغط إنهاء الاختبار لعرض النتيجة.</string>
+    <string name="exam_needs_code">الامتحان مقفول لحد ما تدخل كود الطالب. الدروس شغالة زي ما هي.</string>
+    <string name="exam_needs_code_button">افتح شاشة كود الحساب</string>
     <string name="exam_not_done">لم تنته بعد. تبقى %1$s من الأسئلة بلا إجابة.</string>
     <string name="exam_finish">إنهاء الاختبار وعرض النتيجة</string>
     <string name="exam_chosen_mark">اخترت: %1$s</string>
@@ -1039,6 +1041,8 @@
     <string name="essay_need_text_female">اكتبي إجابتك أولًا ثم اعرضي الإجابة النموذجية.</string>
     <string name="send_need_text_female">اكتبي إجابتك أولًا ثم أرسليها.</string>
     <string name="exam_all_answered_female">أجبت عن جميع الأسئلة. اضغطي إنهاء الاختبار لعرض النتيجة.</string>
+    <string name="exam_needs_code_female">الامتحان مقفول لحد ما تدخلي كود الطالب. الدروس شغالة زي ما هي.</string>
+    <string name="exam_needs_code_button_female">افتحي شاشة كود الحساب</string>
     <string name="auth_need_fields_female">اكتبي البريد الإلكتروني وكلمة المرور.</string>
     <string name="auth_email_taken_female">يوجد حساب بهذا البريد. اضغطي دخول بدل إنشاء حساب.</string>
     <string name="settings_theme_hint_female">اختاري وضع الإضاءة، ثم افتحي قائمة السمات لاختيار الألوان. كل السمات مقروءة بتباين عالٍ.</string>
