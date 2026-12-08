@@ -1065,6 +1065,7 @@
     <string name="qbank_empty">مفيش سؤال مطابق. جرّب كلمة أعم أو كلمة تانية.</string>
     <string name="qbank_count">ظهر %1$s من %2$s سؤال</string>
     <string name="qbank_article_missing">المادة مش موجودة في النسخة المحمّلة من القانون</string>
+    <string name="qbank_explanation_label">شرح مبسط</string>
     <string name="lesson_summary_edit">عدّل الملخص</string>
     <string name="lesson_summary_edit_female">عدّلي الملخص</string>
     <string name="lesson_summary_hint">اكتب ملخصك للدرس هنا. بيتحفظ على جهازك ويرجع لما تفتح الدرس تاني.</string>
