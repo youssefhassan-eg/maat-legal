@@ -1051,6 +1051,7 @@
     <string name="code_failed">The code was refused: %1$s (code: %2$s).</string>
     <string name="code_used">this code was used before</string>
     <string name="code_not_found">this code does not exist</string>
+    <string name="code_reserved">this code is not for the signed-in account, so it cannot be taken by it</string>
     <string name="code_refused">the service refused the request</string>
     <string name="drawer_code">Account code</string>
     <string name="admin_codes_heading">Student and graduate codes</string>

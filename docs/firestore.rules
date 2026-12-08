@@ -79,7 +79,13 @@ service cloud.firestore {
           && getAfter(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.status == 'used'
           && getAfter(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.usedBy == uid
           && getAfter(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.type == request.resource.data.codeType)
-        || (admin() &&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['suspended', 'verified']));
+        // الأدمن كمان بيوثّق الطالب وقت إصدار الكود: بيكتب الكود ونوعه وتاريخ التوثيق على ملفه،
+        // فالتوثيق بيحصل من غير ما الطالب يعمل حاجة.
+        // The admin also verifies a student when the code is issued: the code, its type and the
+        // verification time are written onto the file, so verification happens without the student
+        // doing anything.
+        || (admin() && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['suspended', 'verified', 'code', 'codeType', 'codeVerifiedAt']));
       allow delete: if admin();
 
       // عدّاد أسئلة المساعد: مستند لكل يوم، وصاحبه بس بيقراه ويكتبه، ومفيش قراءة لغيره.
@@ -133,8 +139,11 @@ service cloud.firestore {
       allow get: if signedIn();
       allow list: if admin();
       allow create, delete: if admin();
+      // الكود المحجوز لصاحب بياخده صاحبه بس: الحقل assignedTo بيتكتب وقت الإصدار.
+      // A reserved code is taken by its owner alone: assignedTo is written when the code is issued.
       allow update: if admin() || (signedIn()
         && resource.data.status == 'unused'
+        && (!('assignedTo' in resource.data) || resource.data.assignedTo == request.auth.uid)
         && request.resource.data.status == 'used'
         && request.resource.data.usedBy == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'usedBy', 'usedAt']));

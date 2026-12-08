@@ -116,6 +116,7 @@ class AccessCodeActivity : BaseActivity() {
                     val reason = when (raw) {
                         AccessCode.USED -> getString(R.string.code_used)
                         AccessCode.NOT_FOUND -> getString(R.string.code_not_found)
+                        AccessCode.RESERVED -> getString(R.string.code_reserved)
                         else -> getString(R.string.code_refused)
                     }
                     say(getString(R.string.code_failed, reason, raw))

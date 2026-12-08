@@ -136,6 +136,8 @@ data class AccessCode(
         const val NOT_FOUND = "CODE_NOT_FOUND"
         /** الكود مستعمل قبل كده. / The code was used before. */
         const val USED = "CODE_USED"
+        /** الكود محجوز لحساب تاني. / The code is reserved for another account. */
+        const val RESERVED = "CODE_RESERVED"
     }
 }
 
