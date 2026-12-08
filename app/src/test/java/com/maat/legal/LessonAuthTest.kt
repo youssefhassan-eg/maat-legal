@@ -3,6 +3,7 @@ package com.maat.legal
 import android.content.Context
 import android.content.Intent
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
@@ -63,6 +64,15 @@ class LessonAuthTest {
     private fun inDialog(tag: String): View? =
         ShadowDialog.getLatestDialog().window?.decorView?.findViewWithTag(tag)
 
+    /** بينفّذ الرسايل اللي على الطابور الرئيسي لحد ما الوقت يخلص. / Drains the main looper for a while. */
+    private fun settle(ms: Long) {
+        val end = System.currentTimeMillis() + ms
+        while (System.currentTimeMillis() < end) {
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            Thread.sleep(20)
+        }
+    }
+
     @Test fun theLessonGateOpensTheSharedSignInScreen() {
         SubmissionService.backend = FakeBackend(null)
         val a = openLesson()
@@ -87,6 +97,34 @@ class LessonAuthTest {
         val msg = (inDialog("auth_message") as TextView).text.toString()
         assertTrue("الرسالة فيها كود الخطأ: " + msg, msg.contains("(IllegalStateException"))
         assertNotNull("لسه على البوابة، مفيش دخول", view(a, "gate_button"))
+    }
+
+    /**
+     * الزائر اللي بيدوس على تاب الدروس بياخد شاشة الدخول المشتركة، والتاب ما بيتفتحش:
+     * مفيش طريقة تفتح درس من غير حساب.
+     *
+     * A guest who taps the lessons tab gets the shared sign-in screen and the tab does not open:
+     * there is no way into a lesson without an account.
+     */
+    @Test fun aGuestTappingTheLessonsTabGetsTheSignInScreen() {
+        SubmissionService.backend = FakeBackend(null)
+        val a = Robolectric.buildActivity(MainActivity::class.java, Intent(ctx, MainActivity::class.java)).setup().get()
+        settle(1200)
+        a.openMenu()
+        val box = a.findViewById<android.view.ViewGroup>(R.id.drawerItems)
+        var tapped = false
+        for (i in 0 until box.childCount) {
+            val v = box.getChildAt(i)
+            if (v.contentDescription?.toString()?.startsWith("اللغة القانونية") == true) {
+                v.performClick()
+                tapped = true
+            }
+        }
+        assertTrue("تاب الدروس في القائمة", tapped)
+        settle(300)
+        val lessons = a.supportFragmentManager.findFragmentByTag("lessons")
+        assertTrue("الدروس مش معروضة للزائر", lessons == null || lessons.isHidden)
+        assertNotNull("شاشة الدخول المشتركة هي اللي اتفتحت", inDialog("auth_login_button"))
     }
 
     @Test fun aSuccessfulSignInFromTheLessonScreenOpensTheLesson() {

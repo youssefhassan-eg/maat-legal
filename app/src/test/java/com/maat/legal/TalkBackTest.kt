@@ -393,11 +393,21 @@ it.name.startsWith("إغلاق")) }
 
     @Test fun curriculum() {
         seed()
-        val a = Robolectric.buildActivity(MainActivity::class.java, Intent(ctx, MainActivity::class.java)).setup().get()
-        settle(1500)
-        openMenuTab(a, "اللغة القانونية")
-        settle(1200)
-        assertEquals(emptyList<String>(), audit("curriculum", activity = a))
+        // الشاشة بقت محتاجة حساب: الدروس والامتحانات مقفولة على الزائر.
+        // The screen now needs an account: lessons and exams are closed to a guest.
+        val previous = com.maat.legal.lessons.SubmissionService.backend
+        val fake = FakeBackend()
+        fake.user = com.maat.legal.lessons.SignedInUser("uid-c", "student@example.com")
+        com.maat.legal.lessons.SubmissionService.backend = fake
+        try {
+            val a = Robolectric.buildActivity(MainActivity::class.java, Intent(ctx, MainActivity::class.java)).setup().get()
+            settle(1500)
+            openMenuTab(a, "اللغة القانونية")
+            settle(1200)
+            assertEquals(emptyList<String>(), audit("curriculum", activity = a))
+        } finally {
+            com.maat.legal.lessons.SubmissionService.backend = previous
+        }
     }
 
     @Test fun lectures() {
