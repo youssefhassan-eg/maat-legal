@@ -56,6 +56,19 @@ android {
         }
     }
 
+    // نسخة لكل معمارية: التطبيق بيطلع APK لوحده لـarm64-v8a ولوحده لـarmeabi-v7a، ومفيش نسخة موحّدة،
+    // عشان كل تليفون ينزّل اللي يخصه بس (المكتبة الأصلية لوحدها ~٢٥ ميجا).
+    // One APK per ABI: arm64-v8a and armeabi-v7a each get their own APK and there is no universal
+    // build, so every phone downloads only what it uses (the native library alone is ~25 MB).
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a")
+            isUniversalApk = false
+        }
+    }
+
     // التوقيع بيجي من متغيرات بيئة وقت النشر، ومفيش أي مفتاح في المستودع.
     // The release is signed from environment variables at publish time; no key lives in the repo.
     // لما MAAT_KEYSTORE_PATH يكون فاضي، نسخة الإصدار بتتبني غير موقّعة ولا بيفشل البناء.
