@@ -460,17 +460,25 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
     internal fun cleanCode(code: String): String = code.trim().uppercase().replace(" ", "")
 
     /**
-     * كود الطالب ١٤ رقم بالظبط، أرقام بس: أول ٣ أرقام كود جامعة الطالب، والباقي ١١ رقم عشوائي.
+     * كود الطالب ١٤ رقم بالظبط، أرقام بس: ٣ كود الجامعة، و٤ سنة الإصدار، و٧ عشوائية.
      * مفيش حروف ولا رموز ولا شُرَط ولا أي امتداد بريد.
-     * A student code is exactly 14 digits, digits only: the first three are the student's university
-     * code and the other eleven are random. No letters, no symbols, no dashes, no mail extension.
+     * A student code is exactly 14 digits, digits only: three for the university, four for the issue
+     * year and seven random ones. No letters, no symbols, no dashes, no mail extension.
      */
-    internal fun newCode(university: String = "", random: java.util.Random = java.security.SecureRandom()): String {
+    internal fun newCode(
+        university: String = "",
+        year: Int = currentYear(),
+        random: java.util.Random = java.security.SecureRandom()
+    ): String {
         val sb = StringBuilder(14)
         sb.append(com.maat.legal.data.Universities.codeOf(university))
-        repeat(11) { sb.append(random.nextInt(10)) }
+        sb.append(year.toString().padStart(4, '0'))
+        repeat(7) { sb.append(random.nextInt(10)) }
         return sb.toString()
     }
+
+    /** سنة التوليد اللي بتدخل جوه الكود. / The issue year that goes inside the code. */
+    internal fun currentYear(): Int = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)
 
     override fun adminGenerateCodesFor(targets: List<CodeTarget>, adminEmail: String, done: (Result<List<AccessCode>>) -> Unit) {
         try {
