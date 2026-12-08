@@ -4,6 +4,7 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -18,11 +19,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import kotlin.math.abs
 
 /**
- * المحفوظات بعد قائمة تعديلات التصميم (بند ٧): كروت الأقسام التلاتة مربعات ١:١ بعرض المحتوى
- * الكامل، وكرت متابعة القراءة فضل شريط عريض قصير ما بقاش مربع، ومحتوى كل كرت لسه موجود ومقروء.
+ * المحفوظات بعد قائمة تعديلات التصميم (بند ٧ وجولة سميرة التانية): كروت الأقسام التلاتة بعرض
+ * المحتوى الكامل وارتفاع بين ١٦٨ و٢٢٠، فبيبان أكتر من كرت على الشاشة، وكرت متابعة القراءة فضل
+ * شريط عريض قصير، ومحتوى كل كرت لسه موجود ومقروء.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -68,20 +69,31 @@ class FavoritesScreenTest {
         }
     }
 
-    @Test fun everySectionCardIsASquareAsWideAsTheContent() {
+    @Test fun everySectionCardTakesTheFullWidthAtASensibleHeight() {
         open()
         val first = rule.onNodeWithTag("fav_card_0").getUnclippedBoundsInRoot()
         val second = rule.onNodeWithTag("fav_card_1").getUnclippedBoundsInRoot()
         val third = rule.onNodeWithTag("fav_card_2").getUnclippedBoundsInRoot()
         val last = rule.onNodeWithTag("fav_last_read").getUnclippedBoundsInRoot()
-        // كل كرت قسم مربع ١:١، والتلاتة بنفس العرض الكامل.
-        // Every section card is a 1:1 square, and all three share the full width.
-        assertTrue("الأول مربع", abs(first.width.value - first.height.value) <= 1f)
-        assertTrue("التاني مربع", abs(second.width.value - second.height.value) <= 1f)
-        assertTrue("التالت مربع", abs(third.width.value - third.height.value) <= 1f)
+        val screen = rule.onRoot().getUnclippedBoundsInRoot().height.value
+        // التلاتة بنفس العرض الكامل، وارتفاع كل واحد بين ١٦٨ و٢٢٠، والارتفاع ده أصغر من العرض
+        // بكتير فما بقتش مربعات.
+        // All three share the full width, each one's height is between 168 and 220, and that height
+        // is well under the width, so they are not squares any more.
         assertEquals(first.width.value, second.width.value, 1f)
         assertEquals(first.width.value, third.width.value, 1f)
         assertEquals("الكرت بعرض المحتوى الكامل", last.width.value, first.width.value, 1f)
+        listOf(first, second, third).forEach {
+            assertTrue("الارتفاع مش أقل من ١٦٨", it.height.value >= 168f - 1f)
+            assertTrue("الارتفاع مش أكتر من ٢٢٠", it.height.value <= 220f + 1f)
+            assertTrue("الكرت مش مربع", it.height.value < it.width.value - 20f)
+        }
+        // كرتين على الأقل بيدخلوا الشاشة مع المسافة اللي بينهم.
+        // At least two cards fit on the screen together with the gap between them.
+        assertTrue(
+            "كرتين بيدخلوا الشاشة",
+            first.height.value + 12f + second.height.value <= screen
+        )
         // وكرت متابعة القراءة فضل شريط عريض قصير، ما بقاش مربع.
         // The continue-reading card stays a short wide bar and did not become a square.
         assertTrue("متابعة القراءة مش مربع", last.height.value < last.width.value - 20f)
