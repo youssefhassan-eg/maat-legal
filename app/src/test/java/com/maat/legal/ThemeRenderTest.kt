@@ -54,9 +54,6 @@ class ThemeRenderTest {
     /**
      * سمة واحدة بمتغيرين: الداكنة (كحلي وذهبي) والفاتحة (ذهبي وأبيض)، والرئيسية والإعدادات
      * بيترسموا في الاتنين.
-     *
-     * One theme with two variants: dark (navy and gold) and light (gold and white), with the home
-     * screen and settings drawn in both.
      */
     @Test fun bothModesMainAndSettings() {
         com.maat.legal.data.AssetJsonLoader(ctx).seedIfNeeded()
@@ -234,10 +231,6 @@ class ThemeRenderTest {
     /**
      * لون التطبيق منفصل عن وضع الإضاءة: كل لون له ستايل فاتح وستايل داكن مختلفين، فالاختيارين مع
      * بعض بيدّوا أربع توليفات، واختيار اللون بيتحفظ ويغيّر الستايل اللي بيتطبق.
-     *
-     * The app colour is separate from the lighting mode: every colour has a distinct light and dark
-     * style, so the two choices together give four combinations; the choice is stored and it changes
-     * the style that gets applied.
      */
     @Test fun theColourIsSeparateFromTheModeAndGivesFourCombinations() {
         ThemeManager.setColour(ctx, ThemeManager.COLOUR_NAVY)

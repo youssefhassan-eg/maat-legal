@@ -14,14 +14,11 @@ import com.maat.legal.databinding.FragmentLessonsBinding
 import com.maat.legal.lessons.LessonRepository
 import com.maat.legal.ui.compose.CurriculumScreen
 import com.maat.legal.ui.compose.MaatTheme
+import com.maat.legal.util.toArabicDigits
 
 /**
  * شاشة المنهج بقت Compose: سطر الطالب، وتنبيه المعلم لو محتاج تأكيد، وسطر الأعداد، وبعدهم
  * الوحدات والدروس. المحتوى نفسه لسه من LessonRepository، والحالة بتتحدث زي الأول.
- *
- * The curriculum is Compose now: the student's line, the teacher's note when it applies, the
- * counts line, then the units and lessons. The content still comes from LessonRepository and the
- * state is refreshed the same way it was.
  */
 class LegalLanguageFragment : BaseFragment() {
 
@@ -29,7 +26,6 @@ class LegalLanguageFragment : BaseFragment() {
     private val binding get() = _binding!!
 
     /** اللي الشاشة بترسمه: سطر الطالب، سطر الأعداد، وتنبيه المعلم لما يلزم. */
-    /** What the screen draws: the student's line, the counts line, and the teacher note when it applies. */
     private val paragraph = mutableStateOf("")
     private val passedLine = mutableStateOf("")
     private val passed = mutableStateOf(0)
@@ -42,7 +38,6 @@ class LegalLanguageFragment : BaseFragment() {
     private val rows = mutableStateOf<List<Row>>(emptyList())
 
     /** الصفوف وسطور الشاشة زي ما اترسموا، عشان الاختبارات تقرا اللي قارئ الشاشة بيقراه. */
-    /** The rows and lines as they were drawn, so tests read what a screen reader reads. */
     val renderedRows: List<Row> get() = rows.value
     val renderedParagraph: String get() = paragraph.value
     val renderedPassedLine: String get() = passedLine.value
@@ -138,7 +133,6 @@ binding.compose.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnView
     }
 
     /** زرار تأكيد حساب المعلم: يبعت التحقق أو يعيد قراءة الحساب، والنتيجة بتتقال في التنبيه. */
-    /** The teacher's verification buttons: send the check or read the account again, and say the result. */
     private fun verify(send: Boolean) {
         val backend = com.maat.legal.lessons.SubmissionService.backend
         if (send) {
@@ -165,9 +159,9 @@ binding.compose.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnView
      * so a signed-in student never reads a contradiction above his own email.
      */
     private fun hintFor(total: Int, units: Int, available: Int, signedIn: Boolean): String {
-        val t = com.maat.legal.util.toArabicDigitsOf(total)
-        val u = com.maat.legal.util.toArabicDigitsOf(units)
-        val a = com.maat.legal.util.toArabicDigitsOf(available)
+        val t = total.toArabicDigits()
+        val u = units.toArabicDigits()
+        val a = available.toArabicDigits()
         return when {
             signedIn && available == total -> getString(R.string.lessons_hint_all_signed, t, u)
             signedIn -> getString(R.string.lessons_hint_counts_signed, t, u, a)
@@ -177,7 +171,6 @@ binding.compose.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnView
     }
 
     /** بعد ما الدور يتحدّث من السحابة: القايمة وسطر الملف بيترسموا تاني على الدور الجديد. */
-    /** After the role is refreshed from the cloud: the list and the profile line are drawn again on the new role. */
     internal fun refreshRole() {
         if (_binding == null) return
         buildRows()
@@ -199,11 +192,11 @@ binding.compose.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnView
         lessonTotal.value = all.size
         passedLine.value = getString(
             R.string.lessons_passed_line,
-            com.maat.legal.util.toArabicDigitsOf(r.passed),
-            com.maat.legal.util.toArabicDigitsOf(all.size)
+            r.passed.toArabicDigits(),
+            all.size.toArabicDigits()
         )
         val average = if (r.attempted == 0) getString(R.string.profile_no_average)
-        else getString(R.string.profile_percent, com.maat.legal.util.toArabicDigitsOf(r.average))
+        else getString(R.string.profile_percent, r.average.toArabicDigits())
         // المدرّس مش طالب: مفيش شريط تقدّم ولا عدّ دروس ناجحة، وبدالهم سطره هو.
         // A teacher is not a student: no progress bar and no passed-lesson count, and their own line
         // stands in their place.
@@ -220,8 +213,8 @@ binding.compose.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnView
             // النقطة في آخر «لم يسجّل الدخول.» كانت بتطلع نقطتين ورا بعض في السطر.
             // The full stop on "signed out." used to leave two dots in the line.
             (user?.email ?: getString(R.string.account_signed_out)).trimEnd('.'),
-            com.maat.legal.util.toArabicDigitsOf(r.passed),
-            com.maat.legal.util.toArabicDigitsOf(all.size),
+            r.passed.toArabicDigits(),
+            all.size.toArabicDigits(),
             average,
             com.maat.legal.lessons.StudentProfile.levelName(ctx, r.level)
         )

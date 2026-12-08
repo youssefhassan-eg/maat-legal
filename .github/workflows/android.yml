@@ -6,9 +6,6 @@ on:
     # الوسم هو اللي بينشر: دفع وسم vNN بيبني نسخة إصدار موقّعة ويرفعها كـasset على الإصدار نفسه.
     # The tag is what publishes: pushing vNN builds a signed release and uploads it as the release asset.
     tags: [ 'v*' ]
-    paths-ignore:
-      - '.github/**'
-      - '**/*.md'
   pull_request:
     paths-ignore:
       - '.github/**'
@@ -24,18 +21,18 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      # نفس إعداد الذاكرة اللي في gradle.properties؛ Hilt وKSP مش بيشتغلوا بميتاسبيس صغير.
-      # The same memory settings as gradle.properties; Hilt and KSP do not build with a small metaspace.
+      # نفس إعداد الذاكرة اللي في gradle.properties.
+      # The same memory settings as gradle.properties.
       GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx1300m -XX:MaxMetaspaceSize=640m -XX:+UseSerialGC -Dfile.encoding=UTF-8"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3  # v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a  # v4
 
       # README بيقول رقم الإصدار مرة واحدة، والفحص ده بيفشل لو الرقم مش نفس اللي في build.gradle.kts.
       # The README names the version once; this fails when it differs from build.gradle.kts.
@@ -110,7 +107,7 @@ jobs:
           fi
           ./gradlew lintDebug --stacktrace
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         if: always()
         with:
           name: lint-baseline
@@ -266,7 +263,7 @@ jobs:
       # The signed build is uploaded as an artifact too, so it can be reviewed before publishing.
       # Publishing itself stays tied to the tag only: a manual run builds, signs and uploads, and
       # never creates a release.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         if: always() && (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch')
         with:
           name: maat-signed-apk
@@ -278,7 +275,7 @@ jobs:
       - name: Publish the release asset
         id: release
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65  # v2
         with:
           files: |
             ${{ env.APK }}
@@ -308,7 +305,7 @@ jobs:
         run: |
           find app/build/outputs -name '*.apk' -o -name '*.aab' | xargs -r sha256sum | tee checksums.txt
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         if: always()
         with:
           name: maat-build
@@ -318,7 +315,7 @@ jobs:
             checksums.txt
           if-no-files-found: warn
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         if: always()
         with:
           name: unit-test-report
@@ -327,7 +324,7 @@ jobs:
 
       # صور الشاشات اللي اختبار الرسم بيكتبها في /tmp، عشان الشكل يتراجع بالعين بعد كل بناء.
       # The screens the render test writes to /tmp, so the look can be reviewed by eye after each build.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         if: always()
         with:
           name: theme-screenshots

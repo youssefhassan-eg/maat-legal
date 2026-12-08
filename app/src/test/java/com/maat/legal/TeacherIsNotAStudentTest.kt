@@ -30,14 +30,11 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import com.maat.legal.util.toArabicDigits
 
 /**
  * حساب المدرّس مش طالب: مابيدخلش اختبار خالص، ومابيتسجّلش له تقدّم طالب، ومابيظهرش في لستة الطلاب
  * في لوحة المتابعة، والدروس مفتوحة له للقراءة من غير قفل ولا شريط تقدّم.
- *
- * A teacher's account is not a student: no exam opens for it at all, no student progress is recorded
- * for it, it does not show in the teacher panel's students list, and the lessons stay open for it to
- * read, with no order gate and no progress bar.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -48,10 +45,8 @@ class TeacherIsNotAStudentTest {
     private val me = SignedInUser("uid-teacher", "teacher@example.com", "المعلم")
 
     /** طقم فيه تسليمات في الذاكرة، عشان الشاشات اللي بتقرا التسليمات تتفحص. */
-    /** A fake with submissions in memory, so the screens that read submissions can be checked. */
     private class TeacherFake(user: SignedInUser?) : FakeBackend(user) {
         /** لما يبقى true، قراءة مستند الحساب بتتعلّق لحد ما التست يبعتها — عشان نتحكم في لحظة وصول الدور. */
-        /** When true, the account document read hangs until the test sends it, so the test owns the moment the role arrives. */
         var deferAccount = false
         var pendingAccount: ((Result<AccountState>) -> Unit)? = null
         override fun fetchAccount(user: SignedInUser, done: (Result<AccountState>) -> Unit) {
@@ -220,7 +215,7 @@ class TeacherIsNotAStudentTest {
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
         assertEquals(
             "تسليم الطالب بس",
-            a.getString(R.string.teacher_count, com.maat.legal.util.toArabicDigitsOf(1)),
+            a.getString(R.string.teacher_count, (1).toArabicDigits()),
             a.statusText
         )
         assertTrue(

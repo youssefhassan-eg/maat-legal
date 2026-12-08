@@ -8,7 +8,6 @@ import com.maat.legal.ui.compose.NoticeRowUi
 import com.maat.legal.ui.compose.NotificationsScreen
 import com.maat.legal.ui.compose.NotificationsUiState
 import com.maat.legal.util.toArabicDigits
-import com.maat.legal.util.toArabicDigitsOf
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -17,9 +16,6 @@ import java.util.Locale
 /**
  * صندوق إشعارات الطالب: الدرجة اللي حطها المعلم وملاحظته على كل درس، الأحدث الأول. دي حاجة غير
  * الرسائل: مفيش رد هنا، الرد مكانه شاشة الرسائل.
- *
- * The student's notifications: the grade a teacher gave and the note on each lesson, newest first.
- * This is not the messages screen: nothing is answered here, replies belong there.
  */
 class NotificationsActivity : BaseActivity() {
 
@@ -55,7 +51,7 @@ class NotificationsActivity : BaseActivity() {
                             NoticeRowUi(
                                 id = s.docId,
                                 title = title,
-                                gradeLine = s.essayScore?.let { getString(R.string.notice_essay_grade, toArabicDigitsOf(it), toArabicDigitsOf(com.maat.legal.lessons.ESSAY_MAX_SCORE)) },
+                                gradeLine = s.essayScore?.let { getString(R.string.notice_essay_grade, it.toArabicDigits(), com.maat.legal.lessons.ESSAY_MAX_SCORE.toArabicDigits()) },
                                 noteLine = s.note?.takeIf { it.isNotBlank() }?.let { getString(R.string.notice_teacher_note, it) },
                                 whenLine = whenLine(s.gradedAtMillis ?: s.createdAtMillis)
                             )
@@ -72,9 +68,9 @@ class NotificationsActivity : BaseActivity() {
         val time = SimpleDateFormat("HH:mm", Locale.US).format(Date(ms))
         return getString(
             R.string.msg_when,
-            toArabicDigitsOf(c.get(Calendar.DAY_OF_MONTH)),
-            toArabicDigitsOf(c.get(Calendar.MONTH) + 1),
-            toArabicDigitsOf(c.get(Calendar.YEAR)),
+            (c.get(Calendar.DAY_OF_MONTH)).toArabicDigits(),
+            (c.get(Calendar.MONTH) + 1).toArabicDigits(),
+            (c.get(Calendar.YEAR)).toArabicDigits(),
             time.toArabicDigits()
         )
     }

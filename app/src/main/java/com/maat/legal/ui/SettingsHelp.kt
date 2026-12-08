@@ -6,13 +6,9 @@ import com.maat.legal.util.AccessibilityHelper
 /**
  * نوافذ الشاشة: نافذة اختيار واحد، ومراسلة المطوّر، وسجل الأخطاء.
  * دي نفس النوافذ اللي كانت جوه SettingsActivity، مكانها اتغيّر وبس.
- *
- * The screen's dialogs: the single-choice picker, the message to the developer, and the error log.
- * These are the same dialogs that lived inside SettingsActivity; only their home changed.
  */
 
 /** نافذة اختيار واحد: قارئ الشاشة بيقرا الاختيارات واحد واحد وبيعلن المختار. */
-/** A single-choice picker: a screen reader reads the options one by one and announces the pick. */
 internal fun SettingsActivity.pick(title: String, options: List<String>, current: String, onChosen: (String) -> Unit) {
     if (options.isEmpty()) return
     val checked = options.indexOf(current).coerceAtLeast(0)

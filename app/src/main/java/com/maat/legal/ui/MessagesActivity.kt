@@ -12,7 +12,6 @@ import com.maat.legal.ui.compose.MessagesActions
 import com.maat.legal.ui.compose.MessagesScreen
 import com.maat.legal.ui.compose.MessagesUiState
 import com.maat.legal.util.toArabicDigits
-import com.maat.legal.util.toArabicDigitsOf
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -21,10 +20,6 @@ import java.util.Locale
 /**
  * الرسائل بين الطالب والمعلم. الطالب بيكتب للمعلم، والمعلم بيرد على صاحب الرسالة بس، وكل واحد
  * بيشوف محادثاته هو. الشاشة نفسها كومبوز، والنشاط ده بيقرا من السحابة ويبعت.
- *
- * The messages between a student and a teacher. A student writes to the teacher, a teacher answers
- * only the person who wrote, and each side sees its own conversations. The screen is Compose; this
- * activity reads from the cloud and sends.
  */
 class MessagesActivity : BaseActivity() {
 
@@ -37,7 +32,6 @@ class MessagesActivity : BaseActivity() {
     private var me: SignedInUser? = null
 
     /** الشخص اللي الشاشة اتفتحت على محادثة معاه، لو جت من قسم تواصل الطلاب. */
-    /** The person this screen was opened on a conversation with, when it came from the contacts section. */
     private val targetUid: String get() = intent.getStringExtra(EXTRA_TO_UID).orEmpty()
     private val targetName: String get() = intent.getStringExtra(EXTRA_TO_NAME).orEmpty()
     private val targetEmail: String get() = intent.getStringExtra(EXTRA_TO_EMAIL).orEmpty()
@@ -218,9 +212,9 @@ class MessagesActivity : BaseActivity() {
         val time = SimpleDateFormat("HH:mm", Locale.US).format(Date(ms))
         return getString(
             R.string.msg_when,
-            toArabicDigitsOf(c.get(Calendar.DAY_OF_MONTH)),
-            toArabicDigitsOf(c.get(Calendar.MONTH) + 1),
-            toArabicDigitsOf(c.get(Calendar.YEAR)),
+            (c.get(Calendar.DAY_OF_MONTH)).toArabicDigits(),
+            (c.get(Calendar.MONTH) + 1).toArabicDigits(),
+            (c.get(Calendar.YEAR)).toArabicDigits(),
             time.toArabicDigits()
         )
     }

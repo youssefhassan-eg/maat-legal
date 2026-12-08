@@ -5,10 +5,6 @@ import android.content.Context
 /**
  * زرار رابط التفعيل: وقت آخر إرسال محفوظ على الجهاز، ودقيقة انتظار قبل المحاولة التانية.
  * الفايربيز عنده حدايته هو كمان؛ الدقيقة دي بتقول للقارئ ليه مفيش حاجة حصلت بدل ما يضغط ويكتشف.
- *
- * The activation-link button: the time of the last send is kept on the device, with a one-minute
- * wait before another try. Firebase has its own limit too; this one tells the reader why nothing
- * happened instead of letting them press and find out.
  */
 object VerifyResend {
 

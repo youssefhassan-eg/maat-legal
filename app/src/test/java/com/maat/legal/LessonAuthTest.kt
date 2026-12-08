@@ -27,10 +27,6 @@ import org.robolectric.shadows.ShadowDialog
 /**
  * شاشة الدرس بتفتح نفس شاشة الدخول المشتركة اللي بيفتحها التطبيق كله، ورسالة فشل الدخول منها
  * بتحتوي على الكود — مفيش نافذة دخول خاصة بالدرس، ومفيش نسخة تانية من ترجمة أخطاء الدخول.
- *
- * The lesson screen opens the same shared sign-in screen the whole app opens, and a failed sign-in
- * from it carries the code — there is no sign-in window of its own, and no second copy of the
- * sign-in error mapping.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "ar-rEG-w360dp-h800dp-xxhdpi")
@@ -39,7 +35,6 @@ class LessonAuthTest {
     private val ctx get() = ApplicationProvider.getApplicationContext<Context>()
 
     /** باك إند بيفشل الدخول بخطأ معروف، عشان كوده يبان في الرسالة. */
-    /** A backend whose sign-in fails with a known error, so its code shows in the line. */
     private class FailSignIn(user: SignedInUser?) : FakeBackend(user) {
         override fun signIn(email: String, password: String, done: (Result<SignedInUser>) -> Unit) =
             done(Result.failure(IllegalStateException("boom")))

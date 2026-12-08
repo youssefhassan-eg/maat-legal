@@ -15,6 +15,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.maat.legal.R
 import com.maat.legal.util.ThemeManager
+import com.maat.legal.util.dp
 
 /**
  * Every screen applies the chosen theme and text size, and rebuilds itself when they change.
@@ -50,7 +51,6 @@ open class BaseActivity : AppCompatActivity() {
     }
 
     /** اللغة اللي الشاشة اتفتحت بيها، عشان نعرف لو اتغيرت وهي في الخلفية. */
-    /** The language this screen opened in, so a change made while it was away is noticed. */
     private var openedLanguage = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -74,11 +74,6 @@ open class BaseActivity : AppCompatActivity() {
      * شريط التنقل السفلي: لون خلفية التطبيق، وبلا طبقة رمادية فوقه، وأيقونات على حسب الوضع،
      * والواجهة بتمتد تحت أشرطة النظام. بيتنادى عند الفتح وعند كل رجوع للشاشة، لأن النظام بيرجّع
      * إعداداته الافتراضية في حالات (إعادة بناء الشاشة، تغيير الوضع، رجوع من شاشة تانية).
-     *
-     * The bottom navigation bar: the app's background colour, no grey scrim over it, icons that suit
-     * the mode, and the screen running under the system bars. It is applied on open and on every
-     * return to the screen, because the platform restores its defaults in some cases (a rebuild, a
-     * mode change, coming back from another screen).
      */
     private fun applyWindowChrome() {
         androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -144,10 +139,6 @@ open class BaseActivity : AppCompatActivity() {
     /**
      * شاشة على مضيف كومبوز واحد: الخلفية والشريط والمحتوى في تركيب واحد بدل فيوز فوق فيوز فوق
      * كومبوز. الشاشات اللي بتستخدم دي مابتدفعش تلات حسابات قياس، وقارئ الشاشة بيقرا طبقة واحدة.
-     *
-     * A screen on one Compose host: the backdrop, the bar and the content in a single composition
-     * instead of Views over Views over Compose. A screen that uses this pays one measure pass, and
-     * the screen reader reads one layer.
      */
     protected fun setScreenContent(titleTag: String? = null, content: @Composable () -> Unit) {
         hostTitle.value = title ?: ""
@@ -170,9 +161,6 @@ open class BaseActivity : AppCompatActivity() {
     /**
      * زر القائمة بيفتح قائمة الرئيسية، ومن أي شاشة تانية بيفتح الرئيسية على القائمة — نفس اللي
      * ScreenBar كان بيعمله بالحرف.
-     *
-     * The menu button opens the home screen's menu, and from any other screen it opens the home
-     * screen with the menu showing — exactly what ScreenBar did.
      */
     private fun openMenuFromAnyScreen() {
         val main = this as? com.maat.legal.MainActivity
@@ -186,8 +174,6 @@ open class BaseActivity : AppCompatActivity() {
             )
         }
     }
-
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
     private fun wrap(content: View): View {
         val root = LinearLayout(this)

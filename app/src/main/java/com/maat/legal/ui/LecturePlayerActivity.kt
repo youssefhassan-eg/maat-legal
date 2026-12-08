@@ -14,7 +14,8 @@ import android.widget.ScrollView
 import android.widget.TextView
 import com.maat.legal.R
 import com.maat.legal.util.AccessibilityHelper
-import com.maat.legal.util.toArabicDigitsOf
+import com.maat.legal.util.dp
+import com.maat.legal.util.toArabicDigits
 import java.io.File
 
 /**
@@ -139,11 +140,6 @@ class LecturePlayerActivity : BaseActivity() {
      * الموجة: أعمدة حقيقية بدل خط بيتعبى. ٤٤ عمودًا بعرض ٣ بكسل، وارتفاع كل عمود من نمط ثابت
      * غير متساوي (قمم حادة ومتغيرة تعكس كلامًا سريعًا، مش تمويج ناعم متساوي)، والمسموع بلون
      * B08A2E والباقي EFE6CB في الفاتح، والحاوية ٤٠ بكسل.
-     *
-     * The wave: real columns instead of a filling line. 44 columns 3px wide, each column's height
-     * from a fixed uneven pattern (sharp, changing peaks that read as fast speech, not one smooth
-     * even ripple), the listened part in B08A2E and the rest in EFE6CB in the light theme, inside a
-     * 40px holder.
      */
     private class WaveView(ctx: android.content.Context) : View(ctx) {
         var progress = 0f
@@ -182,14 +178,9 @@ class LecturePlayerActivity : BaseActivity() {
         }
     }
 
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
-
     /**
      * الثيم الكحلي (كحلي وداكن): زرار التشغيل بيتقلب أزرق 7FA6DA برمز 152B4E. الفاتح والذهبي
      * بيفضلوا زي ما هما: D2B26A ورمز FFFDF8.
-     *
-     * The navy theme (navy colour, dark mode): the play button turns 7FA6DA blue with a 152B4E mark.
-     * The light and gold looks stay as they are: D2B26A with a FFFDF8 mark.
      */
     private val navyPlay: Boolean by lazy {
         com.maat.legal.util.ThemeManager.isDark(this) &&
@@ -240,9 +231,6 @@ class LecturePlayerActivity : BaseActivity() {
     /**
      * زر السرعة: حباية صغيرة في نص الشاشة، مش مستطيل بعرضها. حشوة 7 رأسيًا و16 أفقيًا،
      * نصف قطر 16، خلفية FBF3DE، ونص 12 ذهبي. مساحة اللمس 48.
-     *
-     * The speed button: a small pill in the middle, not a full-width rectangle. 7dp vertical and
-     * 16dp horizontal padding, 16 radius, FBF3DE background, 12 gold text, 48dp touch area.
      */
     private fun speedPill(parent: LinearLayout, click: () -> Unit): Button {
         val b = Button(this)
@@ -290,9 +278,6 @@ class LecturePlayerActivity : BaseActivity() {
     /**
      * سطر الموضع: «الموضع ٠٠:٠٠ من ٠٠:٥١» بالأرقام للعين، ونفس السطر بالكلام لقارئ الشاشة.
      * الرقم معزول في اتجاهه من TimeText، فما بيتقلبش جوه سطر عربي.
-     *
-     * The position line: digits for the eye and the same line in words for a screen reader.The
-     * number is isolated by TimeText, so it does not flip inside an Arabic line.
      */
     private fun positionLine(ms: Int): Pair<String, String> =
         getString(R.string.player_position, clock(ms / 1000), clock(durationSeconds)) to
@@ -300,9 +285,9 @@ class LecturePlayerActivity : BaseActivity() {
 
     private fun speedLabel(): String {
         val shown = when (speed) {
-            1.5f -> toArabicDigitsOf(1) + "٫" + toArabicDigitsOf(5)
-            2f -> toArabicDigitsOf(2)
-            else -> toArabicDigitsOf(1)
+            1.5f -> (1).toArabicDigits() + "٫" + (5).toArabicDigits()
+            2f -> (2).toArabicDigits()
+            else -> (1).toArabicDigits()
         }
         return getString(R.string.player_speed, getString(R.string.player_speed_x, shown))
     }

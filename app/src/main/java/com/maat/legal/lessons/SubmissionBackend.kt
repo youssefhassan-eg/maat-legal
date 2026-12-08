@@ -56,23 +56,18 @@ data class AccountState(
     val approvedTeacher: Boolean,
     val requestStatus: String?,
     /** الدور بييجي من مستند صلاحية محمي في Firestore، مش من إيميل مكتوب في الكود. */
-    /** The role comes from a protected permission document in Firestore, not from an email in the code. */
     val admin: Boolean = false,
     /** النوع زي ما هو مكتوب على مستند الحساب: male أو female، وفاضي لو المستند قديم أو ناقص. */
-    /** The gender as written on the account document: male or female, empty when the document is old or missing it. */
     val gender: String = "",
     /** الاسم والبريد وتاريخ الميلاد وكفيف/مبصر زي ما هما مكتوبين على مستند الحساب. */
-    /** The name, address, birthdate and blind/sighted as written on the account document. */
     val name: String = "",
     val email: String = "",
     val birthdate: String = "",
     val blind: String = "",
     /** المحافظة والجامعة زي ما هما مكتوبين على مستند المستخدم. */
-    /** The governorate and the university as written on the user document. */
     val governorate: String = "",
     val university: String = "",
     /** موثّق بكود ولا لأ، ونوع الكود، والكود. الحساب القديم اللي مالوش حقل بيتقري موثّق. */
-    /** Verified by a code or not, the code's type, and the code. An old account without the field reads as verified. */
     val verified: Boolean = true,
     val codeType: String = "",
     val code: String = "",
@@ -83,10 +78,6 @@ data class AccountState(
      * الستة اللي بيسأل عنهم التسجيل موجودين على المستند: الاسم والنوع وتاريخ الميلاد وكفيف أو مبصر،
      * والمحافظة والجامعة. حساب جوجل بيدخل من غيرهم، فده اللي بيقرر هل خطوة تكميل البيانات لازم
      * تسبق فتح التطبيق.
-     *
-     * The six things registration asks for are on the document: the name, the gender, the birthdate,
-     * blind or sighted, and the governorate and the university. A Google account signs in without
-     * them, so this is what decides whether the profile step has to come before the app opens.
      */
     val hasProfile: Boolean
         get() = name.isNotEmpty() && gender.isNotEmpty() && birthdate.isNotEmpty() && blind.isNotEmpty()
@@ -105,10 +96,8 @@ data class UserRow(
     val university: String = "",
     val faculty: String = "",
     /** الحساب موثّق بكود، والحسابات القديمة بتتقري موثّقة من غير كود. */
-    /** The account is verified by a code; older accounts read as verified with no code. */
     val verified: Boolean = true,
     /** نوع الكود: student أو graduate، وفاضي للحسابات القديمة. */
-    /** The code's type: student or graduate, empty on older accounts. */
     val codeType: String = "",
     /** الكود نفسه زي ما هو محفوظ على المستند. / The code itself as stored on the document. */
     val code: String = ""
@@ -126,7 +115,6 @@ data class AccessCode(
     val status: String = STATUS_UNUSED,
     val usedBy: String = "",
     /** إيميل الطالب اللي الكود بتاعه، عشان الأدمن يشوفه وقت التوليد. */
-    /** The address of the student the code belongs to, so the admin sees it at generation. */
     val email: String = ""
 ) {
     companion object {
@@ -137,9 +125,6 @@ data class AccessCode(
         /**
          * بادئة كود المدرّس: ٦٠٠. مفيش جامعة واخدة الرقم ده، فكود المدرّس مايتقريش كود طالب،
          * والباقي في ٩xx محجوز للجامعات الجديدة زي ما هو.
-         *
-         * A teacher code's prefix: 600. No university takes that number, so a teacher code never
-         * reads as a student code, and the rest of 9xx stays reserved for new universities.
          */
         const val TEACHER_PREFIX = "600"
         const val STATUS_UNUSED = "unused"
@@ -156,9 +141,6 @@ data class AccessCode(
         /**
          * اللاحقة اللي في آخر الكود: student أو teacher أو graduate، وفاضية لو الكود أرقام بس.
          * الحروف الكبيرة والصغيرة واحد، والمقارنة بترجّع الكلمة القياسية الصغيرة.
-         *
-         * The suffix at the end of a code: student, teacher or graduate, empty when the code is digits
-         * only. Capitals and small letters are the same, and the answer is the canonical small word.
          */
         fun suffixOf(code: String): String {
             val c = code.trim()
@@ -181,10 +163,6 @@ data class AccessCode(
          * شكل الكود صح ولا لأ: أربعتاشر رقم وبعدهم كلمة من التلاتة، أو أربعتاشر رقم بس (كود قديم).
          * أي كلمة تانية بترجّع false، فاللي بيتكتب بالغلط بيتقال له بدل ما يدور في السحابة على كود
          * مش موجود.
-         *
-         * Whether the code's shape is right: fourteen digits then one of the three words, or fourteen
-         * digits alone (an old code). Any other word answers false, so a mistyped code is told so instead
-         * of searching the cloud for a code that does not exist.
          */
         fun shapeOk(code: String): Boolean {
             val c = code.trim()
@@ -198,23 +176,15 @@ data class AccessCode(
 /**
  * مستند الصلاحية roles/{uid}: الدور أدمن بس لما admin يكون بوليان true.
  * أي حاجة تانية — المستند مش موجود، أو الحقل نص أو رقم — معناها مش أدمن.
- *
- * The roles/{uid} permission document: the role is admin only when admin is the boolean true.
- * Anything else — no document, or the field as text or a number — means not admin.
  */
 fun adminRoleOf(data: Map<String, Any?>?): Boolean = data?.get("admin") == true
 
 /** مكان دراسة الطالب زي ما هو مكتوب على مستنده. */
-/** Where the student studies, as written on their document. */
 data class UserPlace(val governorate: String = "", val university: String = "", val faculty:String = "")
 
 /**
  * طالب الأدمن بيولّد له كود: معرّفه وإيميله ونوع الكود والجامعة. النوع والجامعة بيتحددوا من ملف
  * الطالب نفسه، لأن الكود بقى لكل طالب مش لكل مقعد.
- *
- * A student the admin generates a code for: the id, the address, the code's type and the university.
- * The type and the university come from the student's own file, because a code is now per student,
- * not per seat.
  */
 data class CodeTarget(val uid: String, val email: String, val type: String, val university: String)
 
@@ -224,10 +194,6 @@ data class TeacherRequest(val uid: String, val email: String, val name: String)
 /**
  * رسالة بين طالب ومعلم. [threadId] هو رقم أول رسالة في المحادثة، فالردود كلها بتتجمع تحته،
  * و[toEmail] هو المستلم الوحيد للرد: الرد بيروح لصاحب الرسالة بس.
- *
- * A message between a student and a teacher. [threadId] is the first message in the conversation,
- * so every reply gathers under it, and [toEmail] is the only recipient of a reply: a reply goes to
- * whoever wrote the message it answers, and to nobody else.
  */
 data class TeacherMessage(
     val id: String,
@@ -273,10 +239,6 @@ data class StudentCard(
 /**
  * علاقة بين طالبين: طلب صداقة لسه مستني، أو صداقة قائمة. [a] و[b] هما الطرفين، و[a] هو الأصغر
  * دايمًا عشان الصف يبقى واحد مهما كان اللي بدأ.
- *
- * A relation between two students: a request still waiting, or a standing friendship. [a] and [b]
- * are the two sides, with [a] always the smaller id so one pair has exactly one document whoever
- * started it.
  */
 data class Connection(
     val id: String,
@@ -333,10 +295,6 @@ interface SubmissionBackend {
     /**
      * ميثود قراءة مش متعملة في الباك إند بترجع فشل واضح بكود، مش نجاح فاضي. النجاح الفاضي كان
      * بيخلي الشاشة تقول «مفيش حاجة» وهي أصلًا مش عارفة تسأل.
-     *
-     * A read the backend does not implement comes back as a clear failure with a code, never as an
-     * empty success. An empty success made the screen say "nothing here" when it had not been able
-     * to ask at all.
      */
     fun <T> noBackend(done: (Result<T>) -> Unit) {
         done(Result.failure(UnsupportedOperationException(NO_BACKEND)))
@@ -346,7 +304,6 @@ interface SubmissionBackend {
         /** كود الفشل اللي بيتعرض على الشاشة وسجل الأخطاء. / The failure code the screen and log show. */
         const val NO_BACKEND = "NO_BACKEND"
         /** جوجل رجّع من غير توكن هوية، فمفيش بيانات اعتماد تتكوّن. */
-        /** Google came back without an identity token, so no credential can be built. */
         const val GOOGLE_NO_TOKEN = "GOOGLE_NO_TOKEN"
     }
     fun currentUser(): SignedInUser?
@@ -355,10 +312,6 @@ interface SubmissionBackend {
     /**
      * دخول بحساب جوجل: شاشة جوجل بترجع توكن الهوية، والباك إند بيحوله لبيانات اعتماد ويدخل بيه.
      * زي باقي كتابات الباك إند، مفيش ديفولت: كل باك إند لازم يعملها.
-     *
-     * Signing in with a Google account: Google's screen returns the identity token, and the backend
-     * turns it into a credential and signs in with it. Like the backend's other writes there is no
-     * default: every backend has to implement it.
      */
     fun signInWithGoogle(idToken: String, done: (Result<SignedInUser>) -> Unit)
     fun signOut()
@@ -386,10 +339,8 @@ interface SubmissionBackend {
     /** Writes this account into the users collection (created on first call, last-seen and name afterwards). */
     fun registerUser(user: SignedInUser, done: (Result<Unit>) -> Unit)
     /** بيكتب النوع وتاريخ الميلاد وكفيف/مبصر على مستند المستخدم. */
-    /** Writes gender, birthdate and blind/sighted onto the user's document. */
     fun saveProfile(gender: String, birthdate: String, blind: String, done: (Result<Unit>) -> Unit)
     /** بيكتب المحافظة والجامعة والكلية على مستند المستخدم علشان تظهر في ملف الطالب. */
-    /** Writes governorate, university and faculty onto the user's document so they show in the student file. */
     fun saveStudyPlace(governorate: String, university: String, faculty: String, done:(Result<Unit>) -> Unit)
     /** Suspended flag, teacher approval and teacher-request state for the signed-in account.*/
     fun fetchAccount(user: SignedInUser, done: (Result<AccountState>) -> Unit) = noBackend(done)
@@ -400,10 +351,6 @@ interface SubmissionBackend {
     /**
      * الأدمن بس، ومستمع مش قراءة مرة واحدة: كل تغيير في المجموعة بيوصل لوحده.
      * بيرجّع دالة بتفصل المستمع. الافتراضي بيقرا مرة واحدة ويسلّم، وبعدها مفيش تحديث.
-     *
-     * Admin only, and a listener rather than a one-off read: every change in the collection arrives
-     * on its own. It returns a function that detaches the listener. The default reads once, hands
-     * the answer over, and sends nothing after that.
      */
     fun watchAdminUsers(onData: (Result<List<UserRow>>) -> Unit): () -> Unit {
         adminListUsers(onData); return { }
@@ -458,7 +405,6 @@ interface SubmissionBackend {
     fun listDirectory(done: (Result<List<StudentCard>>) -> Unit) = noBackend(done)
 
     /** علاقاتي: صداقات وطلبات في الاتجاهين. بيرجّع دالة بتوقف الاستماع. */
-    /** My relations: friendships and requests both ways. Returns a function that stops listening. */
     fun watchMyConnections(uid: String, onData: (Result<List<Connection>>) -> Unit): () -> Unit {
         onData(Result.failure(UnsupportedOperationException(NO_BACKEND)))
         return { }
@@ -490,40 +436,28 @@ interface SubmissionBackend {
     /**
      * توليد أكواد جديدة: الأدمن بس، والقواعد هي اللي بتمنع غيره. بيرجع الأكواد اللي اتولدت عشان
      * تتقرا وتتنسخ من الشاشة.
-     *
-     * Generating new codes: admin only, and the rules are what stop anyone else. It returns the codes
-     * that were made so the screen can read them out and copy them.
      */
     fun adminGenerateCodesFor(targets: List<CodeTarget>, adminEmail: String, done: (Result<List<AccessCode>>) -> Unit)
 
     /**
      * البحث بكود الطالب: الفهرس بيدي الإيميل، والإيميل بيدي الطالب في `users`. الكود مش موجود =
      * فشل بكود [AccessCode.NOT_FOUND].
-     *
-     * The search by student code: the index gives the address, and the address gives the student in
-     * `users`. An unknown code fails with [AccessCode.NOT_FOUND].
      */
     fun adminFindByCode(code: String, done: (Result<UserRow>) -> Unit)
     /** أكواد لسه مااستعملتش. / The codes not used yet. */
     fun watchAdminCodes(onData: (Result<List<AccessCode>>) -> Unit): () -> Unit
     /** يتحقق من كود ويحجزه للحساب الحالي، ويكتب نوعه على مستند الحساب. */
-    /** Redeems a code for the signed-in account and writes its type onto the account document. */
     fun redeemCode(code: String, done: (Result<AccessCode>) -> Unit)
 
     /**
      * بيرجّع إيميل صاحب كود الطالب. الكود معرّف مش سر، والقراءة دي بتحصل قبل الدخول لأن الدخول
      * بالإيميل والباسورد، والفهرس فيه الإيميل بس. الكود مش موجود = فشل بكود [AccessCode.NOT_FOUND].
-     *
-     * Returns the address behind a student code. The code is an identifier, not a secret, and this read
-     * happens before signing in because sign-in is by address and password, and the index holds the
-     * address alone. An unknown code fails with [AccessCode.NOT_FOUND].
      */
     fun resolveStudentCode(code: String, done: (Result<String>) -> Unit)
 
     /** رابط إعادة تعيين كلمة المرور على إيميل الحساب. / The password-reset link sent to the account's address. */
     fun sendPasswordReset(email: String, done: (Result<Unit>) -> Unit)
     /** يعلّم كل حساب موجود قبل النسخة دي إنه موثّق من غير كود، وبيرجع العدد. */
-    /** Marks every account that existed before this version as verified with no code, and returns the count. */
     fun adminBackfillVerified(done: (Result<Int>) -> Unit)
     /**
      * توثيق طلاب بعينهم من لوحة الإدارة: verified=true على مستنداتهم هم بس، وبيرجع عدد اللي اتوثّق.

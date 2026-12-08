@@ -23,10 +23,6 @@ import kotlin.math.abs
 /**
  * المحفوظات بعد قائمة تعديلات التصميم (بند ٧): كروت الأقسام التلاتة مربعات ١:١ بعرض المحتوى
  * الكامل، وكرت متابعة القراءة فضل شريط عريض قصير ما بقاش مربع، ومحتوى كل كرت لسه موجود ومقروء.
- *
- * The saved screen after the design list (item 7): the three section cards are 1:1 squares as wide
- * as the content, the continue-reading card stays a short wide bar and does not become a square,
- * and each card's content is still there and readable.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

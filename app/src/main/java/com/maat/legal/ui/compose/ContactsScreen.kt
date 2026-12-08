@@ -45,9 +45,6 @@ data class PersonRowUi(
 
 /**
  * كل اللي قسم تواصل الطلاب بيحتاجه جاهز كنصوص. الطلبات والصداقة والمتابعة والبحث في زمايله.
- *
- * Everything the student-contact section shows, ready as text: requests, friends, following, and a
- * search across classmates.
  */
 class ContactsUiState(
     val requestsHeading: String,
@@ -69,7 +66,6 @@ class ContactsUiState(
     val listedOffLabel: String,
     val emptyNoSearch: String,
     /** الحساب معلم ولا طالب؛ بيغيّر أدوات كل بطاقة في الدليل. */
-    /** Whether the account is a teacher or a student; it decides the tools on each directory card. */
     val isTeacher: Boolean = false,
     /**
      * سويتش الظهور في الدليل للمعلمين بس: الدليل بقى دليل معلمين، والطالب مالوش كارت فيه.

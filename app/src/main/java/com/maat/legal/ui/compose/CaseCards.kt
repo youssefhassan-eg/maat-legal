@@ -29,10 +29,6 @@ import com.maat.legal.ui.Row as RowModel
 /**
  * السوابق القضائية زي الملف: بطاقات رأسية، كل بطاقة سابقة واحدة، فيها أيقونة الميزان في اليمين،
  * وعنوان المبدأ بخط عريض، وتحته سطر صغير بالمحكمة ورقم الطعن والسنة والجلسة. الضغط بيفتح الورقة.
- *
- * The case law list as the design file has it: vertical cards, one case each, with the scales mark
- * on the right, the principle in bold and a small line under it with the court, the appeal number,
- * the year and the session. Tapping a card opens the sheet.
  */
 @Composable
 fun CaseCards(rows: List<RowModel>, modifier: Modifier = Modifier) {

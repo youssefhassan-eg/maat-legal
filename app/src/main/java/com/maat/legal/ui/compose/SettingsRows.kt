@@ -39,7 +39,6 @@ import androidx.compose.ui.unit.sp
  */
 
 /** عنوان قسم: ذهبي صغير زي الملف، وبيتقري عنوان عند قارئ الشاشة. */
-/** A section title: small gold like the file, and read as a heading. */
 @Composable
 internal fun SettingsHeading(text: String) {
     val c = LocalMaatColors.current
@@ -56,12 +55,10 @@ internal fun SettingsHeading(text: String) {
 }
 
 /** صف عادي: الاسم في الأول، وسهم في الآخر، والصف كله بيتضغط. */
-/** An ordinary row: the name first, an arrow at the end, and the whole row is pressable. */
 @Composable
 internal fun SettingsActionRow(label: String, onClick: () -> Unit) = SettingsActionRow(label, "", onClick)
 
 /** صف بزرار وسم اختبار، عشان الفحوص تلاقيه من غير ما تعتمد على نصه. */
-/** A row with a test tag, so a test finds it without depending on its wording. */
 @Composable
 internal fun SettingsActionRow(label: String, tag: String, onClick: () -> Unit) {
     val c = LocalMaatColors.current
@@ -96,7 +93,6 @@ internal fun SettingsActionRow(label: String, tag: String, onClick: () -> Unit) 
 }
 
 /** الزر الذهبي المتدرّج: للتدقيق على التحديث والحفظ بس. */
-/** The gold gradient button: only for the update check and saving. */
 @Composable
 internal fun GoldButton(label: String, onClick: () -> Unit) {
     val c = LocalMaatColors.current
@@ -115,7 +111,6 @@ internal fun GoldButton(label: String, onClick: () -> Unit) {
 }
 
 /** صف اختيار واحد: الراديو بيعلن المختار، والسطر كله بيتضغط. */
-/** A single-choice row: the radio announces what is chosen, and the whole row is pressable.*/
 @Composable
 internal fun ChoiceRow(label: String, selected: Boolean, onClick: () -> Unit) {
     val c = LocalMaatColors.current

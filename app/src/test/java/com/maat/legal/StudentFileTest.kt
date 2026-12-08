@@ -53,9 +53,6 @@ class StudentFileTest {
     /**
      * السطر اللي الشاشة بترسمه تحت الاسم ده. الشاشة بقت Compose، فالسطور بتتقرا من اللي الشاشة
      * رسمته فعلًا بدل ما يتدور عليها في شجرة الـViews القديمة.
-     *
-     * The line the screen draws under this name. The screen is Compose now, so the lines are read
-     * from what it actually rendered instead of hunting them in the old view tree.
      */
     private fun tagged(a: Activity, tag: String): String {
         val file = a as? com.maat.legal.ui.StudentFileActivity ?: return ""

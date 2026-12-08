@@ -18,17 +18,12 @@ import java.util.Calendar
 /**
  * محرر المذكرة بقى Compose: الخانات والقيم بتتكتب في نفس الشاشة، والمعاينة بتتحدث مع كل حرف،
  * والحفظ والنسخ زي ما كانوا. النص القانوني والتمبلتات ما اتلمسوش، الشكل بس اللي اتغير.
- *
- * The memo editor is Compose now: the fields and their values live in the same screen, the preview
- * follows every keystroke, and save and copy behave as before. The legal wording and the templates
- * are untouched; only the screen changed.
  */
 class MemoEditorActivity : BaseActivity() {
 
     private var template: MemoTemplate? = null
 
     /** خانة خانة في حالة واحدة، والمعاينة بتتبني منها هي كمان. */
-    /** The fields in one state, and the preview is built from that same state. */
     private val form = mutableStateOf(MemoForm())
     private val preview = mutableStateOf("")
 

@@ -36,9 +36,6 @@ import androidx.compose.ui.unit.sp
 
 /**
  * كل اللي شاشة الواجب الجديد بتحتاجه جاهز كنصوص، والنشاط هو اللي بيجيبها من الموارد ويحدّ ثها.
- *
- * Everything the new-assignment screen shows, ready as text; the activity fills it from resources
- * and keeps it up to date.
  */
 class NewAssignmentUiState(
     val teacherOnlyLine: String,

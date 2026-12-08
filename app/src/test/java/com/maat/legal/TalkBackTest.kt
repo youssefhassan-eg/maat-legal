@@ -197,7 +197,6 @@ it.name.startsWith("إغلاق")) }
     }
 
     /** بينتظر مدة مع تدوير الخيط الرئيسي، عشان الشغل اللي بره الخيط يرجع ويتنفذ. */
-    /** Waits for a while while idling the main looper, so off-thread work comes back and runs. */
     private fun settle(ms: Long) {
         val end = System.currentTimeMillis() + ms
         while (System.currentTimeMillis() < end) {

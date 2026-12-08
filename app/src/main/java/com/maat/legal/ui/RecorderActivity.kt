@@ -19,7 +19,7 @@ import com.maat.legal.ui.compose.RecorderActions
 import com.maat.legal.ui.compose.RecorderScreen
 import com.maat.legal.ui.compose.RecorderUiState
 import com.maat.legal.util.AccessibilityHelper
-import com.maat.legal.util.toArabicDigitsOf
+import com.maat.legal.util.toArabicDigits
 import java.io.File
 import java.util.Calendar
 
@@ -68,7 +68,7 @@ class RecorderActivity : BaseActivity() {
             if (controller.state == RecState.RECORDING) {
                 updateTime()
                 val m = controller.elapsedSeconds() / 60
-                if (m > lastMinuteSpoken) { lastMinuteSpoken = m; say(getString(R.string.rec_minute_mark, toArabicDigitsOf(m))) }
+                if (m > lastMinuteSpoken) { lastMinuteSpoken = m; say(getString(R.string.rec_minute_mark, m.toArabicDigits())) }
                 if (controller.elapsedSeconds() >= controller.maxSeconds) { finishNow(); return }
                 main.postDelayed(this, 1000)
             }
@@ -243,9 +243,9 @@ class RecorderActivity : BaseActivity() {
     private fun whenWords(ms: Long): String {
         val c = Calendar.getInstance().also { it.timeInMillis = ms }
         return getString(R.string.rec_when,
-            toArabicDigitsOf(c.get(Calendar.DAY_OF_MONTH)), toArabicDigitsOf(c.get(Calendar.MONTH) + 1), toArabicDigitsOf(c.get(Calendar.YEAR)),
-            toArabicDigitsOf(c.get(Calendar.HOUR_OF_DAY)), (if (c.get(Calendar.MINUTE) < 10)
-"٠" else "") + toArabicDigitsOf(c.get(Calendar.MINUTE)))
+            (c.get(Calendar.DAY_OF_MONTH)).toArabicDigits(), (c.get(Calendar.MONTH) + 1).toArabicDigits(), (c.get(Calendar.YEAR)).toArabicDigits(),
+            (c.get(Calendar.HOUR_OF_DAY)).toArabicDigits(), (if (c.get(Calendar.MINUTE) < 10)
+"٠" else "") + (c.get(Calendar.MINUTE)).toArabicDigits())
     }
 
     /** الأرقام اللي بتربط صف الشاشة بالملف اللي وراه. / The numbers tying a row on screen to its file. */
@@ -265,7 +265,7 @@ class RecorderActivity : BaseActivity() {
         listedFiles = items
         val rows = ArrayList<RecItem>(items.size)
         items.forEachIndexed { i, r ->
-            val title = getString(R.string.rec_item, toArabicDigitsOf(items.size - i), whenWords(r.startedAt), timeWords(r.seconds))
+            val title = getString(R.string.rec_item, (items.size - i).toArabicDigits(), whenWords(r.startedAt), timeWords(r.seconds))
             val active = activeFile(r.file)
             val playing = playingFile == active
             val publishedId = if (isTeacher) com.maat.legal.lessons.RecordingPublishLog.lectureIdFor(this, r.file.name) else null
@@ -294,7 +294,7 @@ class RecorderActivity : BaseActivity() {
     private fun togglePlay(index: Int) {
         val r = listedFiles.getOrNull(index) ?: return
         val f = activeFile(r.file)
-        val label = getString(R.string.rec_item, toArabicDigitsOf(listedFiles.size - index), whenWords(r.startedAt), timeWords(r.seconds))
+        val label = getString(R.string.rec_item, (listedFiles.size - index).toArabicDigits(), whenWords(r.startedAt), timeWords(r.seconds))
         if (playingFile == f) { stopPlayback(); say(getString(R.string.rec_play_stopped)); renderList(); return }
         stopPlayback()
         try {
@@ -317,7 +317,7 @@ class RecorderActivity : BaseActivity() {
 
     private fun confirmDelete(index: Int) {
         val r = listedFiles.getOrNull(index) ?: return
-        val label = getString(R.string.rec_item, toArabicDigitsOf(listedFiles.size - index), whenWords(r.startedAt), timeWords(r.seconds))
+        val label = getString(R.string.rec_item, (listedFiles.size - index).toArabicDigits(), whenWords(r.startedAt), timeWords(r.seconds))
         val f = r.file
         AlertDialog.Builder(this)
             .setMessage(getString(R.string.rec_delete_ask, label))
@@ -350,7 +350,7 @@ class RecorderActivity : BaseActivity() {
     private fun publishDialog(index: Int) {
         val r = listedFiles.getOrNull(index) ?: return
         val recording = r.copy(file = activeFile(r.file))
-        val label = getString(R.string.rec_item, toArabicDigitsOf(listedFiles.size - index), whenWords(r.startedAt), timeWords(r.seconds))
+        val label = getString(R.string.rec_item, (listedFiles.size - index).toArabicDigits(), whenWords(r.startedAt), timeWords(r.seconds))
         stopPlayback()
         val dp = resources.displayMetrics.density
         val box = LinearLayout(this).apply {
@@ -361,7 +361,7 @@ class RecorderActivity : BaseActivity() {
             tag = "pub_title_field"
             hint = getString(R.string.pub_hint)
             contentDescription = getString(R.string.pub_title_label)
-            setText(getString(R.string.pub_default_title, toArabicDigitsOf(RecordingStore.list(this@RecorderActivity).size)))
+            setText(getString(R.string.pub_default_title, (RecordingStore.list(this@RecorderActivity).size).toArabicDigits()))
             minHeight = (56 * dp).toInt()
             setBackgroundResource(R.drawable.bg_search_field)
             setPadding((16 * dp).toInt(), 0, (16 * dp).toInt(), 0)
@@ -437,7 +437,7 @@ class RecorderActivity : BaseActivity() {
             say(getString(R.string.rec_teacher_only))
             return
         }
-        say(getString(R.string.pub_progress, toArabicDigitsOf(0), toArabicDigitsOf(1)))
+        say(getString(R.string.pub_progress, (0).toArabicDigits(), (1).toArabicDigits()))
         Thread {
             // الملف بيتقرا وقت الرفع قطعة قطعة، مش كله في الذاكرة مرة واحدة.
             // The file is read during the upload chunk by chunk, not all in memory at once.
@@ -449,7 +449,7 @@ class RecorderActivity : BaseActivity() {
                 applicationContext, com.maat.legal.lessons.SubmissionService.backend,
                 title, r.file, r.seconds,
                 onProgress = { done, total ->
-                    runOnUiThread { say(getString(R.string.pub_progress, toArabicDigitsOf(done), toArabicDigitsOf(total))) }
+                    runOnUiThread { say(getString(R.string.pub_progress, done.toArabicDigits(), total.toArabicDigits())) }
                 },
                 recordingKey = r.file.name,
                 done = { result ->
@@ -485,8 +485,8 @@ class RecorderActivity : BaseActivity() {
     private fun sizeWords(bytes: Long): String {
         val mb = bytes / (1024.0 * 1024.0)
         val rounded = Math.round(mb * 10.0) / 10.0
-        val shown = if (rounded >= 10 || rounded == Math.floor(rounded)) toArabicDigitsOf(rounded.toInt())
-        else toArabicDigitsOf(rounded.toInt()) + "٫" + toArabicDigitsOf(Math.round((rounded -Math.floor(rounded)) * 10).toInt())
+        val shown = if (rounded >= 10 || rounded == Math.floor(rounded)) (rounded.toInt()).toArabicDigits()
+        else (rounded.toInt()).toArabicDigits() + "٫" + (Math.round((rounded -Math.floor(rounded)) * 10).toInt()).toArabicDigits()
         return getString(R.string.lec_size_mb, shown)
     }
 
