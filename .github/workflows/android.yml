@@ -21,8 +21,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      # نفس إعداد الذاكرة اللي في gradle.properties؛ Hilt وKSP مش بيشتغلوا بميتاسبيس صغير.
-      # The same memory settings as gradle.properties; Hilt and KSP do not build with a small metaspace.
+      # نفس إعداد الذاكرة اللي في gradle.properties.
+      # The same memory settings as gradle.properties.
       GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx1300m -XX:MaxMetaspaceSize=640m -XX:+UseSerialGC -Dfile.encoding=UTF-8"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
