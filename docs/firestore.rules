@@ -75,7 +75,7 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['verified', 'codeType', 'code', 'codeVerifiedAt'])
           && request.resource.data.verified == true
           && request.resource.data.code is string
-          && request.resource.data.codeType in ['student', 'graduate']
+          && request.resource.data.codeType in ['student', 'graduate', 'teacher']
           && getAfter(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.status == 'used'
           && getAfter(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.usedBy == uid
           && getAfter(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.type == request.resource.data.codeType)

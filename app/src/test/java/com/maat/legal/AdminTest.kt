@@ -238,7 +238,7 @@ class AdminTest {
         box.setText("MAAT-ZZZZ-9999")
         dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick()
         val missing = (dlg.window?.decorView?.findViewWithTag("admin_code_message") as android.widget.TextView).text.toString()
-        assertTrue("بيقول مفيش طالب بالكود ده: $missing", missing.contains("مفيش طالب بالكود ده"))
+        assertTrue("بيقول مفيش حساب بالكود ده: $missing", missing.contains("مفيش حساب بالكود ده"))
         assertTrue("والنافذة لسه مفتوحة", dlg.isShowing)
     }
 
@@ -466,5 +466,59 @@ class AdminTest {
         dlg.listView.performItemClick(null, at, dlg.listView.getItemIdAtPosition(at))
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
         assertEquals("الجامعة اتكتبت للطالب ده", "u1" to "جامعة عين شمس", fb.universitySet)
+    }
+
+    @Test fun aTeacherGetsATeacherCodeAndTheTypeIsWrittenInEnglish() {
+        val (fb, a) = admin()
+        // u2 بقى مدرّس، فبيظهر في اختيار المدرسين مش في اختيار الطلاب.
+        // u2 is a teacher now, so they show in the teachers' picker and not in the students' one.
+        fb.teacherEmails += "b@example.com"
+        fb.push()
+        a.press("admin_gen_teachers")
+        val dlg = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
+        assertEquals("المدرّس بس في قايمة المدرسين", 1, dlg.listView.count)
+        dlg.listView.performItemClick(null, 0, dlg.listView.getItemIdAtPosition(0))
+        dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        val made = fb.codes.last()
+        assertEquals("نوع كود المدرّس teacher", AccessCode.TYPE_TEACHER, made.type)
+        assertTrue("ومفيش جامعة على كود المدرّس", made.university.isEmpty())
+        assertEquals("والكود اتحجز لصاحبه", "b@example.com", made.email)
+        // النوع بيتكتب بالإنجليزي جنب الرقم، ومفيش «كود الطالب» على كود المدرّس.
+        // The type is written in English next to the number, and a teacher's code is not called a
+        // student code.
+        val line = a.txt("admin_code_${made.code}")
+        assertTrue("the type is on the line: " + line, line.contains("teacher"))
+        assertFalse("and it is not called a student code: " + line, line.contains("student"))
+        // وقايمة الطلاب ما بقتش فيها المدرّس.
+        // And the students' picker no longer holds the teacher.
+        a.press("admin_gen_selected")
+        val students = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
+        assertEquals("الطلاب بس في قايمة الطلاب", 2, students.listView.count)
+        students.getButton(android.app.AlertDialog.BUTTON_NEGATIVE).performClick()
+    }
+
+    @Test fun verifyingPickedTeachersWritesTheirFiles() {
+        val (fb, a) = admin()
+        fb.teacherEmails += "b@example.com"
+        fb.push()
+        a.press("admin_verify_teachers")
+        val dlg = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
+        assertEquals("المدرّس بس في القايمة", 1, dlg.listView.count)
+        dlg.listView.performItemClick(null, 0, dlg.listView.getItemIdAtPosition(0))
+        dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        assertEquals("اتوثّق المدرّس المختار", listOf("u2"), fb.verifiedUids)
+    }
+
+    @Test fun theCodesCountNamesTheThreeTypesInEnglish() {
+        // سطر العد بيسمّي التلاتة أنواع بالإنجليزي: student وgraduate وteacher.
+        // The count line names all three types in English: student, graduate and teacher.
+        val (_, a) = admin()
+        val line = a.txt("admin_codes_count")
+        assertTrue("the students are counted: " + line, line.contains("student"))
+        assertTrue("the graduates are counted: " + line, line.contains("graduate"))
+        assertTrue("the teachers are counted: " + line, line.contains("teacher"))
+        assertTrue("and the numbers are Arabic digits: " + line, line.contains("١"))
     }
 }

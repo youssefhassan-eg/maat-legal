@@ -478,6 +478,25 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
         return sb.toString()
     }
 
+    /**
+     * كود المدرّس ١٤ رقم بنفس شكل كود الطالب: ٦٠٠، وبعدها سنة الإصدار، وبعدها ٧ أرقام عشوائية.
+     * البادئة دي مش بادئة أي جامعة، فالكود مايتلخبطش مع كود طالب، ومش بيدخل في `codeOf` خالص.
+     *
+     * A teacher code is 14 digits in the same shape as a student code: 600, then the issue year,
+     * then seven random digits. That prefix belongs to no university, so the code is never mistaken
+     * for a student's, and it never goes through `codeOf` at all.
+     */
+    internal fun newTeacherCode(
+        year: Int = currentYear(),
+        random: java.util.Random = java.security.SecureRandom()
+    ): String {
+        val sb = StringBuilder(14)
+        sb.append(AccessCode.TEACHER_PREFIX)
+        sb.append(year.toString().padStart(4, '0'))
+        repeat(7) { sb.append(random.nextInt(10)) }
+        return sb.toString()
+    }
+
     /** سنة التوليد اللي بتدخل جوه الكود. / The issue year that goes inside the code. */
     internal fun currentYear(): Int = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)
 
@@ -489,7 +508,9 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
             val made = ArrayList<AccessCode>()
             val b = d.batch()
             wanted.forEach { t ->
-                val code = newCode(t.university)
+                // كود المدرّس بيتولّد ببادئته هو، ومش بيدخل في بادئات الجامعات.
+                // A teacher's code is generated with its own prefix, never with a university's.
+                val code = if (t.type == AccessCode.TYPE_TEACHER) newTeacherCode() else newCode(t.university)
                 val data = HashMap<String, Any>()
                 data["code"] = code
                 data["type"] = t.type
@@ -594,7 +615,10 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
                 val assigned = snap.getString("assignedTo").orEmpty()
                 if (assigned.isNotEmpty() && assigned != u.uid) throw IllegalStateException(AccessCode.RESERVED)
                 val type = snap.getString("type").orEmpty()
-                if (type != AccessCode.TYPE_STUDENT && type != AccessCode.TYPE_GRADUATE) throw IllegalStateException(AccessCode.NOT_FOUND)
+                // التلاتة أنواع المعروفة بس اللي بتتصرف: طالب وخريج ومدرّس.
+                // Only the three known types are redeemed: student, graduate and teacher.
+                if (type != AccessCode.TYPE_STUDENT && type != AccessCode.TYPE_GRADUATE &&
+                    type != AccessCode.TYPE_TEACHER) throw IllegalStateException(AccessCode.NOT_FOUND)
                 // الكود بيتحجز للحساب، ونوعه بيتكتب على مستنده في نفس المعاملة.
                 // The code is taken for the account, and its type is written onto its document in the same transaction.
                 tr.update(codeRef, "status", AccessCode.STATUS_USED, "usedBy", u.uid, "usedAt", FieldValue.serverTimestamp())

@@ -69,26 +69,36 @@ class AccessCodeActivity : BaseActivity() {
     }
 
     /**
-     * سطر حالتي: حساب معلم، أو موثّق بنوع كوده، أو حساب قديم مالوش كود، أو لسه محتاج كود.
-     * My state line: a teacher account, a verified account with its code's type, an old account with
-     * no code, or an account that still needs one.
+     * سطر حالتي: الكود ونوعه لو الحساب موثّق بكود (ومعاه المدرّس اللي عنده كود)، أو حساب معلم من
+     * غير كود، أو حساب قديم مالوش كود، أو لسه محتاج كود. النوع بيتكتب بالإنجليزي زي باقي الشاشات.
+     *
+     * My state line: the code and its type when the account is verified by one (a teacher who has a
+     * code included), a teacher account with no code, an old account with no code, or an account that
+     * still needs one. The type is written in English, as on the other screens.
      */
     private fun stateLine(user: SignedInUser): String {
-        if (Accounts.isTeacher(this, user.email)) return getString(R.string.code_state_teacher)
-        if (!Accounts.verified(this, user.uid)) return getString(R.string.code_state_missing)
-        return when (Accounts.codeType(this, user.uid)) {
-            AccessCode.TYPE_STUDENT -> getString(
-                R.string.code_state_verified,
-                Accounts.code(this, user.uid),
-                getString(R.string.code_type_student)
+        if (!Accounts.verified(this, user.uid)) {
+            // اللي لسه مش موثّق: المدرّس مالوش كود مطلوب، وغيره محتاج كود.
+            // Not verified yet: a teacher needs no code, and anyone else does.
+            return getString(
+                if (Accounts.isTeacher(this, user.email)) R.string.code_state_teacher
+                else R.string.code_state_missing
             )
-            AccessCode.TYPE_GRADUATE -> getString(
-                R.string.code_state_verified,
-                Accounts.code(this, user.uid),
-                getString(R.string.code_type_graduate)
-            )
-            else -> getString(R.string.code_state_legacy)
         }
+        val label = com.maat.legal.util.codeTypeLabelRes(Accounts.codeType(this, user.uid))
+        if (label != 0) {
+            return getString(
+                R.string.code_state_verified,
+                Accounts.code(this, user.uid),
+                getString(label)
+            )
+        }
+        // موثّق من غير كود: مدرّس ليه سطره، وغيره حساب قديم.
+        // Verified with no code: a teacher has their own line, and anyone else is an old account.
+        return getString(
+            if (Accounts.isTeacher(this, user.email)) R.string.code_state_teacher
+            else R.string.code_state_legacy
+        )
     }
 
     private fun submit() {
@@ -105,9 +115,15 @@ class AccessCodeActivity : BaseActivity() {
                     // the same state.
                     Accounts.sync(this)
                     state.value.typed = ""
+                    // النوع اللي رجع من السحابة هو اللي بيتقال، مش افتراض إنه طالب.
+                    // The type the cloud returned is the one that is said, not an assumption that it
+                    // is a student.
                     say(
-                        if (code.type == AccessCode.TYPE_GRADUATE) getString(R.string.code_ok_graduate)
-                        else getString(R.string.code_ok_student)
+                        when (code.type) {
+                            AccessCode.TYPE_TEACHER -> getString(R.string.code_ok_teacher)
+                            AccessCode.TYPE_GRADUATE -> getString(R.string.code_ok_graduate)
+                            else -> getString(R.string.code_ok_student)
+                        }
                     )
                 }, { e ->
                     // الرفض بيتقال بالعربي ومعاه كوده، مش رسالة عامة.

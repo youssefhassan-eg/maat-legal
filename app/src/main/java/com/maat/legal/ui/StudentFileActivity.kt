@@ -108,6 +108,8 @@ class StudentFileActivity : BaseActivity() {
                         verifyLine = when {
                             row == null -> ""
                             !row.verified -> getString(R.string.student_file_code_missing)
+                            row.codeType == com.maat.legal.lessons.AccessCode.TYPE_TEACHER ->
+                                getString(R.string.student_file_code_teacher, row.code)
                             row.codeType == com.maat.legal.lessons.AccessCode.TYPE_GRADUATE ->
                                 getString(R.string.student_file_code_graduate, row.code)
                             row.codeType == com.maat.legal.lessons.AccessCode.TYPE_STUDENT ->

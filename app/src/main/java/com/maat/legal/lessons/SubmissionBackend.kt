@@ -132,6 +132,16 @@ data class AccessCode(
     companion object {
         const val TYPE_STUDENT = "student"
         const val TYPE_GRADUATE = "graduate"
+        /** كود المدرّس نوعه teacher. / A teacher's code carries the type teacher. */
+        const val TYPE_TEACHER = "teacher"
+        /**
+         * بادئة كود المدرّس: ٦٠٠. مفيش جامعة واخدة الرقم ده، فكود المدرّس مايتقريش كود طالب،
+         * والباقي في ٩xx محجوز للجامعات الجديدة زي ما هو.
+         *
+         * A teacher code's prefix: 600. No university takes that number, so a teacher code never
+         * reads as a student code, and the rest of 9xx stays reserved for new universities.
+         */
+        const val TEACHER_PREFIX = "600"
         const val STATUS_UNUSED = "unused"
         const val STATUS_USED = "used"
         /** الكود مش موجود خالص. / The code does not exist at all. */
