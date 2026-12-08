@@ -1104,7 +1104,7 @@
     <string name="admin_no_university">no university set</string>
     <string name="admin_pick_university">Change the university</string>
     <string name="admin_pick_university_desc">Choose the university of %1$s from every university</string>
-    <string name="admin_university_set">%1$s's university is now %2$s.</string>
+    <string name="admin_university_set">%1$s\'s university is now %2$s.</string>
     <string name="admin_university_failed">Changing the university failed (code: %1$s).</string>
     <string name="student_file_code_student">Code: %1$s, account type: student.</string>
     <string name="student_file_code_graduate">Code: %1$s, account type: graduate.</string>
