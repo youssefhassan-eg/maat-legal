@@ -1,5 +1,6 @@
 package com.maat.legal
 
+import android.content.Context
 import android.content.Intent
 import android.view.inputmethod.InputMethodManager
 import com.maat.legal.model.LawArticle
@@ -23,7 +24,7 @@ import com.maat.legal.util.toArabicDigits
 /** Runs the one search on the home page itself: nothing opens, the results come under the box. */
 internal fun MainActivity.runSearch() {
     val q = query.trim()
-    (getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager)
+    (getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)
         ?.hideSoftInputFromWindow(binding.homeContent.windowToken, 0)
     if (q.isEmpty()) {
         rows = emptyList()
