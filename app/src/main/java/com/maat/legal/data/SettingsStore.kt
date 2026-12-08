@@ -80,7 +80,6 @@ object SettingsStore {
             .apply()
         // الشكل والخط ليهم مفاتيحهم القديمة، فبيتزامنوا معاهم برضه.
         // The look and the text size have their older keys, so they are mirrored here too.
-        ThemeManager.setThemeKey(c, s.themeKey)
         ThemeManager.setMode(c, s.appTheme)
         ThemeManager.setFontStep(c, s.fontStep)
     }
