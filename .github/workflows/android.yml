@@ -227,7 +227,12 @@ jobs:
             if [ -z "${!v:-}" ]; then echo "::error::$v is missing"; exit 1; fi
           done
           # من غير توكن App Check: الإصدار مالوش توكن ديبج. / No App Check token: a release carries no debug token.
-          ./gradlew assembleRelease -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
+          # -PMAAT_SPLIT_ABI=true بتشغّل splits هنا بس: bundleRelease (خطوة الـAAB) بتفشل معاها،
+          # فبتتبني من غيرها وترجع لـndk abiFilters. النتيجة: APK لكل معمارية، وAAB زي ما كان.
+          # -PMAAT_SPLIT_ABI=true turns splits on for this build only: bundleRelease (the AAB step)
+          # fails with them on, so it builds without them and uses ndk abiFilters. Result: one APK per
+          # ABI, and the AAB exactly as before.
+          ./gradlew assembleRelease -PMAAT_SPLIT_ABI=true -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
           # نسخة لكل معمارية: كل APK بيتفحص ويتوقّع ويتحسب لوحده، ومفيش نسخة واحدة بتمثل الكل.
           # One APK per ABI: each one is verified, checked and hashed on its own; no single APK stands
           # for the whole build any more.
