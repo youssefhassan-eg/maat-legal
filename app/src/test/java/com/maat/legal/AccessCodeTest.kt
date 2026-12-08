@@ -117,10 +117,16 @@ class AccessCodeTest {
         // and they are digits only with no symbols at all.
         val backend = FirebaseSubmissionBackend()
         val made = (1..50).map { backend.newCode("جامعة القاهرة") }
+        val thisYear = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)
         made.forEach { code ->
             assertEquals("fourteen characters: " + code, 14, code.length)
             assertTrue("digits only: " + code, code.all { it in '0'..'9' })
             assertTrue("it opens with Cairo's code: " + code, code.startsWith("102"))
+            // الأربعة اللي بعدهم سنة الإصدار: رقم سنة صحيح، وهو السنة اللي اتولد فيها الكود.
+            // The next four are the issue year: a real year, and the year the code was made in.
+            val year = code.substring(3, 7).toInt()
+            assertTrue("a real year: " + code, year in 2000..2100)
+            assertEquals("the issue year: " + code, thisYear, year)
             assertFalse("no separators and no address: " + code, code.any { it == '-' || it == ' ' || it == '@' })
         }
         assertEquals("fifty codes, fifty different ones", 50, made.toSet().size)
@@ -130,6 +136,11 @@ class AccessCodeTest {
         assertTrue("unknown university: " + unknown, unknown.startsWith("100"))
         val graduate = backend.newCode(com.maat.legal.data.Universities.GRADUATE)
         assertTrue("a graduate: " + graduate, graduate.startsWith("100"))
+        // السنة اللي بتتبعت بتتكتب في مكانها بالظبط، مش سنة الساعة.
+        // The year that is passed is written in its place, not the clock's year.
+        val fixed = backend.newCode("جامعة القاهرة", 2026)
+        assertEquals("the year goes right after the university: " + fixed, "2026", fixed.substring(3, 7))
+        assertEquals("and the whole shape is fixed: " + fixed, 14, fixed.length)
     }
 
     @Test
