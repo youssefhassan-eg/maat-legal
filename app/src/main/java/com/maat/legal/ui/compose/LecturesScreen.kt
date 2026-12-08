@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.sp
  */
 @Composable
 fun LecturesScreen(
+    heading: String,
     status: String,
     emptyText: String?,
     items: List<LectureItem>,
@@ -55,6 +56,7 @@ fun LecturesScreen(
             .fillMaxSize()
             .padding(horizontal = 16.dp)
     ) {
+        item { MaatScreenHeading(heading) }
         item {
             Text(
                 text = status,

@@ -60,6 +60,7 @@ class TeacherActivity : BaseActivity() {
         // The screen is on one Compose host: backdrop, bar and content in a single composition.
         setScreenContent {
             TeacherScreen(
+                                    heading = getString(R.string.teacher_heading),
                                     status = status.value,
                                     refreshLabel = getString(R.string.teacher_refresh),
                                     onRefresh = { refreshThenLoad() },
