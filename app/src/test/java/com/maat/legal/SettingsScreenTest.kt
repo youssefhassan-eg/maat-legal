@@ -9,6 +9,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.maat.legal.data.SettingsStore
 import com.maat.legal.data.UserSettings
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -75,6 +77,127 @@ class SettingsScreenTest {
         assertEquals(UserSettings.EN, SettingsStore.load(rule.activity).language)
     }
 
+    @Test fun savingTheGeneralSectionDoesNotWriteTheStudyPlaceOnTheAccount() {
+        // «حفظ» بيكتب الشكل واللغة بس. المحافظة والجامعة بيتكتبوا على مستند الحساب من شاشة إنشاء
+        // الحساب أو تعديل الملف، بعد ما الطالب يختارهم بنفسه.
+        // Saving writes the look and the language only. The governorate and the university go onto
+        // the account document from the create-account or profile-edit screens, once the student
+        // picks them.
+        val before = com.maat.legal.lessons.SubmissionService.backend
+        val fake = com.maat.legal.lessons.LessonTest.FakeBackend(
+            com.maat.legal.lessons.SignedInUser("u1", "s@example.com")
+        )
+        try {
+            com.maat.legal.lessons.SubmissionService.backend = fake
+            SettingsStore.clear(rule.activity)
+            rule.onNodeWithText(s(R.string.settings_section_general)).performClick()
+            rule.onNodeWithText(s(R.string.settings_save)).performScrollTo().performClick()
+            rule.waitForIdle()
+            assertNull("مفيش مكان دراسة اتكتب على مستند الحساب", fake.savedPlace)
+        } finally {
+            com.maat.legal.lessons.SubmissionService.backend = before
+        }
+    }
+
+    /**
+     * جهاز فيه قيم قديمة من حساب تاني وحساب جديد ناقص مكان الدراسة: «حفظ» مابيكتبش مكان دراسة لا
+     * على مستند الحساب ولا على الجهاز، وقيم الجهاز القديمة مابتتلمسش أصلًا.
+     * A device holding another account's old values and a new account with no study place: "Save"
+     * writes no study place, neither on the account document nor on the device, and the device's old
+     * values are not touched at all.
+     */
+    @Test fun savingOnAnAccountWithNoPlaceWritesNoStudyPlace() {
+        val before = com.maat.legal.lessons.SubmissionService.backend
+        val fake = RecordingBackend(com.maat.legal.lessons.SignedInUser("u1", "s@example.com"), emptyMap())
+        try {
+            com.maat.legal.lessons.SubmissionService.backend = fake
+            SettingsStore.saveLocal(
+                rule.activity,
+                UserSettings(
+                    governorate = "القاهرة",
+                    university = "جامعة عين شمس",
+                    faculty = s(R.string.faculty_fixed)
+                )
+            )
+            rule.onNodeWithText(s(R.string.settings_section_general)).performClick()
+            rule.onNodeWithText(s(R.string.settings_save)).performScrollTo().performClick()
+            rule.waitForIdle()
+            val saved = fake.savedSettings.orEmpty()
+            assertFalse("مفيش محافظة في اللي اتحفظ", saved.containsKey("governorate"))
+            assertFalse("مفيش جامعة في اللي اتحفظ", saved.containsKey("university"))
+            assertFalse("مفيش كلية في اللي اتحفظ", saved.containsKey("faculty"))
+            assertNull("مفيش مكان دراسة اتكتب على مستند الحساب", fake.savedPlace)
+            assertEquals(
+                "قيم الجهاز القديمة مااتلمستش من الشاشة دي",
+                "جامعة عين شمس",
+                SettingsStore.load(rule.activity.applicationContext).university
+            )
+        } finally {
+            com.maat.legal.lessons.SubmissionService.backend = before
+        }
+    }
+
+    /**
+     * حساب جامعته ومحافظته مختلفين عن اللي على الجهاز: اللي بيتعرض هو بتاع الحساب، والجهاز بيفضل
+     * زي ما هو، ومكان الدراسة مابيتكتبش من الشاشة دي.
+     * An account whose university and governorate differ from the device's: what shows is the
+     * account's, the device stays as it was, and the study place is not written from this screen.
+     */
+    @Test fun theAccountsPlaceIsWhatTheScreenShows() {
+        val before = com.maat.legal.lessons.SubmissionService.backend
+        val cloud = mapOf<String, Any?>(
+            "governorate" to "الجيزة",
+            "university" to "جامعة القاهرة",
+            "faculty" to s(R.string.faculty_fixed)
+        )
+        val fake = RecordingBackend(com.maat.legal.lessons.SignedInUser("u1", "s@example.com"), cloud)
+        try {
+            com.maat.legal.lessons.SubmissionService.backend = fake
+            SettingsStore.saveLocal(
+                rule.activity,
+                UserSettings(
+                    governorate = "القاهرة",
+                    university = "جامعة عين شمس",
+                    faculty = s(R.string.faculty_fixed)
+                )
+            )
+            rule.activityRule.scenario.recreate()
+            rule.waitForIdle()
+            rule.activityRule.scenario.onActivity { activity ->
+                assertEquals(
+                    "الجامعة اللي بتتعرض هي بتاعة الحساب",
+                    "جامعة القاهرة",
+                    activity.state.university
+                )
+                assertEquals(
+                    "المحافظة اللي بتتعرض هي بتاعة الحساب",
+                    "الجيزة",
+                    activity.state.governorate
+                )
+            }
+            assertEquals(
+                "قيم الجهاز زي ما هي",
+                "جامعة عين شمس",
+                SettingsStore.load(rule.activity.applicationContext).university
+            )
+            // والحفظ بعد كده مايغيّرش مكان الدراسة اللي الحساب شايفه ولا يكتبه.
+            // And a save after that changes neither the place the account shows nor writes it.
+            rule.onNodeWithText(s(R.string.settings_section_general)).performClick()
+            rule.onNodeWithText(s(R.string.settings_save)).performScrollTo().performClick()
+            rule.waitForIdle()
+            assertFalse("مفيش جامعة في اللي اتحفظ", fake.savedSettings.orEmpty().containsKey("university"))
+            rule.activityRule.scenario.onActivity { activity ->
+                assertEquals(
+                    "الجامعة اللي بتتعرض فضلت بتاعة الحساب",
+                    "جامعة القاهرة",
+                    activity.state.university
+                )
+            }
+        } finally {
+            com.maat.legal.lessons.SubmissionService.backend = before
+        }
+    }
+
     /**
      * قسم الشكل: سمة واحدة (الوضع: نظام/فاتح/داكن) وحجم الخط واسم الخط ووزنه.
      * ملف التصميم شال صف «لون التطبيق» لأن بقى فيه سمة واحدة بمتغيرين.
@@ -97,5 +220,33 @@ class SettingsScreenTest {
         rule.onNodeWithText(s(R.string.settings_back)).assertExists()
         // إعدادات عامة مش هنا.
         rule.onNodeWithText(s(R.string.settings_governorate_heading)).assertDoesNotExist()
+    }
+
+    /**
+     * باك-إند بيسجّل اللي بيتكتب على مستند الحساب، وبيرجّع إعدادات سحابية جاهزة عند القراءة.
+     * A backend that records what is written to the account document and returns given cloud
+     * settings when they are read.
+     */
+    private class RecordingBackend(
+        user: com.maat.legal.lessons.SignedInUser,
+        private val cloud: Map<String, Any?>
+    ) : com.maat.legal.lessons.LessonTest.FakeBackend(user) {
+        var savedSettings: Map<String, Any>? = null
+
+        override fun getUserSettings(
+            user: com.maat.legal.lessons.SignedInUser,
+            done: (Result<Map<String, Any>?>) -> Unit
+        ) {
+            done(Result.success(cloud))
+        }
+
+        override fun saveUserSettings(
+            user: com.maat.legal.lessons.SignedInUser,
+            values: Map<String, Any>,
+            done: (Result<Unit>) -> Unit
+        ) {
+            savedSettings = values
+            done(Result.success(Unit))
+        }
     }
 }

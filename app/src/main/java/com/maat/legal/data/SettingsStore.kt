@@ -81,15 +81,35 @@ object SettingsStore {
     /** المستخدم الجديد بيبدأ من الافتراضي: كحلي، عربي، حجم متوسط. */
     fun clear(c: Context) = prefs(c).edit().clear().apply()
 
+    /**
+     * الحفظ من شاشة الإعدادات: الشكل واللغة بس. مكان الدراسة مابيتكتبش على الجهاز من هنا خالص،
+     * وإعدادات كل مستخدم على مستند حسابه في فايربيز.
+     * Saving from the settings screen: the look and the language only. The study place is never
+     * written to the device from here, and each user's settings live on their own account document
+     * in Firebase.
+     */
+    fun saveAppearance(c: Context, s: UserSettings) {
+        prefs(c).edit()
+            .putString(K_LANGUAGE, s.language)
+            .putString(K_THEME, s.themeKey)
+            .putString(K_APP_THEME, s.appTheme)
+            .putInt(K_FONT_STEP, s.fontStep)
+            .putString(K_FONT_FAMILY, s.fontFamily)
+            .putString(K_FONT_WEIGHT, s.fontWeight)
+            .apply()
+        // الشكل والخط ليهم مفاتيحهم القديمة، فبيتزامنوا معاهم برضه.
+        // The look and the text size have their older keys, so they are mirrored here too.
+        ThemeManager.setThemeKey(c, s.themeKey)
+        ThemeManager.setMode(c, s.appTheme)
+        ThemeManager.setFontStep(c, s.fontStep)
+    }
+
     // ---------------------------------------------------------------- cloud
 
-    /** الإعدادات زي ما بتتبعت لـFirebase: أسماء الحقول زي ما هي في المستند. */
-    /** The settings as they go to Firebase: the same field names as the document. */
-    fun toMap(s: UserSettings): Map<String, Any> = mapOf(
+    /** إعدادات الشكل واللغة زي ما بتتبعت لمستند المستخدم. */
+    /** The look and the language as they go to the user's document. */
+    fun toAppearanceMap(s: UserSettings): Map<String, Any> = mapOf(
         K_LANGUAGE to s.language,
-        K_GOVERNORATE to s.governorate,
-        K_UNIVERSITY to s.university,
-        K_FACULTY to s.faculty,
         K_THEME to s.themeKey,
         K_APP_THEME to s.appTheme,
         K_FONT_STEP to s.fontStep,
@@ -97,17 +117,29 @@ object SettingsStore {
         K_FONT_WEIGHT to s.fontWeight
     )
 
-    /** بيقرا مستند المستخدم ويحوّ له لإعدادات. أي حقل ناقص بياخد الافتراضي. */
-    /** Reads the user's document into settings; a missing field takes its default. */
-    fun fromMap(m: Map<String, Any?>, fallback: UserSettings): UserSettings = UserSettings(
-        language = (m[K_LANGUAGE] as? String) ?: fallback.language,
-        governorate = (m[K_GOVERNORATE] as? String) ?: fallback.governorate,
-        university = (m[K_UNIVERSITY] as? String) ?: fallback.university,
-        faculty = (m[K_FACULTY] as? String) ?: fallback.faculty,
-        themeKey = (m[K_THEME] as? String) ?: fallback.themeKey,
-        appTheme = (m[K_APP_THEME] as? String) ?: fallback.appTheme,
-        fontStep = (m[K_FONT_STEP] as? Number)?.toInt() ?: fallback.fontStep,
-        fontFamily = (m[K_FONT_FAMILY] as? String) ?: fallback.fontFamily,
-        fontWeight = (m[K_FONT_WEIGHT] as? String) ?: fallback.fontWeight
+    /**
+     * بيقرا مستند المستخدم. الحقل الناقص في السحابة بيفضل ناقص: مكان الدراسة بيرجع فاضي مهما كان
+     * اللي على الجهاز، والشكل واللغة بيرجعوا لنسخة الجهاز لأنها هي اللي بتتطبق قبل أي شبكة.
+     * Reads the user's document. A field missing in the cloud stays missing: the study place comes
+     * back empty whatever the device holds, while the look and the language fall back to the device
+     * copy, which is what applies before any network call.
+     */
+    fun fromCloud(m: Map<String, Any?>, fallback: UserSettings): UserSettings = fromMap(
+        m,
+        fallback.copy(governorate = "", university = "", faculty = "")
+    )
+
+    /** بيقرا خريطة المستند ويحوّلها لإعدادات؛ الحقل الناقص بياخد اللي في الأساس. */
+    /** Reads a document map into settings; a missing field takes what the base holds. */
+    private fun fromMap(m: Map<String, Any?>, base: UserSettings): UserSettings = UserSettings(
+        language = (m[K_LANGUAGE] as? String) ?: base.language,
+        governorate = (m[K_GOVERNORATE] as? String) ?: base.governorate,
+        university = (m[K_UNIVERSITY] as? String) ?: base.university,
+        faculty = (m[K_FACULTY] as? String) ?: base.faculty,
+        themeKey = (m[K_THEME] as? String) ?: base.themeKey,
+        appTheme = (m[K_APP_THEME] as? String) ?: base.appTheme,
+        fontStep = (m[K_FONT_STEP] as? Number)?.toInt() ?: base.fontStep,
+        fontFamily = (m[K_FONT_FAMILY] as? String) ?: base.fontFamily,
+        fontWeight = (m[K_FONT_WEIGHT] as? String) ?: base.fontWeight
     )
 }
