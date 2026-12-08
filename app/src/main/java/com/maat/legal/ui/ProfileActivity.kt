@@ -17,16 +17,11 @@ import com.maat.legal.ui.compose.ProfileButton
 import com.maat.legal.ui.compose.ProfileScreen
 import com.maat.legal.ui.compose.ProfileUiState
 import com.maat.legal.util.toArabicDigits
-import com.maat.legal.util.toArabicDigitsOf
 
 /**
  * الملف الشخصي بقى Compose: الاسم والبريد ونوع الحساب وحالة البريد، وتعديل الاسم، وطلب المعلم
  * للطالب أو أدوات المعلم للمعلم، وتسجيل الخروج. النشاط بيجيب النصوص من الموارد ويحدّث الحالة،
  * والشاشة بترسمها.
- *
- * The account page is Compose now: name, address, account type and address state, the name editor,
- * the teacher request for a student or the teacher's tools for a teacher, and signing out.The
- * activity owns the strings and the state; the screen draws it.
  */
 class ProfileActivity : BaseActivity() {
 
@@ -119,10 +114,6 @@ class ProfileActivity : BaseActivity() {
     /**
      * الخمس قيم بعناوينها: النوع وتاريخ الميلاد وكفيف أو مبصر. المستند اللي لسه ما وصلش بيتعرض
      * «مش محدد»، مش سطر مخفي — القيمة الغايبة لازم تتقال.
-     *
-     * The five values with their own labels: the gender, the birthdate and blind or sighted. A
-     * document that has not arrived yet shows "not set", not a hidden line: a missing value has to
-     * be said out loud.
      */
     private fun detailRows(doc: com.maat.legal.lessons.AccountState?): List<com.maat.legal.ui.compose.ProfileDetail> {
         val missing = getString(R.string.profile_detail_missing)
@@ -157,9 +148,6 @@ class ProfileActivity : BaseActivity() {
     /**
      * الخمس قيم من مستند المستخدم في فايرستور، مش من كاش محلي ناقص. القراءة بترجع بعد أول رسم،
      * والحالة بتتحدّث لما توصل.
-     *
-     * The five values come from the user document in Firestore, not from an incomplete local cache.
-     * The read lands after the first draw, and the state updates when it does.
      */
     private fun loadDetails(user: com.maat.legal.lessons.SignedInUser) {
         SubmissionService.backend.fetchAccount(user) { r ->
@@ -181,10 +169,10 @@ class ProfileActivity : BaseActivity() {
         val all = try { LessonRepository.curriculum(this).flatMap { it.lessons } } catch (e:Exception) { emptyList() }
         val r = StudentProfile.compute(this, uid)
         val avg = if (r.attempted == 0) getString(R.string.profile_no_average)
-        else getString(R.string.profile_percent, toArabicDigitsOf(r.average))
+        else getString(R.string.profile_percent, r.average.toArabicDigits())
         return getString(
             R.string.profile_progress,
-            toArabicDigitsOf(r.passed), toArabicDigitsOf(all.size), avg, StudentProfile.levelName(this, r.level)
+            r.passed.toArabicDigits(), all.size.toArabicDigits(), avg, StudentProfile.levelName(this, r.level)
         )
     }
 
@@ -248,7 +236,7 @@ class ProfileActivity : BaseActivity() {
         override fun onResendVerification() {
             val wait = VerifyResend.secondsToWait(this@ProfileActivity)
             if (wait > 0) {
-                uiState.resendStatus = getString(R.string.resend_verify_wait, toArabicDigitsOf(wait))
+                uiState.resendStatus = getString(R.string.resend_verify_wait, wait.toArabicDigits())
                 return
             }
             uiState.resendStatus = getString(R.string.resend_verify_sending)

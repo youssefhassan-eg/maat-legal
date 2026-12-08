@@ -16,10 +16,6 @@ import androidx.compose.ui.platform.ComposeView
  * خلفية الصفحة: نفس تدرّج ملف التصميم مرسوم في Compose مرة واحدة، وكل شاشة بتقعد فوقه.
  * الرسم في Compose مقصود: التدرّج المكتوب في drawable مش بيترسم في لقطات الاختبار،
  * فالشاشة كانت بتطلع سودة في المراجعة.
- *
- * The page backdrop: the design file's gradient drawn once in Compose, with every screen sitting
- * on top of it. Drawing it in Compose is deliberate: the same gradient written as a drawable does
- * not paint in the test renderer, so screens came out black in the visual review.
  */
 @Composable
 fun PageBackdrop() {

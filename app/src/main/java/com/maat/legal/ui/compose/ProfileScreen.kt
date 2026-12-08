@@ -39,9 +39,6 @@ import androidx.compose.ui.unit.sp
 
 /**
  * كل اللي صفحة الحساب بتحتاجه جاهز كنصوص، والنشاط هو اللي بيجيبها من الموارد ويحدّ ثها.
- *
- * Everything the account page shows, ready as text; the activity fills it from resources and keeps
- * it up to date. Keeping the strings out of the screen means one place decides the wording.
  */
 class ProfileUiState(
     val signedOut: Boolean,
@@ -72,7 +69,6 @@ class ProfileUiState(
     var name by mutableStateOf(name)
 
     /** الاسم والبريد والخمس قيم بيتحدّثوا لما ييجي مستند الحساب من فايرستور. */
-    /** The name, the address and the five values update when the account document arrives from Firestore. */
     var nameLine by mutableStateOf(nameLine)
     var emailValue by mutableStateOf(emailValue)
     var details by mutableStateOf(details)
@@ -95,7 +91,6 @@ class ProfileUiState(
 }
 
 /** سطر بيانات بعنوانه: العنوان والقيمة في سطر واحد، وبيتقري لوحده. */
-/** A data line with its label: the label and the value on one line, read as its own item. */
 data class ProfileDetail(val tag: String, val line: String)
 
 /** اللي الشاشة بتطلبه من النشاط. / What the screen asks the activity to do. */

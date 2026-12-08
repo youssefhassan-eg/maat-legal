@@ -5,10 +5,6 @@ import com.maat.legal.R
 /**
  * خريطة النصوص اللي ليها صيغة مؤنث: المفتاح هو النص المذكر والقيمة هي صيغة المؤنث.
  * القايمة مكتوبة صريحة (مش بالبحث بالاسم) عشان الموارد دي تفضل موجودة بعد تصغير الحجم في نسخة الإصدار.
- *
- * The map of strings that have a feminine form: the key is the masculine string and the value is the
- * feminine one. The list is explicit, not looked up by name, so these resources survive resource
- * shrinking in a release build.
  */
 object GenderedStrings {
     val pairs: Map<Int, Int> = mapOf(

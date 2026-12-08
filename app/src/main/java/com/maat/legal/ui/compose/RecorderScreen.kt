@@ -39,9 +39,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 
 /**
  * صف تسجيل واحد: عنوانه، وزر التشغيل، وزر التنقية أو الرجوع عنها، وحالة النشر، وزر الحذف.
- *
- * One saved recording row: its title, the play button, the clean/undo button, the published line,
- * and the delete button. A row with no clean label has already been cleaned.
  */
 data class RecItem(
     val index: Int,
@@ -52,7 +49,6 @@ data class RecItem(
     /** الزر بيلغي التنقية بدل ما يعملها. / True when the button undoes a clean instead of starting one.*/
     val undo: Boolean,
     /** اسم زر النشر، أو null لما يكون منشور أصلًا أو الحساب مش معلم. */
-    /** The publish label, or null when it is already published or the account is not a teacher. */
     val publishLabel: String?,
     /** «منشور» لما يكون منشور. / The published line, once it is published. */
     val publishedLabel: String?,
@@ -62,9 +58,6 @@ data class RecItem(
 
 /**
  * كل اللي شاشة التسجيل بتحتاجه جاهز كنصوص، والنشاط هو اللي بيجيبها من الموارد ويحدّ ثها.
- *
- * Everything the recorder shows, ready as text; the activity fills it from resources and keeps it
- * up to date. The screen only draws and calls back.
  */
 class RecorderUiState(
     val retentionLine: String,

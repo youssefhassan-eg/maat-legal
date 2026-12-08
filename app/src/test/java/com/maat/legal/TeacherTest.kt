@@ -25,6 +25,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import com.maat.legal.util.toArabicDigits
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -87,9 +88,6 @@ class TeacherTest {
     /**
      * صورة للشاشة. الشاشة بقت Compose وبتمرر نفسها، فبتتقاس بارتفاع معروف بدل ما تتقاس بارتفاع
      * مفتوح، والقص عند آخر الشاشة.
-     *
-     * A picture of the screen. The screen is Compose now and scrolls itself, so it is measured at a
-     * known height instead of an open one, and cut at the bottom of the window.
      */
     private fun shot(a: Activity, name: String) {
         val decor = a.window.decorView
@@ -106,7 +104,7 @@ class TeacherTest {
 
     @Test fun listsSubmissionsWithASpokenSummary() {
         val a = open()
-        assertEquals(a.getString(R.string.teacher_count, com.maat.legal.util.toArabicDigitsOf(1)), a.statusText)
+        assertEquals(a.getString(R.string.teacher_count, (1).toArabicDigits()), a.statusText)
         val desc = a.rendered["row_$docId"].orEmpty()
         assertTrue(desc, desc.contains("maryam@example.com"))
         assertTrue(desc, desc.contains("غير مُصحّح"))

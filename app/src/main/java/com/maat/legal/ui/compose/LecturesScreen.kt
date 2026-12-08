@@ -36,10 +36,6 @@ import androidx.compose.ui.unit.sp
 /**
  * شاشة التسجيلات: حالة التحميل في سطر بيتقال لوحده لما بيتغير، وكل تسجيل في كارت بيقول اسمه
  * ومدته وحجمه في مرة واحدة، وتحته زرار واحد (تشغيل أو تنزيل أو متابعة)، وزرار الحذف للمعلم بس.
- *
- * The recordings screen: the loading state sits in its own line and is announced when it changes,
- * and every recording is one card that says its name, length and size in a single reading, with one
- * action under it (play, download or resume) and delete only for a teacher.
  */
 @Composable
 fun LecturesScreen(
@@ -143,7 +139,6 @@ fun LecturesScreen(
 }
 
 /** تسجيل واحد كما تعرضه الشاشة: الاسم، والسطر اللي بيتقرأ، ونص الزرار. */
-/** One recording as the screen shows it: the title, the line that is read, and the button's words. */
 data class LectureItem(
     val id: String,
     val title: String,

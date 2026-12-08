@@ -6,10 +6,6 @@ import android.content.Context
  * فهرس البحث وفهرس التعريفات: بيتعملوا مرة واحدة في عمر العملية، مش مرة كل شاشة ولا كل لفّة.
  * الشاشة بتتلف (rotation) فبتتقفل وتتفتح من جديد، والفهرس كان بيتصفّر معاها، فكل لفّة كانت
  * بتقرا ٥٦٣٠ مادة من قاعدة البيانات من أول وجديد.
- *
- * The search index and the definitions index: built once in the process's life, not once per screen
- * or per rotation. A rotation closes and reopens the screen, and the index used to be dropped with
- * it, so every rotation read the whole corpus out of SQLite again.
  */
 object SearchIndex {
 
@@ -17,7 +13,6 @@ object SearchIndex {
     @Volatile private var definitions: DefinitionSearch? = null
 
     /** عدد مرات بناء فهرس المواد؛ الاختبار بيتأكد إنه مرة واحدة مهما لفّت الشاشة. */
-    /** How many times the article index was built; a test checks it stays one across rotations. */
     @Volatile var builds: Int = 0
         private set
 

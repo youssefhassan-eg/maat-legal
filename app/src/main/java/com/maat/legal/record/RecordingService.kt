@@ -106,7 +106,6 @@ class RecordingService : Service() {
         private const val CHANNEL = "recording"
         private const val NOTIFICATION_ID = 4310
         /** كل تجديد بيدّي عشر دقايق، وبيتجدد كل خمسة، فمفيش لحظة القفل فيها منتهي. */
-        /** Each renewal holds ten minutes and renews every five, so the lock never lapses. */
         private const val RENEW_MS = 10L * 60L * 1000L
 
         @Volatile var running = false; private set

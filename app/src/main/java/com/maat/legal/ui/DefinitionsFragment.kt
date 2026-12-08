@@ -10,7 +10,7 @@ import android.view.ViewGroup
 import com.maat.legal.R
 import com.maat.legal.databinding.FragmentDefinitionsBinding
 import com.maat.legal.lessons.DefinitionRepository
-import com.maat.legal.util.toArabicDigitsOf
+import com.maat.legal.util.toArabicDigits
 import java.util.concurrent.Executors
 
 /**
@@ -49,7 +49,6 @@ class DefinitionsFragment : BaseFragment(), Resettable {
     override fun resetToRoot() { load() }
 
     /** خيط واحد للتحميل بيتقفل مع الشاشة، بدل خيط جديد في كل مرة. */
-    /** One loading thread, closed with the screen, instead of a new thread on every call. */
     private val worker = Executors.newSingleThreadExecutor()
 
     private fun load() {
@@ -84,7 +83,7 @@ class DefinitionsFragment : BaseFragment(), Resettable {
                     }
                 }
                 this@DefinitionsFragment.rows.value = rows
-                binding.resultCount.text = getString(R.string.defs_count, toArabicDigitsOf(total), toArabicDigitsOf(grouped.size))
+                binding.resultCount.text = getString(R.string.defs_count, total.toArabicDigits(), grouped.size.toArabicDigits())
             }
         }
     }

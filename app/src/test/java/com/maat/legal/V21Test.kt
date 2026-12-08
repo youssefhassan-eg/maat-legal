@@ -141,9 +141,6 @@ class V21Test {
     /**
      * سمة واحدة بمتغيرين: الافتراضي كحلي وذهبي (داكن)، والفاتح ذهبي وأبيض، والتلات خيارات
      * )في الإعدادات (نظام/فاتح/داكن.
-     *
-     * One theme with two variants: the default is navy and gold (dark), light is gold and white,
-     * and settings offers three modes (system/light/dark).
      */
     @Test fun navyDarkIsTheDefaultAndTheThreeModesAreHonoured() {
         look.edit().clear().commit()

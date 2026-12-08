@@ -31,10 +31,6 @@ import org.robolectric.annotation.GraphicsMode
  * الشاشة على مضيف كومبوز واحد: الخلفية والشريط والمحتوى في تركيب واحد. الاختبار بيثبت إن
  * الإعدادات مابقاش فيها غير ComposeView واحدة، ومفيش شريط فيوز تحتها، وإن عناصر الشريط لسه
  * موجودة بأوصافها الصوتية زي ما كانت.
- *
- * A screen on one Compose host: backdrop, bar and content in a single composition. This proves the
- * settings screen now holds one ComposeView, no View bar under it, and that the bar's elements are
- * still there with the spoken descriptions they had.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

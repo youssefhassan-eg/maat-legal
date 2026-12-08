@@ -9,10 +9,6 @@ import com.maat.legal.R
 /**
  * زرار إظهار وإخفاء كلمة المرور: الحالة الافتراضية مخفية، والزرار بيبدّل، ووصفه بيتغير مع الحالة عشان
  * قارئ الشاشة يقول اللي هيحصل. الحالة محفوظة بره الشاشة، فلو الشاشة اتبنت تاني بترجع زي ما كانت.
- *
- * The show/hide password button: hidden by default, the button flips it, and its description follows
- * the state so the screen reader says what will happen. The state lives outside the screen, so a screen
- * that is built again comes back the way it was.
  */
 internal object PasswordToggle {
 

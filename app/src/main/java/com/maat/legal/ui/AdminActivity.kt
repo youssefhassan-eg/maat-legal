@@ -20,7 +20,8 @@ import com.maat.legal.lessons.SubmissionRow
 import com.maat.legal.lessons.SubmissionService
 import com.maat.legal.lessons.TeacherRequest
 import com.maat.legal.lessons.UserRow
-import com.maat.legal.util.toArabicDigitsOf
+import com.maat.legal.util.dp
+import com.maat.legal.util.toArabicDigits
 
 /**
  * The admin dashboard: pending teacher requests (approve or reject) and every registered student with
@@ -30,19 +31,16 @@ class AdminActivity : BaseActivity() {
 
     private companion object {
         /** عدد الأجزاء اللي الشاشة بتستناها قبل ما ترسم: الطلبات، الطلاب، التسليمات، المعلمين. */
-        /** How many parts the screen waits for before it draws: requests, students, submissions, teachers. */
         const val PARTS = 4
     }
 
     private var busy = false
     /** الشاشة بترسم: سطر الحالة، زرار التحديث، وقسمين. */
-    /** What the screen draws: the status line, the refresh button, and two sections. */
     private val status = mutableStateOf("")
     private val note = mutableStateOf<String?>(null)
     private val topActions = mutableStateOf<List<AssignAction>>(emptyList())
     private val sections = mutableStateOf<List<AdminSection>>(emptyList())
     /** سطور وأزرار الشاشة بالاسم، عشان الاختبارات تقرا اللي قارئ الشاشة بيقراه. */
-    /** The screen's lines and buttons by name, so tests read what a screen reader reads. */
     val renderedLines = LinkedHashMap<String, String>()
     val renderedActions = LinkedHashMap<String, AssignAction>()
 
@@ -104,10 +102,7 @@ class AdminActivity : BaseActivity() {
         load()
     }
 
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
-
     /** سطر الحالة بيتعلن لوحده لما يتغير. */
-    /** The status line is announced on its own when it changes. */
     private fun say(s: String) {
         val changed = status.value != s
         status.value = s
@@ -125,20 +120,12 @@ class AdminActivity : BaseActivity() {
      * الشاشة بتسمع على Firestore بدل ما تقرا مرة واحدة: الأربع مجموعات (الطلاب، التسليمات،
      * طلبات المعلمين، المعلمين) كلها مستمعات، وأي تغيير بيوصل لوحده. الرسم بيحصل لما الأربعة
      * يكون عندهم نسخة، وبعد كده مع كل تحديث من أي واحد فيهم.
-     *
-     * The screen listens to Firestore instead of reading once: all four collections (students,
-     * submissions, teacher requests, teachers) are listeners, and any change arrives on its own.
-     * It draws once all four have a copy, and after that on every update from any of them.
      */
     private var detach: List<() -> Unit> = emptyList()
     /**
      * رقم التحميل الحالي. كل مستمع بيمسك الرقم اللي اتولد فيه، وردّ جاي من تحميل قديم بيتشال بدل ما
      * يعدّ في الجديد — من غير كده ردود قديمة بتوصل بعد التحديث فبتخلي الشاشة ترسم تاني وتسطر
      * «تم حذف ...» اللي كان المفروض يفضل على الشاشة.
-     *
-     * The current load's number. Each listener holds the number it was created in, and an answer from
-     * an older load is dropped instead of counting toward the new one. Without it, stale answers land
-     * after a refresh, make the screen draw again, and wipe the "deleted ..." line that should stay.
      */
     private var loadGen = 0
     private var pendingThen: String? = null
@@ -147,10 +134,8 @@ class AdminActivity : BaseActivity() {
     private var snapSubs: List<SubmissionRow>? = null
     private var snapTeachers: Set<String>? = null
     /** الأكواد اللي اتولدت دلوقتي: بتتعرض مرة واحدة بعد التوليد، وأي تحديث تاني بيشيلها من الشاشة. */
-    /** The codes generated just now: shown once after generation, and any other refresh clears them. */
     private var generated: List<AccessCode> = emptyList()
     /** الأكواد اللي لسه مااستعملتش. مش جزء من شرط الرسم: لو فشلت، الشاشة بترسم الباقي وتحط سطر. */
-    /** The codes not used yet. Not part of the drawing condition: if it fails, the rest still draws with a line. */
     private var snapCodes: List<AccessCode>? = null
     private var codesError: String? = null
     private val failedParts = LinkedHashSet<String>()
@@ -288,7 +273,7 @@ class AdminActivity : BaseActivity() {
             renderedLines["admin_requests_none"] = line
             reqLines += line
         } else {
-            reqLines += getString(R.string.admin_requests_count, toArabicDigitsOf(requests.size))
+            reqLines += getString(R.string.admin_requests_count, requests.size.toArabicDigits())
             requests.forEach { rq ->
                 val who = rq.name.ifBlank { rq.email }
                 val line = getString(R.string.admin_request_line, rq.name.ifBlank { getString(R.string.admin_no_name) }, rq.email)
@@ -314,8 +299,8 @@ class AdminActivity : BaseActivity() {
         } else {
             val count = getString(
                 R.string.admin_students_count,
-                toArabicDigitsOf(students.size), toArabicDigitsOf(took),
-                toArabicDigitsOf(students.size - took), toArabicDigitsOf(susp)
+                students.size.toArabicDigits(), took.toArabicDigits(),
+                (students.size - took).toArabicDigits(), susp.toArabicDigits()
             )
             renderedLines["admin_students_count"] = count
             stuLines += count
@@ -374,9 +359,9 @@ class AdminActivity : BaseActivity() {
         } else {
             val line = getString(
                 R.string.admin_codes_count,
-                toArabicDigitsOf(unused.count { it.type == AccessCode.TYPE_STUDENT }),
-                toArabicDigitsOf(unused.count { it.type == AccessCode.TYPE_GRADUATE }),
-                toArabicDigitsOf(unused.count { it.type == AccessCode.TYPE_TEACHER })
+                (unused.count { it.type == AccessCode.TYPE_STUDENT }).toArabicDigits(),
+                (unused.count { it.type == AccessCode.TYPE_GRADUATE }).toArabicDigits(),
+                (unused.count { it.type == AccessCode.TYPE_TEACHER }).toArabicDigits()
             )
             renderedLines["admin_codes_count"] = line
             codeLines += line
@@ -384,7 +369,7 @@ class AdminActivity : BaseActivity() {
         // الأكواد اللي اتولدت في التوليد الأخير بس، ومعاها إيميل صاحبها وزرار نسخ.
         // Only the codes from the last generation, with their owner's address and a copy button.
         if (generated.isNotEmpty()) {
-            val head = getString(R.string.admin_codes_generated_count, toArabicDigitsOf(generated.size))
+            val head = getString(R.string.admin_codes_generated_count, generated.size.toArabicDigits())
             renderedLines["admin_codes_generated_count"] = head
             codeLines += head
             generated.forEach { code ->
@@ -487,11 +472,11 @@ class AdminActivity : BaseActivity() {
         )
         say(
             then ?: (
-                getString(R.string.admin_requests_count, toArabicDigitsOf(requests.size)) + "." +
+                getString(R.string.admin_requests_count, requests.size.toArabicDigits()) + "." +
                     getString(
                         R.string.admin_students_count,
-                        toArabicDigitsOf(students.size), toArabicDigitsOf(took),
-                        toArabicDigitsOf(students.size - took), toArabicDigitsOf(susp)
+                        students.size.toArabicDigits(), took.toArabicDigits(),
+                        (students.size - took).toArabicDigits(), susp.toArabicDigits()
                     )
                 )
         )
@@ -500,9 +485,6 @@ class AdminActivity : BaseActivity() {
     /**
      * نافذة اختيار طلاب، واحدة لكل عملية: توليد كود، أو توثيق. السطر بيتكتب باللي العملية محتاجاه،
      * والاختيار متعدد، والاختيار الفاضي مش بيعمل حاجة.
-     *
-     * One student-picking window for both actions, code generation and verification. The row is
-     * written by whatever the action needs, the selection is multiple, and an empty one does nothing.
      */
     private fun pickStudents(
         students: List<UserRow>,
@@ -614,8 +596,6 @@ class AdminActivity : BaseActivity() {
     }
 
     /** سطر الطالب في نافذة التوثيق: الاسم والإيميل والجامعة وحالة التوثيق، مقروء بالكامل. */
-    /** The student's row in the verification window: name, address, university and verification
-     *  state, read out in full. */
     private fun verifyRowLabel(u: UserRow): String {
         val name = u.name.ifBlank { getString(R.string.admin_no_name) }
         val uni = when {
@@ -628,14 +608,13 @@ class AdminActivity : BaseActivity() {
     }
 
     /** توثيق اللي اتحدد بس، والعدد اللي رجع بيتقال. */
-    /** Verifying only what was picked, and the count that comes back is spoken. */
     private fun verifyStudents(picked: List<UserRow>) {
         say(getString(R.string.admin_verify_working))
         SubmissionService.backend.adminVerifyStudents(picked.map { it.uid }) { r ->
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 r.fold(
-                    { n -> load(getString(R.string.admin_verify_done, toArabicDigitsOf(n))) },
+                    { n -> load(getString(R.string.admin_verify_done, n.toArabicDigits())) },
                     { e -> say(getString(R.string.admin_verify_failed, AdminErrors.code(this, e))) }
                 )
             }
@@ -645,9 +624,6 @@ class AdminActivity : BaseActivity() {
     /**
      * جامعة الطالب بتتعدل من هنا، لأنها هي اللي بتحدد بادئة كوده. الاختيار من كل الجامعات، و«خريج»
      * أول اختيار زي شاشة الحساب.
-     *
-     * The student's university is edited here, because it is what sets his code's prefix. The choice
-     * covers every university, with "graduate" first, as on the account screen.
      */
     private fun pickUniversity(u: UserRow) {
         val list = com.maat.legal.data.Universities.choices()
@@ -707,7 +683,7 @@ class AdminActivity : BaseActivity() {
                 r.fold(
                     { made ->
                         generated = made
-                        load(getString(R.string.admin_gen_done, toArabicDigitsOf(made.size)), keepGenerated = true)
+                        load(getString(R.string.admin_gen_done, made.size.toArabicDigits()), keepGenerated = true)
                     },
                     { e -> say(getString(R.string.admin_gen_failed, AdminErrors.code(this, e))) }
                 )
@@ -717,9 +693,6 @@ class AdminActivity : BaseActivity() {
 
     /**
      * البحث بكود الطالب: خانة كود، والنتيجة اسمها وإيميلها على الشاشة، والكود المش موجود ليه سطره.
-     *
-     * The search by student code: one code field, the result shows the name and the address, and a
-     * code that is not there has its own line.
      */
     private fun askCode() {
         val box = EditText(this).apply {
@@ -792,7 +765,6 @@ class AdminActivity : BaseActivity() {
     }
 
     /** الحسابات اللي موجودة قبل نظام الأكواد بتتعلم موثّقة من غير كود. */
-    /** The accounts that existed before the code system are marked verified with no code. */
     private fun backfillVerified() {
         say(getString(R.string.admin_gen_working))
         SubmissionService.backend.adminBackfillVerified { r ->
@@ -801,7 +773,7 @@ class AdminActivity : BaseActivity() {
                 r.fold(
                     { n -> load(
                         if (n == 0) getString(R.string.admin_backfill_zero)
-                        else getString(R.string.admin_backfill_done, toArabicDigitsOf(n))
+                        else getString(R.string.admin_backfill_done, n.toArabicDigits())
                     ) },
                     { e -> say(getString(R.string.admin_gen_failed, AdminErrors.code(this, e))) }
                 )

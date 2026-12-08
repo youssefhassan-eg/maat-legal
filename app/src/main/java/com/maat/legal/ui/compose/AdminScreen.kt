@@ -32,10 +32,6 @@ import androidx.compose.ui.semantics.Role
 /**
  * لوحة الإدارة: سطر الحالة، وزرار التحديث، ثم قسمين — طلبات المعلمين وحسابات الطلاب. كل سطر
  * بيتقرا مرة واحدة، وأزراره تحته: موافقة أو رفض، وفتح ملف الطالب أو إيقافه أو حذفه.
- *
- * The admin dashboard: the status line, the refresh button, then two sections, the teacher requests
- * and the student accounts. Each line is read once and carries its own buttons under it:approve or
- * reject, and open the student's file, suspend or delete.
  */
 @Composable
 fun AdminScreen(
@@ -135,7 +131,6 @@ fun AdminScreen(
 }
 
 /** قسم في لوحة الإدارة: عنوانه، سطوره، وكروت الأزرار. */
-/** One section of the admin dashboard: its title, its lines, and the cards that carry buttons. */
 data class AdminSection(
     val title: String,
     val lines: List<String>,

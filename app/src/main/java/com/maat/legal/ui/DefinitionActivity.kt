@@ -11,10 +11,6 @@ import com.maat.legal.ui.compose.DefinitionScreen
 /**
  * شاشة تعريف واحد. تجيب التعريف من المستودع ثم ترسمه بالكومبوز؛ ولو التعريف غير موجود تقول
  * ذلك وتغلق نفسها. لا تُغيّر نصًا ولا تضيف شرحًا: العرض فقط. والخروج بسهم الشريط العلوي.
- *
- * One definition screen. It reads the entry from the repository and draws it in Compose; a missing
- * entry is said out loud and the screen closes. It never edits the wording or adds an explanation:
- * display only. The top bar's arrow is the only way out.
  */
 class DefinitionActivity : BaseActivity() {
 

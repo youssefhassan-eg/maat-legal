@@ -36,10 +36,6 @@ import androidx.compose.ui.semantics.Role
 /**
  * شاشة المنهج (اللغة القانونية): سطر الطالب في الأول، ثم تنبيه المعلم لو حسابه مش متأكد، ثم
  * )سطر الأعداد، وبعدهم الوحدات والدروس. كل درس بلاطة واحدة بتقول حالته (متاح / مقفول / قريبًا.
- *
- * The curriculum screen: the student's own line first, then the teacher's verification note when
- * it applies, then the counts line, then the units and their lessons. Every lesson is one tile that
- * says its own state (open, locked or coming soon).
  */
 @Composable
 fun CurriculumScreen(

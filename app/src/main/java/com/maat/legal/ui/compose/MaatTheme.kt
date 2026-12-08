@@ -104,10 +104,6 @@ fun maatColors(context: Context): MaatColors {
 /**
  * تدرّج الصفحة نفسه، بنفس درجات ملف التصميم، بيتُرسم في Compose مباشرة بدل ما يعتمد على
  * drawable ممكن ما يرسمش. كحلي فوق والذهب بيطلع من تحت، وفي الفاتح أبيض فوق والذهبي الفاتح تحت.
- *
- * The page gradient itself, at the design file's stops, drawn directly in Compose instead of relying
- * on a drawable that may not paint. Navy on top with the gold rising from below; in light, white on
- * top with the light gold below.
  */
 fun maatPageBrush(isDark: Boolean): androidx.compose.ui.graphics.Brush {
     val stops = if (isDark) listOf(

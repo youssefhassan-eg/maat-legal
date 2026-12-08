@@ -10,7 +10,7 @@ import com.maat.legal.ui.SettingsActivity
 import com.maat.legal.update.ReleaseInfo
 import com.maat.legal.update.UpdateCenter
 import com.maat.legal.update.UpdateChecker
-import com.maat.legal.util.toArabicDigitsOf
+import com.maat.legal.util.toArabicDigits
 import org.junit.After
 import org.junit.Before
 import org.junit.Assert.assertEquals
@@ -123,25 +123,21 @@ class UpdateTest {
     @Test fun settingsSaysYouAreOnTheLatestVersion() {
         UpdateChecker.sourceOverride = { Result.success(ReleaseInfo(BuildConfig.VERSION_CODE, "v", "https://example.invalid/maat.apk", "", 1)) }
         check()
-        rule.onNodeWithText(s(R.string.update_none, toArabicDigitsOf(BuildConfig.VERSION_CODE))).assertExists()
+        rule.onNodeWithText(s(R.string.update_none, BuildConfig.VERSION_CODE.toArabicDigits())).assertExists()
         // مفيش صف تنزيل لما مفيش نسخة أحدث.
         // There is no download row when there is no newer version.
-        rule.onNodeWithText(s(R.string.update_download, toArabicDigitsOf(BuildConfig.VERSION_CODE + 1))).assertDoesNotExist()
+        rule.onNodeWithText(s(R.string.update_download, (BuildConfig.VERSION_CODE + 1).toArabicDigits())).assertDoesNotExist()
     }
 
     @Test fun settingsOffersTheNewerVersionWithADownloadButton() {
         UpdateChecker.sourceOverride = { Result.success(ReleaseInfo(BuildConfig.VERSION_CODE +1, "v", "https://example.invalid/maat.apk", "", 11809369)) }
         check()
-        rule.onNodeWithText(s(R.string.update_download, toArabicDigitsOf(BuildConfig.VERSION_CODE + 1))).assertExists()
+        rule.onNodeWithText(s(R.string.update_download, (BuildConfig.VERSION_CODE + 1).toArabicDigits())).assertExists()
     }
 
     /**
      * تغيير الخط أو الثيم بيعيد الشاشة من أول وجديد. قبل كده التنزيل كان بيكمل في الخلفية والواجهة
      * الجديدة بتنساه؛ دلوقتي الشاشة الجديدة بتلاقي التنزيل شغال وبتعرض نسبته.
-     *
-     * A font or theme change rebuilds the screen from scratch. The download used to keep running in
-     * the background while the new screen forgot it; the new screen now finds it running and shows
-     * its percentage.
      */
     @Test fun theDownloadSurvivesAScreenRebuild() {
         var progress: ((Int) -> Unit)? = null
@@ -150,12 +146,12 @@ class UpdateTest {
             Result.success(ReleaseInfo(BuildConfig.VERSION_CODE + 1, "v", "https://example.invalid/maat.apk", "", 1))
         }
         check()
-        val downloadRow = s(R.string.update_download, toArabicDigitsOf(BuildConfig.VERSION_CODE + 1))
+        val downloadRow = s(R.string.update_download, (BuildConfig.VERSION_CODE + 1).toArabicDigits())
         rule.onNodeWithText(downloadRow).performClick()
         rule.waitForIdle()
         progress?.invoke(40)
         rule.waitForIdle()
-        val at40 = s(R.string.update_downloading, toArabicDigitsOf(40))
+        val at40 = s(R.string.update_downloading, (40).toArabicDigits())
         val checkingText = s(R.string.update_checking)
         rule.onNodeWithText(at40).assertExists()
 

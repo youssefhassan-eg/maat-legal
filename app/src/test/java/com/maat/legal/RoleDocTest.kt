@@ -8,9 +8,6 @@ import org.junit.Test
 /**
  * مستند الصلاحية اللي في Firestore: roles/{uid} وفيه admin = true بوليان.
  * الاختبار ده بيفحص قراءة المستند نفسه، لأن الفحص الآلي مش بيقدر يقرا Firestore حقيقي.
- *
- * The permission document in Firestore: roles/{uid} with admin = true as a boolean.
- * This checks how that document is read, because a unit test cannot reach a live Firestore.
  */
 class RoleDocTest {
 

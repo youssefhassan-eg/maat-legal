@@ -10,16 +10,12 @@ class FirebaseSubmissionBackend : SubmissionBackend {
 
     private companion object {
         /** مستند واحد لإعدادات المستخدم تحت users/{uid}/settings. */
-        /** One document for the user's settings under users/{uid}/settings. */
         const val SETTINGS_DOC = "main"
         /** مجموعة الرسائل: كل رسالة فيها طرفيها، فالطالب والمعلم بيشوفوا نفس المحادثة. */
-        /** The messages collection: each message carries both sides, so student and teacher see one conversation. */
         const val MESSAGES = "messages"
         /** مجموعة الأكواد: مستند لكل كود، ومعرّفه هو الكود نفسه. */
-        /** The codes collection: one document per code, whose id is the code itself. */
         const val CODES = "codes"
         /** فهرس الأكواد: مستند لكل كود فيه الإيميل بس، ومقروء قبل الدخول. */
-        /** The code index: one document per code holding the address alone, readable before signing in. */
         const val CODES_INDEX = "codeIndex"
     }
 
@@ -37,9 +33,6 @@ class FirebaseSubmissionBackend : SubmissionBackend {
     /**
      * الدخول بجوجل: التوكن بيتحول لبيانات اعتماد فايربيز، والحساب بيرجع زي أي دخول تاني.
      * أي فشل بيرجع Result، ومش بيطلع استثناء للشاشة.
-     *
-     * Google sign-in: the token becomes a Firebase credential, and the account comes back like any
-     * other sign-in. Every failure comes back as a Result, never as an exception thrown at the screen.
      */
     override fun signInWithGoogle(idToken: String, done: (Result<SignedInUser>) -> Unit) {
         try {
@@ -413,7 +406,6 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
     }
 
     /** مجموعة teachers معرّف مستندها هو الإيميل، فالنتيجة بترجع Set من الإيميلات. */
-    /** In the teachers collection the document id is the email, so the result is a set of emails. */
     override fun watchAdminTeacherEmails(onData: (Result<Set<String>>) -> Unit): () -> Unit {
         try {
             val d = db() ?: run { onData(Result.failure(IllegalStateException("no db"))); return { } }
@@ -505,9 +497,6 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
     /**
      * كود الخريج: نفس الأربعتاشر رقم، وبعدهم كلمة graduate. الخريج مش مربوط بجامعة، فأرقامه بتاخد
      * كود «غير ذلك» زي ما كانت.
-     *
-     * A graduate's code: the same fourteen digits, then the word graduate. A graduate is not tied to a
-     * university, so the digits take the "other" code the way they did.
      */
     internal fun newGraduateCode(
         university: String = "",
@@ -516,7 +505,6 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
     ): String = digitsFor(university, year, random) + AccessCode.TYPE_GRADUATE
 
     /** الأربعتاشر رقم اللي قبل كلمة النوع: ٣ كود الجامعة، و٤ سنة الإصدار، و٧ عشوائية. */
-    /** The fourteen digits before the type word: three for the university, four for the year, seven random. */
     internal fun digitsFor(university: String, year: Int, random: java.util.Random): String {
         val sb = StringBuilder(14)
         sb.append(com.maat.legal.data.Universities.codeOf(university))
@@ -528,10 +516,6 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
     /**
      * كود المدرّس ١٤ رقم بنفس شكل كود الطالب: ٦٠٠، وبعدها سنة الإصدار، وبعدها ٧ أرقام عشوائية.
      * البادئة دي مش بادئة أي جامعة، فالكود مايتلخبطش مع كود طالب، ومش بيدخل في `codeOf` خالص.
-     *
-     * A teacher code is 14 digits in the same shape as a student code: 600, then the issue year,
-     * then seven random digits. That prefix belongs to no university, so the code is never mistaken
-     * for a student's, and it never goes through `codeOf` at all.
      */
     internal fun newTeacherCode(
         year: Int = currentYear(),
@@ -539,7 +523,6 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
     ): String = teacherDigitsFor(year, random) + AccessCode.TYPE_TEACHER
 
     /** الأربعتاشر رقم بتاعة المدرّس: ٦٠٠، وسنة الإصدار، و٧ عشوائية. */
-    /** A teacher's fourteen digits: 600, the issue year, and seven random ones. */
     internal fun teacherDigitsFor(year: Int, random: java.util.Random): String {
         val sb = StringBuilder(14)
         sb.append(AccessCode.TEACHER_PREFIX)
@@ -722,11 +705,6 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
      * أشكال البحث عن الكود بالترتيب: زي ما اتكتب، ومن غير الشُرَط، وبعدهم — لو كان أربعتاشر رقم بس —
      * التلاتة أشكال بالكلمة (student وteacher وgraduate)، وأول واحد بيلاقي مستنده هو اللي بيمشي.
      * فاضية لو الكود فاضي، وnull لو شكله غلط.
-     *
-     * The forms a code is looked up by, in order: as typed, without the dashes, then — when it is the
-     * fourteen digits alone — the three forms with the word (student, teacher and graduate); the first one
-     * whose document exists is the one that counts. Empty when the code is blank, and null when its shape
-     * is wrong.
      */
     internal fun codeCandidates(code: String): List<String>? {
         val clean = cleanCode(code)
@@ -1322,7 +1300,6 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
     }
 
     /** بيقرا لحد حجم القطعة من الستريم، وبيرجع اللي لقاه. */
-    /** Reads up to one chunk size from the stream and returns what it found. */
     private fun readChunk(input: java.io.InputStream, size: Int): ByteArray {
         val buf = ByteArray(size)
         var filled = 0

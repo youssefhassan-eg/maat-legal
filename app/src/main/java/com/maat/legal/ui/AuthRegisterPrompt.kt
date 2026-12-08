@@ -22,15 +22,10 @@ import com.maat.legal.lessons.SubmissionService
 /**
  * شاشة إنشاء الحساب وحدها، وشاشة تكميل بيانات حساب جوجل. الشاشتين بياخدوا نفس الأربعة: الاسم
  * والنوع وتاريخ الميلاد وكفيف أو مبصر، وفي التسجيل معاهم البريد وكلمة المرور.
- *
- * The account-creation screen on its own, and the screen that completes a Google account's details.
- * Both take the same four: the name, the gender, the birthdate and blind or sighted, and registration
- * also takes the address and the password.
  */
 object AuthRegisterPrompt {
 
     /** الخانات الأربعة المشتركة بين التسجيل وتكميل بيانات حساب جوجل. */
-    /** The four fields shared by registration and by completing a Google account's details. */
     internal class ProfileFields(
         activity: AppCompatActivity,
         dp: (Int) -> Int,
@@ -139,7 +134,6 @@ object AuthRegisterPrompt {
     }
 
     /** قايمة اختيار واحدة: بيفتح نافذة فيها الاختيارات ويسلم اللي اتختار. */
-    /** A single-choice list: opens a window with the choices and hands back the one picked. */
     private fun choose(
         activity: AppCompatActivity,
         title: String,
@@ -318,11 +312,6 @@ object AuthRegisterPrompt {
      * حساب جوجل بيدخل من غير الستة، والشاشة دي بتجمعهم قبل ما التطبيق يفتح: النوع مستخدم في كل نص
      * موجّه للمستخدم، وتاريخ الميلاد وكفيف أو مبصر جزء من ملفه، والمحافظة والجامعة زي التسجيل
      * بالبريد بالظبط، والكلية نص ثابت.
-     *
-     * A Google account signs in without the six, and this screen collects them before the app opens:
-     * the gender drives every string addressed to the user, the birthdate and blind or sighted are
-     * part of the file, and the governorate and the university are exactly as in email registration,
-     * with the faculty as a fixed label.
      */
     fun showProfile(
         activity: AppCompatActivity,

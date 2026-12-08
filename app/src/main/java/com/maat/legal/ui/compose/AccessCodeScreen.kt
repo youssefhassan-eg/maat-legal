@@ -38,10 +38,6 @@ import androidx.compose.ui.unit.sp
 /**
  * شاشة كود الحساب: سطر حالتي، وحقل واحد للكود، وزرار تحقق واحد، وسطر حالة بيتعلن لوحده.
  * كل عنصر هدف لمس واحد، والحقل معرّف باسمه لقارئ الشاشة.
- *
- * The account-code screen: my state line, one field for the code, one check button, and a status
- * line that announces itself. Each element is a single touch target, and the field is named for the
- * screen reader.
  */
 @Composable
 fun AccessCodeScreen(state: AccessCodeUiState, actions: AccessCodeActions) {
@@ -133,7 +129,6 @@ fun AccessCodeScreen(state: AccessCodeUiState, actions: AccessCodeActions) {
 }
 
 /** حالة شاشة الكود: نصوصها وسطر الحالة، والكود اللي المستخدم بيكتبه. */
-/** The code screen's state: its texts and status line, and the code the user is typing. */
 class AccessCodeUiState(
     val heading: String,
     val note: String,
@@ -145,9 +140,6 @@ class AccessCodeUiState(
     /**
      * سطر الحالة: حالته حالة مراقبة زي الكود المكتوب، فأي تغيير فيه بيعيد رسم السطر على الشاشة.
      * متغيّر عادي مش بيوصل للتركيب، فالسطر كان بيفضل فاضي بعد التحقق.
-     *
-     * The status line: observed state like the typed code, so a change to it redraws the line on
-     * screen. A plain variable never reaches the composition, so the line stayed empty after a check.
      */
     var status: String by mutableStateOf(initialStatus)
 

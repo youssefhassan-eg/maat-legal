@@ -24,22 +24,12 @@ import com.maat.legal.util.GenderText
  * المرور». تحتها «أو»، وبعدها زرار الدخول بجوجل وزرار إنشاء حساب اللي بيفتح شاشته. الشاشة إجبارية
  * ومش بتتقفل، ومفيش فيها أي خانة من خانات التسجيل: الاسم والنوع وتاريخ الميلاد وكفيف أو مبصر مكانهم
  * شاشة إنشاء الحساب، ومرة واحدة.
- *
- * The sign-in screen on its own: one field that takes the address or the student code, its password,
- * a "sign in" button and a "forgot the password" button. Under it "or", then the Google button and the
- * button that opens the account-creation screen. The screen is mandatory and never closes, and it
- * carries none of the registration fields: the name, the gender, the birthdate and blind or sighted
- * belong to the account-creation screen, once.
  */
 object AuthPrompt {
 
     /**
      * النافذة المفتوحة ومنعها، عشان `require` متنادش عليها مرتين وتفتح نافذتين فوق بعض. ومربوطة
      * بالنشاط: لو النشاط اتعاد بناؤه، الشاشة الجديدة بتفتح نافذتها بدل ما تتقفل عليها.
-     *
-     * The window that is open and the activity it belongs to, so `require` cannot open a second one
-     * on top of it. It is tied to the activity: when the activity is rebuilt, the new one opens its
-     * own window instead of being shut out.
      */
     @Volatile private var openIn: java.lang.ref.WeakReference<AppCompatActivity>? = null
 
@@ -47,11 +37,6 @@ object AuthPrompt {
      * النافذة المفتوحة نفسها. القفل بيتقفل لما النافذة دي بالذات تتقفل، مش لما أي نافذة تتقفل:
      * رسالة إغلاق نافذة قديمة بتوصل بعد ما النافذة الجديدة تتسجل، فلو القفل اتقفل بيها كانت
      * النافذة الجديدة فضلت من غير حارس، وأي `onResume` كان بيفتح نافذة دخول تانية فوقها.
-     *
-     * The open window itself. The guard is cleared when this window closes, not when any window
-     * closes: an older window's dismiss message arrives after the new one has registered, and
-     * clearing the guard on it left the new window unguarded, so any `onResume` opened a second
-     * sign-in window on top of it.
      */
     @Volatile private var openDlg: java.lang.ref.WeakReference<AlertDialog>? = null
 
@@ -85,14 +70,12 @@ object AuthPrompt {
     }
 
     /** رسالة على الشاشة، ومقروءة بالصوت: الفشل لازم يقول سببه، مش يتسجل في اللوج بس. */
-    /** A line on the screen, read aloud: a failure has to say its reason, not only sit in the log. */
     internal fun say(activity: AppCompatActivity, msg: TextView, text: String) {
         msg.text = text
         AccessibilityHelper.announce(activity, text)
     }
 
     /** يقفل الشاشة ويدخل التطبيق، وبعدها بيزامن الحساب من السحابة. */
-    /** Closes the screen and opens the app, then syncs the account from the cloud. */
     internal fun finish(activity: AppCompatActivity, dlg: AlertDialog, onSignedIn: () -> Unit) {
         dlg.dismiss()
         onSignedIn()
@@ -102,10 +85,6 @@ object AuthPrompt {
     /**
      * صيغة الخطاب في رسائل الدخول: المؤنث لو آخر نوع معروف على الجهاز مؤنث، والمذكر هو الاحتياطي.
      * الدخول بيحصل قبل ما الحساب يتحمّل، فمفيش مستند نقرا منه النوع هنا.
-     *
-     * The form of address in the sign-in messages: the feminine when the last gender known on this
-     * device is feminine, with the masculine as the fallback. Signing in happens before the account
-     * loads, so there is no document to read the gender from here.
      */
     internal fun needFields(activity: AppCompatActivity): String =
         activity.getString(
@@ -268,9 +247,6 @@ object AuthPrompt {
     /**
      * «نسيت كلمة المرور»: نافذة بخانة بريد واحدة، وفايربيس هي اللي بتبعت الرابط. الرسالة على الشاشة
      * بتقول اتبعت على أنهي بريد، والفشل بيظهر بكوده زي أي فشل تاني.
-     *
-     * "Forgot the password": a window with one address field, and Firebase sends the link. The line on
-     * the screen says which address it went to, and a failure shows its own code like any other.
      */
     private fun askReset(activity: AppCompatActivity, prefilled: String) {
         val density = activity.resources.displayMetrics.density
@@ -331,11 +307,6 @@ object AuthPrompt {
      * بعد دخول جوجل: لو المستند فيه الأربعة بندخل، ولو ناقص بنعرض شاشة تكميل البيانات قبل أي حاجة.
      * حساب جوجل بيتخطى شاشة التسجيل، فمن غير الخطوة دي النوع وتاريخ الميلاد وكفيف أو مبصر هيفضلوا
      * فاضيين، والنوع مستخدم في كل نص موجّه للمستخدم.
-     *
-     * After a Google sign-in: with the four on the document the app opens, and when one is missing
-     * the profile step shows before anything else. A Google account skips registration, so without
-     * this step the gender, the birthdate and blind or sighted stay empty, and the gender drives
-     * every string addressed to the user.
      */
     private fun afterGoogle(activity: AppCompatActivity, dlg: AlertDialog, onSignedIn: () -> Unit, user: SignedInUser) {
         SubmissionService.backend.fetchAccount(user) { r ->

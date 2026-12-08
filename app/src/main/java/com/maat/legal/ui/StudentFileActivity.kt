@@ -12,8 +12,8 @@ import com.maat.legal.lessons.StudentReport
 import com.maat.legal.lessons.StudentReportBuilder
 import com.maat.legal.lessons.SubmissionService
 import com.maat.legal.lessons.failureCode
+import com.maat.legal.util.dp
 import com.maat.legal.util.toArabicDigits
-import com.maat.legal.util.toArabicDigitsOf
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -36,15 +36,12 @@ class StudentFileActivity : BaseActivity() {
     /** مكان دراسة الطالب زي ما هو على مستنده. */
     private var place = com.maat.legal.lessons.UserPlace()
     /** سطر الكود: موثّق بكود طالب أو خريج، أو حساب قديم، أو لسه محتاج كود. */
-    /** The code line: verified by a student or graduate code, an old account, or one still needing a code. */
     private var verifyLine = ""
     /** سطور الملف زي ما الشاشة بترسمها، عشان الاختبارات تقرا اللي قارئ الشاشة بيقراه. */
-    /** The file's lines as the screen draws them, so tests read what a screen reader reads.*/
     val rendered = LinkedHashMap<String, String>()
     private val header = mutableStateOf<List<String>>(emptyList())
     private val status = mutableStateOf("")
     private val lines = mutableStateOf<List<ReportLine>>(emptyList())
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -77,7 +74,6 @@ class StudentFileActivity : BaseActivity() {
     }
 
     /** السطر بيتحفظ بالاسم اللي الاختبار بيدور عليه، وبيظهر في الشاشة في نفس الوقت. */
-    /** The line is kept under the name the test looks for and shows on the screen at the same time. */
     private fun put(tag: String, text: String) {
         rendered[tag] = text
         lines.value = lines.value + ReportLine(text)
@@ -150,13 +146,13 @@ class StudentFileActivity : BaseActivity() {
         if (r.lessons.isEmpty()) {
             put("student_file_no_data", getString(R.string.student_file_no_data))
         } else {
-            put("sf_exams", getString(R.string.student_file_exams, toArabicDigitsOf(r.examsTaken)))
-            put("sf_questions", getString(R.string.student_file_questions, toArabicDigitsOf(r.rightTotal), toArabicDigitsOf(r.questionTotal)))
+            put("sf_exams", getString(R.string.student_file_exams, r.examsTaken.toArabicDigits()))
+            put("sf_questions", getString(R.string.student_file_questions, r.rightTotal.toArabicDigits(), r.questionTotal.toArabicDigits()))
             val avg = r.averagePercent
             if (avg == null) put("sf_average", getString(R.string.student_file_no_average))
-            else put("sf_average", getString(R.string.student_file_average, toArabicDigitsOf(avg), toArabicDigitsOf(r.examsTaken)))
-            put("sf_essays", getString(R.string.student_file_essays, toArabicDigitsOf(r.essaysSubmitted), toArabicDigitsOf(r.essaysGraded)))
-            put("sf_assignments", getString(R.string.student_file_assignments, toArabicDigitsOf(r.assignmentsDone)))
+            else put("sf_average", getString(R.string.student_file_average, avg.toArabicDigits(), r.examsTaken.toArabicDigits()))
+            put("sf_essays", getString(R.string.student_file_essays, r.essaysSubmitted.toArabicDigits(), r.essaysGraded.toArabicDigits()))
+            put("sf_assignments", getString(R.string.student_file_assignments, r.assignmentsDone.toArabicDigits()))
             val last = r.lastActivityMillis
             put(
                 "sf_last",
@@ -166,11 +162,11 @@ class StudentFileActivity : BaseActivity() {
             lines.value = lines.value +ReportLine(getString(R.string.student_file_lessons_heading), isHeading = true)
             r.lessons.forEach { line ->
                 val body = if (line.total > 0)
-                    getString(R.string.student_file_lesson_line, line.title, toArabicDigitsOf(line.right), toArabicDigitsOf(line.total), toArabicDigitsOf(line.percent))
+                    getString(R.string.student_file_lesson_line, line.title, line.right.toArabicDigits(), line.total.toArabicDigits(), line.percent.toArabicDigits())
                 else getString(R.string.student_file_lesson_no_exam, line.title)
                 val essay = when {
                     !line.essaySubmitted -> ""
-                    line.essayScore != null -> " " +getString(R.string.student_file_lesson_essay_graded, toArabicDigitsOf(line.essayScore))
+                    line.essayScore != null -> " " +getString(R.string.student_file_lesson_essay_graded, line.essayScore.toArabicDigits())
                     else -> " " + getString(R.string.student_file_lesson_essay_waiting)
                 }
                 put("sf_lesson_${line.lessonId}", body + essay)
@@ -183,7 +179,6 @@ class StudentFileActivity : BaseActivity() {
         SimpleDateFormat("d MMM yyyy، h:mm a", Locale("ar", "EG")).format(Date(ms)).toArabicDigits()
 
     /** سطر الحالة بيتعلن لوحده لما يتغير. */
-    /** The status line is announced on its own when it changes. */
     private fun say(s: String) {
         status.value = s
     }

@@ -8,13 +8,11 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.maat.legal.util.dp
 
 /**
  * لوحة القائمة الجانبية: بندها، وبنائها، والصف الواحد فيها، وسطر الحساب اللي فوقها.
  * دي نفس الدوال اللي كانت جوه MainActivity، مكانها اتغيّر وبس.
- *
- * The side menu: its row, how it is built, one row's view, and the account line above it.
- * These are the same functions that lived inside MainActivity; only their home changed.
  */
 
 /** One row of the side menu. [tab] selects a content tab; [open] starts another screen.*/
@@ -177,11 +175,6 @@ internal fun MainActivity.showAccount(user: com.maat.legal.lessons.SignedInUser?
  * بند واحد في القائمة. البند اللي إحنا فيه بيتحدد من الشاشة الحالية نفسها (r.tab == current)،
  * مش من آخر نقرة، فمفيش صف بيتحدد غلط بعد إغلاق وفتح. شكله: خلفية كريمي F4E7C6 من الثيم،
  * وحّد داخلي 1.2 ذهبي شفاف، وشريط 20×3 على 5 من اليسار، والنص بلون النص بوزن عريض.
- *
- * One menu row. The row we are in comes from the current screen itself (r.tab == current), not
- * from the last tap, so closing and opening never marks the wrong row. Its look: the theme's
- * cream fill, a 1.2dp translucent gold inner edge, a 20x3 bar 5dp from the left, and the label
- * in the text colour in bold.
  */
 private fun MainActivity.menuRowView(r: MenuRow, active: Boolean): View {
     val row = LinearLayout(this)
@@ -257,8 +250,6 @@ internal fun MainActivity.themeColor(attr: Int): Int {
     a.recycle()
     return c
 }
-
-internal fun MainActivity.dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
 /** Called when the account changes, so the teacher and admin rows appear or disappear. */
 internal fun MainActivity.refreshMenu() {

@@ -12,10 +12,6 @@ import org.robolectric.annotation.Config
 /**
  * App Check: توكن فاضي ميكسرش التهيئة ومش بيتثبت، والتوكن اللي جاي من البناء بينضّف من علامات
  * التنصيص والمسافات وبيتبعت بوقت انتهاء خمسين دقيقة، وسطر التشخيص بيقنّع وسط التوكن.
- *
- * App Check: an empty token never breaks setup and is not installed, a token from the build is
- * cleaned of quotes and spaces and sent with an expiry fifty minutes away, and the diagnosis line
- * masks the middle of the token.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])

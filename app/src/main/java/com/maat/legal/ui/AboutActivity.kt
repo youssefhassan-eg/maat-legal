@@ -23,7 +23,6 @@ class AboutActivity : BaseActivity() {
     }
 
     /** الرابط بيتفتح في المتصفح، ولو مفيش متصفح بيتقال للمستخدم بوضوح. */
-    /** The link opens in the browser; when there is no browser the user is told plainly. */
     private fun open(url: String) {
         try {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))

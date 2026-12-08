@@ -16,8 +16,6 @@ import org.robolectric.annotation.Config
 
 /**
  * رفض فايربيس بيطلع على الشاشة بسبب بالنص، والرمز الحقيقي بيفضل معاه.
- *
- * A Firebase refusal reaches the screen with a reason in words, and the real code stays beside it.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "ar-rEG-w360dp-h800dp-xxhdpi")

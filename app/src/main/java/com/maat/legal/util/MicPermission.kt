@@ -15,9 +15,6 @@ import com.maat.legal.R
 /**
  * )إذن الميكروفون: بيتطلب وقت الاستخدام (أول ما المستخدم يدوس بحث بالصوت أو يبدأ تسجيل،
  * ولما يترفض نهائي مفيش نافذة إذن تانية، فالحل إعدادات التطبيق.
- *
- * The microphone permission: asked at use time (the moment voice search is pressed or a recording
- * starts). After a permanent refusal there is no permission window left, so app settings is the way.
  */
 object MicPermission {
 

@@ -109,7 +109,6 @@ class ContactsFake(user: SignedInUser?) : FakeBackend(user) {
     }
 
     /** لما يبقى true، قراءة مستند الحساب بترجع فشل زي ما بيحصل من غير شبكة. */
-    /** When true, reading the account document fails the way it does with no network. */
     var accountFails = false
 
     override fun fetchAccount(user: SignedInUser, done: (Result<com.maat.legal.lessons.AccountState>) -> Unit) {
@@ -125,10 +124,6 @@ class ContactsFake(user: SignedInUser?) : FakeBackend(user) {
 /**
  * قسم تواصل المعلمين: طلب الصداقة بيتقبل أو بيترفض لصاحبه، والبحث بيرشّح، والمتابعة بتتقفل من كارت
  * صاحبها، والدليل بقى دليل معلمين: المعلم بس هو اللي بينشر كارت وبيشوف السويتش.
- *
- * The teachers-contact section: a friend request is accepted or rejected for the right person, the
- * search narrows the list, a follow ends from its own person's card, and the directory is a
- * teachers' directory now: only a teacher publishes a card and sees the switch.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "ar-rEG-w360dp-h800dp-xxhdpi")

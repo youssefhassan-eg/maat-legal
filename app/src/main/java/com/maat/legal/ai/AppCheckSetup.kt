@@ -41,26 +41,17 @@ object AppCheckSetup {
      * أول أربع حروف وآخر أربع من التوكن، والوسط مقنّع. التوكن الكامل بيتطبع في سطر الرفض في نسخة
      * الـdebug بس، عشان يتسجل في الكونسول؛ وفي نسخة الإصدار المقنّع بس، والتوكن الكامل مابيوصلش
      * لا لتقرير الأخطاء ولا لسجل الانهيار.
-     *
-     * The token's first and last four characters with the middle masked. The full token appears in the
-     * rejection line in a debug build only, so it can be registered in the console; a release build
-     * gets the masked form, and the full token never reaches the error report or the crash trace.
      */
     @Volatile
     private var maskedToken: String = ""
 
     /** سبب فشل التثبيت بكلمات قليلة، أو نص فاضي لما مفيش فشل. */
-    /** Why the install failed, in a few words, or empty when nothing failed. */
     @Volatile
     private var failure: String = ""
 
     /**
      * بينضّف القيمة اللي جاية من البناء قبل أي استخدام: بيلغي علامات التنصيص والمسافات وسطور جديدة
      * والبايت المقدّم للـUTF-8 والمسافات الصفرية، عشان اللي يوصل للسيرفر يبقى التوكن نفسه بالحرف.
-     *
-     * Cleans the value that comes from the build before it is used: it drops quote marks, whitespace,
-     * newlines, the UTF-8 byte-order mark and zero-width spaces, so what reaches the server is the
-     * token itself, character for character.
      */
     fun clean(raw: String): String {
         val out = StringBuilder(raw.length)
@@ -77,7 +68,6 @@ object AppCheckSetup {
     }
 
     /** التوكن اللي جاي من البناء بعد التنضيف، أو نص فاضي لما مفيش. */
-    /** The token from the build after cleaning, or empty when there is none. */
     fun token(): String = clean(BuildConfig.MAAT_APP_CHECK_DEBUG_TOKEN)
 
     /**
@@ -97,7 +87,6 @@ object AppCheckSetup {
     private var appContext: android.content.Context? = null
 
     /** حارس: سطر الرفض بيتكتب مرة واحدة في الجلسة، ومش بيتصفّر لما التوكن يتجدّد. */
-    /** A guard: the rejection line is written once per session and is not reset when the token refreshes. */
     @Volatile
     private var rejectionReported = false
 
@@ -127,10 +116,6 @@ object AppCheckSetup {
     /**
      * هل الخطأ رفض من الخدمة (صلاحيات أو App Check) مش مشكلة شبكة؟ بيدوّر في سلسلة الأسباب كلها،
      * لأن الـSDK بيلف الخطأ الأصلي جوه واحد تاني، والرسالة الخام عمرها ما بتوصل للمستخدم.
-     *
-     * Is the failure a refusal from the service (permissions or App Check) rather than a network
-     * problem? It walks the whole cause chain, because the SDK wraps the original error inside
-     * another one, and the raw message never reaches the user.
      */
     fun isRejection(t: Throwable): Boolean {
         var c: Throwable? = t
@@ -152,9 +137,6 @@ object AppCheckSetup {
     /**
      * المساعد مقفول في البناء ده؟ بيحصل لما App Check متوقف في نسخة الإصدار: مفيش توكن، فالسيرفر
      * هيرفض كل طلب، والشاشة بتقول الكلام ده قبل ما تبعت أي حاجة.
-     *
-     * Is the assistant switched off in this build? That happens when App Check is off in a release:
-     * with no token the server refuses every call, so the screen says so before sending anything.
      */
     fun assistantBlocked(): Boolean = status == Status.RELEASE_OFF
 
@@ -177,10 +159,6 @@ object AppCheckSetup {
     /**
      * سطر الرفض حسب الحالة: «متوقف في الإصدار» و«مفيش توكن في البناء» و«توكن مش مسجّل» تلاتة
      * مختلفين، عشان اللي بيقرا السجل يعرف المشكلة من غير تخمين.
-     *
-     * The refusal line by state: "off in the release", "no token in the build" and "token not
-     * registered" are three different lines, so whoever reads the log knows the problem without
-     * guessing.
      */
     internal fun rejectionLine(s: Status, shown: String): String = when (s) {
         Status.RELEASE_OFF ->
@@ -197,9 +175,6 @@ object AppCheckSetup {
     /**
      * بيثبت الـfactory قبل أي استخدام لـFirebase. توكن فاضي معناه مفيش تثبيت ومفيش انتظار،
      * والتطبيق بيكمل عادي. بيرجع true لو اتثبت فعلًا.
-     *
-     * Installs the factory before any Firebase use. An empty token means no install and no waiting,
-     * and the app carries on. Returns true when it was installed.
      */
     fun install(token: String = token()): Boolean {
         // نسخة الإصدار مالهاش توكن ديبج ومش بتثبت مزوّد App Check خالص. تثبيت توكن ديبج في
@@ -247,7 +222,6 @@ object AppCheckSetup {
     }
 
     /** التوكن بوقت انتهائه، مفصولة عن الـfactory عشان الاختبار يقدر يفحصها من غير FirebaseApp. */
-    /** The token with its expiry, kept apart from the factory so a test can check it without FirebaseApp. */
     internal fun tokenTask(token: String): Task<AppCheckToken> =
         System.currentTimeMillis().let { now ->
             Tasks.forResult<AppCheckToken>(object : AppCheckToken() {

@@ -74,7 +74,6 @@ class RecorderScreenTest {
     }
 
     /** سطر الحالة بيتقري لوحده كل ما يتغير، وده اللي بيخلي قارئ الشاشة ينطق الحالة الجديدة. */
-    /** The status line is announced whenever it changes, which is what makes the reader say it. */
     @Test fun theStatusLineIsAnnouncedWhenItChanges() {
         val node = compose.onNodeWithTag("rec_status").fetchSemanticsNode()
         assertEquals(

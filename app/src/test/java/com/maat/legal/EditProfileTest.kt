@@ -30,9 +30,6 @@ import org.robolectric.shadows.ShadowDialog
 /**
  * شاشة تعديل الملف الشخصي: الزرار في البروفايل، والتعديل بيتكتب على المستند في فايرستور ويرجع يظهر،
  * والتعديل الناقص بيتمنع وبيقول السبب.
- *
- * The profile edit screen: the button on the profile, an edit that goes to the document in Firestore
- * and shows back, and an incomplete edit that is refused with its reason.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "ar-rEG-w360dp-h800dp-xxhdpi")

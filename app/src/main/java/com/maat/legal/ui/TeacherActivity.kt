@@ -11,15 +11,11 @@ import com.maat.legal.lessons.failureCode
 import com.maat.legal.ui.compose.TeacherDetail
 import com.maat.legal.ui.compose.TeacherRow
 import com.maat.legal.ui.compose.TeacherScreen
-import com.maat.legal.util.toArabicDigitsOf
+import com.maat.legal.util.toArabicDigits
 
 /**
  * شاشة المعلم بقت Compose: لستة التسليمات، والتسليم المفتوح بخانتي الملاحظة والدرجة والحفظ.
  * القراءة والكتابة في فايربيز زي ما هي، والتحقق من إن الحساب معلم لسه زي الأول.
- *
- * The teacher's screen is Compose now: the list of submissions, and the open submission with its
- * note and grade fields and the save button. Reading and writing in Firebase are unchanged, and so
- * is the check that the account is the teacher's.
  */
 class TeacherActivity : BaseActivity() {
 
@@ -29,7 +25,6 @@ class TeacherActivity : BaseActivity() {
     private var announceVerified = false
 
     /** الشاشة بترسم: سطر الحالة، واللستة أو التسليم المفتوح. */
-    /** What the screen draws: the status line, and either the list or the open submission. */
     private val status = mutableStateOf("")
     private val listRows = mutableStateOf<List<TeacherRow>?>(emptyList())
     private val detail = mutableStateOf<TeacherDetail?>(null)
@@ -40,10 +35,8 @@ class TeacherActivity : BaseActivity() {
     private var gradeText = ""
 
     /** سطور الشاشة بالاسم، عشان الاختبارات تقرا اللي قارئ الشاشة بيقراه. */
-    /** The screen's lines by name, so tests read what a screen reader reads. */
     val rendered = LinkedHashMap<String, String>()
     /** فتح تسليم من اللستة بالاسم، وكتابة الخانتين، والضغط على حفظ — للاختبارات. */
-    /** Opening a submission by name, typing in the two fields, and pressing save — for the tests. */
     private val rowOpen = LinkedHashMap<String, () -> Unit>()
     val statusText: String get() = status.value
     val saveStatusText: String get() = rendered["teacher_save_status"].orEmpty()
@@ -141,11 +134,11 @@ class TeacherActivity : BaseActivity() {
     private fun summary(row: SubmissionRow): String {
         val derived = com.maat.legal.lessons.ExamScorer.score(this, row)
         val exam = if (derived != null)
-            getString(R.string.teacher_row_desc_exam, toArabicDigitsOf(derived.first), toArabicDigitsOf(derived.second))
+            getString(R.string.teacher_row_desc_exam, derived.first.toArabicDigits(), derived.second.toArabicDigits())
         else getString(R.string.teacher_exam_none_short)
         val essay = when {
             row.essay.isNullOrBlank() -> getString(R.string.teacher_essay_missing)
-            row.essayScore != null -> getString(R.string.teacher_essay_graded, toArabicDigitsOf(row.essayScore))
+            row.essayScore != null -> getString(R.string.teacher_essay_graded, row.essayScore.toArabicDigits())
             else -> getString(R.string.teacher_essay_ungraded)
         }
         return getString(R.string.teacher_row_desc, row.email, lessonName(row.lessonId), exam, essay)
@@ -160,7 +153,7 @@ class TeacherActivity : BaseActivity() {
             listRows.value = emptyList()
             return
         }
-        say(getString(R.string.teacher_count, toArabicDigitsOf(rows.size)))
+        say(getString(R.string.teacher_count, rows.size.toArabicDigits()))
         listRows.value = rows.map { row ->
             val line = summary(row)
             rendered["row_" + row.docId] = line
@@ -177,7 +170,7 @@ class TeacherActivity : BaseActivity() {
         val exam = com.maat.legal.lessons.ExamScorer.score(this, row)
         val examLine = if (exam != null && exam.second > 0) {
             val pct = exam.first * 100 / exam.second
-            getString(R.string.teacher_exam_line, toArabicDigitsOf(exam.first), toArabicDigitsOf(exam.second), toArabicDigitsOf(pct))
+            getString(R.string.teacher_exam_line, exam.first.toArabicDigits(), exam.second.toArabicDigits(), pct.toArabicDigits())
         } else getString(R.string.teacher_exam_none)
         rendered["detail_exam"] = examLine
 
@@ -186,7 +179,7 @@ class TeacherActivity : BaseActivity() {
             val bank = try { LessonRepository.lesson(this, row.lessonId)?.bank.orEmpty() } catch (e: Throwable) { emptyList() }
             row.answers.forEachIndexed { i, a ->
                 val verdict = getString(if (com.maat.legal.lessons.ExamScorer.isRight(bank, a)) R.string.summary_right else R.string.summary_wrong)
-                val line = getString(R.string.teacher_answer_line, toArabicDigitsOf(i + 1), verdict, a.question, a.chosen)
+                val line = getString(R.string.teacher_answer_line, (i + 1).toArabicDigits(), verdict, a.question, a.chosen)
                 rendered["detail_answer_$i"] = line
                 answerLines += line
             }
@@ -196,7 +189,7 @@ class TeacherActivity : BaseActivity() {
         rendered["detail_essay"] = essayText
 
         noteText = row.note.orEmpty()
-        gradeText = row.essayScore?.let { toArabicDigitsOf(it) }.orEmpty()
+        gradeText = row.essayScore?.let { it.toArabicDigits() }.orEmpty()
         rendered["teacher_save_status"] = ""
         rendered["teacher_grade_label"] = getString(R.string.teacher_grade_label) + ". " +getString(R.string.teacher_grade_expect)
         rendered["teacher_note_label"] = getString(R.string.teacher_note_label)
@@ -264,20 +257,17 @@ class TeacherActivity : BaseActivity() {
     }
 
     /** سطر الحالة بيتعلن لوحده لما يتغير. */
-    /** The status line is announced on its own when it changes. */
     private fun say(s: String) {
         status.value = s
     }
 
     /** نتيجة الحفظ بتتقال في سطر التسليم المفتوح، ومحفوظة للاختبار. */
-    /** The save result is spoken in the open submission's own line, and kept for the test. */
     private fun saySave(s: String) {
         rendered["teacher_save_status"] = s
         detail.value = detail.value?.copyWithSaveStatus(s)
     }
 
     /** اللي صحّح هو الحساب اللي مسجّل دخول، مش إيميل مكتوب في الكود. */
-    /** Whoever graded is the signed-in account, not an email written in the code. */
     private val graderEmail: String get() =SubmissionService.backend.currentUser()?.email.orEmpty()
 }
 

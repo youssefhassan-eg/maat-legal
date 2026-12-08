@@ -24,14 +24,14 @@ object TimeText {
     private const val PDI = "\u2069"
 
     /** رقم معزول في اتجاهه. / A number isolated in its own direction. */
-    fun number(n: Int): String = LRI + toArabicDigitsOf(n) + PDI
+    fun number(n: Int): String = LRI + n.toArabicDigits() + PDI
 
     /** «الدقايق والثواني بالأرقام العربية — »١٥:٠٠. / Minutes and seconds in Arabic digits. */
     fun clock(totalSeconds: Int): String {
         val s = if (totalSeconds < 0) 0 else totalSeconds
-        val minutes = toArabicDigitsOf(s / 60)
-        val seconds = toArabicDigitsOf(s % 60)
-        return LRI + minutes + ":" + (if (s % 60 < 10) toArabicDigitsOf(0) else "") + seconds + PDI
+        val minutes = (s / 60).toArabicDigits()
+        val seconds = (s % 60).toArabicDigits()
+        return LRI + minutes + ":" + (if (s % 60 < 10) (0).toArabicDigits() else "") + seconds + PDI
     }
 
     /** «15" / دقيقة و٠ ثانية» بالكلام. ١٥ minutes and 0 seconds" in words. */

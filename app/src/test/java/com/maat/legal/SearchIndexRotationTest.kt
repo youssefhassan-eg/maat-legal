@@ -14,10 +14,6 @@ import org.robolectric.annotation.Config
 /**
  * فهرس البحث بيتعمل مرة واحدة في عمر العملية: لفّتين ورا بعض مش بيعملوه من أول وجديد، والبحث
  * لسه بيرجع نتايج بعدهم. قبل كده كل لفّة كانت بتقرا ٥٦٣٠ مادة من قاعدة البيانات تاني.
- *
- * The search index is built once in the process's life: two rotations in a row do not rebuild it,
- * and search still returns results after them. Every rotation used to read the whole corpus out of
- * SQLite again.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])

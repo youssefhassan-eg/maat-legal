@@ -29,9 +29,6 @@ import org.robolectric.shadows.ShadowDialog
 /**
  * إذن الميكروفون وقت الاستخدام: البحث بالصوت والمسجّل بيطلبوه لما المستخدم يدوس،
  * والرفض مالوش إنه يقفل البحث بالكتابة، والرفض النهائي بيوصل لإعدادات التطبيق.
- *
- * The microphone permission at use time: voice search and the recorder ask for it when pressed,
- * a refusal does not take typing away, and a permanent refusal leads to the app's settings.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "ar-rEG-w360dp-h800dp-xxhdpi")

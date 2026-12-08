@@ -142,10 +142,6 @@ class HomeSearchTest {
     /**
      * الرئيسية بعد ملف التصميم: تحية باسم صاحب الحساب فوق «كيف أساعدك؟»، والشعار بيتقري
      * «شعار ماعت» بقت مش موجودة (مكانها الافتتاحية وحول التطبيق)، والاقتراحات والبطاقتان موجودين، وخانة البحث مثبتة تحت.
-     *
-     * The home page after the design file: the greeting with the account holder's name above the
-     * question, the logo read as "the Maat logo", the suggestions and the two cards, and the search
-     * box pinned at the bottom.
      */
     @Test fun theGreetingTheLogoTheSuggestionsAndTheCardsAreOnTheHomePage() {
         withHome { rule ->
