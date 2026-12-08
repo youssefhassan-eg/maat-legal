@@ -16,7 +16,6 @@ import com.maat.legal.lessons.SubmissionRow
 import com.maat.legal.lessons.SubmissionService
 import com.maat.legal.ui.LegalLanguageFragment
 import com.maat.legal.ui.LessonActivity
-import com.maat.legal.ui.MainActivity
 import com.maat.legal.ui.NotificationsActivity
 import com.maat.legal.ui.TeacherActivity
 import org.junit.After
