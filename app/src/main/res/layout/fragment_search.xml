@@ -12,8 +12,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
 
-    <!-- خانة البحث كبسولة في أعلى القائمة، زي الملف. -->
-    <!-- The search field as a capsule at the top of the list, as the design file has it. -->
+    <!-- خانة البحث كبسولة في أعلى القائمة، وبلون الصفحة مش ذهبي (سميرة، الجولة التانية، البند ١٤). -->
+    <!-- The search field is a capsule at the top of the list, in the page's own colour rather than
+         gold (Samira, round two, item 14). -->
     <EditText
         android:id="@+id/searchInput"
         style="@style/Maat.Body"
@@ -23,7 +24,7 @@
         android:layout_marginTop="@dimen/space_8"
         android:layout_marginEnd="@dimen/space_24"
         android:layout_marginBottom="@dimen/space_8"
-        android:background="@drawable/bg_search_gold"
+        android:background="@drawable/bg_search_page"
         android:hint="@string/search_hint"
         android:imeOptions="actionSearch"
         android:importantForAutofill="no"
@@ -33,8 +34,8 @@
         android:paddingStart="@dimen/space_16"
         android:paddingEnd="@dimen/space_16"
         android:textAlignment="viewStart"
-        android:textColor="?attr/maatOnAccent"
-        android:textColorHint="?attr/maatOnAccent"
+        android:textColor="?attr/maatText"
+        android:textColorHint="?attr/maatTextSecondary"
         android:textSize="16sp" />
 
     <TextView

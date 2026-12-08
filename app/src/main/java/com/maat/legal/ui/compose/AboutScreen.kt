@@ -56,14 +56,13 @@ fun AboutScreen(versionText: String, onOpen: (String) -> Unit) {
         // repeated in the content — it used to be read twice: once in the bar, once as a
         // content heading.
         // العالمة في وسط أعلى الشاشة: لوحة 96×96 بنصف قطر 26 وتدرّج 158 درجة من D8B463 لـA8852B،
-        // والعالمة بيضاء بعرض 26 من غير ظل، وتحتها سطر الإصدار 13 بلون A9A395 بمسافة 14.
+        // والعالمة ذهبية بعرض 26 من غير ظل، وتحتها سطر الإصدار 13 بلون A9A395 بمسافة 14.
         // لا سطر اسم بعد.
         // The logo sits centred at the top: a 96x96 panel with a 26 radius and a 158 degree gradient
-        // from D8B463 to A8852B, the logo white 26 wide with no shadow, and the 13 version line in
+        // from D8B463 to A8852B, the logo gold 26 wide with no shadow, and the 13 version line in
         // A9A395 14 below it. No name line any more.
-        // في الكحلي اللوحة كحلية متدرجة بحد أزرق شفاف، والعالمة بتفضل بيضاء — مش سودة على الكحلي.
-        // In navy the panel is a navy gradient edged in translucent blue, and the logo stays white,
-        // never black on navy.
+        // الشعار ذهبي في النسختين (سميرة، الجولة التانية، البند ٨)، زي لون الملف الأصلي.
+        // The logo is gold in both themes (Samira, round two, item 8), the colour of the original file.
         val ink = LocalMaatColors.current
         val navy = ink.isDark
         // العالمة على الخلفية مباشرة: اللوحة والمستطيل والتدرّج اللي كانوا وراها اتشالوا، والمساحة
@@ -78,7 +77,12 @@ fun AboutScreen(versionText: String, onOpen: (String) -> Unit) {
                 Image(
                     painter = painterResource(R.drawable.maat_logo_mark),
                     contentDescription = stringResource(R.string.about_logo_desc),
-                    colorFilter = ColorFilter.tint(Color.White),
+                    // العالمة ذهبية في النسختين: كانت بيضاء فمابانش في الفاتح وبانت بيضاء في الكحلي
+                    // (سميرة، الجولة التانية، البند ٨). تباين الذهب مع الأبيض ٣.٢:١ ومع الكحلي ٤.٤:١.
+                    // The mark is gold in both themes: it used to be white, so it vanished in the light
+                    // theme and read as white in navy (Samira, round two, item 8). The gold holds 3.2:1
+                    // against white and 4.4:1 against navy.
+                    colorFilter = ColorFilter.tint(Color(0xFFB8860B)),
                     modifier = Modifier.width(26.dp).height(81.dp)
                 )
             }
