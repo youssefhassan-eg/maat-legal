@@ -341,6 +341,12 @@ class AdminActivity : BaseActivity() {
                     renderedActions["stu_suspend_${u.uid}"] = a
                     actions += a
                 }
+                val uni = AssignAction(
+                    getString(R.string.admin_pick_university),
+                    getString(R.string.admin_pick_university_desc, who)
+                ) { pickUniversity(u) }
+                renderedActions["stu_university_${u.uid}"] = uni
+                actions += uni
                 val del = AssignAction(getString(R.string.admin_delete), getString(R.string.admin_delete_desc, who)) { confirmDelete(u) }
                 renderedActions["stu_delete_${u.uid}"] = del
                 actions += del
@@ -391,13 +397,39 @@ class AdminActivity : BaseActivity() {
                 codeCards += AssignCard(one, listOf(copy))
             }
         }
-        val genSelected = AssignAction(getString(R.string.admin_gen_selected), getString(R.string.admin_gen_selected_desc)) { pickStudents(students) }
+        val genSelected = AssignAction(getString(R.string.admin_gen_selected), getString(R.string.admin_gen_selected_desc)) {
+            pickStudents(
+                students,
+                R.string.admin_pick_students,
+                R.string.admin_gen_selected,
+                R.string.admin_pick_students_none,
+                { u -> (u.name.ifBlank { getString(R.string.admin_no_name) }) + " — " + u.email }
+            ) { picked -> generateFor(picked) }
+        }
+        // توثيق طلاب بعينهم: الأدمن بيختار مين يتوثّق من نفس قايمة الطلاب.
+        // Verifying particular students: the admin picks who gets verified from the same student list.
+        val verifySelected = AssignAction(
+            getString(R.string.admin_verify_selected),
+            getString(R.string.admin_verify_selected_desc)
+        ) {
+            pickStudents(
+                students,
+                R.string.admin_verify_pick_title,
+                R.string.admin_verify_picked,
+                R.string.admin_verify_none,
+                { u -> verifyRowLabel(u) }
+            ) { picked -> verifyStudents(picked) }
+        }
+        renderedActions["admin_verify_selected"] = verifySelected
         val findCode = AssignAction(getString(R.string.admin_find_code), getString(R.string.admin_find_code_desc)) { askCode() }
         val backfill = AssignAction(getString(R.string.admin_backfill), getString(R.string.admin_backfill_desc)) { backfillVerified() }
         renderedActions["admin_gen_selected"] = genSelected
         renderedActions["admin_find_code"] = findCode
         renderedActions["admin_backfill"] = backfill
-        codeCards += AssignCard(getString(R.string.admin_codes_tools), listOf(genSelected, findCode, backfill))
+        codeCards += AssignCard(
+            getString(R.string.admin_codes_tools),
+            listOf(genSelected, verifySelected, findCode, backfill)
+        )
 
         sections.value = listOf(
             AdminSection(getString(R.string.admin_requests_heading), reqLines, reqCards),
@@ -417,18 +449,22 @@ class AdminActivity : BaseActivity() {
     }
 
     /**
-     * الكود بقى لكل طالب، فالأدمن بيختار الطلاب من قايمة الطلاب نفسها (الاسم والإيميل) ويولّد
-     * لكل واحد كود. الاختيار متعدد، والاختيار الفاضي مش بيولّد حاجة.
+     * نافذة اختيار طلاب، واحدة لكل عملية: توليد كود، أو توثيق. السطر بيتكتب باللي العملية محتاجاه،
+     * والاختيار متعدد، والاختيار الفاضي مش بيعمل حاجة.
      *
-     * A code is per student now, so the admin picks the students from the students list itself (name
-     * and address) and generates one code each. The selection is multiple, and an empty one generates
-     * nothing.
+     * One student-picking window for both actions, code generation and verification. The row is
+     * written by whatever the action needs, the selection is multiple, and an empty one does nothing.
      */
-    private fun pickStudents(students: List<UserRow>) {
+    private fun pickStudents(
+        students: List<UserRow>,
+        titleRes: Int,
+        positiveRes: Int,
+        noneRes: Int,
+        labelOf: (UserRow) -> String,
+        onPicked: (List<UserRow>) -> Unit
+    ) {
         if (students.isEmpty()) { say(getString(R.string.admin_students_none)); return }
-        val labels = students.map { u ->
-            (u.name.ifBlank { getString(R.string.admin_no_name) }) + " — " + u.email
-        }.toTypedArray()
+        val labels = students.map(labelOf).toTypedArray()
         val checked = BooleanArray(students.size)
         // القايمة هي قايمة النافذة نفسها (setAdapter) عشان getListView يرجّعها، والأدابتر أدابترنا:
         // صف بعلامته ومعرّف ثابت، والاختيار متعدد، والمستمع اللي تحت هو اللي بيقلب العلامة والمصفوفة مع بعض.
@@ -443,9 +479,9 @@ class AdminActivity : BaseActivity() {
             }
         }
         val dialog = AlertDialog.Builder(this)
-            .setTitle(R.string.admin_pick_students)
+            .setTitle(titleRes)
             .setAdapter(rows, null)
-            .setPositiveButton(R.string.admin_gen_selected) { _, _ ->
+            .setPositiveButton(positiveRes) { _, _ ->
                 // الاختيار بيتقري من المصفوفة ومن علامة الصف في القايمة: الضغط بيقلب العلامة في القايمة،
                 // والمستمع بيقلب المصفوفة، وأي واحد فيهم بيكفي عشان ما يضيعش اختيار.
                 // The choice is read from the array and from the row's mark in the list: a press flips
@@ -454,8 +490,8 @@ class AdminActivity : BaseActivity() {
                 val picked = students.filterIndexed { i, _ ->
                     checked[i] || (dlg?.listView?.isItemChecked(i) == true)
                 }
-                if (picked.isEmpty()) { say(getString(R.string.admin_pick_students_none)); return@setPositiveButton }
-                generateFor(picked)
+                if (picked.isEmpty()) { say(getString(noneRes)); return@setPositiveButton }
+                onPicked(picked)
             }
             .setNegativeButton(R.string.admin_pick_cancel, null)
             .create()
@@ -524,6 +560,72 @@ class AdminActivity : BaseActivity() {
                 onToggle(position, now)
             }
             return row
+        }
+    }
+
+    /** سطر الطالب في نافذة التوثيق: الاسم والإيميل والجامعة وحالة التوثيق، مقروء بالكامل. */
+    /** The student's row in the verification window: name, address, university and verification
+     *  state, read out in full. */
+    private fun verifyRowLabel(u: UserRow): String {
+        val name = u.name.ifBlank { getString(R.string.admin_no_name) }
+        val uni = when {
+            u.university == com.maat.legal.data.Universities.GRADUATE -> getString(R.string.university_graduate)
+            u.university.isBlank() -> getString(R.string.admin_no_university)
+            else -> u.university
+        }
+        val state = getString(if (u.verified) R.string.admin_verified_yes else R.string.admin_verified_no)
+        return "$name — ${u.email} — $uni — $state"
+    }
+
+    /** توثيق اللي اتحدد بس، والعدد اللي رجع بيتقال. */
+    /** Verifying only what was picked, and the count that comes back is spoken. */
+    private fun verifyStudents(picked: List<UserRow>) {
+        say(getString(R.string.admin_verify_working))
+        SubmissionService.backend.adminVerifyStudents(picked.map { it.uid }) { r ->
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                r.fold(
+                    { n -> load(getString(R.string.admin_verify_done, toArabicDigitsOf(n))) },
+                    { e -> say(getString(R.string.admin_verify_failed, AdminErrors.code(this, e))) }
+                )
+            }
+        }
+    }
+
+    /**
+     * جامعة الطالب بتتعدل من هنا، لأنها هي اللي بتحدد بادئة كوده. الاختيار من كل الجامعات، و«خريج»
+     * أول اختيار زي شاشة الحساب.
+     *
+     * The student's university is edited here, because it is what sets his code's prefix. The choice
+     * covers every university, with "graduate" first, as on the account screen.
+     */
+    private fun pickUniversity(u: UserRow) {
+        val list = com.maat.legal.data.Universities.choices()
+        val current = list.indexOf(u.university)
+        try {
+            val dlg = AlertDialog.Builder(this)
+                .setTitle(R.string.admin_pick_university)
+                .setSingleChoiceItems(list.toTypedArray(), current) { d, which ->
+                    if (which in list.indices) setUniversity(u, list[which])
+                    d.dismiss()
+                }
+                .setNegativeButton(R.string.admin_pick_cancel, null)
+                .create()
+            dlg.show()
+        } catch (e: Throwable) {
+            say(getString(R.string.admin_university_failed, AdminErrors.code(this, e)))
+        }
+    }
+
+    private fun setUniversity(u: UserRow, university: String) {
+        SubmissionService.backend.adminSetStudentUniversity(u.uid, university) { r ->
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                r.fold(
+                    { load(getString(R.string.admin_university_set, u.name.ifBlank { u.email }, university)) },
+                    { e -> say(getString(R.string.admin_university_failed, AdminErrors.code(this, e))) }
+                )
+            }
         }
     }
 
@@ -639,7 +741,10 @@ class AdminActivity : BaseActivity() {
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 r.fold(
-                    { n -> load(getString(R.string.admin_backfill_done, toArabicDigitsOf(n))) },
+                    { n -> load(
+                        if (n == 0) getString(R.string.admin_backfill_zero)
+                        else getString(R.string.admin_backfill_done, toArabicDigitsOf(n))
+                    ) },
                     { e -> say(getString(R.string.admin_gen_failed, AdminErrors.code(this, e))) }
                 )
             }

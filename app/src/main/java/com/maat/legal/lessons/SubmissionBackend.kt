@@ -471,6 +471,18 @@ interface SubmissionBackend {
     /** يعلّم كل حساب موجود قبل النسخة دي إنه موثّق من غير كود، وبيرجع العدد. */
     /** Marks every account that existed before this version as verified with no code, and returns the count. */
     fun adminBackfillVerified(done: (Result<Int>) -> Unit)
+    /**
+     * توثيق طلاب بعينهم من لوحة الإدارة: verified=true على مستنداتهم هم بس، وبيرجع عدد اللي اتوثّق.
+     * Verifying particular students from the admin dashboard: verified=true onto their documents
+     * alone, returning how many were verified.
+     */
+    fun adminVerifyStudents(uids: List<String>, done: (Result<Int>) -> Unit) = noBackend(done)
+    /**
+     * تغيير جامعة طالب من لوحة الإدارة، لأن الجامعة هي اللي بتحدد بادئة كوده.
+     * Changing a student's university from the admin dashboard, because the university is what sets
+     * his code's prefix.
+     */
+    fun adminSetStudentUniversity(uid: String, university: String, done: (Result<Unit>) -> Unit) = noBackend(done)
     /** Teacher: creates an assignment. */
     fun createAssignment(a: Assignment, teacherEmail: String, done: (Result<Unit>) -> Unit)
     /** Teacher: every assignment, newest due date first. */

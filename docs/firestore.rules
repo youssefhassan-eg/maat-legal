@@ -85,7 +85,12 @@ service cloud.firestore {
         // verification time are written onto the file, so verification happens without the student
         // doing anything.
         || (admin() && request.resource.data.diff(resource.data).affectedKeys()
-              .hasOnly(['suspended', 'verified', 'code', 'codeType', 'codeVerifiedAt']));
+              .hasOnly(['suspended', 'verified', 'code', 'codeType', 'codeVerifiedAt']))
+        // الأدمن بيعدّل مكان الدراسة من لوحة الإدارة، لأن الجامعة هي اللي بتحدد بادئة كود الطالب.
+        // The admin edits the study place from the dashboard, because the university is what sets the
+        // student code's prefix.
+        || (admin() && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['governorate', 'university', 'faculty']));
       allow delete: if admin();
 
       // عدّاد أسئلة المساعد: مستند لكل يوم، وصاحبه بس بيقراه ويكتبه، ومفيش قراءة لغيره.
