@@ -75,7 +75,9 @@ data class AccountState(
     /** Verified by a code or not, the code's type, and the code. An old account without the field reads as verified. */
     val verified: Boolean = true,
     val codeType: String = "",
-    val code: String = ""
+    val code: String = "",
+    /** الكلية زي ما هي مكتوبة على مستند المستخدم. / The faculty as written on the user document. */
+    val faculty: String = ""
 ) {
     /**
      * الستة اللي بيسأل عنهم التسجيل موجودين على المستند: الاسم والنوع وتاريخ الميلاد وكفيف أو مبصر،

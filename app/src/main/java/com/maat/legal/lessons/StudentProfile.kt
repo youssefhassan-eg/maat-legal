@@ -30,20 +30,24 @@ object StudentProfile {
     data class Result(val passed: Int, val attempted: Int, val average: Int, val level:String)
 
     /**
-     * الحساب خريج ولا لأ: إما اتوثّق بكود خريج، أو بياناته على الجهاز بتقول «خريج». الخريج ملفه
-     * بيبان فيه خريج بس، ومش طالب ومش معلم.
+     * الحساب خريج ولا لأ: إما اتوثّق بكود خريج، أو الجامعة اللي على مستند حسابه في السحابة بتقول
+     * «خريج». الخريج ملفه بيبان فيه خريج بس، ومش طالب ومش معلم.
      *
-     * Whether the account is a graduate: either it was verified with a graduate code, or its own
-     * details on this device say "graduate". A graduate's file reads as a graduate only, neither a
-     * student nor a teacher.
+     * Whether the account is a graduate: either it was verified with a graduate code, or the university
+     * on its account document in the cloud says "graduate". A graduate's file reads as a graduate only,
+     * neither a student nor a teacher.
      */
     fun isGraduate(context: Context, uid: String?, email: String?): Boolean {
         if (uid != null && Accounts.codeType(context, uid) == AccessCode.TYPE_GRADUATE) return true
         val me = SubmissionService.backend.currentUser()
         if (me == null) return false
         if (email != null && !me.email.equals(email, ignoreCase = true)) return false
+        // الجامعة بتتقرا من كاش مستند الحساب، ولكل حساب مفتاحه، مش من مخزن الجهاز اللي ممكن يكون
+        // فيه مكان حساب تاني.
+        // The university is read from the account document's cache, keyed per account, not from the
+        // device store, which may hold another account's place.
         return com.maat.legal.data.Universities.isGraduate(
-            com.maat.legal.data.SettingsStore.load(context).university
+            com.maat.legal.lessons.Accounts.university(context, uid)
         )
     }
 

@@ -58,11 +58,11 @@ class SettingsActivity : BaseActivity(), SettingsActions {
         title = getString(R.string.settings_title)
         pendingAnnounce = savedInstanceState?.getString(KEY_ANNOUNCE)
 
-        // مكان الدراسة مابيتقراش من الجهاز خالص: الشاشة بتفتح بيه فاضي، والسحابة هي اللي بتملاه.
-        // The study place is never read from the device: the screen opens with it empty and the
-        // cloud is what fills it.
+        // مكان الدراسة مابيتقراش من الجهاز خالص (SettingsStore مابيرجّعوش)، فالشاشة بتفتح بيه فاضي
+        // والسحابة هي اللي بتملاه.
+        // The study place is never read from the device (SettingsStore does not return it), so the
+        // screen opens with it empty and the cloud is what fills it.
         settings = com.maat.legal.data.SettingsStore.load(this)
-            .copy(governorate = "", university = "", faculty = "")
         state = SettingsUiState(
             section = null,
             language = settings.language,

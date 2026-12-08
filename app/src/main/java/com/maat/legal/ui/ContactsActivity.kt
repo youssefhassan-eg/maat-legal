@@ -94,16 +94,20 @@ class ContactsActivity : BaseActivity() {
     }
 
     /**
-     * بينشر بطاقتي: الاسم والكلية والجامعة بس، من الإعدادات المحفوظة على الجهاز.
-     * Publishes my card: name, faculty and university only, from the settings saved on the device.
+     * بينشر بطاقتي: الاسم والكلية والجامعة بس، من مستند حسابي في فايربيز.
+     * Publishes my card: name, faculty and university only, from my account document in Firebase.
      */
     private fun publishCard(user: SignedInUser) {
-        val settings = try { com.maat.legal.data.SettingsStore.load(this) } catch (e:Throwable) { null }
-        SubmissionService.backend.publishDirectoryCard(
-            user,
-            faculty = settings?.faculty.orEmpty(),
-            university = settings?.university.orEmpty()
-        ) { }
+        SubmissionService.backend.fetchAccount(user) { r ->
+            val account = r.getOrNull()
+            runOnUiThread {
+                SubmissionService.backend.publishDirectoryCard(
+                    user,
+                    faculty = account?.faculty.orEmpty(),
+                    university = account?.university.orEmpty()
+                ) { }
+            }
+        }
     }
 
     /**
