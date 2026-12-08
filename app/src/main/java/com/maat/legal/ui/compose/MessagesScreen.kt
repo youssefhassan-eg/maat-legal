@@ -89,6 +89,13 @@ class MessagesUiState(
     var status by mutableStateOf("")
     /** «مراسلة المدرس» للطالب بس: المعلم بيرد جوه المحادثات. */
     var showNew by mutableStateOf(false)
+
+    /**
+     * عدد الرسايل اللي لسه ما اتقريتش، جاهز كنص، وبيتعلن قبل القايمة. فاضي يعني مفيش جديد.
+     * How many messages are still unread, ready as text and announced before the list. Empty means
+     * nothing new.
+     */
+    var unreadLine by mutableStateOf("")
 }
 
 /** اللي الشاشة بتطلبه من النشاط. / What the screen asks the activity to do. */
@@ -108,6 +115,15 @@ fun MessagesScreen(state: MessagesUiState, actions: MessagesActions) {
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 8.dp)
+            // عدد الجديد بيتعلن مرة واحدة قبل القايمة مش جوه صف، عشان اللي بيسمع يعرف من غير ما يعدّ
+            // الصفوف. مفيش سطر مكتوب: الإعلان للقارئ الصوتي بس.
+            // The unread count is announced once before the list, not inside a row, so a listener
+            // knows without counting rows. Nothing is drawn: it is for the screen reader only.
+            .then(
+                if (state.openThreadId == null && state.unreadLine.isNotBlank())
+                    Modifier.semantics { contentDescription = state.unreadLine }.testTag("msg_unread_count")
+                else Modifier
+            )
     ) {
         if (state.openThreadId == null) {
             if (state.rows.isEmpty()) {

@@ -114,6 +114,14 @@ class MessagesActivity : BaseActivity() {
             )
         }
         uiState.rows = rows
+        // عدد غير المقروء: رسالة ليّا، أو رسالة في صندوق المعلمين وأنا معلم، ولسه ما اتقريتش.
+        // The unread count: a message addressed to me, or in the teachers' inbox while I am a
+        // teacher, that has not been read yet.
+        val unreadCount = mine.count {
+            it.readAt == null && (it.toUid == me?.uid.orEmpty() || (amTeacher && it.toRole == "teacher"))
+        }
+        uiState.unreadLine =
+            if (unreadCount > 0) getString(R.string.msg_unread_count, unreadCount.toArabicDigits()) else ""
     }
 
     private fun renderThread(threadId: String) {
