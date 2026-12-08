@@ -4,13 +4,13 @@ import android.content.Context
 import org.json.JSONObject
 
 /**
- * فهرس بنك الأسئلة في الذاكرة: ملف `search/qbank_index.json` (٧٨٧٤ سؤال بشرحهم، حوالي ٤.٤ ميجا) بيتقرا
+ * فهرس بنك الأسئلة في الذاكرة: ملف `search/qbank_index.json` (٨٣٠٩ سؤال بشرحهم، حوالي ٤.٧ ميجا) بيتقرا
  * ويتفك مرة واحدة في عمر العملية، والنسخة دي بتتشارك بين بحث المواد ([QuestionIndex]) وشاشة بنك
  * الأسئلة ([com.maat.legal.ui.QbankActivity]). قبل كده كل واحد كان بيقرا الملف ويفكّه لنفسه، فكان
  * في نسختين من نفس الكلمات المفهرسة في الذاكرة، وكل مرة الشاشة تتقفل وتتفتح كانت بتعيد القراءة.
  *
- * The question-bank index in memory: `search/qbank_index.json` (7,874 questions with their
- * explanations, about 4.4 MB) is read and parsed once in the process's life, and that one copy is
+ * The question-bank index in memory: `search/qbank_index.json` (8,309 questions with their
+ * explanations, about 4.7 MB) is read and parsed once in the process's life, and that one copy is
  * shared by the article search ([QuestionIndex]) and the question-bank screen
  * ([com.maat.legal.ui.QbankActivity]). Before this, each of them read and parsed the file for
  * itself, so the same indexed words lived in memory twice, and every time the screen closed and
