@@ -1114,7 +1114,6 @@
     <string name="admin_gen_working">بنولّد...</string>
     <string name="admin_gen_done">اتولّد %1$s كود.</string>
     <string name="admin_gen_failed">العملية فشلت (الكود: %1$s).</string>
-    <string name="admin_pick_university">جامعة كود الطالب</string>
     <string name="admin_pick_cancel">إلغاء</string>
     <string name="admin_backfill">ترحيل الموجودين لموثّق</string>
     <string name="admin_backfill_desc">تعليم كل الحسابات الموجودة قبل نظام الأكواد إنها موثّقة، من غير كود</string>
