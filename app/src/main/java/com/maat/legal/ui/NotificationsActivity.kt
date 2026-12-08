@@ -8,7 +8,6 @@ import com.maat.legal.ui.compose.NoticeRowUi
 import com.maat.legal.ui.compose.NotificationsScreen
 import com.maat.legal.ui.compose.NotificationsUiState
 import com.maat.legal.util.toArabicDigits
-import com.maat.legal.util.toArabicDigitsOf
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -55,7 +54,7 @@ class NotificationsActivity : BaseActivity() {
                             NoticeRowUi(
                                 id = s.docId,
                                 title = title,
-                                gradeLine = s.essayScore?.let { getString(R.string.notice_essay_grade, toArabicDigitsOf(it), toArabicDigitsOf(com.maat.legal.lessons.ESSAY_MAX_SCORE)) },
+                                gradeLine = s.essayScore?.let { getString(R.string.notice_essay_grade, it.toArabicDigits(), com.maat.legal.lessons.ESSAY_MAX_SCORE.toArabicDigits()) },
                                 noteLine = s.note?.takeIf { it.isNotBlank() }?.let { getString(R.string.notice_teacher_note, it) },
                                 whenLine = whenLine(s.gradedAtMillis ?: s.createdAtMillis)
                             )
@@ -72,9 +71,9 @@ class NotificationsActivity : BaseActivity() {
         val time = SimpleDateFormat("HH:mm", Locale.US).format(Date(ms))
         return getString(
             R.string.msg_when,
-            toArabicDigitsOf(c.get(Calendar.DAY_OF_MONTH)),
-            toArabicDigitsOf(c.get(Calendar.MONTH) + 1),
-            toArabicDigitsOf(c.get(Calendar.YEAR)),
+            (c.get(Calendar.DAY_OF_MONTH)).toArabicDigits(),
+            (c.get(Calendar.MONTH) + 1).toArabicDigits(),
+            (c.get(Calendar.YEAR)).toArabicDigits(),
             time.toArabicDigits()
         )
     }

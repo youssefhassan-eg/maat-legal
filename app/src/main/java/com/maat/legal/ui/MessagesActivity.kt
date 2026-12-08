@@ -12,7 +12,6 @@ import com.maat.legal.ui.compose.MessagesActions
 import com.maat.legal.ui.compose.MessagesScreen
 import com.maat.legal.ui.compose.MessagesUiState
 import com.maat.legal.util.toArabicDigits
-import com.maat.legal.util.toArabicDigitsOf
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -218,9 +217,9 @@ class MessagesActivity : BaseActivity() {
         val time = SimpleDateFormat("HH:mm", Locale.US).format(Date(ms))
         return getString(
             R.string.msg_when,
-            toArabicDigitsOf(c.get(Calendar.DAY_OF_MONTH)),
-            toArabicDigitsOf(c.get(Calendar.MONTH) + 1),
-            toArabicDigitsOf(c.get(Calendar.YEAR)),
+            (c.get(Calendar.DAY_OF_MONTH)).toArabicDigits(),
+            (c.get(Calendar.MONTH) + 1).toArabicDigits(),
+            (c.get(Calendar.YEAR)).toArabicDigits(),
             time.toArabicDigits()
         )
     }

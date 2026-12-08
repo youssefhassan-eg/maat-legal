@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.maat.legal.R
 import com.maat.legal.data.UserSettings
+import com.maat.legal.util.toArabicDigits
 
 /** القسمين اللي الدكتور طلبهم: عام، وتخصيص شكل التطبيق. */
 /** The two sections the doctor asked for: general, and customising the app's look. */
@@ -164,7 +165,7 @@ private fun SectionsMenu(state: SettingsUiState, actions: SettingsActions) {
     // آخر الشاشة: رقم الإصدار لوحده.
     // At the bottom of the screen: the version number alone.
     Text(
-        text = stringResource(R.string.settings_version_only, com.maat.legal.util.toArabicDigitsOf(com.maat.legal.BuildConfig.VERSION_CODE)),
+        text = stringResource(R.string.settings_version_only, com.maat.legal.BuildConfig.VERSION_CODE.toArabicDigits()),
         color = LocalMaatColors.current.textSecondary,
         fontSize = 14.sp,
         textAlign = TextAlign.Center,

@@ -26,7 +26,7 @@ import com.maat.legal.databinding.ActivityLessonBinding
 import com.maat.legal.lessons.*
 import com.maat.legal.util.AccessibilityHelper
 import com.maat.legal.util.dp
-import com.maat.legal.util.toArabicDigitsOf
+import com.maat.legal.util.toArabicDigits
 import org.json.JSONObject
 
 /**
@@ -89,8 +89,8 @@ class LessonActivity : BaseActivity() {
             if (blocked != null) {
                 addText(getString(R.string.lesson_locked), TextStyle.BODY, live = true).tag ="lesson_locked"
                 addText(
-                    if (blocked.achieved < 0) getString(R.string.lesson_locked_no_exam, blocked.previous.label, blocked.previous.title, toArabicDigitsOf(blocked.needed))
-                    else getString(R.string.lesson_locked_low, blocked.previous.label, blocked.previous.title, toArabicDigitsOf(blocked.needed), toArabicDigitsOf(blocked.achieved)),
+                    if (blocked.achieved < 0) getString(R.string.lesson_locked_no_exam, blocked.previous.label, blocked.previous.title, blocked.needed.toArabicDigits())
+                    else getString(R.string.lesson_locked_low, blocked.previous.label, blocked.previous.title, blocked.needed.toArabicDigits(), blocked.achieved.toArabicDigits()),
                     TextStyle.BODY
                 ).tag = "lesson_locked_detail"
                 optionButton(getString(R.string.teacher_back_to_lessons), getString(R.string.teacher_back_to_lessons)) { finish() }.tag = "lesson_locked_back"
@@ -229,8 +229,8 @@ class LessonActivity : BaseActivity() {
         com.maat.legal.lessons.LessonGate.blocker(this, u.uid, lesson.lessonId)?.let { blocked ->
             addText(getString(R.string.lesson_locked), TextStyle.BODY, live = true).tag ="lesson_locked"
             addText(
-                if (blocked.achieved < 0) getString(R.string.lesson_locked_no_exam, blocked.previous.label, blocked.previous.title, toArabicDigitsOf(blocked.needed))
-                else getString(R.string.lesson_locked_low, blocked.previous.label, blocked.previous.title, toArabicDigitsOf(blocked.needed), toArabicDigitsOf(blocked.achieved)),
+                if (blocked.achieved < 0) getString(R.string.lesson_locked_no_exam, blocked.previous.label, blocked.previous.title, blocked.needed.toArabicDigits())
+                else getString(R.string.lesson_locked_low, blocked.previous.label, blocked.previous.title, blocked.needed.toArabicDigits(), blocked.achieved.toArabicDigits()),
                 TextStyle.BODY
             ).tag = "lesson_locked_detail"
             optionButton(getString(R.string.teacher_back_to_lessons), getString(R.string.teacher_back_to_lessons)) { finish() }.tag = "lesson_locked_back"
@@ -293,7 +293,7 @@ class LessonActivity : BaseActivity() {
         // jump to them instead of hunting through the text.
         val summary = ArrayList<String>()
         for ((i, sec) in lesson.sections.withIndex()) {
-            val head = sectionTitle("القسم ${toArabicDigitsOf(i + 1)}: ${sec.heading}")
+            val head = sectionTitle("القسم ${(i + 1).toArabicDigits()}: ${sec.heading}")
             head.tag = "section_$i"
             text.addView(head, Tiles.lp(this, 14))
             for ((j, p) in sec.paragraphs.withIndex()) {
@@ -483,7 +483,7 @@ class LessonActivity : BaseActivity() {
         // شرح الاختبار مرة واحدة فوق، وبعده كارت واحد فيه العداد والشرطات والأسئلة.
         // The exam's explanation once at the top, then one card holding the counter, the dashes and
         // the questions.
-        addText(getString(R.string.exam_rules, toArabicDigitsOf(n)), TextStyle.SECONDARY).tag = "exam_rules"
+        addText(getString(R.string.exam_rules, n.toArabicDigits()), TextStyle.SECONDARY).tag = "exam_rules"
         // شرطة قصيرة لكل سؤال بدل شريط متصل: العرض للشرطة 17.2 والفجوة بينها 5، فالمجموع 216.5
         // على الحاوية الصح — نفس امتداد الشريط اللي كان جنب سطر العداد. الأوزان بالنسبة دي بالظبط،
         // فالامتداد بيتوزع على أي عدد أسئلة.
@@ -552,7 +552,7 @@ class LessonActivity : BaseActivity() {
             // رقم السؤال سطر صغير فوق، والسؤال نفسه بخط عريض من غير بطاقة.
             // The question number is a small line above; the question itself is bold and unboxed.
             val qn = makeText(
-                getString(R.string.exam_question_number, toArabicDigitsOf(qi + 1), toArabicDigitsOf(n), kind),
+                getString(R.string.exam_question_number, (qi + 1).toArabicDigits(), n.toArabicDigits(), kind),
                 TextStyle.SECONDARY
             )
             qn.tag = "exam_qn_$qi"
@@ -591,11 +591,11 @@ class LessonActivity : BaseActivity() {
         val d = done.coerceIn(0, n)
         examDashViews.forEachIndexed { i, dash -> dash.setBackgroundColor(if (i < d) DASH_FILLED else DASH_EMPTY) }
         examDashes?.contentDescription = getString(
-            R.string.exam_dashes_a11y, toArabicDigitsOf(d), toArabicDigitsOf(n)
+            R.string.exam_dashes_a11y, d.toArabicDigits(), n.toArabicDigits()
         )
         // سطر العداد زي الصورة المعتمدة: «أجبت عن ٣ من ١٠» من غير نسبة مئوية.
         // The counter line as the approved image has it: "you answered 3 of 10", no percentage.
-        examStatus?.text = getString(R.string.exam_progress, toArabicDigitsOf(done), toArabicDigitsOf(n))
+        examStatus?.text = getString(R.string.exam_progress, done.toArabicDigits(), n.toArabicDigits())
     }
 
     /**
@@ -637,7 +637,7 @@ class LessonActivity : BaseActivity() {
     private fun finishExam() {
         val answers = store.answers()
         if (answers.size < exam.size) {
-            examStatus?.text = getString(R.string.exam_not_done, toArabicDigitsOf(exam.size -answers.size))
+            examStatus?.text = getString(R.string.exam_not_done, (exam.size -answers.size).toArabicDigits())
             return
         }
         store.finished = true
@@ -658,10 +658,10 @@ class LessonActivity : BaseActivity() {
         val recs = records()
         val score = recs.count { it.correct }
         addText(getString(R.string.summary_heading), TextStyle.SUB_HEADING).tag ="summary_heading"
-        addText(getString(R.string.summary_score, toArabicDigitsOf(score), toArabicDigitsOf(recs.size)), TextStyle.HEADING).tag = "summary_score"
+        addText(getString(R.string.summary_score, score.toArabicDigits(), recs.size.toArabicDigits()), TextStyle.HEADING).tag = "summary_score"
         for ((i, r) in recs.withIndex()) {
             val verdict = getString(if (r.correct) R.string.summary_right else R.string.summary_wrong)
-            addText("السؤال ${toArabicDigitsOf(i + 1)}: $verdict", TextStyle.SUB_HEADING).tag ="sum_h_$i"
+            addText("السؤال ${(i + 1).toArabicDigits()}: $verdict", TextStyle.SUB_HEADING).tag ="sum_h_$i"
             addText(r.question, TextStyle.BODY).tag = "sum_q_$i"
             addText(getString(R.string.summary_yours, r.chosen), TextStyle.BODY).tag ="sum_a_$i"
             addText(getString(R.string.summary_correct, r.correctAnswer), TextStyle.BODY).tag = "sum_c_$i"
@@ -780,7 +780,7 @@ class LessonActivity : BaseActivity() {
             addTo(modelBox, getString(R.string.essay_model_heading), TextStyle.SUB_HEADING)
             addTo(modelBox, e.modelAnswer, TextStyle.BODY).tag = "model_answer"
             addTo(modelBox, getString(R.string.essay_rubric_heading), TextStyle.SUB_HEADING)
-            for ((i, r) in e.rubric.withIndex()) addTo(modelBox, "${toArabicDigitsOf(i + 1)}. $r", TextStyle.BODY).tag = "rubric_$i"
+            for ((i, r) in e.rubric.withIndex()) addTo(modelBox, "${(i + 1).toArabicDigits()}. $r", TextStyle.BODY).tag = "rubric_$i"
         }
         modelBox.visibility = View.VISIBLE
         (modelBox.getChildAt(0) as? TextView)?.let { AccessibilityHelper.focusFor(it) }

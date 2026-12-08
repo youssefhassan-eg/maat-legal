@@ -25,6 +25,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import com.maat.legal.util.toArabicDigits
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -106,7 +107,7 @@ class TeacherTest {
 
     @Test fun listsSubmissionsWithASpokenSummary() {
         val a = open()
-        assertEquals(a.getString(R.string.teacher_count, com.maat.legal.util.toArabicDigitsOf(1)), a.statusText)
+        assertEquals(a.getString(R.string.teacher_count, (1).toArabicDigits()), a.statusText)
         val desc = a.rendered["row_$docId"].orEmpty()
         assertTrue(desc, desc.contains("maryam@example.com"))
         assertTrue(desc, desc.contains("غير مُصحّح"))

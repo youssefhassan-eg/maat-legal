@@ -22,6 +22,7 @@ import com.maat.legal.ui.compose.HomeRow
 import com.maat.legal.ui.compose.HomeScreen
 import com.maat.legal.ui.compose.HomeState
 import com.maat.legal.ui.compose.MaatTheme
+import com.maat.legal.util.toArabicDigits
 
 /**
  * The main screen: one question, one search box on the page itself, and a menu that opens over
@@ -202,10 +203,10 @@ class MainActivity : BaseActivity() {
                 // tapping it opens the release page. The dialog is only the fallback when the phone
                 // will not show notifications.
                 if (com.maat.legal.update.UpdateNotifier.notifyIfNew(this, info)) return@runOnUiThread
-                val v = com.maat.legal.util.toArabicDigitsOf(info.versionCode)
+                val v = info.versionCode.toArabicDigits()
                 val d = androidx.appcompat.app.AlertDialog.Builder(this)
                     .setTitle(R.string.update_dialog_title)
-                    .setMessage(getString(R.string.update_dialog_message, v, com.maat.legal.util.toArabicDigitsOf(BuildConfig.VERSION_CODE)))
+                    .setMessage(getString(R.string.update_dialog_message, v, BuildConfig.VERSION_CODE.toArabicDigits()))
                     .setPositiveButton(R.string.update_dialog_yes) { _, _ ->
                         startActivity(Intent(this, com.maat.legal.ui.SettingsActivity::class.java)
                             .putExtra(com.maat.legal.ui.SettingsActivity.EXTRA_AUTO_UPDATE, true))

@@ -14,6 +14,7 @@ import com.maat.legal.databinding.FragmentLessonsBinding
 import com.maat.legal.lessons.LessonRepository
 import com.maat.legal.ui.compose.CurriculumScreen
 import com.maat.legal.ui.compose.MaatTheme
+import com.maat.legal.util.toArabicDigits
 
 /**
  * شاشة المنهج بقت Compose: سطر الطالب، وتنبيه المعلم لو محتاج تأكيد، وسطر الأعداد، وبعدهم
@@ -165,9 +166,9 @@ binding.compose.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnView
      * so a signed-in student never reads a contradiction above his own email.
      */
     private fun hintFor(total: Int, units: Int, available: Int, signedIn: Boolean): String {
-        val t = com.maat.legal.util.toArabicDigitsOf(total)
-        val u = com.maat.legal.util.toArabicDigitsOf(units)
-        val a = com.maat.legal.util.toArabicDigitsOf(available)
+        val t = total.toArabicDigits()
+        val u = units.toArabicDigits()
+        val a = available.toArabicDigits()
         return when {
             signedIn && available == total -> getString(R.string.lessons_hint_all_signed, t, u)
             signedIn -> getString(R.string.lessons_hint_counts_signed, t, u, a)
@@ -199,11 +200,11 @@ binding.compose.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnView
         lessonTotal.value = all.size
         passedLine.value = getString(
             R.string.lessons_passed_line,
-            com.maat.legal.util.toArabicDigitsOf(r.passed),
-            com.maat.legal.util.toArabicDigitsOf(all.size)
+            r.passed.toArabicDigits(),
+            all.size.toArabicDigits()
         )
         val average = if (r.attempted == 0) getString(R.string.profile_no_average)
-        else getString(R.string.profile_percent, com.maat.legal.util.toArabicDigitsOf(r.average))
+        else getString(R.string.profile_percent, r.average.toArabicDigits())
         // المدرّس مش طالب: مفيش شريط تقدّم ولا عدّ دروس ناجحة، وبدالهم سطره هو.
         // A teacher is not a student: no progress bar and no passed-lesson count, and their own line
         // stands in their place.
@@ -220,8 +221,8 @@ binding.compose.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnView
             // النقطة في آخر «لم يسجّل الدخول.» كانت بتطلع نقطتين ورا بعض في السطر.
             // The full stop on "signed out." used to leave two dots in the line.
             (user?.email ?: getString(R.string.account_signed_out)).trimEnd('.'),
-            com.maat.legal.util.toArabicDigitsOf(r.passed),
-            com.maat.legal.util.toArabicDigitsOf(all.size),
+            r.passed.toArabicDigits(),
+            all.size.toArabicDigits(),
             average,
             com.maat.legal.lessons.StudentProfile.levelName(ctx, r.level)
         )

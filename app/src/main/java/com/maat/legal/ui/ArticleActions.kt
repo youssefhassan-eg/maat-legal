@@ -10,6 +10,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.maat.legal.R
 import com.maat.legal.databinding.SheetArticleActionsBinding
 import com.maat.legal.model.LawArticle
+import com.maat.legal.util.toArabicDigits
 
 /** The article dialog (text, favorite, more actions) shared by search and favorites. */object ArticleActions {
 
@@ -119,7 +120,7 @@ import com.maat.legal.model.LawArticle
     private fun footnoteBlock(context: Context, article: LawArticle): String {
         val notes = com.maat.legal.data.Db.content(context).getFootnotes(article.lawId, article.articleNumber)
         if (notes.isEmpty()) return ""
-        return "\n\n" + context.getString(R.string.footnotes_heading, com.maat.legal.util.toArabicDigitsOf(notes.size)) + ":\n" + notes.joinToString("\n")
+        return "\n\n" + context.getString(R.string.footnotes_heading, notes.size.toArabicDigits()) + ":\n" + notes.joinToString("\n")
     }
 
     fun showSheet(context: Context, article: LawArticle) {

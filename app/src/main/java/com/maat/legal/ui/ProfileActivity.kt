@@ -17,7 +17,6 @@ import com.maat.legal.ui.compose.ProfileButton
 import com.maat.legal.ui.compose.ProfileScreen
 import com.maat.legal.ui.compose.ProfileUiState
 import com.maat.legal.util.toArabicDigits
-import com.maat.legal.util.toArabicDigitsOf
 
 /**
  * الملف الشخصي بقى Compose: الاسم والبريد ونوع الحساب وحالة البريد، وتعديل الاسم، وطلب المعلم
@@ -181,10 +180,10 @@ class ProfileActivity : BaseActivity() {
         val all = try { LessonRepository.curriculum(this).flatMap { it.lessons } } catch (e:Exception) { emptyList() }
         val r = StudentProfile.compute(this, uid)
         val avg = if (r.attempted == 0) getString(R.string.profile_no_average)
-        else getString(R.string.profile_percent, toArabicDigitsOf(r.average))
+        else getString(R.string.profile_percent, r.average.toArabicDigits())
         return getString(
             R.string.profile_progress,
-            toArabicDigitsOf(r.passed), toArabicDigitsOf(all.size), avg, StudentProfile.levelName(this, r.level)
+            r.passed.toArabicDigits(), all.size.toArabicDigits(), avg, StudentProfile.levelName(this, r.level)
         )
     }
 
@@ -248,7 +247,7 @@ class ProfileActivity : BaseActivity() {
         override fun onResendVerification() {
             val wait = VerifyResend.secondsToWait(this@ProfileActivity)
             if (wait > 0) {
-                uiState.resendStatus = getString(R.string.resend_verify_wait, toArabicDigitsOf(wait))
+                uiState.resendStatus = getString(R.string.resend_verify_wait, wait.toArabicDigits())
                 return
             }
             uiState.resendStatus = getString(R.string.resend_verify_sending)
