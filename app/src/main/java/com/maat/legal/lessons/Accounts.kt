@@ -55,8 +55,15 @@ object Accounts {
     fun verified(c: Context, uid: String?): Boolean = uid == null || prefs(c).getBoolean("verified_$uid", true)
 
     /** نوع الكود: student أو graduate، وفاضي للحسابات القديمة. / The code's type, empty on old accounts. */
-    fun codeType(c: Context, uid: String?): String =
-        if (uid == null) "" else prefs(c).getString("code_type_$uid", "").orEmpty()
+    fun codeType(c: Context, uid: String?): String {
+        if (uid == null) return ""
+        // اللاحقة اللي في آخر الكود بتحكي النوع، وحقل codeType هو الاحتياطي للأكواد القديمة اللي
+        // أرقام بس، فالأكواد القديمة لسه بتتقرا بنوعها.
+        // The suffix at the end of the code says the type, and the codeType field is the fallback for old
+        // codes that are digits only, so an old code still reads with its own type.
+        val fromCode = AccessCode.suffixOf(prefs(c).getString("code_$uid", "").orEmpty())
+        return if (fromCode.isNotEmpty()) fromCode else prefs(c).getString("code_type_$uid", "").orEmpty()
+    }
 
     /** الجامعة اللي على مستند الحساب من آخر قراءة، وفاضية لو مفيش. */
     /** The university on the account document as last read, empty when none. */

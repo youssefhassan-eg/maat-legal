@@ -105,8 +105,11 @@ object AuthMessages {
      */
     internal fun describeCodeLookup(activity: Context, t: Throwable): String {
         val missing = t.message == com.maat.legal.lessons.AccessCode.NOT_FOUND
+        val shape = t.message == com.maat.legal.lessons.AccessCode.BAD_CODE
         return if (missing) {
             activity.getString(R.string.auth_code_not_found) + " (" + com.maat.legal.lessons.AccessCode.NOT_FOUND + ")"
+        } else if (shape) {
+            activity.getString(R.string.auth_code_shape) + " (" + com.maat.legal.lessons.AccessCode.BAD_CODE + ")"
         } else describe(activity, t)
     }
 
