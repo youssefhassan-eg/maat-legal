@@ -682,6 +682,7 @@
     <string name="msg_back">Back to the conversations</string>
     <string name="msg_new">Message the teacher</string>
     <string name="msg_new_title">A new message to the teacher</string>
+    <string name="msg_unread_count">New messages: %1$s</string>
     <string name="msg_unknown_sender">Unknown sender</string>
     <string name="msg_me">Me</string>
     <string name="msg_when">%1$s/%2$s/%3$s at %4$s</string>
