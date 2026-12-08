@@ -376,8 +376,13 @@ class AdminActivity : BaseActivity() {
             renderedLines["admin_codes_generated_count"] = head
             codeLines += head
             generated.forEach { code ->
-                val one = getString(R.string.admin_code_for, code.code, code.email)
+                val one = getString(R.string.admin_code_for, code.code)
                 renderedLines["admin_code_${code.code}"] = one
+                // صاحب الكود في سطر منفصل بعنوانه: الكود ١٤ رقم بس، والبريد مش جزء منه.
+                // The code's owner on its own labelled line: the code is 14 digits only, and the
+                // address is not part of it.
+                renderedLines["admin_code_owner_${code.code}"] =
+                    getString(R.string.admin_code_owner, code.email)
                 val copy = AssignAction(
                     getString(R.string.admin_code_copy),
                     getString(R.string.admin_code_copy_desc, code.code)
