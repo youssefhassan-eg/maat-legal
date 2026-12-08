@@ -7,8 +7,10 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.core.app.ApplicationProvider
 import com.maat.legal.data.AssetJsonLoader
+import com.maat.legal.util.toArabicDigits
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -457,5 +459,128 @@ it.name.startsWith("إغلاق")) }
         val wtd =Robolectric.buildActivity(com.maat.legal.ui.WhatToDoActivity::class.java).setup().get()
         settle(800)
         assertEquals(emptyList<String>(), audit("wtd", activity = wtd))
+    }
+
+    /**
+     * وقت الرسالة زي ما الشاشة بتحسبه، عشان الفحص يقول نفس الكلام اللي بيتسمع.
+     * The message's time the way the screen works it out, so the check says what is heard.
+     */
+    private fun whenOf(ms: Long): String {
+        val c = java.util.Calendar.getInstance().also { it.timeInMillis = ms }
+        val time = java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(java.util.Date(ms))
+        return ctx.getString(
+            R.string.msg_when,
+            c.get(java.util.Calendar.DAY_OF_MONTH).toArabicDigits(),
+            (c.get(java.util.Calendar.MONTH) + 1).toArabicDigits(),
+            c.get(java.util.Calendar.YEAR).toArabicDigits(),
+            time.toArabicDigits()
+        )
+    }
+
+    /** الكلام اللي القارئ الصوتي بيقوله على عنصر واحد. / What the reader says for one element. */
+    private fun said(tag: String): String =
+        compose.onNodeWithTag(tag).fetchSemanticsNode().config
+            .getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ").orEmpty()
+
+    /**
+     * رسالة واحدة من معلم لطالبة، زي اللي بتوصل من السحابة.
+     * One message from a teacher to a student, as the cloud delivers it.
+     */
+    private fun seedOneMessage(me: com.maat.legal.lessons.SignedInUser, body: String, sentAt: Long): MessageFake {
+        val teacher = com.maat.legal.lessons.SignedInUser("t1", TEST_ADMIN_EMAIL, "يوسف")
+        val fake = MessageFake(me)
+        fake.all.add(
+            com.maat.legal.lessons.TeacherMessage(
+                id = "m1", threadId = "m1",
+                fromUid = teacher.uid, fromEmail = teacher.email, fromName = teacher.name,
+                toUid = me.uid, toEmail = me.email, lessonId = "",
+                body = body, sentAt = sentAt, readAt = null, fromTeacher = true, toRole = ""
+            )
+        )
+        return fake
+    }
+
+    /**
+     * القايمة: كل محادثة بتتقري كوحدة واحدة — اسم اللي كتب، وآخر كلام، والوقت — وعدد غير المقروء
+     * بيتعلن قبل القايمة. الدكتور كفيف، فده اللي بيوصله من الشاشة.
+     *
+     * The list: every conversation is read as one unit — who wrote, the last line, and the time — and
+     * the unread count is announced before the list. The doctor is blind, so this is what reaches him.
+     */
+    @Test fun messagesList() {
+        seed()
+        val previous = com.maat.legal.lessons.SubmissionService.backend
+        val me = com.maat.legal.lessons.SignedInUser("s1", "s@example.com", "منى")
+        val body = "ممكن توضيح الدرس؟"
+        val sentAt = 1_800_000_000_000L
+        try {
+            com.maat.legal.lessons.SubmissionService.backend = seedOneMessage(me, body, sentAt)
+            val a = Robolectric.buildActivity(
+                com.maat.legal.ui.MessagesActivity::class.java,
+                Intent(ctx, com.maat.legal.ui.MessagesActivity::class.java)
+            ).setup().get()
+            settle(1000)
+            assertEquals(
+                emptyList<String>(),
+                audit("messages_list", mustSay = listOf(ctx.getString(R.string.msg_title)), activity = a, barIsTheHeading = true)
+            )
+            val row = said("msg_thread_0")
+            assertTrue("اسم المرسل في وصف الصف: $row", row.contains("يوسف"))
+            assertTrue("نص الرسالة في وصف الصف: $row", row.contains(body))
+            assertTrue("وقت الرسالة في وصف الصف: $row", row.contains(whenOf(sentAt)))
+            assertTrue("علامة الجديد في وصف الصف: $row", row.contains("جديد"))
+            assertEquals(
+                "عدد غير المقروء بيتعلن قبل القايمة",
+                ctx.getString(R.string.msg_unread_count, 1.toArabicDigits()),
+                said("msg_unread_count")
+            )
+        } finally {
+            com.maat.legal.lessons.SubmissionService.backend = previous
+        }
+    }
+
+    /**
+     * والمحادثة المفتوحة: كل رسالة بتتقري باسم صاحبها ووقتها ونصها، والرد خانة لوحدها.
+     * The open conversation: every message is read with its sender, its time and its text, and the
+     * reply is its own field.
+     */
+    @Test fun messageThread() {
+        seed()
+        val previous = com.maat.legal.lessons.SubmissionService.backend
+        val me = com.maat.legal.lessons.SignedInUser("s1", "s@example.com", "منى")
+        val body = "ممكن توضيح الدرس؟"
+        val sentAt = 1_800_000_000_000L
+        try {
+            com.maat.legal.lessons.SubmissionService.backend = seedOneMessage(me, body, sentAt)
+            val a = Robolectric.buildActivity(
+                com.maat.legal.ui.MessagesActivity::class.java,
+                Intent(ctx, com.maat.legal.ui.MessagesActivity::class.java)
+            ).setup().get()
+            settle(1000)
+            // فتح المحادثة بنفس اللي بيحصل لما الصف يتضغط.
+            // Opening the conversation the way the row's press does.
+            a.actions.onOpen("m1")
+            settle(600)
+            assertEquals(
+                emptyList<String>(),
+                audit(
+                    "message_thread",
+                    mustSay = listOf(
+                        body,
+                        ctx.getString(R.string.msg_reply_label),
+                        ctx.getString(R.string.msg_send)
+                    ),
+                    activity = a,
+                    barIsTheHeading = true
+                )
+            )
+            val bubble = said("msg_bubble_0")
+            assertTrue("اسم صاحب الرسالة في الفقاعة: $bubble", bubble.contains("يوسف"))
+            assertTrue("نص الرسالة في الفقاعة: $bubble", bubble.contains(body))
+            assertTrue("وقت الرسالة في الفقاعة: $bubble", bubble.contains(whenOf(sentAt)))
+            assertEquals("عنوان المحادثة اسم اللي كتب", "يوسف", a.uiState.openTitle)
+        } finally {
+            com.maat.legal.lessons.SubmissionService.backend = previous
+        }
     }
 }

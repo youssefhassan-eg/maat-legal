@@ -712,6 +712,7 @@
     <string name="msg_back">رجوع للمحادثات</string>
     <string name="msg_new">مراسلة المدرس</string>
     <string name="msg_new_title">رسالة جديدة للمعلم</string>
+    <string name="msg_unread_count">رسائل جديدة: %1$s</string>
     <string name="msg_unknown_sender">مرسل غير معروف</string>
     <string name="msg_me">أنا</string>
     <string name="msg_when">%1$s/%2$s/%3$s الساعة %4$s</string>
