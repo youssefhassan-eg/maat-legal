@@ -50,6 +50,14 @@ class TeacherIsNotAStudentTest {
     /** طقم فيه تسليمات في الذاكرة، عشان الشاشات اللي بتقرا التسليمات تتفحص. */
     /** A fake with submissions in memory, so the screens that read submissions can be checked. */
     private class TeacherFake(user: SignedInUser?) : FakeBackend(user) {
+        /** لما يبقى true، قراءة مستند الحساب بتتعلّق لحد ما التست يبعتها — عشان نتحكم في لحظة وصول الدور. */
+        /** When true, the account document read hangs until the test sends it, so the test owns the moment the role arrives. */
+        var deferAccount = false
+        var pendingAccount: ((Result<AccountState>) -> Unit)? = null
+        override fun fetchAccount(user: SignedInUser, done: (Result<AccountState>) -> Unit) {
+            if (deferAccount) { pendingAccount = done; return }
+            super.fetchAccount(user, done)
+        }
         override fun listMySubmissions(user: SignedInUser, done: (Result<List<SubmissionRow>>) -> Unit) {
             val rows = docs.filter { (_, d) -> d["userId"] == user.uid }.map { (id, d) ->
                 SubmissionRow(
@@ -235,6 +243,37 @@ class TeacherIsNotAStudentTest {
         val a = Robolectric.buildActivity(NotificationsActivity::class.java).setup().get()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
         assertTrue("الصندوق فاضي للمدرّس", a.uiState.rows.isEmpty())
+    }
+
+    @Test
+    fun theOpenCurriculumRedrawsWhenTheRoleArrivesFromTheCloud() {
+        // الدور لسه مش في الكاش (الدكتور لسه موافق عليه والتطبيق مفتوح): الشاشة بتترسم بشكل طالب، وأول
+        // ما السحابة ترد بالدور الشاشة المفتوحة بتترسم تاني من غير ما التاب يتفتح من جديد.
+        // The role is not in the cache yet (the doctor has just approved them and the app is open): the
+        // screen draws in the student's shape, and as soon as the cloud answers with the role the open
+        // screen is drawn again without the tab being opened anew.
+        Accounts.store(
+            ctx, me,
+            AccountState(suspended = false, approvedTeacher = false, requestStatus = null, verified = true)
+        )
+        fake.deferAccount = true
+        val act = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        settle(600)
+        openMenuTab(act, "اللغة القانونية")
+        settle(400)
+        val f = act.supportFragmentManager.findFragmentByTag("lessons") as LegalLanguageFragment
+        assertNull("لسه طالب قبل ما الدور يوصل", f.renderedTeacherLine)
+        val pending = fake.pendingAccount
+        assertTrue("قراءة المستند اتعلّقت مستنية رد السحابة", pending != null)
+        fake.pendingAccount = null
+        fake.deferAccount = false
+        pending!!.invoke(Result.success(fake.accountState))
+        settle(600)
+        assertEquals(
+            "والشاشة المفتوحة بقت معلم أول ما الدور وصل",
+            act.getString(R.string.exam_teacher_only),
+            f.renderedTeacherLine
+        )
     }
 
     @Test
