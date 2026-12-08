@@ -93,9 +93,9 @@ Or in the browser: Releases → Draft a new release → choose or create the tag
 
   Raise `versionCode` and `versionName` before the next build, or the app will not see a newer version.
 
-- راجع الـ README: جدول الإصدارات وأرقام المحتوى تتغيّر مع كل نشرة.
+- لما ترفع `versionName`، حدّث رقم الإصدار في README في نفس الكوميت. الرقم مكتوب في فقرة «حالة الإصدار» بس، والـCI بيفشل لو الرقم هناك مش نفس اللي في `app/build.gradle.kts`. راجع أرقام المحتوى كمان، فهي بتتغيّر مع كل نشرة.
 
-  Revisit the README: the release status and content figures change with each publication.
+  When you raise `versionName`, update the version in the README in the same commit. It is written only in the release status paragraph, and CI fails when it differs from `app/build.gradle.kts`. Check the content figures too, as they change with each publication.
 
 - لو الإصدار غيّر المحتوى أو أضاف تحققًا جديدًا، حدّث `CONTENT_SOURCES.md` في نفس الإصدار: المصدر، وهل رسمي، وعدد المواد المقابَلة، والتاريخ.
 
