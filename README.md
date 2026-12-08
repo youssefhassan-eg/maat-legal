@@ -17,17 +17,17 @@ An Egyptian legal reference app for Android. Fully Arabic and right-to-left, bui
 
 ## حالة الإصدار · Release status
 
-**النسخة المنشورة الآن هي v31**، والوسم `v31` على كوميت البناء نفسه، وفرع `main` يحمل الكود المنشور.
+**النسخة المنشورة دلوقتي هي v35**. التاج `v35` على كوميت البناء نفسه، و`main` فيه الكود المنشور.
 
-**The published version is v31.** The `v31` tag sits on the commit that built it, and `main` holds the published code.
+**The published version is v35.** The `v35` tag sits on the commit that built it, and `main` holds the published code.
 
 المحتوى: ٣٢ قانونًا و٥٦٣٠ مادة في اثني عشر قسمًا، مقيسة من ملفات المحتوى في المستودع.
 
 Content: 32 laws and 5,630 articles in twelve sections, counted from the content files in the repository.
 
-ما يوصَف في هذا الملف عن الشاشات والميزات هو ما تحتويه v31، وما لم يُكتمل مذكور صراحةً.
+اللي مكتوب في الملف ده عن الشاشات والميزات هو اللي في النسخة المنشورة، واللي لسه ما خلصش مكتوب صريح.
 
-What this file says about screens and features is what v31 contains, and whatever is unfinished is stated plainly.
+What this file says about screens and features is what the published version contains, and whatever is unfinished is stated plainly.
 
 ---
 
@@ -433,9 +433,9 @@ Each version is built and published from the [Releases](https://github.com/youss
 
 Publishing steps are in [PUBLISH.md](PUBLISH.md).
 
-**القاعدة من `v30` ورايح:** تاج واحد لكل إصدار على كوميت البناء نفسه، ومع كل إصدار ملف `maat-vNN.apk` وسيرة تحقّق `sha256`. الوسوم اللي قبل `v30` تاريخية: بعضها بيشاور على كود نسخة تانية، وملف الـAPK المرفق بكل إصدار قديم هو البناء الحقيقي لتلك النسخة. النسخة المنشورة الآن هي `v31`.
+**القاعدة من `v30` ورايح:** تاج واحد لكل إصدار على كوميت البناء نفسه، ومع كل إصدار ملف `maat-vNN.apk` وسيرة تحقّق `sha256`. الوسوم اللي قبل `v30` تاريخية: بعضها بيشاور على كود نسخة تانية، وملف الـAPK المرفق بكل إصدار قديم هو البناء الحقيقي لتلك النسخة.
 
-**From `v30` on:** one tag per release, on the commit that built it, with a `maat-vNN.apk` asset and its `sha256` checksum. Tags before `v30` are historical: some point at another version's code, and the APK attached to each old release is the real build of that version. The version published now is `v31`.
+**From `v30` on:** one tag per release, on the commit that built it, with a `maat-vNN.apk` asset and its `sha256` checksum. Tags before `v30` are historical: some point at another version's code, and the APK attached to each old release is the real build of that version.
 
 ---
 

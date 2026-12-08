@@ -534,14 +534,6 @@
     <string name="theme_navy_desc">السمة الكحلية: درجات الكحلي والأزرق الهادئ، وهي سمة التطبيق</string>
     <string name="theme_classic">كلاسيكية</string>
     <string name="theme_classic_desc">سمة كلاسيكية بألوان ماعت الأساسية</string>
-    <string name="theme_contrast"> تباين عالٍ</string>
-    <string name="theme_contrast_desc">سمة تباين عالٍ : أسود وأبيض في الفاتح، وأصفر على أسود في الداكن</string>
-    <string name="theme_sepia2">ورقية دافئة</string>
-    <string name="theme_sepia2_desc">سمة ورقية دافئة: لون الورق في الفاتح وبني داكن في الداكن</string>
-    <string name="theme_ocean">أزرق هادئ</string>
-    <string name="theme_ocean_desc">سمة بدرجات الأزرق الهادئ</string>
-    <string name="theme_forest">أخضر هادئ</string>
-    <string name="theme_forest_desc">سمة بدرجات الأخضر الهادئ</string>
     <string name="admin_heading">لوحة المدير</string>
     <string name="admin_open">لوحة المدير: طلبات المعلمين والطلاب</string>
     <string name="admin_note">تنبيه: حذف الطالب يمحو بياناته ونتائجه من قاعدة البيانات فقط، ولا يحذف حسابه من نظام تسجيل الدخول. يظهر الطالب في هذه القائمة بعد أن يفتح التطبيق بهذا الإصدار.</string>

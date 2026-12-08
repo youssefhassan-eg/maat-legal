@@ -510,14 +510,6 @@
     <string name="theme_navy_desc">The navy theme: shades of navy and calm blue, and it is the app\'s theme</string>
     <string name="theme_classic">Classic</string>
     <string name="theme_classic_desc">A classic theme in Maat\'s core colours</string>
-    <string name="theme_contrast">High contrast</string>
-    <string name="theme_contrast_desc">High contrast theme: black and white in light, yellow on black in dark</string>
-    <string name="theme_sepia2">Warm paper</string>
-    <string name="theme_sepia2_desc">Warm paper theme: paper colour in light and dark brown in dark</string>
-    <string name="theme_ocean">Calm blue</string>
-    <string name="theme_ocean_desc">A theme in shades of calm blue</string>
-    <string name="theme_forest">Calm green</string>
-    <string name="theme_forest_desc">A theme in shades of calm green</string>
     <string name="admin_heading">Admin board</string>
     <string name="admin_open">Admin board: teacher requests and students</string>
     <string name="admin_note">Note: deleting a student wipes their data and results from the database only, and does not delete their sign-in account. A student appears in this list after opening the app in this version.</string>
