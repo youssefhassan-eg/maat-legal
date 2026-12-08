@@ -1071,7 +1071,7 @@
     <string name="code_not_found">this code does not exist</string>
     <string name="code_reserved">this code is not for the signed-in account, so it cannot be taken by it</string>
     <string name="code_refused">the service refused the request</string>
-    <string name="code_shape">The code's shape is wrong: 14 digits then the word student, teacher or graduate</string>
+    <string name="code_shape">The code\'s shape is wrong: 14 digits then the word student, teacher or graduate</string>
     <string name="drawer_code">Account code</string>
     <string name="admin_codes_heading">Codes</string>
     <string name="admin_codes_count">Codes not used yet: %1$s student, %2$s graduate, %3$s teacher.</string>
