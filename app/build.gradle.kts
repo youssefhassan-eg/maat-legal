@@ -36,6 +36,19 @@ android {
         // shipped with the app.
         buildConfigField("String", "MAAT_APP_CHECK_DEBUG_TOKEN", "\"\"")
 
+        // عنوان خدمة المساعد: بيتقرا من خاصية بناء (-PMAAT_ASSISTANT_ENDPOINT) أو من متغير بيئة بنفس
+        // الاسم وقت البناء، ومفيش عنوان مكتوب في الكود. العنوان مش سر، فبيتشحن في نسخة الإصدار كمان؛
+        // والبناء اللي مابيمررش القيمة بيطلع من غير عنوان، والشاشة بتقول كده بدل ما تبعت لمكان غلط.
+        // The assistant service address: read from a build property (-PMAAT_ASSISTANT_ENDPOINT) or an
+        // environment variable of the same name at build time; no address is written in the code. The
+        // address is not a secret, so a release build carries it too; a build that passes nothing gets
+        // no address, and the screen says so instead of sending somewhere wrong.
+        buildConfigField(
+            "String",
+            "MAAT_ASSISTANT_ENDPOINT",
+            "\"${project.findProperty("MAAT_ASSISTANT_ENDPOINT") ?: System.getenv("MAAT_ASSISTANT_ENDPOINT") ?: ""}\""
+        )
+
         ndk {
             // Both phone ABIs: a family member's device is 32-bit, so armeabi-v7a must ship.
             // x86/x86_64 are dropped (~57 MB unpacked); no phone uses them.

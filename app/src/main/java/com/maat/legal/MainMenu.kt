@@ -77,6 +77,13 @@ internal fun MainActivity.buildMenu() {
     rows += MenuRow(getString(R.string.qbank_title), R.drawable.ic_search) {
         requireAccount { startActivity(Intent(this, com.maat.legal.ui.QbankActivity::class.java)) }
     }
+    // المساعد: سؤال في القانون والنموذج بيرد، والرد بيتقري على الشاشة. محتاج حساب لأن الطلب
+    // بيتحقق بتوكن Firebase، والزر بيفتح شاشة الدخول لو مفيش حساب.
+    // The assistant: a legal question answered by the model, read on its screen. It needs an account
+    // because the request is checked with a Firebase token, and the row opens sign-in when there is none.
+    rows += MenuRow(getString(R.string.assistant_title), R.drawable.ic_help) {
+        requireAccount { startActivity(Intent(this, com.maat.legal.ui.AssistantActivity::class.java)) }
+    }
     rows += MenuRow(getString(R.string.wtd_button), R.drawable.ic_help) {
         startActivity(Intent(this, com.maat.legal.ui.WhatToDoActivity::class.java))
     }
