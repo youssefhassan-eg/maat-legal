@@ -16,6 +16,9 @@ permissions:
   # النشر محتاج كتابة على contents: التوكن الافتراضي للمستودع للقراءة بس، فخطوة الرفع كانت بتفشل.
   # Publishing needs contents write: the repository's default token is read-only, so the upload step failed.
   contents: write
+  # Codecov بياخد التوكن بتاعه من OIDC بتاع GitHub، فمفيش سرّ جديد في المستودع.
+  # Codecov takes its token from GitHub's OIDC, so no new secret is stored in the repository.
+  id-token: write
 
 jobs:
   build:
@@ -139,10 +142,32 @@ jobs:
           path: app/lint-baseline.xml
           if-no-files-found: ignore
 
+      # التغطية بتتقاس في نفس التشغيل: jacocoTestReport بيعتمد على testDebugUnitTest، فالاستدعاء
+      # الواحد بيشغّل الاختبارات مرة واحدة وبعدها بيكتب التقرير — مش تشغيلين.
+      # Coverage is measured in the same run: jacocoTestReport depends on testDebugUnitTest, so one
+      # invocation runs the tests once and then writes the report - not two runs.
       - name: Unit tests
         env:
           ROBOLECTRIC_OFFLINE_DIR: ${{ runner.temp }}/robolectric
-        run: ./gradlew testDebugUnitTest -PMAAT_APP_CHECK_DEBUG_TOKEN="${{ secrets.MAAT_APP_CHECK_DEBUG_TOKEN }}" -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
+        run: ./gradlew testDebugUnitTest jacocoTestReport -Pmaat.coverage=true -PMAAT_APP_CHECK_DEBUG_TOKEN="${{ secrets.MAAT_APP_CHECK_DEBUG_TOKEN }}" -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
+
+      # التغطية بتروح لـCodecov. الريبو public، بس action v5 مش بيقبل رفع من غير توكن إلا بـOIDC
+      # (أو لو المؤسسة فعّلت الرفع من غير توكن من إعداداتها)، فبنستخدم use_oidc اللي محتاج id-token: write
+      # فوق. والخطوة عمرها ما تكسّر الـCI: لو Codecov وقع أو رجّع خطأ، التشغيل بيكمّل عادي.
+      # Coverage goes to Codecov. The repo is public, but action v5 does not take a tokenless upload
+      # without OIDC (or the organization turning on tokenless uploads in its settings), so use_oidc is
+      # set and needs id-token: write above. The step never breaks CI: if Codecov is down or answers
+      # with an error, the run carries on.
+      - name: Upload coverage to Codecov
+        if: always()
+        continue-on-error: true
+        uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac  # v5.5.5
+        with:
+          files: app/build/reports/jacoco/jacocoTestReport/jacocoTestReport.xml
+          use_oidc: true
+          fail_ci_if_error: false
+          handle_no_reports_found: true
+          verbose: true
 
       # التوكن بيروح لبناء الـdebug بس. bundleRelease بيتعمل من غير التوكن، عشان توكن ديبج
       # مايتوزعش أبدًا جوه حزمة إصدار. / The token goes to the debug build only; the release bundle
