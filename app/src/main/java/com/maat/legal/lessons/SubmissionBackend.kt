@@ -150,6 +150,48 @@ data class AccessCode(
         const val USED = "CODE_USED"
         /** الكود محجوز لحساب تاني. / The code is reserved for another account. */
         const val RESERVED = "CODE_RESERVED"
+        /** شكل الكود غلط: كلمة نوع مش من التلاتة. / The code's shape is wrong: a type word that is not one of the three. */
+        const val BAD_CODE = "CODE_SHAPE"
+
+        /**
+         * اللاحقة اللي في آخر الكود: student أو teacher أو graduate، وفاضية لو الكود أرقام بس.
+         * الحروف الكبيرة والصغيرة واحد، والمقارنة بترجّع الكلمة القياسية الصغيرة.
+         *
+         * The suffix at the end of a code: student, teacher or graduate, empty when the code is digits
+         * only. Capitals and small letters are the same, and the answer is the canonical small word.
+         */
+        fun suffixOf(code: String): String {
+            val c = code.trim()
+            return when {
+                c.endsWith(TYPE_TEACHER, ignoreCase = true) -> TYPE_TEACHER
+                c.endsWith(TYPE_GRADUATE, ignoreCase = true) -> TYPE_GRADUATE
+                c.endsWith(TYPE_STUDENT, ignoreCase = true) -> TYPE_STUDENT
+                else -> ""
+            }
+        }
+
+        /** الكود من غير لاحقته: الأربعتاشر رقم بس. / The code without its suffix: the fourteen digits alone. */
+        fun digitsOf(code: String): String {
+            val c = code.trim()
+            val suffix = suffixOf(c)
+            return if (suffix.isEmpty()) c else c.dropLast(suffix.length)
+        }
+
+        /**
+         * شكل الكود صح ولا لأ: أربعتاشر رقم وبعدهم كلمة من التلاتة، أو أربعتاشر رقم بس (كود قديم).
+         * أي كلمة تانية بترجّع false، فاللي بيتكتب بالغلط بيتقال له بدل ما يدور في السحابة على كود
+         * مش موجود.
+         *
+         * Whether the code's shape is right: fourteen digits then one of the three words, or fourteen
+         * digits alone (an old code). Any other word answers false, so a mistyped code is told so instead
+         * of searching the cloud for a code that does not exist.
+         */
+        fun shapeOk(code: String): Boolean {
+            val c = code.trim()
+            if (suffixOf(c).isEmpty() && c.length != 14) return false
+            val digits = digitsOf(c)
+            return digits.length == 14 && digits.all { it.isDigit() }
+        }
     }
 }
 

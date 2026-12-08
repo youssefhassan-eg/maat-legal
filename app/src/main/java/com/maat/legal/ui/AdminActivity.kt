@@ -397,9 +397,10 @@ class AdminActivity : BaseActivity() {
                     code.code
                 )
                 renderedLines["admin_code_${code.code}"] = one
-                // صاحب الكود في سطر منفصل بعنوانه: الكود ١٤ رقم بس، والبريد مش جزء منه.
-                // The code's owner on its own labelled line: the code is 14 digits only, and the
-                // address is not part of it.
+                // صاحب الكود في سطر منفصل بعنوانه: الكود أربعتاشر رقم وبعدهم كلمة نوعه، والبريد مش
+                // جزء منه.
+                // The code's owner on its own labelled line: the code is fourteen digits and then its type
+                // word, and the address is not part of it.
                 renderedLines["admin_code_owner_${code.code}"] =
                     getString(R.string.admin_code_owner, code.email)
                 val copy = AssignAction(
@@ -762,6 +763,7 @@ class AdminActivity : BaseActivity() {
                             answer(
                                 msg,
                                 if (code == AccessCode.NOT_FOUND) getString(R.string.admin_find_code_none, typed)
+                                else if (code == AccessCode.BAD_CODE) getString(R.string.admin_find_code_shape, typed)
                                 else getString(R.string.admin_action_failed, code)
                             )
                         }

@@ -26,11 +26,11 @@ import org.robolectric.annotation.Config
 
 /**
  * شاشة كود الحساب: الكود الصالح بيثبت الحساب ويسجّل نوعه، والمستعمل والمش موجود بيترفضوا بكودهم،
- * والكود المولَّد من غير حروف بتتلغبط في النطق.
+ * والكود المولَّد أربعتاشر رقم وبعدهم كلمة نوعه ملزوقة.
  *
  * The account-code screen: a valid code verifies the account and records its type, a used one and a
- * missing one are refused with their codes, and a generated code carries no characters that are
- * confusing to hear.
+ * missing one are refused with their codes, and a generated code is fourteen digits with its type
+ * word glued on.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "ar-rEG-w360dp-h800dp-xxhdpi")
@@ -119,8 +119,13 @@ class AccessCodeTest {
         val made = (1..50).map { backend.newCode("جامعة القاهرة") }
         val thisYear = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)
         made.forEach { code ->
-            assertEquals("fourteen characters: " + code, 14, code.length)
-            assertTrue("digits only: " + code, code.all { it in '0'..'9' })
+            // الأربعتاشر رقم، وبعدهم كلمة النوع ملزوقة: student للطالب.
+            // Fourteen digits, then the type word glued on: student for a student.
+            val digits = AccessCode.digitsOf(code)
+            assertEquals("fourteen digits before the word: " + code, 14, digits.length)
+            assertTrue("digits only before the word: " + code, digits.all { it in '0'..'9' })
+            assertTrue("it ends with the word student: " + code, code.endsWith(AccessCode.TYPE_STUDENT))
+            assertEquals("and the word is not part of the digits: " + code, AccessCode.TYPE_STUDENT, AccessCode.suffixOf(code))
             assertTrue("it opens with Cairo's code: " + code, code.startsWith("102"))
             // الأربعة اللي بعدهم سنة الإصدار: رقم سنة صحيح، وهو السنة اللي اتولد فيها الكود.
             // The next four are the issue year: a real year, and the year the code was made in.
@@ -140,7 +145,8 @@ class AccessCodeTest {
         // The year that is passed is written in its place, not the clock's year.
         val fixed = backend.newCode("جامعة القاهرة", 2026)
         assertEquals("the year goes right after the university: " + fixed, "2026", fixed.substring(3, 7))
-        assertEquals("and the whole shape is fixed: " + fixed, 14, fixed.length)
+        assertEquals("and the whole shape is fixed: " + fixed, 14, AccessCode.digitsOf(fixed).length)
+        assertTrue("with the word student at the end: " + fixed, fixed.endsWith(AccessCode.TYPE_STUDENT))
     }
 
     @Test
@@ -168,8 +174,13 @@ class AccessCodeTest {
         val made = (1..50).map { backend.newTeacherCode() }
         val thisYear = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)
         made.forEach { code ->
-            assertEquals("fourteen characters: " + code, 14, code.length)
-            assertTrue("digits only: " + code, code.all { it in '0'..'9' })
+            // نفس الشكل، وبعد الأربعتاشر رقم كلمة teacher.
+            // The same shape, and after the fourteen digits the word teacher.
+            val digits = AccessCode.digitsOf(code)
+            assertEquals("fourteen digits before the word: " + code, 14, digits.length)
+            assertTrue("digits only before the word: " + code, digits.all { it in '0'..'9' })
+            assertTrue("it ends with the word teacher: " + code, code.endsWith(AccessCode.TYPE_TEACHER))
+            assertEquals("and its type is read from that word: " + code, AccessCode.TYPE_TEACHER, AccessCode.suffixOf(code))
             assertTrue("it opens with the teacher prefix: " + code, code.startsWith(AccessCode.TEACHER_PREFIX))
             assertEquals("the issue year right after the prefix: " + code, thisYear, code.substring(3, 7).toInt())
             assertFalse("no separators: " + code, code.any { it == '-' || it == ' ' || it == '@' })
@@ -181,6 +192,110 @@ class AccessCodeTest {
         // والسنة اللي بتتبعت بتتكتب في مكانها، زي كود الطالب بالظبط.
         // The year that is passed is written in its place, exactly as in a student code.
         assertEquals("the year goes right after the prefix", "2026", backend.newTeacherCode(2026).substring(3, 7))
+    }
+
+    @Test
+    fun aStudentCodeEndsWithTheWordStudent() {
+        // كود الطالب: أربعتاشر رقم وبعدهم كلمة student ملزوقة، من غير شرطة ولا مسافة.
+        // A student code: fourteen digits then the word student glued on, with no dash and no space.
+        val backend = FirebaseSubmissionBackend()
+        val code = backend.newCode("جامعة القاهرة", 2026)
+        assertTrue("أربعتاشر رقم وبعدهم student: " + code, code.endsWith(AccessCode.TYPE_STUDENT))
+        assertEquals("والأرقام أربعتاشر: " + code, 14, AccessCode.digitsOf(code).length)
+        assertTrue("أرقام بس قبل الكلمة: " + code, AccessCode.digitsOf(code).all { it in '0'..'9' })
+        assertEquals("والنوع بيتقري من اللاحقة: " + code, AccessCode.TYPE_STUDENT, AccessCode.suffixOf(code))
+        assertFalse("مفيش فاصل بينهم: " + code, code.contains("-") || code.contains(" "))
+        assertEquals("والكود كله هو المفتاح زي ما هو: " + code, code, backend.cleanCode(code))
+    }
+
+    @Test
+    fun aTeacherCodeEndsWithTheWordTeacher() {
+        // كود المدرّس: نفس الأربعتاشر رقم ببادئة ٦٠٠، وبعدهم كلمة teacher.
+        // A teacher code: the same fourteen digits with the 600 prefix, then the word teacher.
+        val backend = FirebaseSubmissionBackend()
+        val code = backend.newTeacherCode(2026)
+        assertTrue("وبعده teacher: " + code, code.endsWith(AccessCode.TYPE_TEACHER))
+        assertTrue("وبادئته ٦٠٠: " + code, code.startsWith(AccessCode.TEACHER_PREFIX))
+        assertEquals("والأرقام أربعتاشر: " + code, 14, AccessCode.digitsOf(code).length)
+        assertEquals("والنوع من اللاحقة: " + code, AccessCode.TYPE_TEACHER, AccessCode.suffixOf(code))
+        assertFalse("مفيش فاصل: " + code, code.contains("-") || code.contains(" "))
+    }
+
+    @Test
+    fun theCodeTypeIsReadFromTheSuffixFirstAndFromTheFieldSecond() {
+        // النوع بيتقري من لاحقة الكود الأول، وحقل codeType هو الاحتياطي للأكواد القديمة اللي أرقام بس.
+        // The type is read from the code's suffix first, and the codeType field is the fallback for old
+        // codes that are digits only.
+        val backend = FirebaseSubmissionBackend()
+        val digits = backend.digitsFor("جامعة القاهرة", 2026, java.util.Random(7))
+        assertEquals("وكود الخريج بآخر graduate", AccessCode.TYPE_GRADUATE, AccessCode.suffixOf(backend.newGraduateCode("", 2026)))
+        Accounts.store(ctx, me, AccountState(
+            suspended = false, approvedTeacher = false, requestStatus = null,
+            codeType = AccessCode.TYPE_STUDENT, code = digits + AccessCode.TYPE_TEACHER
+        ))
+        assertEquals("اللاحقة هي اللي بتحكي، مش الحقل", AccessCode.TYPE_TEACHER, Accounts.codeType(ctx, me.uid))
+        assertEquals("والحروف الكبيرة زي الصغيرة", AccessCode.TYPE_TEACHER, AccessCode.suffixOf(digits + "TEACHER"))
+        Accounts.store(ctx, me, AccountState(
+            suspended = false, approvedTeacher = false, requestStatus = null,
+            codeType = AccessCode.TYPE_GRADUATE, code = "10020265103666"
+        ))
+        assertEquals("وكود قديم أرقام بس: النوع من الحقل", AccessCode.TYPE_GRADUATE, Accounts.codeType(ctx, me.uid))
+    }
+
+    @Test
+    fun anOldFourteenDigitCodeIsStillAccepted() {
+        // الكود القديم اللي أرقام بس لسه بيتقبل زي ما هو، ومش محتاج يتعاد.
+        // An old code that is digits only is still accepted the way it is, and does not need reissuing.
+        assertTrue("كود قديم أربعتاشر رقم", AccessCode.shapeOk("10020265103666"))
+        assertEquals("ومفيش لاحقة عليه", "", AccessCode.suffixOf("10020265103666"))
+        assertEquals("والأرقام هي الكود كله", "10020265103666", AccessCode.digitsOf("10020265103666"))
+        assertFalse("وناقص رقم مش كود", AccessCode.shapeOk("1002026510366"))
+        assertFalse("وزيادة رقم مش كود", AccessCode.shapeOk("100202651036661"))
+    }
+
+    @Test
+    fun aCodeWithAWordThatIsNotOneOfTheThreeIsRefused() {
+        // التلاتة بس اللي بيتقبلوا في آخر الكود، وأي كلمة تانية بترجع بكود الشكل بدل ما تدور في السحابة.
+        // Only the three are accepted at the end of a code, and any other word comes back with the
+        // shape's code instead of searching the cloud.
+        val backend = FirebaseSubmissionBackend()
+        val digits = backend.digitsFor("جامعة القاهرة", 2026, java.util.Random(7))
+        assertTrue("student", AccessCode.shapeOk(digits + AccessCode.TYPE_STUDENT))
+        assertTrue("teacher", AccessCode.shapeOk(digits + AccessCode.TYPE_TEACHER))
+        assertTrue("graduate", AccessCode.shapeOk(digits + AccessCode.TYPE_GRADUATE))
+        assertFalse("كلمة غلط", AccessCode.shapeOk(digits + "teachr"))
+        assertFalse("كلمة غريبة", AccessCode.shapeOk(digits + "xyz"))
+        assertFalse("كلمة ملزوقة بحاجة", AccessCode.shapeOk(digits + "student1"))
+        assertFalse("ومسافة جوه", AccessCode.shapeOk(digits + " student1"))
+        assertEquals("والمفتاح بيرجع لشكله القياسي: حروف كبيرة", digits + AccessCode.TYPE_STUDENT, backend.cleanCode(digits + "STUDENT"))
+        assertEquals("ومسافة في النص", digits + AccessCode.TYPE_TEACHER, backend.cleanCode(digits + " TEACHER"))
+    }
+
+    @Test
+    fun aCodeTypedWithTheDigitsAloneStillFindsItsFullShape() {
+        // اللي بيسمع الكود أو بيكتبه على موبايل ممكن يفوّت الكلمة: الشكل الكامل بيتجرب الأول، وبعده
+        // الأربعتاشر رقم بالتلاتة أشكال، وأول واحد بيلاقي مستنده هو اللي بيمشي.
+        // Someone who hears the code or types it on a phone may drop the word: the full shape is tried
+        // first, then the fourteen digits in the three forms, and the first one with a document wins.
+        val backend = FirebaseSubmissionBackend()
+        val digits = backend.digitsFor("جامعة القاهرة", 2026, java.util.Random(7))
+        assertEquals(
+            "الرقم لوحده: هو الأول، وبعده التلاتة أشكال",
+            listOf(digits, digits + "student", digits + "teacher", digits + "graduate"),
+            backend.codeCandidates(digits)
+        )
+        assertEquals(
+            "والشكل الكامل بيتجرب الأول لوحده",
+            listOf(digits + "teacher"),
+            backend.codeCandidates(digits + "teacher")
+        )
+        assertEquals(
+            "والحروف الكبيرة بترجع للصيغة القياسية",
+            listOf(digits + "student"),
+            backend.codeCandidates(digits + "STUDENT")
+        )
+        assertNull("والشكل الغلط مالوش أشكال", backend.codeCandidates(digits + "teachr"))
+        assertEquals("والفاضي فاضي", emptyList<String>(), backend.codeCandidates("  "))
     }
 
     @Test
