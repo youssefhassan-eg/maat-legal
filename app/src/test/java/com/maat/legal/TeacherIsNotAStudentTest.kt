@@ -77,6 +77,14 @@ class TeacherIsNotAStudentTest {
         fake = TeacherFake(me)
         SubmissionService.backend = fake
         fake.verified = true
+        // مستند الحساب اللي بيرجع من السحابة معلم معتمد، زي الكاش: الرئيسية بتعمل Accounts.sync عند
+        // الفتح وبتكتب الدور من المستند، فلو المستند قال غير كده الدور بيتمسح من الكاش.
+        // The account document that comes back from the cloud is an approved teacher, the same as the
+        // cache: the main screen runs Accounts.sync at open and writes the role from the document, so a
+        // document that said otherwise would wipe the role out of the cache.
+        fake.accountState = AccountState(
+            suspended = false, approvedTeacher = true, requestStatus = "approved", verified = true
+        )
         // الكاش زي ما بيتكتب وقت تسجيل الدخول: حساب معلم معتمد، ومستنده موثّق.
         // The cache the way sign-in writes it: an approved teacher account, verified document.
         Accounts.store(

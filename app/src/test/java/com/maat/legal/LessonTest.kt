@@ -270,12 +270,24 @@ class LessonTest {
     /** سطر في قايمة التطبيق زي ما قارئ الشاشة بيقراه. / A row in the app's menu as the screen reader reads it. */
     private fun hasDrawerRow(label: String): Boolean {
         val a = Robolectric.buildActivity(com.maat.legal.MainActivity::class.java).setup().get()
-        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        // القايمة بتتبني تاني لما قراءة الدور ترجع من السحابة، فبنستنى الشغل ده قبل ما نقراها.
+        // The menu is rebuilt when the role read comes back from the cloud, so that work is waited for
+        // before the rows are read.
+        settle(600)
         val box = a.findViewById<android.view.ViewGroup>(R.id.drawerItems)
         for (i in 0 until box.childCount) {
             if (box.getChildAt(i).contentDescription?.toString()?.startsWith(label) == true) return true
         }
         return false
+    }
+
+    /** بينطر الشغل اللي بيرجع من الشبكة على الخيط الرئيسي. / Waits for the work that comes back off the network on the main thread. */
+    private fun settle(ms: Long) {
+        val end = System.currentTimeMillis() + ms
+        while (System.currentTimeMillis() < end) {
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            Thread.sleep(20)
+        }
     }
 
     private fun <T : View> LessonActivity.v(tag: String): T =window.decorView.findViewWithTag<T>(tag)
@@ -699,11 +711,19 @@ assertFalse(t.contains("الإجابة الصحيحة")); assertFalse(t.contains
             androidx.test.core.app.ApplicationProvider.getApplicationContext(),
             fake.user!!, com.maat.legal.lessons.AccountState(false, false, null, true)
         )
+        // الرئيسية بتقرا مستند الحساب عند الفتح (Accounts.sync) وبتكتب الدور منه، فالمستند اللي
+        // بيرجع من الطقم لازم يقول معلم كمان، مش الكاش بس.
+        // The main screen reads the account document at open (Accounts.sync) and writes the role from it,
+        // so the document the fake returns has to say teacher too, not the cache alone.
+        fake.accountState = com.maat.legal.lessons.AccountState(
+            suspended = false, approvedTeacher = true, requestStatus = "approved"
+        )
         // الاختبارات اتقفلت على حساب المدرّس، فباب لوحة المتابعة بقى سطر القايمة مش زرار جوه الامتحان.
         // Exams are closed to a teacher's account now, so the dashboard's door is the app's menu row and
         // not a button inside the exam.
         assertTrue("المدرّس بيشوف لوحة المتابعة", hasDrawerRow(ctx.getString(R.string.drawer_teacher_panel)))
         fake.user = me
+        fake.accountState = com.maat.legal.lessons.AccountState(false, false, null)
         com.maat.legal.lessons.Accounts.store(
             androidx.test.core.app.ApplicationProvider.getApplicationContext(),
             fake.user!!, com.maat.legal.lessons.AccountState(false, false, null)
