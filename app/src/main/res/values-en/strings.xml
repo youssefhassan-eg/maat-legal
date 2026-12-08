@@ -1083,7 +1083,6 @@
     <string name="admin_gen_working">Generating...</string>
     <string name="admin_gen_done">%1$s codes were generated.</string>
     <string name="admin_gen_failed">The action failed (code: %1$s).</string>
-    <string name="admin_pick_university">The student code\'s university</string>
     <string name="admin_pick_cancel">Cancel</string>
     <string name="admin_backfill">Mark existing accounts verified</string>
     <string name="admin_backfill_desc">Marks every account that predates the code system as verified, with no code</string>
