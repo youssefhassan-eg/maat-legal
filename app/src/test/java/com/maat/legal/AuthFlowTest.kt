@@ -317,7 +317,9 @@ class AuthFlowTest {
         press("auth_google")
         assertFalse("فشل جوجل ميفتحش التطبيق", entered)
         assertNotNull("الشاشة زي ما هي", view("auth_login_button"))
-        assertTrue("السبب الحقيقي مكتوب: " + message(), message().contains("RuntimeException"))
+        // القوس بياخد كود ثابت قصير مش اسم النوع الخام، والسبب لسه مكتوب على السطر.
+        // The bracket takes a short fixed code, not the raw type name, and the reason is still on the line.
+        assertTrue("السبب الحقيقي مكتوب: " + message(), message().contains(com.maat.legal.ui.AuthMessages.UNKNOWN))
         assertTrue("وبيقول إن الدخول بجوجل تعذر: " + message(), message().contains("تعذر الدخول بجوجل"))
     }
 

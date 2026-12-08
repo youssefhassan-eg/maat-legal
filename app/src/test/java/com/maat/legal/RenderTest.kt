@@ -222,10 +222,32 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
         val fb = FakeBackend()
         com.maat.legal.lessons.SubmissionService.backend = fb
 
-        // 1. First launch with no account and a working connection: the sign-in dialog the app requires.
+        // 1. First launch with no account: the app opens as a guest. The encyclopedia, the notes and the
+        //    saved list open with no sign-in window, and the window comes up only for a protected tab.
         com.maat.legal.lessons.SubmissionService.onlineOverride = true
         val first = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         settle(2500)
+        org.junit.Assert.assertNull("مفيش نافذة دخول عند الفتح", authWindow())
+        openMenuTab(first, "الأقسام")
+        settle(600)
+        org.junit.Assert.assertFalse("الموسوعة بتفتح للزائر",
+            first.supportFragmentManager.findFragmentByTag("search")!!.isHidden)
+        org.junit.Assert.assertNull("من غير نافذة دخول", authWindow())
+        openMenuTab(first, "منشئ المذكرات")
+        settle(600)
+        org.junit.Assert.assertFalse("الملاحظات بتفتح للزائر",
+            first.supportFragmentManager.findFragmentByTag("memo")!!.isHidden)
+        org.junit.Assert.assertNull("من غير نافذة دخول", authWindow())
+        openMenuTab(first, "المحفوظات")
+        settle(600)
+        org.junit.Assert.assertFalse("المحفوظات بتفتح للزائر",
+            first.supportFragmentManager.findFragmentByTag("favorites")!!.isHidden)
+        org.junit.Assert.assertNull("من غير نافذة دخول", authWindow())
+        // والحاجة المحمية هي اللي بتفتح النافذة المشتركة.
+        // And the protected tab is what brings the shared window up.
+        openMenuTab(first, "اللغة القانونية")
+        settle(600)
+        org.junit.Assert.assertNotNull("تاب الدروس بيفتح نافذة الدخول", authWindow())
         val dlg = org.robolectric.shadows.ShadowDialog.getLatestDialog()
         org.junit.Assert.assertTrue("sign-in dialog", dlg != null && dlg.isShowing)
         val decor = dlg.window!!.decorView
@@ -425,6 +447,11 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
         settle(300)
         assertShot(a, "exam_summary_full", true)
     }
+
+    /** نافذة الدخول المشتركة لو مفتوحة، أو null. / The shared sign-in window when it is up, or null. */
+    private fun authWindow(): View? =
+        org.robolectric.shadows.ShadowDialog.getLatestDialog()?.window?.decorView
+            ?.findViewWithTag<View>("auth_login_button")
 
     /** The menu row with this label, as the screen builds it. */
     private fun menuHas(a: android.app.Activity, label: String): Boolean {
