@@ -97,8 +97,14 @@ class ContactsFake(user: SignedInUser?) : FakeBackend(user) {
         done(Result.success(Unit))
     }
 
+    /** الكلية والجامعة اللي اتنشر بيهم الكارت. / The faculty and the university the card went up with. */
+    val publishedFaculty = ArrayList<String>()
+    val publishedUniversity = ArrayList<String>()
+
     override fun publishDirectoryCard(user: SignedInUser, faculty: String, university: String, done: (Result<Unit>) -> Unit) {
         published.add(user.uid)
+        publishedFaculty.add(faculty)
+        publishedUniversity.add(university)
         done(Result.success(Unit))
     }
 
@@ -211,6 +217,29 @@ class ContactsScreenTest {
         compose.onNodeWithTag("contact_search").performTextReplacement("سارة")
         assertTrue("a friend is not a search result", compose.activity.uiState.results.isEmpty())
         compose.onNodeWithTag("contact_empty").assertExists()
+    }
+
+    @Test fun theTeacherCardCarriesTheAccountsPlaceNotTheDevices() {
+        // كارت المعلم بيتنشر بمكان الدراسة اللي على مستند حسابه في السحابة، مش اللي على مخزن الجهاز
+        // اللي ممكن يكون فيه مكان حساب تاني.
+        // The teacher's card is published with the study place on the account document in the cloud,
+        // not the one in the device store, which may hold another account's place.
+        ctx.getSharedPreferences("maat_account", Context.MODE_PRIVATE).edit()
+            .putBoolean("teacher_s@example.com", true).commit()
+        ctx.getSharedPreferences("maat_user_settings", Context.MODE_PRIVATE).edit()
+            .putString("governorate", "القاهرة")
+            .putString("university", "جامعة عين شمس")
+            .putString("faculty", "كلية الحقوق")
+            .commit()
+        fake.accountState = com.maat.legal.lessons.AccountState(
+            suspended = false, approvedTeacher = false, requestStatus = null, admin = false,
+            gender = "male", name = "منى", email = "s@example.com", birthdate = "", blind = "",
+            governorate = "الجيزة", university = "جامعة القاهرة", faculty = "كلية الحقوق"
+        )
+        compose.activityRule.scenario.recreate()
+        assertEquals("الكارت اتنشر", listOf("s1"), fake.published)
+        assertEquals("الجامعة من المستند", listOf("جامعة القاهرة"), fake.publishedUniversity)
+        assertEquals("والكلية من المستند", listOf("كلية الحقوق"), fake.publishedFaculty)
     }
 
     @Test fun theTeacherCardGoesUpOnOpenAndComesDownFromTheSwitch() {

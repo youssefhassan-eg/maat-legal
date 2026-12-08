@@ -58,6 +58,11 @@ object Accounts {
     fun codeType(c: Context, uid: String?): String =
         if (uid == null) "" else prefs(c).getString("code_type_$uid", "").orEmpty()
 
+    /** الجامعة اللي على مستند الحساب من آخر قراءة، وفاضية لو مفيش. */
+    /** The university on the account document as last read, empty when none. */
+    fun university(c: Context, uid: String?): String =
+        if (uid == null) "" else prefs(c).getString("university_$uid", "").orEmpty()
+
     /** الكود المحفوظ على الحساب، وفاضي لو مفيش. / The code stored on the account, empty when none. */
     fun code(c: Context, uid: String?): String =
         if (uid == null) "" else prefs(c).getString("code_$uid", "").orEmpty()
@@ -110,6 +115,12 @@ object Accounts {
                     // The last known gender, so the text layer works before the account loads.
                     putString("gender_last", s.gender)
                 }
+                // الجامعة بتتكتب بس لما المستند فيها قيمة، عشان مستند قديم ناقص مايمسحش آخر جامعة
+                // معروفة. والمفتاح لكل حساب لوحده، فحساب مابيقراش جامعة حساب تاني.
+                // The university is written only when the document carries one, so an old document
+                // missing it never wipes the last known university. The key is per account, so no
+                // account reads another account's university.
+                if (s.university.isNotEmpty()) putString("university_${user.uid}", s.university)
             }
             .apply { if (s.requestStatus == null) remove("request_${user.uid}") else putString("request_${user.uid}", s.requestStatus) }
             .apply()

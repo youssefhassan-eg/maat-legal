@@ -7,7 +7,6 @@ import android.widget.ScrollView
 import android.widget.TextView
 import com.maat.legal.R
 import com.maat.legal.data.Governorates
-import com.maat.legal.data.SettingsStore
 import com.maat.legal.data.Universities
 import com.maat.legal.lessons.AccountState
 import com.maat.legal.lessons.SignedInUser
@@ -62,9 +61,9 @@ class EditProfileActivity : BaseActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(8), dp(20), dp(24))
         }
-        val local = SettingsStore.load(this)
-        governorate = local.governorate
-        university = local.university
+        // مكان الدراسة بيبدأ فاضي وبيتملا من مستند الحساب في fill؛ مفيش قراءة من مخزن الجهاز.
+        // The study place starts empty and is filled from the account document in fill; nothing is
+        // read from the device store.
 
         val intro = TextView(this).apply {
             text = getString(R.string.profile_edit_intro)
@@ -187,12 +186,6 @@ class EditProfileActivity : BaseActivity() {
                         if (bad != null) {
                             say(AuthMessages.describe(this, bad))
                         } else {
-                            SettingsStore.saveLocal(
-                                this,
-                                SettingsStore.load(this).copy(
-                                    governorate = governorate, university = university, faculty = faculty
-                                )
-                            )
                             AccessibilityHelper.announce(this, getString(R.string.edit_saved))
                             finish()
                         }

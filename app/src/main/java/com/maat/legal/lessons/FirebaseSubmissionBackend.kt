@@ -298,6 +298,7 @@ d.collection(SubmissionPayload.COLLECTION).document(SubmissionPayload.docId(user
                 val verified = u.result?.getBoolean("verified") ?: true
                 val codeType = u.result?.getString("codeType").orEmpty()
                 val code = u.result?.getString("code").orEmpty()
+                val faculty = u.result?.getString("faculty").orEmpty()
 
 d.collection("teachers").document(user.email.lowercase()).get().addOnCompleteListener { t ->
                     val approved = t.isSuccessful && t.result?.exists() == true
@@ -308,7 +309,7 @@ d.collection("teacherRequests").document(user.uid).get().addOnCompleteListener {
                         // The permission document: read quietly; when it is absent the role is not admin.
                         d.collection("roles").document(user.uid).get().addOnCompleteListener { ro ->
                             val isAdmin = ro.isSuccessful && adminRoleOf(ro.result?.data)
-                            done(Result.success(AccountState(suspended, approved, status, isAdmin, gender, name, email, birthdate, blind, governorate, university, verified, codeType, code)))
+                            done(Result.success(AccountState(suspended, approved, status, isAdmin, gender, name, email, birthdate, blind, governorate, university, verified, codeType, code, faculty)))
                         }
                     }
                 }

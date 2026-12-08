@@ -15,7 +15,6 @@ import androidx.appcompat.app.AppCompatActivity
 import com.maat.legal.R
 import com.maat.legal.data.Governorates
 import com.maat.legal.util.Autofill
-import com.maat.legal.data.SettingsStore
 import com.maat.legal.data.Universities
 import com.maat.legal.lessons.SignedInUser
 import com.maat.legal.lessons.SubmissionService
@@ -298,17 +297,6 @@ object AuthRegisterPrompt {
                                         if (fail != null) {
                                             AuthPrompt.say(activity, msg, AuthMessages.describe(activity, fail))
                                         } else {
-                                            // ونفس القيم على الجهاز، عشان الدليل وملف الطالب يقرأوها.
-                                            // The same values on the device, so the directory and the
-                                            // student file read them.
-                                            SettingsStore.saveLocal(
-                                                activity,
-                                                SettingsStore.load(activity).copy(
-                                                    governorate = governorate,
-                                                    university = university,
-                                                    faculty = facultyFixed
-                                                )
-                                            )
                                             AuthPrompt.finish(activity, dlg, onSignedIn)
                                         }
                                     }
@@ -451,17 +439,6 @@ object AuthRegisterPrompt {
                             if (fail != null) {
                                 AuthPrompt.say(activity, msg, AuthMessages.describe(activity, fail))
                             } else {
-                                // ونفس القيم على الجهاز، عشان الدليل وملف الطالب يقرأوها.
-                                // The same values on the device, so the directory and the student file
-                                // read them.
-                                SettingsStore.saveLocal(
-                                    activity,
-                                    SettingsStore.load(activity).copy(
-                                        governorate = governorate,
-                                        university = university,
-                                        faculty = facultyFixed
-                                    )
-                                )
                                 AuthPrompt.finish(activity, dlg, onSignedIn)
                             }
                         }

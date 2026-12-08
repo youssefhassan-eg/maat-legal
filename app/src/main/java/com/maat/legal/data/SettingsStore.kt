@@ -33,38 +33,19 @@ object SettingsStore {
         val p = prefs(c)
         return UserSettings(
             language = p.getString(K_LANGUAGE, UserSettings.AR) ?: UserSettings.AR,
-            governorate = p.getString(K_GOVERNORATE, "") ?: "",
-            university = p.getString(K_UNIVERSITY, "") ?: "",
-            faculty = p.getString(K_FACULTY, "") ?: "",
+            // مكان الدراسة مابيتقراش من مخزن الجهاز خالص: مصدره مستند الحساب في فايربيز، واللي
+            // على الجهاز (لو فيه) بيبقى بتاع حساب تاني ومابيدخلش الشاشة.
+            // The study place is never read from the device store: its source is the account document
+            // in Firebase, and what the device holds belongs to another account.
+            governorate = "",
+            university = "",
+            faculty = "",
             themeKey = p.getString(K_THEME, ThemeManager.themeKey(c)) ?:ThemeManager.themeKey(c),
             appTheme = p.getString(K_APP_THEME, ThemeManager.mode(c)) ?: ThemeManager.mode(c),
             fontStep = p.getInt(K_FONT_STEP, ThemeManager.fontStep(c)),
             fontFamily = p.getString(K_FONT_FAMILY, UserSettings.FONT_DEFAULT) ?:UserSettings.FONT_DEFAULT,
             fontWeight = p.getString(K_FONT_WEIGHT, UserSettings.WEIGHT_NORMAL) ?:UserSettings.WEIGHT_NORMAL
         )
-    }
-
-    /**
-     * بيحفظ محليًا وبيمشي على طول. اللي بيقرا الشاشة بيلاقي الجديد في نفس اللحظة.
-     * Saves locally and returns at once; whatever reads the screen finds the new values immediately.
-     */
-    fun saveLocal(c: Context, s: UserSettings) {
-        prefs(c).edit()
-            .putString(K_LANGUAGE, s.language)
-            .putString(K_GOVERNORATE, s.governorate)
-            .putString(K_UNIVERSITY, s.university)
-            .putString(K_FACULTY, s.faculty)
-            .putString(K_THEME, s.themeKey)
-            .putString(K_APP_THEME, s.appTheme)
-            .putInt(K_FONT_STEP, s.fontStep)
-            .putString(K_FONT_FAMILY, s.fontFamily)
-            .putString(K_FONT_WEIGHT, s.fontWeight)
-            .apply()
-        // الشكل والخط ليهم مفاتيحهم القديمة، فبيتزامنوا معاهم بدل ما يبقوا نسختين مختلفتين.
-        // The look and the text size have their older keys, so they are mirrored rather than duplicated.
-        ThemeManager.setThemeKey(c, s.themeKey)
-        ThemeManager.setMode(c, s.appTheme)
-        ThemeManager.setFontStep(c, s.fontStep)
     }
 
     /**

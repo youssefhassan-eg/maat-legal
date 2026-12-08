@@ -205,6 +205,59 @@ class AuthFlowTest {
         )
     }
 
+    @Test fun theSignupPlaceStartsEmptyEvenWhenTheDeviceHoldsAnOldOne() {
+        // جهاز فيه محافظة وجامعة قديمة من حساب تاني: شاشة إنشاء الحساب بتبدأ فاضية، ومكان الدراسة
+        // بيتكتب على مستند الحساب بس، ومخزن الجهاز مااتلمسش.
+        // A device holding another account's old governorate and university: the sign-up screen starts
+        // empty, the study place goes on the account document only, and the device store is untouched.
+        ctx.getSharedPreferences("maat_user_settings", Context.MODE_PRIVATE).edit()
+            .putString("governorate", "القاهرة")
+            .putString("university", "جامعة عين شمس")
+            .commit()
+        fake.googleUser = SignedInUser("u-google", "g@example.com", "حساب جوجل")
+        fake.accountState = AccountState(false, false, null, false, "", "", "g@example.com", "", "")
+        openSignIn()
+        press("auth_google")
+        val prompt = latest()
+        assertEquals(
+            "المحافظة فاضية في الأول",
+            ctx.getString(R.string.auth_pick_governorate),
+            (viewIn(prompt, "auth_profile_governorate") as Button).text.toString()
+        )
+        assertEquals(
+            "والجامعة فاضية في الأول",
+            ctx.getString(R.string.auth_pick_university),
+            (viewIn(prompt, "auth_profile_university") as Button).text.toString()
+        )
+        (viewIn(prompt, "auth_male") as RadioButton).performClick()
+        pickBirthdate(2005, 10, 22)
+        (viewIn(prompt, "auth_blind") as RadioButton).performClick()
+        fun pick(tag: String, index: Int) {
+            (viewIn(prompt, tag) as Button).performClick()
+            val chooser = ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
+            chooser.listView.performItemClick(null, index, chooser.listView.getItemIdAtPosition(index))
+        }
+        pick("auth_profile_governorate", 0)
+        pick("auth_profile_university", 0)
+        (viewIn(prompt, "auth_profile_save") as Button).performClick()
+        assertTrue("الحساب اتفتح", entered)
+        assertEquals(
+            "مكان الدراسة اتكتب على مستند الحساب",
+            listOf(
+                com.maat.legal.data.Governorates.ALL[0],
+                com.maat.legal.data.Universities.GRADUATE,
+                ctx.getString(R.string.faculty_fixed)
+            ),
+            fake.savedPlace
+        )
+        assertEquals(
+            "ومخزن الجهاز فضل زي ما هو",
+            "جامعة عين شمس",
+            ctx.getSharedPreferences("maat_user_settings", Context.MODE_PRIVATE)
+                .getString("university", "")
+        )
+    }
+
     @Test fun aGoogleAccountWithAllItsDetailsEntersDirectly() {
         fake.accountState = AccountState(
             false, false, null, false, "male", "يوسف", "g@example.com", "2005-11-22", "blind",

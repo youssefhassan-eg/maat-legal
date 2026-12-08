@@ -111,14 +111,7 @@ class SettingsScreenTest {
         val fake = RecordingBackend(com.maat.legal.lessons.SignedInUser("u1", "s@example.com"), emptyMap())
         try {
             com.maat.legal.lessons.SubmissionService.backend = fake
-            SettingsStore.saveLocal(
-                rule.activity,
-                UserSettings(
-                    governorate = "القاهرة",
-                    university = "جامعة عين شمس",
-                    faculty = s(R.string.faculty_fixed)
-                )
-            )
+            putOldDevicePlace("القاهرة", "جامعة عين شمس", s(R.string.faculty_fixed))
             rule.onNodeWithText(s(R.string.settings_section_general)).performClick()
             rule.onNodeWithText(s(R.string.settings_save)).performScrollTo().performClick()
             rule.waitForIdle()
@@ -130,7 +123,7 @@ class SettingsScreenTest {
             assertEquals(
                 "قيم الجهاز القديمة مااتلمستش من الشاشة دي",
                 "جامعة عين شمس",
-                SettingsStore.load(rule.activity.applicationContext).university
+                devicePlace("university")
             )
         } finally {
             com.maat.legal.lessons.SubmissionService.backend = before
@@ -153,14 +146,7 @@ class SettingsScreenTest {
         val fake = RecordingBackend(com.maat.legal.lessons.SignedInUser("u1", "s@example.com"), cloud)
         try {
             com.maat.legal.lessons.SubmissionService.backend = fake
-            SettingsStore.saveLocal(
-                rule.activity,
-                UserSettings(
-                    governorate = "القاهرة",
-                    university = "جامعة عين شمس",
-                    faculty = s(R.string.faculty_fixed)
-                )
-            )
+            putOldDevicePlace("القاهرة", "جامعة عين شمس", s(R.string.faculty_fixed))
             rule.activityRule.scenario.recreate()
             rule.waitForIdle()
             rule.activityRule.scenario.onActivity { activity ->
@@ -178,7 +164,7 @@ class SettingsScreenTest {
             assertEquals(
                 "قيم الجهاز زي ما هي",
                 "جامعة عين شمس",
-                SettingsStore.load(rule.activity.applicationContext).university
+                devicePlace("university")
             )
             // والحفظ بعد كده مايغيّرش مكان الدراسة اللي الحساب شايفه ولا يكتبه.
             // And a save after that changes neither the place the account shows nor writes it.
@@ -221,6 +207,24 @@ class SettingsScreenTest {
         // إعدادات عامة مش هنا.
         rule.onNodeWithText(s(R.string.settings_governorate_heading)).assertDoesNotExist()
     }
+
+    /**
+     * بيحط مكان دراسة قديم على مخزن الجهاز، زي ما نسخة قديمة من التطبيق كانت بتسيبه.
+     * Puts an old study place in the device store, the way an older app version used to leave it.
+     */
+    private fun putOldDevicePlace(governorate: String, university: String, faculty: String) {
+        rule.activity.getSharedPreferences("maat_user_settings", android.content.Context.MODE_PRIVATE)
+            .edit()
+            .putString("governorate", governorate)
+            .putString("university", university)
+            .putString("faculty", faculty)
+            .commit()
+    }
+
+    /** القيمة اللي على مخزن الجهاز للمفتاح ده. / The value the device store holds for this key. */
+    private fun devicePlace(key: String): String =
+        rule.activity.getSharedPreferences("maat_user_settings", android.content.Context.MODE_PRIVATE)
+            .getString(key, "").orEmpty()
 
     /**
      * باك-إند بيسجّل اللي بيتكتب على مستند الحساب، وبيرجّع إعدادات سحابية جاهزة عند القراءة.
