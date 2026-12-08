@@ -264,6 +264,11 @@ class AdminActivity : BaseActivity() {
         // if it submitted before it became a teacher.
         val students = users.filter { it.uid != me && it.email.lowercase() !in teacherEmails }
             .sortedBy { it.email.lowercase() }
+        // المدرّسين: الحسابات اللي إيميلها في مستندات teachers. ليهم كود نوعه teacher، وبادئته ٦٠٠.
+        // The teachers: the accounts whose address is in the teachers documents. They get a code whose
+        // type is teacher and whose prefix is 600.
+        val teachers = users.filter { it.uid != me && it.email.lowercase() in teacherEmails }
+            .sortedBy { it.email.lowercase() }
         val studentIds = students.map { it.uid }.toSet()
         val subs = allSubs.filter { it.userId in studentIds }
         val tookExam = subs.filter { it.answers.isNotEmpty() }.map { it.userId }.toSet()
@@ -370,7 +375,8 @@ class AdminActivity : BaseActivity() {
             val line = getString(
                 R.string.admin_codes_count,
                 toArabicDigitsOf(unused.count { it.type == AccessCode.TYPE_STUDENT }),
-                toArabicDigitsOf(unused.count { it.type == AccessCode.TYPE_GRADUATE })
+                toArabicDigitsOf(unused.count { it.type == AccessCode.TYPE_GRADUATE }),
+                toArabicDigitsOf(unused.count { it.type == AccessCode.TYPE_TEACHER })
             )
             renderedLines["admin_codes_count"] = line
             codeLines += line
@@ -382,7 +388,14 @@ class AdminActivity : BaseActivity() {
             renderedLines["admin_codes_generated_count"] = head
             codeLines += head
             generated.forEach { code ->
-                val one = getString(R.string.admin_code_for, code.code)
+                // النوع بيتكتب بالإنجليزي جنب الرقم، مش «كود الطالب» على كل الأكود.
+                // The type is written in English next to the number, not "student code" on every code.
+                val labelRes = com.maat.legal.util.codeTypeLabelRes(code.type)
+                val one = getString(
+                    R.string.admin_code_for,
+                    if (labelRes != 0) getString(labelRes) else code.type,
+                    code.code
+                )
                 renderedLines["admin_code_${code.code}"] = one
                 // صاحب الكود في سطر منفصل بعنوانه: الكود ١٤ رقم بس، والبريد مش جزء منه.
                 // The code's owner on its own labelled line: the code is 14 digits only, and the
@@ -403,6 +416,7 @@ class AdminActivity : BaseActivity() {
                 R.string.admin_pick_students,
                 R.string.admin_gen_selected,
                 R.string.admin_pick_students_none,
+                R.string.admin_students_none,
                 { u -> (u.name.ifBlank { getString(R.string.admin_no_name) }) + " — " + u.email }
             ) { picked -> generateFor(picked) }
         }
@@ -417,10 +431,44 @@ class AdminActivity : BaseActivity() {
                 R.string.admin_verify_pick_title,
                 R.string.admin_verify_picked,
                 R.string.admin_verify_none,
+                R.string.admin_students_none,
                 { u -> verifyRowLabel(u) }
             ) { picked -> verifyStudents(picked) }
         }
         renderedActions["admin_verify_selected"] = verifySelected
+        // نفس الأداتين للمدرّسين: التوليد بيكتب كود نوعه teacher وبادئته ٦٠٠، والتوثيق بيكتب
+        // verified لوحده زي الطلاب. الاختيار من قايمة المدرّسين بس.
+        // The same two tools for teachers: generation writes a code whose type is teacher with the
+        // 600 prefix, and verification writes verified alone, the way it does for students. The
+        // picker lists teachers only.
+        val genTeachers = AssignAction(
+            getString(R.string.admin_gen_teachers),
+            getString(R.string.admin_gen_teachers_desc)
+        ) {
+            pickStudents(
+                teachers,
+                R.string.admin_pick_teachers,
+                R.string.admin_gen_selected,
+                R.string.admin_pick_teachers_none,
+                R.string.admin_teachers_none,
+                { u -> (u.name.ifBlank { getString(R.string.admin_no_name) }) + " — " + u.email }
+            ) { picked -> generateFor(picked, teacher = true) }
+        }
+        val verifyTeachers = AssignAction(
+            getString(R.string.admin_verify_teachers),
+            getString(R.string.admin_verify_teachers_desc)
+        ) {
+            pickStudents(
+                teachers,
+                R.string.admin_verify_pick_teachers,
+                R.string.admin_verify_picked,
+                R.string.admin_pick_teachers_none,
+                R.string.admin_teachers_none,
+                { u -> verifyRowLabel(u) }
+            ) { picked -> verifyStudents(picked) }
+        }
+        renderedActions["admin_gen_teachers"] = genTeachers
+        renderedActions["admin_verify_teachers"] = verifyTeachers
         val findCode = AssignAction(getString(R.string.admin_find_code), getString(R.string.admin_find_code_desc)) { askCode() }
         val backfill = AssignAction(getString(R.string.admin_backfill), getString(R.string.admin_backfill_desc)) { backfillVerified() }
         renderedActions["admin_gen_selected"] = genSelected
@@ -428,7 +476,7 @@ class AdminActivity : BaseActivity() {
         renderedActions["admin_backfill"] = backfill
         codeCards += AssignCard(
             getString(R.string.admin_codes_tools),
-            listOf(genSelected, verifySelected, findCode, backfill)
+            listOf(genSelected, verifySelected, genTeachers, verifyTeachers, findCode, backfill)
         )
 
         sections.value = listOf(
@@ -460,10 +508,11 @@ class AdminActivity : BaseActivity() {
         titleRes: Int,
         positiveRes: Int,
         noneRes: Int,
+        emptyRes: Int,
         labelOf: (UserRow) -> String,
         onPicked: (List<UserRow>) -> Unit
     ) {
-        if (students.isEmpty()) { say(getString(R.string.admin_students_none)); return }
+        if (students.isEmpty()) { say(getString(emptyRes)); return }
         val labels = students.map(labelOf).toTypedArray()
         val checked = BooleanArray(students.size)
         // القايمة هي قايمة النافذة نفسها (setAdapter) عشان getListView يرجّعها، والأدابتر أدابترنا:
@@ -629,18 +678,25 @@ class AdminActivity : BaseActivity() {
         }
     }
 
-    private fun generateFor(students: List<UserRow>) {
+    private fun generateFor(students: List<UserRow>, teacher: Boolean = false) {
         val adminEmail = SubmissionService.backend.currentUser()?.email.orEmpty()
-        // النوع والجامعة من ملف الطالب نفسه: «خريج» بيبقى كود خريج، وغيره كود طالب بجامعته.
+        // النوع والجامعة من ملف الطالب نفسه: «خريج» بيبقى كود خريج، وغيره كود طالب بجامعته. والمدرّس
+        // نوعه teacher وبادئته ٦٠٠ مش جامعة، حتى لو ملفه فيه جامعة.
         // The type and the university come from the student's own file: "graduate" gets a graduate
-        // code, anyone else gets a student code with their university.
+        // code, anyone else gets a student code with their university. A teacher's type is teacher
+        // and the prefix is 600, not a university's, even when the file carries a university.
         val targets = students.map { u ->
             val graduate = u.university == com.maat.legal.data.Universities.GRADUATE
+            val type = when {
+                teacher -> AccessCode.TYPE_TEACHER
+                graduate -> AccessCode.TYPE_GRADUATE
+                else -> AccessCode.TYPE_STUDENT
+            }
             CodeTarget(
                 u.uid,
                 u.email,
-                if (graduate) AccessCode.TYPE_GRADUATE else AccessCode.TYPE_STUDENT,
-                if (graduate) "" else u.university
+                type,
+                if (type == AccessCode.TYPE_STUDENT) u.university else ""
             )
         }
         say(getString(R.string.admin_gen_working))

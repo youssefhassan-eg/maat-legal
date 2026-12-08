@@ -455,7 +455,9 @@ class AuthFlowTest {
         type("auth_password", "secret123")
         press("auth_login_button")
         val m = message()
-        assertTrue("بيقول مفيش كود طالب: $m", m.contains("مفيش كود طالب"))
+        // النص بقى «مفيش كود» مش «مفيش كود طالب»، لأن الكود ممكن يكون كود مدرّس.
+        // The line now says "no code", not "no student code", because a code can be a teacher's.
+        assertTrue("بيقول مفيش كود بالرقم ده: $m", m.contains("مفيش كود بالرقم ده"))
         assertTrue("وبكوده الحقيقي: $m", m.contains("CODE_NOT_FOUND"))
         assertFalse("ومش دخل", entered)
     }

@@ -157,4 +157,79 @@ class AccessCodeTest {
         assertEquals("anything else is 100", "100", com.maat.legal.data.Universities.codeOf("جامعة مش موجودة"))
         assertEquals("and so is a graduate", "100", com.maat.legal.data.Universities.codeOf(com.maat.legal.data.Universities.GRADUATE))
     }
+
+    @Test
+    fun aTeacherCodeIsFourteenDigitsStartingWithSixHundred() {
+        // كود المدرّس ١٤ رقم بنفس الشكل، وباديئه ٦٠٠، ومفيش جامعة واخدة البادئة دي، فالرقم مايتقريش
+        // كود طالب في أي جامعة.
+        // A teacher code is 14 digits in the same shape, opens with 600, and no university takes that
+        // prefix, so the number never reads as a student code at some university.
+        val backend = FirebaseSubmissionBackend()
+        val made = (1..50).map { backend.newTeacherCode() }
+        val thisYear = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)
+        made.forEach { code ->
+            assertEquals("fourteen characters: " + code, 14, code.length)
+            assertTrue("digits only: " + code, code.all { it in '0'..'9' })
+            assertTrue("it opens with the teacher prefix: " + code, code.startsWith(AccessCode.TEACHER_PREFIX))
+            assertEquals("the issue year right after the prefix: " + code, thisYear, code.substring(3, 7).toInt())
+            assertFalse("no separators: " + code, code.any { it == '-' || it == ' ' || it == '@' })
+        }
+        assertEquals("fifty codes, fifty different ones", 50, made.toSet().size)
+        assertEquals("the prefix is 600", "600", AccessCode.TEACHER_PREFIX)
+        val universityCodes = com.maat.legal.data.Universities.ALL.map { com.maat.legal.data.Universities.codeOf(it.name) }
+        assertFalse("no university takes the teacher prefix", universityCodes.contains(AccessCode.TEACHER_PREFIX))
+        // والسنة اللي بتتبعت بتتكتب في مكانها، زي كود الطالب بالظبط.
+        // The year that is passed is written in its place, exactly as in a student code.
+        assertEquals("the year goes right after the prefix", "2026", backend.newTeacherCode(2026).substring(3, 7))
+    }
+
+    @Test
+    fun theCodeTypeIsWrittenInEnglishInEveryLanguage() {
+        // الدكتور طلب نوع الكود بالإنجليزي دايماً: student وteacher وgraduate، في العربي والإنجليزي.
+        // The doctor asked for the code's type in English always: student, teacher and graduate, in
+        // Arabic and in English.
+        assertEquals("student", ctx.getString(com.maat.legal.util.codeTypeLabelRes(AccessCode.TYPE_STUDENT)))
+        assertEquals("teacher", ctx.getString(com.maat.legal.util.codeTypeLabelRes(AccessCode.TYPE_TEACHER)))
+        assertEquals("graduate", ctx.getString(com.maat.legal.util.codeTypeLabelRes(AccessCode.TYPE_GRADUATE)))
+        assertEquals("نوع مش معروف مالوش نص", 0, com.maat.legal.util.codeTypeLabelRes(""))
+        val en = android.content.res.Configuration(ctx.resources.configuration).apply {
+            setLocale(java.util.Locale.ENGLISH)
+        }
+        val enCtx = ctx.createConfigurationContext(en)
+        assertEquals("the same word in English", "teacher", enCtx.getString(com.maat.legal.util.codeTypeLabelRes(AccessCode.TYPE_TEACHER)))
+        assertEquals("and the same one for a student", "student", enCtx.getString(com.maat.legal.util.codeTypeLabelRes(AccessCode.TYPE_STUDENT)))
+    }
+
+    @Test
+    fun aTeacherCodeVerifiesTheAccountAsATeacher() {
+        // كود نوعه teacher بيتقبل زي كود الطالب، والحساب بيتقال نوعه بالإنجليزي.
+        // A code whose type is teacher is accepted like a student's, and the account's type is said in
+        // English.
+        fake.codes += AccessCode("60020260000001", AccessCode.TYPE_TEACHER, "")
+        type("60020260000001")
+        assertEquals("the code the screen sent", "60020260000001", fake.redeemed)
+        val line = compose.activity.rendered["code_status"].orEmpty()
+        assertTrue("the screen says it was accepted: " + line, line.contains("اتحقق"))
+        assertTrue("and it says the type in English: " + line, line.contains("teacher"))
+        assertFalse("and never calls a teacher a student: " + line, line.contains("student"))
+    }
+
+    @Test
+    fun aTeacherWhoHasACodeSeesTheCodeAndItsType() {
+        // المدرّس اللي عنده كود بيشوف رقمه ونوعه، والمدرّس اللي مالوش كود بيشوف سطر المعلم.
+        // A teacher who has a code sees the number and its type, and a teacher with no code sees the
+        // teacher line.
+        Accounts.store(
+            ctx, me,
+            AccountState(
+                suspended = false, approvedTeacher = true, requestStatus = "approved",
+                verified = true, codeType = AccessCode.TYPE_TEACHER, code = "60020260000001"
+            )
+        )
+        compose.activityRule.scenario.recreate()
+        compose.waitForIdle()
+        val line = compose.activity.rendered["code_status"].orEmpty()
+        assertTrue("the code is on the line: " + line, line.contains("60020260000001"))
+        assertTrue("and the type is English: " + line, line.contains("teacher"))
+    }
 }
