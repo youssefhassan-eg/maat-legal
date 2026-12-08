@@ -106,7 +106,16 @@ class TeacherActivity : BaseActivity() {
                 loading = false
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 r.fold({ list ->
-                    rows = list.sortedByDescending { it.lessonId }
+                    // المدرّس مابيظهرش في لستة الطلاب: تسليماته هو (لو فيه قديم من قبل ما يبقى مدرّس)
+                    // مش شغل اللوحة، ومكانها مش هنا.
+                    // A teacher does not appear in the students' list: their own submissions (if any are
+                    // left from before they became a teacher) are not the panel's work and do not belong
+                    // in that list.
+                    val me = SubmissionService.backend.currentUser()
+                    val others = list.filter {
+                        !it.userId.equals(me?.uid) && !it.email.equals(me?.email, true)
+                    }
+                    rows = others.sortedByDescending { it.lessonId }
                     renderList()
                     if (announceVerified) {
                         announceVerified = false

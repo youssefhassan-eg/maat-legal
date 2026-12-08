@@ -1053,6 +1053,8 @@
     <string name="code_empty">No code was typed.</string>
     <string name="code_checking">Checking the code...</string>
     <string name="code_state_teacher">A teacher account, so no code is needed.</string>
+    <string name="exam_teacher_only">Exams are for students only; the lessons are for reading.</string>
+    <string name="profile_line_teacher">%1$s — %2$s</string>
     <string name="code_state_missing">The account is not verified by a code yet.</string>
     <string name="code_state_legacy">An account that predates the code system, so it carries no code.</string>
     <string name="code_state_verified">The account is verified by code %1$s, type %2$s.</string>

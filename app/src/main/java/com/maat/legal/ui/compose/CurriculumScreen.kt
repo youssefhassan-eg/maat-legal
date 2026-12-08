@@ -53,7 +53,8 @@ fun CurriculumScreen(
     hint: String,
     rows: List<Row>,
     onVerifySend: () -> Unit,
-    onVerifyCheck: () -> Unit
+    onVerifyCheck: () -> Unit,
+    teacherLine: String? = null
 ) {
     val c = LocalMaatColors.current
     Column(
@@ -77,9 +78,25 @@ fun CurriculumScreen(
                     .testTag("curriculum_paragraph")
             )
         }
+        // المدرّس مالوش شريط تقدّم: مش طالب، فمفيش تقدّم يتقاس. سطره هو بيقف في نفس المكان.
+        // A teacher has no progress bar: not a student, so there is no progress to measure. Their own
+        // line stands in the same place, and the bar is not drawn for them at all.
+        if (teacherLine != null) {
+            Text(
+                text = teacherLine,
+                color = c.text,
+                fontSize = 16.sp,
+                lineHeight = 26.sp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 10.dp)
+                    .semantics { contentDescription = teacherLine }
+                    .testTag("curriculum_teacher")
+            )
+        }
         // شريط تقدم رفيع، وجنبه «دروس ناجحة: ٠ من ٨». النسبة بتتحسب من عدد الدروس الناجحة.
         // A thin progress bar with "passed lessons: 0 of 8" beside it, counted from the passed lessons.
-        run {
+        if (teacherLine == null) run {
             Column(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 4.dp)) {
                 Box(
                     Modifier

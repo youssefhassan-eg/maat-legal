@@ -38,6 +38,12 @@ object StudentProfile {
      * neither a student nor a teacher.
      */
     fun isGraduate(context: Context, uid: String?, email: String?): Boolean {
+        // المعلم بيتقدّم على الخريج: حساب المدرّس مش خريج حتى لو جامعته على المستند «خريج»، لأنه
+        // بيدخل يقرا الدروس مش يتعامل كطالب ولا كخريج.
+        // A teacher comes before a graduate: a teacher's account is not a graduate even when the
+        // document says "graduate", because it comes in to read the lessons, not as a student or a
+        // graduate.
+        if (Accounts.isTeacher(context, email)) return false
         if (uid != null && Accounts.codeType(context, uid) == AccessCode.TYPE_GRADUATE) return true
         val me = SubmissionService.backend.currentUser()
         if (me == null) return false

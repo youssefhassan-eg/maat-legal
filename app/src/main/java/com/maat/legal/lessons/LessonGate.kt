@@ -34,8 +34,15 @@ object LessonGate {
         return null
     }
 
-    /** Null when the lesson may be opened, otherwise what is missing. */
+    /**
+     * Null when the lesson may be opened, otherwise what is missing. A teacher is never blocked: the
+     * lessons are open for reading, and the order gate is for students working through the exams.
+     *
+     * بترجّع null لو الدرس بيتفتح، وغير كده اللي ناقص. والمدرّس مابيتقفلش عليه درس: الدروس مفتوحة
+     * للقراءة، والقفل للطلاب اللي بيمتحنوا بالترتيب.
+     */
     fun blocker(context: Context, uid: String, lessonId: String, all: List<CurriculumLesson> =curriculumLessons(context)): Blocker? {
+        if (Accounts.isTeacher(context, SubmissionService.backend.currentUser()?.email)) return null
         val prev = previousWithContent(all, lessonId) ?: return null
         val prevId = prev.lessonId ?: return null
         val store = ExamStore(context, uid, prevId)
