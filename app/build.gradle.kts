@@ -48,18 +48,16 @@ android {
             "MAAT_ASSISTANT_ENDPOINT",
             "\"${project.findProperty("MAAT_ASSISTANT_ENDPOINT") ?: System.getenv("MAAT_ASSISTANT_ENDPOINT") ?: ""}\""
         )
-
-        ndk {
-            // Both phone ABIs: a family member's device is 32-bit, so armeabi-v7a must ship.
-            // x86/x86_64 are dropped (~57 MB unpacked); no phone uses them.
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
-        }
     }
 
     // نسخة لكل معمارية: التطبيق بيطلع APK لوحده لـarm64-v8a ولوحده لـarmeabi-v7a، ومفيش نسخة موحّدة،
-    // عشان كل تليفون ينزّل اللي يخصه بس (المكتبة الأصلية لوحدها ~٢٥ ميجا).
+    // عشان كل تليفون ينزّل اللي يخصه بس (المكتبة الأصلية لوحدها ~٢٥ ميجا). القائمة دي هي اللي بتحدد
+    // المعماريات اللي بتتشحن: تليفون في العيلة ٣٢ بت، فـarmeabi-v7a لازم يتشحن، وx86/x86_64 مش محتاجينهم
+    // (كانوا بياخدوا ~٥٧ ميجا). ومفيش `ndk { abiFilters }` جانبها: AGP بيرفض الاتنين مع بعض.
     // One APK per ABI: arm64-v8a and armeabi-v7a each get their own APK and there is no universal
-    // build, so every phone downloads only what it uses (the native library alone is ~25 MB).
+    // build, so every phone downloads only what it uses (the native library alone is ~25 MB). This
+    // list is what decides which ABIs ship: a family member's device is 32-bit, so armeabi-v7a must
+    // be there, and x86/x86_64 are dropped. No `ndk { abiFilters }` alongside it: AGP refuses both.
     splits {
         abi {
             isEnable = true
