@@ -3,7 +3,7 @@
  "title": "الدرس الثاني والعشرون: المصطلح الإداري، قرار إداري، قيد، سجل، إدراج، إخلال مرفقي، تيسيرات، تكافؤ فرص",
  "question_bank": [
   {
-   "id": "ll-22-mcq-001",
+   "id": "ll-22-mcq-01",
    "type": "multiple_choice",
    "difficulty": "easy",
    "question": "ما التعريف الأقرب للقرار الإداري كما عرضه الدرس؟",
@@ -17,7 +17,7 @@
    "explanation": "القرار الإداري تصرف قانوني بإرادة الإدارة المنفردة."
   },
   {
-   "id": "ll-22-mcq-002",
+   "id": "ll-22-mcq-02",
    "type": "multiple_choice",
    "difficulty": "easy",
    "question": "كم ركنًا للقرار الإداري في الدرس؟",
@@ -31,7 +31,7 @@
    "explanation": "الاختصاص والشكل والمحل والغاية والسبب."
   },
   {
-   "id": "ll-22-mcq-003",
+   "id": "ll-22-mcq-03",
    "type": "multiple_choice",
    "difficulty": "easy",
    "question": "أي ما يلي من أركان القرار الإداري؟",
@@ -45,7 +45,7 @@
    "explanation": "الغاية ركن في القرار الإداري."
   },
   {
-   "id": "ll-22-mcq-004",
+   "id": "ll-22-mcq-04",
    "type": "multiple_choice",
    "difficulty": "easy",
    "question": "ركن الاختصاص في القرار الإداري يعني:",
@@ -59,7 +59,7 @@
    "explanation": "الاختصاص هو الصلاحية القانونية لمصدر القرار."
   },
   {
-   "id": "ll-22-mcq-005",
+   "id": "ll-22-mcq-05",
    "type": "multiple_choice",
    "difficulty": "easy",
    "question": "ركن السبب في القرار الإداري هو:",
@@ -73,7 +73,7 @@
    "explanation": "السبب هو الواقعة الدافعة إلى القرار."
   },
   {
-   "id": "ll-22-mcq-006",
+   "id": "ll-22-mcq-06",
    "type": "multiple_choice",
    "difficulty": "easy",
    "question": "ركن المحل في القرار الإداري هو:",
@@ -87,7 +87,7 @@
    "explanation": "المحل هو الأثر القانوني للقرار."
   },
   {
-   "id": "ll-22-mcq-007",
+   "id": "ll-22-mcq-07",
    "type": "multiple_choice",
    "difficulty": "easy",
    "question": "ركن الغاية في القرار الإداري هو:",
@@ -101,7 +101,7 @@
    "explanation": "الغاية هي المصلحة العامة."
   },
   {
-   "id": "ll-22-mcq-008",
+   "id": "ll-22-mcq-08",
    "type": "multiple_choice",
    "difficulty": "easy",
    "question": "ما القرار الفردي؟",
@@ -115,7 +115,7 @@
    "explanation": "مثل قرار تعيين موظف."
   },
   {
-   "id": "ll-22-mcq-009",
+   "id": "ll-22-mcq-09",
    "type": "multiple_choice",
    "difficulty": "easy",
    "question": "ما القرار التنظيمي؟",
@@ -129,7 +129,7 @@
    "explanation": "القرار التنظيمي كاللوائح."
   },
   {
-   "id": "ll-22-mcq-010",
+   "id": "ll-22-mcq-10",
    "type": "multiple_choice",
    "difficulty": "easy",
    "question": "ما القرار السلبي؟",
@@ -143,7 +143,7 @@
    "explanation": "سكوت الإدارة في المدة المقررة يعتبر رفضًا ضمنيًا."
   },
   {
-   "id": "ll-22-mcq-011",
+   "id": "ll-22-mcq-11",
    "type": "multiple_choice",
    "difficulty": "easy",
    "question": "السجل في اللغة القانونية هو:",
@@ -157,7 +157,7 @@
    "explanation": "ومنه سجل الدعاوى."
   },
   {
-   "id": "ll-22-mcq-012",
+   "id": "ll-22-mcq-12",
    "type": "multiple_choice",
    "difficulty": "easy",
    "question": "القيد هو:",
@@ -171,7 +171,7 @@
    "explanation": "يُقال: الطالب مقيد بالفرقة الأولى."
   },
   {
-   "id": "ll-22-mcq-013",
+   "id": "ll-22-mcq-13",
    "type": "multiple_choice",
    "difficulty": "easy",
    "question": "الإدراج هو:",
@@ -185,7 +185,7 @@
    "explanation": "يُدرج الاسم في القائمة."
   },
   {
-   "id": "ll-22-mcq-014",
+   "id": "ll-22-mcq-14",
    "type": "multiple_choice",
    "difficulty": "easy",
    "question": "الطالب المثبت اسمه رسميًا في سجل الفرقة الأولى يسمى:",
@@ -199,7 +199,7 @@
    "explanation": "«مقيد» أي مثبت في السجل."
   },
   {
-   "id": "ll-22-mcq-015",
+   "id": "ll-22-mcq-15",
    "type": "multiple_choice",
    "difficulty": "easy",
    "question": "المادة ٦٧ من قانون المرافعات تتناول:",
@@ -213,7 +213,7 @@
    "explanation": "نصت على أن يقيد قلم الكتاب الدعوى في السجل الخاص بذلك."
   },
   {
-   "id": "ll-22-mcq-016",
+   "id": "ll-22-mcq-16",
    "type": "multiple_choice",
    "difficulty": "easy",
    "question": "الخطأ المرفقي هو تقصير ينسب إلى:",
@@ -227,7 +227,7 @@
    "explanation": "هذا تعريفه."
   },
   {
-   "id": "ll-22-mcq-017",
+   "id": "ll-22-mcq-17",
    "type": "multiple_choice",
    "difficulty": "easy",
    "question": "الخطأ الشخصي ينسب إلى:",
@@ -241,7 +241,7 @@
    "explanation": "يرتكبه الموظف بسوء نية أو بقصد شخصي أو بجسامة."
   },
   {
-   "id": "ll-22-mcq-018",
+   "id": "ll-22-mcq-18",
    "type": "multiple_choice",
    "difficulty": "easy",
    "question": "ما أركان المسؤولية الإدارية؟",
@@ -255,7 +255,7 @@
    "explanation": "هذه أركان قيام المسؤولية."
   },
   {
-   "id": "ll-22-mcq-019",
+   "id": "ll-22-mcq-19",
    "type": "multiple_choice",
    "difficulty": "easy",
    "question": "المصطلح الرسمي في القانون ١٠ لسنة ٢٠١٨ هو:",
@@ -269,7 +269,7 @@
    "explanation": "هذا هو الاسم الوارد في المادة ٣."
   },
   {
-   "id": "ll-22-mcq-020",
+   "id": "ll-22-mcq-20",
    "type": "multiple_choice",
    "difficulty": "easy",
    "question": "الإتاحة بحسب المادة ٣ هي:",
@@ -283,7 +283,7 @@
    "explanation": "تعريف الإتاحة في المادة ٣."
   },
   {
-   "id": "ll-22-mcq-021",
+   "id": "ll-22-mcq-21",
    "type": "multiple_choice",
    "difficulty": "easy",
    "question": "هل الترتيبات التيسيرية المعقولة حل دائم؟",
@@ -297,7 +297,7 @@
    "explanation": "هذا نص المادة ٣."
   },
   {
-   "id": "ll-22-mcq-022",
+   "id": "ll-22-mcq-22",
    "type": "multiple_choice",
    "difficulty": "easy",
    "question": "ما الذي تذكره المادة ٨١ من الدستور بوصفه مبدأ تقوم عليه الحقوق؟",
@@ -311,7 +311,7 @@
    "explanation": "ختمت المادة بعبارة إعمالًا لمبادئ المساواة والعدالة وتكافؤ الفرص."
   },
   {
-   "id": "ll-22-mcq-023",
+   "id": "ll-22-mcq-23",
    "type": "multiple_choice",
    "difficulty": "easy",
    "question": "ما المقصود بـ «تكافؤ الفرص» في الدرس؟",
@@ -325,7 +325,7 @@
    "explanation": "تفسير الدرس لمبدأ تكافؤ الفرص."
   },
   {
-   "id": "ll-22-mcq-024",
+   "id": "ll-22-mcq-24",
    "type": "multiple_choice",
    "difficulty": "easy",
    "question": "ما معنى «مقيد» في قولنا: الطالب مقيد بالفرقة الأولى؟",
@@ -339,21 +339,21 @@
    "explanation": "القيد إثبات في السجل."
   },
   {
-   "id": "ll-22-mcq-025",
+   "id": "ll-22-mcq-25",
    "type": "multiple_choice",
    "difficulty": "medium",
-   "question": "ما الفرق بين القيد والإدراج؟",
+   "question": "أي اللفظين تستعمله المادة ٦٧ مرافعات في عمل قلم الكتاب على الصحيفة؟",
    "options": [
-    "القيد في سجل والإدراج في قائمة",
-    "القيد في قائمة والإدراج في سجل",
-    "لا فرق",
-    "القيد حذف والإدراج إضافة"
+    "القيد، فالنص يقول يقيد الدعوى في السجل الخاص",
+    "الإدراج، فالنص يقول يدرج الدعوى في القائمة",
+    "اللفظان معًا في المادة",
+    "لا يستعمل النص أي لفظ منهما"
    ],
    "correct_index": 0,
-   "explanation": "التفريق من استعمال الطالب ومن المادة ٦٧."
+   "explanation": "نص المادة ٦٧: يقيد قلم الكتاب الدعوى فى السجل الخاص بذلك."
   },
   {
-   "id": "ll-22-mcq-026",
+   "id": "ll-22-mcq-26",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "ما الفرق بين الخطأ المرفقي والخطأ الشخصي؟",
@@ -367,7 +367,7 @@
    "explanation": "محور الفرق جهة النسبة."
   },
   {
-   "id": "ll-22-mcq-027",
+   "id": "ll-22-mcq-27",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "ما الفرق بين الإتاحة والترتيبات التيسيرية؟",
@@ -381,7 +381,7 @@
    "explanation": "المادة ٣ جعلت الترتيبات مؤقتة لحين الوصول إلى الإتاحة."
   },
   {
-   "id": "ll-22-mcq-028",
+   "id": "ll-22-mcq-28",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "ما الفرق بين القرار الإيجابي والسلبي؟",
@@ -395,7 +395,7 @@
    "explanation": "القرار السلبي امتناع."
   },
   {
-   "id": "ll-22-mcq-029",
+   "id": "ll-22-mcq-29",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "أي مما يلي قرار تنظيمي؟",
@@ -409,7 +409,7 @@
    "explanation": "اللوائح قرارات تنظيمية."
   },
   {
-   "id": "ll-22-mcq-030",
+   "id": "ll-22-mcq-30",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "أي مما يلي قرار فردي؟",
@@ -423,7 +423,7 @@
    "explanation": "يخاطب شخصًا معينًا."
   },
   {
-   "id": "ll-22-mcq-031",
+   "id": "ll-22-mcq-31",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "أي مما يلي ينطبق على ركن الشكل؟",
@@ -437,7 +437,7 @@
    "explanation": "الشكل والإجراءات هما ما يحدده القانون."
   },
   {
-   "id": "ll-22-mcq-032",
+   "id": "ll-22-mcq-32",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "ما نتيجة صدور قرار إداري من جهة غير مختصة بحسب الشرح المنشور؟",
@@ -451,7 +451,7 @@
    "explanation": "عيب عدم الاختصاص من أخطر العيوب."
   },
   {
-   "id": "ll-22-mcq-033",
+   "id": "ll-22-mcq-33",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "أي ركن يتحقق منه الفاحص بسؤال «من أصدر القرار ومن يملك إصداره؟»",
@@ -465,7 +465,7 @@
    "explanation": "هذا هو الاختصاص."
   },
   {
-   "id": "ll-22-mcq-034",
+   "id": "ll-22-mcq-34",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "أي ركن يتحقق منه الفاحص بسؤال «ما الأثر القانوني للقرار؟»",
@@ -479,7 +479,7 @@
    "explanation": "المحل هو الأثر القانوني."
   },
   {
-   "id": "ll-22-mcq-035",
+   "id": "ll-22-mcq-35",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "أي ركن يتحقق منه الفاحص بسؤال «ما الوقائع التي دفعت إليه؟»",
@@ -493,7 +493,7 @@
    "explanation": "السبب هو الواقعة الدافعة."
   },
   {
-   "id": "ll-22-mcq-036",
+   "id": "ll-22-mcq-36",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "ما الذي تستدل به المحكمة في التفرقة بين الخطأ الشخصي والمرفقي؟",
@@ -507,7 +507,7 @@
    "explanation": "هذه المعايير في الشرح المنشور."
   },
   {
-   "id": "ll-22-mcq-037",
+   "id": "ll-22-mcq-37",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "موظف أهمل جسيمًا إهمالًا لا يقع من حريص في وظيفته. أي خطأ هو بحسب الشرح المنشور؟",
@@ -521,7 +521,7 @@
    "explanation": "الجسامة معيار للخطأ الشخصي."
   },
   {
-   "id": "ll-22-mcq-038",
+   "id": "ll-22-mcq-38",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "ما الذي تلزم به المادة ١٥ من القانون ١٠ لسنة ٢٠١٨ وزارة التعليم العالي؟",
@@ -535,7 +535,7 @@
    "explanation": "نصت المادة على التزام الوزارة بتوفير الترتيبات."
   },
   {
-   "id": "ll-22-mcq-039",
+   "id": "ll-22-mcq-39",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "ما الذي تحظره المادة ١٥ في فقرتها الأخيرة؟",
@@ -549,7 +549,7 @@
    "explanation": "نصت على حظر القواعد التي تعوقهم."
   },
   {
-   "id": "ll-22-mcq-040",
+   "id": "ll-22-mcq-40",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "كم نسبة القبول المحددة في المادة ١٢ من القانون ١٠ لسنة ٢٠١٨ للأشخاص ذوي الإعاقة؟",
@@ -563,7 +563,7 @@
    "explanation": "المادة ١٢ هي نسبة القبول، أما ١٠٪ ففي الإقامة بالمدن الجامعية."
   },
   {
-   "id": "ll-22-mcq-041",
+   "id": "ll-22-mcq-41",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "كم نسبة أماكن الإقامة بالمدن الجامعية المنصوص عليها في المادة ١٥؟",
@@ -577,7 +577,7 @@
    "explanation": "نصت على ١٠٪ من أماكن الإقامة."
   },
   {
-   "id": "ll-22-mcq-042",
+   "id": "ll-22-mcq-42",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "ما العلاقة بين الترتيبات التيسيرية وتكافؤ الفرص؟",
@@ -591,7 +591,7 @@
    "explanation": "التيسيرات تزيل العائق ليتكافأ الفرص."
   },
   {
-   "id": "ll-22-mcq-043",
+   "id": "ll-22-mcq-43",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "أي قول أصح؟",
@@ -605,7 +605,7 @@
    "explanation": "الهدف تساوي الفرص."
   },
   {
-   "id": "ll-22-mcq-044",
+   "id": "ll-22-mcq-44",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "أي مما يلي هو التمييز على أساس الإعاقة وفق المادة ٣؟",
@@ -619,7 +619,7 @@
    "explanation": "هذا نص التعريف."
   },
   {
-   "id": "ll-22-mcq-045",
+   "id": "ll-22-mcq-45",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "أي مما يلي يمثل قرارًا سلبيًا؟",
@@ -633,7 +633,7 @@
    "explanation": "السكوت في المدة المقررة رفض ضمني."
   },
   {
-   "id": "ll-22-mcq-046",
+   "id": "ll-22-mcq-46",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "ما التفسير الأدق لعبارة «الإخلال المرفقي» في المذكرة؟",
@@ -647,7 +647,7 @@
    "explanation": "المصطلح الأكثر شيوعًا هو الخطأ المرفقي."
   },
   {
-   "id": "ll-22-mcq-047",
+   "id": "ll-22-mcq-47",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "أي ما يلي تعديل مؤقت يحقق المواءمة؟",
@@ -661,7 +661,7 @@
    "explanation": "هذه ترتيبات تيسيرية."
   },
   {
-   "id": "ll-22-mcq-048",
+   "id": "ll-22-mcq-48",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "لماذا يصح القول إن تعديل السجلات أمر يتعلق بالقيد؟",
@@ -675,7 +675,7 @@
    "explanation": "القيد من وظيفة السجل."
   },
   {
-   "id": "ll-22-mcq-049",
+   "id": "ll-22-mcq-49",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "أي مما يلي ليس من أركان المسؤولية الإدارية؟",
@@ -689,7 +689,7 @@
    "explanation": "الاختصاص ركن للقرار الإداري."
   },
   {
-   "id": "ll-22-mcq-050",
+   "id": "ll-22-mcq-50",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "أي مما يلي ليس من أركان القرار الإداري؟",
@@ -703,7 +703,7 @@
    "explanation": "الضرر من أركان المسؤولية."
   },
   {
-   "id": "ll-22-mcq-051",
+   "id": "ll-22-mcq-51",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "أي عبارة تنطبق على المرفق العام؟",
@@ -717,7 +717,7 @@
    "explanation": "المرفق العام جهة تقدم خدمة."
   },
   {
-   "id": "ll-22-mcq-052",
+   "id": "ll-22-mcq-52",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "ما الذي يميز القرار التنظيمي عن الفردي؟",
@@ -731,7 +731,7 @@
    "explanation": "اللوائح عامة ومجردة."
   },
   {
-   "id": "ll-22-mcq-053",
+   "id": "ll-22-mcq-53",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "ما المقصود بالقيد الدائم في مذكرة الطالب؟",
@@ -745,7 +745,7 @@
    "explanation": "القيد إثبات في السجل."
   },
   {
-   "id": "ll-22-mcq-054",
+   "id": "ll-22-mcq-54",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "ما الغرض من تخصيص لجنة هادئة للطالب الكفيف؟",
@@ -759,7 +759,7 @@
    "explanation": "ترتيب يزيل عائقًا."
   },
   {
-   "id": "ll-22-mcq-055",
+   "id": "ll-22-mcq-55",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "ما سبب بطلان قرار إداري غايته مصلحة شخصية للموظف؟",
@@ -773,7 +773,7 @@
    "explanation": "الغاية يجب أن تكون المصلحة العامة."
   },
   {
-   "id": "ll-22-mcq-056",
+   "id": "ll-22-mcq-56",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "ما الذي يتحقق بتخصيص مسار آمن لدخول الطالب الكفيف من حيث المصطلحات؟",
@@ -787,7 +787,7 @@
    "explanation": "المسار الآمن تعديل يحقق المواءمة."
   },
   {
-   "id": "ll-22-mcq-057",
+   "id": "ll-22-mcq-57",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "أي لفظ يناسب وضع اسم الطالب في كشف أسماء اللجنة؟",
@@ -801,7 +801,7 @@
    "explanation": "الكشف قائمة."
   },
   {
-   "id": "ll-22-mcq-058",
+   "id": "ll-22-mcq-58",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "أي لفظ يناسب تسجيل الدعوى في دفتر المحكمة؟",
@@ -815,7 +815,7 @@
    "explanation": "الدعوى تقيد في السجل."
   },
   {
-   "id": "ll-22-mcq-059",
+   "id": "ll-22-mcq-59",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "ما الذي يميز الخطأ المرفقي في مثال ضياع ملف طالب بسبب فوضى الحفظ؟",
@@ -829,7 +829,7 @@
    "explanation": "المرفقي يُنسب إلى المرفق."
   },
   {
-   "id": "ll-22-mcq-060",
+   "id": "ll-22-mcq-60",
    "type": "multiple_choice",
    "difficulty": "medium",
    "question": "أي مما يلي من أنواع القرارات الإدارية في الدرس؟",
@@ -843,7 +843,7 @@
    "explanation": "الأنواع التي ذكرها الدرس."
   },
   {
-   "id": "ll-22-mcq-061",
+   "id": "ll-22-mcq-61",
    "type": "multiple_choice",
    "difficulty": "hard",
    "question": "أصدر عميد الكلية قرارًا بحرمان طالب من الامتحان لكراهية شخصية له دون أي واقعة. أي ركنين تأثرا أوضح الأمر؟",
@@ -857,7 +857,7 @@
    "explanation": "الغاية شخصية والسبب غير موجود."
   },
   {
-   "id": "ll-22-mcq-062",
+   "id": "ll-22-mcq-62",
    "type": "multiple_choice",
    "difficulty": "hard",
    "question": "أصدر موظف غير مختص قرار فصل طالب، فما وصف القرار؟",
@@ -871,7 +871,7 @@
    "explanation": "من أخطر العيوب عدم الاختصاص."
   },
   {
-   "id": "ll-22-mcq-063",
+   "id": "ll-22-mcq-63",
    "type": "multiple_choice",
    "difficulty": "hard",
    "question": "أهملت الكلية إدراج اسم طالب بسبب فوضى في تنظيم القوائم. كيف يوصف التقصير؟",
@@ -885,7 +885,7 @@
    "explanation": "تقصير في تنظيم المرفق ينسب إلى المرفق."
   },
   {
-   "id": "ll-22-mcq-064",
+   "id": "ll-22-mcq-64",
    "type": "multiple_choice",
    "difficulty": "hard",
    "question": "موظف حذف اسم طالب من القائمة انتقامًا شخصيًا. كيف يوصف خطؤه؟",
@@ -899,7 +899,7 @@
    "explanation": "الدافع الشخصي من معايير الخطأ الشخصي."
   },
   {
-   "id": "ll-22-mcq-065",
+   "id": "ll-22-mcq-65",
    "type": "multiple_choice",
    "difficulty": "hard",
    "question": "طالبة كفيفة أدت الامتحان بحاسوب ناطق مؤقتًا إلى أن تُجهز الكلية بيئة امتحان متكاملة. ما الوصف؟",
@@ -913,7 +913,7 @@
    "explanation": "مؤقت لحين الإتاحة."
   },
   {
-   "id": "ll-22-mcq-066",
+   "id": "ll-22-mcq-66",
    "type": "multiple_choice",
    "difficulty": "hard",
    "question": "جامعة جهزت كل قاعاتها بوسائل مناسبة لكل أنواع الإعاقة. أي وصف أدق؟",
@@ -927,7 +927,7 @@
    "explanation": "الإتاحة هي الحل الدائم."
   },
   {
-   "id": "ll-22-mcq-067",
+   "id": "ll-22-mcq-67",
    "type": "multiple_choice",
    "difficulty": "hard",
    "question": "طالب سأل الإدارة تصحيح خطأ في كشف، ومضت المدة دون رد. أي وصف قانوني أدق؟",
@@ -941,7 +941,7 @@
    "explanation": "السكوت في المدة المقررة رفض ضمني."
   },
   {
-   "id": "ll-22-mcq-068",
+   "id": "ll-22-mcq-68",
    "type": "multiple_choice",
    "difficulty": "hard",
    "question": "ما الذي يميز مادة ١٥ عن مادة ١٢ من القانون ١٠ لسنة ٢٠١٨؟",
@@ -955,7 +955,7 @@
    "explanation": "هذا ما تبين عند قراءة النصين."
   },
   {
-   "id": "ll-22-mcq-069",
+   "id": "ll-22-mcq-69",
    "type": "multiple_choice",
    "difficulty": "hard",
    "question": "قرار إداري محله مستحيل. أي ركن اختل؟",
@@ -969,7 +969,7 @@
    "explanation": "يجب أن يكون المحل ممكنًا ومشروعًا."
   },
   {
-   "id": "ll-22-mcq-070",
+   "id": "ll-22-mcq-70",
    "type": "multiple_choice",
    "difficulty": "hard",
    "question": "أصدرت جهة إدارية قرارًا سليم المضمون لكنها لم تتبع الشكل الذي أوجبه القانون. ما الأثر؟",
@@ -983,7 +983,7 @@
    "explanation": "مخالفة الشكل والإجراءات عيب."
   },
   {
-   "id": "ll-22-mcq-071",
+   "id": "ll-22-mcq-71",
    "type": "multiple_choice",
    "difficulty": "hard",
    "question": "ما الذي ينقص في قولنا: «تحقق الخطأ المرفقي فتقوم المسؤولية»؟",
@@ -997,7 +997,7 @@
    "explanation": "لا بد من خطأ وضرر وعلاقة سببية."
   },
   {
-   "id": "ll-22-mcq-072",
+   "id": "ll-22-mcq-72",
    "type": "multiple_choice",
    "difficulty": "hard",
    "question": "طالب يقول: التيسير ميزة فتخل بتكافؤ الفرص. أي رد أصح؟",
@@ -1011,7 +1011,7 @@
    "explanation": "المادة ٨١ ذكرت المساواة وتكافؤ الفرص مبدأين."
   },
   {
-   "id": "ll-22-mcq-073",
+   "id": "ll-22-mcq-73",
    "type": "multiple_choice",
    "difficulty": "hard",
    "question": "أي من التالي يعد قرارًا إداريًا؟",
@@ -1025,7 +1025,7 @@
    "explanation": "القرار الإداري إفصاح الإدارة عن إرادتها الملزمة."
   },
   {
-   "id": "ll-22-mcq-074",
+   "id": "ll-22-mcq-74",
    "type": "multiple_choice",
    "difficulty": "hard",
    "question": "أيهما قرار فردي: «لائحة امتحانات الكلية» أم «قرار قبول طالب معين»؟",
@@ -1039,7 +1039,7 @@
    "explanation": "اللائحة تنظيمية، والقبول لمعين."
   },
   {
-   "id": "ll-22-mcq-075",
+   "id": "ll-22-mcq-75",
    "type": "multiple_choice",
    "difficulty": "hard",
    "question": "ما الدليل على أن مصطلح «إخلال مرفقي» يحتاج إلى مراجعة؟",
@@ -1053,7 +1053,7 @@
    "explanation": "نبه الدرس على ذلك."
   },
   {
-   "id": "ll-22-mcq-076",
+   "id": "ll-22-mcq-76",
    "type": "multiple_choice",
    "difficulty": "hard",
    "question": "المادة ٣ من القانون ١٠ لسنة ٢٠١٨ عرفت ثلاثة مصطلحات من الدرس. أي ثلاثة؟",
@@ -1067,7 +1067,7 @@
    "explanation": "هي المصطلحات الثلاثة التي نقلنا تعريفاتها."
   },
   {
-   "id": "ll-22-mcq-077",
+   "id": "ll-22-mcq-77",
    "type": "multiple_choice",
    "difficulty": "hard",
    "question": "أيهما أدق: «التيسيرات» أم «الترتيبات التيسيرية المعقولة» لكتابة المذكرة؟",
@@ -1081,7 +1081,7 @@
    "explanation": "نكتب المصطلح الرسمي."
   },
   {
-   "id": "ll-22-mcq-078",
+   "id": "ll-22-mcq-78",
    "type": "multiple_choice",
    "difficulty": "hard",
    "question": "سكوت الكلية عن الطلب مدة أطول من المقررة. من يحق له الطعن بحسب الشرح المنشور؟",
@@ -1095,7 +1095,7 @@
    "explanation": "الشرح أجاز الطعن على القرار السلبي."
   },
   {
-   "id": "ll-22-mcq-079",
+   "id": "ll-22-mcq-79",
    "type": "multiple_choice",
    "difficulty": "hard",
    "question": "أي مثال يجمع قرارًا تنظيميًا وفرديًا؟",
@@ -1109,7 +1109,7 @@
    "explanation": "الأولى تنظيمية والثانية فردية."
   },
   {
-   "id": "ll-22-mcq-080",
+   "id": "ll-22-mcq-80",
    "type": "multiple_choice",
    "difficulty": "hard",
    "question": "أيهما صحيح: «القيد» للقوائم و«الإدراج» للسجلات؟",
@@ -1123,7 +1123,7 @@
    "explanation": "العكس هو الصحيح."
   },
   {
-   "id": "ll-22-mcq-081",
+   "id": "ll-22-mcq-81",
    "type": "multiple_choice",
    "difficulty": "hard",
    "question": "سكتت الكلية عن طلب الطالب بينما كان تنظيمها معيبًا. أي ما يلي يجمع الوصف الصحيح للأمرين؟",
@@ -1137,7 +1137,7 @@
    "explanation": "كل وصف على موضوعه."
   },
   {
-   "id": "ll-22-mcq-082",
+   "id": "ll-22-mcq-82",
    "type": "multiple_choice",
    "difficulty": "very_hard",
    "question": "طالب لم يُدرج اسمه في قائمة الحالات الخاصة بسبب سهو في التنظيم، فقدم طلبًا فسكتت الكلية. أي وصفين صحيحان معًا؟",
@@ -1151,7 +1151,7 @@
    "explanation": "عدم الإدراج لسهو تنظيمي خطأ مرفقي، والسكوت قرار سلبي."
   },
   {
-   "id": "ll-22-mcq-083",
+   "id": "ll-22-mcq-83",
    "type": "multiple_choice",
    "difficulty": "very_hard",
    "question": "أي مجموعة تمثل أركان القرار الإداري كلها دون زيادة؟",
@@ -1165,7 +1165,7 @@
    "explanation": "الضرر والخطأ ليسا من أركان القرار."
   },
   {
-   "id": "ll-22-mcq-084",
+   "id": "ll-22-mcq-84",
    "type": "multiple_choice",
    "difficulty": "very_hard",
    "question": "أي العبارات التالية صحيحة؟",
@@ -1179,7 +1179,7 @@
    "explanation": "ربط الدرس بين التعريفين والمبدأ الدستوري."
   },
   {
-   "id": "ll-22-mcq-085",
+   "id": "ll-22-mcq-85",
    "type": "multiple_choice",
    "difficulty": "very_hard",
    "question": "طالب كتب «تعديل القيد» وهو يقصد وضع اسمه في كشف الامتحان. ما الأدق؟",
@@ -1193,7 +1193,7 @@
    "explanation": "وضع الاسم في كشف هو إدراج."
   },
   {
-   "id": "ll-22-mcq-086",
+   "id": "ll-22-mcq-86",
    "type": "multiple_choice",
    "difficulty": "very_hard",
    "question": "أي عبارة تخلط بين مصطلحين في الدرس؟",
@@ -1207,7 +1207,7 @@
    "explanation": "هذا تعريف الخطأ الشخصي لا المرفقي."
   },
   {
-   "id": "ll-22-mcq-087",
+   "id": "ll-22-mcq-87",
    "type": "multiple_choice",
    "difficulty": "very_hard",
    "question": "قرار صادر ممن يملك الاختصاص بشكل صحيح وفي واقعة موجودة لكن غايته مصلحة شخصية. أي عيب؟",
@@ -1221,7 +1221,7 @@
    "explanation": "الغاية يجب أن تكون المصلحة العامة."
   },
   {
-   "id": "ll-22-mcq-088",
+   "id": "ll-22-mcq-88",
    "type": "multiple_choice",
    "difficulty": "very_hard",
    "question": "أيهما تعريف دقيق لـ«الترتيبات التيسيرية المعقولة»؟",
@@ -1235,7 +1235,7 @@
    "explanation": "نص المادة ٣."
   },
   {
-   "id": "ll-22-mcq-089",
+   "id": "ll-22-mcq-89",
    "type": "multiple_choice",
    "difficulty": "very_hard",
    "question": "أي ما يلي لا يصح أن يوصف بأنه «قرار إداري» بالمعنى المتقدم؟",
@@ -1249,7 +1249,7 @@
    "explanation": "القرار الإداري يشترط إفصاحًا عن إرادة ملزمة."
   },
   {
-   "id": "ll-22-mcq-090",
+   "id": "ll-22-mcq-90",
    "type": "multiple_choice",
    "difficulty": "very_hard",
    "question": "ما الأدق في وصف مذكرة الطالب لحالة عدم إدراجه؟",
