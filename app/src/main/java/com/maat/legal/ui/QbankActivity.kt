@@ -47,7 +47,8 @@ class QbankActivity : BaseActivity() {
             hint = getString(R.string.qbank_search_hint),
             fieldHint = getString(R.string.qbank_field_hint),
             countLine = "",
-            emptyLine = getString(R.string.qbank_empty)
+            emptyLine = getString(R.string.qbank_empty),
+            explanationLabel = getString(R.string.qbank_explanation_label)
         )
         actions = Actions()
         // الشاشة على مضيف كومبوز واحد: الخلفية والشريط والمحتوى في تركيب واحد.
@@ -91,7 +92,8 @@ class QbankActivity : BaseActivity() {
                 question = e.question,
                 lawId = e.lawId,
                 number = e.number,
-                lawTitle = titles[e.lawId].orEmpty().ifBlank { e.lawId }
+                lawTitle = titles[e.lawId].orEmpty().ifBlank { e.lawId },
+                explanation = e.explanation
             )
         }
         uiState.rows = rows
