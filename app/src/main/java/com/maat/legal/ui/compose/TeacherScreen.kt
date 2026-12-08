@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.sp
  */
 @Composable
 fun TeacherScreen(
+    heading: String,
     status: String,
     refreshLabel: String,
     onRefresh: () -> Unit,
@@ -58,6 +59,7 @@ fun TeacherScreen(
             .verticalScroll(rememberScrollState())
             .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp)
     ) {
+        MaatScreenHeading(heading)
         Text(
             text = status,
             color = c.textSecondary,

@@ -55,6 +55,24 @@ fun MaatSectionTitle(text: String, modifier: Modifier = Modifier) {
     )
 }
 
+/**
+ * عنوان الشاشة جوه المحتوى: نفس مقاس عنوان الشريط العلوي (٢٨sp عريض)، وبيتقري عنوان لقارئ الشاشة.
+ * الدكتور طلب إن اسم القسم يبان فوق خالص كعنوان كبير، مش سطر صغير وسط الشاشة.
+ *
+ * The screen's own title inside the content: the top bar's size (28sp bold), read as a heading.
+ * The teacher asked for the section's name to sit at the very top as a large title, not a small
+ * line in the middle of the screen.
+ */
+@Composable
+fun MaatScreenHeading(text: String, modifier: Modifier = Modifier) {
+    val c = LocalMaatColors.current
+    Text(
+        text = text,
+        modifier = modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp).semantics { heading() },
+        style = TextStyle(color = c.text, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+    )
+}
+
 /** خط فاصل رفيع بلون الفواصل في الملف. / A hairline in the design file's divider colour. */@Composable
 fun MaatDivider(modifier: Modifier = Modifier) {
     val c = LocalMaatColors.current

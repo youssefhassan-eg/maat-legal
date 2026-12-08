@@ -44,6 +44,7 @@ class LecturesActivity : BaseActivity() {
         setScreenContent {
             val (line, empty, rows) = screen.value
                                 LecturesScreen(
+                                    heading = getString(R.string.lec_title),
                                     status = line,
                                     emptyText = empty,
                                     items = rows,
