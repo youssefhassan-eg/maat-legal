@@ -100,8 +100,14 @@ class AuthMessagesTest {
         assertTrue("والكود: $text", text.contains("ERROR_SOMETHING_NEW"))
     }
 
-    @Test fun anExceptionWithoutACodeStillNamesItsType() {
+    /**
+     * استثناء مش من فايربيس: القوس بياخد كود ثابت قصير، واسم النوع الخام مكانه اللوج مش الشاشة.
+     * An exception that is not from Firebase: the bracket takes a short fixed code, and the raw type
+     * name belongs in the log, not on the screen.
+     */
+    @Test fun anExceptionWithoutACodeStillGetsAFixedCode() {
         val text = AuthMessages.describe(ctx, IllegalStateException("no auth"))
-        assertTrue("اسم النوع ظاهر: $text", text.contains("IllegalStateException"))
+        assertTrue("كود ثابت ظاهر: $text", text.contains("(" + AuthMessages.UNKNOWN))
+        assertFalse("ومفيش اسم نوع خام على الشاشة: $text", text.contains("IllegalStateException"))
     }
 }
