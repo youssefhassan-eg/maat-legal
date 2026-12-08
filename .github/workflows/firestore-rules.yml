@@ -1,13 +1,29 @@
-# قواعد Firestore: التشغيل بالإيد بس. الافتراضي «فحص» — بيحمّل القواعد على المحاكي المحلي
+# قواعد Firestore: الفحص والنشر بالإيد بس. الافتراضي «فحص» — بيحمّل القواعد على المحاكي المحلي
 # (مشروع demo-، مشروع وهمي) عشان أي خطأ في القواعد يبان من غير ما يلمس المشروع الحي.
 # النشر الحقيقي مش بيحصل غير لما حد يختار «deploy» بنفسه.
 #
-# Firestore rules: run by hand only. The default is "check", which loads the rules on the local
-# emulator (a demo- project, not the real one) so a broken rule shows up without touching the live
-# project. A real deploy happens only when someone picks "deploy" on purpose.
+# Firestore rules: check and deploy are by hand only. The default is "check", which loads the rules
+# on the local emulator (a demo- project, not the real one) so a broken rule shows up without
+# touching the live project. A real deploy happens only when someone picks "deploy" on purpose.
+#
+# اختبارات القواعد هي الوحيدة اللي بتشتغل لوحدها: على main، وعلى أي pull request، لما القواعد أو
+# مجلد rules-test يتغيروا. الفحص والنشر بيفضلوا بالإيد.
+# The rules tests are the only part that runs on its own: on main, and on any pull request, when the
+# rules or the rules-test folder change. Check and deploy stay manual.
 name: Firestore rules
 
 on:
+  # على main بس، عشان فرع في pull request ما يشغّلش التشغيل مرتين.
+  # Main only, so a pull request's own branch does not run this twice.
+  push:
+    branches: [ main ]
+    paths:
+      - 'docs/firestore.rules'
+      - 'rules-test/**'
+  pull_request:
+    paths:
+      - 'docs/firestore.rules'
+      - 'rules-test/**'
   workflow_dispatch:
     inputs:
       mode:
@@ -23,6 +39,9 @@ permissions:
 
 jobs:
   rules:
+    # الفحص والنشر بالإيد بس؛ اللي بيشتغل لوحده هو job التستات تحت.
+    # Check and deploy stay manual; only the tests job below runs on its own.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
