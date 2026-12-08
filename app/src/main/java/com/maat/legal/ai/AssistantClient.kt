@@ -1,0 +1,142 @@
+package com.maat.legal.ai
+
+import com.maat.legal.BuildConfig
+import org.json.JSONObject
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
+
+/** رد المساعد: النص زي ما رجع، والموديل اللي رد. / The assistant's reply: the text as it came, and the model. */
+data class AssistantReply(val text: String, val model: String)
+
+/**
+ * فشل من المساعد: الكود اللي رجّعته الخدمة، والرسالة العربية اللي بتتعرض زي ما هي.
+ * A failure from the assistant: the code the service returned, and the Arabic message shown as it is.
+ */
+class AssistantFailure(val code: String, val messageAr: String) : Exception(messageAr.ifBlank { code })
+
+/**
+ * عميل المساعد: POST على `/v1/answer` بتوكن Firebase، بـ[HttpURLConnection] زي فحص التحديثات — مفيش
+ * مكتبة شبكة جديدة، فمفيش حجم زيادة في الـAPK ولا دعم لـ٣٢ بت بيتأثر.
+ *
+ * العقد: الجسم `{"user": السؤال, "system": التعليمة}`، والتوكن في `Authorization: Bearer`، والنجاح
+ * `{"text", "model"}`، والفشل `{"error": {"code", "message_ar"}}`.
+ *
+ * The assistant client: a POST to `/v1/answer` with a Firebase token, over [HttpURLConnection] like
+ * the update check — no new network library, so nothing is added to the APK and 32-bit is unaffected.
+ *
+ * The contract: the body is `{"user": question, "system": instruction}`, the token rides in
+ * `Authorization: Bearer`, success is `{"text", "model"}`, failure is `{"error": {"code", "message_ar"}}`.
+ */
+object AssistantClient {
+
+    /** سقف طول السؤال اللي الخدمة بتقبله. / The question ceiling the service accepts. */
+    const val MAX_QUESTION = 8000
+
+    /**
+     * تعليمة النظام: مساعد دراسي قانوني بالعربي، وبلا ماركداون من الأصل — والتنضيف بيفضل يعمل شغله
+     * لو الموديل كتب رموز برضه.
+     *
+     * The system instruction: a legal study assistant in Arabic, and no markdown to begin with — the
+     * cleaner still runs when the model writes symbols anyway.
+     */
+    const val SYSTEM = "أنت مساعد دراسي في تطبيق ماعت لكلية الحقوق. جاوب بالعربي المصري المبسط وباختصار، " +
+        "ومن غير أي رموز ماركداون (مفيش ### ولا ** ولا شرط ---)، ونقطة في سطر لوحدها. " +
+        "لو السؤال مش في القانون، قول إنك مساعد قانوني بس. الإجابة للاسترشاد الدراسي ومش بديل عن النص الرسمي."
+
+    /** مهلة الاتصال. / The connect timeout. */
+    internal const val CONNECT_TIMEOUT_MS = 10_000
+
+    /** مهلة القراءة: الرد بياخد ثواني، والسقف ده بيسيب مساحة كفاية. / The read timeout. */
+    internal const val READ_TIMEOUT_MS = 45_000
+
+    /** الاختبار بيحط بديل هنا بدل الشبكة. / Tests put a stand-in here instead of the network. */
+    @Volatile var senderOverride: ((String) -> Result<AssistantReply>)? = null
+
+    /**
+     * العنوان من البناء (`MAAT_ASSISTANT_ENDPOINT`)، مش من الكود: مفيش عنوان ثابت في أي ملف مصدري.
+     * The endpoint from the build (`MAAT_ASSISTANT_ENDPOINT`), never from the code: no address is
+     * written in any source file.
+     */
+    fun endpoint(): String = BuildConfig.MAAT_ASSISTANT_ENDPOINT.trim().trimEnd('/')
+
+    /** هل البناء ده عنده عنوان صالح؟ / Does this build carry a usable endpoint? */
+    fun isConfigured(): Boolean = isConfiguredFor(endpoint())
+
+    /** العنوان لازم يبقى https، وإلا الطلب مشفّرش ومعاه توكن. / The address must be https, or the token travels in the clear. */
+    internal fun isConfiguredFor(url: String): Boolean =
+        url.startsWith("https://") && url.length > "https://".length
+
+    /** جسم الطلب زي ما الخدمة بتستناه. / The request body the service expects. */
+    internal fun body(question: String, system: String = SYSTEM): String =
+        JSONObject().put("user", question).put("system", system).toString()
+
+    /**
+     * سؤال واحد للمساعد. بينادي الشبكة، فبيتنده من خيط الشغل مش من الخيط الرئيسي.
+     * One question to the assistant. It touches the network, so it is called from a worker thread.
+     */
+    fun ask(token: String, question: String): Result<AssistantReply> {
+        senderOverride?.let { return it(question) }
+        if (!isConfigured()) return Result.failure(AssistantFailure("no_endpoint", ""))
+        if (token.isBlank()) return Result.failure(AssistantFailure("no_token", ""))
+        return try {
+            send(endpoint() + "/v1/answer", token, body(question))
+        } catch (e: IOException) {
+            Result.failure(e)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    /** الطلب نفسه: كتابة الجسم، وقراءة الرد أو الخطأ. / The request itself: write the body, read the reply or the error. */
+    internal fun send(url: String, token: String, body: String): Result<AssistantReply> {
+        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            connectTimeout = CONNECT_TIMEOUT_MS
+            readTimeout = READ_TIMEOUT_MS
+            doOutput = true
+            useCaches = false
+            setRequestProperty("Content-Type", "application/json; charset=utf-8")
+            setRequestProperty("Accept", "application/json")
+            setRequestProperty("Authorization", "Bearer " + token)
+        }
+        try {
+            conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+            val code = conn.responseCode
+            val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+            val text = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+            return if (code in 200..299) parseSuccess(text) else Result.failure(parseError(code, text))
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    /** رد ناجح: `text` هو اللي بيتعرض، و`model` للعِلم بس. / A successful reply: `text` is shown, `model` is only for the record. */
+    internal fun parseSuccess(body: String): Result<AssistantReply> {
+        val o = try {
+            JSONObject(body)
+        } catch (e: Exception) {
+            return Result.failure(AssistantFailure("bad_reply", ""))
+        }
+        val text = o.optString("text").trim()
+        if (text.isEmpty()) return Result.failure(AssistantFailure("bad_reply", ""))
+        return Result.success(AssistantReply(text, o.optString("model").trim()))
+    }
+
+    /**
+     * فشل: الكود والرسالة العربية زي ما الخدمة بعتتهم، ومن غير رسالة بيرجع كود `http_<الرقم>` عشان
+     * الشاشة تقول حاجة مفهومة بدل ما تسكت.
+     *
+     * A failure: the code and the Arabic message exactly as the service sent them; with no message the
+     * code becomes `http_<status>`, so the screen says something understandable instead of nothing.
+     */
+    internal fun parseError(code: Int, body: String): AssistantFailure {
+        val error = try {
+            JSONObject(body).optJSONObject("error")
+        } catch (e: Exception) {
+            null
+        }
+        val c = error?.optString("code").orEmpty().trim().ifBlank { "http_" + code }
+        return AssistantFailure(c, error?.optString("message_ar").orEmpty().trim())
+    }
+}
