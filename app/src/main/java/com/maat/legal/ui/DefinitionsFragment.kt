@@ -10,7 +10,7 @@ import android.view.ViewGroup
 import com.maat.legal.R
 import com.maat.legal.databinding.FragmentDefinitionsBinding
 import com.maat.legal.lessons.DefinitionRepository
-import com.maat.legal.util.toArabicDigitsOf
+import com.maat.legal.util.toArabicDigits
 import java.util.concurrent.Executors
 
 /**
@@ -84,7 +84,7 @@ class DefinitionsFragment : BaseFragment(), Resettable {
                     }
                 }
                 this@DefinitionsFragment.rows.value = rows
-                binding.resultCount.text = getString(R.string.defs_count, toArabicDigitsOf(total), toArabicDigitsOf(grouped.size))
+                binding.resultCount.text = getString(R.string.defs_count, total.toArabicDigits(), grouped.size.toArabicDigits())
             }
         }
     }

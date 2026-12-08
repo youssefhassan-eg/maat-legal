@@ -15,6 +15,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import com.maat.legal.util.toArabicDigits
 
 open class FakeBackend(var user: SignedInUser? = null) : SubmissionBackend {
     val docs = HashMap<String, MutableMap<String, Any>>()
@@ -309,7 +310,7 @@ class LessonTest {
         assertEquals(7, units.size)
         val all = units.flatMap { it.lessons }
         assertEquals(27, all.size)
-        assertEquals((1..27).map { "الدرس ${com.maat.legal.util.toArabicDigitsOf(it)}" }, all.map { it.label })
+        assertEquals((1..27).map { "الدرس ${it.toArabicDigits()}" }, all.map { it.label })
         assertEquals(27, all.count { it.available })
         assertEquals(27, all.mapNotNull { it.lessonId }.toSet().size)
         assertEquals("ll-09-parties", all[14].lessonId)
@@ -657,7 +658,7 @@ assertFalse(t.contains("الإجابة الصحيحة")); assertFalse(t.contains
         val bank = LessonRepository.lesson(ctx, "ll-09-parties")!!.bank
         val exam = ExamBuilder.build(bank, me.uid, "ll-09-parties")
         val expected = exam.count { it.q.correctIndex == it.order[0] }
-        assertEquals("درجتك: ${com.maat.legal.util.toArabicDigitsOf(expected)} من ${com.maat.legal.util.toArabicDigitsOf(exam.size)}", a.v<TextView> ("summary_score").text.toString())
+        assertEquals("درجتك: ${expected.toArabicDigits()} من ${exam.size.toArabicDigits()}", a.v<TextView> ("summary_score").text.toString())
         for (i in exam.indices) for (t in listOf("sum_h_$i", "sum_q_$i", "sum_a_$i", "sum_c_$i", "sum_e_$i")) assertTrue(t, a.v<View>(t).isFocusable)
         assertTrue(androidx.core.view.ViewCompat.isAccessibilityHeading(a.v<View>("sum_h_0")))
         assertTrue(androidx.core.view.ViewCompat.isAccessibilityHeading(a.v<View> ("summary_heading")))

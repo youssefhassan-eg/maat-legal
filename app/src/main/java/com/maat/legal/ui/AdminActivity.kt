@@ -21,7 +21,7 @@ import com.maat.legal.lessons.SubmissionService
 import com.maat.legal.lessons.TeacherRequest
 import com.maat.legal.lessons.UserRow
 import com.maat.legal.util.dp
-import com.maat.legal.util.toArabicDigitsOf
+import com.maat.legal.util.toArabicDigits
 
 /**
  * The admin dashboard: pending teacher requests (approve or reject) and every registered student with
@@ -287,7 +287,7 @@ class AdminActivity : BaseActivity() {
             renderedLines["admin_requests_none"] = line
             reqLines += line
         } else {
-            reqLines += getString(R.string.admin_requests_count, toArabicDigitsOf(requests.size))
+            reqLines += getString(R.string.admin_requests_count, requests.size.toArabicDigits())
             requests.forEach { rq ->
                 val who = rq.name.ifBlank { rq.email }
                 val line = getString(R.string.admin_request_line, rq.name.ifBlank { getString(R.string.admin_no_name) }, rq.email)
@@ -313,8 +313,8 @@ class AdminActivity : BaseActivity() {
         } else {
             val count = getString(
                 R.string.admin_students_count,
-                toArabicDigitsOf(students.size), toArabicDigitsOf(took),
-                toArabicDigitsOf(students.size - took), toArabicDigitsOf(susp)
+                students.size.toArabicDigits(), took.toArabicDigits(),
+                (students.size - took).toArabicDigits(), susp.toArabicDigits()
             )
             renderedLines["admin_students_count"] = count
             stuLines += count
@@ -373,9 +373,9 @@ class AdminActivity : BaseActivity() {
         } else {
             val line = getString(
                 R.string.admin_codes_count,
-                toArabicDigitsOf(unused.count { it.type == AccessCode.TYPE_STUDENT }),
-                toArabicDigitsOf(unused.count { it.type == AccessCode.TYPE_GRADUATE }),
-                toArabicDigitsOf(unused.count { it.type == AccessCode.TYPE_TEACHER })
+                (unused.count { it.type == AccessCode.TYPE_STUDENT }).toArabicDigits(),
+                (unused.count { it.type == AccessCode.TYPE_GRADUATE }).toArabicDigits(),
+                (unused.count { it.type == AccessCode.TYPE_TEACHER }).toArabicDigits()
             )
             renderedLines["admin_codes_count"] = line
             codeLines += line
@@ -383,7 +383,7 @@ class AdminActivity : BaseActivity() {
         // الأكواد اللي اتولدت في التوليد الأخير بس، ومعاها إيميل صاحبها وزرار نسخ.
         // Only the codes from the last generation, with their owner's address and a copy button.
         if (generated.isNotEmpty()) {
-            val head = getString(R.string.admin_codes_generated_count, toArabicDigitsOf(generated.size))
+            val head = getString(R.string.admin_codes_generated_count, generated.size.toArabicDigits())
             renderedLines["admin_codes_generated_count"] = head
             codeLines += head
             generated.forEach { code ->
@@ -486,11 +486,11 @@ class AdminActivity : BaseActivity() {
         )
         say(
             then ?: (
-                getString(R.string.admin_requests_count, toArabicDigitsOf(requests.size)) + "." +
+                getString(R.string.admin_requests_count, requests.size.toArabicDigits()) + "." +
                     getString(
                         R.string.admin_students_count,
-                        toArabicDigitsOf(students.size), toArabicDigitsOf(took),
-                        toArabicDigitsOf(students.size - took), toArabicDigitsOf(susp)
+                        students.size.toArabicDigits(), took.toArabicDigits(),
+                        (students.size - took).toArabicDigits(), susp.toArabicDigits()
                     )
                 )
         )
@@ -634,7 +634,7 @@ class AdminActivity : BaseActivity() {
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 r.fold(
-                    { n -> load(getString(R.string.admin_verify_done, toArabicDigitsOf(n))) },
+                    { n -> load(getString(R.string.admin_verify_done, n.toArabicDigits())) },
                     { e -> say(getString(R.string.admin_verify_failed, AdminErrors.code(this, e))) }
                 )
             }
@@ -706,7 +706,7 @@ class AdminActivity : BaseActivity() {
                 r.fold(
                     { made ->
                         generated = made
-                        load(getString(R.string.admin_gen_done, toArabicDigitsOf(made.size)), keepGenerated = true)
+                        load(getString(R.string.admin_gen_done, made.size.toArabicDigits()), keepGenerated = true)
                     },
                     { e -> say(getString(R.string.admin_gen_failed, AdminErrors.code(this, e))) }
                 )
@@ -800,7 +800,7 @@ class AdminActivity : BaseActivity() {
                 r.fold(
                     { n -> load(
                         if (n == 0) getString(R.string.admin_backfill_zero)
-                        else getString(R.string.admin_backfill_done, toArabicDigitsOf(n))
+                        else getString(R.string.admin_backfill_done, n.toArabicDigits())
                     ) },
                     { e -> say(getString(R.string.admin_gen_failed, AdminErrors.code(this, e))) }
                 )

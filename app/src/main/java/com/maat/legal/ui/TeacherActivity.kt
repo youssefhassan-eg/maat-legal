@@ -11,7 +11,7 @@ import com.maat.legal.lessons.failureCode
 import com.maat.legal.ui.compose.TeacherDetail
 import com.maat.legal.ui.compose.TeacherRow
 import com.maat.legal.ui.compose.TeacherScreen
-import com.maat.legal.util.toArabicDigitsOf
+import com.maat.legal.util.toArabicDigits
 
 /**
  * شاشة المعلم بقت Compose: لستة التسليمات، والتسليم المفتوح بخانتي الملاحظة والدرجة والحفظ.
@@ -141,11 +141,11 @@ class TeacherActivity : BaseActivity() {
     private fun summary(row: SubmissionRow): String {
         val derived = com.maat.legal.lessons.ExamScorer.score(this, row)
         val exam = if (derived != null)
-            getString(R.string.teacher_row_desc_exam, toArabicDigitsOf(derived.first), toArabicDigitsOf(derived.second))
+            getString(R.string.teacher_row_desc_exam, derived.first.toArabicDigits(), derived.second.toArabicDigits())
         else getString(R.string.teacher_exam_none_short)
         val essay = when {
             row.essay.isNullOrBlank() -> getString(R.string.teacher_essay_missing)
-            row.essayScore != null -> getString(R.string.teacher_essay_graded, toArabicDigitsOf(row.essayScore))
+            row.essayScore != null -> getString(R.string.teacher_essay_graded, row.essayScore.toArabicDigits())
             else -> getString(R.string.teacher_essay_ungraded)
         }
         return getString(R.string.teacher_row_desc, row.email, lessonName(row.lessonId), exam, essay)
@@ -160,7 +160,7 @@ class TeacherActivity : BaseActivity() {
             listRows.value = emptyList()
             return
         }
-        say(getString(R.string.teacher_count, toArabicDigitsOf(rows.size)))
+        say(getString(R.string.teacher_count, rows.size.toArabicDigits()))
         listRows.value = rows.map { row ->
             val line = summary(row)
             rendered["row_" + row.docId] = line
@@ -177,7 +177,7 @@ class TeacherActivity : BaseActivity() {
         val exam = com.maat.legal.lessons.ExamScorer.score(this, row)
         val examLine = if (exam != null && exam.second > 0) {
             val pct = exam.first * 100 / exam.second
-            getString(R.string.teacher_exam_line, toArabicDigitsOf(exam.first), toArabicDigitsOf(exam.second), toArabicDigitsOf(pct))
+            getString(R.string.teacher_exam_line, exam.first.toArabicDigits(), exam.second.toArabicDigits(), pct.toArabicDigits())
         } else getString(R.string.teacher_exam_none)
         rendered["detail_exam"] = examLine
 
@@ -186,7 +186,7 @@ class TeacherActivity : BaseActivity() {
             val bank = try { LessonRepository.lesson(this, row.lessonId)?.bank.orEmpty() } catch (e: Throwable) { emptyList() }
             row.answers.forEachIndexed { i, a ->
                 val verdict = getString(if (com.maat.legal.lessons.ExamScorer.isRight(bank, a)) R.string.summary_right else R.string.summary_wrong)
-                val line = getString(R.string.teacher_answer_line, toArabicDigitsOf(i + 1), verdict, a.question, a.chosen)
+                val line = getString(R.string.teacher_answer_line, (i + 1).toArabicDigits(), verdict, a.question, a.chosen)
                 rendered["detail_answer_$i"] = line
                 answerLines += line
             }
@@ -196,7 +196,7 @@ class TeacherActivity : BaseActivity() {
         rendered["detail_essay"] = essayText
 
         noteText = row.note.orEmpty()
-        gradeText = row.essayScore?.let { toArabicDigitsOf(it) }.orEmpty()
+        gradeText = row.essayScore?.let { it.toArabicDigits() }.orEmpty()
         rendered["teacher_save_status"] = ""
         rendered["teacher_grade_label"] = getString(R.string.teacher_grade_label) + ". " +getString(R.string.teacher_grade_expect)
         rendered["teacher_note_label"] = getString(R.string.teacher_note_label)

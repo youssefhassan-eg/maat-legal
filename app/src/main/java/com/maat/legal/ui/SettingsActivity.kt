@@ -13,7 +13,7 @@ import com.maat.legal.ui.compose.SettingsUiState
 import com.maat.legal.update.UpdateCenter
 import com.maat.legal.util.AccessibilityHelper
 import com.maat.legal.util.ThemeManager
-import com.maat.legal.util.toArabicDigitsOf
+import com.maat.legal.util.toArabicDigits
 
 /**
  * Settings in Compose. One navy look, so there is no theme picker; text size is a slider;
@@ -77,7 +77,7 @@ class SettingsActivity : BaseActivity(), SettingsActions {
             fontFamilyLabel = fontFamilyLine(settings.fontFamily),
             fontWeightLabel = fontWeightLine(settings.fontWeight),
             savedMessage = "",
-            updateStatus = getString(R.string.update_current, toArabicDigitsOf(BuildConfig.VERSION_CODE)),
+            updateStatus = getString(R.string.update_current, BuildConfig.VERSION_CODE.toArabicDigits()),
             updateInstallLabel = null,
             leaveText = leaveText()
         )

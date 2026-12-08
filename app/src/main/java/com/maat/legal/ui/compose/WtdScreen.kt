@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.maat.legal.R
 import com.maat.legal.lessons.WtdCase
-import com.maat.legal.util.toArabicDigitsOf
+import com.maat.legal.util.toArabicDigits
 
 /**
  * «أعمل إيه؟» in Compose: the case list (question as the card label), or one case read in its
@@ -125,7 +125,7 @@ fun WtdCaseScreen(c: WtdCase, disclaimer: String = "") {
             WtdHeading(stringResource(R.string.wtd_steps))
             c.steps.forEachIndexed { i, s ->
                 Text(
-                    stringResource(R.string.wtd_step_n, toArabicDigitsOf(i + 1), toArabicDigitsOf(c.steps.size), s),
+                    stringResource(R.string.wtd_step_n, (i + 1).toArabicDigits(), c.steps.size.toArabicDigits(), s),
                     style = MaterialTheme.typography.bodyLarge,
                     color = ink.text,
                     modifier = Modifier.padding(top = 8.dp)
