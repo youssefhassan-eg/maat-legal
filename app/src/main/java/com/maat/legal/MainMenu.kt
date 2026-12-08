@@ -183,7 +183,7 @@ internal fun MainActivity.showAccount(user: com.maat.legal.lessons.SignedInUser?
  * cream fill, a 1.2dp translucent gold inner edge, a 20x3 bar 5dp from the left, and the label
  * in the text colour in bold.
  */
-internal fun MainActivity.menuRowView(r: MenuRow, active: Boolean): View {
+private fun MainActivity.menuRowView(r: MenuRow, active: Boolean): View {
     val row = LinearLayout(this)
     row.orientation = LinearLayout.HORIZONTAL
     row.gravity = Gravity.CENTER_VERTICAL
