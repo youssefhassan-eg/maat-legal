@@ -11,10 +11,30 @@ import com.maat.legal.R
  */
 object AuthMessages {
 
-    /** كود الخطأ كما رجّعه Firebase، أو اسم نوع الاستثناء لو مش خطأ Firebase. */
+    // الكود الظاهر للمستخدم: كود فايربيس زي ما هو، وأي خطأ تاني ERROR_UNKNOWN. النص الإنجليزي بيتقص على DETAIL_MAX = ٦٠ حرف، والاسم الخام + نص الاستثناء بيروحوا ErrorLog بس.
+
+    /**
+     * الكود الثابت اللي بيتعرض بدل اسم كلاس جافا خام أو نص استثناء إنجليزي طويل. الاسم الخام ونص
+     * الاستثناء بيتسجلوا في اللوج، فالتشخيص مش بيضيع.
+     */
+    const val UNKNOWN = "ERROR_UNKNOWN"
+
+    /** أقصى طول لنص الاستثناء اللي بيبان جنب الكود: ٦٠ حرف بيتقروا ويتوصّلوا التشخيص. */
+    private const val DETAIL_MAX = 60
+
+    /** كود الخطأ اللي بيتعرض للمستخدم: كود فايربيس زي ما هو، وكود ثابت قصير لأي خطأ تاني. */
     fun code(t: Throwable): String = when (t) {
-        is FirebaseAuthException -> t.errorCode.ifBlank { t.javaClass.simpleName }
-        else -> t.javaClass.simpleName
+        is FirebaseAuthException -> t.errorCode.ifBlank { UNKNOWN }
+        else -> UNKNOWN
+    }
+
+    /**
+     * الاسم الخام للكلاس ونص الاستثناء في اللوج بس، عشان التشخيص يفضل موجود من غير ما يتقري بصوت عالي.
+     * The exception's raw class name and text in the log only, so the diagnosis stays without being read
+     * aloud.
+     */
+    private fun logRaw(activity: Context, t: Throwable) {
+        com.maat.legal.util.ErrorLog.note(activity, "auth", t.javaClass.simpleName + ": " + t.message.orEmpty())
     }
 
     /**
@@ -33,11 +53,14 @@ object AuthMessages {
         // The same line is recorded from the sign-in path too; the guard inside stops a repeat.
         com.maat.legal.ai.AppCheckSetup.noteRejection(t)
         val c = code(t)
+        // مش خطأ فايربيس: الاسم الخام والنص في اللوج، والقوس بياخد الكود الثابت.
+        // Not a Firebase error: the raw name and text go to the log, and the bracket takes the fixed code.
+        if (c == UNKNOWN) logRaw(activity, t)
         val res = line(t, c)
         val base = activity.getString(res)
         // الخطأ العام مش بيقول حاجة، فبنضيف نص الاستثناء نفسه جنب الكود.
         // The generic line says nothing, so the exception's own message is added next to the code.
-        val detail = if (res == R.string.auth_failed) t.message?.take(120)?.trim().orEmpty() else ""
+        val detail = if (res == R.string.auth_failed) t.message?.take(DETAIL_MAX)?.trim().orEmpty() else ""
         val shown = canonical(c)
         return if (detail.isEmpty()) "$base ($shown)" else "$base ($shown: $detail)"
     }
@@ -111,9 +134,20 @@ object AuthMessages {
             t.javaClass.simpleName.contains("Network") -> R.string.auth_need_network
             else -> R.string.auth_google_failed
         }
-        val c = if (status != null) "google:$status" else code(t)
+        // الكود اللي بين قوسين: كود جوجل لو جوجل رجّعت حالة، أو الكود الثابت اللي الاستثناء نفسه
+        // شايله (زي GOOGLE_NO_WEB_CLIENT)، وأي حالة تانية بتاخد الكود الثابت العام.
+        // The bracketed code: Google's status when Google returned one, or the fixed code the exception
+        // itself carries (such as GOOGLE_NO_WEB_CLIENT); anything else takes the general fixed code.
+        val c = when {
+            status != null -> "google:$status"
+            msg == AuthGoogle.NO_WEB_CLIENT -> AuthGoogle.NO_WEB_CLIENT
+            msg == com.maat.legal.lessons.SubmissionBackend.GOOGLE_NO_TOKEN ->
+                com.maat.legal.lessons.SubmissionBackend.GOOGLE_NO_TOKEN
+            else -> code(t)
+        }
+        if (status == null && c == UNKNOWN) logRaw(activity, t)
         val base = activity.getString(res)
-        val detail = if (res == R.string.auth_google_failed) msg.take(120).trim() else ""
+        val detail = if (res == R.string.auth_google_failed) msg.take(DETAIL_MAX).trim() else ""
         return if (detail.isEmpty()) "$base ($c)" else "$base ($c: $detail)"
     }
 }
