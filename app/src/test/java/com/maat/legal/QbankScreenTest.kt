@@ -10,9 +10,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * بنك الأسئلة كواجهة: الشاشة بتقرا الـ٧٨٧٤ سؤال، والبحث بيرجّع أسئلة مطابقة مربوطة بمواد،
+ * بنك الأسئلة كواجهة: الشاشة بتقرا الـ٨٣٠٩ سؤال، والبحث بيرجّع أسئلة مطابقة مربوطة بمواد،
  * والنتيجة بتفتح المادة اللي السؤال بيشير لها.
- * The question bank as a screen: it reads the 7,874 questions, a search returns matching questions
+ * The question bank as a screen: it reads the 8,309 questions, a search returns matching questions
  * linked to articles, and a result opens the article the question points at.
  */
 @RunWith(RobolectricTestRunner::class)
