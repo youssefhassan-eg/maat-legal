@@ -102,7 +102,14 @@ internal fun GoldButton(label: String, onClick: () -> Unit) {
             .padding(top = 12.dp)
             .heightIn(min = 56.dp)
             .clip(RoundedCornerShape(16.dp))
-            .background(Brush.verticalGradient(listOf(c.heading, c.accent)))
+            // في الكحلي الزر ذهبي صافي، مش تدرّج من الأبيض للذهب (سميرة، الجولة التانية، البند ١٣)؛
+            // والتدرّج في الفاتح زي ما هو.
+            // In navy the button is solid gold, not a white-to-gold gradient (Samira, round two,
+            // item 13); the light theme keeps its gradient.
+            .background(
+                if (c.isDark) androidx.compose.ui.graphics.SolidColor(c.accent)
+                else Brush.verticalGradient(listOf(c.heading, c.accent))
+            )
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
