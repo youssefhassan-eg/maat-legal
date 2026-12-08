@@ -42,7 +42,6 @@ import androidx.compose.ui.unit.sp
 import com.maat.legal.R
 
 /** عنصر واحد جوّه بطاقة من بطاقات المحفوظات: عنوانه وسطره المساعد، وبيفتح المادة. */
-/** One item inside a saved-items card: its title, its helper line, and what opens it. */
 data class FavItem(val title: String, val subtitle: String = "", val onClick: () -> Unit)
 
 /** بطاقة واحدة من التلاتة: العنوان، والنص المساعد، والأيقونة، والعدّ اد، والعناصر. */
@@ -68,11 +67,6 @@ data class FavItem(val title: String, val subtitle: String = "", val onClick: ()
  * المحفوظات زي الملف: شريط ضيق فوق «العودة إلى آخر مادة قرأتها»، وبعده تلات بطاقات كبيرة،
  * كل واحدة فيها أيقونة في دايرة والعنوان ونص مساعد بيقول إزاي تتحفظ الحاجة، والعدّ اد،
  * وعناصرها تحتها، ولو مفيش عناصر بتقول «لا يوجد ... بعد» مع طريقة الإضافة.
- *
- * The saved screen as the design file has it: a narrow bar on top to go back to the last article
- * read, then three large cards, each with a mark in a circle, the title, a helper line saying how
- * items get saved, the count and its items under it; an empty card says nothing is there yet and
- * how to add one.
  */
 @Composable
 fun FavoritesScreen(

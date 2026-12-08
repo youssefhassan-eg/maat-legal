@@ -81,7 +81,6 @@ class MainActivity : BaseActivity() {
         com.maat.legal.util.GenderText.isFemale(this, com.maat.legal.lessons.SubmissionService.backend.currentUser()?.uid)
 
     /** تحية الصفحة: كلمة مرحبا واسم صاحب الحساب، وفاضية لما مفيش حساب مسجل. */
-    /** The page greeting: the hello and the account holder's name, empty when nobody is signed in. */
     internal fun homeGreeting(): String {
         val name =com.maat.legal.lessons.SubmissionService.backend.currentUser()?.name.orEmpty().trim()
         return if (name.isEmpty()) "" else getString(R.string.home_greeting, name)
@@ -353,9 +352,6 @@ com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("
     /**
      * بعد الرفض: البحث بالصوت بيقول إنه محتاج الميكروفون، والكتابة شغالة زي ما هي،
      * والرفض النهائي بيوديه إعدادات التطبيق.
-     *
-     * After a refusal: voice search says it needs the microphone, typing keeps working, and a
-     * permanent refusal offers the app's settings.
      */
     internal fun voiceDenied(permanent: Boolean =com.maat.legal.util.MicPermission.permanentlyDenied(this)) {
         statusText = getString(R.string.voice_permission_denied)
@@ -374,7 +370,6 @@ com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("
     }
 
     /** السطر اللي الشاشة بتقوله دلوقتي، عشان الاختبارات تقرا اللي قارئ الشاشة بيقراه. */
-    /** The line the screen is saying now, so tests read what a screen reader reads. */
     internal val homeStatus: String get() = statusText.orEmpty()
 
     /**

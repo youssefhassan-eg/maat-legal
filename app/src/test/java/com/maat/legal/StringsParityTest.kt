@@ -8,9 +8,6 @@ import java.io.File
 /**
  * كل نص في الواجهة لازم يكون له مقابل إنجليزي بنفس رموز التنسيق. أي نص ناقص هيبان عربي جوه
  * واجهة إنجليزية، فده اختبار بيمنع ده.
- *
- * Every interface text must have an English twin with the same format specifiers. A missing text
- * would show in Arabic inside an English interface, and this test stops that.
  */
 class StringsParityTest {
 

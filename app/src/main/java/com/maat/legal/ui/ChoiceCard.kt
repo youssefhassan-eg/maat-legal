@@ -14,11 +14,6 @@ import com.maat.legal.util.dp
  * اختيار واحد في التمارين: حرف في دايرة على أول السطر (يمين في العربية)، ونص الاختيار. المحدد
  * بياخد إطار ذهبي وتعبئة كريمي ودائرة ذهبية ممتلئة بحرف أبيض، والباقي حد رفيع بلون الفواصل
  * ويفضل قابل للاختيار — الإجابة بتتغير لحد ما المستخدم ينتقل.
- *
- * One exam option: a letter in a circle at the start of the row (the right, in Arabic) and the
- * option's text. The chosen one takes a gold edge, a cream fill and a filled gold circle with a
- * white letter; the rest keep a thin divider-coloured edge and stay selectable — the answer changes
- * until the reader moves on.
  */
 class ChoiceCard(ctx: Context) : LinearLayout(ctx) {
 
@@ -63,7 +58,6 @@ class ChoiceCard(ctx: Context) : LinearLayout(ctx) {
     }
 
     /** الحالة بعد الاختيار: المحدد بإطاره الذهبي وتعبئته الكريمية، والباقي زي ما هو وقابل للاختيار. */
-    /** The chosen state: the chosen option takes its gold edge and cream fill, the rest stay as they are and stay selectable. */
     fun setChosen(isChosen: Boolean) {
         chosen = isChosen
         isEnabled = true

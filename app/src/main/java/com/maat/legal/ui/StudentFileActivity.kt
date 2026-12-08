@@ -36,10 +36,8 @@ class StudentFileActivity : BaseActivity() {
     /** مكان دراسة الطالب زي ما هو على مستنده. */
     private var place = com.maat.legal.lessons.UserPlace()
     /** سطر الكود: موثّق بكود طالب أو خريج، أو حساب قديم، أو لسه محتاج كود. */
-    /** The code line: verified by a student or graduate code, an old account, or one still needing a code. */
     private var verifyLine = ""
     /** سطور الملف زي ما الشاشة بترسمها، عشان الاختبارات تقرا اللي قارئ الشاشة بيقراه. */
-    /** The file's lines as the screen draws them, so tests read what a screen reader reads.*/
     val rendered = LinkedHashMap<String, String>()
     private val header = mutableStateOf<List<String>>(emptyList())
     private val status = mutableStateOf("")
@@ -76,7 +74,6 @@ class StudentFileActivity : BaseActivity() {
     }
 
     /** السطر بيتحفظ بالاسم اللي الاختبار بيدور عليه، وبيظهر في الشاشة في نفس الوقت. */
-    /** The line is kept under the name the test looks for and shows on the screen at the same time. */
     private fun put(tag: String, text: String) {
         rendered[tag] = text
         lines.value = lines.value + ReportLine(text)
@@ -182,7 +179,6 @@ class StudentFileActivity : BaseActivity() {
         SimpleDateFormat("d MMM yyyy، h:mm a", Locale("ar", "EG")).format(Date(ms)).toArabicDigits()
 
     /** سطر الحالة بيتعلن لوحده لما يتغير. */
-    /** The status line is announced on its own when it changes. */
     private fun say(s: String) {
         status.value = s
     }

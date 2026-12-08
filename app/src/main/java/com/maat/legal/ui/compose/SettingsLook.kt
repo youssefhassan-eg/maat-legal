@@ -52,10 +52,6 @@ import com.maat.legal.util.ThemeManager
 /**
  * خيار سمة واحد: معاينة 40×40 بنصف قطر 10 بلون السطح ونقطة اللون، والاسم تحتها،
  * والمحدد بحد ذهبي 1.6 وعلامة صح 13. مساحة اللمس 48 على الأقل، وبيتقري خيار اختيار واحد.
- *
- * One theme option: a 40x40 preview with a 10 radius showing the surface and the dot colour, the
- * name under it, and the chosen one carries a 1.6 gold edge and a 13 check. At least a 48 touch
- * area, read as a single-choice option.
  */
 @Composable
 internal fun ThemeOptionCard(

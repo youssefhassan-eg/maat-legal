@@ -35,7 +35,6 @@ import java.io.File
 class DeadScaffoldingTest {
 
     /** جذر المستودع: الاختبار بيشتغل من مجلد الموديول، فبندور فوق لحد `settings.gradle.kts`. */
-    /** The repository root: the test runs from the module folder, so it walks up to `settings.gradle.kts`. */
     private fun repoRoot(): File {
         var dir: File? = File(".").absoluteFile
         var depth = 0

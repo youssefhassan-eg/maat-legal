@@ -16,22 +16,15 @@ import com.maat.legal.ui.compose.AccessCodeUiState
  * شاشة كود الحساب: سطر بيقول حالة حسابي، وحقل للكود، وزرار تحقق. الكود بيتحقق في السحابة، ونوعه
  * هو اللي بيحدد نوع الحساب: طالب أو خريج. التحقق نفسه محتاج قواعد Firestore، والشاشة بتقول كود
  * الرفض بالعربي لو القواعد منعته.
- *
- * The account-code screen: a line that says my account's state, a field for the code, and a check
- * button. The code is checked in the cloud, and its type is what sets the account's type: student or
- * graduate. The check itself needs the Firestore rules, and the screen says the refusal in Arabic
- * with its code when the rules turn it down.
  */
 class AccessCodeActivity : BaseActivity() {
 
     /** الشاشة بترسم من حالة واحدة، وأي تغيير في الكود أو سطر الحالة بيوصل لها لوحدها. */
-    /** The screen draws from one state, and any change to the code or the status line reaches it on its own. */
     private var state = mutableStateOf(
         AccessCodeUiState(heading = "", note = "", fieldLabel = "", hint = "", submitLabel = "")
     )
 
     /** سطور الشاشة بالاسم، عشان الاختبارات تقرا اللي قارئ الشاشة بيقراه. */
-    /** The screen's lines by name, so tests read what a screen reader reads. */
     val rendered = LinkedHashMap<String, String>()
 
     private var me: SignedInUser? = null
@@ -71,10 +64,6 @@ class AccessCodeActivity : BaseActivity() {
     /**
      * سطر حالتي: الكود ونوعه لو الحساب موثّق بكود (ومعاه المدرّس اللي عنده كود)، أو حساب معلم من
      * غير كود، أو حساب قديم مالوش كود، أو لسه محتاج كود. النوع بيتكتب بالإنجليزي زي باقي الشاشات.
-     *
-     * My state line: the code and its type when the account is verified by one (a teacher who has a
-     * code included), a teacher account with no code, an old account with no code, or an account that
-     * still needs one. The type is written in English, as on the other screens.
      */
     private fun stateLine(user: SignedInUser): String {
         if (!Accounts.verified(this, user.uid)) {

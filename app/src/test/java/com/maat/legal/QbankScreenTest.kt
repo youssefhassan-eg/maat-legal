@@ -20,7 +20,6 @@ import org.robolectric.annotation.Config
 class QbankScreenTest {
 
     /** بينتظر لحد ما الفهرس والأسماء يوصلوا، وبيرجع بعد 10 ثواني لو ما وصلوش. */
-    /** Waits until the index and the titles are in, giving up after ten seconds. */
     private fun awaitLoad(a: QbankActivity) {
         val end = System.currentTimeMillis() + 10_000
         while (!a.loaded && System.currentTimeMillis() < end) {

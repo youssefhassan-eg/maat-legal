@@ -8,18 +8,10 @@ import android.database.sqlite.SQLiteOpenHelper
  * الاتصال بقاعدة البيانات المحلية والمخطط، في مكان واحد. قبل كده كان الاتصال والمخطط والبحث
  * والمفضلة والمذكرات كلهم في كلاس واحد ٩٠٠ سطر؛ دلوقتي ده الملف الوحيد اللي بيعرف اسم الملف
  * وإصداره وجداوله، والقراءة والكتابة بيفضلوا عليه هو.
- *
- * The local database connection and its schema, in one place. The connection, the schema, the search,
- * the favourites and the memos used to share one 900-line class; this file is now the only one that
- * knows the file name, the version and the tables, and every read and write still goes through it.
  */
 /**
  * للاختبارات: اسم ملف بديل لقاعدة البيانات. الاختبار اللي بيتعامل مع ملف على القرص بياخد اسم
  * فريد ليه، فمفيش شغل خلفي من اختبار تاني ولا ملف قديم يقدر يلمسه. التطبيق نفسه مابيلمسهوش أبدًا.
- *
- * For tests: an alternative database file name. A test that works with a file on disk takes a name
- * of its own, so no background work from another test and no old file can touch it. The app itself
- * never sets it.
  */
 @Volatile
 var maatDatabaseFileName: String? = null

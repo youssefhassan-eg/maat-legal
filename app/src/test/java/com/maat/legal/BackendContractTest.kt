@@ -18,16 +18,10 @@ import org.junit.Test
  * عقد الباك إند: القراءة اللي مش متعملة بترجع فشل واضح بكود، مش نجاح فاضي. النجاح الفاضي كان بيخلي
  * الشاشة تقول «مفيش حاجة» وهي أصلًا مش عارفة تسأل. وميثودات الكتابة مبقاش ليها ديفولت خالص، فأي
  * باك إند لازم يعملها — وده بيتأكد وقت الترجمة مش وقت التشغيل.
- *
- * The backend contract: a read that is not implemented comes back as a clear failure with a code,
- * never as an empty success. An empty success made a screen say "nothing here" when it had not been
- * able to ask at all. Write methods have no default any more, so every backend has to implement them
- * — that is checked when the code compiles, not when it runs.
  */
 class BackendContractTest {
 
     /** باك إند مبيعملش غير الحاجات الأساسية، عشان سلوك الديفولت يبان. */
-    /** A backend that implements only the essentials, so the default behaviour shows. */
     private class BareBackend : SubmissionBackend {
         override fun currentUser(): SignedInUser? = null
         override fun signIn(email: String, password: String, done: (Result<SignedInUser>) -> Unit) = fail(done)
@@ -76,7 +70,6 @@ class BackendContractTest {
     }
 
     /** بينادي قراءة مش متعملة ويتأكد إنها رجعت فشل بكود NO_BACKEND، مش نجاح فاضي. */
-    /** Calls a read that is not implemented and checks it comes back as a NO_BACKEND failure, not an empty success. */
     private fun <T> saysNoBackend(name: String, call: ((Result<T>) -> Unit) -> Unit) {
         var answer: Result<T>? = null
         call { answer = it }

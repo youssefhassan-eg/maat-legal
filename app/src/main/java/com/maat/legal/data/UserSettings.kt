@@ -3,10 +3,6 @@ package com.maat.legal.data
 /**
  * إعدادات المستخدم كاملة، في مكان واحد.
  * Every setting a user can change, in one place.
- *
- * The same shape is stored in three places: the local cache (SharedPreferences), the Firebase
- * document under the user, and the copy the screens read. Firebase is the source; the local copy
- * is what makes the app work with no network.
  */
 data class UserSettings(
     /** "ar" or "en". Arabic is the app's own language and the default. */
@@ -18,10 +14,8 @@ data class UserSettings(
     /** A faculty name from the chosen university, or a general one; empty until picked. */
     val faculty: String = "",
     /** لون التطبيق: "navy" (أو )الافتراضي "gold". */
-    /** The app colour: "navy" (the default) or "gold". */
     val themeKey: String = "navy",
     /** السمة: "dark" (أو )الافتراضية "light". */
-    /** The theme: "dark" (the default) or "light". */
     val appTheme: String = THEME_DARK,
     /** Index into ThemeManager.fontSteps. */
     val fontStep: Int = 1,

@@ -5,9 +5,6 @@ import com.maat.legal.model.LawArticle
 
 /**
  * تحويل صفوف جدول المواد لكائنات مادة، في مكان واحد بيتشارك فيه مخزن المحتوى ومخزن البحث.
- *
- * Turning article rows into article objects, in one place shared by the content store and the
- * search store.
  */
 internal object ArticleRows {
 

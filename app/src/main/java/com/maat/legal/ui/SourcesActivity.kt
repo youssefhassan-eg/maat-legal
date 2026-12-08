@@ -13,14 +13,10 @@ import org.json.JSONArray
 /**
  * صفحة المصادر: بتقرا قايمة المصادر من `assets/sources/content_sources.json` اللي اتولد من
  * `CONTENT_SOURCES.md`، فمفيش مصدر مكتوب بالإيد ولا رابط مخترع.
- *
- * The sources page: it reads the source list from `assets/sources/content_sources.json`, which is
- * generated from `CONTENT_SOURCES.md`, so no source is typed by hand and no link is invented.
  */
 class SourcesActivity : BaseActivity() {
 
     /** الصفوف زي ما اتحمّلت، عشان الاختبار يقرا اللي الشاشة بتقراه. */
-    /** The rows as they loaded, so the test reads what the screen reads. */
     val renderedRows: List<SourceRow> get() = rows
 
     private var rows: List<SourceRow> = emptyList()
@@ -35,7 +31,6 @@ class SourcesActivity : BaseActivity() {
     }
 
     /** المصادر زي ما هي في الملف، ولو الملف مش موجود الشاشة بتفضل فاضية مش بتقع. */
-    /** The sources as the file has them; when the file is missing the screen stays empty, never crashes. */
     private fun loadRows(): List<SourceRow> {
         val text = runCatching {
             assets.open("sources/content_sources.json").bufferedReader().use { it.readText() }

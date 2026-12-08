@@ -39,10 +39,6 @@ object UpdateChecker {
      * رقم الإصدار من اسم التاج: بياخد أول أرقام في التاج بعد حرف v، فـ«v29» و«29» و«29.1»
      * و«v30-beta» كلهم بيتقروا، والتاج اللي مفيهوش رقم خالص بيرجع null. قبل كده أي تاج فيه حروف
      * كان بيتقرا صفر تحديث من غير ما يقول حاجة.
-     *
-     * The version number inside a tag name: it takes the leading digits after an optional v, so
-     * "v29", "29", "29.1" and "v30-beta" all read, and a tag with no number at all returns null.
-     * Every tag with a letter used to read as "no update" without saying anything.
      */
     fun tagVersionCode(tag: String): Int? {
         val t = tag.trim().removePrefix("v").removePrefix("V").trim()
@@ -52,18 +48,10 @@ object UpdateChecker {
     /**
      * زي [parse] بس بتقول ليه فشلت: رد مش JSON أو تاج مفيهوش رقم بيبقوا فشل واضح، مش «مفيش تحديث».
      * مش شرط إن فيه APK نازل: ده نجاح بـnull، لأن مفيش حاجة تتنزّل فعلًا.
-     *
-     * Like [parse] but it says why it failed: a non-JSON answer or a tag with no number is a clear
-     * failure, never "no update". No APK asset is a success with null, because there is genuinely
-     * nothing to install.
      */
     /**
      * بصمة الأصل زي ما GitHub بيكتبها: "sha256:abc..." بتتحول لـ"abc..." بحروف صغيرة. أي صيغة
      * تانية (أو مفيش بصمة) بترجع فاضي، وساعتها البصمة بتتأكد من توقيع الـAPK قبل التثبيت.
-     *
-     * The asset fingerprint as GitHub writes it: "sha256:abc..." becomes "abc..." in lower case. Any
-     * other form, or no digest, gives empty, and the APK's signing certificate is then the check
-     * before installing.
      */
     fun digestOf(digest: String): String {
         val d = digest.trim()

@@ -22,10 +22,6 @@ import com.maat.legal.util.toArabicDigits
  * الملف الشخصي بقى Compose: الاسم والبريد ونوع الحساب وحالة البريد، وتعديل الاسم، وطلب المعلم
  * للطالب أو أدوات المعلم للمعلم، وتسجيل الخروج. النشاط بيجيب النصوص من الموارد ويحدّث الحالة،
  * والشاشة بترسمها.
- *
- * The account page is Compose now: name, address, account type and address state, the name editor,
- * the teacher request for a student or the teacher's tools for a teacher, and signing out.The
- * activity owns the strings and the state; the screen draws it.
  */
 class ProfileActivity : BaseActivity() {
 
@@ -118,10 +114,6 @@ class ProfileActivity : BaseActivity() {
     /**
      * الخمس قيم بعناوينها: النوع وتاريخ الميلاد وكفيف أو مبصر. المستند اللي لسه ما وصلش بيتعرض
      * «مش محدد»، مش سطر مخفي — القيمة الغايبة لازم تتقال.
-     *
-     * The five values with their own labels: the gender, the birthdate and blind or sighted. A
-     * document that has not arrived yet shows "not set", not a hidden line: a missing value has to
-     * be said out loud.
      */
     private fun detailRows(doc: com.maat.legal.lessons.AccountState?): List<com.maat.legal.ui.compose.ProfileDetail> {
         val missing = getString(R.string.profile_detail_missing)
@@ -156,9 +148,6 @@ class ProfileActivity : BaseActivity() {
     /**
      * الخمس قيم من مستند المستخدم في فايرستور، مش من كاش محلي ناقص. القراءة بترجع بعد أول رسم،
      * والحالة بتتحدّث لما توصل.
-     *
-     * The five values come from the user document in Firestore, not from an incomplete local cache.
-     * The read lands after the first draw, and the state updates when it does.
      */
     private fun loadDetails(user: com.maat.legal.lessons.SignedInUser) {
         SubmissionService.backend.fetchAccount(user) { r ->

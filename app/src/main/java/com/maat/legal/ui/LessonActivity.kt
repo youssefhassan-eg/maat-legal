@@ -337,7 +337,6 @@ class LessonActivity : BaseActivity() {
     private val letters = listOf("أ", "ب", "ج", "د", "هـ")
 
     /** صندوق الملخص: جمل الدرس المحفوظة، وفوقهم ملخص الطالب، وزرار تعديل بيحفظ بره الخيط الرئيسي. */
-    /** The summary box: the lesson's own lines with the student's above them, and an edit button that saves off the main thread. */
     private fun addSummaryBox(summary: List<String>) {
         // الملخص المحفوظ بيتحط هنا لما القراءة ترجع، ومربع التعديل بيقرا القيمة دي وقت الضغط.
         // The saved summary lands here when the read returns, and the edit box reads this value when
@@ -586,7 +585,6 @@ class LessonActivity : BaseActivity() {
     }
 
     /** الشرطات وسطره: كل شرطة تتملى لما سؤالها يتحل، بالترتيب، والنسبة بتتحسب من المجاب. */
-    /** The dashes and their line: each dash fills as its question is answered, in order, and the percentage comes from the answered count. */
     private fun setExamProgress(done: Int, n: Int) {
         val d = done.coerceIn(0, n)
         examDashViews.forEachIndexed { i, dash -> dash.setBackgroundColor(if (i < d) DASH_FILLED else DASH_EMPTY) }
@@ -601,9 +599,6 @@ class LessonActivity : BaseActivity() {
     /**
      * الاختيار بيتسجل، ولو كان فيه اختيار قبله بيتبدل بيه على طول: الإجابة بتفضل قابلة للتغيير
      * لحد ما المستخدم ينتقل. سطر الحالة بيقول الحكاية دي ويحط العداد جنبها.
-     *
-     * The choice is saved, and any earlier choice is replaced at once: the answer stays changeable
-     * until the reader moves on. The status line says so and keeps the counter beside it.
      */
     private fun choose(qi: Int, orig: Int) {
         val e = exam[qi]
@@ -876,9 +871,6 @@ class LessonActivity : BaseActivity() {
         /**
          * الشرطة والفجوة كأوزان: 26.7 للشرطة و5 للفجوة، بنفس نسبة الملف، فالامتداد الكلي بيتوزع
          * على أي عدد أسئلة. والممتلئة B08A2E والفاضية EFE6CB.
-         *
-         * The dash and the gap as weights: 26.7 for a dash and 5 for a gap, the file's own ratio, so
-         * the whole span spreads over any number of questions. Filled is B08A2E and empty is EFE6CB.
          */
         private const val DASH_WEIGHT = 17.2f
         private const val DASH_GAP_WEIGHT = 5f

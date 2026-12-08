@@ -37,11 +37,9 @@ class SeedUpgradeTest {
      * user's data. We also delete the file itself, so every test starts from nothing.
      */
     /** اسم الملف اللي الاختبار الحالي بيشتغل عليه. */
-    /** The file name the current test is working on. */
     private fun dbName(): String = com.maat.legal.data.maatDatabaseFileName ?: MaatDatabase.DB_NAME
 
     /** بيقفل الاتصال ويصفّر الـsingleton، فالاختبار اللي بعده بيبدأ من اتصال جديد. */
-    /** Closes the connection and resets the singleton, so the next test starts from a new one. */
     private fun resetDatabaseSingletons() {
         val g = MaatDatabase::class.java.getDeclaredField("instance")
         g.isAccessible = true
@@ -121,10 +119,6 @@ class SeedUpgradeTest {
     /**
      * حقائق الملف اللي الزرع بيتعامل معاه: المسار الفعلي، وإصدار المخطط، وهل جدول favorites موجود،
      * وكام صف فيه. الرسالة بتتحط جوه التأكيدات عشان أي فشل يقول مكان الضياع بالظبط.
-     *
-     * The facts about the file the seed is working on: the real path, the schema version, whether the
-     * favourites table exists, and how many rows it holds. The string goes into the assertions so any
-     * failure says exactly where the row was lost.
      */
     private fun fileFacts(label: String): String {
         val expected = ctx.getDatabasePath(dbName()).path

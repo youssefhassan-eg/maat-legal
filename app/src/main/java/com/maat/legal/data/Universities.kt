@@ -121,10 +121,6 @@ listOf("كلية الحقوق") + LAW_AND_COMMON) =
     /**
      * كود الجامعة في أول كود الطالب: تلات أرقام ثابتة لكل جامعة، اصطلاحية جوه ماعت، مش ترقيم رسمي
      * للجامعات المصرية. اللي مش في القايمة — ومنهم الخريج — بياخد ١٠٠.
-     *
-     * A university code, the first three digits of a student code: three fixed digits per university,
-     * used inside Maat and not an official numbering of Egyptian universities. Anything not in the
-     * list, the graduate among them, takes 100.
      */
     const val CODE_OTHER = "100"
 
@@ -188,7 +184,6 @@ listOf("كلية الحقوق") + LAW_AND_COMMON) =
     fun isGraduate(value: String): Boolean = value == GRADUATE
 
     /** القايمة اللي بتتعرض للاختيار: «خريج» الأول، وبعدها الجامعات. */
-    /** The list offered for the choice: graduate first, then the universities. */
     fun choices(): List<String> = listOf(GRADUATE) + ALL.map { it.name }
 
     /** الكليات للخريج فاضية، لأنه خلص ومفيش كلية حالية. / No faculties for a graduate. */

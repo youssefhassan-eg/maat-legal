@@ -8,9 +8,6 @@ import com.maat.legal.util.ArabicTextNormalizer
 /**
  * تصحيحات النصوص المنشورة: بتتكتب في article_updates وبترجع تتحط على المواد بعد أي إعادة تحميل
  * للمحتوى، عشان نص اتصحح ما يرجعش للنسخة القديمة.
- *
- * The published text corrections: they are written into article_updates and put back on the articles
- * after a content re-seed, so a corrected text never falls back to the old one.
  */
 class ContentUpdateStore(base: Context) {
 

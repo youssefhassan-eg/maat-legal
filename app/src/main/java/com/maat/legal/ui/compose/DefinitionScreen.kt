@@ -28,11 +28,6 @@ import com.maat.legal.R
  * شاشة التعريف كاملة: المصطلح على البلاطة الذهبية، ثم نص التعريف كما ورد في مصدره بالحرف،
  * ثم المصدر ورقم الصفحة. التعريف الذي لم يُقرأ إلا آليًا يقول ذلك في سطر مستقل، ولا شيء هنا
  * يدّ عي مراجعة لم تحدث. الخروج من الشاشة بسهم الشريط العلوي، فليس تحتها زرار إغلاق ثانٍ.
- *
- * One definition, full screen: the term on the gold tile, the wording exactly as its source has
- * it, then the source and the page. An entry that could only be read by machine says so in its own
- * line, and nothing here claims a check that did not happen. The top bar's arrow is the only way
- * out, so there is no second close button under the content.
  */
 @Composable
 fun DefinitionScreen(

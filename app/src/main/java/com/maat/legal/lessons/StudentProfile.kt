@@ -32,10 +32,6 @@ object StudentProfile {
     /**
      * الحساب خريج ولا لأ: إما اتوثّق بكود خريج، أو الجامعة اللي على مستند حسابه في السحابة بتقول
      * «خريج». الخريج ملفه بيبان فيه خريج بس، ومش طالب ومش معلم.
-     *
-     * Whether the account is a graduate: either it was verified with a graduate code, or the university
-     * on its account document in the cloud says "graduate". A graduate's file reads as a graduate only,
-     * neither a student nor a teacher.
      */
     fun isGraduate(context: Context, uid: String?, email: String?): Boolean {
         // المعلم بيتقدّم على الخريج: حساب المدرّس مش خريج حتى لو جامعته على المستند «خريج»، لأنه
@@ -60,9 +56,6 @@ object StudentProfile {
     /**
      * كلمة الدور في الملف: المعلم، أو الخريج، أو الطالب. الخريج بيتقدّم على الطالب، والمعلم بيتقدّم
      * على الاتنين.
-     *
-     * The role word in the file: the teacher, the graduate, or the student. The graduate comes before
-     * the student, and the teacher before both.
      */
     fun roleName(context: Context, email: String?, uid: String? = null): String = context.getString(
         when {

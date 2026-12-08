@@ -88,9 +88,6 @@ class TeacherTest {
     /**
      * صورة للشاشة. الشاشة بقت Compose وبتمرر نفسها، فبتتقاس بارتفاع معروف بدل ما تتقاس بارتفاع
      * مفتوح، والقص عند آخر الشاشة.
-     *
-     * A picture of the screen. The screen is Compose now and scrolls itself, so it is measured at a
-     * known height instead of an open one, and cut at the bottom of the window.
      */
     private fun shot(a: Activity, name: String) {
         val decor = a.window.decorView

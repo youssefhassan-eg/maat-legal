@@ -37,11 +37,6 @@ import androidx.compose.ui.unit.sp
  * شاشة المعلم: سطر الحالة وزرار التحديث، وتحته إما لستة تسليمات (كل واحدة كارت بيتفتح) أو
  * تسليم واحد مفتوح: درجته وسؤال بسؤال، ومقاله، وخانة ملاحظة وخانة درجة، وزرار حفظ.
  * «رجوع للقائمة» بيرجّع للستة، وسهم الشريط العلوي هو اللي بيخرج من الشاشة.
- *
- * The teacher's screen: the status line and the refresh button, then either the list of
- * submissions (each one a card that opens) or one submission open: its score question by question,
- * its essay, a note field, a grade field and the save button. "Back to the list" returns to the
- * list; the top bar's arrow is what leaves the screen.
  */
 @Composable
 fun TeacherScreen(
@@ -123,11 +118,9 @@ fun TeacherScreen(
 }
 
 /** تسليم واحد في اللستة: السطر اللي بيتقرا، واللي بيحصل لما يتفتح. */
-/** One submission in the list: the line that is read, and what opening it does. */
 class TeacherRow(val line: String, val onOpen: () -> Unit)
 
 /** تسليم مفتوح: درجته ومقاله وخانتي الملاحظة والدرجة. */
-/** One open submission: its score, its essay, and the note and grade fields. */
 class TeacherDetail(
     val examLine: String,
     val answerLines: List<String>,
