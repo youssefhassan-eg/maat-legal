@@ -184,7 +184,7 @@ binding.compose.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnView
         else getString(R.string.profile_percent, com.maat.legal.util.toArabicDigitsOf(r.average))
         profileLine.value = getString(
             R.string.profile_line,
-            com.maat.legal.lessons.StudentProfile.roleName(ctx, user?.email),
+            com.maat.legal.lessons.StudentProfile.roleName(ctx, user?.email, user?.uid),
             // النقطة في آخر «لم يسجّل الدخول.» كانت بتطلع نقطتين ورا بعض في السطر.
             // The full stop on "signed out." used to leave two dots in the line.
             (user?.email ?: getString(R.string.account_signed_out)).trimEnd('.'),

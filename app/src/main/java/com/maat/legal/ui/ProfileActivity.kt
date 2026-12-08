@@ -72,7 +72,7 @@ class ProfileActivity : BaseActivity() {
             emailValue = getString(R.string.profile_email_value, com.maat.legal.util.BidiText.ltr(user.email)),
             details = detailRows(null),
             editLabel = getString(R.string.profile_edit),
-            roleLine = getString(R.string.profile_role, StudentProfile.roleName(this, user.email)),
+            roleLine = getString(R.string.profile_role, StudentProfile.roleName(this, user.email, user.uid)),
             verifiedLine = getString(if (verified) R.string.profile_verified_yes else R.string.profile_verified_no),
             progressHeading = getString(R.string.profile_progress_heading),
             progressLine = progress,

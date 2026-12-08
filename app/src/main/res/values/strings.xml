@@ -395,6 +395,7 @@
     <string name="profile_line">%1$s %2$s. دروس مكتملة: %3$s من %4$s. المتوسط: %5$s. المستوى: %6$s.</string>
     <string name="role_teacher">المعلم</string>
     <string name="role_student">الطالب</string>
+    <string name="role_graduate">الخريج</string>
     <string name="profile_button">الملف الشخصي</string>
     <string name="profile_title">الملف الشخصي</string>
     <string name="profile_name_missing">الاسم: لم يُسجَّل اسم في هذا الحساب.</string>
@@ -979,6 +980,7 @@
     <string name="settings_pick_none">مفيش اختيار</string>
     <string name="settings_faculty_needs_university">اختر الجامعة الأول عشان تختار الكلية.</string>
     <string name="university_graduate">خريج</string>
+    <string name="lesson_graduate_none">الخريج مالوش دروس ولا تسليمات. بياناتك في الملف الشخصي.</string>
     <string name="settings_faculty_not_needed">الكلية مش مطلوبة من الخريج، فتقدر تكمّل من غيرها.</string>
     <string name="settings_faculty_not_needed_short">مش مطلوبة للخريج</string>
     <string name="font_family_default">الافتراضي، تجوال</string>

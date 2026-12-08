@@ -29,10 +29,37 @@ object StudentProfile {
     /** [average] is the mean percentage over the passed lessons, or 0 when nothing is passed yet. */
     data class Result(val passed: Int, val attempted: Int, val average: Int, val level:String)
 
-    /** The account's role word: the teacher email is the teacher, every other account is a student. */
-    fun roleName(context: Context, email: String?): String = context.getString(
-        if (Accounts.isTeacher(context, email))
-            com.maat.legal.R.string.role_teacher else com.maat.legal.R.string.role_student
+    /**
+     * الحساب خريج ولا لأ: إما اتوثّق بكود خريج، أو بياناته على الجهاز بتقول «خريج». الخريج ملفه
+     * بيبان فيه خريج بس، ومش طالب ومش معلم.
+     *
+     * Whether the account is a graduate: either it was verified with a graduate code, or its own
+     * details on this device say "graduate". A graduate's file reads as a graduate only, neither a
+     * student nor a teacher.
+     */
+    fun isGraduate(context: Context, uid: String?, email: String?): Boolean {
+        if (uid != null && Accounts.codeType(context, uid) == AccessCode.TYPE_GRADUATE) return true
+        val me = SubmissionService.backend.currentUser()
+        if (me == null) return false
+        if (email != null && !me.email.equals(email, ignoreCase = true)) return false
+        return com.maat.legal.data.Universities.isGraduate(
+            com.maat.legal.data.SettingsStore.load(context).university
+        )
+    }
+
+    /**
+     * كلمة الدور في الملف: المعلم، أو الخريج، أو الطالب. الخريج بيتقدّم على الطالب، والمعلم بيتقدّم
+     * على الاتنين.
+     *
+     * The role word in the file: the teacher, the graduate, or the student. The graduate comes before
+     * the student, and the teacher before both.
+     */
+    fun roleName(context: Context, email: String?, uid: String? = null): String = context.getString(
+        when {
+            Accounts.isTeacher(context, email) -> com.maat.legal.R.string.role_teacher
+            isGraduate(context, uid, email) -> com.maat.legal.R.string.role_graduate
+            else -> com.maat.legal.R.string.role_student
+        }
     )
 
     fun levelName(context: Context, level: String): String = context.getString(
