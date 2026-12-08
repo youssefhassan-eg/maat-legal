@@ -563,7 +563,8 @@
     <string name="admin_students_heading">الطلاب المسجلون</string>
     <string name="admin_students_none">لا يوجد طلاب مسجلون بعد.</string>
     <string name="admin_students_count">عدد الطلاب: %1$s. أدّى الاختبار: %2$s. لم يؤدِّ: %3$s. موقوف: %4$s</string>
-    <string name="admin_student_line">%1$s، البريد %2$s. %3$s. %4$s</string>
+    <string name="admin_student_line">%1$s، البريد %2$s. %3$s. %4$s. نوع الحساب: %5$s.</string>
+    <string name="admin_type_student">طالب</string>
     <string name="admin_exam_yes">أدّى اختبارًا واحدًا على الأقل</string>
     <string name="admin_exam_no">لم يؤّدِ أي اختبار</string>
     <string name="admin_state_active">الحساب نشط</string>

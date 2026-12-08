@@ -318,7 +318,13 @@ class AdminActivity : BaseActivity() {
                 val who = u.name.ifBlank { u.email }
                 val exam = getString(if (u.uid in tookExam) R.string.admin_exam_yes else R.string.admin_exam_no)
                 val state = getString(if (u.suspended) R.string.admin_state_suspended else R.string.admin_state_active)
-                val line = getString(R.string.admin_student_line, u.name.ifBlank { getString(R.string.admin_no_name) }, u.email, exam, state)
+                // نوع الحساب في السطر: الخريج ملفه بيقول خريج، مش طالب.
+                // The account type in the line: a graduate's file says graduate, not student.
+                val type = getString(
+                    if (u.university == com.maat.legal.data.Universities.GRADUATE) R.string.university_graduate
+                    else R.string.admin_type_student
+                )
+                val line = getString(R.string.admin_student_line, u.name.ifBlank { getString(R.string.admin_no_name) }, u.email, exam, state, type)
                 renderedLines["stu_line_${u.uid}"] = line
                 // السطر بيتقال مرة واحدة جوّه الكارت، فمش بيتكرر فوقه.
                 // The line is read once inside the card, so it is not repeated above it.
