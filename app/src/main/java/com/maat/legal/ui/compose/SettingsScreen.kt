@@ -135,10 +135,10 @@ fun SettingsScreen(state: SettingsUiState, actions: SettingsActions) {
 private fun SectionsMenu(state: SettingsUiState, actions: SettingsActions) {
     // «الإعدادات» مكتوبة في الشريط فوق، فمش بتتكرر هنا تاني.
     // The bar above already says "settings", so it is not repeated here.
-    ActionRow(stringResource(R.string.settings_section_general)) { actions.onOpenSection(SettingsSection.GENERAL) }
-    ActionRow(stringResource(R.string.settings_section_look)) { actions.onOpenSection(SettingsSection.LOOK) }
+    SettingsActionRow(stringResource(R.string.settings_section_general)) { actions.onOpenSection(SettingsSection.GENERAL) }
+    SettingsActionRow(stringResource(R.string.settings_section_look)) { actions.onOpenSection(SettingsSection.LOOK) }
 
-    Heading(stringResource(R.string.update_heading))
+    SettingsHeading(stringResource(R.string.update_heading))
     Text(
         text = state.updateStatus,
         color = LocalMaatColors.current.textSecondary,
@@ -148,18 +148,18 @@ private fun SectionsMenu(state: SettingsUiState, actions: SettingsActions) {
             .semantics { contentDescription = state.updateStatus }
     )
     GoldButton(stringResource(R.string.update_check), actions::onCheckUpdate)
-    state.updateInstallLabel?.let { label -> ActionRow(label, actions::onInstallUpdate) }
+    state.updateInstallLabel?.let { label -> SettingsActionRow(label, actions::onInstallUpdate) }
 
-    Heading(stringResource(R.string.settings_app_heading))
-    ActionRow(stringResource(R.string.share_app), actions::onShareApp)
+    SettingsHeading(stringResource(R.string.settings_app_heading))
+    SettingsActionRow(stringResource(R.string.share_app), actions::onShareApp)
     // سطر الخروج إعداد لوحده، فبياخد عنوانه بدل ما يتلزق تحت «مشاركة التطبيق».
     // Leaving the app is its own setting, so it gets its own title instead of sitting under share.
-    Heading(stringResource(R.string.settings_leave_heading))
-    ActionRow(state.leaveText, actions::onLeaveToggle)
+    SettingsHeading(stringResource(R.string.settings_leave_heading))
+    SettingsActionRow(state.leaveText, actions::onLeaveToggle)
 
-    Heading(stringResource(R.string.settings_help_heading))
-    ActionRow(stringResource(R.string.err_button), actions::onErrorLog)
-    ActionRow(stringResource(R.string.dev_contact), actions::onContactDeveloper)
+    SettingsHeading(stringResource(R.string.settings_help_heading))
+    SettingsActionRow(stringResource(R.string.err_button), actions::onErrorLog)
+    SettingsActionRow(stringResource(R.string.dev_contact), actions::onContactDeveloper)
 
     // آخر الشاشة: رقم الإصدار لوحده.
     // At the bottom of the screen: the version number alone.
@@ -176,9 +176,9 @@ private fun SectionsMenu(state: SettingsUiState, actions: SettingsActions) {
 
 @Composable
 private fun GeneralSection(state: SettingsUiState, actions: SettingsActions) {
-    Heading(stringResource(R.string.settings_section_general))
+    SettingsHeading(stringResource(R.string.settings_section_general))
 
-    Heading(stringResource(R.string.settings_language_heading))
+    SettingsHeading(stringResource(R.string.settings_language_heading))
     ChoiceRow(stringResource(R.string.settings_language_ar), state.language ==UserSettings.AR) { actions.onLanguage(UserSettings.AR) }
     ChoiceRow(stringResource(R.string.settings_language_en), state.language ==UserSettings.EN) { actions.onLanguage(UserSettings.EN) }
 
@@ -200,14 +200,14 @@ private fun GeneralSection(state: SettingsUiState, actions: SettingsActions) {
                 .semantics { liveRegion = LiveRegionMode.Polite }
         )
     }
-    ActionRow(stringResource(R.string.settings_back), actions::onBackToSections)
+    SettingsActionRow(stringResource(R.string.settings_back), actions::onBackToSections)
 }
 
 @Composable
 private fun LookSection(state: SettingsUiState, actions: SettingsActions) {
-    Heading(stringResource(R.string.settings_section_look))
+    SettingsHeading(stringResource(R.string.settings_section_look))
 
-    Heading(stringResource(R.string.settings_theme_heading))
+    SettingsHeading(stringResource(R.string.settings_theme_heading))
     // خياران بس: «أبيض وذهبي» و«كحلي»، وكل خيار بيعرض لونه هو من الثيم نفسه،
     // والمحدد بحد ذهبي 1.6 وعلامة صح 13. / Only two options, each showing its own theme colour;
     // the chosen one carries a 1.6 gold edge and a 13 check.
@@ -233,7 +233,7 @@ private fun LookSection(state: SettingsUiState, actions: SettingsActions) {
         ) { actions.onThemeOption(true) }
     }
 
-    Heading(stringResource(R.string.settings_font_heading))
+    SettingsHeading(stringResource(R.string.settings_font_heading))
     // المؤشر وحده بيغيّر الحجم؛ مفيش سطر بياخدك لقايمة اختيار فوقه زي ملف التصميم.
     // The slider alone changes the size; there is no row above it opening a list of choices, as the
     // design file has it.
@@ -256,11 +256,11 @@ private fun LookSection(state: SettingsUiState, actions: SettingsActions) {
         modifier = Modifier.padding(top = 6.dp)
     )
 
-    Heading(stringResource(R.string.settings_font_family_heading))
-    ActionRow(state.fontFamilyLabel, actions::onFontFamilyPick)
+    SettingsHeading(stringResource(R.string.settings_font_family_heading))
+    SettingsActionRow(state.fontFamilyLabel, actions::onFontFamilyPick)
 
-    Heading(stringResource(R.string.settings_font_weight_heading))
-    ActionRow(state.fontWeightLabel, actions::onFontWeightPick)
+    SettingsHeading(stringResource(R.string.settings_font_weight_heading))
+    SettingsActionRow(state.fontWeightLabel, actions::onFontWeightPick)
 
-    ActionRow(stringResource(R.string.settings_back), actions::onBackToSections)
+    SettingsActionRow(stringResource(R.string.settings_back), actions::onBackToSections)
 }

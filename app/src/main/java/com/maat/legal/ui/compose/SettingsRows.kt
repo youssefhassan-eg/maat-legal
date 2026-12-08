@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -40,7 +41,7 @@ import androidx.compose.ui.unit.sp
 /** عنوان قسم: ذهبي صغير زي الملف، وبيتقري عنوان عند قارئ الشاشة. */
 /** A section title: small gold like the file, and read as a heading. */
 @Composable
-internal fun Heading(text: String) {
+internal fun SettingsHeading(text: String) {
     val c = LocalMaatColors.current
     Text(
         text = text,
@@ -57,12 +58,12 @@ internal fun Heading(text: String) {
 /** صف عادي: الاسم في الأول، وسهم في الآخر، والصف كله بيتضغط. */
 /** An ordinary row: the name first, an arrow at the end, and the whole row is pressable. */
 @Composable
-internal fun ActionRow(label: String, onClick: () -> Unit) = ActionRow(label, "", onClick)
+internal fun SettingsActionRow(label: String, onClick: () -> Unit) = SettingsActionRow(label, "", onClick)
 
 /** صف بزرار وسم اختبار، عشان الفحوص تلاقيه من غير ما تعتمد على نصه. */
 /** A row with a test tag, so a test finds it without depending on its wording. */
 @Composable
-internal fun ActionRow(label: String, tag: String, onClick: () -> Unit) {
+internal fun SettingsActionRow(label: String, tag: String, onClick: () -> Unit) {
     val c = LocalMaatColors.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
