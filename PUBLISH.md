@@ -69,9 +69,9 @@ From the command line:
 git tag v27 && git push origin v27
 ```
 
-الملف اللي بينشر هو `app/build/outputs/apk/release/app-release.apk` الموقّع بمفتاح الإصدار، ومرفوع تلقائيًا كـasset على الإصدار مع سطر `SHA-256` بتاعه.
+الملفات اللي بتتنشر هي `app-arm64-v8a-release.apk` و`app-armeabi-v7a-release.apk` جوه `app/build/outputs/apk/release/`، كل واحد فيهم موقّع بمفتاح الإصدار ومرفوع تلقائيًا كـasset على الإصدار مع سطر `SHA-256` بتاعه.
 
-The published file is `app/build/outputs/apk/release/app-release.apk`, signed with the release key and uploaded automatically as the release asset together with its `SHA-256` line.
+The published files are `app-arm64-v8a-release.apk` and `app-armeabi-v7a-release.apk` under `app/build/outputs/apk/release/`, each signed with the release key and uploaded automatically as release assets together with its `SHA-256` line.
 
 ولو حبيت تعمل الإصدار بنفسك من المتصفح، انزّل الملف من artifacts البناء اللي اشتغل على الوسم، وبصمته لازم تساوي السطر اللي في الملاحظات.
 
