@@ -13,17 +13,17 @@
     <!-- الذهبي والأبيض (السمة الفاتحة) — القيم من ملف التصميم، صفحة الألوان. -->
     <!-- Gold and white (the light theme) — the values from the design file's colour page. -->
     <color name="t_light_bg">#FFFFFF</color>
-    <color name="t_light_card">#E6FFFFFF</color>
+    <color name="t_light_card">#FFFFFFFF</color>
     <color name="t_light_stroke">#4DBE9B46</color>
     <color name="t_light_text">#2C2617</color>
-    <color name="t_light_text2">#6B5A2E</color>
+    <color name="t_light_text2">#FF5E4E24</color>
     <color name="t_light_heading">#A8852F</color>
     <color name="t_light_accent">#C99A2E</color>
     <color name="t_light_onaccent">#2B2410</color>
     <color name="t_light_accent2">#D3A445</color>
     <color name="t_light_onaccent2">#2B2410</color>
     <color name="t_light_selected">#CCF5E9C6</color>
-    <color name="t_light_divider">#33BE9B46</color>
+    <color name="t_light_divider">#FF8A6D2B</color>
     <!-- لون التطبيق والسمة عنصران منفصلان: كحلي أو ذهبي، فاتح أو داكن. -->
     <!-- App colour and theme are two separate things: navy or gold, light or dark. -->
     <color name="t_navy_light_accent">#1F4E8C</color>
