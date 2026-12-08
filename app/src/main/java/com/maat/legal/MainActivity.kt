@@ -69,7 +69,7 @@ class MainActivity : BaseActivity() {
             // كرة «المحفوظات» بتفتح تاب المحفوظات، والصورة الرمزية بتفتح الملف الشخصي.
             // The saved chip opens the saved tab; the avatar opens the profile.
             onSaved = { select(4) },
-            onProfile = { startActivity(Intent(this, com.maat.legal.ui.ProfileActivity::class.java)) }
+            onProfile = { requireAccount { startActivity(Intent(this, com.maat.legal.ui.ProfileActivity::class.java)) } }
         )
     }
 
@@ -146,10 +146,9 @@ class MainActivity : BaseActivity() {
         }
         binding.drawerAccount.setOnClickListener {
             closeDrawer()
-            startActivity(Intent(this, com.maat.legal.ui.ProfileActivity::class.java))
+            requireAccount { startActivity(Intent(this, com.maat.legal.ui.ProfileActivity::class.java)) }
         }
         com.maat.legal.util.ErrorLog.install(applicationContext)
-        com.maat.legal.ui.AuthPrompt.require(this) { refreshMenu() }
         if (savedInstanceState == null) offerUpdateIfNewer()
         subscribeToUpdates()
         if (supportFragmentManager.findFragmentByTag(tags[0]) != null) {
@@ -168,6 +167,23 @@ class MainActivity : BaseActivity() {
 
     /** Opened from the menu button of any screen. */
     fun openMenu() = openDrawer()
+
+    /**
+     * الميزات اللي محتاجة حساب: بتفتح شاشة الدخول المشتركة اللي في التطبيق كله، وبعد الدخول بتنفّذ
+     * اللي اتطلب وبتعيد بناء القائمة. اللي مش محتاج حساب — الموسوعة والبحث والملاحظات والمحفوظات
+     * والتعريفات — مابيعديش من هنا خالص.
+     *
+     * The features that need an account: the shared sign-in screen the whole app uses opens, and after
+     * signing in the request runs and the menu is rebuilt. What needs no account — the encyclopedia,
+     * search, notes, saved articles and definitions — never passes through here.
+     */
+    internal fun requireAccount(then: () -> Unit) {
+        com.maat.legal.ui.AuthPrompt.require(this) { refreshMenu(); then() }
+    }
+
+    /** هل فيه حساب مسجل دلوقتي. / Whether an account is signed in right now. */
+    internal fun signedIn(): Boolean =
+        com.maat.legal.lessons.SubmissionService.backend.currentUser() != null
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -276,6 +292,14 @@ com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("
     }
 
     internal fun select(index: Int, announce: Boolean = true, record: Boolean = true) {
+        // الدروس والامتحانات محتاجة حساب: التاب بيتقفل قبل ما يترسم، وشاشة الدرس نفسها بتحرس
+        // الدروس كمان لأي طريق تاني بيوصلها.
+        // Lessons and exercises need an account: the tab is gated before it is drawn, and the lesson
+        // screen guards itself too for any other way in.
+        if (index == LESSONS && !signedIn()) {
+            requireAccount { select(index, announce, record) }
+            return
+        }
         if (record && index != current && history.lastOrNull() != index) history.add(current)
         current = index
         val fm = supportFragmentManager
@@ -390,13 +414,6 @@ com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("
 
     override fun onResume() {
         super.onResume()
-        // الحساب مطلوب دايمًا، مش بس أول ما يكون فيه اتصال: الشاشة بتظهر حتى والإنترنت مقطوع،
-        // وهي اللي بتقول إن أول تسجيل دخول محتاج إنترنت.
-        // The account is always required, not only while there is a connection: the screen shows even
-        // offline, and it is the one that says the first sign-in needs the internet.
-        if (com.maat.legal.lessons.SubmissionService.backend.currentUser() == null) {
-            com.maat.legal.ui.AuthPrompt.require(this) { refreshMenu() }
-        }
         buildMenu()
         com.maat.legal.lessons.Accounts.sync(applicationContext) {
             runOnUiThread {
@@ -430,6 +447,8 @@ com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("
         private const val KEY_CURRENT = "current_tab"
         /** The home tab has no fragment: it is the question and the one search box. */
         internal const val HOME = 6
+        /** تاب الدروس في [tags]: دروس وامتحانات، ومحتاج حساب. / The lessons tab in [tags]; it needs an account. */
+        internal const val LESSONS = 3
         internal const val OPENING = 150
         const val EXTRA_GO_HOME = "maat_go_home"
         const val EXTRA_OPEN_MENU = "maat_open_menu"

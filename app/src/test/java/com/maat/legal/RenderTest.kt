@@ -176,7 +176,11 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
 
 com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.getApplicationContext()).seedIfNeeded()
         com.maat.legal.lessons.SubmissionService.onlineOverride = false
-        com.maat.legal.lessons.SubmissionService.backend = FakeBackend()
+        val fake = FakeBackend()
+        // الشاشة بقت محتاجة حساب: الدروس والامتحانات مقفولة على الزائر.
+        // The screen now needs an account: lessons and exams are closed to a guest.
+        fake.user = com.maat.legal.lessons.SignedInUser("uid-r", "reader@example.com")
+        com.maat.legal.lessons.SubmissionService.backend = fake
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         settle(4000)
         openMenuTab(a, "اللغة القانونية")
