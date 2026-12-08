@@ -95,6 +95,17 @@ fun QbankScreen(state: QbankUiState, actions: QbankActions) {
                 .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // الأيقونة قبل الحقل، فهي أول عنصر في الصف — يعني على اليمين في العربي (سميرة، الجولة
+            // التانية، البند ١٦). كانت بعد الحقل فطلعت على الشمال.
+            // The mark comes before the field, so it is the first item of the row — the right in
+            // Arabic (Samira, round two, item 16). It used to come after the field, which put it on
+            // the left.
+            Icon(
+                painter = painterResource(R.drawable.ic_search),
+                contentDescription = null,
+                tint = Color(0xFF8E6E1E),
+                modifier = Modifier.size(23.dp)
+            )
             BasicTextField(
                 value = state.query,
                 onValueChange = actions::onQueryChange,
@@ -103,6 +114,7 @@ fun QbankScreen(state: QbankUiState, actions: QbankActions) {
                 cursorBrush = SolidColor(c.accent),
                 modifier = Modifier
                     .weight(1f)
+                    .padding(start = 10.dp)
                     .testTag("qbank_search")
                     .semantics { contentDescription = state.fieldHint },
                 decorationBox = { inner ->
@@ -113,12 +125,6 @@ fun QbankScreen(state: QbankUiState, actions: QbankActions) {
                         inner()
                     }
                 }
-            )
-            Icon(
-                painter = painterResource(R.drawable.ic_search),
-                contentDescription = null,
-                tint = Color(0xFF8E6E1E),
-                modifier = Modifier.size(23.dp)
             )
         }
         Text(
