@@ -6,6 +6,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import java.io.File
 
 /**
@@ -17,7 +20,19 @@ import java.io.File
  * is written in no source file, and the request and reply follow the contract the service states —
  * `{"user","system"}` out, `{"text","model"}` back, and a failure `{"error":{"code","message_ar"}}`
  * shown exactly as it came.
+ *
+ * الاختبار بيشتغل على Robolectric لأن `org.json` في جرة الاختبارات العادية مجرد هيكل بيرمي
+ * `RuntimeException: not mocked`، وأي نتيجة منه هناك مالهاش معنى — فالتست كان بيقيس الهيكل مش الكود.
+ * Robolectric بيجيب `org.json` الحقيقي بتاع أندرويد، ودي مكتبة اختبار موجودة أصلًا: مفيش أي حاجة
+ * جديدة على التطبيق نفسه.
+ *
+ * This runs on Robolectric because `org.json` on the plain test classpath is a stub that throws
+ * `RuntimeException: not mocked`, so any result from it means nothing — the test was measuring the
+ * stub, not the code. Robolectric brings Android's real `org.json`, and it is a test dependency the
+ * project already has: nothing new is added to the app itself.
  */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
 class AssistantClientTest {
 
     @Test fun theAddressComesFromTheBuild() {
