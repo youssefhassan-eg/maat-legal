@@ -3,6 +3,7 @@ plugins {
     id("org.jetbrains.kotlin.android")
     id("com.google.gms.google-services")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("jacoco")
 }
 
 android {
@@ -141,6 +142,62 @@ android {
         // Reports come in Arabic and English in the same file, so no per-line warning about that.
         disable += setOf("TyposInComments")
     }
+}
+
+// ---------------------------------------------------------------- التغطية / coverage
+// تغطية الاختبارات (JaCoCo) على اختبارات الوحدة بس، ومقفولة افتراضيًا: تشغيل الاختبارات على جهاز
+// المطوّر بيفضل بنفس السرعة، والـCI هو اللي بيفتحها مرة واحدة بـ-Pmaat.coverage=true وبعدها بيكتب
+// تقرير XML بيروح لـCodecov. اللي بيتقاس كود التطبيق، مش الكود المتولّد ولا الاختبارات نفسها.
+// Unit-test coverage (JaCoCo), off by default: a developer's test run stays as fast as it is today,
+// and CI is what turns it on once with -Pmaat.coverage=true and then writes the XML report that goes
+// to Codecov. What gets measured is app code, not generated code and not the tests themselves.
+val coverageEnabled: Boolean = providers.gradleProperty("maat.coverage").orNull?.toBoolean() ?: false
+
+jacoco {
+    toolVersion = "0.8.12"
+}
+
+tasks.withType<Test>().configureEach {
+    configure<org.gradle.testing.jacoco.plugins.JacocoTaskExtension> {
+        // مقفول افتراضيًا: الـagent بيضيف وقت على كل جرة اختبار، والتشغيل العادي مش محتاجه.
+        // Off by default: the agent adds time to every test JVM and an ordinary run does not need it.
+        isEnabled = coverageEnabled
+        // Robolectric بيعمل shadow لكلاسات من الـJDK نفسه، والـagent بيرمي عليهم من غير السطر ده.
+        // Robolectric shadows some of the JDK's own classes, and the agent throws on them without this.
+        isIncludeNoLocationClasses = true
+        excludes = listOf("jdk.internal.*")
+    }
+}
+
+tasks.register<org.gradle.testing.jacoco.tasks.JacocoReport>("jacocoTestReport") {
+    group = "verification"
+    description = "تقرير تغطية XML وHTML لاختبارات الوحدة، وبيحتاج -Pmaat.coverage=true / XML and HTML coverage for the unit tests, needs -Pmaat.coverage=true"
+    dependsOn("testDebugUnitTest")
+    // من غير التغطية مفيش بيانات تنفيذ، وتقرير 0% بيضلل بدل ما يفيد.
+    // Without coverage there is no execution data, and a 0% report misleads instead of helping.
+    onlyIf { coverageEnabled }
+    reports {
+        xml.required.set(true)
+        html.required.set(true)
+        csv.required.set(false)
+    }
+    // كود التطبيق بس: المتولّد (R وBuildConfig) والاختبارات مش داخلين في الحساب. الوحدة كلها كوتلن،
+    // فمخرجات الكوتلن هي كل الكود. / App code only: generated classes (R, BuildConfig) and the tests
+    // are left out. The module is all Kotlin, so the Kotlin output is the whole app code.
+    classDirectories.setFrom(
+        files(layout.buildDirectory.dir("tmp/kotlin-classes/debug")).asFileTree.matching {
+            exclude(
+                "**/R.class",
+                "**/R\$*.class",
+                "**/BuildConfig.*",
+                "**/Manifest*.*",
+                "**/*Test*.*",
+                "**/*\$*\$Companion.class"
+            )
+        }
+    )
+    sourceDirectories.setFrom(files("src/main/java"))
+    executionData.setFrom(layout.buildDirectory.file("jacoco/testDebugUnitTest.exec"))
 }
 
 dependencies {
