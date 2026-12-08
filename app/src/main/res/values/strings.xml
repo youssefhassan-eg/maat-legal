@@ -1158,4 +1158,30 @@
     <string name="assistant_network_error">مفيش اتصال بالخدمة. اتأكد من النت وجرّب تاني.</string>
     <string name="assistant_bad_reply">الرد وصل فاضي. جرّب تاني.</string>
     <string name="assistant_error_generic">الخدمة مردتش. جرّب تاني بعد شوية.</string>
+
+    <!-- المكالمات: الإشعار، والشاشة، والأدوار. / Calls: the notification, the screen, the roles. -->
+    <string name="call_incoming_title">مكالمة جاية</string>
+    <string name="call_from">من %1$s</string>
+    <string name="call_someone">حد</string>
+    <string name="call_role_teacher">معلم</string>
+    <string name="call_role_student">طالب</string>
+    <string name="call_role_graduate">خريج</string>
+    <string name="call_accept">رد</string>
+    <string name="call_accept_hint">يرد على المكالمة ويبدأ</string>
+    <string name="call_decline">رفض</string>
+    <string name="call_decline_hint">يرفض المكالمة ويقفلها</string>
+    <string name="call_close">اقفل</string>
+    <string name="call_close_hint">يقفل الشاشة</string>
+    <string name="call_status_ringing">المكالمة بترن</string>
+    <string name="call_status_answering">بنجهّز المكالمة</string>
+    <string name="call_status_accepted">المكالمة بدأت</string>
+    <string name="call_status_declined">المكالمة اترفضت</string>
+    <string name="call_status_ended">المكالمة قفلت</string>
+    <string name="call_status_failed">المكالمة مقدرتش تبدأ</string>
+    <string name="call_audio_not_ready">الصوت في المكالمة لسه مش في النسخة دي. اقفل الشاشة لما تخلص.</string>
+    <string name="call_answer_failed">مقدرناش نرد على المكالمة. جرّب تاني.</string>
+    <string name="call_no_endpoint">المكالمات مش متظبطة في النسخة دي</string>
+    <string name="call_need_account">لازم تسجّل دخول عشان ترد على المكالمة</string>
+    <string name="call_channel_incoming">المكالمات الجاية</string>
+    <string name="call_channel_incoming_desc">إشعار لما حد يتصل بيك</string>
 </resources>
