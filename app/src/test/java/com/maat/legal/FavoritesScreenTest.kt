@@ -99,10 +99,10 @@ class FavoritesScreenTest {
         assertTrue("متابعة القراءة مش مربع", last.height.value < last.width.value - 20f)
     }
 
-    @Test fun everyItemInsideTheSquaresIsStillThere() {
+    @Test fun everyItemInsideTheCardsIsStillThere() {
         open()
-        // المحتوى اللي مش بيسع جوه المربع بيتحرك لجوه، فمفيش عنصر اتشال من الشجرة.
-        // Content that does not fit inside the square scrolls inside it, so no item left the tree.
+        // المحتوى اللي مش بيسع جوه الكرت بيتحرك لجوه، فمفيش عنصر اتشال من الشجرة.
+        // Content that does not fit inside the card scrolls inside it, so no item left the tree.
         rule.onNodeWithText("مادة أولى").assertExists()
         rule.onNodeWithText("مادة تانية").assertExists()
         rule.onNodeWithText("ملاحظة").assertExists()
