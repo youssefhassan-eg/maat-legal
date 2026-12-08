@@ -8,6 +8,7 @@ import com.maat.legal.ui.compose.AssignCard
 import com.maat.legal.ui.compose.AssignmentsScreen
 import com.maat.legal.R
 import com.maat.legal.lessons.*
+import com.maat.legal.util.dp
 import com.maat.legal.util.toArabicDigits
 import com.maat.legal.util.toArabicDigitsOf
 import java.text.SimpleDateFormat
@@ -80,7 +81,6 @@ class AssignmentsActivity : BaseActivity() {
         if (status.value.isNotEmpty() && SubmissionService.backend.currentUser() != null) load()
     }
 
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
     private fun fmt(ms: Long) = SimpleDateFormat("yyyy/MM/dd", Locale.US).format(Date(ms)).toArabicDigits()
     /** سطر الحالة بيتعلن لوحده لما يتغير. */
     /** The status line is announced on its own when it changes. */
