@@ -10,11 +10,3 @@ app/google-services.json
 app/libs/*.aar
 app/src/main/assets/denoise/*.onnx
 .kotlin/
-
-# Build outputs and machine-local files
-build/
-.gradle/
-.kotlin/
-local.properties
-app/google-services.json
-app/libs/*.aar
