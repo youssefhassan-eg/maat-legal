@@ -13,10 +13,10 @@ android {
         applicationId = "com.maat.legal"
         minSdk = 24
         targetSdk = 36
-        // رقم الإصدار هو المصدر الوحيد، والاسم بيتولد منه فمش ممكن يتفرقوا.
-        // The version code is the only source; the name is derived from it so they cannot drift.
-        versionCode = 34
-        versionName = "0.1." + versionCode
+        // رقم الإصدار هو المصدر الوحيد للترقيم، والاسم مكتوب بنفس الرقم جنبه.
+        // The version code is the only numbering source; the name carries the same number beside it.
+        versionCode = 35
+        versionName = "35"
 
         // إيميلات مالكي التطبيق (مفصولة بفواصل) بتيجي من متغيّر في المستودع، عشان حساباتهم تبان
         // «معلم» من غير مستند في الكونسول. القيمة الفاضية معناها مفيش مالكين مضافين.
