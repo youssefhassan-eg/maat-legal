@@ -6,9 +6,6 @@ on:
     # الوسم هو اللي بينشر: دفع وسم vNN بيبني نسخة إصدار موقّعة ويرفعها كـasset على الإصدار نفسه.
     # The tag is what publishes: pushing vNN builds a signed release and uploads it as the release asset.
     tags: [ 'v*' ]
-    paths-ignore:
-      - '.github/**'
-      - '**/*.md'
   pull_request:
     paths-ignore:
       - '.github/**'
