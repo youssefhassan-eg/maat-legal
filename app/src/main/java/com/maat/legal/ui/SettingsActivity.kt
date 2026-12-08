@@ -7,7 +7,6 @@ import androidx.compose.runtime.setValue
 import com.maat.legal.BuildConfig
 import com.maat.legal.R
 import com.maat.legal.lessons.SubmissionService
-import com.maat.legal.lessons.failureCode
 import com.maat.legal.ui.compose.SettingsActions
 import com.maat.legal.ui.compose.SettingsScreen
 import com.maat.legal.ui.compose.SettingsUiState
@@ -51,7 +50,7 @@ class SettingsActivity : BaseActivity(), SettingsActions {
     private var pendingAnnounce: String? = null
     // التحديث التلقائي بيتنفذ أول ما الفحص يلاقي نسخة أحدث، وبعدها بيتشال.
     // The automatic update runs as soon as the check finds a newer release, then it is cleared.
-    private var autoDownload = false
+    internal var autoDownload = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -95,17 +94,6 @@ class SettingsActivity : BaseActivity(), SettingsActions {
         UpdateCenter.observe { renderUpdate(it) }
         if (autoDownload && UpdateCenter.stage is UpdateCenter.Stage.Idle) UpdateCenter.check()
         pullCloudSettings()
-    }
-
-    private fun leaveText() = getString(
-        if (SessionGuard.goesHome(this)) R.string.leave_row_home else R.string.leave_row_same
-    )
-
-    private fun fontLine(scale: Float): String {
-        var line = getString(R.string.font_status, ThemeManager.percent(scale))
-        if (scale <= ThemeManager.MIN_SCALE + 0.001f) line += ". " + getString(R.string.font_at_min)
-        if (scale >= ThemeManager.MAX_SCALE - 0.001f) line += ". " + getString(R.string.font_at_max)
-        return line
     }
 
     // ------------------------------------------------------------ SettingsActions
@@ -254,15 +242,6 @@ class SettingsActivity : BaseActivity(), SettingsActions {
 
     // ------------------------------------------------------------ look
 
-    /** الوضع الحالي: حسب النظام، فاتح، أو داكن. / The current mode: system, light, or dark. */
-    private fun modeLine(): String = getString(
-        when (ThemeManager.mode(this)) {
-            ThemeManager.MODE_LIGHT -> R.string.mode_light
-            ThemeManager.MODE_SYSTEM -> R.string.mode_system
-            else -> R.string.mode_dark
-        }
-    )
-
     /**
      * اختيار السمة من الخيارين: «أبيض وذهبي» بيفتح الوضع الفاتح بلون الذهبي، و«كحلي» بيفتح الوضع
      * الداكن بلون الكحلي. الشاشة بتتعاد علشان الستايل الجديد يتطبق، والاختيار بيتقال بالصوت.
@@ -313,34 +292,6 @@ class SettingsActivity : BaseActivity(), SettingsActions {
                 recreate()
             }
             .show()
-    }
-
-    private fun fontFamilyLine(key: String): String = getString(
-        when (key) {
-            com.maat.legal.data.UserSettings.FONT_AMIRI -> R.string.font_family_amiri
-            com.maat.legal.data.UserSettings.FONT_NASKH -> R.string.font_family_naskh
-            else -> R.string.font_family_default
-        }
-    )
-
-    private fun fontWeightLine(key: String): String = getString(
-        when (key) {
-            com.maat.legal.data.UserSettings.WEIGHT_LIGHT -> R.string.font_weight_light
-            com.maat.legal.data.UserSettings.WEIGHT_BOLD -> R.string.font_weight_bold
-            else -> R.string.font_weight_normal
-        }
-    )
-
-    /** ثلاث درجات مسمّاة فوق الشريط، والشريط نفسه بيمشي على السبع درجات كلها. */
-    /** Three named sizes above the slider, while the slider itself walks all seven steps. */
-    private fun fontSizeLine(step: Int): String {
-        val n = ThemeManager.fontSteps.size
-        val res = when {
-            step <= n / 3 -> R.string.settings_size_small
-            step <= (n * 2) / 3 -> R.string.settings_size_medium
-            else -> R.string.settings_size_large
-        }
-        return getString(R.string.settings_size_label, getString(res))
     }
 
     override fun onFontSizePick() {
@@ -402,197 +353,6 @@ class SettingsActivity : BaseActivity(), SettingsActions {
             state.fontWeightLabel = fontWeightLine(key)
             recreate()
         }
-    }
-    /** نافذة اختيار واحد: قارئ الشاشة بيقرا الاختيارات واحد واحد وبيعلن المختار. */
-    /** A single-choice picker: a screen reader reads the options one by one and announces the pick. */
-    private fun pick(title: String, options: List<String>, current: String, onChosen: (String) -> Unit) {
-        if (options.isEmpty()) return
-        val checked = options.indexOf(current).coerceAtLeast(0)
-        androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle(getString(R.string.settings_pick_title, title))
-            .setSingleChoiceItems(options.toTypedArray(), checked) { d, which ->
-                d.dismiss()
-                onChosen(options[which])
-            }
-            .setNegativeButton(R.string.settings_close, null)
-            .show()
-    }
-
-    // ------------------------------------------------------------ help
-
-    /** A message to the developer: the phone's mail app opens with the address and a subject.*/
-    private fun contactDeveloper() {
-        val intent = android.content.Intent(android.content.Intent.ACTION_SENDTO).apply {
-            data = android.net.Uri.parse("mailto:" +android.net.Uri.encode(com.maat.legal.util.ErrorLog.contactEmail(this@SettingsActivity)))
-            putExtra(android.content.Intent.EXTRA_SUBJECT, getString(R.string.dev_contact_subject))
-        }
-        try {
-            startActivity(intent)
-        } catch (e: Throwable) {
-            com.maat.legal.util.ErrorLog.record(this, "dev_contact", e)
-            android.widget.Toast.makeText(this, R.string.err_no_mail_app, android.widget.Toast.LENGTH_LONG).show()
-        }
-    }
-
-    /** What went wrong, on this device only, with two ways to send it to the teacher. */
-    private fun showErrorLog() {
-        val lines = com.maat.legal.util.ErrorLog.recent(this)
-        val text = if (lines.isEmpty()) getString(R.string.err_empty) else com.maat.legal.util.ErrorLog.reportText(this)
-        val dp = resources.displayMetrics.density
-        val box = android.widget.LinearLayout(this).apply {
-            orientation = android.widget.LinearLayout.VERTICAL
-            setPadding((20 * dp).toInt(), (8 * dp).toInt(), (20 * dp).toInt(), 0)
-        }
-        val view = android.widget.TextView(this).apply {
-            setTextAppearance(R.style.Maat_Body)
-            this.text = text
-            tag = "err_text"
-            isFocusable = true
-            minHeight = (56 * dp).toInt()
-            gravity = android.view.Gravity.CENTER_VERTICAL
-        }
-        val scroll = android.widget.ScrollView(this).apply { addView(view) }
-        box.addView(scroll, android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, (240 * dp).toInt()))
-        val status = android.widget.TextView(this).apply {
-            setTextAppearance(R.style.Maat_Body)
-            tag = "err_status"
-            isFocusable = true
-            minHeight = (56 * dp).toInt()
-            accessibilityLiveRegion = android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE
-        }
-        box.addView(status, android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT))
-
-        val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle(R.string.err_dialog_title)
-            .setView(box)
-            .setPositiveButton(R.string.err_send_mail) { _, _ ->
-                try {
-                    startActivity(com.maat.legal.util.ErrorLog.mailIntent(this))
-                } catch (e: Throwable) {
-                    com.maat.legal.util.ErrorLog.record(this, "error_mail", e)
-                    android.widget.Toast.makeText(this, R.string.err_no_mail_app, android.widget.Toast.LENGTH_LONG).show()
-                }
-            }
-            .setNeutralButton(R.string.err_send_report, null)
-            .setNegativeButton(R.string.err_clear) { _, _ ->
-                com.maat.legal.util.ErrorLog.clear(this)
-                android.widget.Toast.makeText(this, R.string.err_cleared, android.widget.Toast.LENGTH_SHORT).show()
-            }
-            .create()
-        dialog.setOnShowListener {
-            AccessibilityHelper.focusFor(view)
-
-dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
-                if (lines.isEmpty()) {
-                    status.text = getString(R.string.err_empty)
-                    return@setOnClickListener
-                }
-                status.text = getString(R.string.loading)
-                com.maat.legal.util.ErrorLog.upload(this, "manual", lines.last()) { r ->
-                    runOnUiThread {
-                        status.text = when {
-                            r.isSuccess -> getString(R.string.err_sent)
-                            r.exceptionOrNull()?.message == "LIMIT" -> getString(R.string.err_limit)
-                            else -> getString(R.string.err_send_failed)
-                        }
-                    }
-                }
-            }
-        }
-        dialog.show()
-    }
-
-    // ------------------------------------------------------------- app update
-
-    /** الشاشة بتترجم حالة التحديث لكلام مفهوم، وبتسيب التنزيل يكمل لو الشاشة اتعادت. */
-    /** The screen turns the update stage into plain words, and lets a download survive a recreate. */
-    private fun renderUpdate(s: UpdateCenter.Stage) {
-        state.updateInstallLabel = null
-        when (s) {
-            UpdateCenter.Stage.Idle ->
-                state.updateStatus = getString(R.string.update_current, toArabicDigitsOf(BuildConfig.VERSION_CODE))
-            UpdateCenter.Stage.Checking ->
-                state.updateStatus = getString(R.string.update_checking)
-            UpdateCenter.Stage.NoUpdate ->
-                state.updateStatus = getString(R.string.update_none, toArabicDigitsOf(BuildConfig.VERSION_CODE))
-            is UpdateCenter.Stage.Available -> {
-                val v = toArabicDigitsOf(s.info.versionCode)
-                state.updateStatus = getString(R.string.update_available, v)
-                state.updateInstallLabel = getString(R.string.update_download, v)
-                if (autoDownload) {
-                    autoDownload = false
-                    UpdateCenter.download(this, s.info)
-                }
-            }
-            is UpdateCenter.Stage.Downloading ->
-                state.updateStatus = getString(R.string.update_downloading, toArabicDigitsOf(s.percent))
-            is UpdateCenter.Stage.Downloaded -> {
-                state.updateStatus = getString(R.string.update_downloaded, toArabicDigitsOf(s.versionCode))
-                installOnce(s.file, s.versionCode)
-            }
-            is UpdateCenter.Stage.Failed ->
-                // كود NO_DIGEST ليه جملة بتقول السبب للدكتور، مش «تعذّر التحديث» وبس.
-                // The NO_DIGEST code gets a line that says the reason, not just "could not update".
-                state.updateStatus = when (s.code) {
-                    "NO_DIGEST" -> getString(R.string.update_no_digest) + " (" + s.code + ")"
-                    else -> if (s.duringDownload) getString(R.string.update_download_failed) + " (" + s.code + ")"
-                        else getString(R.string.update_failed) + " (" + s.code + ")"
-                }
-        }
-    }
-
-    /** المثبّت بيتفتح مرة واحدة لكل تنزيل، مش مع كل شاشة بتتعاد. */
-    /** The installer opens once per download, not with every screen that is recreated. */
-    private fun installOnce(file: java.io.File, version: Int) {
-        if (UpdateCenter.installHandled) return
-        UpdateCenter.markInstallHandled()
-        installApk(file, version)
-    }
-
-    private fun installApk(file: java.io.File, version: Int) {
-        state.updateStatus = getString(R.string.update_downloaded, toArabicDigitsOf(version))
-        // البصمة قبل التثبيت: الملف لازم يكون موقّع بنفس توقيع التطبيق المستطّب. توقيع مختلف — أو
-        // توقيع مش مقروء — معناه إن الملف مش من عندنا، فالتثبيت بيترفض ويبان السبب.
-        // The fingerprint before installing: the file has to be signed with the same certificate as
-        // the installed app. A different one — or one that cannot be read — means the file is not
-        // ours, so the install is refused and the reason is shown.
-        if (!signedLikeUs(file)) {
-            state.updateStatus = getString(R.string.update_signature_failed)
-            return
-        }
-        if (android.os.Build.VERSION.SDK_INT >= 26 &&!packageManager.canRequestPackageInstalls()) {
-            state.updateStatus = getString(R.string.update_need_permission)
-            try {
-
-startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, android.net.Uri.parse("package:$packageName")))
-            } catch (e: Throwable) {
-                state.updateStatus = getString(R.string.update_need_permission)
-            }
-            return
-        }
-        try {
-            val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
-            val i = android.content.Intent(android.content.Intent.ACTION_VIEW)
-                .setDataAndType(uri, "application/vnd.android.package-archive")
-                .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-            startActivity(i)
-        } catch (e: Throwable) {
-            state.updateStatus = getString(R.string.update_install_failed) + " (" +failureCode(e) + ")"
-        }
-    }
-
-    /** بيقارن توقيع ملف الـAPK اللي نزل بتوقيع التطبيق المستطّب. */
-    /** Compares the downloaded APK's certificate with the installed app's. */
-    @Suppress("DEPRECATION")
-    private fun signedLikeUs(file: java.io.File): Boolean = try {
-        val flags = android.content.pm.PackageManager.GET_SIGNATURES
-        val mine = packageManager.getPackageInfo(packageName, flags).signatures
-            ?.map { it.toCharsString() }?.toSet().orEmpty()
-        val theirs = packageManager.getPackageArchiveInfo(file.absolutePath, flags)?.signatures
-            ?.map { it.toCharsString() }?.toSet().orEmpty()
-        mine.isNotEmpty() && theirs.isNotEmpty() && mine == theirs
-    } catch (e: Throwable) {
-        false
     }
 
     override fun onDestroy() {
