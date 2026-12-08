@@ -69,7 +69,6 @@ data class HomeRow(
 /** Everything the home screen shows. The activity owns it; the screen only draws it. */
 data class HomeState(
     /** تحية الصفحة: «مرحبا» واسم اللي سجّل. فاضية لما مفيش حساب مسجل. */
-    /** The page greeting: "hello" and the signed-in name. Empty when nobody is signed in. */
     val greeting: String = "",
     val query: String = "",
     val searching: Boolean = false,
@@ -178,10 +177,6 @@ fun HomeScreen(state: HomeState, actions: HomeActions) {
 /**
  * وسط الصفحة: تحية باسم اللي سجل، وسؤال «كيف أساعدك؟». مفيش شعار، ومفيش فراغ مكانه، ومفيش كروت
  * فوق خانة البحث — والكتلة كلها في منتصف المساحة بين الشريط العلوي وخانة البحث.
- *
- * The middle of the page: the greeting with the signed-in name and the question. No logo, no gap
- * where it was, and no cards above the search box — the whole block sits in the middle of the space
- * between the top bar and the search box.
  */
 @Composable
 private fun HomeGreeting(state: HomeState, colors: MaatColors) {
@@ -259,10 +254,6 @@ private fun Suggestions(actions: HomeActions, colors: MaatColors) {
 /**
  * أعلى الرئيسية: صورة الحساب على اليمين 18 وأيقونة القائمة على الشمال، ومن غير شريط عنوان.
  * الصورة شكلها 34 جوه مساحة لمس 48، والقائمة بتتفتح من زرارها هي بس.
- *
- * The top of the home page: the account picture 18dp from the right and the menu button on the
- * left, and no title bar. The picture looks 34dp inside a 48dp touch area, and the drawer opens
- * from its own button only.
  */
 @Composable
 private fun Header(colors: MaatColors, onMenu: () -> Unit, onProfile: () -> Unit) {

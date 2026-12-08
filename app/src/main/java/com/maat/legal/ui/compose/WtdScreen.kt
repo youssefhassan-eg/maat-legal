@@ -40,10 +40,6 @@ import com.maat.legal.util.toArabicDigits
  * «أعمل إيه؟» زي الملف: العنوان في الشريط العلوي، وتحته سطر صغير رمادي ذهبي، وبعدها الأسئلة
  * مجمّعة تحت عناوين فئات ذهبية صغيرة، كل سؤال سطر واحد بخط عادي، بينه وبين اللي بعده خط فاصل
  * رفيع، وسهم صغير في الشمال. الضغط على السؤال بيفتح الحالة.
- *
- * The case list as the design file has it: the title in the top bar, a small grey-gold line under
- * it, then the questions grouped under small gold category titles, each question one plain line
- * with a hairline under it and a small arrow on the left. Tapping a question opens the case.
  */
 @Composable
 fun WtdListScreen(disclaimer: String, cases: List<WtdCase>, onCase: (WtdCase) -> Unit) {

@@ -23,13 +23,11 @@ class AssignmentsActivity : BaseActivity() {
     private var teacher = false
     private var busy = false
     /** الشاشة بترسم: سطر الحالة، أزرار فوق، وكروت الواجبات. */
-    /** What the screen draws: the status line, the buttons on top, and the assignment cards.*/
     private val status = mutableStateOf("")
     private val topActions = mutableStateOf<List<AssignAction>>(emptyList())
     private val cards = mutableStateOf<List<AssignCard>>(emptyList())
     private val emptyLine = mutableStateOf<String?>(null)
     /** سطور وأزرار الشاشة بالاسم، عشان الاختبارات تقرا اللي قارئ الشاشة بيقراه. */
-    /** The screen's lines and buttons by name, so tests read what a screen reader reads. */
     val renderedLines = LinkedHashMap<String, String>()
     val renderedActions = LinkedHashMap<String, AssignAction>()
 
@@ -82,7 +80,6 @@ class AssignmentsActivity : BaseActivity() {
 
     private fun fmt(ms: Long) = SimpleDateFormat("yyyy/MM/dd", Locale.US).format(Date(ms)).toArabicDigits()
     /** سطر الحالة بيتعلن لوحده لما يتغير. */
-    /** The status line is announced on its own when it changes. */
     private fun say(s: String) { status.value = s }
 
     private fun load() {
@@ -165,9 +162,6 @@ class AssignmentsActivity : BaseActivity() {
     /**
      * أسماء المواد بتتقرا من قاعدة البيانات بره الخيط الرئيسي، والبطاقات بتترسم لما توصل. قبل كده
      * كل مادة كانت بتتقرا على الخيط الرئيسي وقت الرسم.
-     *
-     * The article labels are read from the database off the main thread, and the cards are drawn when
-     * they arrive. Every article used to be read on the main thread while drawing.
      */
     private fun renderTeacher(items: List<Assignment>, doneMarks: Set<String>, users:List<UserRow>, subs: List<SubmissionRow>) {
         val keys = items
@@ -235,10 +229,6 @@ class AssignmentsActivity : BaseActivity() {
      * نفس مسار المدرّس للطالب: أسماء المواد بتتقرا من قاعدة البيانات بره الخيط الرئيسي، والبطاقات
      * بتترسم لما توصل. قبل كده البلوك ده كان بيستخدم map اسمه articles مش موجود في الـscope خالص،
      * فالكود ماكانش بيترجم.
-     *
-     * The same path the teacher view takes, for the student: the article labels are read from the
-     * database off the main thread and the cards are drawn when they arrive. The block used to
-     * reference a map called `articles` that was not in scope at all, so it did not compile.
      */
     private fun renderStudent(user: SignedInUser, items: List<Assignment>, doneMarks: Set<String>) {
         val keys = items

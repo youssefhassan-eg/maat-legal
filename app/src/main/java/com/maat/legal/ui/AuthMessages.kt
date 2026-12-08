@@ -8,15 +8,10 @@ import com.maat.legal.R
  * رسالة فشل الدخول أو التسجيل: النص العربي اللي المستخدم بيفهمه، وبعده كود الخطأ الحقيقي
  * بين قوسين — من غير الكود ده مفيش طريقة نعرف السبب من غير logcat. والكود بيظهر دايمًا، حتى لو
  * إحنا مش عارفينه: السطر بيوصل زي ما هو، ومنه بنعرف السبب.
- *
- * The sign-in/sign-up failure line: the Arabic wording the user understands, followed by the real
- * error code in brackets. Without that code there is no way to tell the cause without logcat. The
- * code always shows, even when we do not know it: the line comes back as it is, and it names the cause.
  */
 object AuthMessages {
 
     /** كود الخطأ كما رجّعه Firebase، أو اسم نوع الاستثناء لو مش خطأ Firebase. */
-    /** The error code Firebase returned, or the exception type when it is not a Firebase error. */
     fun code(t: Throwable): String = when (t) {
         is FirebaseAuthException -> t.errorCode.ifBlank { t.javaClass.simpleName }
         else -> t.javaClass.simpleName
@@ -25,10 +20,6 @@ object AuthMessages {
     /**
      * الأكواد التلاتة دي فايربيس بترجعها لنفس الحالة: كلمة مرور غلط، أو حساب معمول بجوجل مفيش له
      * كلمة. السطر بيسمّي الحالة مرة واحدة بالكود القانوني، فالمستخدم بيشوف سطر واحد مش تلاتة.
-     *
-     * These three codes come back for one situation: a wrong password, or a Google account with no
-     * password. The line names the situation once, by its canonical code, so the user sees one line
-     * rather than three.
      */
     private fun canonical(code: String): String {
         val c = code.uppercase()
@@ -55,11 +46,6 @@ object AuthMessages {
      * السطر حسب كود فايربيس الحقيقي، مش حسب اسم كلاس الاستثناء. الكلاس واحد (`FirebaseAuthException`)
      * في معظم الحالات، وكل الأسباب بتوصل بنفس النوع وبكود مختلف، فمن غير قراءة الكود الشاشة مش بتفرّق
      * بين باسورد غلط وحساب مش موجود ومزوّد مقفول وحساب متوقف ومحاولات كتير ورفض App Check.
-     *
-     * The line by Firebase's real error code, not by the exception's class name. The class is the same
-     * (`FirebaseAuthException`) in most cases, and every cause arrives as that one type with a different
-     * code, so without reading the code the screen cannot tell a wrong password from a missing account,
-     * a switched-off provider, a disabled account, too many attempts or an App Check refusal.
      */
     internal fun line(t: Throwable, code: String): Int {
         val c = code.uppercase()
@@ -98,10 +84,6 @@ object AuthMessages {
     /**
      * فشل تحويل كود الطالب لإيميل: «مفيش كود بالرقم ده» وكوده، أو أي فشل تاني بسطوره. الكود نفسه مش
      * خطأ فايربيس، فبيتعرف من نص الاستثناء.
-     *
-     * A student code that could not be turned into an address: the "no code with this number" line and
-     * its code, or any other failure with its own line. The code is not a Firebase error, so it is
-     * recognised by the exception's message.
      */
     internal fun describeCodeLookup(activity: Context, t: Throwable): String {
         val missing = t.message == com.maat.legal.lessons.AccessCode.NOT_FOUND
@@ -116,9 +98,6 @@ object AuthMessages {
     /**
      * رسالة فشل الدخول بجوجل: السبب الحقيقي من كود جوجل أو من الاستثناء، وبعده الكود نفسه —
      * مش رسالة عامة تقول «حصل خطأ» وتسيب السبب في اللوج بس.
-     *
-     * Google's sign-in failure line: the real reason from Google's code or from the exception, then
-     * the code itself — not a generic "something went wrong" that leaves the cause in the log alone.
      */
     fun describeGoogle(activity: Context, t: Throwable): String {
         val status = (t as? com.google.android.gms.common.api.ApiException)?.statusCode

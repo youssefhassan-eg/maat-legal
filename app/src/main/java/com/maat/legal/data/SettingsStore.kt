@@ -87,7 +87,6 @@ object SettingsStore {
     // ---------------------------------------------------------------- cloud
 
     /** إعدادات الشكل واللغة زي ما بتتبعت لمستند المستخدم. */
-    /** The look and the language as they go to the user's document. */
     fun toAppearanceMap(s: UserSettings): Map<String, Any> = mapOf(
         K_LANGUAGE to s.language,
         K_THEME to s.themeKey,
@@ -110,7 +109,6 @@ object SettingsStore {
     )
 
     /** بيقرا خريطة المستند ويحوّلها لإعدادات؛ الحقل الناقص بياخد اللي في الأساس. */
-    /** Reads a document map into settings; a missing field takes what the base holds. */
     private fun fromMap(m: Map<String, Any?>, base: UserSettings): UserSettings = UserSettings(
         language = (m[K_LANGUAGE] as? String) ?: base.language,
         governorate = (m[K_GOVERNORATE] as? String) ?: base.governorate,

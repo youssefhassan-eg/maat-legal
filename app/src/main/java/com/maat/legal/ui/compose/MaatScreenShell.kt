@@ -34,11 +34,6 @@ import com.maat.legal.R
  * الصفحة كلها على تركيب واحد: الخلفية، وبعدها الشريط العلوي، وبعدها المحتوى. قبل كده كانت
  * FrameLayout فيها ComposeView للخلفية، وجواها LinearLayout فيه شريط الفيوز وComposeView تانية
  * للمحتوى، فالشاشة كانت بتتحسب تلات مرات وقارئ الشاشة كان بيقرا تلات طبقات تركيب.
- *
- * A whole page in one composition: the backdrop, then the top bar, then the content. Before this the
- * screen was a FrameLayout holding a ComposeView for the backdrop, with a LinearLayout inside it that
- * held the View bar and a second ComposeView for the content, so the screen was measured three times
- * and the screen reader read three composition layers.
  */
 @Composable
 fun MaatScreenShell(
@@ -69,10 +64,6 @@ fun MaatScreenShell(
 /**
  * الشريط العلوي: سهم الرجوع على اليمين، بعده اسم الشاشة، وعلى الشمال زر القائمة. نفس المقاسات
  * اللي في ScreenBar: 56dp للسهم و48dp للقائمة، والاسم 28sp عريض، ولون الأيقونات accent2.
- *
- * The top bar: the back arrow on the right, then the screen's name, and the menu button on the left.
- * The same sizes ScreenBar has: 56dp for the arrow and 48dp for the menu, the name 28sp bold, and the
- * icons in accent2.
  */
 @Composable
 private fun MaatTopBar(title: CharSequence, onBack: () -> Unit, onMenu: () -> Unit, titleTag: String?) {

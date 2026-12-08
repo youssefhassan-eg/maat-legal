@@ -49,7 +49,6 @@ class DefinitionsFragment : BaseFragment(), Resettable {
     override fun resetToRoot() { load() }
 
     /** خيط واحد للتحميل بيتقفل مع الشاشة، بدل خيط جديد في كل مرة. */
-    /** One loading thread, closed with the screen, instead of a new thread on every call. */
     private val worker = Executors.newSingleThreadExecutor()
 
     private fun load() {

@@ -32,9 +32,6 @@ class AssignmentTest {
     /**
      * السطر أو الزرار اللي الشاشة رسمته تحت الاسم ده. الشاشة بقت Compose، فبنقرا من اللي رسمته
      * ومن الأزرار اللي عندها بدل ما ندوّر في شجرة الـViews القديمة.
-     *
-     * The line or button the screen drew under this name. The screen is Compose now, so this reads
-     * from what it rendered and from the buttons it holds instead of the old view tree.
      */
     private fun AssignmentsActivity.v(tag: String): View? =
         if (renderedLines.containsKey(tag) || renderedActions.containsKey(tag)) android.view.View(this) else null
@@ -46,9 +43,6 @@ class AssignmentTest {
     /**
      * بيستنى لحد ما الشرط يتحقق وبيعمل idle للخيط الرئيسي في كل لفة. الشاشة بتقرا المقالات على
      * الخيط التاني، فالقراءة على طول بتلقط النسخة القديمة.
-     *
-     * Waits until the condition holds, idling the main looper on every turn. The screen reads its
-     * articles on the other thread, so reading straight away catches the old version.
      */
     private fun waitFor(what: String, cond: () -> Boolean) {
         val end = System.currentTimeMillis() + 10_000

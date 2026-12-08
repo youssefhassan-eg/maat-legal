@@ -16,10 +16,6 @@ import com.maat.legal.util.toArabicDigits
 /**
  * شاشة المعلم بقت Compose: لستة التسليمات، والتسليم المفتوح بخانتي الملاحظة والدرجة والحفظ.
  * القراءة والكتابة في فايربيز زي ما هي، والتحقق من إن الحساب معلم لسه زي الأول.
- *
- * The teacher's screen is Compose now: the list of submissions, and the open submission with its
- * note and grade fields and the save button. Reading and writing in Firebase are unchanged, and so
- * is the check that the account is the teacher's.
  */
 class TeacherActivity : BaseActivity() {
 
@@ -29,7 +25,6 @@ class TeacherActivity : BaseActivity() {
     private var announceVerified = false
 
     /** الشاشة بترسم: سطر الحالة، واللستة أو التسليم المفتوح. */
-    /** What the screen draws: the status line, and either the list or the open submission. */
     private val status = mutableStateOf("")
     private val listRows = mutableStateOf<List<TeacherRow>?>(emptyList())
     private val detail = mutableStateOf<TeacherDetail?>(null)
@@ -40,10 +35,8 @@ class TeacherActivity : BaseActivity() {
     private var gradeText = ""
 
     /** سطور الشاشة بالاسم، عشان الاختبارات تقرا اللي قارئ الشاشة بيقراه. */
-    /** The screen's lines by name, so tests read what a screen reader reads. */
     val rendered = LinkedHashMap<String, String>()
     /** فتح تسليم من اللستة بالاسم، وكتابة الخانتين، والضغط على حفظ — للاختبارات. */
-    /** Opening a submission by name, typing in the two fields, and pressing save — for the tests. */
     private val rowOpen = LinkedHashMap<String, () -> Unit>()
     val statusText: String get() = status.value
     val saveStatusText: String get() = rendered["teacher_save_status"].orEmpty()
@@ -264,20 +257,17 @@ class TeacherActivity : BaseActivity() {
     }
 
     /** سطر الحالة بيتعلن لوحده لما يتغير. */
-    /** The status line is announced on its own when it changes. */
     private fun say(s: String) {
         status.value = s
     }
 
     /** نتيجة الحفظ بتتقال في سطر التسليم المفتوح، ومحفوظة للاختبار. */
-    /** The save result is spoken in the open submission's own line, and kept for the test. */
     private fun saySave(s: String) {
         rendered["teacher_save_status"] = s
         detail.value = detail.value?.copyWithSaveStatus(s)
     }
 
     /** اللي صحّح هو الحساب اللي مسجّل دخول، مش إيميل مكتوب في الكود. */
-    /** Whoever graded is the signed-in account, not an email written in the code. */
     private val graderEmail: String get() =SubmissionService.backend.currentUser()?.email.orEmpty()
 }
 

@@ -14,10 +14,6 @@ import org.json.JSONObject
  * بنك الأسئلة كواجهة: بيقرا `assets/search/qbank_index.json` (٧٨٧٤ سؤال) وبيعرض بحث فيه، وكل
  * نتيجة بتفتح المادة اللي السؤال بيشير لها. الفهرس نفسه مش محتوى قانوني، فالشاشة دي مش بتضيف
  * نص ولا اختيارات — بتوصل للي موجود.
- *
- * The question bank as a screen: it reads `assets/search/qbank_index.json` (7,874 questions) and
- * searches it; every result opens the article the question points at. The index holds no legal text
- * of its own, so this screen adds neither text nor options: it leads to what is already there.
  */
 class QbankActivity : BaseActivity() {
 
@@ -27,7 +23,6 @@ class QbankActivity : BaseActivity() {
     private var entries: List<Entry> = emptyList()
 
     /** عنوان كل قانون بالمعرّف، من قاعدة البيانات، عشان النتيجة تقول اسم القانون. */
-    /** Each law's title by id, from the database, so a result can name the law. */
     private var titles: Map<String, String> = emptyMap()
 
     /** الصفوف اللي الشاشة بترسمها الآن. / The rows the screen is drawing now. */
@@ -75,7 +70,6 @@ class QbankActivity : BaseActivity() {
     }
 
     /** الفهرس زي ما هو في الملف، ولو الملف مكسور الشاشة بتفضل فاضية مش بتقع. */
-    /** The index as the file has it; a broken file leaves the screen empty, never crashing. */
     private fun loadEntries(): List<Entry> {
         val text = runCatching {
             assets.open("search/qbank_index.json").bufferedReader().use { it.readText() }
@@ -145,7 +139,6 @@ class QbankActivity : BaseActivity() {
 
     private companion object {
         /** أقصى عدد نتايج على الشاشة، عشان القائمة تفضل سريعة مع قارئ الشاشة. */
-        /** The most results on screen, so the list stays quick with a screen reader. */
         const val MAX_ROWS = 200
     }
 }

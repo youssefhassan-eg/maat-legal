@@ -38,10 +38,6 @@ data class SourceRow(
 /**
  * صفحة المصادر: كل مصدر اتحصل منه محتوى ماعت في مكان واحد، باسمه ورابطه، بدل ما يتكرر في كل شاشة.
  * القارئ بيسمع اسم القانون، وتحته «عدد المواد»، وتحته سطر الرابط اللي بيفتحه في المتصفح.
- *
- * The sources page: every source Maat's content came from in one place, with its name and its link,
- * instead of repeating them on every screen. A screen reader hears the law, then the article count,
- * then the link row that opens it in the browser.
  */
 @Composable
 fun SourcesScreen(rows: List<SourceRow>, onOpen: (String) -> Unit) {

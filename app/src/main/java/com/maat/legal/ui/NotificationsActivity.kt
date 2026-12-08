@@ -16,9 +16,6 @@ import java.util.Locale
 /**
  * صندوق إشعارات الطالب: الدرجة اللي حطها المعلم وملاحظته على كل درس، الأحدث الأول. دي حاجة غير
  * الرسائل: مفيش رد هنا، الرد مكانه شاشة الرسائل.
- *
- * The student's notifications: the grade a teacher gave and the note on each lesson, newest first.
- * This is not the messages screen: nothing is answered here, replies belong there.
  */
 class NotificationsActivity : BaseActivity() {
 

@@ -101,9 +101,6 @@ class SettingsActivity : BaseActivity(), SettingsActions {
     /**
      * أثناء السحب: النسبة المنطوقة والمقياس اللي المؤشر عليه بيتحركوا مع الإصبع على طول، والشاشة
      * بتتعاد مرة واحدة عند رفع الإصبع.
-     *
-     * While dragging: the spoken percentage and the scale under the handle follow the finger at
-     * once, and the screen rebuilds once when the finger lifts.
      */
     override fun onFontPreview(scale: Float) {
         val v = scale.coerceIn(ThemeManager.MIN_SCALE, ThemeManager.MAX_SCALE)
@@ -186,7 +183,6 @@ class SettingsActivity : BaseActivity(), SettingsActions {
     }
 
     /** بيرفع الإعدادات لمستند المستخدم؛ فشل الرفع مش بيمنع الحفظ المحلي. */
-    /** Pushes the settings to the user's document; a failed push never blocks the local save.*/
     private fun pushCloudSettings() {
         val user = SubmissionService.backend.currentUser() ?: return
         SubmissionService.backend.saveUserSettings(
@@ -245,10 +241,6 @@ class SettingsActivity : BaseActivity(), SettingsActions {
     /**
      * اختيار السمة من الخيارين: «أبيض وذهبي» بيفتح الوضع الفاتح بلون الذهبي، و«كحلي» بيفتح الوضع
      * الداكن بلون الكحلي. الشاشة بتتعاد علشان الستايل الجديد يتطبق، والاختيار بيتقال بالصوت.
-     *
-     * Picking one of the two themes: "white and gold" opens the light mode with the gold colour, and
-     * "navy" opens the dark mode with the navy colour. The screen is recreated so the new style
-     * applies, and the choice is announced.
      */
     override fun onThemeOption(navy: Boolean) {
         val mode = if (navy) ThemeManager.MODE_DARK else ThemeManager.MODE_LIGHT
@@ -264,7 +256,6 @@ class SettingsActivity : BaseActivity(), SettingsActions {
     }
 
     /** اختيار السمة: فاتح أو داكن، وبعدها الشاشة بتتعاد علشان الألوان تتطبق. */
-    /** Pick the theme: light or dark; the screen is recreated so the colours apply. */
     override fun onModePick() {
         val names = ThemeManager.modes.map {
             getString(

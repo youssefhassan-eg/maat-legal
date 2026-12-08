@@ -23,19 +23,16 @@ class LecturesActivity : BaseActivity() {
 
     private val store by lazy { LectureStore(this) }
     /** الحالة اللي الشاشة بترسمها: سطر الحالة وقائمة التسجيلات. */
-    /** What the screen draws: the status line and the list of recordings. */
     private val screen = mutableStateOf<Triple<String, String?, List<LectureItem>>>(Triple("", null, emptyList()))
     private var lectures: List<Lecture> = emptyList()
 
     private val backend get() = SubmissionService.backend
 
     /** للاختبارات: اللي الشاشة بترسمه بالاسم، عشان الاختبار يقرا اللي بيتعرض مش الـviews. */
-    /** For tests: what the screen draws, by name, so a test reads what is shown rather than views. */
     val renderedLines = java.util.concurrent.ConcurrentHashMap<String, String>()
     val renderedActions = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     /** ترتيب الصفوف زي ما بترسم. */
-    /** Row order as drawn. */
     val renderedOrder = java.util.Collections.synchronizedList(ArrayList<String>())
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -59,13 +56,11 @@ class LecturesActivity : BaseActivity() {
     }
 
     /** الزرار الواحد في الكارت: تشغيل لو متحمّل، وإلا تنزيل أو متابعة. */
-    /** The card's one action: play when downloaded, otherwise download or resume. */
     private fun act(l: Lecture) {
         if (store.isDownloaded(l)) openPlayer(l) else download(l)
     }
 
     /** السطر اللي بيتقال لوحده: بيتغير في الشاشة وفي سطر الحالة اللي قارئ الشاشة بيعلنه. */
-    /** The spoken status line: it changes on screen and in the live line the reader announces. */
     private fun say(s: String, empty: String? = screen.value.second) {
         screen.value = Triple(s, empty, screen.value.third)
     }

@@ -138,10 +138,6 @@ class UpdateTest {
     /**
      * تغيير الخط أو الثيم بيعيد الشاشة من أول وجديد. قبل كده التنزيل كان بيكمل في الخلفية والواجهة
      * الجديدة بتنساه؛ دلوقتي الشاشة الجديدة بتلاقي التنزيل شغال وبتعرض نسبته.
-     *
-     * A font or theme change rebuilds the screen from scratch. The download used to keep running in
-     * the background while the new screen forgot it; the new screen now finds it running and shows
-     * its percentage.
      */
     @Test fun theDownloadSurvivesAScreenRebuild() {
         var progress: ((Int) -> Unit)? = null

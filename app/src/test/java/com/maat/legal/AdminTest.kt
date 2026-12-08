@@ -28,7 +28,6 @@ open class AdminFake(user: SignedInUser?) : FakeBackend(user) {
     val deleted = mutableListOf<String>(); val suspendCalls = mutableListOf<Pair<String, Boolean>>()
     var requestFiled = false; var savedName: String? = null
     /** البحث بكود: الفهرس بيدي الإيميل، والقايمة بيدّي الطالب نفسه. */
-    /** The search by code: the index gives the address, and the list gives the student. */
     override fun adminFindByCode(code: String, done: (Result<UserRow>) -> Unit) {
         val email = codeIndex[code.trim().uppercase().replace(" ", "")]
         val row = users.firstOrNull { it.email == email }
@@ -41,7 +40,6 @@ open class AdminFake(user: SignedInUser?) : FakeBackend(user) {
         verifiedUids = uids; done(Result.success(uids.size))
     }
     /** تغيير الجامعة من لوحة الإدارة: بيسجّل الطالب والجامعة الجديدة. */
-    /** Changing the university from the dashboard: records the student and the new university. */
     var universitySet: Pair<String, String>? = null
     override fun adminSetStudentUniversity(uid: String, university: String, done: (Result<Unit>) -> Unit) {
         universitySet = uid to university; done(Result.success(Unit))
@@ -61,7 +59,6 @@ open class AdminFake(user: SignedInUser?) : FakeBackend(user) {
     private val watchers = mutableListOf<() -> Unit>()
     fun push() { watchers.toList().forEach { it() } }
     /** رفض القواعد: لو اتحط، كل مستمع بيرجع الرفض ده بدل البيانات، زي ما فايربيس بترفض الحساب. */
-    /** The rules' refusal: when set, every listener returns it instead of the data, the way Firebase refuses the account. */
     var watchFailure: Throwable? = null
     private fun <T> pushData(data: () -> List<T>, onData: (Result<List<T>>) -> Unit): () -> Unit {
         val f = { onData(watchFailure?.let { Result.failure<List<T>>(it) } ?: Result.success(data())) }
@@ -125,9 +122,6 @@ class AdminTest {
     /**
      * السطر أو الزرار اللي الشاشة رسمته تحت الاسم ده. الشاشة بقت Compose، فبنقرا من اللي رسمته
      * ومن الأزرار اللي عندها بدل ما ندوّر في شجرة الـViews القديمة.
-     *
-     * The line or button the screen drew under this name. The screen is Compose now, so this reads
-     * from what it rendered and from the buttons it holds instead of the old view tree.
      */
     private fun AdminActivity.v(tag: String): View? =
         if (renderedLines.containsKey(tag) || renderedActions.containsKey(tag)) android.view.View(this) else null
@@ -245,10 +239,6 @@ class AdminTest {
     /**
      * العيب اللي لقاه الدكتور: حساب سلّم الامتحان وبعدين بقى معلم، فكان بيفضل في قايمة الطلاب
      * وفي عدّ التسليمات. المفروض يختفي من الاتنين، والعدّ ينزل.
-     *
-     * The defect the doctor found: an account that submitted the exam and then became a teacher
-     * stayed in the students list and in the submission count. It must leave both, and the count
-     * must drop.
      */
     @Test fun anAccountThatBecameATeacherLeavesTheStudentsListAndTheCount() {
         val fake = AdminFake(SignedInUser("me", TEST_ADMIN_EMAIL, "يوسف"))
@@ -284,9 +274,6 @@ class AdminTest {
     /**
      * الشاشة بتسمع مش بتقرا مرة واحدة: الحساب لما بيبقى معلم وهو مفتوح على الشاشة،
      * القايمة والعدّ بيتحدّ ثوا لوحدهم من غير ما المستخدم يعمل تحديث.
-     *
-     * The screen listens rather than reading once: when an account becomes a teacher while the
-     * screen is open, the list and the count update on their own with no refresh from the user.
      */
     @Test fun aRoleChangeArrivesWhileTheScreenIsOpen() {
         val fake = AdminFake(SignedInUser("me", TEST_ADMIN_EMAIL, "يوسف"))

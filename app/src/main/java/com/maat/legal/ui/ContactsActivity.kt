@@ -15,9 +15,6 @@ import com.maat.legal.ui.compose.PersonRowUi
 /**
  * قسم تواصل الطلاب: زمايله، وطلب صداقة، وقبول أو رفض، ومتابعة. الاسم والكلية بس هما اللي بيبانوا
  * لغير صاحب الحساب؛ مفيش بريد ولا بيانات تانية.
- *
- * The student-contact section: classmates, a friend request, accepting or rejecting, and following.
- * Only the name and faculty are shown to anyone else; no address, no other data.
  */
 class ContactsActivity : BaseActivity() {
 

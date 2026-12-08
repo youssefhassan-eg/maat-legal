@@ -127,10 +127,6 @@ object UpdateDownloader {
     /**
      * بيتأكد إن الملف اللي نزل هو اللي اتعلن عنه. البصمة الفاضية أو الناقصة أو اللي مش ٦٤ حرف
      * hex معناها إن مفيش بصمة ننشرها، فالتحديث بيترفض بكود NO_DIGEST بدل ما يعدي من غير تحقق.
-     *
-     * Checks the downloaded file is the one that was announced. An empty fingerprint, a short one or
-     * one that is not 64 hex characters means there is no fingerprint to publish, so the update is
-     * refused with the NO_DIGEST code instead of going through unverified.
      */
     fun verify(file: File, sha256: String): Result<Unit> {
         val expected = sha256.trim().lowercase()

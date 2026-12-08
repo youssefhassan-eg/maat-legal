@@ -22,9 +22,6 @@ class ArticleActivity : BaseActivity() {
     /**
      * أجزاء المادة اللي الشاشة بترسمها، محسوبة بره الخيط الرئيسي مرة واحدة ومحفوظة. قبل كده
      * كانت بتتحسب وقت القراءة، فكانت بتقرا قاعدة البيانات على الخيط الرئيسي.
-     *
-     * The article parts the screen draws, worked out off the main thread once and kept. They used to
-     * be computed on read, which read the database on the main thread.
      */
     internal var renderedParts: List<String> = emptyList()
         private set
@@ -84,7 +81,6 @@ class ArticleActivity : BaseActivity() {
     }
 
     /** التفضيل بيتكتب في قاعدة البيانات بره الخيط الرئيسي، والشاشة بتتحدث لما يرجع. */
-    /** The favourite is written to the database off the main thread, and the screen updates on return. */
     private fun toggleFavorite() {
         val a = article ?: return
         com.maat.legal.util.AppExecutors.diskIO.execute {

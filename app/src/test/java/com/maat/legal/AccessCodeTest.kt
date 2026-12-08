@@ -27,10 +27,6 @@ import org.robolectric.annotation.Config
 /**
  * شاشة كود الحساب: الكود الصالح بيثبت الحساب ويسجّل نوعه، والمستعمل والمش موجود بيترفضوا بكودهم،
  * والكود المولَّد أربعتاشر رقم وبعدهم كلمة نوعه ملزوقة.
- *
- * The account-code screen: a valid code verifies the account and records its type, a used one and a
- * missing one are refused with their codes, and a generated code is fourteen digits with its type
- * word glued on.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "ar-rEG-w360dp-h800dp-xxhdpi")

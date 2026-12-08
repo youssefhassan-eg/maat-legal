@@ -36,10 +36,6 @@ import org.robolectric.shadows.ShadowLooper
 /**
  * شاشة الدخول وشاشة إنشاء الحساب مفصولتين، والدخول بجوجل، والخطوة اللي بتكمّل بيانات حساب جوجل
  * قبل ما التطبيق يفتح، والخمس قيم اللي بيشوفها المستخدم في الملف الشخصي.
- *
- * The sign-in screen and the account-creation screen are separate, plus Google sign-in, the step that
- * completes a Google account's details before the app opens, and the five values the person sees on
- * the account page.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "ar-rEG-w360dp-h800dp-xxhdpi")
@@ -272,9 +268,6 @@ class AuthFlowTest {
     /**
      * الفحص بيتكرر في كل دخول جوجل: حساب ناقص المحافظة مايدخلش، وبعد التكميل بيدخل، والدخول التاني
      * بيعدي على طول من غير شاشة.
-     *
-     * The check runs on every Google sign-in: an account missing the governorate does not enter, after
-     * completing it does, and the next sign-in goes straight through with no screen.
      */
     @Test fun aGoogleAccountWithoutTheGovernorateIsStoppedAndTheNextSignInPasses() {
         fake.googleUser = SignedInUser("u-google", "g@example.com", "حساب جوجل")

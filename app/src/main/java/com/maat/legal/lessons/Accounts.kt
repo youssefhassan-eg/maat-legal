@@ -17,7 +17,6 @@ object Accounts {
     fun isAdmin(c: Context, uid: String?): Boolean = uid != null &&prefs(c).getBoolean("admin_$uid", false)
 
     /** الدور محفوظ كمان بالإيميل، علشان الشاشات اللي معاها إيميل بس تعرف مين الأدمن. */
-    /** The role is also cached by email, so screens that only hold an email still know the admin. */
     private fun isAdminEmail(c: Context, email: String?): Boolean =
         email != null && prefs(c).getBoolean("admin_email_" + email.lowercase(), false)
 
@@ -25,10 +24,6 @@ object Accounts {
      * مالكا التطبيق بيعرفوا من قائمة إيميلات في البناء (`MAAT_OWNER_EMAILS`)، مش من مستند في
      * السحابة، عشان الحساب يبان «معلم» من أول تسجيل من غير ما حد يفتح الكونسول. مفيش إيميل مكتوب
      * في الكود، والقايمة الفاضية معناها مفيش مالكين مضافين.
-     *
-     * The app's owners are known from an email list in the build (`MAAT_OWNER_EMAILS`), not from a
-     * cloud document, so the account reads as "teacher" from its first sign-in without anyone opening
-     * the console. No email is written in the code, and an empty list adds no owners.
      */
     internal fun isOwnerIn(list: String, email: String?): Boolean {
         if (email.isNullOrBlank() || list.isBlank()) return false
@@ -66,12 +61,10 @@ object Accounts {
     }
 
     /** الجامعة اللي على مستند الحساب من آخر قراءة، وفاضية لو مفيش. */
-    /** The university on the account document as last read, empty when none. */
     fun university(c: Context, uid: String?): String =
         if (uid == null) "" else prefs(c).getString("university_$uid", "").orEmpty()
 
     /** الكلية اللي على مستند الحساب من آخر قراءة، وفاضية لو مفيش. */
-    /** The faculty on the account document as last read, empty when none. */
     fun faculty(c: Context, uid: String?): String =
         if (uid == null) "" else prefs(c).getString("faculty_$uid", "").orEmpty()
 

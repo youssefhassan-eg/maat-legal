@@ -22,7 +22,6 @@ import java.util.Locale
 object ErrorLog {
 
     /** عنوان التواصل اللي المستخدم بيبعت عليه سجل الأخطاء؛ عنوان ظاهر مش دور. */
-    /** The contact address a user sends the error log to; a visible address, not a role. */
     fun contactEmail(c: android.content.Context): String =c.getString(com.maat.legal.R.string.contact_email)
     const val COLLECTION = "errorReports"
 
@@ -103,9 +102,6 @@ object ErrorLog {
     /**
      * سطر معلومات مش خطأ، بيتكتب مرة واحدة عند بدء التطبيق، وبيتخطى لو آخر سطر في نفس القسم
      * بيقول نفس الكلام، عشان السجل ميتملاش بنفس السطر كل مرة.
-     *
-     * An information line, not a failure. It is written once at app start and skipped when the newest
-     * line of the same area already says the same thing, so the log does not fill with repeats.
      */
     fun note(context: Context, area: String, text: String) {
         try {

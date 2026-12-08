@@ -40,11 +40,6 @@ import androidx.compose.ui.res.stringResource
  * محرر المذكرة: كل خانة بعنوانها فوقها، والمحرر بيبني نص المذكرة تحت الخانات وهو بيتكتب،
  * والخانات كلها مقروءة لقارئ الشاشة باسمها، والزرارين في الآخر (حفظ ونسخ). الخروج بسهم
  * الشريط العلوي، فمفيش زرار إغلاق تاني تحت الشاشة.
- *
- * The memo editor: every field has its own label above it, the memo text builds itself under the
- * fields as they are typed, every field is readable to a screen reader by its own name, and the
- * two actions sit at the end (save and copy). The top bar's arrow is the only way out, so there is
- * no second close button at the bottom.
  */
 @Composable
 fun MemoEditorScreen(
@@ -161,7 +156,6 @@ fun MemoEditorScreen(
 }
 
 /** بيانات خانة واحدة في المحرر، عشان المحرر يفضل في الـActivity والنص يتكتب من نفسه. */
-/** One memo field's value, kept in the activity so the live preview is built from the same text. */
 data class MemoForm(
     val recipient: String = "",
     val organization: String = "",

@@ -20,10 +20,6 @@ import java.util.Locale
 /**
  * الرسائل بين الطالب والمعلم. الطالب بيكتب للمعلم، والمعلم بيرد على صاحب الرسالة بس، وكل واحد
  * بيشوف محادثاته هو. الشاشة نفسها كومبوز، والنشاط ده بيقرا من السحابة ويبعت.
- *
- * The messages between a student and a teacher. A student writes to the teacher, a teacher answers
- * only the person who wrote, and each side sees its own conversations. The screen is Compose; this
- * activity reads from the cloud and sends.
  */
 class MessagesActivity : BaseActivity() {
 
@@ -36,7 +32,6 @@ class MessagesActivity : BaseActivity() {
     private var me: SignedInUser? = null
 
     /** الشخص اللي الشاشة اتفتحت على محادثة معاه، لو جت من قسم تواصل الطلاب. */
-    /** The person this screen was opened on a conversation with, when it came from the contacts section. */
     private val targetUid: String get() = intent.getStringExtra(EXTRA_TO_UID).orEmpty()
     private val targetName: String get() = intent.getStringExtra(EXTRA_TO_NAME).orEmpty()
     private val targetEmail: String get() = intent.getStringExtra(EXTRA_TO_EMAIL).orEmpty()

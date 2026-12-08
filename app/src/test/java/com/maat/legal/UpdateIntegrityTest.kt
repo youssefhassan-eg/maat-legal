@@ -166,7 +166,6 @@ class UpdateIntegrityTest {
     }
 
     /** بينادي التنزيل وبينتظر النتيجة. */
-    /** Runs the download and waits for the result. */
     private fun download(url: String, dest: File, sha256: String): Result<File> {
         val latch = CountDownLatch(1)
         var answer: Result<File>? = null
@@ -176,7 +175,6 @@ class UpdateIntegrityTest {
     }
 
     /** سطر حالة الرد مع الطول اللي إحنا هنبعته بالظبط. */
-    /** The response's status line with exactly the length we are about to send. */
     private fun respond(out: OutputStream, status: String, length: Long) {
         out.write(
             ("HTTP/1.1 " + status + "\r\n" +
@@ -188,7 +186,6 @@ class UpdateIntegrityTest {
     }
 
     /** بيقرا سطر الطلب والهيدرز لحد سطر فاضي، وبيرجع قيمة Range لو موجودة. */
-    /** Reads the request line and the headers up to the empty line, and returns the Range value if any. */
     private fun readRequest(input: InputStream): String? {
         val head = StringBuilder()
         var state = 0
@@ -214,10 +211,6 @@ class UpdateIntegrityTest {
     /**
      * سيرفر محلي على 127.0.0.1 ببورت بيختاره النظام، بيخدم طلب ورا طلب على thread واحد شغال في
      * الخلفية. `ServerSocket` و`java.io` وبس — مفيش أي مكتبة زيادة على classpath الاختبارات.
-     *
-     * A local server on 127.0.0.1 with a port the system picks, serving one request after another on
-     * a single background thread. `ServerSocket` and `java.io` only — nothing extra on the test
-     * classpath.
      */
     private inner class LocalServer(private val handler: (String?, OutputStream) -> Unit) {
         private val socket = ServerSocket(0, 8, InetAddress.getLoopbackAddress())

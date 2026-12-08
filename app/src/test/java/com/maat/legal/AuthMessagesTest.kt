@@ -14,9 +14,6 @@ import org.robolectric.annotation.Config
 
 /**
  * سطر الفشل بيتبنى على كود فايربيس الحقيقي، والكود بيظهر دايمًا حتى لو مش معروف عندنا.
- *
- * The failure line is built from Firebase's real code, and the code always shows even when we do not
- * know it.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "ar-rEG-w360dp-h800dp-xxhdpi")

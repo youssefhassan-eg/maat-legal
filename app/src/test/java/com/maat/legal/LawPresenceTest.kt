@@ -32,7 +32,6 @@ class LawPresenceTest {
     )
 
     /** عدد المواد لكل قانون كما هو مكتوب في ملفاته في الأصول، مش رقم ثابت في الاختبار. */
-    /** Each law's article count as its own asset file states it, not a number fixed in the test. */
     private fun bundledCounts(): Map<String, Int> {
         val out = LinkedHashMap<String, Int>()
         for (name in ctx.assets.list("laws").orEmpty()) {

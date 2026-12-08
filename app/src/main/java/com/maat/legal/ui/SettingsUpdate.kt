@@ -9,13 +9,9 @@ import com.maat.legal.util.toArabicDigits
 /**
  * فحص التحديث وتنزيله وتثبيته: تحويل حالة UpdateCenter لكلام على الشاشة، والتثبيت مرة واحدة
  * لكل تنزيل، والتحقق من التوقيع قبل ما المثبّت يتفتح.
- *
- * The update check, download and install: turning an UpdateCenter stage into on-screen words,
- * installing once per download, and checking the signature before the installer opens.
  */
 
 /** الشاشة بتترجم حالة التحديث لكلام مفهوم، وبتسيب التنزيل يكمل لو الشاشة اتعادت. */
-/** The screen turns the update stage into plain words, and lets a download survive a recreate. */
 internal fun SettingsActivity.renderUpdate(s: UpdateCenter.Stage) {
     state.updateInstallLabel = null
     when (s) {
@@ -52,7 +48,6 @@ internal fun SettingsActivity.renderUpdate(s: UpdateCenter.Stage) {
 }
 
 /** المثبّت بيتفتح مرة واحدة لكل تنزيل، مش مع كل شاشة بتتعاد. */
-/** The installer opens once per download, not with every screen that is recreated. */
 internal fun SettingsActivity.installOnce(file: java.io.File, version: Int) {
     if (UpdateCenter.installHandled) return
     UpdateCenter.markInstallHandled()
@@ -91,7 +86,6 @@ private fun SettingsActivity.installApk(file: java.io.File, version: Int) {
 }
 
 /** بيقارن توقيع ملف الـAPK اللي نزل بتوقيع التطبيق المستطّب. */
-/** Compares the downloaded APK's certificate with the installed app's. */
 @Suppress("DEPRECATION")
 private fun SettingsActivity.signedLikeUs(file: java.io.File): Boolean = try {
     val flags = android.content.pm.PackageManager.GET_SIGNATURES
