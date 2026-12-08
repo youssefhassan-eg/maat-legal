@@ -29,7 +29,7 @@ internal fun SettingsActivity.pick(title: String, options: List<String>, current
 /** A message to the developer: the phone's mail app opens with the address and a subject.*/
 internal fun SettingsActivity.contactDeveloper() {
     val intent = android.content.Intent(android.content.Intent.ACTION_SENDTO).apply {
-        data = android.net.Uri.parse("mailto:" +android.net.Uri.encode(com.maat.legal.util.ErrorLog.contactEmail(this@SettingsActivity)))
+        data = android.net.Uri.parse("mailto:" +android.net.Uri.encode(com.maat.legal.util.ErrorLog.contactEmail(this)))
         putExtra(android.content.Intent.EXTRA_SUBJECT, getString(R.string.dev_contact_subject))
     }
     try {
