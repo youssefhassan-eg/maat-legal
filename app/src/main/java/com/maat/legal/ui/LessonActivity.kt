@@ -197,6 +197,25 @@ class LessonActivity : BaseActivity() {
             optionButton(getString(R.string.teacher_back_to_lessons), getString(R.string.teacher_back_to_lessons)) { finish() }.tag = "suspended_back"
             return
         }
+        // الامتحان بيتفتح بكود الطالب: اللي مش موثّق بيقرا دروسه عادي، لكن الامتحان بيقوله محتاج
+        // الكود الأول. الحساب اللي مالوش حقل بيتقري موثّق، فمفيش حساب قديم بيتقفل عليه.
+        // An exam opens with the student code: an account that is not verified still reads its
+        // lessons, but the exam says the code comes first. An account without the field reads as
+        // verified, so no old account is locked out.
+        if (examMode
+            && !com.maat.legal.lessons.StudentProfile.isGraduate(this, u.uid, u.email)
+            && !com.maat.legal.lessons.Accounts.verified(this, u.uid)) {
+            addText(getString(R.string.exam_needs_code), TextStyle.BODY, live = true).tag = "exam_needs_code"
+            optionButton(
+                getString(R.string.exam_needs_code_button),
+                getString(R.string.exam_needs_code_button)
+            ) {
+                startActivity(
+                    android.content.Intent(this, com.maat.legal.ui.AccessCodeActivity::class.java)
+                )
+            }.tag = "exam_needs_code_open"
+            return
+        }
         com.maat.legal.lessons.LessonGate.blocker(this, u.uid, lesson.lessonId)?.let { blocked ->
             addText(getString(R.string.lesson_locked), TextStyle.BODY, live = true).tag ="lesson_locked"
             addText(

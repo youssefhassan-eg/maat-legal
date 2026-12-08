@@ -247,6 +247,9 @@ class LessonTest {
         SubmissionService.backend = fake
         ctx.getSharedPreferences("maat_lessons", 0).edit().clear().apply()
         ctx.getSharedPreferences("maat_exams", 0).edit().clear().apply()
+        // كاش الحساب بيتفضى كمان: توثيق حساب في تست مايتسرّبش لتست تاني.
+        // The account cache is cleared too, so a verified flag set in one test never leaks into another.
+        ctx.getSharedPreferences("maat_account", 0).edit().clear().apply()
     }
 
     /** Every lesson before the one under test, passed, so the order gate lets the screen open. */
@@ -808,5 +811,60 @@ assertFalse(t.contains("الإجابة الصحيحة")); assertFalse(t.contains
         assertEquals("ملخصي الجديد", com.maat.legal.data.Db.user(ctx).getLessonSummary("ll-09-parties"))
         assertEquals("ملخصي الجديد", a.v<TextView>("summary_mine").text.toString())
         assertFalse("الورقة اتقفلت بعد الحفظ", d.isShowing)
+    }
+
+    // ---------- الامتحان بيتفتح بكود الطالب / an exam opens with the student code
+
+    @Test fun anAccountWithoutACodeSeesTheLessonsButNotTheExam() {
+        // الحساب اللي مش موثّق بيقرا دروسه عادي، لكن الامتحان بيقوله محتاج كود الطالب الأول،
+        // والزرار بيوديه لشاشة الكود.
+        // An account that is not verified reads its lessons normally, but the exam tells it the
+        // student code comes first, and the button leads to the code screen.
+        fake.user = me
+        com.maat.legal.lessons.Accounts.store(
+            ctx, me, com.maat.legal.lessons.AccountState(false, false, null, verified = false)
+        )
+        val exam = open()
+        assertTrue("سطر الكود ظاهر", exam.has("exam_needs_code"))
+        assertTrue(
+            "وبيقول إن الامتحان محتاج كود: " + exam.allText(),
+            exam.allText().contains(exam.getString(R.string.exam_needs_code))
+        )
+        assertTrue("وزرار يفتح شاشة الكود", exam.has("exam_needs_code_open"))
+        assertFalse("والامتحان نفسه مابيتبنيش", exam.has("exam_o_0_0"))
+        assertFalse("ولا زرار الإنهاء", exam.has("exam_finish"))
+        // الدرس العادي بيفتح من غير ما السطر ده يظهر: المنع على الامتحان بس.
+        // The ordinary lesson still opens without that line: only the exam is held back.
+        unlock(me.uid)
+        val lesson = Robolectric.buildActivity(
+            LessonActivity::class.java,
+            Intent(ctx, LessonActivity::class.java).putExtra(LessonActivity.EXTRA_LESSON_ID, "ll-09-parties")
+        ).setup().get()
+        assertFalse("الدرس مفيهوش سطر الكود", lesson.has("exam_needs_code"))
+        assertTrue("والدرس اتبنى", lesson.allText().isNotBlank())
+    }
+
+    @Test fun aVerifiedAccountOpensTheExam() {
+        // الموثّق بيفتح الامتحان عادي، ومفيش سطر كود.
+        // A verified account opens the exam normally, and no code line is shown.
+        fake.user = me
+        com.maat.legal.lessons.Accounts.store(
+            ctx, me, com.maat.legal.lessons.AccountState(false, false, null, verified = true)
+        )
+        val a = open()
+        assertFalse("مفيش سطر كود", a.has("exam_needs_code"))
+        assertTrue("والامتحان مبني", a.has("exam_o_0_0"))
+    }
+
+    @Test fun anAccountWithoutTheFieldOpensTheExam() {
+        // الحساب القديم اللي مالوش حقل خالص بيتقري موثّق، فمفيش حد قديم بيتقفل عليه.
+        // An old account with no field at all reads as verified, so nobody old is locked out.
+        fake.user = me
+        com.maat.legal.lessons.Accounts.store(
+            ctx, me, com.maat.legal.lessons.AccountState(false, false, null)
+        )
+        val a = open()
+        assertFalse("مفيش سطر كود", a.has("exam_needs_code"))
+        assertTrue("والامتحان مبني", a.has("exam_o_0_0"))
     }
 }

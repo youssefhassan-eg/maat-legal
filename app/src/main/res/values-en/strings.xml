@@ -257,6 +257,8 @@
     <string name="exam_option_tf_desc">Answer: %1$s</string>
     <string name="exam_option_name">Option %1$s: %2$s</string>
     <string name="exam_all_answered">You answered every question. Press finish to see the result.</string>
+    <string name="exam_needs_code">The exam opens after you enter your student code. Lessons still work.</string>
+    <string name="exam_needs_code_button">Open the account code screen</string>
     <string name="exam_not_done">Not finished yet. %1$s questions are left without an answer.</string>
     <string name="exam_finish">Finish the exam and show the result</string>
     <string name="exam_chosen_mark">You chose: %1$s</string>
@@ -994,6 +996,8 @@
     <string name="essay_need_text_female">Write your answer first, then show the model answer.</string>
     <string name="send_need_text_female">Write your answer first, then send it.</string>
     <string name="exam_all_answered_female">You answered every question. Press finish to see the result.</string>
+    <string name="exam_needs_code_female">The exam opens after you enter your student code. Lessons still work.</string>
+    <string name="exam_needs_code_button_female">Open the account code screen</string>
     <string name="auth_need_fields_female">Type the email and the password.</string>
     <string name="auth_email_taken_female">An account already has this email. Press sign in instead of creating one.</string>
     <string name="settings_theme_hint_female">Choose the lighting mode, then open the themes list to pick the colours. Every theme has high contrast.</string>
