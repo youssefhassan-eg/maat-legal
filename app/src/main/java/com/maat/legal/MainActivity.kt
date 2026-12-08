@@ -816,7 +816,21 @@ com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("
             com.maat.legal.ui.AuthPrompt.require(this) { refreshMenu() }
         }
         buildMenu()
-        com.maat.legal.lessons.Accounts.sync(applicationContext) { runOnUiThread { if (!isFinishing && !isDestroyed) buildMenu() } }
+        com.maat.legal.lessons.Accounts.sync(applicationContext) {
+            runOnUiThread {
+                if (!isFinishing && !isDestroyed) {
+                    buildMenu()
+                    // الدور ممكن يوصل من السحابة بعد ما التاب اترسم (الدكتور بيوافق على معلم والتطبيق
+                    // مفتوح)، فشاشة المنهج المفتوحة بتترسم تاني بدل ما تفضل بشكل طالب لحد ما يتفتح التاب
+                    // من جديد.
+                    // The role can arrive from the cloud after the tab was drawn (the doctor approves a
+                    // teacher while the app is open), so the open curriculum screen is drawn again instead
+                    // of staying in the student's shape until the tab is opened anew.
+                    val open = supportFragmentManager.findFragmentByTag(tags.getOrNull(current) ?: "")
+                    if (open is com.maat.legal.ui.LegalLanguageFragment) open.refreshRole()
+                }
+            }
+        }
     }
 
     override fun onDestroy() {

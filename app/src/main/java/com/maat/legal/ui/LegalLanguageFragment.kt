@@ -176,6 +176,14 @@ binding.compose.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnView
         }
     }
 
+    /** بعد ما الدور يتحدّث من السحابة: القايمة وسطر الملف بيترسموا تاني على الدور الجديد. */
+    /** After the role is refreshed from the cloud: the list and the profile line are drawn again on the new role. */
+    internal fun refreshRole() {
+        if (_binding == null) return
+        buildRows()
+        refreshProfile()
+    }
+
     /** The student's own line: passed lessons, average and level, plus why the teacher panel is missing when it is. */
     private fun refreshProfile() {
         if (_binding == null) return
