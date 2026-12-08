@@ -38,6 +38,9 @@ class MainActivity : BaseActivity() {
     private val history = ArrayList<Int>()
     private var insetTop = 0
     private var insetBottom = 0
+    /** حشوة أسفل القائمة الأصلية من التخطيط، وحافة شريط التنقل بتتضاف عليها. */
+    /** The drawer's own bottom padding from the layout, with the navigation bar's edge added. */
+    private var drawerPadBottom = 0
 
     // The home screen's state. Compose reads these, so a change here redraws the screen.
     internal var query by mutableStateOf("")
@@ -134,6 +137,7 @@ class MainActivity : BaseActivity() {
         }
 
         onBackPressedDispatcher.addCallback(this, backCallback)
+        drawerPadBottom = binding.drawerPanel.paddingBottom
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
             val b = insets.getInsets(
                 androidx.core.view.WindowInsetsCompat.Type.systemBars() or androidx.core.view.WindowInsetsCompat.Type.displayCutout()
@@ -142,6 +146,17 @@ class MainActivity : BaseActivity() {
             insetTop = b.top
             insetBottom = maxOf(b.bottom, ime.bottom)
             applyInsets()
+            // قاع القائمة بياخد حافة شريط التنقل، فـ«حول التطبيق» ما يبقاش مغطي (سميرة، الجولة
+            // التانية، البند ٤). الحشوة الأصلية محفوظة، فإعادة الحساب ما بتكدّسش الزيادة.
+            // The foot of the menu takes the navigation bar's edge so "About" is never covered
+            // (Samira, round two, item 4). The layout's own padding is kept, so a recompute never
+            // stacks the extra space.
+            binding.drawerPanel.setPadding(
+                binding.drawerPanel.paddingLeft,
+                binding.drawerPanel.paddingTop,
+                binding.drawerPanel.paddingRight,
+                drawerPadBottom + b.bottom
+            )
             insets
         }
         binding.drawerAccount.setOnClickListener {
