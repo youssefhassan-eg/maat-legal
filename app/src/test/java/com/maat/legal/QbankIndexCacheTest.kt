@@ -39,14 +39,14 @@ class QbankIndexCacheTest {
         val second = QbankIndex.entries(ctx)
         assertEquals("الملف اتقرا مرة واحدة بس", 1, QbankIndex.builds)
         assertSame("ونفس النسخة هي اللي راجعة", first, second)
-        assertEquals("كل أسئلة الملف موجودة", 7874, first.size)
+        assertEquals("كل أسئلة الملف موجودة", 8309, first.size)
     }
 
     @Test fun theSearchIndexIsBuiltFromTheSameCopy() {
         val shared = QbankIndex.entries(ctx)
         val index = QuestionIndex.load(ctx)
         assertNotNull("فهرس البحث اتبنى", index)
-        assertEquals("نفس عدد الأسئلة", 7874, index!!.size)
+        assertEquals("نفس عدد الأسئلة", 8309, index!!.size)
         assertEquals("من غير قراية تانية للملف", 1, QbankIndex.builds)
         assertSame("ومن نفس النسخة", shared, QbankIndex.entries(ctx))
     }
