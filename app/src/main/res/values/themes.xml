@@ -113,43 +113,6 @@
 
     <style name="Theme.Maat.GoldLight" parent="Theme.Maat.Light" />
 
-    <style name="Theme.Maat.ContrastDark" parent="Theme.MaterialComponents.NoActionBar">
-        <item name="colorPrimary">@color/t_contrast_dark_accent</item>
-        <item name="colorOnPrimary">@color/t_contrast_dark_onaccent</item>
-        <item name="colorPrimaryVariant">@color/t_contrast_dark_accent</item>
-        <item name="colorSecondary">@color/t_contrast_dark_accent</item>
-        <item name="colorOnSecondary">@color/t_contrast_dark_onaccent</item>
-        <item name="colorSurface">@color/t_contrast_dark_card</item>
-        <item name="colorOnSurface">@color/t_contrast_dark_text</item>
-        <item name="colorBackgroundFloating">@color/t_contrast_dark_card</item>
-        <item name="android:windowBackground">?attr/maatAppBg</item>
-        <item name="android:colorBackground">@color/t_contrast_dark_bg</item>
-        <item name="android:textColorPrimary">@color/t_contrast_dark_text</item>
-        <item name="android:textColorSecondary">@color/t_contrast_dark_text2</item>
-        <item name="android:textColorHint">@color/t_contrast_dark_text2</item>
-        <item name="android:statusBarColor">@color/t_contrast_dark_bg</item>
-        <item name="android:navigationBarColor">@color/t_contrast_dark_card</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="materialButtonStyle">@style/Maat.Button</item>
-        <item name="textInputStyle">@style/Maat.TextInput</item>
-        <item name="materialButtonOutlinedStyle">@style/Maat.Button.Outlined</item>
-        <item name="buttonStyle">@style/Maat.Button</item>
-        <item name="maatBg">@color/t_contrast_dark_bg</item>
-        <item name="maatCard">@color/t_contrast_dark_card</item>
-        <item name="maatStroke">@color/t_contrast_dark_stroke</item>
-        <item name="maatText">@color/t_contrast_dark_text</item>
-        <item name="maatTextSecondary">@color/t_contrast_dark_text2</item>
-        <item name="maatAccent">@color/t_contrast_dark_accent</item>
-        <item name="maatOnAccent">@color/t_contrast_dark_onaccent</item>
-        <item name="maatAccent2">@color/t_contrast_dark_accent2</item>
-        <item name="maatOnAccent2">@color/t_contrast_dark_onaccent2</item>
-        <item name="maatSelected">@color/t_contrast_dark_selected</item>
-        <item name="maatDivider">@color/t_contrast_dark_divider</item>
-        <item name="maatSurface">@color/t_contrast_dark_surface</item>
-        <item name="maatCardLine">@color/t_contrast_dark_cardline</item>
-        <item name="maatAppBg">@drawable/bg_app_flat</item>
-    </style>
-
     <style name="Theme.Maat.ContrastLight" parent="Theme.MaterialComponents.Light.NoActionBar">
         <item name="colorPrimary">@color/t_contrast_light_accent</item>
         <item name="colorOnPrimary">@color/t_contrast_light_onaccent</item>
@@ -185,43 +148,6 @@
         <item name="maatSurface">@color/t_contrast_light_surface</item>
         <item name="maatCardLine">@color/t_contrast_light_cardline</item>
         <item name="maatAppBg">@drawable/bg_app_flat</item>
-    </style>
-
-    <style name="Theme.Maat.Sepia" parent="Theme.MaterialComponents.Light.NoActionBar">
-        <item name="colorPrimary">@color/t_sepia_accent</item>
-        <item name="colorOnPrimary">@color/t_sepia_onaccent</item>
-        <item name="colorPrimaryVariant">@color/t_sepia_accent</item>
-        <item name="colorSecondary">@color/t_sepia_accent</item>
-        <item name="colorOnSecondary">@color/t_sepia_onaccent</item>
-        <item name="colorSurface">@color/t_sepia_card</item>
-        <item name="colorOnSurface">@color/t_sepia_text</item>
-        <item name="colorBackgroundFloating">@color/t_sepia_card</item>
-        <item name="android:windowBackground">?attr/maatAppBg</item>
-        <item name="android:colorBackground">@color/t_sepia_bg</item>
-        <item name="android:textColorPrimary">@color/t_sepia_text</item>
-        <item name="android:textColorSecondary">@color/t_sepia_text2</item>
-        <item name="android:textColorHint">@color/t_sepia_text2</item>
-        <item name="android:statusBarColor">@color/t_sepia_bg</item>
-        <item name="android:navigationBarColor">@color/t_sepia_card</item>
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="materialButtonStyle">@style/Maat.Button</item>
-        <item name="textInputStyle">@style/Maat.TextInput</item>
-        <item name="materialButtonOutlinedStyle">@style/Maat.Button.Outlined</item>
-        <item name="buttonStyle">@style/Maat.Button</item>
-        <item name="maatBg">@color/t_sepia_bg</item>
-        <item name="maatCard">@color/t_sepia_card</item>
-        <item name="maatStroke">@color/t_sepia_stroke</item>
-        <item name="maatText">@color/t_sepia_text</item>
-        <item name="maatTextSecondary">@color/t_sepia_text2</item>
-        <item name="maatAccent">@color/t_sepia_accent</item>
-        <item name="maatOnAccent">@color/t_sepia_onaccent</item>
-        <item name="maatAccent2">@color/t_sepia_accent2</item>
-        <item name="maatOnAccent2">@color/t_sepia_onaccent2</item>
-        <item name="maatSelected">@color/t_sepia_selected</item>
-        <item name="maatDivider">@color/t_sepia_divider</item>
-        <item name="maatSurface">@color/t_sepia_surface</item>
-        <item name="maatCardLine">@color/t_sepia_cardline</item>
-        <item name="maatAppBg">@drawable/bg_app_sepia</item>
     </style>
 
     <style name="Theme.Maat.OceanLight" parent="Theme.MaterialComponents.Light.NoActionBar">
@@ -261,43 +187,6 @@
         <item name="maatAppBg">@drawable/bg_app_ocean_light</item>
     </style>
 
-    <style name="Theme.Maat.OceanDark" parent="Theme.MaterialComponents.NoActionBar">
-        <item name="colorPrimary">@color/t_ocean_dark_accent</item>
-        <item name="colorOnPrimary">@color/t_ocean_dark_onaccent</item>
-        <item name="colorPrimaryVariant">@color/t_ocean_dark_accent</item>
-        <item name="colorSecondary">@color/t_ocean_dark_accent</item>
-        <item name="colorOnSecondary">@color/t_ocean_dark_onaccent</item>
-        <item name="colorSurface">@color/t_ocean_dark_card</item>
-        <item name="colorOnSurface">@color/t_ocean_dark_text</item>
-        <item name="colorBackgroundFloating">@color/t_ocean_dark_card</item>
-        <item name="android:windowBackground">?attr/maatAppBg</item>
-        <item name="android:colorBackground">@color/t_ocean_dark_bg</item>
-        <item name="android:textColorPrimary">@color/t_ocean_dark_text</item>
-        <item name="android:textColorSecondary">@color/t_ocean_dark_text2</item>
-        <item name="android:textColorHint">@color/t_ocean_dark_text2</item>
-        <item name="android:statusBarColor">@color/t_ocean_dark_bg</item>
-        <item name="android:navigationBarColor">@color/t_ocean_dark_card</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="materialButtonStyle">@style/Maat.Button</item>
-        <item name="textInputStyle">@style/Maat.TextInput</item>
-        <item name="materialButtonOutlinedStyle">@style/Maat.Button.Outlined</item>
-        <item name="buttonStyle">@style/Maat.Button</item>
-        <item name="maatBg">@color/t_ocean_dark_bg</item>
-        <item name="maatCard">@color/t_ocean_dark_card</item>
-        <item name="maatStroke">@color/t_ocean_dark_stroke</item>
-        <item name="maatText">@color/t_ocean_dark_text</item>
-        <item name="maatTextSecondary">@color/t_ocean_dark_text2</item>
-        <item name="maatAccent">@color/t_ocean_dark_accent</item>
-        <item name="maatOnAccent">@color/t_ocean_dark_onaccent</item>
-        <item name="maatAccent2">@color/t_ocean_dark_accent2</item>
-        <item name="maatOnAccent2">@color/t_ocean_dark_onaccent2</item>
-        <item name="maatSelected">@color/t_ocean_dark_selected</item>
-        <item name="maatDivider">@color/t_ocean_dark_divider</item>
-        <item name="maatSurface">@color/t_ocean_dark_surface</item>
-        <item name="maatCardLine">@color/t_ocean_dark_cardline</item>
-        <item name="maatAppBg">@drawable/bg_app_ocean_dark</item>
-    </style>
-
     <style name="Theme.Maat.ForestLight" parent="Theme.MaterialComponents.Light.NoActionBar">
         <item name="colorPrimary">@color/t_forest_light_accent</item>
         <item name="colorOnPrimary">@color/t_forest_light_onaccent</item>
@@ -333,43 +222,6 @@
         <item name="maatSurface">@color/t_forest_light_surface</item>
         <item name="maatCardLine">@color/t_forest_light_cardline</item>
         <item name="maatAppBg">@drawable/bg_app_forest_light</item>
-    </style>
-
-    <style name="Theme.Maat.ForestDark" parent="Theme.MaterialComponents.NoActionBar">
-        <item name="colorPrimary">@color/t_forest_dark_accent</item>
-        <item name="colorOnPrimary">@color/t_forest_dark_onaccent</item>
-        <item name="colorPrimaryVariant">@color/t_forest_dark_accent</item>
-        <item name="colorSecondary">@color/t_forest_dark_accent</item>
-        <item name="colorOnSecondary">@color/t_forest_dark_onaccent</item>
-        <item name="colorSurface">@color/t_forest_dark_card</item>
-        <item name="colorOnSurface">@color/t_forest_dark_text</item>
-        <item name="colorBackgroundFloating">@color/t_forest_dark_card</item>
-        <item name="android:windowBackground">?attr/maatAppBg</item>
-        <item name="android:colorBackground">@color/t_forest_dark_bg</item>
-        <item name="android:textColorPrimary">@color/t_forest_dark_text</item>
-        <item name="android:textColorSecondary">@color/t_forest_dark_text2</item>
-        <item name="android:textColorHint">@color/t_forest_dark_text2</item>
-        <item name="android:statusBarColor">@color/t_forest_dark_bg</item>
-        <item name="android:navigationBarColor">@color/t_forest_dark_card</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="materialButtonStyle">@style/Maat.Button</item>
-        <item name="textInputStyle">@style/Maat.TextInput</item>
-        <item name="materialButtonOutlinedStyle">@style/Maat.Button.Outlined</item>
-        <item name="buttonStyle">@style/Maat.Button</item>
-        <item name="maatBg">@color/t_forest_dark_bg</item>
-        <item name="maatCard">@color/t_forest_dark_card</item>
-        <item name="maatStroke">@color/t_forest_dark_stroke</item>
-        <item name="maatText">@color/t_forest_dark_text</item>
-        <item name="maatTextSecondary">@color/t_forest_dark_text2</item>
-        <item name="maatAccent">@color/t_forest_dark_accent</item>
-        <item name="maatOnAccent">@color/t_forest_dark_onaccent</item>
-        <item name="maatAccent2">@color/t_forest_dark_accent2</item>
-        <item name="maatOnAccent2">@color/t_forest_dark_onaccent2</item>
-        <item name="maatSelected">@color/t_forest_dark_selected</item>
-        <item name="maatDivider">@color/t_forest_dark_divider</item>
-        <item name="maatSurface">@color/t_forest_dark_surface</item>
-        <item name="maatCardLine">@color/t_forest_dark_cardline</item>
-        <item name="maatAppBg">@drawable/bg_app_forest_dark</item>
     </style>
 
     <style name="Theme.Maat.SepiaDark" parent="Theme.MaterialComponents.NoActionBar">
