@@ -282,6 +282,14 @@ class ContactsScreenTest {
         // so the test sets it and reopens the screen.
         ctx.getSharedPreferences("maat_account", Context.MODE_PRIVATE).edit()
             .putBoolean("teacher_s@example.com", true).commit()
+        // إجابة الباك-إند في التست فاضية من الدور، ولو المزامنة نجحت هتكتبها على الكاش وتمسح «معلم»،
+        // فسويتش الكارت (اللي بيمسح الكارت للمعلم بس) هيرجع من غير ما يمسح حاجة. بنسيبها تفشل زي
+        // التست اللي قبله، عشان الدور يتقري من الكاش زي ما التعليق فوق بيقول.
+        // The test backend's answer carries no role, and a successful sync would write it onto the cache
+        // and wipe "teacher", so the card's switch (which removes the card for a teacher only) would
+        // return without removing anything. It fails instead, as in the test above, so the role is read
+        // from the cache as the comment above says.
+        fake.accountFails = true
         compose.activityRule.scenario.recreate()
         assertEquals("the teacher card went up on open", listOf("s1"), fake.published)
         compose.onNodeWithTag("contact_listed").assertExists()
