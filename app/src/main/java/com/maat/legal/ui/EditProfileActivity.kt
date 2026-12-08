@@ -102,22 +102,15 @@ class EditProfileActivity : BaseActivity() {
                 governorate = chosen
                 govButton.text = chosen
                 govButton.contentDescription = chosen
-                // الجامعة بتتبع المحافظة: جامعة من محافظة تانية بتتشال معاها.
-                // The university follows the governorate: one outside it is dropped with it.
-                val u = Universities.named(university)
-                if (u != null && u.governorate != chosen) {
-                    university = ""
-                    uniButton.text = getString(R.string.auth_pick_university)
-                    uniButton.contentDescription = uniButton.text
-                }
             }
         }
         uniButton.setOnClickListener {
-            if (governorate.isEmpty()) {
-                say(getString(R.string.auth_pick_governorate_first)); return@setOnClickListener
-            }
-            val list = listOf(Universities.GRADUATE) + Universities.inGovernorate(governorate).map { it.name }
-            choose(getString(R.string.settings_university_heading), list, university) { chosen ->
+            // الجامعة اختيار مستقل تمامًا عن المحافظة: الطالب بيتنسّق في جامعة مش بالضرورة في محافظته،
+            // والقايمة كلها معروضة له من غير أي ربط.
+            // The university is a choice of its own, separate from the governorate: a student is placed
+            // in a university that is not necessarily in their own governorate, and the whole list is
+            // offered with no link between them.
+            choose(getString(R.string.settings_university_heading), Universities.choices(), university) { chosen ->
                 university = chosen
                 uniButton.text = chosen
                 uniButton.contentDescription = chosen

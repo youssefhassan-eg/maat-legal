@@ -35,6 +35,17 @@ open class AdminFake(user: SignedInUser?) : FakeBackend(user) {
         if (row == null) done(Result.failure(IllegalStateException(AccessCode.NOT_FOUND)))
         else done(Result.success(row))
     }
+    /** التوثيق الجماعي: بيسجّل مين اتطلب بس. / Bulk verification: records who was asked for. */
+    var verifiedUids: List<String> = emptyList()
+    override fun adminVerifyStudents(uids: List<String>, done: (Result<Int>) -> Unit) {
+        verifiedUids = uids; done(Result.success(uids.size))
+    }
+    /** تغيير الجامعة من لوحة الإدارة: بيسجّل الطالب والجامعة الجديدة. */
+    /** Changing the university from the dashboard: records the student and the new university. */
+    var universitySet: Pair<String, String>? = null
+    override fun adminSetStudentUniversity(uid: String, university: String, done: (Result<Unit>) -> Unit) {
+        universitySet = uid to university; done(Result.success(Unit))
+    }
     override fun adminListUsers(done: (Result<List<UserRow>>) -> Unit) =done(Result.success(users.toList()))
     override fun adminListRequests(done: (Result<List<TeacherRequest>>) -> Unit) =done(Result.success(requests.toList()))
     /** التسليمات اللي الشاشة بتشوفها؛ الفحص بيغيّرها. / The submissions the screen sees; a test can change them. */
@@ -419,4 +430,41 @@ class AdminTest {
         assertNotNull(a.window.decorView.findViewWithTag<View>("account_suspended"))
     }
 
+    @Test fun verifyingPickedStudentsTouchesOnlyThem() {
+        // التوثيق بقى بالاختيار: الطالب اللي مش موثّق بس هو اللي بيتوثّق، والتانيين مايتلمسوش.
+        // Verification is by choice now: only the unverified student is verified, and the others are
+        // left alone.
+        val (fb, a) = admin()
+        fb.users[1] = fb.users[1].copy(verified = false)
+        fb.push()
+        a.press("admin_verify_selected")
+        val dlg = org.robolectric.shadows.ShadowDialog.getLatestDialog() as android.app.AlertDialog
+        // كل صف بيتقرا كامل: الاسم، الإيميل، الجامعة، وحالة التوثيق.
+        // Every row reads in full: the name, the address, the university and the verification state.
+        val label = dlg.listView.getItemAtPosition(1).toString()
+        assertTrue("سطر الطالب فيه إيميله: $label", label.contains("b@example.com"))
+        assertTrue("وفيه حالة التوثيق: $label", label.contains("مش موثّق"))
+        val verifiedLabel = dlg.listView.getItemAtPosition(0).toString()
+        assertTrue("والمتوثّق سطره بيقول موثّق: $verifiedLabel", verifiedLabel.contains("موثّق"))
+        dlg.listView.performItemClick(null, 1, dlg.listView.getItemIdAtPosition(1))
+        dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        assertEquals("اتوثّق المختار بس", listOf("u2"), fb.verifiedUids)
+    }
+
+    @Test fun theAdminChangesAStudentUniversity() {
+        // الجامعة بتتعدل من لوحة الإدارة، ومن كل الجامعات مش من محافظة الطالب.
+        // The university is edited from the dashboard, from every university and not the student's
+        // governorate's.
+        val (fb, a) = admin()
+        a.press("stu_university_u1")
+        val dlg = org.robolectric.shadows.ShadowDialog.getLatestDialog() as android.app.AlertDialog
+        val list = com.maat.legal.data.Universities.choices()
+        val at = list.indexOf("جامعة عين شمس")
+        assertTrue("القايمة فيها جامعة من محافظة تانية", at > 0)
+        assertEquals("والسطر بيقول اسمها", "جامعة عين شمس", dlg.listView.getItemAtPosition(at).toString())
+        dlg.listView.performItemClick(null, at, dlg.listView.getItemIdAtPosition(at))
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        assertEquals("الجامعة اتكتبت للطالب ده", "u1" to "جامعة عين شمس", fb.universitySet)
+    }
 }

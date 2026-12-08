@@ -227,25 +227,13 @@ object AuthRegisterPrompt {
                 governorate = chosen
                 govButton.text = chosen
                 govButton.contentDescription = chosen
-                // الجامعة بتتبع المحافظة: جامعة من محافظة تانية بتتشال معاها.
-                // The university follows the governorate: one outside it is dropped with it.
-                val u = Universities.named(university)
-                if (u != null && u.governorate != chosen) {
-                    university = ""
-                    uniButton.text = activity.getString(R.string.auth_pick_university)
-                    uniButton.contentDescription = uniButton.text
-                }
             }
         }
         uniButton.setOnClickListener {
-            if (governorate.isEmpty()) {
-                AuthPrompt.say(activity, msg, activity.getString(R.string.auth_pick_governorate_first))
-                return@setOnClickListener
-            }
-            // «خريج» أول اختيار في نفس قايمة جامعات المحافظة، زي ما كان في الإعدادات.
-            // "Graduate" is the first choice in the same list of the governorate's universities, as
-            // it was in the settings.
-            val list = listOf(Universities.GRADUATE) + Universities.inGovernorate(governorate).map { it.name }
+            // الجامعة مستقلة عن المحافظة: «خريج» أول اختيار، وبعده كل الجامعات من غير فلتر محافظة.
+            // The university is independent of the governorate: "graduate" comes first, then every
+            // university with no governorate filter.
+            val list = Universities.choices()
             choose(activity, activity.getString(R.string.settings_university_heading), list, university) { chosen ->
                 university = chosen
                 uniButton.text = chosen
@@ -403,25 +391,13 @@ object AuthRegisterPrompt {
                 governorate = chosen
                 govButton.text = chosen
                 govButton.contentDescription = chosen
-                // الجامعة بتتبع المحافظة: جامعة من محافظة تانية بتتشال معاها.
-                // The university follows the governorate: one outside it is dropped with it.
-                val u = Universities.named(university)
-                if (u != null && u.governorate != chosen) {
-                    university = ""
-                    uniButton.text = activity.getString(R.string.auth_pick_university)
-                    uniButton.contentDescription = uniButton.text
-                }
             }
         }
         uniButton.setOnClickListener {
-            if (governorate.isEmpty()) {
-                AuthPrompt.say(activity, msg, activity.getString(R.string.auth_pick_governorate_first))
-                return@setOnClickListener
-            }
-            // «خريج» أول اختيار في نفس قايمة جامعات المحافظة، زي شاشة التسجيل.
-            // "Graduate" is the first choice in the same list of the governorate's universities, as on
-            // the registration screen.
-            val list = listOf(Universities.GRADUATE) + Universities.inGovernorate(governorate).map { it.name }
+            // نفس شاشة التسجيل: الجامعة مستقلة عن المحافظة، وكل الجامعات معروضة.
+            // The same as the registration screen: the university is independent of the governorate,
+            // and every university is offered.
+            val list = Universities.choices()
             choose(activity, activity.getString(R.string.settings_university_heading), list, university) { chosen ->
                 university = chosen
                 uniButton.text = chosen

@@ -676,6 +676,34 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
         } catch (e: Throwable) { done(Result.failure(e)) }
     }
 
+    override fun adminVerifyStudents(uids: List<String>, done: (Result<Int>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            val wanted = uids.filter { it.isNotBlank() }.distinct().take(100)
+            if (wanted.isEmpty()) return done(Result.success(0))
+            // التوثيق على المستندات المختارة بس: الدفعة بتكتب verified لوحده، وده المسموح للأدمن في القواعد.
+            // Verification lands on the chosen documents alone: the batch writes verified by itself,
+            // which is what the rules allow the admin to write.
+            val b = d.batch()
+            wanted.forEach { uid -> b.update(d.collection("users").document(uid), "verified", true) }
+            b.commit().addOnCompleteListener { t ->
+                done(if (t.isSuccessful) Result.success(wanted.size)
+                else Result.failure(t.exception ?: IllegalStateException("failed")))
+            }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    override fun adminSetStudentUniversity(uid: String, university: String, done: (Result<Unit>) -> Unit) {
+        try {
+            if (uid.isBlank()) return done(Result.failure(IllegalStateException("no user")))
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            // الجامعة بس اللي بتتكتب: المحافظة والكلية زي ما هما.
+            // The university alone is written: the governorate and the faculty stay as they are.
+            d.collection("users").document(uid).update("university", university)
+                .addOnCompleteListener { t -> done(if (t.isSuccessful) Result.success(Unit) else fail(t)) }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
     /** مجموعة دليل الطلبة. / The student directory collection. */
     private val directory get() = "directory"
 
