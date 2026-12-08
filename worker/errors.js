@@ -1,0 +1,55 @@
+/**
+ * أخطاء مسارات المكالمات بنفس شكل المساعد: `{error: {code, message_ar}}`. التطبيق بيعرض
+ * `message_ar` زي ما هو وبيستخدم `code` في المنطق، فالشكل واحد في كل الـWorker.
+ *
+ * Call route errors in the assistant's own shape: `{error: {code, message_ar}}`. The app shows
+ * `message_ar` as it is and branches on `code`, so the shape is the same across the whole Worker.
+ */
+
+/** الرسايل العربية اللي التطبيق بيقولها للمستخدم زي ما هي. / The Arabic lines the app says as they are. */
+export const MESSAGES = {
+  unauthorized: "لازم تسجّل دخول عشان تستخدم المكالمات. سجّل دخول وجرّب تاني.",
+  bad_request: "الطلب مش واضح. جرّب تاني.",
+  forbidden: "مش مسموح بالمكالمة دي. المكالمات بين الأصدقاء، أو بين طالب ومعلم.",
+  not_found: "المسار مش موجود.",
+  callee_not_found: "مش لاقي حساب الشخص اللي بتحاول تتصل بيه.",
+  callee_unreachable: "الشخص ده مش متاح دلوقتي. جرّب تكلمه بعد شوية.",
+  conflict: "فيه مكالمة شغالة بالفعل. اقفلها وجرّب تاني.",
+  call_not_found: "المكالمة دي مش موجودة.",
+  call_not_ringing: "المكالمة دي مش بترن دلوقتي.",
+  rate_limited: "وصلت لحد المكالمات في الساعة دي. جرّب بعد شوية.",
+  not_configured: "المكالمات مش متظبطة على السيرفر.",
+  upstream_error: "السيرفر مش قادر يكمّل الطلب دلوقتي. جرّب تاني بعد شوية."
+};
+
+/** رد JSON، بنفس شكل رد المساعد. / A JSON reply in the assistant's own shape. */
+export function json(body, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store"
+    }
+  });
+}
+
+/** رد خطأ بالكود والرسالة العربية. / An error reply carrying the code and the Arabic line. */
+export function fail(code, status) {
+  return json({ error: { code, message_ar: MESSAGES[code] || MESSAGES.upstream_error } }, status);
+}
+
+/** خدمة خارجية (TURN أو FCM أو Firestore) ردّت بغير المتوقع. / An outside service answered wrong. */
+export class UpstreamError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "UpstreamError";
+  }
+}
+
+/** إعداد ناقص على السيرفر: سر مش موجود. / Missing server configuration: a secret that is not set. */
+export class ConfigError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "ConfigError";
+  }
+}
