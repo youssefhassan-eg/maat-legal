@@ -1,0 +1,14 @@
+{
+  "name": "maat-rules-test",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Firestore rules tests for the messages collection: a teacher reads the teachers' inbox and a student is refused the same query",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "3.0.4",
+    "firebase": "10.14.1",
+    "firebase-tools": "13.35.1"
+  }
+}

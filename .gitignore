@@ -10,3 +10,6 @@ app/google-services.json
 app/libs/*.aar
 app/src/main/assets/denoise/*.onnx
 .kotlin/
+
+# Rules test dependencies are installed per run
+rules-test/node_modules/
