@@ -63,6 +63,11 @@ object Accounts {
     fun university(c: Context, uid: String?): String =
         if (uid == null) "" else prefs(c).getString("university_$uid", "").orEmpty()
 
+    /** الكلية اللي على مستند الحساب من آخر قراءة، وفاضية لو مفيش. */
+    /** The faculty on the account document as last read, empty when none. */
+    fun faculty(c: Context, uid: String?): String =
+        if (uid == null) "" else prefs(c).getString("faculty_$uid", "").orEmpty()
+
     /** الكود المحفوظ على الحساب، وفاضي لو مفيش. / The code stored on the account, empty when none. */
     fun code(c: Context, uid: String?): String =
         if (uid == null) "" else prefs(c).getString("code_$uid", "").orEmpty()
@@ -121,6 +126,9 @@ object Accounts {
                 // missing it never wipes the last known university. The key is per account, so no
                 // account reads another account's university.
                 if (s.university.isNotEmpty()) putString("university_${user.uid}", s.university)
+                // ونفس الشيء للكلية، عشان كارت الدليل يفضل شغال من غير شبكة.
+                // The same for the faculty, so the directory card keeps working with no network.
+                if (s.faculty.isNotEmpty()) putString("faculty_${user.uid}", s.faculty)
             }
             .apply { if (s.requestStatus == null) remove("request_${user.uid}") else putString("request_${user.uid}", s.requestStatus) }
             .apply()

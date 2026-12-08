@@ -21,11 +21,21 @@ object AuthGoogle {
     const val REQUEST_CODE = 0x6A71
 
     /**
-     * مفيش معرّف عميل ويب في الإعدادات: البلجن بيولده من `google-services.json`، ومن غيره جوجل
-     * مش بيرجع توكن هوية.
+     * معرّف عميل الويب بتاع التطبيق، مكتوب هنا في مكان واحد. الطلب بيتبني بيه عشان جوجل ترجع توكن
+     * هوية، وفايربيز تحوّله لبيانات اعتماد. من غيره جوجل مش بترجع توكن، والدخول بيقف.
      *
-     * No web client id in the configuration: the plugin generates it from `google-services.json`, and
-     * without it Google returns no identity token.
+     * The app's own web client id, written here in one place. The request is built with it so Google
+     * returns an identity token and Firebase turns it into a credential. Without it Google returns no
+     * token and sign-in stops.
+     */
+    const val WEB_CLIENT_ID = "384589885325-9gm4j56llsvukfhit62f1ijs5nk0ll99.apps.googleusercontent.com"
+
+    /**
+     * كود خطأ البناء اللي مالوش معرّف عميل ويب صالح. المعرّف بقى صريح فوق، فالمسار ده مابقاش
+     * بيولّده؛ الكود سايبه عشان الترجمة بتاعته في رسائل الدخول تفضل زي ما هي.
+     *
+     * The error code for a build with no usable web client id. The id is explicit above now, so this
+     * path no longer produces it; the code stays so its sign-in message keeps reading the same.
      */
     const val NO_WEB_CLIENT = "GOOGLE_NO_WEB_CLIENT"
 
@@ -46,14 +56,11 @@ object AuthGoogle {
         val custom = launcher
         if (custom != null) { custom(activity, done); return }
         try {
-            val clientId = webClientId(activity)
-            if (clientId.isEmpty()) return done(Result.failure(IllegalStateException(NO_WEB_CLIENT)))
             pending = done
-            val options = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-                .requestIdToken(clientId)
-                .requestEmail()
-                .build()
-            activity.startActivityForResult(GoogleSignIn.getClient(activity, options).signInIntent, REQUEST_CODE)
+            activity.startActivityForResult(
+                GoogleSignIn.getClient(activity, options()).signInIntent,
+                REQUEST_CODE
+            )
         } catch (e: Throwable) { done(Result.failure(e)) }
     }
 
@@ -80,10 +87,13 @@ object AuthGoogle {
         return true
     }
 
-    /** معرّف عميل الويب اللي بيولده بلجن جوجل من `google-services.json`. */
-    /** The web client id the Google plugin generates from `google-services.json`. */
-    private fun webClientId(activity: AppCompatActivity): String = try {
-        val id = activity.resources.getIdentifier("default_web_client_id", "string", activity.packageName)
-        if (id == 0) "" else activity.getString(id)
-    } catch (e: Throwable) { "" }
+    /**
+     * الطلب اللي بيتفتح بيه اختيار الحساب: توكن هوية بمعرّف عميل الويب بتاع التطبيق، والبريد كمان.
+     * The request that opens the account chooser: an identity token with the app's own web client id,
+     * plus the address.
+     */
+    internal fun options(): GoogleSignInOptions = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+        .requestIdToken(WEB_CLIENT_ID)
+        .requestEmail()
+        .build()
 }

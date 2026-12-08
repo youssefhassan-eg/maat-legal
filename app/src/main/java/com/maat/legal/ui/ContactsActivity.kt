@@ -94,20 +94,43 @@ class ContactsActivity : BaseActivity() {
     }
 
     /**
-     * بينشر بطاقتي: الاسم والكلية والجامعة بس، من مستند حسابي في فايربيز.
-     * Publishes my card: name, faculty and university only, from my account document in Firebase.
+     * بينشر بطاقتي: الاسم والكلية والجامعة بس.
+     *
+     * الكارت بيطلع الأول من كاش مستند الحساب اللي على الجهاز، فمعلم من غير شبكة لسه بينشر كارت زي
+     * ما كان. وبعدها المستند بيتقرا، ولو كلية أو جامعة المستند مختلفة الكارت بيتحدّث بيها والكاش
+     * بيتظبط عليها.
+     *
+     * Publishes my card: name, faculty and university only.
+     *
+     * The card goes up first from the account document's cache on the device, so a teacher with no
+     * network still publishes a card the way it used to. Then the document is read, and when its
+     * faculty or university differs the card is updated with them and the cache follows.
      */
     private fun publishCard(user: SignedInUser) {
+        val cachedFaculty = com.maat.legal.lessons.Accounts.faculty(this, user.uid)
+        val cachedUniversity = com.maat.legal.lessons.Accounts.university(this, user.uid)
+        if (cachedFaculty.isNotEmpty() || cachedUniversity.isNotEmpty()) {
+            publish(user, cachedFaculty, cachedUniversity)
+        }
         SubmissionService.backend.fetchAccount(user) { r ->
-            val account = r.getOrNull()
+            val account = r.getOrNull() ?: return@fetchAccount
             runOnUiThread {
-                SubmissionService.backend.publishDirectoryCard(
-                    user,
-                    faculty = account?.faculty.orEmpty(),
-                    university = account?.university.orEmpty()
-                ) { }
+                com.maat.legal.lessons.Accounts.store(this, user, account)
+                if (account.faculty == cachedFaculty && account.university == cachedUniversity) {
+                    return@runOnUiThread
+                }
+                publish(user, account.faculty, account.university)
             }
         }
+    }
+
+    /** بينشر الكارت بالكلية والجامعة دول. / Publishes the card with this faculty and university. */
+    private fun publish(user: SignedInUser, faculty: String, university: String) {
+        SubmissionService.backend.publishDirectoryCard(
+            user,
+            faculty = faculty,
+            university = university
+        ) { }
     }
 
     /**
