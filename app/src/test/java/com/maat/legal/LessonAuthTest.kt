@@ -14,6 +14,7 @@ import com.maat.legal.lessons.SignedInUser
 import com.maat.legal.lessons.SubmissionService
 import com.maat.legal.ui.LessonActivity
 import org.junit.After
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -95,7 +96,10 @@ class LessonAuthTest {
         (inDialog("auth_login_button") as Button).performClick()
 
         val msg = (inDialog("auth_message") as TextView).text.toString()
-        assertTrue("الرسالة فيها كود الخطأ: " + msg, msg.contains("(IllegalStateException"))
+        assertTrue("الرسالة فيها كود الخطأ: " + msg, msg.contains("(ERROR_UNKNOWN"))
+        // واسم الكلاس الخام مكانه اللوج، مش الشاشة اللي بتتقري بصوت عالي.
+        // The raw class name belongs in the log, not on a screen that is read aloud.
+        assertFalse("ومفيش اسم كلاس خام على الشاشة: " + msg, msg.contains("IllegalStateException"))
         assertNotNull("لسه على البوابة، مفيش دخول", view(a, "gate_button"))
     }
 
