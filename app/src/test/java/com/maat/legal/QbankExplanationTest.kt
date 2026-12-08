@@ -68,7 +68,7 @@ class QbankExplanationTest {
 
     @Test fun everyQuestionInTheIndexCarriesAnExplanation() {
         val entries = QbankIndex.entries(ctx)
-        assertEquals("كل أسئلة الملف", 7874, entries.size)
+        assertEquals("كل أسئلة الملف", 8309, entries.size)
         val missing = entries.count { it.explanation.isBlank() }
         assertEquals("مداخل من غير شرح", 0, missing)
     }

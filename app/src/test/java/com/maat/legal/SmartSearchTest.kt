@@ -47,7 +47,7 @@ class SmartSearchTest {
         val loadMs = (System.nanoTime() - t0) / 1_000_000
         java.io.File("/tmp/qindex_timing.txt").writeText("load_ms=$loadMs entries=${index?.size}\n")
         assertNotNull("the question index ships in the assets", index)
-        assertEquals(7874, index!!.size)
+        assertEquals(8309, index!!.size)
 
         val q = "هل يجوز ترك الدعوى الجنائية أو وقفها أو تعطيل سيرها"
         val scores = index.scores(q)
