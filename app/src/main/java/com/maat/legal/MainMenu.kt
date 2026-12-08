@@ -63,7 +63,7 @@ internal fun MainActivity.buildMenu() {
     // Recording belongs to the teacher account. The screen and the Firestore rules refuse a
     // student as well, so this row is convenience, never the check.
     if (isTeacher) rows += MenuRow(getString(R.string.drawer_record), R.drawable.ic_mic) {
-        startActivity(Intent(this, com.maat.legal.ui.RecorderActivity::class.java))
+        requireAccount { startActivity(Intent(this, com.maat.legal.ui.RecorderActivity::class.java)) }
     }
     rows += MenuRow(getString(R.string.drawer_cases), R.drawable.ic_gavel, tab = 2)
     rows += MenuRow(getString(R.string.drawer_memo), R.drawable.ic_note, tab = 1)
@@ -75,13 +75,13 @@ internal fun MainActivity.buildMenu() {
     // بنك الأسئلة: بحث في صيغ الأسئلة المربوطة بالمواد، وكل نتيجة بتفتح المادة.
     // The question bank: search the question wordings linked to articles; a result opens the article.
     rows += MenuRow(getString(R.string.qbank_title), R.drawable.ic_search) {
-        startActivity(Intent(this, com.maat.legal.ui.QbankActivity::class.java))
+        requireAccount { startActivity(Intent(this, com.maat.legal.ui.QbankActivity::class.java)) }
     }
     rows += MenuRow(getString(R.string.wtd_button), R.drawable.ic_help) {
         startActivity(Intent(this, com.maat.legal.ui.WhatToDoActivity::class.java))
     }
     rows += MenuRow(getString(R.string.drawer_records), R.drawable.ic_headphones) {
-        startActivity(Intent(this, com.maat.legal.ui.LecturesActivity::class.java))
+        requireAccount { startActivity(Intent(this, com.maat.legal.ui.LecturesActivity::class.java)) }
     }
     rows += MenuRow(getString(R.string.drawer_favorites), R.drawable.ic_bookmark, tab = 4)
     // الرسائل: للطالب «مراسلة المدرس»، وللمعلم صندوق الرسايل اللي جاتله.
@@ -90,35 +90,35 @@ internal fun MainActivity.buildMenu() {
         getString(if (isTeacher) R.string.drawer_messages_teacher else R.string.drawer_message_teacher),
         R.drawable.ic_note
     ) {
-        startActivity(Intent(this, com.maat.legal.ui.MessagesActivity::class.java))
+        requireAccount { startActivity(Intent(this, com.maat.legal.ui.MessagesActivity::class.java)) }
     }
     // Assignments belong to a student account; a teacher sets them, so the row is not theirs.
     if (user != null && !isTeacher) rows += MenuRow(getString(R.string.drawer_assign), R.drawable.ic_list) {
-        startActivity(Intent(this, com.maat.legal.ui.AssignmentsActivity::class.java))
+        requireAccount { startActivity(Intent(this, com.maat.legal.ui.AssignmentsActivity::class.java)) }
     }
     // إشعارات الطالب: الدرجات والملاحظات، وباب تاني غير باب الرسائل.
     // The student's notifications: grades and notes, a different door from the messages.
     if (user != null && !isTeacher) rows +=MenuRow(getString(R.string.drawer_notifications), R.drawable.ic_bookmark) {
-        startActivity(Intent(this, com.maat.legal.ui.NotificationsActivity::class.java))
+        requireAccount { startActivity(Intent(this, com.maat.legal.ui.NotificationsActivity::class.java)) }
     }
     // تواصل الطلاب: بيبان للطالب والمعلم. المعلم بيدخل يشوف الدليل ويفتح ملف الطالب ويراسله،
     // والطالب بيضيف زمايله ويتابعهم.
     // Student contact: shown to a student and to a teacher. A teacher opens the directory, the
     // student's file and a message to them; a student adds and follows classmates.
     if (user != null) rows += MenuRow(getString(R.string.drawer_contacts), R.drawable.ic_list) {
-        startActivity(Intent(this, com.maat.legal.ui.ContactsActivity::class.java))
+        requireAccount { startActivity(Intent(this, com.maat.legal.ui.ContactsActivity::class.java)) }
     }
     // كود الحساب للطالب: المعلم مالوش كود، فالسطر مايبانش له.
     // The account code is for a student: a teacher has no code, so the row is not shown to them.
     if (user != null && !isTeacher) rows += MenuRow(getString(R.string.drawer_code), R.drawable.ic_check) {
-        startActivity(Intent(this, com.maat.legal.ui.AccessCodeActivity::class.java))
+        requireAccount { startActivity(Intent(this, com.maat.legal.ui.AccessCodeActivity::class.java)) }
     }
     // The two dashboards stay reachable for the accounts that own them; nobody else sees them.
     if (isTeacher) rows += MenuRow(getString(R.string.drawer_teacher_panel), R.drawable.ic_check) {
-        startActivity(Intent(this, com.maat.legal.ui.TeacherActivity::class.java))
+        requireAccount { startActivity(Intent(this, com.maat.legal.ui.TeacherActivity::class.java)) }
     }
     if (com.maat.legal.lessons.Accounts.isAdmin(this, user?.uid)) rows +=MenuRow(getString(R.string.drawer_admin_panel), R.drawable.ic_check) {
-        startActivity(Intent(this, com.maat.legal.ui.AdminActivity::class.java))
+        requireAccount { startActivity(Intent(this, com.maat.legal.ui.AdminActivity::class.java)) }
     }
     rows.forEach { r ->
         val active = r.tab != null && r.tab == current
