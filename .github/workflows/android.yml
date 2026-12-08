@@ -42,9 +42,9 @@ jobs:
       - name: Fetch native speech-denoising files (see app/libs/README.md)
         run: |
           mkdir -p app/libs app/src/main/assets/denoise
-          curl -fsSL -o app/libs/sherpa-onnx-2.0.3.aar https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-static-link-onnxruntime-2.0.3.aar
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 --retry-max-time 120 -o app/libs/sherpa-onnx-2.0.3.aar https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-static-link-onnxruntime-2.0.3.aar
           echo "7744a3a8f08f017d59c2d8ed8d9b700345561f5abe9f4e06dc6eaef3a0b977b4 app/libs/sherpa-onnx-2.0.3.aar" | sha256sum -c -
-          curl -fsSL -o app/src/main/assets/denoise/dpdfnet2_48khz_hr.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/speech-enhancement-models/dpdfnet2_48khz_hr.onnx
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 --retry-max-time 120 -o app/src/main/assets/denoise/dpdfnet2_48khz_hr.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/speech-enhancement-models/dpdfnet2_48khz_hr.onnx
           echo "0b399f8a58dc4d70d8cd97541f5c39869406145193b957d00a03b66070944928 app/src/main/assets/denoise/dpdfnet2_48khz_hr.onnx" | sha256sum -c -
 
       # The Firebase client config comes only from the repository secret. A missing or stubbed
@@ -77,6 +77,18 @@ jobs:
           [ "${#KEY}" -ge 30 ] || { echo "::error::api key is too short (${#KEY} chars)"; exit 1; }
           echo "Firebase client config OK: project $PROJECT, package $PKG"
 
+      # الجرتين ثابتين ومش بيتغيروا غير لما يتغير إصدار روبوليكتريك، فالكاش بمفتاح على اسمهم بيمنع التنزيل خالص.
+      # repo1.maven.org بيرد 429 لما يحس بضغط، والتنزيل ده بيفشّل التشغيل كله. الكاش بيشيل التنزيل من الطريق،
+      # والتراي تحت بيمسك أول مرة الكاش فيها فاضي.
+      # The two jars only change when the Robolectric version changes, so a cache keyed on their names
+      # takes the download out of the path. repo1.maven.org answers 429 under load and that failed the
+      # whole run, so the download also retries below on the first run, when the cache is empty.
+      - name: Cache the Robolectric Android runtime
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
+        with:
+          path: ${{ runner.temp }}/robolectric
+          key: robolectric-android-all-14-10818077-i7-15-12650502-i7
+
       # Robolectric downloads the Android 14 runtime jar from Maven while the tests run; a network
       # drop there failed 269 of 278 tests with an IOException that had nothing to do with the code.
       # Stage the exact jar once here, verify it, and let Robolectric read it from disk.
@@ -86,12 +98,25 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/robolectric"
+          # fetch <url> <path> <sha256>: بيسيب الملف السليم اللي جه من الكاش، وبيعيد التنزيل لو ناقص أو تالف،
+          # وبيرتري على 429 وأي خطأ شبكة قبل ما يفشل. / fetch keeps a correct file that came from the
+          # cache, re-downloads a missing or damaged one, and retries a 429 or any network error first.
+          fetch() {
+            url="$1"
+            path="$2"
+            sha="$3"
+            if [ -f "$path" ] && echo "$sha  $path" | sha256sum -c - > /dev/null 2>&1; then
+              echo "already staged: $path"
+              return 0
+            fi
+            rm -f "$path"
+            curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 --retry-max-time 120 -o "$path" "$url"
+            echo "$sha  $path" | sha256sum -c -
+          }
           JAR=android-all-instrumented-14-robolectric-10818077-i7.jar
-          curl -fsSL -o "$RUNNER_TEMP/robolectric/$JAR" "https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/14-robolectric-10818077-i7/$JAR"
-          echo "3fdac2d463f431c6b8d83b9d0ca739e795de75fffedee648c6761bd4bd864701  $RUNNER_TEMP/robolectric/$JAR" | sha256sum -c -
+          fetch "https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/14-robolectric-10818077-i7/$JAR" "$RUNNER_TEMP/robolectric/$JAR" 3fdac2d463f431c6b8d83b9d0ca739e795de75fffedee648c6761bd4bd864701
           JAR15=android-all-instrumented-15-robolectric-12650502-i7.jar
-          curl -fsSL -o "$RUNNER_TEMP/robolectric/$JAR15" "https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/15-robolectric-12650502-i7/$JAR15"
-          echo "33c2d7cc4186d4605269d5d411fa1818972c5b30a9f70bfbbd3d430b076af52f  $RUNNER_TEMP/robolectric/$JAR15" | sha256sum -c -
+          fetch "https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/15-robolectric-12650502-i7/$JAR15" "$RUNNER_TEMP/robolectric/$JAR15" 33c2d7cc4186d4605269d5d411fa1818972c5b30a9f70bfbbd3d430b076af52f
 
       # lint بوابة: أول تشغيل بيكتب lint-baseline.xml من الوضع الحالي وبيقف عشان الملف يتكومّت،
       # وبعد كده أي مشكلة جديدة بتفشّل البناء.
