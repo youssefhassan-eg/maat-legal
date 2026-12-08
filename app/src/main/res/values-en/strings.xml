@@ -1126,4 +1126,30 @@
     <string name="assistant_network_error">No connection to the service. Check the network and try again.</string>
     <string name="assistant_bad_reply">The reply came back empty. Try again.</string>
     <string name="assistant_error_generic">The service did not answer. Try again in a moment.</string>
+
+    <!-- Calls: the notification, the screen, the roles. -->
+    <string name="call_incoming_title">Incoming call</string>
+    <string name="call_from">From %1$s</string>
+    <string name="call_someone">Someone</string>
+    <string name="call_role_teacher">Teacher</string>
+    <string name="call_role_student">Student</string>
+    <string name="call_role_graduate">Graduate</string>
+    <string name="call_accept">Answer</string>
+    <string name="call_accept_hint">Answers the call and starts it</string>
+    <string name="call_decline">Decline</string>
+    <string name="call_decline_hint">Declines the call and closes it</string>
+    <string name="call_close">Close</string>
+    <string name="call_close_hint">Closes the screen</string>
+    <string name="call_status_ringing">The call is ringing</string>
+    <string name="call_status_answering">Setting up the call</string>
+    <string name="call_status_accepted">The call started</string>
+    <string name="call_status_declined">The call was declined</string>
+    <string name="call_status_ended">The call ended</string>
+    <string name="call_status_failed">The call could not start</string>
+    <string name="call_audio_not_ready">Call audio is not in this build yet. Close the screen when you are done.</string>
+    <string name="call_answer_failed">We could not answer the call. Try again.</string>
+    <string name="call_no_endpoint">Calls are not set up in this build</string>
+    <string name="call_need_account">Sign in to answer the call</string>
+    <string name="call_channel_incoming">Incoming calls</string>
+    <string name="call_channel_incoming_desc">A notification when somebody calls you</string>
 </resources>
