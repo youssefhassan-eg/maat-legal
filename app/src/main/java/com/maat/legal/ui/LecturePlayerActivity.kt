@@ -15,7 +15,7 @@ import android.widget.TextView
 import com.maat.legal.R
 import com.maat.legal.util.AccessibilityHelper
 import com.maat.legal.util.dp
-import com.maat.legal.util.toArabicDigitsOf
+import com.maat.legal.util.toArabicDigits
 import java.io.File
 
 /**
@@ -299,9 +299,9 @@ class LecturePlayerActivity : BaseActivity() {
 
     private fun speedLabel(): String {
         val shown = when (speed) {
-            1.5f -> toArabicDigitsOf(1) + "٫" + toArabicDigitsOf(5)
-            2f -> toArabicDigitsOf(2)
-            else -> toArabicDigitsOf(1)
+            1.5f -> (1).toArabicDigits() + "٫" + (5).toArabicDigits()
+            2f -> (2).toArabicDigits()
+            else -> (1).toArabicDigits()
         }
         return getString(R.string.player_speed, getString(R.string.player_speed_x, shown))
     }

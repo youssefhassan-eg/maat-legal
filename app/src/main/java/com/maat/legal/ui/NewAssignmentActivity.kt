@@ -9,7 +9,6 @@ import com.maat.legal.ui.compose.NewAssignmentScreen
 import com.maat.legal.ui.compose.NewAssignmentUiState
 import com.maat.legal.util.AccessibilityHelper
 import com.maat.legal.util.toArabicDigits
-import com.maat.legal.util.toArabicDigitsOf
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -79,14 +78,14 @@ class NewAssignmentActivity : BaseActivity() {
         uiState.kindLabel = getString(R.string.assign_kind_btn, getString(if (kind ==Assignment.KIND_LESSON) R.string.assign_kind_lesson else R.string.assign_kind_articles))
         uiState.targetLabel = if (kind == Assignment.KIND_LESSON)
             getString(R.string.assign_target_lesson, lessons().firstOrNull { it.lessonId ==lessonId }?.let { it.label + " " + it.title } ?: getString(R.string.assign_not_chosen))
-        else getString(R.string.assign_target_articles, toArabicDigitsOf(favouriteCount))
+        else getString(R.string.assign_target_articles, favouriteCount.toArabicDigits())
         uiState.dueLabel = getString(R.string.assign_due_btn, if (due == 0L) getString(R.string.assign_not_chosen) else fmt(due))
         // «من ٠» مش مفهومة: بنقول «لم يُختر أحد»، ولو مفيش طلبة أصلًا بنقول كده ٠.
         // "0 of 0" is not clear: the line says nobody is chosen, or that there are no students yet.
         uiState.studentsLabel = when {
             students.isEmpty() -> getString(R.string.assign_students_empty)
             chosen.isEmpty() -> getString(R.string.assign_students_none_chosen)
-            else -> getString(R.string.assign_students_btn, toArabicDigitsOf(chosen.size), toArabicDigitsOf(students.size))
+            else -> getString(R.string.assign_students_btn, chosen.size.toArabicDigits(), students.size.toArabicDigits())
         }
     }
 

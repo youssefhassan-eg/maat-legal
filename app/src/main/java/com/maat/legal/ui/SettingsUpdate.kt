@@ -4,7 +4,7 @@ import com.maat.legal.BuildConfig
 import com.maat.legal.R
 import com.maat.legal.lessons.failureCode
 import com.maat.legal.update.UpdateCenter
-import com.maat.legal.util.toArabicDigitsOf
+import com.maat.legal.util.toArabicDigits
 
 /**
  * فحص التحديث وتنزيله وتثبيته: تحويل حالة UpdateCenter لكلام على الشاشة، والتثبيت مرة واحدة
@@ -20,13 +20,13 @@ internal fun SettingsActivity.renderUpdate(s: UpdateCenter.Stage) {
     state.updateInstallLabel = null
     when (s) {
         UpdateCenter.Stage.Idle ->
-            state.updateStatus = getString(R.string.update_current, toArabicDigitsOf(BuildConfig.VERSION_CODE))
+            state.updateStatus = getString(R.string.update_current, BuildConfig.VERSION_CODE.toArabicDigits())
         UpdateCenter.Stage.Checking ->
             state.updateStatus = getString(R.string.update_checking)
         UpdateCenter.Stage.NoUpdate ->
-            state.updateStatus = getString(R.string.update_none, toArabicDigitsOf(BuildConfig.VERSION_CODE))
+            state.updateStatus = getString(R.string.update_none, BuildConfig.VERSION_CODE.toArabicDigits())
         is UpdateCenter.Stage.Available -> {
-            val v = toArabicDigitsOf(s.info.versionCode)
+            val v = s.info.versionCode.toArabicDigits()
             state.updateStatus = getString(R.string.update_available, v)
             state.updateInstallLabel = getString(R.string.update_download, v)
             if (autoDownload) {
@@ -35,9 +35,9 @@ internal fun SettingsActivity.renderUpdate(s: UpdateCenter.Stage) {
             }
         }
         is UpdateCenter.Stage.Downloading ->
-            state.updateStatus = getString(R.string.update_downloading, toArabicDigitsOf(s.percent))
+            state.updateStatus = getString(R.string.update_downloading, s.percent.toArabicDigits())
         is UpdateCenter.Stage.Downloaded -> {
-            state.updateStatus = getString(R.string.update_downloaded, toArabicDigitsOf(s.versionCode))
+            state.updateStatus = getString(R.string.update_downloaded, s.versionCode.toArabicDigits())
             installOnce(s.file, s.versionCode)
         }
         is UpdateCenter.Stage.Failed ->
@@ -60,7 +60,7 @@ internal fun SettingsActivity.installOnce(file: java.io.File, version: Int) {
 }
 
 private fun SettingsActivity.installApk(file: java.io.File, version: Int) {
-    state.updateStatus = getString(R.string.update_downloaded, toArabicDigitsOf(version))
+    state.updateStatus = getString(R.string.update_downloaded, version.toArabicDigits())
     // البصمة قبل التثبيت: الملف لازم يكون موقّع بنفس توقيع التطبيق المستطّب. توقيع مختلف — أو
     // توقيع مش مقروء — معناه إن الملف مش من عندنا، فالتثبيت بيترفض ويبان السبب.
     // The fingerprint before installing: the file has to be signed with the same certificate as

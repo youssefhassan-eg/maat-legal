@@ -14,7 +14,6 @@ import com.maat.legal.lessons.SubmissionService
 import com.maat.legal.lessons.failureCode
 import com.maat.legal.util.dp
 import com.maat.legal.util.toArabicDigits
-import com.maat.legal.util.toArabicDigitsOf
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -150,13 +149,13 @@ class StudentFileActivity : BaseActivity() {
         if (r.lessons.isEmpty()) {
             put("student_file_no_data", getString(R.string.student_file_no_data))
         } else {
-            put("sf_exams", getString(R.string.student_file_exams, toArabicDigitsOf(r.examsTaken)))
-            put("sf_questions", getString(R.string.student_file_questions, toArabicDigitsOf(r.rightTotal), toArabicDigitsOf(r.questionTotal)))
+            put("sf_exams", getString(R.string.student_file_exams, r.examsTaken.toArabicDigits()))
+            put("sf_questions", getString(R.string.student_file_questions, r.rightTotal.toArabicDigits(), r.questionTotal.toArabicDigits()))
             val avg = r.averagePercent
             if (avg == null) put("sf_average", getString(R.string.student_file_no_average))
-            else put("sf_average", getString(R.string.student_file_average, toArabicDigitsOf(avg), toArabicDigitsOf(r.examsTaken)))
-            put("sf_essays", getString(R.string.student_file_essays, toArabicDigitsOf(r.essaysSubmitted), toArabicDigitsOf(r.essaysGraded)))
-            put("sf_assignments", getString(R.string.student_file_assignments, toArabicDigitsOf(r.assignmentsDone)))
+            else put("sf_average", getString(R.string.student_file_average, avg.toArabicDigits(), r.examsTaken.toArabicDigits()))
+            put("sf_essays", getString(R.string.student_file_essays, r.essaysSubmitted.toArabicDigits(), r.essaysGraded.toArabicDigits()))
+            put("sf_assignments", getString(R.string.student_file_assignments, r.assignmentsDone.toArabicDigits()))
             val last = r.lastActivityMillis
             put(
                 "sf_last",
@@ -166,11 +165,11 @@ class StudentFileActivity : BaseActivity() {
             lines.value = lines.value +ReportLine(getString(R.string.student_file_lessons_heading), isHeading = true)
             r.lessons.forEach { line ->
                 val body = if (line.total > 0)
-                    getString(R.string.student_file_lesson_line, line.title, toArabicDigitsOf(line.right), toArabicDigitsOf(line.total), toArabicDigitsOf(line.percent))
+                    getString(R.string.student_file_lesson_line, line.title, line.right.toArabicDigits(), line.total.toArabicDigits(), line.percent.toArabicDigits())
                 else getString(R.string.student_file_lesson_no_exam, line.title)
                 val essay = when {
                     !line.essaySubmitted -> ""
-                    line.essayScore != null -> " " +getString(R.string.student_file_lesson_essay_graded, toArabicDigitsOf(line.essayScore))
+                    line.essayScore != null -> " " +getString(R.string.student_file_lesson_essay_graded, line.essayScore.toArabicDigits())
                     else -> " " + getString(R.string.student_file_lesson_essay_waiting)
                 }
                 put("sf_lesson_${line.lessonId}", body + essay)

@@ -27,7 +27,7 @@ object PdfExport {
         val db = com.maat.legal.data.Db.content(context)
         return articles.map { a ->
             val notes = db.getFootnotes(a.lawId, a.articleNumber)
-            val foot = if (notes.isEmpty()) "" else "\n\n" +context.getString(com.maat.legal.R.string.footnotes_heading, toArabicDigitsOf(notes.size)) +":\n" + notes.joinToString("\n")
+            val foot = if (notes.isEmpty()) "" else "\n\n" +context.getString(com.maat.legal.R.string.footnotes_heading, notes.size.toArabicDigits()) +":\n" + notes.joinToString("\n")
             Entry(
                 "${a.lawTitle} - ${a.displayNumber}",
                 a.statusBlock() + a.toCitation() + foot + "\n\n" + a.provenanceLines() +"\n\n" + context.getString(com.maat.legal.R.string.disclaimer)

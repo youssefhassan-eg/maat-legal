@@ -30,6 +30,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import com.maat.legal.util.toArabicDigits
 
 /**
  * حساب المدرّس مش طالب: مابيدخلش اختبار خالص، ومابيتسجّلش له تقدّم طالب، ومابيظهرش في لستة الطلاب
@@ -220,7 +221,7 @@ class TeacherIsNotAStudentTest {
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
         assertEquals(
             "تسليم الطالب بس",
-            a.getString(R.string.teacher_count, com.maat.legal.util.toArabicDigitsOf(1)),
+            a.getString(R.string.teacher_count, (1).toArabicDigits()),
             a.statusText
         )
         assertTrue(

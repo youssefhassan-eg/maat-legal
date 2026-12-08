@@ -10,7 +10,6 @@ import com.maat.legal.R
 import com.maat.legal.lessons.*
 import com.maat.legal.util.dp
 import com.maat.legal.util.toArabicDigits
-import com.maat.legal.util.toArabicDigitsOf
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -156,7 +155,7 @@ class AssignmentsActivity : BaseActivity() {
 
     private fun what(a: Assignment): String =
         if (a.kind == Assignment.KIND_LESSON) getString(R.string.assign_what_lesson, lessonName(a.lessonId))
-        else getString(R.string.assign_what_articles, toArabicDigitsOf(a.articles.size))
+        else getString(R.string.assign_what_articles, a.articles.size.toArabicDigits())
 
     /** Who finished: a lesson assignment is finished by submitting that lesson's exam, an articles assignment by the done mark. */
     private fun finishedUids(a: Assignment, doneMarks: Set<String>, subs:List<SubmissionRow>): Set<String> =
@@ -204,15 +203,15 @@ class AssignmentsActivity : BaseActivity() {
         items.forEach { a ->
             val fin = finishedUids(a, doneMarks, subs)
             val doneCount = a.assignedTo.count { it in fin }
-            val line = getString(R.string.assign_teacher_line, a.title, what(a), fmt(a.dueMillis), toArabicDigitsOf(doneCount), toArabicDigitsOf(a.assignedTo.size))
+            val line = getString(R.string.assign_teacher_line, a.title, what(a), fmt(a.dueMillis), doneCount.toArabicDigits(), a.assignedTo.size.toArabicDigits())
             renderedLines["assign_line_${a.id}"] = line
             val details = AssignAction(getString(R.string.assign_details), getString(R.string.assign_details_desc, a.title)) {
                 val done = a.assignedTo.filter { it in fin }.map { nameOf(it) }
                 val notDone = a.assignedTo.filter { it !in fin }.map { nameOf(it) }
                 AlertDialog.Builder(this).setTitle(a.title)
                     .setMessage(getString(R.string.assign_details_body,
-                        toArabicDigitsOf(done.size), done.joinToString("، ").ifBlank { getString(R.string.assign_nobody) },
-                        toArabicDigitsOf(notDone.size), notDone.joinToString("، ").ifBlank { getString(R.string.assign_nobody) }))
+                        done.size.toArabicDigits(), done.joinToString("، ").ifBlank { getString(R.string.assign_nobody) },
+                        notDone.size.toArabicDigits(), notDone.joinToString("، ").ifBlank { getString(R.string.assign_nobody) }))
                     .setNegativeButton(R.string.close, null).show()
             }
             val delete = AssignAction(getString(R.string.admin_delete), getString(R.string.assign_delete_desc, a.title)) {
@@ -229,7 +228,7 @@ class AssignmentsActivity : BaseActivity() {
         }
         cards.value = out
         emptyLine.value = if (items.isEmpty()) getString(R.string.assign_none_teacher) else null
-        say(getString(R.string.assign_count, toArabicDigitsOf(items.size)))
+        say(getString(R.string.assign_count, items.size.toArabicDigits()))
     }
 
     /**
@@ -308,6 +307,6 @@ class AssignmentsActivity : BaseActivity() {
         }
         cards.value = out
         emptyLine.value = if (items.isEmpty()) getString(R.string.assign_none_student) else null
-        say(getString(R.string.assign_count, toArabicDigitsOf(items.size)))
+        say(getString(R.string.assign_count, items.size.toArabicDigits()))
     }
 }
