@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.graphics.Color
@@ -132,18 +131,20 @@ fun FavoritesScreen(
             }
         }
         cards.forEachIndexed { index, card ->
-            // كرت القسم مربع: عرضه عرض المحتوى كله وارتفاعه يساوي عرضه، ومربع تحت مربع زي الملف.
-            // اللي مش بيسع جوه المربع بيتحرك لجوه، فمفيش عنصر بيتشال ولا بيتخفي عن قارئ الشاشة.
-            // A section card is a square: as wide as the content and as tall as it is wide, one
-            // square under the next as the file has it. What does not fit scrolls inside the
-            // square, so no item is removed and none is hidden from the screen reader.
+            // كرت القسم بعرض المحتوى كله وارتفاع بين ١٦٨ و٢٢٠ (سميرة، الجولة التانية، البند ١١):
+            // المربع ١:١ كان بياخد الشاشة كلها فما كانش بيبان غير كرت واحد. اللي مش بيسع جوه الكرت
+            // بيتحرك لجوه، فمفيش عنصر بيتشال ولا بيتخفي عن قارئ الشاشة.
+            // A section card is as wide as the content with a height between 168 and 220 (Samira,
+            // round two, item 11): the 1:1 square filled the screen, so only one card was ever
+            // visible. What does not fit scrolls inside the card, so no item is removed and none is
+            // hidden from the screen reader.
             MaatCard(
                 Modifier
                     .padding(top = 12.dp)
-                    .aspectRatio(1f)
+                    .heightIn(min = 168.dp, max = 220.dp)
                     .testTag("fav_card_$index")
             ) {
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             Modifier.size(44.dp).clip(CircleShape).background(c.selected),
