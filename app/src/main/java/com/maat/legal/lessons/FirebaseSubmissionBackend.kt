@@ -1265,7 +1265,7 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
                 val number = highest + 1
                 val writtenChunks = ArrayList<Int>()
 
-                fun closeQuietly() { try { stream.close() } catch (e: Throwable) { } }
+                fun closeQuietly() { try { stream.close() } catch (e: java.io.IOException) { } }
 
                 fun cleanup() {
                     closeQuietly()
