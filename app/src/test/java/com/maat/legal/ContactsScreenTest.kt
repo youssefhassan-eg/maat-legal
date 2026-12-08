@@ -108,6 +108,14 @@ class ContactsFake(user: SignedInUser?) : FakeBackend(user) {
         done(Result.success(Unit))
     }
 
+    /** لما يبقى true، قراءة مستند الحساب بترجع فشل زي ما بيحصل من غير شبكة. */
+    /** When true, reading the account document fails the way it does with no network. */
+    var accountFails = false
+
+    override fun fetchAccount(user: SignedInUser, done: (Result<com.maat.legal.lessons.AccountState>) -> Unit) {
+        if (accountFails) done(Result.failure(IllegalStateException("offline"))) else super.fetchAccount(user, done)
+    }
+
     override fun removeDirectoryCard(uid: String, done: (Result<Unit>) -> Unit) {
         removed.add(uid)
         done(Result.success(Unit))
@@ -217,6 +225,26 @@ class ContactsScreenTest {
         compose.onNodeWithTag("contact_search").performTextReplacement("سارة")
         assertTrue("a friend is not a search result", compose.activity.uiState.results.isEmpty())
         compose.onNodeWithTag("contact_empty").assertExists()
+    }
+
+    @Test fun theTeacherCardGoesUpFromTheCacheWhenTheDocumentCannotBeRead() {
+        // معلم من غير شبكة: الكارت بيطلع من كاش مستند الحساب اللي على الجهاز، زي ما كان قبل كده.
+        // A teacher with no network: the card goes up from the account document's cache on the device,
+        // the way it used to.
+        com.maat.legal.lessons.Accounts.store(
+            ctx,
+            me,
+            com.maat.legal.lessons.AccountState(
+                suspended = false, approvedTeacher = true, requestStatus = null, admin = false,
+                gender = "male", name = "منى", email = "s@example.com", birthdate = "", blind = "",
+                governorate = "الجيزة", university = "جامعة القاهرة", faculty = "كلية الحقوق"
+            )
+        )
+        fake.accountFails = true
+        compose.activityRule.scenario.recreate()
+        assertEquals("الكارت اتنشر من الكاش", listOf("s1"), fake.published)
+        assertEquals("بالجامعة اللي في الكاش", listOf("جامعة القاهرة"), fake.publishedUniversity)
+        assertEquals("وبالكلية اللي في الكاش", listOf("كلية الحقوق"), fake.publishedFaculty)
     }
 
     @Test fun theTeacherCardCarriesTheAccountsPlaceNotTheDevices() {
