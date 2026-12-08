@@ -54,14 +54,11 @@ data class MessageBubbleUi(
     val mine: Boolean,
     val whenLine: String,
     /** اسم صاحب الرسالة، للقارئ الصوتي بس؛ مش بيتكتب تحت الفقاعة عشان ما يتكررش. */
-    /** The sender's name, for the screen reader only; it is not printed under the bubble again. */
     val who: String = ""
 )
 
 /**
  * كل اللي شاشة الرسائل بتحتاجه جاهز كنصوص، والنشاط هو اللي بيجيبها ويحدّ ثها.
- *
- * Everything the messages screen shows, ready as text; the activity fills it and keeps it current.
  */
 class MessagesUiState(
     val heading: String,
@@ -77,7 +74,6 @@ class MessagesUiState(
     var rows by mutableStateOf<List<MessageRowUi>>(emptyList())
 
     /** المحادثة المفتوحة: null يعني إحنا في القائمة، وفاضي يعني رسالة جديدة. */
-    /** The open conversation: null means the list, empty means a new message. */
     var openThreadId by mutableStateOf<String?>(null)
 
     /** عنوان المحادثة المفتوحة. / The open conversation's title. */
@@ -92,7 +88,6 @@ class MessagesUiState(
     /** سطر الحالة، بيتقري لوحده لما يتغير. / The state line, announced when it changes. */
     var status by mutableStateOf("")
     /** «مراسلة المدرس» للطالب بس: المعلم بيرد جوه المحادثات. */
-    /** "Message the teacher" is for a student only: a teacher answers inside the conversations. */
     var showNew by mutableStateOf(false)
 }
 

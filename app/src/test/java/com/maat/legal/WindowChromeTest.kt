@@ -14,9 +14,6 @@ import org.robolectric.annotation.Config
 /**
  * شريط الموبايل السفلي (بند ٩): لون شريط التنقل بيبقى لون خلفية التطبيق بدل الرمادي الافتراضي،
  * في النسختين، بلا طبقة رمادية فوقه.
- *
- * The phone's bottom bar (item 9): the navigation bar takes the app's background colour instead of
- * the default grey, in both versions, with no grey scrim over it.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34])

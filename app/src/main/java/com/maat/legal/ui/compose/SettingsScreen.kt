@@ -30,7 +30,6 @@ import com.maat.legal.data.UserSettings
 import com.maat.legal.util.toArabicDigits
 
 /** القسمين اللي الدكتور طلبهم: عام، وتخصيص شكل التطبيق. */
-/** The two sections the doctor asked for: general, and customising the app's look. */
 object SettingsSection {
     const val GENERAL = "general"
     const val LOOK = "look"
@@ -62,7 +61,6 @@ class SettingsUiState(
     // كل خاصية حالة قابلة للملاحظة، وإلا كومبوز مش هيعيد الرسم لما الشاشة تغيّرها.
     // Every field is observable state, or Compose will not redraw when the screen changes it.
     /** null معناها قائمة الأقسام؛ غير كده القسم المفتوح. */
-    /** null means the list of sections; anything else is the open section. */
     var section by mutableStateOf(section)
     var language by mutableStateOf(language)
     var governorate by mutableStateOf(governorate)
@@ -77,7 +75,6 @@ class SettingsUiState(
     var fontFamilyLabel by mutableStateOf(fontFamilyLabel)
     var fontWeightLabel by mutableStateOf(fontWeightLabel)
     /** فاضي لما مفيش رسالة حفظ؛ بيتقري بصوت مسموع لما يتغير. */
-    /** Empty when nothing was saved; read aloud when it changes. */
     var savedMessage by mutableStateOf(savedMessage)
     var updateStatus by mutableStateOf(updateStatus)
     var updateInstallLabel by mutableStateOf(updateInstallLabel)

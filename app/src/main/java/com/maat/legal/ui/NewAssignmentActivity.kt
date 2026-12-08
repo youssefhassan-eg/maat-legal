@@ -71,7 +71,6 @@ class NewAssignmentActivity : BaseActivity() {
     private fun favs() = try { com.maat.legal.data.Db.user(this).getFavorites() } catch (e: Exception) { emptyList() }
 
     /** عدد المفضلة اللي اتقرا مرة واحدة بره الخيط الرئيسي، عشان السطر مايقراش القاعدة كل مرة. */
-    /** The favourite count, read once off the main thread, so the line does not hit the database each time. */
     private var favouriteCount: Int = 0
 
     private fun refreshLabels() {

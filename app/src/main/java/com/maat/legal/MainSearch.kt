@@ -16,9 +16,6 @@ import com.maat.legal.util.toArabicDigits
 /**
  * البحث الواحد اللي في الرئيسية: تشغيله، وتحويل نتيجته لصفوف تحت الخانة، وترتيبها، وسطر المادة.
  * دي نفس الدوال اللي كانت جوه MainActivity، مكانها اتغيّر وبس.
- *
- * The one search on the home page: running it, turning its result into rows under the box, ordering
- * them, and one article's row. Same functions, only their home changed.
  */
 
 /** Runs the one search on the home page itself: nothing opens, the results come under the box. */

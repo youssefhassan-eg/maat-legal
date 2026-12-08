@@ -6,10 +6,6 @@ import java.io.File
 /**
  * بيكتب اللقطة على الديسك وبعدها يتأكد إن فيها حاجة مرسومة: لون واحد على كل الصورة معناه إن الشاشة
  * ما رسمتش (تركيب وقع، أو شاشة فضلت فاضية)، واللقطة بتبان ناجحة وهي فاضية.
- *
- * Writes the shot to disk and then checks it carries something drawn: one colour across the whole
- * picture means the screen never drew (a composition that failed, or a screen left empty), and the
- * shot would look like a pass while being empty.
  */
 internal fun saveShot(name: String, bmp: Bitmap) {
     val file = File("/tmp/$name.png")

@@ -153,7 +153,6 @@ private fun Section(headingRes: Int, bodyRes: Int) {
 }
 
 /** سطر رابط: بيتقري كنص، ووصفه بيقول إنه بيفتح في المتصفح، والدوس بيفتحه. */
-/** A link row: read as text, described as opening in the browser, and pressing it opens it. */
 @Composable
 private fun LinkRow(url: String, description: String, onOpen: (String) -> Unit) {
     Text(

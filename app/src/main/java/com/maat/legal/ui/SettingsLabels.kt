@@ -6,9 +6,6 @@ import com.maat.legal.util.ThemeManager
 /**
  * سطور الشاشة المكتوبة: اسم الوضع، وحالة الخط، واسم العائلة والوزن، والدرجة، وسطر الخروج.
  * كلها بترجع نص جاهز للعرض من الموارد، ومافيش فيها أي حالة.
- *
- * The screen's written lines: the mode name, the font status, the family and weight names, the size
- * label, and the leave row. All of them return display text from resources and hold no state.
  */
 
 internal fun SettingsActivity.leaveText() = getString(
@@ -48,7 +45,6 @@ internal fun SettingsActivity.fontWeightLine(key: String): String = getString(
 )
 
 /** ثلاث درجات مسمّاة فوق الشريط، والشريط نفسه بيمشي على السبع درجات كلها. */
-/** Three named sizes above the slider, while the slider itself walks all seven steps. */
 internal fun SettingsActivity.fontSizeLine(step: Int): String {
     val n = ThemeManager.fontSteps.size
     val res = when {

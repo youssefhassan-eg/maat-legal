@@ -19,10 +19,6 @@ import com.maat.legal.util.toArabicDigits
 /**
  * شاشة المنهج بقت Compose: سطر الطالب، وتنبيه المعلم لو محتاج تأكيد، وسطر الأعداد، وبعدهم
  * الوحدات والدروس. المحتوى نفسه لسه من LessonRepository، والحالة بتتحدث زي الأول.
- *
- * The curriculum is Compose now: the student's line, the teacher's note when it applies, the
- * counts line, then the units and lessons. The content still comes from LessonRepository and the
- * state is refreshed the same way it was.
  */
 class LegalLanguageFragment : BaseFragment() {
 
@@ -30,7 +26,6 @@ class LegalLanguageFragment : BaseFragment() {
     private val binding get() = _binding!!
 
     /** اللي الشاشة بترسمه: سطر الطالب، سطر الأعداد، وتنبيه المعلم لما يلزم. */
-    /** What the screen draws: the student's line, the counts line, and the teacher note when it applies. */
     private val paragraph = mutableStateOf("")
     private val passedLine = mutableStateOf("")
     private val passed = mutableStateOf(0)
@@ -43,7 +38,6 @@ class LegalLanguageFragment : BaseFragment() {
     private val rows = mutableStateOf<List<Row>>(emptyList())
 
     /** الصفوف وسطور الشاشة زي ما اترسموا، عشان الاختبارات تقرا اللي قارئ الشاشة بيقراه. */
-    /** The rows and lines as they were drawn, so tests read what a screen reader reads. */
     val renderedRows: List<Row> get() = rows.value
     val renderedParagraph: String get() = paragraph.value
     val renderedPassedLine: String get() = passedLine.value
@@ -139,7 +133,6 @@ binding.compose.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnView
     }
 
     /** زرار تأكيد حساب المعلم: يبعت التحقق أو يعيد قراءة الحساب، والنتيجة بتتقال في التنبيه. */
-    /** The teacher's verification buttons: send the check or read the account again, and say the result. */
     private fun verify(send: Boolean) {
         val backend = com.maat.legal.lessons.SubmissionService.backend
         if (send) {
@@ -178,7 +171,6 @@ binding.compose.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnView
     }
 
     /** بعد ما الدور يتحدّث من السحابة: القايمة وسطر الملف بيترسموا تاني على الدور الجديد. */
-    /** After the role is refreshed from the cloud: the list and the profile line are drawn again on the new role. */
     internal fun refreshRole() {
         if (_binding == null) return
         buildRows()

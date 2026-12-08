@@ -40,9 +40,6 @@ data class NoticeRowUi(
 /**
  * كل اللي صندوق الإشعارات بيحتاجه جاهز كنصوص. الإشعارات دي غير الرسائل: هنا الدرجات والملاحظات،
  * وهناك الكلام اللي بيتكتب والرد عليه.
- *
- * Everything the notifications page needs, ready as text. These are not messages: grades and notes
- * live here, the back-and-forth conversation lives on the messages screen.
  */
 class NotificationsUiState(
     val heading: String,

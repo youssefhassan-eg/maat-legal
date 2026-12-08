@@ -8,10 +8,6 @@ import kotlin.math.ln
  * فهرس البحث في بنك الأسئلة: صيغة السؤال وكلماته المفتاحية مربوطة بقانون ورقم مادة، والنتيجة
  * بترجّع المادة نفسها. الفهرس ده مش محتوى قانوني ومش بنك أسئلة للاختبارات — هو فهرس بحث بس،
  * زي قاموس المرادفات اللي جنبه.
- *
- * Question-bank search index: each question's wording and keywords are linked to a law and an
- * article number, and a match returns that article. It holds no legal text of its own and is not a
- * quiz bank: it is a search index, sitting next to the synonym dictionary.
  */
 class QuestionIndex(json: String) {
 
@@ -73,7 +69,6 @@ class QuestionIndex(json: String) {
 
     companion object {
         /** بيقرا الفهرس من الأصول، ويرجّع null لو الملف مش موجود أو مكسور. */
-        /** Reads the index from the assets, and returns null when it is missing or broken. */
         fun load(ctx: Context): QuestionIndex? = try {
             ctx.assets.open("search/qbank_index.json").bufferedReader().use { QuestionIndex(it.readText()) }
         } catch (e: Exception) { null }

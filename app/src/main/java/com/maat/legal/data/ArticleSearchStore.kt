@@ -8,9 +8,6 @@ import com.maat.legal.util.SynonymExpander
 /**
  * البحث في المواد: بناء شرط البحث العربي، المرادفات، وترتيب النتائج. اتطلع من كلاس قاعدة البيانات
  * الكبير ومفيش فيه أي تغيير في السلوك.
- *
- * Searching the articles: the Arabic search condition, the synonyms and the result order. Lifted out
- * of the large database class with no change in behaviour.
  */
 class ArticleSearchStore(base: Context) {
 

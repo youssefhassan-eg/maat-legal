@@ -29,9 +29,6 @@ object AdminErrors {
     /**
      * الرمز الحقيقي زي ما هو، ومعه السبب بالنص لو العملية اترفضت بقواعد فايربيس. الرمز بيفضل على
      * السطر في كل الحالات، حتى اللي إحنا مش عارفينها.
-     *
-     * The real code as it is, with the reason in words beside it when the rules refused. The code
-     * stays on the line in every case, including the ones we do not know.
      */
     fun code(c: Context, t: Throwable): String {
         val raw = failureCode(t)
@@ -44,9 +41,6 @@ object AdminErrors {
     /**
      * سطر فتح لوحة المدير لما الكاش يقول إن الحساب مش أدمن: الإيميل اللي مش موثّق سبب مختلف عن
      * «الحساب مش أدمن»، والسطر بيقول أيهم.
-     *
-     * The line the admin board opens with when the cache says the account is not the admin: an
-     * unverified email is a different cause from "not the admin", and the line names which one.
      */
     fun deniedLine(c: Context, verified: Boolean): String =
         c.getString(if (verified) R.string.admin_denied else R.string.admin_needs_verified_email)

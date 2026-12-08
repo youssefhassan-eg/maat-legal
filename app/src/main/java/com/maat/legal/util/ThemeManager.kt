@@ -23,9 +23,6 @@ object ThemeManager {
     /**
      * التلات اختيارات اللي في الإعدادات: حسب النظام، فاتح، داكن.
      * )الافتراضي للمستخدم الجديد، ولما النظام ما يحددش، هو الداكن (الكحلي والذهبي.
-     *
-     * The three choices in settings: follow the system, light, dark. The default for a new user, and
-     * whenever the system does not say, is dark (navy and gold).
      */
     val modes = listOf(MODE_SYSTEM, MODE_LIGHT, MODE_DARK)
 
@@ -58,7 +55,6 @@ object ThemeManager {
     val fontSteps = floatArrayOf(0.9f, 1.0f, 1.15f, 1.3f, 1.45f, 1.6f, 1.75f)
 
     /** أدنى وأعلى مقياس للخط على الشريط المستمر: نفس طرفي الدرجات. */
-    /** The lowest and highest text scale on the continuous slider: the same ends as the steps. */
     val MIN_SCALE: Float get() = fontSteps.first()
     val MAX_SCALE: Float get() = fontSteps.last()
 
@@ -81,11 +77,9 @@ object ThemeManager {
     private fun prefs(c: Context) = c.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     /** سمة واحدة بس؛ المفتاح ثابت، والاختيار الحقيقي بقى في [mode]. */
-    /** There is only one theme now; the key is fixed and the real choice lives in [mode]. */
     fun themeKey(c: Context): String = "maat"
 
     /** السمة المختارة: فاتح أو داكن، والافتراضي داكن. */
-    /** The chosen theme: light or dark, dark by default. */
     fun mode(c: Context): String {
         val raw = prefs(c).getString(KEY_MODE, MODE_DARK) ?: MODE_DARK
         return if (raw == MODE_LIGHT || raw == MODE_DARK || raw == MODE_SYSTEM) raw else MODE_DARK
@@ -100,7 +94,6 @@ object ThemeManager {
     }
 
     /** اللون المختار؛ أي مفتاح قديم مش معروف بيرجع للكحلي، لون التطبيق. */
-    /** The chosen colour; an unknown old key falls back to navy, the app's own colour. */
     fun colourKey(c: Context): String {
         val raw = prefs(c).getString(KEY_COLOUR, COLOUR_NAVY) ?: COLOUR_NAVY
         return if (colours.any { it.key == raw }) raw else COLOUR_NAVY
@@ -111,7 +104,6 @@ object ThemeManager {
     fun colour(c: Context): ColourOption = colours.firstOrNull { it.key == colourKey(c) } ?: colours[0]
 
     /** الستايل اللي بيتطبق: نسخة اللون المختار، فاتحة أو داكنة حسب وضع الإضاءة. */
-    /** The style to apply: the chosen colour's light or dark version, per the lighting mode. */
     fun theme(c: Context): ThemeOption {
         val t = themes.firstOrNull { it.key == themeKey(c) } ?: themes[0]
         val col = colour(c)
@@ -129,9 +121,6 @@ object ThemeManager {
     /**
      * مقياس الخط المحفوظ بالسحب المستمر، وهو اللي بيتطبق على النص في كل الشاشات. لو مفيش مقياس
      * محفوظ (نسخة قديمة من التطبيق) بنرجع لدرجته المحفوظة.
-     *
-     * The saved text scale from the continuous drag, which is what every screen's text follows. With
-     * no saved scale (an older install) it falls back to the saved step.
      */
     fun fontScaleValue(c: Context): Float {
         val saved = prefs(c).getFloat(KEY_SCALE, 0f)
@@ -140,7 +129,6 @@ object ThemeManager {
     }
 
     /** المقياس بيتحفظ، ودرجته الأقرب بتتحفظ معاه للتسميات والقوايم. */
-    /** The scale is saved, and its nearest step is saved with it for the labels and the pickers. */
     fun setFontScaleValue(c: Context, scale: Float) {
         val v = scale.coerceIn(MIN_SCALE, MAX_SCALE)
         prefs(c).edit().putFloat(KEY_SCALE, v).putInt(KEY_STEP, nearestStep(v)).apply()
@@ -152,9 +140,6 @@ object ThemeManager {
     /**
      * حفظ درجة كاملة. لو الدرجة دي هي اللي المقياس الحالي واقع عليها، المقياس المستمر بيفضل زي
      * ما هو، عشان حفظ الإعدادات العامة ما يرجّعش حجمًا ظبطه المستخدم بالسحب لدرجة ثابتة.
-     *
-     * Saving a whole step. When it is already the step the current scale falls on, the continuous
-     * scale is left alone, so saving the general settings does not snap a dragged size back.
      */
     fun setFontStep(c: Context, step: Int) {
         val s = step.coerceIn(0, fontSteps.size - 1)
@@ -174,7 +159,6 @@ object ThemeManager {
     // ---------------------------------------------------------------- font family and weight
 
     /** الخط المختار: الافتراضي (تجوال)، أميري، أو نسخ. */
-    /** The chosen font: the default (Tajawal), Amiri, or Naskh. */
     fun fontFamily(c: Context): String =
         prefs(c).getString(KEY_FONT_FAMILY, com.maat.legal.data.UserSettings.FONT_DEFAULT)
             ?: com.maat.legal.data.UserSettings.FONT_DEFAULT
@@ -182,7 +166,6 @@ object ThemeManager {
     fun setFontFamily(c: Context, key: String) { prefs(c).edit().putString(KEY_FONT_FAMILY, key).apply() }
 
     /** وزن الخط: أخف، عادي، أو أثقل. */
-    /** The text weight: lighter, normal, or heavier. */
     fun fontWeight(c: Context): String =
         prefs(c).getString(KEY_FONT_WEIGHT, com.maat.legal.data.UserSettings.WEIGHT_NORMAL)
             ?: com.maat.legal.data.UserSettings.WEIGHT_NORMAL

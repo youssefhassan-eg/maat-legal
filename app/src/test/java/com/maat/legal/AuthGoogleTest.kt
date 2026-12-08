@@ -11,10 +11,6 @@ import org.robolectric.annotation.Config
 /**
  * طلب جوجل: بيتفتح بمعرّف عميل الويب بتاع التطبيق، المكتوب في الكود في مكان واحد، وبيطلب توكن
  * هوية — من غيره فايربيز مش بتستلم توكن والدخول بيقف.
- *
- * The Google request: it is built with the app's own web client id, written in one place in the
- * code, and it asks for an identity token — without which Firebase receives no token and sign-in
- * stops.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])

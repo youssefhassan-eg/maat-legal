@@ -21,10 +21,6 @@ import androidx.compose.ui.unit.sp
 /**
  * ملف الطالب زي ما المعلم بيقراه: سطور في الأول تقول مين الطالب وإيه الملف ده، ثم سطر الحالة،
  * وبعده الأرقام كلها جُ مل كاملة، وآخر حاجة سطر لكل درس. مفيش زرار هنا غير سهم الشريط العلوي.
- *
- * The student's file as the teacher reads it: the lines that say who the student is and what this
- * file is, then the status line, then every number as a full sentence, and one line per lesson at
- * the end. The top bar's arrow is the only way out.
  */
 @Composable
 fun StudentFileScreen(
@@ -81,5 +77,4 @@ fun StudentFileScreen(
 }
 
 /** سطر في ملف الطالب: النص، وهل هو عنوان قسم. */
-/** One line of the student's file: its words, and whether it is a section title. */
 data class ReportLine(val text: String, val isHeading: Boolean = false)
