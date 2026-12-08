@@ -111,15 +111,15 @@ class AccessCodeTest {
     }
 
     @Test
-    fun aGeneratedCodeHasNoLookalikeCharacters() {
-        // الحروف والأرقام المتشابهة في النطق مش موجودة، والكود بيتقرا بصوت واضح.
-        // Characters that sound or look alike are absent, so a code reads out loud without confusion.
+    fun aGeneratedCodeIsFourteenDigits() {
+        // كود الطالب ١٤ رقم بالظبط، أرقام بس: مفيش حروف ولا رموز ولا بريد.
+        // A student code is exactly 14 digits, digits only: no letters, no symbols, no address.
         val backend = FirebaseSubmissionBackend()
         val made = (1..50).map { backend.newCode() }
         made.forEach { code ->
-            assertEquals("the shape is MAAT-XXXX-XXXX: " + code, 14, code.length)
-            assertTrue("it starts with MAAT: " + code, code.startsWith("MAAT-"))
-            assertFalse("no lookalike characters: " + code, code.drop(5).any { it in "0O1I" })
+            assertEquals("fourteen characters: " + code, 14, code.length)
+            assertTrue("digits only: " + code, code.all { it in '0'..'9' })
+            assertFalse("no separators and no address: " + code, code.any { it == '-' || it == ' ' || it == '@' })
         }
         assertEquals("fifty codes, fifty different ones", 50, made.toSet().size)
     }

@@ -190,7 +190,13 @@ class AdminTest {
         // The code shows once on the screen, with its owner's address and a copy button that is named.
         made.forEach { c ->
             assertTrue("الكود ${c.code} معروض", a.txt("admin_code_${c.code}").contains(c.code))
-            assertTrue("ومعاه إيميل صاحبه", a.txt("admin_code_${c.code}").contains(c.email))
+            // البريد بقى في سطر لوحده بعنوانه، مش ملزوق في سطر الكود.
+            // The address is now on its own labelled line, not glued to the code's line.
+            assertFalse("وسطر الكود مفيهوش بريد", a.txt("admin_code_${c.code}").contains("@"))
+            assertTrue(
+                "وصاحب الكود في سطر منفصل",
+                a.txt("admin_code_owner_${c.code}").contains(c.email)
+            )
             assertTrue(
                 "وزرار نسخ باسم بيتقال",
                 a.renderedActions["admin_code_copy_${c.code}"]?.description.orEmpty().isNotBlank()
@@ -199,7 +205,10 @@ class AdminTest {
         // وأي تحديث تاني بيشيله من الشاشة.
         // Any other refresh takes them off the screen.
         a.press("admin_backfill")
-        made.forEach { c -> assertTrue("الكود ${c.code} اتشال بعد التحديث", a.txt("admin_code_${c.code}").isEmpty()) }
+        made.forEach { c ->
+            assertTrue("الكود ${c.code} اتشال بعد التحديث", a.txt("admin_code_${c.code}").isEmpty())
+            assertTrue("وسطر صاحبه اتشال معاه", a.txt("admin_code_owner_${c.code}").isEmpty())
+        }
     }
 
     @Test fun theSearchByCodeFindsTheStudent() {

@@ -219,7 +219,8 @@
     <string name="admin_gen_selected">توليد كود للمختارين</string>
     <string name="admin_gen_selected_desc">توليد كود لكل طالب مختار</string>
     <string name="admin_codes_generated_count">أكواد اتولدت دلوقتي، وبتتعرض مرة واحدة: %1$s</string>
-    <string name="admin_code_for">%1$s — %2$s</string>
+    <string name="admin_code_for">كود الطالب: %1$s</string>
+    <string name="admin_code_owner">الطالب: %1$s</string>
     <string name="admin_find_code">البحث بكود الطالب</string>
     <string name="admin_find_code_desc">اكتب كود طالب وشوف اسم صاحبه</string>
     <string name="admin_find_code_hint">كود الطالب</string>
@@ -1069,7 +1070,7 @@
     <string name="code_heading">الكود ونوع الحساب</string>
     <string name="code_note">كل حساب بيتفعّل بكود من الإدارة، والكود بيثبت نوع الحساب: طالب أو خريج. الكود بيتكتب مرة واحدة، والحساب اللي موجود قبل نظام الأكواد مش محتاج كود.</string>
     <string name="code_field">الكود</string>
-    <string name="code_hint">مثال: MAAT-ABCD-2345</string>
+    <string name="code_hint">مثال: 48271930561284</string>
     <string name="code_submit">تحقق</string>
     <string name="code_empty">مفيش كود مكتوب.</string>
     <string name="code_checking">بنراجع الكود...</string>

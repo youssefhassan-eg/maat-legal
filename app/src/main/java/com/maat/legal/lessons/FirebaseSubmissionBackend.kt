@@ -450,9 +450,8 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
     }
 
     // ===== نظام الأكواد =====
-    // حروف وأرقام من غير المتشابه (0/O و1/I)، عشان الكود يتقري بصوت واضح من غير لبس.
-    // Letters and digits with no lookalikes (0/O and 1/I), so a code reads out loud without confusion.
-    private val codeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    // الكود أرقام بس، فمفيش حرف يتلخبط مع رقم ولا رموز تتوه في النطق.
+    // The code is digits only, so no letter is confused with a digit and no symbol is lost in speech.
 
     /**
      * الكود بيتقري بالحروف الكبيرة والمسافات بتتشال، عشان اللي بيتكتب بالإيد أو بيتقال بصوت يعدي.
@@ -460,13 +459,14 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
      */
     internal fun cleanCode(code: String): String = code.trim().uppercase().replace(" ", "")
 
-    /** كود جديد بالشكل MAAT-XXXX-XXXX. / A new code shaped MAAT-XXXX-XXXX. */
+    /**
+     * كود الطالب ١٤ رقم بالظبط، أرقام بس: مفيش حروف ولا رموز ولا شُرَط ولا أي امتداد بريد.
+     * A student code is exactly 14 digits, digits only: no letters, no symbols, no dashes and no
+     * mail extension of any kind.
+     */
     internal fun newCode(random: java.util.Random = java.security.SecureRandom()): String {
-        val sb = StringBuilder("MAAT-")
-        repeat(8) { i ->
-            if (i == 4) sb.append('-')
-            sb.append(codeAlphabet[random.nextInt(codeAlphabet.length)])
-        }
+        val sb = StringBuilder(14)
+        repeat(14) { sb.append(random.nextInt(10)) }
         return sb.toString()
     }
 

@@ -206,7 +206,8 @@
     <string name="admin_gen_selected">Generate a code for the chosen</string>
     <string name="admin_gen_selected_desc">Generate one code for each chosen student</string>
     <string name="admin_codes_generated_count">Codes generated just now, shown once: %1$s</string>
-    <string name="admin_code_for">%1$s — %2$s</string>
+    <string name="admin_code_for">Student code: %1$s</string>
+    <string name="admin_code_owner">Student: %1$s</string>
     <string name="admin_find_code">Search by student code</string>
     <string name="admin_find_code_desc">Type a student code and see whose it is</string>
     <string name="admin_find_code_hint">The student code</string>
@@ -1035,7 +1036,7 @@
     <string name="code_heading">The code and the account type</string>
     <string name="code_note">Every account is activated with a code from the administration, and the code fixes the account type: student or graduate. A code is used once, and an account that predates the code system needs none.</string>
     <string name="code_field">Code</string>
-    <string name="code_hint">For example: MAAT-ABCD-2345</string>
+    <string name="code_hint">For example: 48271930561284</string>
     <string name="code_submit">Check</string>
     <string name="code_empty">No code was typed.</string>
     <string name="code_checking">Checking the code...</string>
