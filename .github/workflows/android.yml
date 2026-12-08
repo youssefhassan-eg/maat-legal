@@ -27,6 +27,12 @@ jobs:
       # نفس إعداد الذاكرة اللي في gradle.properties.
       # The same memory settings as gradle.properties.
       GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx1300m -XX:MaxMetaspaceSize=640m -XX:+UseSerialGC -Dfile.encoding=UTF-8"
+      # عنوان خدمة المساعد بييجي من متغير مستودع (MAAT_ASSISTANT_ENDPOINT) وقت البناء، ومش مكتوب في الكود.
+      # البناء بيقراه كمتغير بيئة، ولو المتغير مش موجود النسخة بتطلع من غير عنوان والشاشة بتقول كده.
+      # The assistant service address comes from a repository variable (MAAT_ASSISTANT_ENDPOINT) at
+      # build time, never from the code. The build reads it as an environment variable; without it the
+      # build carries no address and the screen says so instead of sending somewhere wrong.
+      MAAT_ASSISTANT_ENDPOINT: ${{ vars.MAAT_ASSISTANT_ENDPOINT }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
 

@@ -1141,4 +1141,21 @@
     <string name="student_file_code_teacher">الكود: %1$s، نوع الحساب: teacher.</string>
     <string name="student_file_code_legacy">حساب قديم قبل نظام الأكواد، مفيش كود عليه.</string>
     <string name="student_file_code_missing">الحساب لسه مش موثّق بكود.</string>
+    <!-- المساعد: العنوان، وسطر الشرح، وحقل السؤال، والزر، والرد، وأسطر الحالة والأخطاء. -->
+    <!-- The assistant: the title, the explanatory line, the question field, the button, the reply, and the state and error lines. -->
+    <string name="assistant_title">المساعد</string>
+    <string name="assistant_intro">اسأل سؤال في القانون، والرد بيتكتب هنا. الرد بيتولّد بالذكاء الاصطناعي، والسؤال بيتبعت لجوجل عشان يتولّد، وممكن يغلط — راجعه في الكتاب.</string>
+    <string name="assistant_field_hint">اكتب سؤالك</string>
+    <string name="assistant_ask">اسأل</string>
+    <string name="assistant_answer_label">الرد</string>
+    <string name="assistant_error_code">كود الخطأ:</string>
+    <string name="assistant_sending">بيتم إرسال السؤال…</string>
+    <string name="assistant_ready">الرد وصل.</string>
+    <string name="assistant_need_question">اكتب سؤالك الأول.</string>
+    <string name="assistant_too_long">السؤال طويل أوي. قصّره وجرّب تاني.</string>
+    <string name="assistant_no_endpoint">المساعد مش متظبط في البناء ده: عنوان الخدمة مش موجود.</string>
+    <string name="assistant_need_account">لازم تسجّل دخول عشان تستخدم المساعد.</string>
+    <string name="assistant_network_error">مفيش اتصال بالخدمة. اتأكد من النت وجرّب تاني.</string>
+    <string name="assistant_bad_reply">الرد وصل فاضي. جرّب تاني.</string>
+    <string name="assistant_error_generic">الخدمة مردتش. جرّب تاني بعد شوية.</string>
 </resources>
