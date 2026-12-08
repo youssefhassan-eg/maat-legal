@@ -37,6 +37,11 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      # README بيقول رقم الإصدار مرة واحدة، والفحص ده بيفشل لو الرقم مش نفس اللي في build.gradle.kts.
+      # The README names the version once; this fails when it differs from build.gradle.kts.
+      - name: README version matches the app
+        run: python3 tools/check-readme-version.py
+
       - name: Fetch native speech-denoising files (see app/libs/README.md)
         run: |
           mkdir -p app/libs app/src/main/assets/denoise
