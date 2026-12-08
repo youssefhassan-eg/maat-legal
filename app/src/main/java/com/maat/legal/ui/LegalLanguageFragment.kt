@@ -85,6 +85,15 @@ binding.compose.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnView
     private fun buildRows() {
         val ctx = requireContext()
         val out = ArrayList<Row>()
+        // الخريج مالوش دروس: القايمة بتفضل فاضية والسطر بيقول السبب، وده نفس سطر شاشة الدرس.
+        // A graduate has no lessons: the list stays empty and the line says why, the same line the
+        // lesson screen shows.
+        val signedIn = com.maat.legal.lessons.SubmissionService.backend.currentUser()
+        if (com.maat.legal.lessons.StudentProfile.isGraduate(ctx, signedIn?.uid, signedIn?.email)) {
+            hint.value = getString(R.string.lesson_graduate_none)
+            rows.value = emptyList()
+            return
+        }
         try {
             val units = LessonRepository.curriculum(ctx)
             val all = units.flatMap { it.lessons }
