@@ -460,13 +460,15 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
     internal fun cleanCode(code: String): String = code.trim().uppercase().replace(" ", "")
 
     /**
-     * كود الطالب ١٤ رقم بالظبط، أرقام بس: مفيش حروف ولا رموز ولا شُرَط ولا أي امتداد بريد.
-     * A student code is exactly 14 digits, digits only: no letters, no symbols, no dashes and no
-     * mail extension of any kind.
+     * كود الطالب ١٤ رقم بالظبط، أرقام بس: أول ٣ أرقام كود جامعة الطالب، والباقي ١١ رقم عشوائي.
+     * مفيش حروف ولا رموز ولا شُرَط ولا أي امتداد بريد.
+     * A student code is exactly 14 digits, digits only: the first three are the student's university
+     * code and the other eleven are random. No letters, no symbols, no dashes, no mail extension.
      */
-    internal fun newCode(random: java.util.Random = java.security.SecureRandom()): String {
+    internal fun newCode(university: String = "", random: java.util.Random = java.security.SecureRandom()): String {
         val sb = StringBuilder(14)
-        repeat(14) { sb.append(random.nextInt(10)) }
+        sb.append(com.maat.legal.data.Universities.codeOf(university))
+        repeat(11) { sb.append(random.nextInt(10)) }
         return sb.toString()
     }
 
@@ -478,7 +480,7 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
             val made = ArrayList<AccessCode>()
             val b = d.batch()
             wanted.forEach { t ->
-                val code = newCode()
+                val code = newCode(t.university)
                 val data = HashMap<String, Any>()
                 data["code"] = code
                 data["type"] = t.type
@@ -489,10 +491,21 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
                 data["email"] = t.email
                 data["createdBy"] = adminEmail
                 data["createdAt"] = FieldValue.serverTimestamp()
+                // الكود بيتحجز لصاحبه من أول لحظة، فحساب تاني مايصرفهوش.
+                // The code is reserved for its owner from the start, so no other account can take it.
+                data["assignedTo"] = t.uid
                 b.set(d.collection(CODES).document(code), data)
                 // الفهرس: الإيميل بس، ومعرّفه من غير شُرَط عشان اللي بيكتب الكود بالإيد يوصل له.
                 // The index: the address alone, with a dash-free id so a code typed by hand finds it.
                 b.set(d.collection(CODES_INDEX).document(code.replace("-", "")), mapOf("email" to t.email))
+                // التوثيق بيحصل وقت الإصدار: الكود ونوعه وموثّق بيتكتبوا على ملف الطالب في نفس الدفعة.
+                // Verification happens at issue: the code, its type and verified are written onto the
+                // student's file in the same batch.
+                b.update(
+                    d.collection("users").document(t.uid),
+                    "code", code, "codeType", t.type, "verified", true,
+                    "codeVerifiedAt", FieldValue.serverTimestamp()
+                )
                 made += AccessCode(
                     code, t.type, if (t.type == AccessCode.TYPE_STUDENT) t.university else "",
                     AccessCode.STATUS_UNUSED, "", t.email
@@ -567,6 +580,10 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
                 val snap = tr.get(codeRef)
                 if (!snap.exists()) throw IllegalStateException(AccessCode.NOT_FOUND)
                 if (snap.getString("status").orEmpty() != AccessCode.STATUS_UNUSED) throw IllegalStateException(AccessCode.USED)
+                // الكود المحجوز لصاحبه مايتصرفش لحساب تاني.
+                // A code reserved for its owner cannot be taken by another account.
+                val assigned = snap.getString("assignedTo").orEmpty()
+                if (assigned.isNotEmpty() && assigned != u.uid) throw IllegalStateException(AccessCode.RESERVED)
                 val type = snap.getString("type").orEmpty()
                 if (type != AccessCode.TYPE_STUDENT && type != AccessCode.TYPE_GRADUATE) throw IllegalStateException(AccessCode.NOT_FOUND)
                 // الكود بيتحجز للحساب، ونوعه بيتكتب على مستنده في نفس المعاملة.

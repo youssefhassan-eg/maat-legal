@@ -1085,6 +1085,7 @@
     <string name="code_failed">الكود مرفوض: %1$s (الكود: %2$s).</string>
     <string name="code_used">الكود ده مستعمل قبل كده</string>
     <string name="code_not_found">الكود ده مش موجود</string>
+    <string name="code_reserved">الكود ده مش بتاع الحساب اللي داخل، فمش هيتصرف له</string>
     <string name="code_refused">الخدمة رفضت الطلب</string>
     <string name="drawer_code">كود الحساب</string>
     <string name="admin_codes_heading">أكواد الطلاب والخريجين</string>

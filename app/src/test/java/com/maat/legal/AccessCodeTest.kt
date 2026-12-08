@@ -111,16 +111,39 @@ class AccessCodeTest {
     }
 
     @Test
-    fun aGeneratedCodeIsFourteenDigits() {
-        // كود الطالب ١٤ رقم بالظبط، أرقام بس: مفيش حروف ولا رموز ولا بريد.
-        // A student code is exactly 14 digits, digits only: no letters, no symbols, no address.
+    fun aGeneratedCodeIsFourteenDigitsStartingWithTheUniversityCode() {
+        // كود الطالب ١٤ رقم: أول ٣ أرقام كود الجامعة، والباقي عشوائي، وأرقام بس من غير أي رموز.
+        // A student code is 14 digits: the first three are the university code, the rest are random,
+        // and they are digits only with no symbols at all.
         val backend = FirebaseSubmissionBackend()
-        val made = (1..50).map { backend.newCode() }
+        val made = (1..50).map { backend.newCode("جامعة القاهرة") }
         made.forEach { code ->
             assertEquals("fourteen characters: " + code, 14, code.length)
             assertTrue("digits only: " + code, code.all { it in '0'..'9' })
+            assertTrue("it opens with Cairo's code: " + code, code.startsWith("102"))
             assertFalse("no separators and no address: " + code, code.any { it == '-' || it == ' ' || it == '@' })
         }
         assertEquals("fifty codes, fifty different ones", 50, made.toSet().size)
+        // الجامعة اللي مش في اللستة، والخريج، بياخدوا ١٠٠.
+        // A university that is not in the list, and the graduate, take 100.
+        val unknown = backend.newCode("جامعة مش موجودة")
+        assertTrue("unknown university: " + unknown, unknown.startsWith("100"))
+        val graduate = backend.newCode(com.maat.legal.data.Universities.GRADUATE)
+        assertTrue("a graduate: " + graduate, graduate.startsWith("100"))
+    }
+
+    @Test
+    fun everyUniversityHasItsOwnThreeDigitCode() {
+        // كل جامعة في التطبيق ليها ٣ أرقام ثابتة، ومفيش رقمين لنفس الجامعة، والقاهرة ١٠٢.
+        // Every university in the app has its own fixed three digits, no two share a number, and
+        // Cairo is 102.
+        val all = com.maat.legal.data.Universities.ALL.map { it.name }
+        val codes = all.map { com.maat.legal.data.Universities.codeOf(it) }
+        assertTrue("three digits each: " + codes, codes.all { it.length == 3 && it.all { ch -> ch in '0'..'9' } })
+        assertEquals("no two universities share a code", all.size, codes.toSet().size)
+        assertFalse("none of them takes the other-code 100", codes.contains(com.maat.legal.data.Universities.CODE_OTHER))
+        assertEquals("Cairo is 102", "102", com.maat.legal.data.Universities.codeOf("جامعة القاهرة"))
+        assertEquals("anything else is 100", "100", com.maat.legal.data.Universities.codeOf("جامعة مش موجودة"))
+        assertEquals("and so is a graduate", "100", com.maat.legal.data.Universities.codeOf(com.maat.legal.data.Universities.GRADUATE))
     }
 }
