@@ -10,7 +10,6 @@ import com.maat.legal.R
  */
 object ThemeManager {
     private const val PREFS = "maat_look"
-    private const val KEY_THEME = "theme"
     private const val KEY_COLOUR = "colour"
     private const val KEY_MODE = "mode"
     private const val KEY_STEP = "font_step"
@@ -53,14 +52,6 @@ object ThemeManager {
         ThemeOption("maat", R.style.Theme_Maat_Light, R.style.Theme_Maat_NavyDark, R.string.theme_maat, R.string.theme_maat_desc)
     )
 
-    /** Defined but not offered: contrast, sepia, ocean and forest return once their palettes pass review. */
-    val hiddenThemes = listOf(
-        ThemeOption("contrast", R.style.Theme_Maat_ContrastDark, R.style.Theme_Maat_ContrastDark, R.string.theme_contrast, R.string.theme_contrast_desc),
-        ThemeOption("sepia", R.style.Theme_Maat_Sepia, R.style.Theme_Maat_Sepia, R.string.theme_sepia2, R.string.theme_sepia2_desc),
-        ThemeOption("ocean", R.style.Theme_Maat_OceanDark, R.style.Theme_Maat_OceanDark, R.string.theme_ocean, R.string.theme_ocean_desc),
-        ThemeOption("forest", R.style.Theme_Maat_ForestDark, R.style.Theme_Maat_ForestDark, R.string.theme_forest, R.string.theme_forest_desc)
-    )
-
     /** Text size steps, as a multiple of the phone's own font size. */
     // سقف حجم الخط تحت الضعف: ملاحظة الدكتور إن السقف كان مبالغًا فيه.
     // The top text size stays under double: the doctor's note was that the cap was too much.
@@ -93,15 +84,11 @@ object ThemeManager {
     /** There is only one theme now; the key is fixed and the real choice lives in [mode]. */
     fun themeKey(c: Context): String = "maat"
 
-    /** محفوظة للتوافق مع الإعدادات القديمة: أي مفتاح قديم بيتحول للسمة الواحدة. */
-    /** Kept for old stored settings: any old key resolves to the one theme. */
-    fun setThemeKey(c: Context, key: String) { prefs(c).edit().putString(KEY_THEME, "maat").apply() }
-
     /** السمة المختارة: فاتح أو داكن، والافتراضي داكن. */
     /** The chosen theme: light or dark, dark by default. */
     fun mode(c: Context): String {
-        val raw = prefs(c).getString(KEY_MODE, MODE_DARK)
-        return if (raw == MODE_LIGHT || raw == MODE_DARK || raw == MODE_SYSTEM) raw!! else MODE_DARK
+        val raw = prefs(c).getString(KEY_MODE, MODE_DARK) ?: MODE_DARK
+        return if (raw == MODE_LIGHT || raw == MODE_DARK || raw == MODE_SYSTEM) raw else MODE_DARK
     }
 
     fun setMode(c: Context, mode: String) { prefs(c).edit().putString(KEY_MODE, mode).apply() }

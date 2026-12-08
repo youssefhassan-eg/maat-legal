@@ -55,6 +55,28 @@ class FirebaseSubmissionBackend : SubmissionBackend {
         } catch (e: Throwable) { done(Result.failure(e)) }
     }
 
+    /**
+     * فشل إرسال إيميل التوثيق بييجي في الـTask مش كاستثناء، فبنسجّله في ErrorLog من غير ما نوقف الدخول.
+     * Sending can fail inside the returned Task rather than by throwing, so both paths are logged to ErrorLog
+     * and the sign-in itself carries on.
+     */
+    private fun sendVerificationEmail(u: com.google.firebase.auth.FirebaseUser) {
+        val area = "verification-email"
+        try {
+            u.sendEmailVerification().addOnFailureListener { e -> logFailure(area, e) }
+        } catch (e: RuntimeException) {
+            logFailure(area, e)
+        }
+    }
+
+    private fun logFailure(area: String, e: Throwable) {
+        try {
+            com.maat.legal.util.ErrorLog.record(com.google.firebase.FirebaseApp.getInstance().applicationContext, area, e)
+        } catch (inner: IllegalStateException) {
+            // FirebaseApp is not initialised, so there is nowhere to write the line.
+        }
+    }
+
     private fun sign(existing: Boolean, email: String, password: String, done:(Result<SignedInUser>) -> Unit) {
         try {
             val a = auth() ?: return done(Result.failure(IllegalStateException("no auth")))
@@ -67,7 +89,7 @@ class FirebaseSubmissionBackend : SubmissionBackend {
                     // The verification email goes out at registration, and again on any sign-in while
                     // the account is still unverified, so a first message that was lost or deleted is
                     // replaced by a fresh one.
-                    if (!u.isEmailVerified) try { u.sendEmailVerification() } catch (e: Throwable) { }
+                    if (!u.isEmailVerified) sendVerificationEmail(u)
                     done(Result.success(SignedInUser(u.uid, u.email.orEmpty(), u.displayName.orEmpty())))
                 }
                 else done(Result.failure(t.exception ?: IllegalStateException("failed")))
@@ -1243,7 +1265,7 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
                 val number = highest + 1
                 val writtenChunks = ArrayList<Int>()
 
-                fun closeQuietly() { try { stream.close() } catch (e: Throwable) { } }
+                fun closeQuietly() { try { stream.close() } catch (e: java.io.IOException) { } }
 
                 fun cleanup() {
                     closeQuietly()
