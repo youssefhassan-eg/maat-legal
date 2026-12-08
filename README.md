@@ -377,10 +377,6 @@ The app reads the latest release from the Releases page, compares it with its ow
 
   SQLite through `SQLiteOpenHelper`; content is read from JSON files in `assets` and indexed locally.
 
-- تعرّف صوتي داخل الجهاز بنموذج sherpa-onnx، وتنقية صوت بنموذج ONNX، كلاهما مضمَّن في التطبيق.
-
-  On-device speech recognition with a sherpa-onnx model and voice cleanup with an ONNX model, both shipped inside the app.
-
 - Firebase Authentication وCloud Firestore وCloud Messaging: للدخول في التطبيق كله، وقسم الطالب، والإشعارات.
 
   Firebase Authentication, Cloud Firestore and Cloud Messaging: sign-in for the whole app, the student section, and notifications.
