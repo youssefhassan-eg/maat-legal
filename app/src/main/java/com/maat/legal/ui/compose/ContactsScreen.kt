@@ -76,7 +76,16 @@ class ContactsUiState(
      */
     val showListed: Boolean = false,
     /** نص زرار ملف الطالب، للمعلم بس. / The student-file button label, for a teacher only. */
-    val fileLabel: String = ""
+    val fileLabel: String = "",
+    /**
+     * زرار المكالمة المعلّقة: بيظهر لما آخر محاولة اتصال ترد بـ«فيه مكالمة شغالة بالفعل»، وبيفتح
+     * المكالمة اللي لسه مفتوحة عشان تتقفل.
+     *
+     * The stuck-call button: it shows when the last call attempt was answered with "there is already a
+     * call", and opens the call that is still open so it can be ended.
+     */
+    val openCallLabel: String = "",
+    val openCallHint: String = ""
 ) {
     /** طلبات الصداقة اللي جاتلي. / Friend requests that came to me. */
     var requests by mutableStateOf<List<PersonRowUi>>(emptyList())
@@ -101,6 +110,9 @@ class ContactsUiState(
 
     /** سطر الحالة، بيتقري لوحده لما يتغير. / The state line, announced when it changes. */
     var status by mutableStateOf("")
+
+    /** فيه مكالمة معلّقة ممكن تتفتح وتتقفل. / There is a stuck call that can be opened and ended. */
+    var stuckCall by mutableStateOf(false)
 }
 
 /** اللي الشاشة بتطلبه من النشاط. / What the screen asks the activity to do. */
@@ -126,6 +138,15 @@ interface ContactsActions {
 
     /** فتح ملف طالب ونتايجه، للمعلم. / Open a student's file and results, for a teacher. */
     fun onOpenFile(uid: String) {}
+
+    /**
+     * فتح المكالمة اللي لسه مفتوحة عشان تتقفل. الزرار بيظهر بس لما الـWorker يرد إن فيه مكالمة
+     * شغالة، وفي الحالة دي الرسالة لوحدها مالهاش سكة.
+     *
+     * Open the call that is still open so it can be ended. The button appears only when the Worker
+     * answers that a call is running, and in that case the message alone has no way out.
+     */
+    fun onOpenCall() {}
 }
 
 @Composable
@@ -316,6 +337,15 @@ fun ContactsScreen(state: ContactsUiState, actions: ContactsActions) {
             )
         }
 
+        if (state.stuckCall && state.openCallLabel.isNotBlank()) {
+            WideButton(
+                label = state.openCallLabel,
+                hint = state.openCallHint,
+                tag = "contact_open_call",
+                onClick = actions::onOpenCall
+            )
+        }
+
         if (state.status.isNotBlank()) {
             Text(
                 text = state.status,
@@ -355,6 +385,36 @@ private fun CardButton(label: String, tag: String, person: String, filled: Boole
             text = label,
             color = if (filled) c.onAccent2 else c.accent2,
             fontSize = 15.sp,
+            fontWeight = FontWeight.Medium
+        )
+    }
+}
+
+/**
+ * زرار بعرض الشاشة تحت سطر الحالة: اسمه ووصفه بيتقروا، وطوله ٤٨ نقطة على الأقل.
+ * A full-width button under the state line: its name and description are read, and it is at least
+ * 48dp tall.
+ */
+@Composable
+private fun WideButton(label: String, hint: String, tag: String, onClick: () -> Unit) {
+    val c = LocalMaatColors.current
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = 10.dp)
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(c.accent2)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label + ". " + hint }
+            .testTag(tag)
+            .padding(horizontal = 12.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = label,
+            color = c.onAccent2,
+            fontSize = 16.sp,
             fontWeight = FontWeight.Medium
         )
     }

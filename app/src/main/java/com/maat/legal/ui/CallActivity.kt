@@ -10,24 +10,19 @@ import android.os.Looper
 import android.os.SystemClock
 import com.google.firebase.auth.FirebaseAuth
 import com.maat.legal.R
-import com.maat.legal.calls.AudioRouter
 import com.maat.legal.calls.CallApi
 import com.maat.legal.calls.CallDoc
 import com.maat.legal.calls.CallDocs
 import com.maat.legal.calls.CallFailure
 import com.maat.legal.calls.CallInvite
+import com.maat.legal.calls.CallLog
 import com.maat.legal.calls.CallNotifications
 import com.maat.legal.calls.CallPush
-import com.maat.legal.calls.CallRinger
-import com.maat.legal.calls.CallService
+import com.maat.legal.calls.CallRuntime
 import com.maat.legal.calls.CallState
 import com.maat.legal.calls.CallTime
 import com.maat.legal.calls.CallTransitions
-import com.maat.legal.calls.CallVoice
-import com.maat.legal.calls.MicGuard
 import com.maat.legal.calls.TurnConfig
-import com.maat.legal.calls.VoiceEngine
-import com.maat.legal.calls.WebRtcVoice
 import com.maat.legal.ui.compose.CallActions
 import com.maat.legal.ui.compose.CallScreen
 import com.maat.legal.ui.compose.CallUiState
@@ -35,32 +30,39 @@ import com.maat.legal.util.AppExecutors
 import com.maat.legal.util.MicPermission
 
 /**
- * شاشة المكالمة الجاية: مين بيتصل، وزرارين «رد» و«رفض»، وبعدين حالة المكالمة. بتفتح من الإشعار
- * (شاشة كاملة على شاشة القفل)، أو من زرار الرد/الرفض في الإشعار نفسه.
+ * شاشة المكالمة: مين بيتصل، وزرارين «رد» و«رفض»، وبعدين حالة المكالمة. بتفتح من الإشعار (شاشة
+ * كاملة على شاشة القفل)، أو من زرار الرد/الرفض في الإشعار نفسه، أو من إشعار المكالمة الشغالة
+ * وزرار «افتح المكالمة الحالية».
+ *
+ * الشاشة دي مابتوقفش المكالمة: المكالمة في [CallRuntime]، والشاشة بتتعلق بيها وبتتشال منها. لما
+ * التطبيق يروح للخلفية أو الشاشة تتقفل، الشاشة بتتشال بس، والصوت بيكمل. ولما الشاشة تقفل والمكالمة
+ * خلصت، الشاشة بتقفل المكالمة في المستند كمان، فالطرف التاني مايفضلش معلّق.
  *
  * الشاشة كلها بتتقري بقارئ الشاشة: العنوان، والاسم والدور، وحالة المكالمة بتتعلن لوحدها لما تتغير،
  * وكل زرار ليه وصف بيقول هو بيعمل إيه.
  *
- * The incoming call screen: who is calling, Answer and Decline, and then the call's state. It opens
- * from the notification (full screen on the lock screen) or from the notification's own buttons.
+ * The call screen: who is calling, Answer and Decline, and then the call's state. It opens from the
+ * notification (full screen on the lock screen), from the notification's own buttons, or from the
+ * live call's notification and the "open the current call" button.
+ *
+ * This screen does not own the call: the call lives in [CallRuntime], and the screen attaches to it
+ * and detaches from it. When the app goes to the background or the screen closes, only the screen
+ * detaches and the audio carries on. When the screen closes and the call is over, it also ends the
+ * call in the document, so the other side is not left stuck.
  *
  * The whole screen is read by the screen reader: the title, the name and the role, the state
  * announced on its own when it changes, and every button carrying a description of what it does.
- *
- * والشاشة بتكتب الرفض في مستند المكالمة، وبتسمع المستند طول ما هي مفتوحة: المتصل بيعرف إن الطرف
- * التاني رفض من غير ما يعمل حاجة، والمستقبل بيعرف إن المتصل قفل، والاتنين الشاشة بتقفل عندهم.
- *
- * The screen writes a decline into the call document and listens to it while it is open: the caller
- * learns the other side declined without doing anything, the callee learns the caller hung up, and
- * the screen closes for both.
  */
-class CallActivity : BaseActivity() {
+class CallActivity : BaseActivity(), CallRuntime.Listener {
 
     internal lateinit var uiState: CallUiState
     internal lateinit var actions: CallActions
 
-    /** المكالمة اللي الشاشة فتحت عشانها، أو null لو الـIntent مش ناقص. / The call this screen is about. */
+    /** المكالمة اللي الشاشة فتحت عشانها، أو null لو الـIntent ناقص. / The call this screen is about. */
     internal var invite: CallInvite? = null
+
+    /** معرّف المكالمة اللي الشاشة بتعرضها، في كل الأوضاع. / The call id this screen shows, in every mode. */
+    internal var callId: String = ""
 
     /** الشاشة دي للمتصل مش للمستقبل: بترن على حد، ومفيش زرار رد. / This screen is the caller's side. */
     internal var outgoing: Boolean = false
@@ -69,9 +71,6 @@ class CallActivity : BaseActivity() {
     @Volatile
     internal var uidOverride: String? = null
 
-    /** السماع على المستند، بيتشال لما الشاشة تقفل. / The document listener, removed when the screen goes. */
-    private var watch: com.google.firebase.firestore.ListenerRegistration? = null
-
     /**
      * الاختبار بيحط بديل هنا بدل الشبكة والتوكن، فالرد بيمشي في نفس الطريق من غيرهم.
      * Tests put a stand-in here instead of the network and the token, so answering takes the same path.
@@ -79,27 +78,29 @@ class CallActivity : BaseActivity() {
     @Volatile
     internal var answerOverride: ((String) -> Result<Unit>)? = null
 
-    /** صوت المكالمة، بيتبدي لما المكالمة تبقى جاهزة وبيتقفل أول ما تخلص. / The call's voice, from ready to over. */
-    private var voice: CallVoice? = null
-
-    /** آخر حالة وصلت من المستند، عشان الصوت اللي بيتبدي متأخر يلاقيها. / The last document state, for a voice that starts late. */
-    private var lastDoc: CallDoc? = null
+    /** المكالمة الشغالة اللي الشاشة دي معلّقة بيها، أو null لو مفيش. / The live call this screen is attached to. */
+    private var runtime: CallRuntime? = null
 
     /** اللي هيتعمل لما المستخدم يرد على نافذة المايك. / What happens once the microphone window is answered. */
     private var afterMic: (() -> Unit)? = null
 
     private val mainHandler = Handler(Looper.getMainLooper())
 
-    /** المكالمة بدأت بس الصوت ماتوصّلش في الوقت: بتفشل بكود قصير. / Started but no audio in time: fails with a short code. */
-    private val watchdog = Runnable { audioFailed("audio_timeout") }
-
-    /** أصوات الرنين، والمتابعة إن النظام سكّت المايك. / The ringing sounds, and watching for a silenced mic. */
-    private val ringer by lazy { CallRinger(this) }
-    private var guard: MicGuard? = null
-
     /** بداية المكالمة بالساعة، والعدّاد اللي بيحدّث المدة كل ثانية. / When the call started, and the second counter. */
     private var acceptedAt = 0L
     private val ticker = Runnable { tick() }
+
+    /**
+     * شاشة المكالمة مابترجعش للرئيسية وهي في مكالمة: الرجوع للرئيسية بيقفل الشاشة، وقفل الشاشة في
+     * نص مكالمة معناه إن المكالمة تموت من غير ما حد يقفلها. بعد ما المكالمة تخلص الشاشة بتتصرف زي
+     * أي شاشة تانية.
+     *
+     * The call screen does not reset to home during a call: going home closes the screen, and closing
+     * the screen mid-call means the call dies with nobody ending it. Once the call is over the screen
+     * behaves like any other screen.
+     */
+    override val resetsToHome: Boolean
+        get() = CallTransitions.isFinished(uiState.state)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -115,7 +116,7 @@ class CallActivity : BaseActivity() {
         )
         title = screenTitle
         uiState = CallUiState(
-            title = screenTitle,
+            screenTitle = screenTitle,
             callerLine = "",
             acceptLabel = getString(R.string.call_accept),
             acceptHint = getString(R.string.call_accept_hint),
@@ -125,7 +126,7 @@ class CallActivity : BaseActivity() {
             closeHint = getString(R.string.call_close_hint),
             endLabel = getString(R.string.call_end),
             endHint = getString(R.string.call_end_hint),
-            outgoing = outgoing,
+            outgoingSide = outgoing,
             muteLabel = getString(R.string.call_mute),
             muteHint = getString(R.string.call_mute_hint),
             unmuteLabel = getString(R.string.call_unmute),
@@ -140,10 +141,21 @@ class CallActivity : BaseActivity() {
         CallNotifications.cancel(this)
 
         invite = if (outgoing) outgoingInvite(intent) else inviteFrom(intent)
+        callId = invite?.callId
+            ?: intent?.getStringExtra(CallNotifications.EXTRA_CALL_ID).orEmpty().trim()
         val call = invite
         if (call == null) {
-            uiState.state = CallState.FAILED
-            uiState.status = getString(R.string.call_status_failed)
+            // ممكن الـIntent يكون معاه معرّف مكالمة وبس (إشعار المكالمة الشغالة، أو زرار «افتح
+            // المكالمة الحالية»): بنفتح المكالمة من المستند بدل ما نقول إنها بايظة.
+            // The intent may carry nothing but a call id (the live call's notification, or the "open
+            // the current call" button): the call is opened from the document instead of being
+            // reported as broken.
+            if (callId.isNotEmpty()) {
+                openExisting(callId)
+            } else {
+                uiState.state = CallState.FAILED
+                uiState.status = getString(R.string.call_status_failed)
+            }
         } else {
             // المتصل بيقرا اسم اللي بيرن عليه، والمستقبل بيقرا اسم اللي بيتصل بيه ودوره.
             // The caller reads the name of the person being rung, the callee reads who is calling.
@@ -155,16 +167,13 @@ class CallActivity : BaseActivity() {
             // المتصل شاشته سطر واحد: «جاري الاتصال بفلان» وزرار إنهاء. المستقبل بيسمع الحالة كمان.
             // The caller's screen is one line: "Calling X" and an end button. The callee hears the state too.
             uiState.status = if (outgoing) "" else getString(R.string.call_status_ringing)
-            // الرنة: المتصل بيسمع نغمة انتظار، والمستقبل بيسمع رنة الموبايل.
-            // The ring: the caller hears a ringback, the callee hears the phone's ringtone.
-            if (outgoing) ringer.ringback() else ringer.ring()
-        }
-        startWatching()
-        // المتصل بيجهّز الصوت من أول ما الشاشة تفتح، والمستقبل بيجهّزه لما يرد.
-        // The caller prepares the voice as soon as the screen opens, the callee when it answers.
-        if (outgoing && call != null) {
-            val relay = TurnConfig.parse(intent?.getStringExtra(EXTRA_TURN))
-            ensureMic { startVoice(relay) }
+            openRuntime(call)
+            // المتصل بيجهّز الصوت من أول ما الشاشة تفتح، والمستقبل بيجهّزه لما يرد.
+            // The caller prepares the voice as soon as the screen opens, the callee when it answers.
+            if (outgoing) {
+                val relay = TurnConfig.parse(intent?.getStringExtra(EXTRA_TURN))
+                ensureMic { startVoice(relay) }
+            }
         }
         handleAction(intent?.action)
     }
@@ -178,30 +187,46 @@ class CallActivity : BaseActivity() {
         } else {
             inviteFrom(intent)
         }
-        // مكالمة تانية على نفس الشاشة: صوت الأولى بيقف والشاشة بتتبني من الأول، عشان حالة مكالمة
-        // قديمة (زي «المكالمة بدأت») ما تفضلش معروضة على مكالمة لسه بترن.
-        // A different call on the same screen: the first call's voice stops and the screen is rebuilt,
-        // so an old call's state (such as "the call started") is never shown on a call still ringing.
-        if (arriving != null && previous != null && previous.callId != arriving.callId) {
-            stopVoice()
+        val arrivingId = arriving?.callId
+            ?: intent.getStringExtra(CallNotifications.EXTRA_CALL_ID).orEmpty().trim()
+        // مكالمة تانية على نفس الشاشة: المكالمة الأولى بتتقفل في المستند والشاشة بتتبني من الأول، عشان
+        // حالة مكالمة قديمة (زي «المكالمة بدأت») ما تفضلش معروضة على مكالمة لسه بترن.
+        // A different call on the same screen: the first call is ended in the document and the screen
+        // is rebuilt, so an old call's state (such as "the call started") is never shown on a call
+        // still ringing.
+        if (arrivingId.isNotEmpty() && callId.isNotEmpty() && arrivingId != callId) {
+            stopVoice(true)
             recreate()
             return
         }
-        if (previous == null) {
+        // نفس المكالمة: الشاشة بتتعلّق بيها من جديد بدل ما تبدأ واحدة تانية.
+        // The same call: the screen attaches to it again instead of starting another one.
+        if (arriving != null && invite == null) {
             invite = arriving
-            arriving?.let { uiState.callerLine = CallPush.line(this, it) }
-            startWatching()
+            uiState.callerLine = if (outgoing) {
+                getString(R.string.call_dialing, arriving.callerName.ifBlank { getString(R.string.call_someone) })
+            } else {
+                CallPush.line(this, arriving)
+            }
+            openRuntime(arriving)
+        } else if (previous == null && arrivingId.isNotEmpty() && runtime == null) {
+            openExisting(arrivingId)
         }
         handleAction(intent.action)
     }
 
     override fun onDestroy() {
-        stopVoice()
-        try {
-            watch?.remove()
-        } catch (e: Throwable) {
+        // الشاشة بتقفل والمكالمة بتفضل شغالة: الشاشة بس اللي بتتشال. لو الشاشة هي اللي بتخلص
+        // (المستخدم قفلها أو شال التطبيق من قائمة التطبيقات) المكالمة بتتقفل في المستند كمان، فالطرف
+        // التاني مايفضلش في مكالمة معلّقة.
+        // The screen closes and the call carries on: only the screen detaches. When the screen itself is
+        // finishing (the person closed it or removed the app from the recents list) the call is also
+        // ended in the document, so the other side is not left inside a call that is over.
+        if (isFinishing) {
+            stopVoice(true)
+        } else {
+            runtime?.detach(this)
         }
-        watch = null
         CallNotifications.cancel(this)
         super.onDestroy()
     }
@@ -212,6 +237,131 @@ class CallActivity : BaseActivity() {
             CallNotifications.ACTION_ACCEPT -> accept()
             CallNotifications.ACTION_DECLINE -> decline()
         }
+    }
+
+    // ---- المكالمة / The call ----
+
+    /**
+     * بتوصل الشاشة بالمكالمة الشغالة. لو مفيش مكالمة بنفس المعرّف بتتبدأ واحدة جديدة، ولو فيه واحدة
+     * شغالة (الشاشة اتقفلت وفتحت تاني) الشاشة بتتعلّق بيها زي ما هي.
+     *
+     * Attaches the screen to the live call. With no call of that id a new one begins, and with one
+     * already running (the screen closed and opened again) the screen attaches to it as it is.
+     */
+    private fun openRuntime(call: CallInvite) {
+        val existing = CallRuntime.current
+        val live = if (existing != null && existing.callId == call.callId) {
+            existing
+        } else {
+            CallRuntime.begin(this, call.callId, outgoing, peerName())
+        }
+        live.uid = currentUid()
+        live.attach(this)
+        runtime = live
+        // المكالمة ممكن تكون قبلت والشاشة كانت مقفولة: الشاشة بتعرض الحالة اللي وصلت لها.
+        // The call may have been accepted while the screen was closed: the screen shows the state it reached.
+        if (live.accepted) {
+            uiState.state = CallState.ACCEPTED
+            uiState.callerLine = ""
+            uiState.status = getString(R.string.call_status_accepted, peerName())
+            acceptedAt = live.acceptedAt
+        }
+        if (!CallTransitions.isFinished(uiState.state)) live.ring()
+        if (live.connected) {
+            uiState.note = getString(R.string.call_audio_connected)
+            startTicker()
+        }
+    }
+
+    /**
+     * بتفتح مكالمة موجودة من معرّفها: مكالمة شغالة في التطبيق ده، أو مكالمة سابها التطبيق في المستند.
+     * لو خلصت الشاشة بتقول كده وتقفل، ولو لسه شغالة الشاشة بتعرضها بزرار إنهائها.
+     *
+     * Opens a call that already exists, by its id: a call running in this app, or a call the app left
+     * behind in the document. When it is over the screen says so and closes; while it is live the
+     * screen shows it with the button that ends it.
+     */
+    private fun openExisting(id: String) {
+        val live = CallRuntime.current
+        if (live != null && live.callId == id) {
+            outgoing = live.outgoing
+            val known = CallInvite(
+                callId = id,
+                fromUid = "",
+                callerName = live.peerName,
+                callerRole = ""
+            )
+            invite = known
+            uiState.outgoing = outgoing
+            uiState.title = getString(
+                if (outgoing) R.string.call_outgoing_title else R.string.call_incoming_title
+            )
+            title = uiState.title
+            uiState.callerLine = live.peerName
+            openRuntime(known)
+            return
+        }
+        CallDocs.read(id) { doc ->
+            AppExecutors.main { openStuck(doc) }
+        }
+    }
+
+    /** الشاشة على مكالمة من المستند: حالتها، ومين الطرف التاني، وزرار يقفلها. */
+    /** The screen on a call from the document: its state, who the other side is, and the button that ends it. */
+    private fun openStuck(doc: CallDoc?) {
+        if (isFinishing || isDestroyed) return
+        val mine = currentUid()
+        if (doc == null) {
+            // المستند مش موجود أو مش مقروء: مفيش مكالمة تتفتح، والشاشة بتقفل.
+            // The document is not there or could not be read: there is no call to open, and the
+            // screen closes.
+            uiState.state = CallState.ENDED
+            uiState.status = getString(R.string.call_status_ended)
+            uiState.note = ""
+            CallLog.forget(this)
+            return
+        }
+        val iAmCaller = mine.isNotEmpty() && doc.callerUid == mine
+        val otherName = (if (iAmCaller) doc.calleeName else doc.callerName)
+            .ifBlank { getString(R.string.call_someone) }
+        outgoing = iAmCaller
+        invite = CallInvite(
+            callId = callId,
+            fromUid = if (iAmCaller) doc.calleeUid else doc.callerUid,
+            callerName = otherName,
+            callerRole = ""
+        )
+        uiState.outgoing = iAmCaller
+        uiState.title = getString(
+            if (iAmCaller) R.string.call_outgoing_title else R.string.call_incoming_title
+        )
+        title = uiState.title
+        uiState.callerLine = otherName
+        uiState.note = ""
+        // مفيش صوت في التطبيق ده للمكالمة دي: كتم المايك والسماعة مالهمش معنى على الشاشة دي،
+        // وزرار واحد بس هو اللي بيفيد، «اقفل المكالمة».
+        // There is no audio for this call in this app: mute and the speaker mean nothing on this
+        // screen, and the one useful button is "end the call".
+        uiState.liveControls = false
+        when (doc.status) {
+            CallDoc.RINGING -> {
+                uiState.state = CallState.RINGING
+                uiState.status = if (iAmCaller) "" else getString(R.string.call_status_ringing)
+            }
+            CallDoc.ACCEPTED -> {
+                uiState.state = CallState.ACCEPTED
+                uiState.status = getString(R.string.call_status_accepted, otherName)
+            }
+            CallDoc.DECLINED -> {
+                uiState.state = CallState.DECLINED
+                uiState.status = getString(R.string.call_declined_by, otherName)
+            }
+            else -> {
+                uiState.state = CallState.ENDED
+                uiState.status = getString(R.string.call_status_ended)
+            }
+        }
+        if (CallTransitions.isFinished(uiState.state)) CallLog.forget(this)
     }
 
     /** رد على المكالمة: توكن، وبعدين `/call/answer`، وكله بره الخيط الرئيسي. / Answer it. */
@@ -228,7 +378,7 @@ class CallActivity : BaseActivity() {
         uiState.state = CallState.ANSWERING
         uiState.status = getString(R.string.call_status_answering)
         uiState.note = ""
-        ringer.stop()
+        runtime?.stopRinging()
 
         val standIn = answerOverride
         if (standIn != null) {
@@ -277,14 +427,13 @@ class CallActivity : BaseActivity() {
             if (uiState.state == CallState.ACCEPTED) close() else finish()
             return
         }
-        val call = invite
         uiState.state = CallState.DECLINED
         uiState.status = getString(R.string.call_status_declined)
         uiState.note = ""
-        ringer.stop()
+        runtime?.stopRinging()
         CallNotifications.cancel(this)
-        if (call != null) {
-            CallDocs.decline(call.callId, currentUid()) { result ->
+        if (callId.isNotBlank()) {
+            CallDocs.decline(callId, currentUid()) { result ->
                 if (result.isFailure) {
                     AppExecutors.main {
                         if (!isFinishing && !isDestroyed) {
@@ -297,6 +446,9 @@ class CallActivity : BaseActivity() {
                 }
             }
         }
+        // الرفض خلّص المكالمة من الناحية دي: مفيش صوت ولا خدمة ولا مكالمة معلّقة بعدها.
+        // The decline finished the call on this side: no voice, no service and nothing left pending.
+        stopVoice(false)
     }
 
     /** الرجوع للخيط الرئيسي بالنتيجة، والتنضيف مرة واحدة هنا. / Back to the main thread with the result. */
@@ -305,17 +457,22 @@ class CallActivity : BaseActivity() {
             if (isFinishing || isDestroyed) return@main
             result.fold(
                 onSuccess = {
-                    ringer.stop()
+                    val live = runtime
+                    live?.uid = currentUid()
+                    // السيرفر قبل الرد: مؤقت انتظار الصوت بيبدأ من هنا، والاتصال بيتفتح.
+                    // The server accepted the answer: the audio watchdog starts here, and the
+                    // connection opens.
+                    live?.markAccepted()
                     uiState.state = CallState.ACCEPTED
                     // بعد الرد السطر بيقول مع مين المكالمة، بدل حالة عامة زي «المكالمة بدأت».
                     // After answering the line says who the call is with, instead of a general state.
                     uiState.callerLine = ""
                     uiState.status = getString(R.string.call_status_accepted, peerName())
                     // الرد نجح: الصوت بيتوصّل دلوقتي، والشاشة بتقول لما يوصل أو يفشل.
-                    // The answer worked: the audio is connecting now, and the screen says when it is up or failed.
+                    // The answer worked: the audio is connecting now, and the screen says when it is
+                    // up or failed.
                     uiState.note = getString(R.string.call_audio_connecting)
-                    acceptedAt = SystemClock.elapsedRealtime()
-                    armWatchdog()
+                    acceptedAt = live?.acceptedAt ?: SystemClock.elapsedRealtime()
                     startVoice(relay)
                 },
                 onFailure = { error ->
@@ -326,6 +483,10 @@ class CallActivity : BaseActivity() {
                         getString(R.string.call_answer_failed)
                     }
                     uiState.note = ""
+                    // الرد مابوصلش: مفيش مكالمة تكمل، فالشاشة بتسيب المكالمة من غير صوت ولا خدمة.
+                    // The answer did not arrive: there is no call to carry on, so the screen lets the
+                    // call go with no audio and no service.
+                    stopVoice(false)
                 }
             )
         }
@@ -344,74 +505,13 @@ class CallActivity : BaseActivity() {
         ""
     }
 
-    /** بيسمع مستند المكالمة طول ما الشاشة مفتوحة. / Listens to the call document while the screen is open. */
-    private fun startWatching() {
-        val call = invite ?: return
-        try {
-            watch?.remove()
-        } catch (e: Throwable) {
-        }
-        watch = CallDocs.watch(call.callId) { doc ->
-            if (doc != null) AppExecutors.main { applyDoc(doc) }
-        }
-    }
-
-    /**
-     * اللي بيوصل من المستند: رفض من الطرف التاني، أو قبول، أو قفل. الشاشة بتتغير على الخيط الرئيسي،
-     * واللي عمل الفعل بنفسه مابيتقالهوش تاني.
-     *
-     * What arrives from the document: the other side's decline, an acceptance, or an end. The screen
-     * changes on the main thread, and whoever did the action is not told about it again.
-     */
-    internal fun applyDoc(doc: CallDoc) {
-        if (isFinishing || isDestroyed) return
-        lastDoc = doc
-        voice?.onDoc(doc)
-        val mine = currentUid()
-        val iAmCaller = mine.isNotEmpty() && doc.callerUid == mine
-        when (doc.status) {
-            CallDoc.DECLINED -> {
-                if (iAmCaller && uiState.state != CallState.DECLINED) {
-                    uiState.state = CallState.DECLINED
-                    val who = doc.calleeName.ifBlank { getString(R.string.call_someone) }
-                    uiState.status = getString(R.string.call_declined_by, who)
-                    uiState.note = ""
-                    stopVoice()
-                    CallNotifications.cancel(this)
-                }
-            }
-            CallDoc.ENDED -> {
-                if (uiState.state != CallState.ENDED && uiState.state != CallState.DECLINED) {
-                    uiState.state = CallState.ENDED
-                    uiState.status = getString(R.string.call_status_ended)
-                    uiState.note = ""
-                    stopVoice()
-                    CallNotifications.cancel(this)
-                }
-            }
-            CallDoc.ACCEPTED -> {
-                if (uiState.state == CallState.RINGING) {
-                    ringer.stop()
-                    uiState.state = CallState.ACCEPTED
-                    // اسم الطرف التاني في السطر، عشان الشاشة تقول مع مين المكالمة.
-                    // The other side's name in the line, so the screen says who the call is with.
-                    uiState.callerLine = ""
-                    uiState.status = getString(R.string.call_status_accepted, peerName())
-                    uiState.note = getString(R.string.call_audio_connecting)
-                    if (acceptedAt == 0L) acceptedAt = SystemClock.elapsedRealtime()
-                    armWatchdog()
-                }
-            }
-        }
-    }
-
     /** مكالمة صادرة: معرّفها واسم اللي بيرن عليه. / An outgoing call: its id and the name being rung. */
     private fun outgoingInvite(intent: Intent?): CallInvite? {
         val source = intent ?: return null
-        val callId = source.getStringExtra(CallNotifications.EXTRA_CALL_ID).orEmpty().trim()
-        if (callId.isEmpty()) return null
+        val id = source.getStringExtra(CallNotifications.EXTRA_CALL_ID).orEmpty().trim()
+        if (id.isEmpty()) return null
         return CallInvite(
-            callId = callId,
+            callId = id,
             fromUid = "",
             callerName = source.getStringExtra(EXTRA_CALLEE_NAME).orEmpty().trim(),
             callerRole = ""
@@ -421,11 +521,11 @@ class CallActivity : BaseActivity() {
     /** المكالمة من الـIntent، أو null لو مش كاملة. / The call from the intent, or null when incomplete. */
     private fun inviteFrom(intent: Intent?): CallInvite? {
         val source = intent ?: return null
-        val callId = source.getStringExtra(CallNotifications.EXTRA_CALL_ID).orEmpty().trim()
+        val id = source.getStringExtra(CallNotifications.EXTRA_CALL_ID).orEmpty().trim()
         val fromUid = source.getStringExtra(CallNotifications.EXTRA_FROM_UID).orEmpty().trim()
-        if (callId.isEmpty() || fromUid.isEmpty()) return null
+        if (id.isEmpty() || fromUid.isEmpty()) return null
         return CallInvite(
-            callId = callId,
+            callId = id,
             fromUid = fromUid,
             callerName = source.getStringExtra(CallNotifications.EXTRA_CALLER_NAME).orEmpty().trim(),
             callerRole = source.getStringExtra(CallNotifications.EXTRA_CALLER_ROLE).orEmpty().trim()
@@ -443,9 +543,8 @@ class CallActivity : BaseActivity() {
      * screen stays open and says so.
      */
     internal fun close() {
-        val call = invite
-        if (uiState.state == CallState.ACCEPTED && call != null) {
-            CallDocs.end(call.callId, currentUid()) { result ->
+        if (uiState.state == CallState.ACCEPTED && callId.isNotBlank()) {
+            CallDocs.end(callId, currentUid()) { result ->
                 AppExecutors.main {
                     if (isFinishing || isDestroyed) return@main
                     if (result.isFailure) {
@@ -454,18 +553,20 @@ class CallActivity : BaseActivity() {
                         // thinks the call is on.
                         uiState.note = getString(R.string.call_end_failed)
                     } else {
-                        stopVoice()
+                        stopVoice(false)
                         finish()
                     }
                 }
             }
             return
         }
-        if (outgoing && uiState.state == CallState.RINGING) {
-            val ringing = invite
-            if (ringing != null) CallDocs.end(ringing.callId, currentUid()) { }
+        if (outgoing && uiState.state == CallState.RINGING && callId.isNotBlank()) {
+            // المتصل اللي بيقفل وهو بترن: القفل مكتوب هنا مرة واحدة، والشاشة مابتكتبهوش تاني.
+            // A caller closing while it rings: the end is written here once, and the screen does not
+            // write it again.
+            CallDocs.end(callId, currentUid()) { }
         }
-        stopVoice()
+        stopVoice(false)
         finish()
     }
 
@@ -512,7 +613,8 @@ class CallActivity : BaseActivity() {
             uiState.state = CallState.FAILED
             uiState.status = getString(R.string.call_mic_denied_caller)
             uiState.note = ""
-            invite?.let { CallDocs.end(it.callId, currentUid()) { } }
+            if (callId.isNotBlank()) CallDocs.end(callId, currentUid()) { }
+            stopVoice(false)
         } else {
             uiState.note = getString(R.string.call_mic_denied)
         }
@@ -521,82 +623,33 @@ class CallActivity : BaseActivity() {
 
     /** يبدّي الصوت بخادم الترحيل. بيتنده مرة واحدة لكل مكالمة. / Starts the voice with the relay. Once per call. */
     private fun startVoice(relay: TurnConfig?) {
-        val call = invite ?: return
-        if (voice != null || CallTransitions.isFinished(uiState.state)) return
-        val engine: VoiceEngine = try {
-            voiceFactory?.invoke() ?: WebRtcVoice(this)
-        } catch (e: Throwable) {
-            audioFailed("voice_init")
-            return
-        }
-        val started = CallVoice(call.callId, currentUid(), outgoing, engine, AudioRouter(this), voiceCallback)
-        voice = started
-        // الشاشة تفضل صاحية والمكالمة شغالة: من غير خدمة في الخلفية الصوت بيتوقف لو الشاشة قفلت.
-        // بتتظبط على العرض نفسه (مش على نافذة الشاشة) من جوه CallScreen.
-        // The screen stays awake during the call: with no background service the audio would stop if it turned off.
-        // It is set on the view itself (not on the window) from inside CallScreen.
+        if (CallTransitions.isFinished(uiState.state)) return
+        val live = runtime ?: return
+        live.uid = currentUid()
+        live.start(relay)
+        // الشاشة تفضل صاحية والمكالمة شغالة: بتتظبط على العرض نفسه (مش على نافذة الشاشة) من جوه CallScreen.
+        // The screen stays awake during the call: it is set on the view itself (not on the window) from
+        // inside CallScreen.
         uiState.keepAwake = true
         if (uiState.state == CallState.ACCEPTED) uiState.note = getString(R.string.call_audio_connecting)
-        started.start(relay)
-        lastDoc?.let { started.onDoc(it) }
-        // الخدمة بتخلّي المكالمة تكمل والشاشة مقفولة، والمتابعة بتقول لو أندرويد سكّت المايك.
-        // The service keeps the call up with the screen off, and the guard says if Android silenced the mic.
-        CallService.endRequest = { runOnUiThread { close() } }
-        CallService.start(this, peerName())
-        guard?.stop()
-        guard = MicGuard(this) { silenced -> onMicSilenced(silenced) }
-        guard?.start()
     }
 
-    /** بيوقف الصوت ويرجّع وضع الصوت الطبيعي والشاشة. آمن يتنده أكتر من مرة. */
-    /** Stops the voice and restores the normal audio mode and the screen. Safe to call twice. */
-    private fun stopVoice() {
-        mainHandler.removeCallbacks(watchdog)
+    /**
+     * بتفكّ الشاشة من المكالمة، وبتقفلها لو [writeEnd]. الشاشة مابتوقفش المكالمة من نفسها غير لما
+     * تخلص: المكالمة الشغالة بتكمل في [CallRuntime] والشاشة بتتشال منها بس.
+     *
+     * Detaches the screen from the call, and ends the call when [writeEnd]. The screen never stops a
+     * live call by itself: the call carries on in [CallRuntime] and the screen only detaches.
+     */
+    private fun stopVoice(writeEnd: Boolean) {
         mainHandler.removeCallbacks(ticker)
-        ringer.stop()
-        guard?.stop()
-        guard = null
-        voice?.stop()
-        voice = null
         uiState.keepAwake = false
         uiState.duration = ""
         acceptedAt = 0L
-        // مفيش مكالمة: مفيش خدمة ولا إشعار، وزرار الإشعار مابيقفلش حاجة خلصت.
-        // No call: no service and no notification, and the notification button ends nothing that is over.
-        CallService.endRequest = null
-        CallService.stop(this)
-    }
-
-    private fun armWatchdog() {
-        mainHandler.removeCallbacks(watchdog)
-        mainHandler.postDelayed(watchdog, AUDIO_TIMEOUT_MS)
-    }
-
-    /** الصوت فشل: المكالمة بتتقفل للطرفين وبنقول السبب بكود قصير. / The audio failed: the call ends for both, with a short code. */
-    private fun audioFailed(code: String) {
-        if (isFinishing || isDestroyed) return
-        if (CallTransitions.isFinished(uiState.state)) return
-        stopVoice()
-        uiState.state = CallState.FAILED
-        uiState.status = getString(R.string.call_audio_failed, code)
-        uiState.note = ""
-        invite?.let { CallDocs.end(it.callId, currentUid()) { } }
-    }
-
-    private val voiceCallback = object : CallVoice.Callback {
-        override fun connected() {
-            mainHandler.removeCallbacks(watchdog)
-            ringer.stop()
-            if (acceptedAt == 0L) acceptedAt = SystemClock.elapsedRealtime()
-            startTicker()
-            say(getString(R.string.call_audio_connected))
-        }
-
-        override fun weak() {
-            say(getString(R.string.call_audio_weak))
-        }
-
-        override fun failed(code: String) = audioFailed(code)
+        val live = runtime
+        runtime = null
+        live?.detach(this)
+        live?.stop(writeEnd)
     }
 
     /**
@@ -613,16 +666,15 @@ class CallActivity : BaseActivity() {
 
     /** كتم المايك أو فكّه، وبيتقال بصوت عالي. / Mutes or unmutes, and says so out loud. */
     internal fun toggleMute() {
-        val v = voice ?: return
-        v.setMuted(!v.micMuted)
-        uiState.muted = v.micMuted
-        say(getString(if (v.micMuted) R.string.call_note_muted else R.string.call_note_unmuted))
+        val live = runtime ?: return
+        uiState.muted = live.setMuted(!uiState.muted)
+        say(getString(if (uiState.muted) R.string.call_note_muted else R.string.call_note_unmuted))
     }
 
     /** السماعة الخارجية أو سماعة الأذن، وبيتقال بصوت عالي. / Loudspeaker or earpiece, said out loud. */
     internal fun toggleSpeaker() {
-        val v = voice ?: return
-        uiState.speakerOn = v.setSpeaker(!v.speakerOn)
+        val live = runtime ?: return
+        uiState.speakerOn = live.setSpeaker(!uiState.speakerOn)
         say(getString(if (uiState.speakerOn) R.string.call_note_speaker_on else R.string.call_note_speaker_off))
     }
 
@@ -635,23 +687,6 @@ class CallActivity : BaseActivity() {
      */
     private fun peerName(): String =
         invite?.callerName?.takeIf { it.isNotBlank() } ?: getString(R.string.call_someone)
-
-    /**
-     * أندرويد سكّت المايك أو رجّعه. المكالمة بتفضل شغالة والطرف التاني مش سامع حاجة، فالحالة دي
-     * بتتقال على طول بدل ما حد يفضل يتكلم لوحده.
-     *
-     * Android silenced the microphone, or gave it back. The call stays up while the other side hears
-     * nothing, so this is said at once instead of leaving somebody talking on their own.
-     */
-    private fun onMicSilenced(silenced: Boolean) {
-        if (isFinishing || isDestroyed) return
-        if (uiState.state != CallState.ACCEPTED) return
-        if (silenced) {
-            say(getString(R.string.call_mic_silenced))
-        } else if (uiState.note == getString(R.string.call_mic_silenced)) {
-            uiState.note = ""
-        }
-    }
 
     /** بيبدأ عدّاد المدة: القيمة على طول، وبعدها كل ثانية. / Starts the length counter: now, then every second. */
     private fun startTicker() {
@@ -669,6 +704,78 @@ class CallActivity : BaseActivity() {
         val seconds = if (acceptedAt > 0L) (SystemClock.elapsedRealtime() - acceptedAt) / 1000L else 0L
         uiState.duration = getString(R.string.call_duration, CallTime.format(seconds))
         mainHandler.postDelayed(ticker, 1000L)
+    }
+
+    /** الصوت فشل: المكالمة بتتقفل للطرفين وبنقول السبب بكود قصير. / The audio failed: the call ends for both, with a short code. */
+    private fun audioFailed(code: String) {
+        if (isFinishing || isDestroyed) return
+        if (CallTransitions.isFinished(uiState.state)) return
+        stopVoice(true)
+        uiState.state = CallState.FAILED
+        uiState.status = getString(R.string.call_audio_failed, code)
+        uiState.note = ""
+    }
+
+    // ---- من المكالمة / from the call ----
+
+    override fun onCallAccepted() {
+        if (CallTransitions.isFinished(uiState.state)) return
+        if (uiState.state != CallState.ACCEPTED) {
+            uiState.state = CallState.ACCEPTED
+            // اسم الطرف التاني في السطر، عشان الشاشة تقول مع مين المكالمة.
+            // The other side's name in the line, so the screen says who the call is with.
+            uiState.callerLine = ""
+            uiState.status = getString(R.string.call_status_accepted, peerName())
+            if (uiState.note.isBlank()) uiState.note = getString(R.string.call_audio_connecting)
+        }
+        acceptedAt = runtime?.acceptedAt ?: acceptedAt
+    }
+
+    override fun onVoiceConnected() {
+        acceptedAt = runtime?.acceptedAt ?: acceptedAt
+        startTicker()
+        say(getString(R.string.call_audio_connected))
+    }
+
+    override fun onVoiceWeak() {
+        say(getString(R.string.call_audio_weak))
+    }
+
+    override fun onVoiceFailed(code: String) = audioFailed(code)
+
+    override fun onCallDeclined(by: String) {
+        if (uiState.state == CallState.DECLINED) return
+        uiState.state = CallState.DECLINED
+        uiState.status = getString(R.string.call_declined_by, by.ifBlank { getString(R.string.call_someone) })
+        uiState.note = ""
+        stopVoice(false)
+        CallNotifications.cancel(this)
+    }
+
+    override fun onCallEnded() {
+        if (uiState.state == CallState.ENDED || uiState.state == CallState.DECLINED) return
+        uiState.state = CallState.ENDED
+        uiState.status = getString(R.string.call_status_ended)
+        uiState.note = ""
+        stopVoice(false)
+        CallNotifications.cancel(this)
+    }
+
+    /**
+     * أندرويد سكّت المايك أو رجّعه. المكالمة بتفضل شغالة والطرف التاني مش سامع حاجة، فالحالة دي
+     * بتتقال على طول بدل ما حد يفضل يتكلم لوحده.
+     *
+     * Android silenced the microphone, or gave it back. The call stays up while the other side hears
+     * nothing, so this is said at once instead of leaving somebody talking on their own.
+     */
+    override fun onMicSilenced(silenced: Boolean) {
+        if (isFinishing || isDestroyed) return
+        if (uiState.state != CallState.ACCEPTED) return
+        if (silenced) {
+            say(getString(R.string.call_mic_silenced))
+        } else if (uiState.note == getString(R.string.call_mic_silenced)) {
+            uiState.note = ""
+        }
     }
 
     private inner class Actions : CallActions {
@@ -690,19 +797,5 @@ class CallActivity : BaseActivity() {
         const val EXTRA_TURN = "turn"
 
         internal const val REQ_MIC = 7201
-
-        /**
-         * أقصى وقت بين بدء المكالمة ووصول الصوت. كان أربعين ثانية، والانتظار الطويل ده معناه إن
-         * المكالمة اللي صوتها مش هيوصل بتفضل شغالة والطرفين مستنيين. اتناشر ثانية كفاية على أي شبكة.
-         *
-         * The longest wait between the call starting and the audio arriving. It was forty seconds, and
-         * that long a wait means a call whose audio will never arrive stays up with both sides waiting.
-         * Twelve seconds is enough on any network.
-         */
-        private const val AUDIO_TIMEOUT_MS = 12_000L
-
-        /** الاختبار بيحط محرك بديل هنا بدل WebRTC. / Tests put a stand-in engine here instead of WebRTC. */
-        @Volatile
-        internal var voiceFactory: (() -> VoiceEngine)? = null
     }
 }
