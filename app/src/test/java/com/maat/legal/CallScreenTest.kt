@@ -169,7 +169,7 @@ class CallScreenTest {
         a.actions.onAccept()
         await("the call was accepted") { a.uiState.state == CallState.ACCEPTED }
 
-        assertEquals(a.getString(R.string.call_status_accepted), textOf("call_status"))
+        assertEquals(a.getString(R.string.call_status_accepted, "أ. أحمد"), textOf("call_status"))
         assertEquals(a.getString(R.string.call_audio_connecting), textOf("call_note"))
         assertTrue("nothing left to answer", !exists("call_accept"))
         assertTrue("nothing left to decline", !exists("call_decline"))
