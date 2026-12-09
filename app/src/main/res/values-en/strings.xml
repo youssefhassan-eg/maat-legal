@@ -1140,13 +1140,15 @@
     <string name="call_decline_hint">Declines the call and closes it</string>
     <string name="call_close">Close</string>
     <string name="call_close_hint">Closes the screen</string>
+    <string name="call_end">End the call</string>
+    <string name="call_end_hint">Ends the call and closes the screen</string>
     <string name="call_status_ringing">The call is ringing</string>
     <string name="call_status_answering">Setting up the call</string>
     <string name="call_status_accepted">The call started</string>
     <string name="call_status_declined">The call was declined</string>
     <string name="call_status_ended">The call ended</string>
     <string name="call_status_failed">The call could not start</string>
-    <string name="call_audio_not_ready">Call audio is not in this build yet. Close the screen when you are done.</string>
+    <string name="call_audio_not_ready">Call audio is not in this build yet. End the call when you are done.</string>
     <string name="call_answer_failed">We could not answer the call. Try again.</string>
     <string name="call_no_endpoint">Calls are not set up in this build</string>
     <string name="call_need_account">Sign in to answer the call</string>
@@ -1157,7 +1159,8 @@
     <string name="call_outgoing_title">Outgoing call</string>
     <string name="call_dialing">Ringing %1$s</string>
     <string name="call_declined_by">%1$s declined the call</string>
-    <string name="call_decline_failed">The decline did not reach the caller. Try closing the call.</string>
+    <string name="call_decline_failed">The decline did not reach the caller. Try again.</string>
+    <string name="call_end_failed">Ending the call did not reach the other side. Try again.</string>
 
     <!-- The outgoing call from contacts: the button, the start, the errors. -->
     <string name="contacts_call">Call</string>
