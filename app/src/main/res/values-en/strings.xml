@@ -1208,6 +1208,10 @@
     <string name="call_add_failed">Could not add %1$s (%2$s)</string>
     <string name="call_add_unreachable">%1$s is not reachable right now.</string>
     <string name="call_add_busy">%1$s is in another call.</string>
+    <string name="call_group_title">Group call</string>
+    <string name="call_incoming_group_title">Incoming group call</string>
+    <string name="call_group_from">Group call from %1$s, with %2$s</string>
+    <string name="call_in_call">In the call: %1$s</string>
 
     <!-- The outgoing call from contacts: the button, the start, the errors. -->
     <string name="contacts_call">Call</string>

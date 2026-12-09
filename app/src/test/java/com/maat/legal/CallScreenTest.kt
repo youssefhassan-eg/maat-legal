@@ -537,6 +537,46 @@ class CallScreenTest {
     }
 
     @Test
+    fun aCallOfThreeIsSaidAsAGroupAndNamesWhoIsInIt() {
+        val pushes = ArrayList<(CallDoc?) -> Unit>()
+        CallDocs.watchOverride = { _, onChange -> pushes.add(onChange) }
+        try {
+            val a = answered()
+            pushes.forEach { it(callDoc("me-1" to "joined", "uid-9" to "joined", "u3" to "joined")) }
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            compose.waitForIdle()
+
+            assertEquals("the title says it is a group", a.getString(R.string.call_group_title), a.uiState.title)
+            assertEquals(
+                "and the state names who is in it",
+                a.getString(R.string.call_in_call, "اسم uid-9 واسم u3"),
+                textOf("call_status")
+            )
+
+            pushes.forEach { it(callDoc("me-1" to "joined", "uid-9" to "joined", "u3" to "left")) }
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            compose.waitForIdle()
+
+            assertEquals("back to two, so the title goes back", a.getString(R.string.call_incoming_title), a.uiState.title)
+            assertEquals(
+                "and the state is the two-person one again",
+                a.getString(R.string.call_status_accepted, "أ. أحمد"),
+                textOf("call_status")
+            )
+        } finally {
+            CallDocs.watchOverride = null
+        }
+    }
+
+    @Test
+    fun anIncomingGroupCallSaysSoFromTheFirstMoment() {
+        val intent = callIntent().putExtra(CallNotifications.EXTRA_GROUP, true)
+        val a = Robolectric.buildActivity(CallActivity::class.java, intent).setup().get()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        assertEquals(a.getString(R.string.call_incoming_group_title), a.uiState.title)
+    }
+
+    @Test
     fun aDroppedLegOffersTheWayBack() {
         val a = answered()
         engine.listener!!.onFailed("ice_failed")

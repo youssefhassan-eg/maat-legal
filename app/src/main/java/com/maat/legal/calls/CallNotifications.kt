@@ -37,6 +37,11 @@ object CallNotifications {
     const val EXTRA_CALLER_NAME = "callerName"
     const val EXTRA_CALLER_ROLE = "callerRole"
 
+    /** مكالمة جماعية، وعدد اللي فيها، ومين كان جوه. / A group call, how many are in it, and who was inside. */
+    const val EXTRA_GROUP = "group"
+    const val EXTRA_COUNT = "count"
+    const val EXTRA_WITH_NAME = "withName"
+
     private const val REQUEST_FULL_SCREEN = 7201
     private const val REQUEST_ACCEPT = 7202
     private const val REQUEST_DECLINE = 7203
@@ -68,6 +73,9 @@ object CallNotifications {
             putExtra(EXTRA_FROM_UID, invite.fromUid)
             putExtra(EXTRA_CALLER_NAME, invite.callerName)
             putExtra(EXTRA_CALLER_ROLE, invite.callerRole)
+            putExtra(EXTRA_GROUP, invite.group)
+            putExtra(EXTRA_COUNT, invite.count)
+            putExtra(EXTRA_WITH_NAME, invite.withName)
         }
 
     private fun pending(context: Context, invite: CallInvite, action: String?, requestCode: Int): PendingIntent =
@@ -92,7 +100,13 @@ object CallNotifications {
         val decline = pending(context, invite, ACTION_DECLINE, REQUEST_DECLINE)
         val notification = NotificationCompat.Builder(context, CHANNEL_INCOMING)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle(context.getString(R.string.call_incoming_title))
+            // مكالمة جماعية ليها عنوانها، عشان اللي بيتضاف يعرف إن ده مش اتصال عادي.
+            // A group call has its own title, so whoever is added knows it is not a plain call.
+            .setContentTitle(
+                context.getString(
+                    if (invite.group) R.string.call_incoming_group_title else R.string.call_incoming_title
+                )
+            )
             .setContentText(line)
             .setStyle(NotificationCompat.BigTextStyle().bigText(line))
             .setCategory(NotificationCompat.CATEGORY_CALL)

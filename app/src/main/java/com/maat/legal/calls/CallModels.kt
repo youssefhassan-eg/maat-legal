@@ -89,7 +89,13 @@ data class CallInvite(
     val callId: String,
     val fromUid: String,
     val callerName: String,
-    val callerRole: String
+    val callerRole: String,
+    /** مكالمة جماعية؟ اللي بيتضاف بيعرف من الرسالة نفسها. / A group call? Whoever is added knows from the message. */
+    val group: Boolean = false,
+    /** عدد اللي في المكالمة لما الإضافة اتبعتت. / How many were in the call when the add went out. */
+    val count: Int = 0,
+    /** اللي كان جوه المكالمة قبل اللي بيتضاف، باسمه. / Who was already inside before them, by name. */
+    val withName: String = ""
 ) {
     companion object {
         /** الدور زي ما التطبيق بيقوله: teacher أو student أو graduate. / The role as the app says it. */
@@ -115,7 +121,10 @@ data class CallInvite(
                 callerRole = when (role) {
                     ROLE_TEACHER, ROLE_STUDENT, ROLE_GRADUATE -> role
                     else -> ROLE_STUDENT
-                }
+                },
+                group = data["group"].orEmpty().trim() == "true",
+                count = data["count"].orEmpty().trim().toIntOrNull() ?: 0,
+                withName = data["withName"].orEmpty().trim()
             )
         }
     }
