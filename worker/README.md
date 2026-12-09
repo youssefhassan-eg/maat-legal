@@ -15,7 +15,7 @@ without one character of the assistant's logic changing. This folder is the depl
 | `router.js` | الراوتر: `/call/start` و`/call/answer` و`/turn` بيروحوا لـ`calls.js`، وأي مسار تاني بيروح للمساعد زي ما هو. ده `main` في `wrangler.toml`. | هنا. |
 | `calls.js` | المسارات التلاتة: الصلاحية، والمكالمة الشغالة، ومستند `calls/{id}`، وإرسال FCM. | هنا. |
 | `google.js` | توكن حساب الخدمة بـWebCrypto، وFirestore REST، وFCM v1 — من غير مكتبات. | هنا. |
-| `turn.js` | توكن TURN قصير العمر من كلاودفلير. | هنا. |
+| `turn.js` | توكن TURN قصير العمر: Metered Open Relay الأساسي، وكلاودفلير البديل، وSTUN لوحده لو مفيش أي مفتاح. | هنا. |
 | `errors.js` | شكل الخطأ `{error:{code, message_ar}}` والرسايل العربية. | هنا. |
 | `wrangler.toml` | الحساب، والـKV، والمتغيرات. | هنا. |
 
@@ -36,7 +36,8 @@ repo or `wrangler.toml`.
 | الاسم | إيه هو | منين |
 |---|---|---|
 | `GEMINI_API_KEY` | مفتاح Gemini بتاع المساعد (موجود أصلًا). | موجود. |
-| `TURN_KEY_ID` | رقم مفتاح TURN من كلاودفلير. | Cloudflare → Realtime → TURN Server → إنشاء مفتاح، بيطلع `uid`. |
+| `METERED_API_KEY` | مفتاح Metered Open Relay، المسار الأساسي. | metered.ca → Open Relay → المفتاح في لوحة الحساب. |
+| `TURN_KEY_ID` | رقم مفتاح TURN من كلاودفلير (البديل، اختياري). | Cloudflare → Realtime → TURN Server → إنشاء مفتاح، بيطلع `uid`. |
 | `TURN_KEY_API_TOKEN` | سر نفس المفتاح. | بيطلع مرة واحدة وقت الإنشاء (`secret`). |
 | `FIREBASE_SERVICE_ACCOUNT` | JSON حساب خدمة كامل (`client_email` و`private_key` و`project_id`) لـFCM وFirestore. | Firebase → Project settings → Service accounts → Generate new private key. |
 
@@ -62,7 +63,11 @@ own token check. Errors are always `{error:{code, message_ar}}` and the app show
 - الصلاحية: أصدقاء (`connections/{a}_{b}` بحالة `friends`)، أو المتصل معلم معتمد (`teachers/{email}`)،
   أو المستقبل معلم معتمد.
 - 409 لو أي طرف عنده مكالمة `ringing` أو `accepted` لسه في وقتها.
-- توكن TURN مدته ساعتين (`ttl` في الرد).
+- توكن TURN مدته ساعتين (`ttl` في الرد)، والرد فيه `relay` بيقول إن فيه مرحّل. من غير أي مفتاح
+  بيرجع STUN بس مع `may_fail_on_mobile: true` بدل خطأ.
+- TURN credentials last two hours (`ttl` in the reply), and the reply carries `relay` saying whether a
+  relay is present. With no key at all it returns STUN alone with `may_fail_on_mobile: true` instead
+  of an error.
 - البيانات اللي بتوصل للجهاز: `{type:"call", callId, fromUid, callerName, callerRole}` بأولوية عالية.
 - 400 مش في العقد الأصلي: ضفته لجسم ناقص أو مش JSON، عشان مايبقاش خطأ سيرفر.
 
@@ -87,15 +92,17 @@ seconds stops blocking a new one.
 ## تشغيل الاختبارات / Running the tests
 
 ```
-node --test worker/test/router.test.mjs worker/test/calls.test.mjs worker/test/vendored.test.mjs
+node --test worker/test/*.test.mjs
 ```
 
-٢٧ اختبار للمسارات + ١ للملف المنسوخ، من غير نيتورك: جوجل وكلاودفلير بيتحاكوا، والتوكن بيتوقّع بمفتاح
-RSA بيتولد وقت التشغيل. مفيش أي حاجة منهم محتاجة حساب ولا نشر.
+٤١ اختبار: ٢٧ للمسارات، و١ للملف المنسوخ، و٤ للراوتر، و٩ لتوكن TURN. من غير نيتورك: جوجل ومزودي
+TURN (Metered وكلاودفلير) بيتحاكوا، والتوكن بيتوقّع بمفتاح RSA بيتولد وقت التشغيل. مفيش أي حاجة منهم
+محتاجة حساب ولا نشر.
 
-27 route tests plus one for the vendored file, with no network: Google and Cloudflare are faked, and
-the service-account token is signed with an RSA key generated at run time. None of it needs an
-account or a deploy.
+41 tests: 27 for the routes, one for the vendored file, four for the router and nine for the TURN
+credentials. No network: Google and the TURN providers (Metered and Cloudflare) are faked, and the
+service-account token is signed with an RSA key generated at run time. None of it needs an account or
+a deploy.
 
 ## اللي لسه بره الفولدر ده / What is still outside this folder
 
