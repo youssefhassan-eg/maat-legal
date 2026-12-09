@@ -89,6 +89,9 @@ class CallUiState(
 
     /** السماعة الخارجية شغالة؟ / Is the loudspeaker on? */
     var speakerOn by mutableStateOf(false)
+
+    /** الشاشة تفضل صاحية: صح طول ما الصوت شغال. / Keep the screen awake: true while the voice runs. */
+    var keepAwake by mutableStateOf(false)
 }
 
 interface CallActions {
@@ -114,6 +117,13 @@ interface CallActions {
 @Composable
 fun CallScreen(state: CallUiState, actions: CallActions) {
     val colors = LocalMaatColors.current
+    // الشاشة صاحية على مستوى العرض نفسه، ومابتلمسش نافذة التطبيق ولا بتعمل ترتيب جديد لها.
+    // Awake at the level of the view itself; it does not touch the app window or force a new layout.
+    val host = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.DisposableEffect(state.keepAwake) {
+        host.keepScreenOn = state.keepAwake
+        onDispose { host.keepScreenOn = false }
+    }
     Column(
         Modifier
             .fillMaxSize()
@@ -164,9 +174,6 @@ fun CallScreen(state: CallUiState, actions: CallActions) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp)
-                    // الملاحظة بتتعلن لوحدها: وصل الصوت، المايك اتكتم، السماعة اتبدلت.
-                    // The note is announced on its own: audio up, microphone muted, speaker switched.
-                    .semantics { liveRegion = LiveRegionMode.Polite }
                     .testTag("call_note")
             )
         }
