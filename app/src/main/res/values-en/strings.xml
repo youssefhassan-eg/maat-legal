@@ -1166,6 +1166,6 @@
     <string name="contacts_call">Call</string>
     <string name="contacts_call_female">Call</string>
     <string name="contacts_call_starting">Starting a call with %1$s</string>
-    <string name="call_start_offline">No internet connection. Try again when the network is back.</string>
+    <string name="call_start_offline">No internet connection (%1$s). Try again when the network is back.</string>
     <string name="call_start_failed">The call did not start (%1$s). Try again.</string>
 </resources>

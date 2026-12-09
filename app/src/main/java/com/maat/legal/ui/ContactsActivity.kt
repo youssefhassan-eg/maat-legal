@@ -3,7 +3,6 @@ package com.maat.legal.ui
 import android.os.Bundle
 import com.maat.legal.R
 import com.maat.legal.calls.CallApi
-import com.maat.legal.calls.CallFailure
 import com.maat.legal.calls.CallNotifications
 import com.maat.legal.lessons.Accounts
 import com.maat.legal.lessons.Connection
@@ -320,15 +319,20 @@ class ContactsActivity : BaseActivity() {
      * is no line at all (the network dropped, for instance) the reason in a short code.
      */
     internal fun callMessage(error: Throwable): String {
-        val failure = error as? CallFailure
-        val arabic = failure?.messageAr.orEmpty()
-        if (arabic.isNotBlank()) return arabic
-        return when (failure?.code) {
-            "no_endpoint" -> getString(R.string.call_no_endpoint)
-            "no_token" -> getString(R.string.call_need_account)
-            null -> getString(R.string.call_start_offline)
+        val failure = CallApi.classify(error)
+        if (failure.messageAr.isNotBlank()) return failure.messageAr
+        return when {
+            failure.code == "no_endpoint" -> getString(R.string.call_no_endpoint)
+            failure.code == "no_token" -> getString(R.string.call_need_account)
+            // «مفيش إنترنت» لعطل شبكة فعلًا بس (DNS أو مهلة أو اتصال)، ومعاها الكود.
+            // "No internet" only for a real network fault (DNS, timeout, connect), with its code.
+            failure.code in NETWORK_CODES -> getString(R.string.call_start_offline, failure.code)
             else -> getString(R.string.call_start_failed, failure.code)
         }
+    }
+
+    private companion object {
+        val NETWORK_CODES = setOf("net_dns", "net_timeout", "net_connect")
     }
 
     override fun onDestroy() {
