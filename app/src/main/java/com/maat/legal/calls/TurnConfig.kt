@@ -88,6 +88,15 @@ data class SignalCandidate(val mid: String, val index: Int, val sdp: String) {
         /** الحد اللي التطبيق بيقف عنده، تحت حد القواعد (١٢٨). / Where the app stops, under the rules' 128. */
         const val MAX_SENT = 100
 
+        /**
+         * سقف الطرف الواحد في الleg: الاتنين في نفس القايمة، ف٦٠ من هنا و٦٠ من هناك بيسيبوا ١٢٠ تحت
+         * حد القواعد (١٢٨).
+         *
+         * One side's cap on a leg: both sides share one list, so 60 from here and 60 from there leave
+         * 120 under the rules' 128.
+         */
+        const val MAX_LEG_SENT = 60
+
         /** أقصى طول لعرض واحد أو رد واحد، زي القواعد بالظبط. / The longest offer or answer, as the rules say. */
         const val MAX_SDP = 8192
 

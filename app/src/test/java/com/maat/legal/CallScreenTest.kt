@@ -219,8 +219,8 @@ class CallScreenTest {
             assertEquals("ended, so the other screen closes too", "ended", seenFields?.get("status"))
             assertEquals("under the account that ended it", "me-1", seenFields?.get("endedBy"))
             assertEquals(
-                "the three fields the rules allow and nothing else",
-                setOf("status", "endedBy", "endedAt"),
+                "the fields the rules allow and nothing else: the end, and the member saying it left",
+                setOf("status", "endedBy", "endedAt", "m_me-1"),
                 seenFields?.keys
             )
             assertTrue("the screen is gone once the call ended", a.isFinishing)
@@ -314,8 +314,8 @@ class CallScreenTest {
             assertEquals("declined", seenFields?.get("status"))
             assertEquals("under the account that declined", "me-1", seenFields?.get("endedBy"))
             assertEquals(
-                "the three fields the rules allow and nothing else",
-                setOf("status", "endedBy", "endedAt"),
+                "the fields the rules allow and nothing else: the decline, and the member saying it left",
+                setOf("status", "endedBy", "endedAt", "m_me-1"),
                 seenFields?.keys
             )
             assertEquals(a.getString(R.string.call_status_declined), textOf("call_status"))
@@ -420,8 +420,8 @@ class CallScreenTest {
             assertEquals("the call is ended, not just the screen", "ended", seenFields?.get("status"))
             assertEquals("under the account that closed it", "caller-me", seenFields?.get("endedBy"))
             assertEquals(
-                "the three fields the rules allow and nothing else",
-                setOf("status", "endedBy", "endedAt"),
+                "the fields the rules allow and nothing else: the end, and the member saying it left",
+                setOf("status", "endedBy", "endedAt", "m_caller-me"),
                 seenFields?.keys
             )
             assertTrue("the screen is gone", a.isFinishing)

@@ -25,15 +25,23 @@ class AudioRouter(context: Context) {
     private var savedSpeaker = false
     private var focus: AudioFocusRequest? = null
     private var active = false
+    private var users = 0
 
     /** السماعة الخارجية شغالة؟ / Is the loudspeaker on? */
     var speakerOn: Boolean = false
         private set
 
-    /** بيدخل وضع المكالمة. آمن يتنده مرتين. / Enters call mode. Safe to call twice. */
+    /**
+     * بيدخل وضع المكالمة. بيتنده مرة لكل leg، ووضع الصوت بيفضل شغال لحد ما آخر leg يخرج، لأن المايك
+     * واحد والسماعة واحدة مهما كان عدد اللي في المكالمة.
+     *
+     * Enters call mode. It is called once per leg, and the audio mode stays on until the last leg
+     * leaves, because there is one microphone and one speaker however many people are in the call.
+     */
     @Suppress("DEPRECATION")
     fun begin() {
         val am = audio ?: return
+        users++
         if (active) return
         active = true
         savedMode = am.mode
@@ -69,11 +77,12 @@ class AudioRouter(context: Context) {
         return on
     }
 
-    /** بيرجّع الوضع الطبيعي والسماعة وتركيز الصوت. آمن يتنده أكتر من مرة. / Restores everything. Safe to call twice. */
+    /** بيرجّع الوضع الطبيعي والسماعة وتركيز الصوت لما آخر leg يخرج. / Restores everything when the last leg leaves. */
     @Suppress("DEPRECATION")
     fun release() {
         val am = audio ?: return
-        if (!active) return
+        if (users > 0) users--
+        if (users > 0 || !active) return
         active = false
         am.isSpeakerphoneOn = savedSpeaker
         am.mode = savedMode

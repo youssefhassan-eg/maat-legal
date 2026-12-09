@@ -1,7 +1,9 @@
 package com.maat.legal
 
 import com.maat.legal.calls.CallAction
+import com.maat.legal.calls.CallDoc
 import com.maat.legal.calls.CallInvite
+import com.maat.legal.calls.CallMember
 import com.maat.legal.calls.CallState
 import com.maat.legal.calls.CallTransitions
 import org.junit.Assert.assertEquals
@@ -115,5 +117,72 @@ class CallModelsTest {
     fun aMissingNameIsEmptySoTheScreenCanSaySomeone() {
         val invite = CallInvite.fromData(mapOf("type" to "call", "callId" to "c", "fromUid" to "u"))
         assertEquals("", invite?.callerName)
+    }
+}
+
+/**
+ * الأعضاء على مستند المكالمة: مين جوه، ومين بيترن عليه، ومين خرج، والمستند القديم اللي مافيهوش
+ * حقول أعضاء بيتقري كأن طرفيه بس هما اللي في المكالمة.
+ *
+ * The members on the call document: who is inside, who is being rung, who left, and an old document
+ * with no member fields reading as if its two sides are all there is.
+ */
+class CallMembersTest {
+
+    private fun doc() = CallDoc.from(
+        mapOf(
+            "status" to "accepted",
+            "callerUid" to "a",
+            "calleeUid" to "b",
+            "callerName" to "يوسف",
+            "calleeName" to "صديق",
+            "participants" to listOf("a", "b", "c"),
+            "m_a" to mapOf("state" to "joined", "name" to "يوسف", "role" to "student", "lastSeen" to 5L),
+            "m_b" to mapOf("state" to "left", "name" to "صديق", "role" to "student", "lastSeen" to 7L),
+            "m_c" to mapOf("state" to "ringing", "name" to "أ. أحمد", "role" to "teacher", "lastSeen" to 9L)
+        )
+    )
+
+    @Test
+    fun theMembersAreReadWithTheirStateAndTheirName() {
+        val doc = doc()
+        assertEquals(listOf("a", "b", "c"), doc.participants)
+        assertEquals(3, doc.members.size)
+        assertEquals(CallMember.JOINED, doc.stateOf("a"))
+        assertEquals(CallMember.LEFT, doc.stateOf("b"))
+        assertEquals(CallMember.RINGING, doc.stateOf("c"))
+        assertEquals("أ. أحمد", doc.nameOf("c"))
+        assertEquals(5L, doc.members["a"]?.lastSeen)
+    }
+
+    @Test
+    fun onlyTheJoinedMembersAreInside() {
+        assertEquals(listOf("a"), doc().joinedUids())
+        assertEquals(1, doc().insideCount())
+    }
+
+    @Test
+    fun everyMemberOfTheCallIsAMemberAndNobodyElse() {
+        val doc = doc()
+        assertTrue(doc.isMember("a"))
+        assertTrue(doc.isMember("c"))
+        assertFalse("somebody outside is not a member", doc.isMember("z"))
+        assertFalse("a blank id is nobody", doc.isMember(""))
+    }
+
+    @Test
+    fun anOldDocumentWithNoMemberFieldsStillKnowsItsTwoSides() {
+        val old = CallDoc.from(mapOf("status" to "accepted", "callerUid" to "a", "calleeUid" to "b", "calleeName" to "صديق"))
+        assertTrue(old.isMember("a"))
+        assertTrue(old.isMember("b"))
+        assertEquals("with no member fields the two sides are the call", 1, old.insideCount())
+        assertEquals("the name comes from the side, not a member field", "صديق", old.nameOf("b"))
+        assertEquals("no field yet reads as still ringing", CallMember.RINGING, old.stateOf("a"))
+    }
+
+    @Test
+    fun aMemberFieldThatIsNotAMapIsSkippedNotCrashed() {
+        val doc = CallDoc.from(mapOf("status" to "accepted", "m_a" to "joined", "m_" to mapOf("state" to "joined")))
+        assertEquals("a field that is not a map is skipped", 0, doc.members.size)
     }
 }
