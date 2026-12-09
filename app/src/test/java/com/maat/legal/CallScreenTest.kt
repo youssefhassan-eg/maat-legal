@@ -146,6 +146,67 @@ class CallScreenTest {
         assertTrue("nothing left to answer", !exists("call_accept"))
         assertTrue("nothing left to decline", !exists("call_decline"))
         assertTrue("the screen can be closed", exists("call_close"))
+        // زرار واحد بعد ما المكالمة بدأت، واسمه بيقول إنه بيقفل المكالمة مش الشاشة بس.
+        // One control once the call started, named for ending the call, not just closing the screen.
+        assertEquals(
+            a.getString(R.string.call_end) + ". " + a.getString(R.string.call_end_hint),
+            said("call_close")
+        )
+    }
+
+    @Test
+    fun closingAfterTheAnswerEndsTheCallForBothSides() {
+        var seenId: String? = null
+        var seenFields: Map<String, Any>? = null
+        CallDocs.writeOverride = { callId, fields, done ->
+            seenId = callId
+            seenFields = fields
+            done(Result.success(Unit))
+        }
+        try {
+            val a = open()
+            a.uidOverride = "me-1"
+            a.answerOverride = { Result.success(Unit) }
+            a.actions.onAccept()
+            await("the call was accepted") { a.uiState.state == CallState.ACCEPTED }
+
+            a.actions.onClose()
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+
+            assertEquals("the end goes to this very call", "call-1", seenId)
+            assertEquals("ended, so the other screen closes too", "ended", seenFields?.get("status"))
+            assertEquals("under the account that ended it", "me-1", seenFields?.get("endedBy"))
+            assertEquals(
+                "the three fields the rules allow and nothing else",
+                setOf("status", "endedBy", "endedAt"),
+                seenFields?.keys
+            )
+            assertTrue("the screen is gone once the call ended", a.isFinishing)
+        } finally {
+            CallDocs.writeOverride = null
+        }
+    }
+
+    @Test
+    fun anEndThatDidNotArriveKeepsTheScreenOpenAndSaysSo() {
+        CallDocs.writeOverride = { _, _, done -> done(Result.failure(CallFailure("end_failed", ""))) }
+        try {
+            val a = open()
+            a.uidOverride = "me-1"
+            a.answerOverride = { Result.success(Unit) }
+            a.actions.onAccept()
+            await("the call was accepted") { a.uiState.state == CallState.ACCEPTED }
+
+            a.actions.onClose()
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            compose.waitForIdle()
+
+            assertEquals(a.getString(R.string.call_end_failed), textOf("call_note"))
+            assertTrue("the screen stays open so it can be tried again", !a.isFinishing)
+            assertTrue("the end button is still there", exists("call_close"))
+        } finally {
+            CallDocs.writeOverride = null
+        }
     }
 
     @Test

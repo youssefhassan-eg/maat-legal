@@ -56,6 +56,10 @@ class CallUiState(
     val declineHint: String,
     val closeLabel: String,
     val closeHint: String,
+    /** اسم زرار القفل بعد ما المكالمة تبدأ: القفل هنا بيقفل المكالمة نفسها للطرفين. */
+    /** The close button's name once the call has started: closing here ends the call for both sides. */
+    val endLabel: String,
+    val endHint: String,
     /** الشاشة دي للمتصل: بترن على حد، فمفيش رد ولا رفض، والقفل بس. */
     /** This screen is the caller's side: it rings somebody, so there is no answer or decline, only close. */
     val outgoing: Boolean = false
@@ -149,8 +153,18 @@ fun CallScreen(state: CallUiState, actions: CallActions) {
         if (!state.outgoing && CallTransitions.canDecline(state.state)) {
             CallButton(state.declineLabel, state.declineHint, "call_decline", filled = false, onClick = actions::onDecline)
         }
-        if (state.outgoing || CallTransitions.isFinished(state.state) || state.state == CallState.ACCEPTED) {
-            CallButton(state.closeLabel, state.closeHint, "call_close", filled = false, onClick = actions::onClose)
+        // بعد ما المكالمة تبدأ مفيش رفض: زرار واحد بس اسمه «اقفل المكالمة»، وده اللي بيقفلها للطرفين.
+        // Once the call has started there is no decline: one button named "end the call", and it ends
+        // it for both sides.
+        val started = state.state == CallState.ACCEPTED
+        if (state.outgoing || CallTransitions.isFinished(state.state) || started) {
+            CallButton(
+                if (started) state.endLabel else state.closeLabel,
+                if (started) state.endHint else state.closeHint,
+                "call_close",
+                filled = false,
+                onClick = actions::onClose
+            )
         }
     }
 }

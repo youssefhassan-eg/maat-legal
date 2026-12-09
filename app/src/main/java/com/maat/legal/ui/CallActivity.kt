@@ -5,7 +5,6 @@ import android.os.Build
 import android.os.Bundle
 import com.google.firebase.auth.FirebaseAuth
 import com.maat.legal.R
-import com.maat.legal.calls.CallAction
 import com.maat.legal.calls.CallApi
 import com.maat.legal.calls.CallDoc
 import com.maat.legal.calls.CallDocs
@@ -87,6 +86,8 @@ class CallActivity : BaseActivity() {
             declineHint = getString(R.string.call_decline_hint),
             closeLabel = getString(R.string.call_close),
             closeHint = getString(R.string.call_close_hint),
+            endLabel = getString(R.string.call_end),
+            endHint = getString(R.string.call_end_hint),
             outgoing = outgoing
         )
         actions = Actions()
@@ -178,32 +179,27 @@ class CallActivity : BaseActivity() {
     }
 
     /**
-     * رفض أو قفل. الرفض وهو بترن بيتكتب في مستند المكالمة، فالمتصل بيسيبه يرن على الفاضي ويقفل
-     * شاشته ويسمع إن اللي بيرن عليه رفض. والقفل بعد ما المكالمة بدأت مابيتكتبش، لأن الـWorker هو
-     * اللي بيقفل المستند في الحالة دي.
+     * رفض المكالمة وهي بترن: بيتكتب في مستند المكالمة، فالمتصل بيسيب الرنين ويقفل شاشته ويسمع إن اللي
+     * كان بيرن عليه رفض. وبعد ما المكالمة تبدأ مفيش رفض خالص، اللي فاضل هو [close] اللي بيقفل المكالمة.
      *
-     * Decline or close. A decline while it rings is written into the call document, so the caller
-     * stops ringing, closes the screen and hears that the other side declined. Closing a call that
-     * already started is not written here, because the Worker closes the document in that case.
+     * Declines the call while it rings: it is written into the call document, so the caller stops
+     * ringing, closes the screen and hears that the other side declined. Once the call has started
+     * there is no decline at all, what is left is [close], which ends the call.
      */
     internal fun decline() {
         if (!CallTransitions.canDecline(uiState.state)) {
-            finish()
+            // مش بترن: بعد القبول الفعل المتاح هو قفل المكالمة، وأي حالة تانية مالهاش فعل هنا.
+            // Not ringing: after acceptance the action left is ending the call, and any other state has
+            // no action here.
+            if (uiState.state == CallState.ACCEPTED) close() else finish()
             return
         }
-        val wasRinging = uiState.state == CallState.RINGING
         val call = invite
-        val next = CallTransitions.next(uiState.state, CallAction.DECLINE) ?: CallState.DECLINED
-        uiState.state = next
-        // الرفض قبل الرد حاجة، وقفل مكالمة بدأت حاجة تانية: القارئ بيسمع اللي حصل فعلًا.
-        // Declining before answering is one thing, closing a call that started is another: the
-        // reader hears what actually happened.
-        uiState.status = getString(
-            if (next == CallState.ENDED) R.string.call_status_ended else R.string.call_status_declined
-        )
+        uiState.state = CallState.DECLINED
+        uiState.status = getString(R.string.call_status_declined)
         uiState.note = ""
         CallNotifications.cancel(this)
-        if (wasRinging && call != null) {
+        if (call != null) {
             CallDocs.decline(call.callId, currentUid()) { result ->
                 if (result.isFailure) {
                     AppExecutors.main {
@@ -337,15 +333,35 @@ class CallActivity : BaseActivity() {
 
     /**
      * القفل: المتصل اللي بيقفل وهو بترن بيقفل المكالمة على السيرفر كمان، وإلا المستقبل يفضل يرن
-     * لحد ما وقت المكالمة يخلص وهو مش عارف إن المتصل غيّر رأيه.
+     * لحد ما وقت المكالمة يخلص وهو مش عارف إن المتصل غيّر رأيه. ومكالمة بدأت بيتقفل فيها المكالمة
+     * نفسها للطرفين، فشاشة الطرف التاني بتقفل كمان. ولو القفل مابوصلش الشاشة بتفضل مفتوحة وتقولها.
      *
      * Close: a caller who closes while it rings ends the call on the server too, or the callee keeps
-     * ringing until the call's time runs out without knowing the caller changed their mind.
+     * ringing until the call's time runs out without knowing the caller changed their mind. A call that
+     * started is ended for both sides, so the other screen closes too. When the end does not arrive the
+     * screen stays open and says so.
      */
     internal fun close() {
+        val call = invite
+        if (uiState.state == CallState.ACCEPTED && call != null) {
+            CallDocs.end(call.callId, currentUid()) { result ->
+                AppExecutors.main {
+                    if (isFinishing || isDestroyed) return@main
+                    if (result.isFailure) {
+                        // القفل مابوصلش: بنقفلش الشاشة والطرف التاني لسه فاكر إن المكالمة شغالة.
+                        // The end did not arrive: the screen does not close while the other side still
+                        // thinks the call is on.
+                        uiState.note = getString(R.string.call_end_failed)
+                    } else {
+                        finish()
+                    }
+                }
+            }
+            return
+        }
         if (outgoing && uiState.state == CallState.RINGING) {
-            val call = invite
-            if (call != null) CallDocs.end(call.callId, currentUid()) { }
+            val ringing = invite
+            if (ringing != null) CallDocs.end(ringing.callId, currentUid()) { }
         }
         finish()
     }
