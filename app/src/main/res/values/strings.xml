@@ -1240,6 +1240,10 @@
     <string name="call_add_failed">مقدرتش أضيف %1$s (%2$s)</string>
     <string name="call_add_unreachable">%1$s مش متاح دلوقتي.</string>
     <string name="call_add_busy">%1$s في مكالمة تانية.</string>
+    <string name="call_group_title">مكالمة جماعية</string>
+    <string name="call_incoming_group_title">مكالمة جماعية جاية</string>
+    <string name="call_group_from">مكالمة جماعية من %1$s، ومعاكم %2$s</string>
+    <string name="call_in_call">في المكالمة: %1$s</string>
 
     <!-- المكالمة الصادرة من قسم التواصل: الزرار، والبداية، والأخطاء. / The outgoing call from contacts: the button, the start, the errors. -->
     <string name="contacts_call">اتصل</string>

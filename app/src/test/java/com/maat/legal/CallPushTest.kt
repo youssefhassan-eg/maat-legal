@@ -69,6 +69,43 @@ class CallPushTest {
     }
 
     @Test
+    fun aGroupAddIsReadAsAGroupWithWhoIsAlreadyThere() {
+        val ctx = context()
+        val data = callData() + mapOf("group" to "true", "count" to "3", "withName" to "منى")
+        val invite = CallInvite.fromData(data)!!
+        assertTrue("it is a group call", invite.group)
+        assertEquals("three in the call", 3, invite.count)
+        assertEquals("and who was already inside", "منى", invite.withName)
+        assertEquals(
+            ctx.getString(
+                R.string.call_group_from,
+                "أ. أحمد · " + ctx.getString(R.string.call_role_teacher),
+                "منى"
+            ),
+            CallPush.line(ctx, invite)
+        )
+    }
+
+    @Test
+    fun aGroupAddWithNobodyNamedStillReadsAsSomebody() {
+        val ctx = context()
+        val invite = CallInvite.fromData(callData() + mapOf("group" to "true", "count" to "3"))!!
+        assertTrue(CallPush.line(ctx, invite).contains(ctx.getString(R.string.call_someone)))
+    }
+
+    @Test
+    fun theIntentCarriesTheGroupToTheScreen() {
+        val ctx = context()
+        val invite = CallInvite.fromData(
+            callData() + mapOf("group" to "true", "count" to "3", "withName" to "منى")
+        )!!
+        val open = CallNotifications.intentFor(ctx, invite, null)
+        assertTrue(open.getBooleanExtra(CallNotifications.EXTRA_GROUP, false))
+        assertEquals(3, open.getIntExtra(CallNotifications.EXTRA_COUNT, 0))
+        assertEquals("منى", open.getStringExtra(CallNotifications.EXTRA_WITH_NAME))
+    }
+
+    @Test
     fun theIntentCarriesTheWholeCallToTheScreen() {
         val ctx = context()
         val invite = CallInvite.fromData(callData())!!
