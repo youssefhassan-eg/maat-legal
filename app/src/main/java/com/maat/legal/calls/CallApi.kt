@@ -67,16 +67,35 @@ object CallApi {
         return try {
             sendStart(AssistantClient.endpoint() + "/call/start", token, calleeUid)
         } catch (e: Exception) {
-            Result.failure(e)
+            Result.failure(classify(e))
         }
     }
 
     /**
-     * بيبدأ مكالمة بالحساب الحالي: بيجيب توكن الحساب وبعدين بينادي [start]. بيرجع على نفس الخيط
-     * اللي بيتنده منه.
+     * أي استثناء من الشبكة بيتحوّل لكود قصير مميّز، فالمستخدم مايسمعش «مفيش إنترنت» على عطل مش
+     * إنترنت. الـCallFailure بيعدّي زي ما هو.
      *
-     * Starts a call with the current account: takes the account's token and then calls [start]. It
-     * comes back on the thread it was called from.
+     * Any network exception becomes a short distinct code, so the user never hears "no internet"
+     * for a fault that is not the internet. A CallFailure passes through as it is.
+     */
+    fun classify(error: Throwable): CallFailure = when (error) {
+        is CallFailure -> error
+        is android.os.NetworkOnMainThreadException -> CallFailure("net_main", "")
+        is java.net.UnknownHostException -> CallFailure("net_dns", "")
+        is java.net.SocketTimeoutException -> CallFailure("net_timeout", "")
+        is java.net.ConnectException -> CallFailure("net_connect", "")
+        is javax.net.ssl.SSLException -> CallFailure("net_ssl", "")
+        is java.io.IOException -> CallFailure("net_io", "")
+        else -> CallFailure("err_" + (error.javaClass.simpleName.ifBlank { "unknown" }).take(24), "")
+    }
+
+    /**
+     * بيبدأ مكالمة بالحساب الحالي: بيجيب توكن الحساب وبعدين بينادي [start] على خيط الشبكة. النتيجة
+     * بترجع على خيط الشبكة، فاللي بيستلمها يرجّعها للخيط الرئيسي لو هيلمس الشاشة.
+     *
+     * Starts a call with the current account: takes the account's token and then calls [start] on
+     * the network thread. The result comes back on that thread, so a receiver that touches the
+     * screen moves it to the main thread.
      */
     fun startWithAccount(calleeUid: String, done: (Result<CallStart>) -> Unit) {
         startOverride?.let { done(it(calleeUid)); return }
@@ -95,7 +114,9 @@ object CallApi {
                 if (token.isNullOrBlank()) {
                     done(Result.failure(CallFailure("no_token", "")))
                 } else {
-                    done(start(token, calleeUid))
+                    // الشبكة مابتتعملش على الخيط الرئيسي: الـlistener ده بيتنده عليه.
+                    // The network is never touched on the main thread, which is where this listener runs.
+                    com.maat.legal.util.AppExecutors.networkIO.execute { done(start(token, calleeUid)) }
                 }
             }
         } catch (e: Throwable) {
