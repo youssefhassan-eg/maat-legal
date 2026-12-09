@@ -971,19 +971,20 @@ class CallScreenTest {
         CallDocs.watchOverride = { _, onChange -> pushes.add(onChange) }
         try {
             answered()
-            // الطرف التاني في المكالمة: نغمة دخول.
-            // The other side is in the call: the join tone.
+            // الطرف التاني اللي المكالمة اتبنت عليه: مفيش نغمة ومفيش سطر، «الصوت وصل» بيقول كده.
+            // The other side the call was built on: no tone and no line, "the audio is up" says it.
             pushes.forEach { it(callDoc("me-1" to "joined", "uid-9" to "joined")) }
             org.robolectric.shadows.ShadowLooper.idleMainLooper()
             compose.waitForIdle()
-            assertEquals("the join tone plays", listOf(R.raw.maat_join), tones)
+            assertTrue("the first one in makes no tone", tones.isEmpty())
+            assertTrue("and no line either", textOf("call_note").isEmpty())
 
             pushes.forEach { it(callDoc("me-1" to "joined", "uid-9" to "joined", "u3" to "joined")) }
             org.robolectric.shadows.ShadowLooper.idleMainLooper()
             compose.waitForIdle()
             assertEquals(
-                "and the same tone when a third person comes in",
-                listOf(R.raw.maat_join, R.raw.maat_join),
+                "and the tone comes with the second one in",
+                listOf(R.raw.maat_join),
                 tones
             )
 
@@ -992,7 +993,7 @@ class CallScreenTest {
             compose.waitForIdle()
             assertEquals(
                 "and the leave tone is a different one",
-                listOf(R.raw.maat_join, R.raw.maat_join, R.raw.maat_leave),
+                listOf(R.raw.maat_join, R.raw.maat_leave),
                 tones
             )
         } finally {

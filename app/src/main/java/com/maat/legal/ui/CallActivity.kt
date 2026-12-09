@@ -872,14 +872,25 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
     override fun onVoiceFailed(code: String) = audioFailed(code)
 
     /**
-     * واحد تاني دخل المكالمة: بيتقال باسمه.
-     * Somebody else came into the call: said by name.
+     * واحد تاني دخل المكالمة: بيتقال باسمه، لكن من تاني واحد وطالع.
+     *
+     * أول واحد بيدخل هو الطرف التاني اللي المكالمة اتبنت عليه، و«الصوت وصل» بيقول كده أصلاً، فمفيش
+     * نغمة ولا سطر عشان مايبقاش فيه تنبيهين على نفس الحاجة. من تاني واحد وطالع — يعني في المكالمة
+     * الجماعية — النغمة والسطر بيشتغلوا مع بعض.
+     *
+     * Somebody else came into the call: said by name, but from the second one onwards. The first one in
+     * is the other side the call was built on and "the audio is up" already says so, so there is no tone
+     * and no line, instead of two notices for the same thing. From the second one onwards, which means
+     * a group call, the tone and the line both play.
      */
     override fun onPeerJoined(name: String) {
         if (isFinishing || isDestroyed) return
         if (uiState.state != CallState.ACCEPTED) return
-        CallSounds.playJoin(this)
-        sayBriefly(getString(R.string.call_joined, name.ifBlank { getString(R.string.call_someone) }))
+        val inside = runtime?.othersInside.orEmpty().size
+        if (inside >= 2) {
+            CallSounds.playJoin(this)
+            sayBriefly(getString(R.string.call_joined, name.ifBlank { getString(R.string.call_someone) }))
+        }
         refreshGroup()
     }
 
