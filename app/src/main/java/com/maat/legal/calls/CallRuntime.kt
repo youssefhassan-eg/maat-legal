@@ -26,8 +26,10 @@ class CallRuntime private constructor(
     private val app: Context,
     val callId: String,
     val outgoing: Boolean,
-    val peerName: String
-) : CallVoice.Callback {
+    val peerName: String,
+    /** معرّف الطرف التاني في مكالمة الاتنين. التالت بييجي من المستند. / The other side's id in a two-person call; the third comes from the document. */
+    val peerUid: String
+) {
 
     /** اللي الشاشة بتسمعه من المكالمة. الشاشة اختيارية: المكالمة شغالة من غيرها. */
     /** What the screen hears from the call. The screen is optional: the call runs without it. */
@@ -39,6 +41,18 @@ class CallRuntime private constructor(
         fun onCallDeclined(by: String)
         fun onCallEnded()
         fun onMicSilenced(silenced: Boolean)
+
+        /** واحد تاني دخل المكالمة، باسمه. / Somebody else came into the call, by name. */
+        fun onPeerJoined(name: String) {}
+
+        /** واحد تاني خرج منها، باسمه. / Somebody else left it, by name. */
+        fun onPeerLeft(name: String) {}
+
+        /** leg واحد وقع ولسه ممكن يرجع. / One leg dropped and can still come back. */
+        fun onPeerFailed(name: String) {}
+
+        /** زرار «ارجع للمكالمة» يتعرض أو يتشال. / The "back to the call" button shows or goes. */
+        fun onCanRejoin(can: Boolean) {}
     }
 
     var listener: Listener? = null
@@ -65,7 +79,18 @@ class CallRuntime private constructor(
     var declinedBy: String = ""
         private set
 
-    private var voice: CallVoice? = null
+    /** الlegs: واحد لكل واحد تاني في المكالمة، بمفتاح معرّفه. / The legs: one per other person, keyed by their id. */
+    private val legs = LinkedHashMap<String, CallVoice>()
+    private val legWatches = LinkedHashMap<String, com.google.firebase.firestore.ListenerRegistration?>()
+
+    /** اللي الleg بتاعه وقع ولسه في المكالمة: دول اللي زرار «ارجع للمكالمة» بيشتغل عليهم. */
+    /** Whoever's leg dropped while they are still in the call: the "back to the call" button is for them. */
+    private val failedPeers = LinkedHashSet<String>()
+
+    /** وضع الصوت واحد لكل الlegs: مايك واحد وسماعة واحدة. / One audio mode for all legs: one mic, one speaker. */
+    private var router: AudioRouter? = null
+    private var relay: TurnConfig? = null
+    private var started = false
     private var watch: com.google.firebase.firestore.ListenerRegistration? = null
     private var lastDoc: CallDoc? = null
     private var mutedState = false
@@ -104,17 +129,23 @@ class CallRuntime private constructor(
      * once so a second connection is never built.
      */
     fun start(relay: TurnConfig?) {
-        if (stopped || voice != null) return
-        val engine: VoiceEngine = try {
-            voiceFactory?.invoke() ?: WebRtcVoice(app)
-        } catch (e: Throwable) {
-            fail("voice_init")
-            return
+        if (stopped || started) return
+        started = true
+        this.relay = relay
+        if (router == null) router = AudioRouter(app)
+        // الleg الأول بيتفتح على طول لو معروف مين الطرف التاني، والباقي بيجي مع المستند.
+        // The first leg opens at once when the other side is known, and the rest come with the document.
+        val doc = lastDoc
+        if (doc != null) {
+            syncLegs(doc)
+        } else if (peerUid.isNotBlank()) {
+            openLeg(peerUid)
         }
-        val built = CallVoice(callId, uid, outgoing, engine, AudioRouter(app), this)
-        voice = built
-        built.start(relay)
-        lastDoc?.let { built.onDoc(it) }
+        // مفيش leg لسه (مش عارفين الطرف التاني): الصوت بيستنى المستند، وأول ما يجي بيتفتح الleg.
+        // No leg yet (the other side is unknown): the voice waits for the document, and the leg opens
+        // the moment it arrives.
+        handler.removeCallbacks(heartbeat)
+        handler.postDelayed(heartbeat, HEARTBEAT_MS)
         // الخدمة هي اللي بتخلّي العملية عايشة بعد ما الشاشة تتقفل، والحارس بيقول لو أندرويد سكّت المايك.
         // The service is what keeps the process alive once the screen closes, and the guard says if
         // Android silenced the microphone.
@@ -133,20 +164,25 @@ class CallRuntime private constructor(
         guard?.start()
     }
 
-    /** المكالمة قبلت: مؤقت انتظار الصوت بيبدأ من هنا. / The call was accepted: the audio watchdog starts here. */
+    /** المكالمة قبلت: مؤقت انتظار الصوت بيبدأ من هنا، وأي leg جديد بيتفتح. */
+    /** The call was accepted: the audio watchdog starts here, and any new leg opens. */
     fun markAccepted() {
         if (acceptedAt == 0L) acceptedAt = SystemClock.elapsedRealtime()
         accepted = true
         handler.removeCallbacks(ringTimeout)
+        lastDoc?.let { syncLegs(it) }
         armWatchdog()
     }
 
     /** كتم المايك أو فكّه، وبيرجع الحالة الجديدة. / Mutes or unmutes; returns the new state. */
     fun setMuted(value: Boolean): Boolean {
         mutedState = value
-        try {
-            voice?.setMuted(value)
-        } catch (e: Throwable) {
+        // الكتم واحد للمايك، فبيتطبّق على كل الlegs. / Muting is the microphone's, so it reaches every leg.
+        for (leg in legs.values.toList()) {
+            try {
+                leg.setMuted(value)
+            } catch (e: Throwable) {
+            }
         }
         return mutedState
     }
@@ -154,7 +190,7 @@ class CallRuntime private constructor(
     /** السماعة الخارجية، وبيرجع الحالة الجديدة. / The loudspeaker; returns the new state. */
     fun setSpeaker(on: Boolean): Boolean {
         val applied = try {
-            voice?.setSpeaker(on) ?: false
+            legs.values.firstOrNull()?.setSpeaker(on) ?: false
         } catch (e: Throwable) {
             false
         }
@@ -162,13 +198,45 @@ class CallRuntime private constructor(
         return applied
     }
 
+    /** الleg بتاعه وقع ولسه في المكالمة؟ / Did their leg drop while they are still in the call? */
+    val canRejoin: Boolean get() = failedPeers.isNotEmpty()
+
+    /**
+     * بيرجع يفتح الlegs اللي وقعت، من غير ما يبدأ مكالمة جديدة: اللي فشل بيقفل ويحاول تاني بنفس
+     * المستند، واللي نجح ما بيتلمسش.
+     *
+     * Reopens the legs that dropped, without starting a new call: a failed leg is closed and tried
+     * again on the same document, and a working one is left alone.
+     */
+    fun rejoin() {
+        if (stopped) return
+        val peers = ArrayList(failedPeers)
+        failedPeers.clear()
+        for (peer in peers) {
+            closeLeg(peer)
+            openLeg(peer)
+        }
+        listener?.onCanRejoin(false)
+    }
+
     /** آخر حالة وصلت من المستند. / The last document state that arrived. */
     fun onDoc(doc: CallDoc) {
         if (stopped) return
+        val before = lastDoc
         lastDoc = doc
-        try {
-            voice?.onDoc(doc)
-        } catch (e: Throwable) {
+        syncLegs(doc)
+        for (leg in legs.values.toList()) {
+            try {
+                leg.onDoc(doc)
+            } catch (e: Throwable) {
+            }
+        }
+        // واحد دخل: بيتقال باسمه مرة واحدة، مش مع كل تحديث للمستند.
+        // Somebody came in: it is said once, by name, not on every document update.
+        for (member in doc.participants) {
+            if (member == uid) continue
+            if (before != null && before.stateOf(member) == CallMember.JOINED) continue
+            if (doc.stateOf(member) == CallMember.JOINED) listener?.onPeerJoined(doc.nameOf(member))
         }
         when (doc.status) {
             CallDoc.ACCEPTED -> {
@@ -243,17 +311,22 @@ class CallRuntime private constructor(
         } catch (e: Throwable) {
         }
         watch = null
-        try {
-            voice?.stop()
-        } catch (e: Throwable) {
-        }
-        voice = null
+        handler.removeCallbacks(heartbeat)
+        for (peer in ArrayList(legs.keys)) closeLeg(peer)
+        router = null
+        failedPeers.clear()
         if (writeEnd && uid.isNotBlank()) {
             val doc = lastDoc
             val live = doc == null || doc.status == CallDoc.RINGING || doc.status == CallDoc.ACCEPTED
             if (live) {
                 CallDocs.end(callId, uid) { }
             }
+        } else if (uid.isNotBlank()) {
+            // خرج من غير ما يقفل المكالمة على الباقيين: حقل العضو بيقول إنه خرج، والباقي بيكمل.
+            // Left without ending the call for the others: the member field says so, and the rest carry on.
+            val doc = lastDoc
+            val live = doc == null || doc.status == CallDoc.RINGING || doc.status == CallDoc.ACCEPTED
+            if (live) CallDocs.mark(callId, uid, CallMember.LEFT) { }
         }
         CallService.endRequest = null
         CallService.stop(app)
@@ -263,22 +336,164 @@ class CallRuntime private constructor(
         if (CallRuntime.current === this) CallRuntime.current = null
     }
 
-    // ---- من المحرك / from the engine ----
+    // ---- الlegs / the legs ----
 
-    override fun connected() {
+    /**
+     * بيفتح leg لواحد تاني في المكالمة: محركه هو، ومستنده هو، وسماعه هو. اللي معرّفه أصغر هو اللي
+     * بيعمل العرض، عشان الاتنين ما يعملوش عرض في نفس الوقت.
+     *
+     * Opens a leg to somebody else in the call: their own engine, their own document, their own
+     * listener. The smaller id makes the offer, so the two never offer at once.
+     */
+    private fun openLeg(peer: String) {
+        // من غير معرّف حساب مفيش كتابة في الleg، بس الصوت بيتفتح عشان الشاشة ما تفضلش مستنية من غير
+        // سبب. في التطبيق الحقيقي الحساب موجود دايمًا قبل أي مكالمة.
+        // With no account id there is no writing into the leg, but the voice still opens so the screen
+        // is not left waiting for no reason. In the real app the account is always there first.
+        if (stopped || peer.isBlank() || peer == uid) return
+        if (legs.containsKey(peer)) return
+        val shared = router ?: AudioRouter(app).also { router = it }
+        val engine: VoiceEngine = try {
+            voiceFactory?.invoke() ?: WebRtcVoice(app)
+        } catch (e: Throwable) {
+            fail("voice_init")
+            return
+        }
+        val doc = lastDoc
+        val legacy = doc == null || doc.participants.size <= 2
+        val built = CallVoice(
+            callId = callId,
+            peerUid = peer,
+            uid = uid,
+            asCaller = uid < peer,
+            engine = engine,
+            router = shared,
+            callback = object : CallVoice.Callback {
+                override fun connected() = onLegConnected(peer)
+                override fun weak() = onLegWeak()
+                override fun failed(code: String) = onLegFailed(peer, code)
+            },
+            legacy = legacy
+        )
+        legs[peer] = built
+        legWatches[peer] = CallDocs.watchLeg(callId, built.pairId) { leg ->
+            if (leg != null) com.maat.legal.util.AppExecutors.main { built.onLeg(leg) }
+        }
+        built.start(relay)
+        doc?.let { built.onDoc(it) }
+    }
+
+    /** بيقفل leg واحد: محركه وسماعه، من غير ما يمس الباقيين. / Closes one leg: its engine and listener, touching no other. */
+    private fun closeLeg(peer: String) {
+        val leg = legs.remove(peer) ?: return
+        try {
+            legWatches.remove(peer)?.remove()
+        } catch (e: Throwable) {
+        }
+        try {
+            leg.stop()
+        } catch (e: Throwable) {
+        }
+    }
+
+    /**
+     * بيطابق الlegs مع المستند: كل واحد لسه في المكالمة له leg، وكل واحد خرج leg بتاعه بيتقفل.
+     * اللي لسه بيترن عليه ليه leg كمان، عشان عرضه يبقى جاهز أول ما يرد.
+     *
+     * Matches the legs to the document: everyone still in the call has a leg, and everyone who left
+     * has theirs closed. Somebody still being rung has a leg too, so their offer is ready the moment
+     * they answer.
+     */
+    private fun syncLegs(doc: CallDoc) {
+        if (stopped || uid.isBlank()) return
+        val wanted = LinkedHashSet<String>()
+        for (member in doc.participants) {
+            if (member == uid) continue
+            if (doc.stateOf(member) == CallMember.LEFT) continue
+            wanted.add(member)
+        }
+        // مستند من نسخة قديمة من غير قايمة أعضاء: الطرف التاني اللي إحنا عارفينه هو المكالمة كلها،
+        // والleg بتاعه ما يتقفلش عشان قايمة فاضية.
+        // A document from an old build with no participant list: the other side we already know is the
+        // whole call, and their leg is not closed over an empty list.
+        if (wanted.isEmpty() && peerUid.isNotBlank() && doc.participants.isEmpty()) wanted.add(peerUid)
+        for (peer in wanted) openLeg(peer)
+        for (peer in ArrayList(legs.keys)) {
+            if (!wanted.contains(peer)) closeLeg(peer)
+        }
+    }
+
+    /** نبضة كل ٢٥ ثانية، واللي ما نبضش ٩٠ ثانية بيتعامل كإنه خرج. / A beat every 25 seconds; silent for 90 means gone. */
+    private val heartbeat = object : Runnable {
+        override fun run() {
+            if (stopped) return
+            if (uid.isNotBlank()) CallDocs.mark(callId, uid, CallMember.JOINED) { }
+            val doc = lastDoc
+            if (doc != null) {
+                val now = System.currentTimeMillis()
+                for (member in doc.participants) {
+                    if (member == uid) continue
+                    if (doc.stateOf(member) != CallMember.JOINED) continue
+                    val lastSeen = doc.members[member]?.lastSeen ?: 0L
+                    // وقت النبضة بييجي من السيرفر، والجهاز اللي بيحسب هنا ساعته. الفرق بين الساعتين
+                    // بسيط، والحد ٩٠ ثانية أوسع من أي فرق معقول.
+                    // The heartbeat time comes from the server and this device uses its own clock. The
+                    // gap between two clocks is small, and 90 seconds is wider than any sane gap.
+                    if (lastSeen > 0L && now - lastSeen > DEAD_MS) {
+                        closeLeg(member)
+                        failedPeers.remove(member)
+                        listener?.onPeerLeft(doc.nameOf(member))
+                    }
+                }
+            }
+            handler.postDelayed(this, HEARTBEAT_MS)
+        }
+    }
+
+    private fun onLegConnected(peer: String) {
         if (stopped) return
         handler.removeCallbacks(watchdog)
-        connected = true
-        if (acceptedAt == 0L) acceptedAt = SystemClock.elapsedRealtime()
-        ringer.stop()
+        failedPeers.remove(peer)
+        listener?.onCanRejoin(failedPeers.isNotEmpty())
+        if (!connected) {
+            connected = true
+            if (acceptedAt == 0L) acceptedAt = SystemClock.elapsedRealtime()
+            ringer.stop()
+        }
         listener?.onVoiceConnected()
     }
 
-    override fun weak() {
+    private fun onLegWeak() {
         if (!stopped) listener?.onVoiceWeak()
     }
 
-    override fun failed(code: String) = fail(code)
+    /**
+     * leg وقع: بيتقفل ويتشال، والطرف التاني لو لسه في المكالمة بيتقال اسمه ويتعرض زرار الرجوع. مش
+     * بنحاول لوحدنا: مفيش إعادة اتصال تلقائية في النسخة دي.
+     *
+     * A leg dropped: it is closed and removed, and if the other side is still in the call their name is
+     * said and the way back is offered. Nothing retries on its own: there is no auto-reconnect here.
+     */
+    private fun onLegFailed(peer: String, code: String) {
+        if (stopped) return
+        closeLeg(peer)
+        val doc = lastDoc
+        val stillThere = doc == null || (doc.isMember(peer) && doc.stateOf(peer) != CallMember.LEFT)
+        if (stillThere) {
+            failedPeers.add(peer)
+            listener?.onPeerFailed(doc?.nameOf(peer).orEmpty())
+            listener?.onCanRejoin(true)
+        }
+        val screen = listener
+        if (screen == null) {
+            // مفيش شاشة والشاشة اتخبّت: المكالمة بتتقفل في المستند وبتتوقف، زي الأول بالحرف.
+            // No screen because it was hidden: the call is ended in the document and stopped, exactly
+            // as before.
+            stop(true)
+        } else {
+            screen.onVoiceFailed(code)
+        }
+    }
 
     // ---- جوه / inside ----
 
@@ -358,9 +573,15 @@ class CallRuntime private constructor(
         private const val RING_TIMEOUT_MS = 95_000L
 
         /** بتبدأ مكالمة جديدة. / Begins a new call. */
-        fun begin(context: Context, callId: String, outgoing: Boolean, peerName: String): CallRuntime {
+        fun begin(
+            context: Context,
+            callId: String,
+            outgoing: Boolean,
+            peerName: String,
+            peerUid: String = ""
+        ): CallRuntime {
             current?.stop(true)
-            val created = CallRuntime(context.applicationContext, callId, outgoing, peerName)
+            val created = CallRuntime(context.applicationContext, callId, outgoing, peerName, peerUid.trim())
             current = created
             created.startWatching()
             created.armRingTimeout()
@@ -396,6 +617,12 @@ class CallRuntime private constructor(
                 CallLog.forget(context)
             }
         }
+
+        /** نبضة العضو كل ٢٥ ثانية. / A member's heartbeat every 25 seconds. */
+        private const val HEARTBEAT_MS = 25_000L
+
+        /** عضو ما نبضش المدة دي معناه خرج. / A member silent this long has left. */
+        private const val DEAD_MS = 90_000L
 
         /** أقل عمر لمكالمة تتحسب سايبة. / The youngest age for a call to count as left behind. */
         private const val STALE_AFTER_MS = 2L * 60L * 1000L

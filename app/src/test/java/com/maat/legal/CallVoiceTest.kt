@@ -7,6 +7,7 @@ import com.maat.legal.calls.CallDoc
 import com.maat.legal.calls.CallDocs
 import com.maat.legal.calls.CallFailure
 import com.maat.legal.calls.CallVoice
+import com.maat.legal.calls.LegDoc
 import com.maat.legal.calls.SignalCandidate
 import com.maat.legal.calls.TurnConfig
 import org.json.JSONObject
@@ -23,14 +24,16 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * صوت المكالمة من غير WebRTC: قراءة خادم الترحيل، وشكل المرشحين، وإن كل كتابة في المستند بتلتزم
- * بالحقول والحدود اللي قواعد فايرستور المنشورة بتقبلها، وإن المتصل والمستقبل بيتبادلوا العرض والرد
- * والمرشحين بالترتيب الصح، ووضع الصوت بيرجع طبيعي أول ما المكالمة تخلص.
+ * صوت الleg من غير WebRTC: قراءة خادم الترحيل، وشكل المرشحين، وإن كل كتابة في الleg بتلتزم بالحقول
+ * والحدود اللي قواعد فايرستور المنشورة بتقبلها، وإن الطرفين بيتبادلوا العرض والرد والمرشحين بالترتيب
+ * الصح، وإن مرشحين الواحد ما بيرجعوش ليه، وإن المستند القديم بيتقري لمكالمة الاتنين بس، ووضع الصوت
+ * بيرجع طبيعي أول ما آخر leg يخرج.
  *
- * Call voice without WebRTC: reading the relay server, the shape of the candidates, every write into
- * the document keeping to the fields and limits the published Firestore rules accept, the caller and
- * the callee trading offer, answer and candidates in the right order, and the audio mode returning to
- * normal the moment the call is over.
+ * Leg voice without WebRTC: reading the relay server, the shape of the candidates, every write into
+ * the leg keeping to the fields and limits the published Firestore rules accept, the two sides trading
+ * offer, answer and candidates in the right order, nobody's own candidates coming back to them, the
+ * old document read for a two-person call only, and the audio mode returning to normal the moment the
+ * last leg leaves.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -54,7 +57,11 @@ class CallVoiceTest {
 
     private fun audio() = ctx().getSystemService(android.content.Context.AUDIO_SERVICE) as AudioManager
 
-    private fun voice(asCaller: Boolean) = CallVoice("call-1", "me-1", asCaller, engine, AudioRouter(ctx()), callback)
+    private fun voice(asCaller: Boolean) =
+        CallVoice("call-1", "u2", "me-1", asCaller, engine, AudioRouter(ctx()), callback)
+
+    private fun legacyVoice(asCaller: Boolean) =
+        CallVoice("call-1", "u2", "me-1", asCaller, engine, AudioRouter(ctx()), callback, legacy = true)
 
     @Before
     fun standIn() {
@@ -189,13 +196,13 @@ class CallVoiceTest {
         engine.listener!!.onLocalOffer("v=0")
         engine.listener!!.onLocalCandidate(SignalCandidate("0", 0, "candidate:1"))
         assertEquals("only the offer so far, the candidate waits for it", 1, writes.size)
-        assertEquals(setOf("offer", "updatedAt"), writes[0].second.keys)
-        assertEquals("call-1", writes[0].first)
+        assertEquals(setOf("uids", "offer", "createdAt", "updatedAt"), writes[0].second.keys)
+        assertEquals("the leg of the pair, not the whole call", "call-1/legs/me-1_u2", writes[0].first)
 
         holdWrites = false
         held!!.invoke(Result.success(Unit))
         assertEquals("the waiting candidate goes once the offer is written", 2, writes.size)
-        assertEquals(setOf("callerCandidates", "updatedAt"), writes[1].second.keys)
+        assertEquals(setOf("uids", "candidates", "createdAt", "updatedAt"), writes[1].second.keys)
     }
 
     @Test
@@ -221,8 +228,8 @@ class CallVoiceTest {
         engine.listener!!.onLocalOffer("v=0")
         writes.clear()
         for (i in 1..150) engine.listener!!.onLocalCandidate(SignalCandidate("0", 0, "c$i"))
-        assertEquals("at most the app's cap, under the rules' 128", SignalCandidate.MAX_SENT, writes.size)
-        assertTrue(SignalCandidate.MAX_SENT < 128)
+        assertEquals("at most one side's cap, under the rules' 128 for the whole leg", SignalCandidate.MAX_LEG_SENT, writes.size)
+        assertTrue(SignalCandidate.MAX_LEG_SENT * 2 <= 128)
         assertTrue("nothing failed for being over", events.isEmpty())
     }
 
@@ -253,7 +260,7 @@ class CallVoiceTest {
         v.start(relay)
         engine.listener!!.onLocalOffer("v=0")
         writes.clear()
-        failWhen = { it.containsKey("callerCandidates") }
+        failWhen = { it.containsKey("candidates") }
         engine.listener!!.onLocalCandidate(SignalCandidate("0", 0, "c1"))
         assertEquals("the first try and two retries", 1 + CallVoice.MAX_RETRIES, writes.size)
         assertEquals(listOf("failed:candidates_failed"), events)
@@ -265,11 +272,11 @@ class CallVoiceTest {
         v.start(relay)
         val c1 = SignalCandidate("0", 0, "c1").encode()
         val c2 = SignalCandidate("0", 0, "c2").encode()
-        v.onDoc(CallDoc("ringing", "me-1", "u2", "", "", "", offer = "v=0"))
+        v.onLeg(LegDoc(uids = listOf("me-1", "u2"), offer = "v=0"))
         assertTrue("its own offer is not an answer", engine.remoteAnswers.isEmpty())
 
-        v.onDoc(CallDoc("accepted", "me-1", "u2", "", "", "", offer = "v=0", answer = "v=0 answer", calleeCandidates = listOf(c1)))
-        v.onDoc(CallDoc("accepted", "me-1", "u2", "", "", "", offer = "v=0", answer = "v=0 answer", calleeCandidates = listOf(c1, c2)))
+        v.onLeg(LegDoc(uids = listOf("me-1", "u2"), offer = "v=0", answer = "v=0 answer", candidates = listOf("u2|" + c1)))
+        v.onLeg(LegDoc(uids = listOf("me-1", "u2"), offer = "v=0", answer = "v=0 answer", candidates = listOf("u2|" + c1, "u2|" + c2)))
         assertEquals("the answer goes in once", listOf("v=0 answer"), engine.remoteAnswers)
         assertEquals("each candidate goes in once, in order", listOf("c1", "c2"), engine.remoteCandidates.map { it.sdp })
     }
@@ -281,22 +288,27 @@ class CallVoiceTest {
         val v = voice(false)
         v.start(relay)
         assertEquals(false, engine.asCaller)
-        v.onDoc(CallDoc("accepted", "u1", "me-1", "", "", "", offer = "v=0 offer"))
-        v.onDoc(CallDoc("accepted", "u1", "me-1", "", "", "", offer = "v=0 offer"))
+        v.onLeg(LegDoc(uids = listOf("me-1", "u2"), offer = "v=0 offer"))
+        v.onLeg(LegDoc(uids = listOf("me-1", "u2"), offer = "v=0 offer"))
         assertEquals("the offer goes in once", listOf("v=0 offer"), engine.remoteOffers)
 
         engine.listener!!.onLocalAnswer("v=0 answer")
         engine.listener!!.onLocalCandidate(SignalCandidate("0", 0, "c1"))
-        assertEquals(setOf("answer", "updatedAt"), writes[0].second.keys)
-        assertEquals(setOf("calleeCandidates", "updatedAt"), writes[1].second.keys)
+        assertEquals(setOf("uids", "answer", "createdAt", "updatedAt"), writes[0].second.keys)
+        assertEquals(setOf("uids", "candidates", "createdAt", "updatedAt"), writes[1].second.keys)
     }
 
     @Test
     fun theCalleeTakesTheCallersCandidatesNotItsOwn() {
         val v = voice(false)
         v.start(relay)
-        v.onDoc(CallDoc("accepted", "u1", "me-1", "", "", "", callerCandidates = listOf(SignalCandidate("0", 0, "far").encode()), calleeCandidates = listOf("mine")))
-        assertEquals(listOf("far"), engine.remoteCandidates.map { it.sdp })
+        v.onLeg(
+            LegDoc(
+                uids = listOf("me-1", "u2"),
+                candidates = listOf("u2|" + SignalCandidate("0", 0, "far").encode(), "me-1|" + SignalCandidate("0", 0, "mine").encode())
+            )
+        )
+        assertEquals("only the other side's, never its own", listOf("far"), engine.remoteCandidates.map { it.sdp })
     }
 
     // ---- التحكم والتنضيف / Controls and cleanup ----
@@ -334,10 +346,56 @@ class CallVoiceTest {
         engine.listener!!.onLocalOffer("v=0")
         engine.listener!!.onLocalCandidate(SignalCandidate("0", 0, "c1"))
         engine.listener!!.onConnected()
-        v.onDoc(CallDoc("accepted", "me-1", "u2", "", "", "", answer = "v=0"))
+        v.onLeg(LegDoc(uids = listOf("me-1", "u2"), answer = "v=0"))
         assertTrue("no write after the call is over", writes.isEmpty())
         assertTrue("nothing is said after the call is over", events.isEmpty())
         assertTrue("nothing reaches the engine after the call is over", engine.remoteAnswers.isEmpty())
+    }
+
+    @Test
+    fun aTwoPersonCallWritesTheLegAndTheOldDocumentBoth() {
+        // النسخة اللي على التليفون التاني لو لسه قديمة بتحتاج حقول المستند القديمة عشان تسمع.
+        // A phone still on the old build needs the old document fields to hear anything.
+        val v = legacyVoice(true)
+        v.start(relay)
+        engine.listener!!.onLocalOffer("v=0")
+        assertEquals("the old document and the leg", 2, writes.size)
+        assertEquals("call-1", writes[0].first)
+        assertEquals(setOf("offer", "updatedAt"), writes[0].second.keys)
+        assertEquals("call-1/legs/me-1_u2", writes[1].first)
+    }
+
+    @Test
+    fun theOldDocumentIsReadWhileTheLegIsEmpty() {
+        val v = legacyVoice(true)
+        v.start(relay)
+        v.onDoc(
+            CallDoc(
+                "accepted", "me-1", "u2", "", "", "",
+                answer = "v=0 answer",
+                calleeCandidates = listOf(SignalCandidate("0", 0, "c1").encode())
+            )
+        )
+        assertEquals(listOf("v=0 answer"), engine.remoteAnswers)
+        assertEquals(listOf("c1"), engine.remoteCandidates.map { it.sdp })
+    }
+
+    @Test
+    fun theLegWinsOnceItDelivers() {
+        val v = legacyVoice(true)
+        v.start(relay)
+        v.onLeg(LegDoc(uids = listOf("me-1", "u2"), answer = "v=0 leg"))
+        v.onDoc(CallDoc("accepted", "me-1", "u2", "", "", "", answer = "v=0 old"))
+        assertEquals("one answer, from the leg", listOf("v=0 leg"), engine.remoteAnswers)
+    }
+
+    @Test
+    fun aCallOfThreeNeverWritesTheOldDocument() {
+        val v = voice(true)
+        v.start(relay)
+        engine.listener!!.onLocalOffer("v=0")
+        assertEquals("only the leg", 1, writes.size)
+        assertEquals("call-1/legs/me-1_u2", writes[0].first)
     }
 
     @Test

@@ -3,25 +3,34 @@ package com.maat.legal.calls
 import com.maat.legal.util.AppExecutors
 
 /**
- * صوت المكالمة من أولها لآخرها: بيربط محرك الصوت بمستند المكالمة. المتصل بيكتب عرضه ومرشحيه،
- * والمستقبل بيكتب رده ومرشحيه، وكل طرف بيقرا من المستند اللي التاني كتبه ويدّيه للمحرك. وهو
- * اللي بيمسك وضع الصوت ([AudioRouter]) وبيرجّعه أول ما المكالمة تخلص أو تفشل.
+ * صوت الleg الواحد: بيربط محرك الصوت بمستند الزوج اللي بينه وبين واحد تاني. اللي معرّفه أصغر هو
+ * اللي بيعمل العرض، والتاني بيرد، وكل واحد بيقرا اللي التاني كتبه في نفس المستند ويدّيه للمحرك.
+ * والكتم واحد، والسماعة واحدة، والاتنين على [AudioRouter] المشترك بين كل الlegs.
  *
- * Call voice from start to end: it ties the voice engine to the call document. The caller writes its
- * offer and its candidates, the callee its answer and its candidates, and each side reads what the
- * other wrote and hands it to the engine. It also holds the audio mode ([AudioRouter]) and puts it
- * back the moment the call ends or fails.
+ * The voice of one leg: it ties the voice engine to the document of the pair it shares with one other
+ * person. The smaller id makes the offer and the other answers, and each side reads what the other
+ * wrote in that same document and hands it to the engine. Muting is one and the loudspeaker is one,
+ * both on the [AudioRouter] the legs share.
  *
  * مفيش حاجة هنا بتتسجل على القرص ولا بتشتغل بعد [stop]. كل النداءات على الخيط الرئيسي.
  * Nothing here is recorded to disk and nothing runs after [stop]. Every call is on the main thread.
  */
 class CallVoice(
     private val callId: String,
+    private val peerUid: String,
     private val uid: String,
     private val asCaller: Boolean,
     private val engine: VoiceEngine,
     private val router: AudioRouter,
-    private val callback: Callback
+    private val callback: Callback,
+    /**
+     * مكالمة الاتنين بس: الصوت بيتكتب في الleg وفي حقول المستند القديمة كمان، عشان النسخة اللي على
+     * تليفون واحد يبقى كلامها مفهوم للنسخة اللي على التليفون التاني لو لسه قديمة. بيتشال في آخر مرحلة.
+     *
+     * A two-person call only: the signal goes into the leg and into the old document fields as well, so
+     * one phone on the new build still talks to one on the old build. Removed in the last stage.
+     */
+    private val legacy: Boolean = false
 ) : VoiceEngine.Listener {
 
     /** اللي الشاشة بتسمعه من الصوت. / What the screen hears from the voice. */
@@ -30,6 +39,12 @@ class CallVoice(
         fun weak()
         fun failed(code: String)
     }
+
+    /** مستند الزوج: المعرّفين مرتبين. / The pair's document: both ids sorted. */
+    val pairId: String = CallDocs.legId(uid, peerUid)
+
+    /** المعرّفين زي ما بيتكتبوا في الleg. / The two ids as the leg carries them. */
+    private val uids: List<String> = listOf(uid, peerUid).sorted()
 
     private var stopped = false
     private var started = false
@@ -45,8 +60,15 @@ class CallVoice(
     private var remoteSdpApplied = false
     private var remoteSeen = 0
 
+    /** الleg وصّل حاجة: المستند القديم ما بقاش مصدر، عشان ما نضيفش نفس المرشحين مرتين. */
+    /** The leg delivered something: the old document is no longer a source, so nothing is added twice. */
+    private var legSeen = false
+
     var micMuted: Boolean = false
         private set
+
+    /** مفيش حساب، فمفيش كتابة: الصوت بس. / No account, so no writing: the voice alone. */
+    private val canWrite: Boolean get() = uid.isNotBlank()
 
     /** السماعة الخارجية شغالة؟ / Is the loudspeaker on? */
     val speakerOn: Boolean get() = router.speakerOn
@@ -59,20 +81,32 @@ class CallVoice(
         engine.start(turn, asCaller, this)
     }
 
-    /** المستند اتغيّر: اللي وصل من الطرف التاني بيتسلّم للمحرك. / The document changed: the other side's part goes to the engine. */
-    fun onDoc(doc: CallDoc) {
+    /**
+     * الleg اتغيّر: اللي الطرف التاني كتبه بيتسلّم للمحرك. العرض أو الرد مرة واحدة، والمرشحين بالترتيب.
+     *
+     * The leg changed: what the other side wrote goes to the engine. The offer or the answer once, and
+     * the candidates in order.
+     */
+    fun onLeg(leg: LegDoc) {
         if (stopped || !started) return
-        val sdp = if (asCaller) doc.answer else doc.offer
-        if (!remoteSdpApplied && sdp.isNotBlank()) {
-            remoteSdpApplied = true
-            if (asCaller) engine.onRemoteAnswer(sdp) else engine.onRemoteOffer(sdp)
-        }
-        val theirs = if (asCaller) doc.calleeCandidates else doc.callerCandidates
-        while (remoteSeen < theirs.size) {
-            val candidate = SignalCandidate.decode(theirs[remoteSeen])
-            remoteSeen++
-            if (candidate != null) engine.addRemoteCandidate(candidate)
-        }
+        val sdp = if (asCaller) leg.answer else leg.offer
+        val theirs = leg.candidatesFrom(uid)
+        if (sdp.isNotBlank() || theirs.isNotEmpty()) legSeen = true
+        applySdp(sdp)
+        applyCandidates(theirs)
+    }
+
+    /**
+     * المستند القديم بيتقري لمكالمة الاتنين بس، ولما الleg يكون فاضي: النسخة القديمة بتكتب في المستند
+     * ومش عارفة حاجة عن الlegs، والنسخة الجديدة بتقبل الاتنين.
+     *
+     * The old document is read for a two-person call only, and only while the leg is empty: the old
+     * build writes into the document and knows nothing of legs, and the new build accepts both.
+     */
+    fun onDoc(doc: CallDoc) {
+        if (stopped || !started || !legacy || legSeen) return
+        applySdp(if (asCaller) doc.answer else doc.offer)
+        applyCandidates(if (asCaller) doc.calleeCandidates else doc.callerCandidates)
     }
 
     /** كتم المايك أو فكّه. / Mutes or unmutes the microphone. */
@@ -84,7 +118,8 @@ class CallVoice(
     /** السماعة الخارجية. بيرجّع الحالة الجديدة. / The loudspeaker; returns the new state. */
     fun setSpeaker(on: Boolean): Boolean = router.setSpeaker(on)
 
-    /** يقفل الصوت ويرجّع وضع الصوت الطبيعي. آمن يتنده أكتر من مرة. / Closes the voice and restores the audio mode. Safe twice. */
+    /** يقفل الصوت ويرجّع وضع الصوت الطبيعي لما آخر leg يخرج. آمن يتنده أكتر من مرة. */
+    /** Closes the voice and restores the audio mode when the last leg leaves. Safe to call twice. */
     fun stop() {
         if (stopped) return
         stopped = true
@@ -103,7 +138,13 @@ class CallVoice(
             fail("sdp_big")
             return
         }
-        CallDocs.sendOffer(callId, uid, sdp) { result -> afterBase(result, "offer_failed") }
+        if (!canWrite) {
+            gateOpen = true
+            flush()
+            return
+        }
+        if (legacy) CallDocs.sendOffer(callId, uid, sdp) { }
+        CallDocs.sendLegOffer(callId, pairId, uids, sdp) { result -> afterBase(result, "offer_failed") }
     }
 
     override fun onLocalAnswer(sdp: String) {
@@ -112,13 +153,20 @@ class CallVoice(
             fail("sdp_big")
             return
         }
-        CallDocs.sendAnswer(callId, uid, sdp) { result -> afterBase(result, "answer_failed") }
+        if (!canWrite) {
+            gateOpen = true
+            flush()
+            return
+        }
+        if (legacy) CallDocs.sendAnswer(callId, uid, sdp) { }
+        CallDocs.sendLegAnswer(callId, pairId, uids, sdp) { result -> afterBase(result, "answer_failed") }
     }
 
     override fun onLocalCandidate(candidate: SignalCandidate) {
         if (stopped) return
-        // الحد: القواعد بتقبل ١٢٨، والتطبيق بيقف عند ١٠٠. / The cap: the rules take 128, the app stops at 100.
-        if (sentCount + queued.size >= SignalCandidate.MAX_SENT) return
+        // الحد: الاتنين في قايمة واحدة، ف٦٠ للطرف بيسيبوا ١٢٠ تحت حد القواعد (١٢٨).
+        // The cap: both sides share one list, so 60 a side leaves 120 under the rules' 128.
+        if (sentCount + queued.size >= SignalCandidate.MAX_LEG_SENT) return
         queued.add(candidate.encode())
         flush()
     }
@@ -150,11 +198,12 @@ class CallVoice(
     /** بيبعت المرشحين المستنيين في كتابة واحدة، وكتابة واحدة بس في نفس الوقت. */
     /** Sends the waiting candidates in one write, and only one write at a time. */
     private fun flush() {
-        if (!gateOpen || inFlight || queued.isEmpty() || stopped) return
+        if (!gateOpen || inFlight || queued.isEmpty() || stopped || !canWrite) return
         val batch = ArrayList(queued)
         queued.clear()
         inFlight = true
-        CallDocs.sendCandidates(callId, uid, asCaller, batch) { result ->
+        if (legacy) CallDocs.sendCandidates(callId, uid, asCaller, batch) { }
+        CallDocs.sendLegCandidates(callId, pairId, uids, uid, batch) { result ->
             AppExecutors.main {
                 inFlight = false
                 if (stopped) return@main
@@ -172,6 +221,22 @@ class CallVoice(
                     fail("candidates_failed")
                 }
             }
+        }
+    }
+
+    /** الرد البعيد بيتسلّم للمحرك مرة واحدة. / The remote description goes to the engine once. */
+    private fun applySdp(sdp: String) {
+        if (remoteSdpApplied || sdp.isBlank()) return
+        remoteSdpApplied = true
+        if (asCaller) engine.onRemoteAnswer(sdp) else engine.onRemoteOffer(sdp)
+    }
+
+    /** مرشحين الطرف التاني: كل واحد مرة واحدة وبالترتيب. / The other side's candidates, each once and in order. */
+    private fun applyCandidates(theirs: List<String>) {
+        while (remoteSeen < theirs.size) {
+            val candidate = SignalCandidate.decode(theirs[remoteSeen])
+            remoteSeen++
+            if (candidate != null) engine.addRemoteCandidate(candidate)
         }
     }
 

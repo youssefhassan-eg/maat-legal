@@ -295,7 +295,9 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
         val live = if (existing != null && existing.callId == call.callId) {
             existing
         } else {
-            CallRuntime.begin(this, call.callId, outgoing, peerName())
+            // معرّف الطرف التاني بيتعرف من الإشعار أو من رد البدء، والـleg الأول بيتفتح عليه.
+            // The other side's id comes from the notification or the start reply, and the first leg opens on it.
+            CallRuntime.begin(this, call.callId, outgoing, peerName(), call.fromUid)
         }
         live.uid = currentUid()
         live.attach(this)
@@ -554,7 +556,7 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
         if (id.isEmpty()) return null
         return CallInvite(
             callId = id,
-            fromUid = "",
+            fromUid = source.getStringExtra(EXTRA_CALLEE_UID).orEmpty().trim(),
             callerName = source.getStringExtra(EXTRA_CALLEE_NAME).orEmpty().trim(),
             callerRole = ""
         )
@@ -834,6 +836,9 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
 
         /** اسم اللي المتصل بيرن عليه. / The name the caller is ringing. */
         const val EXTRA_CALLEE_NAME = "calleeName"
+
+        /** معرّف اللي المتصل بيرن عليه، عشان الـleg الأول يتفتح على طول. / The callee's id, so the first leg opens at once. */
+        const val EXTRA_CALLEE_UID = "calleeUid"
 
         /** خادم الترحيل اللي `/call/start` رجّعه، للمتصل. / The relay server `/call/start` returned, for the caller. */
         const val EXTRA_TURN = "turn"
