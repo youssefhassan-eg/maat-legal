@@ -1,10 +1,16 @@
 package com.maat.legal.ui
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.WindowManager
 import com.google.firebase.auth.FirebaseAuth
 import com.maat.legal.R
+import com.maat.legal.calls.AudioRouter
 import com.maat.legal.calls.CallApi
 import com.maat.legal.calls.CallDoc
 import com.maat.legal.calls.CallDocs
@@ -14,10 +20,15 @@ import com.maat.legal.calls.CallNotifications
 import com.maat.legal.calls.CallPush
 import com.maat.legal.calls.CallState
 import com.maat.legal.calls.CallTransitions
+import com.maat.legal.calls.CallVoice
+import com.maat.legal.calls.TurnConfig
+import com.maat.legal.calls.VoiceEngine
+import com.maat.legal.calls.WebRtcVoice
 import com.maat.legal.ui.compose.CallActions
 import com.maat.legal.ui.compose.CallScreen
 import com.maat.legal.ui.compose.CallUiState
 import com.maat.legal.util.AppExecutors
+import com.maat.legal.util.MicPermission
 
 /**
  * شاشة المكالمة الجاية: مين بيتصل، وزرارين «رد» و«رفض»، وبعدين حالة المكالمة. بتفتح من الإشعار
@@ -64,6 +75,20 @@ class CallActivity : BaseActivity() {
     @Volatile
     internal var answerOverride: ((String) -> Result<Unit>)? = null
 
+    /** صوت المكالمة، بيتبدي لما المكالمة تبقى جاهزة وبيتقفل أول ما تخلص. / The call's voice, from ready to over. */
+    private var voice: CallVoice? = null
+
+    /** آخر حالة وصلت من المستند، عشان الصوت اللي بيتبدي متأخر يلاقيها. / The last document state, for a voice that starts late. */
+    private var lastDoc: CallDoc? = null
+
+    /** اللي هيتعمل لما المستخدم يرد على نافذة المايك. / What happens once the microphone window is answered. */
+    private var afterMic: (() -> Unit)? = null
+
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    /** المكالمة بدأت بس الصوت ماتوصّلش في الوقت: بتفشل بكود قصير. / Started but no audio in time: fails with a short code. */
+    private val watchdog = Runnable { audioFailed("audio_timeout") }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // شاشة القفل: الشاشة بتصحى وتفتح فوق القفل، لأن المكالمة محتاجة قرار دلوقتي.
@@ -88,7 +113,15 @@ class CallActivity : BaseActivity() {
             closeHint = getString(R.string.call_close_hint),
             endLabel = getString(R.string.call_end),
             endHint = getString(R.string.call_end_hint),
-            outgoing = outgoing
+            outgoing = outgoing,
+            muteLabel = getString(R.string.call_mute),
+            muteHint = getString(R.string.call_mute_hint),
+            unmuteLabel = getString(R.string.call_unmute),
+            unmuteHint = getString(R.string.call_unmute_hint),
+            speakerOnLabel = getString(R.string.call_speaker_on),
+            speakerOnHint = getString(R.string.call_speaker_on_hint),
+            speakerOffLabel = getString(R.string.call_speaker_off),
+            speakerOffHint = getString(R.string.call_speaker_off_hint)
         )
         actions = Actions()
         setScreenContent { CallScreen(uiState, actions) }
@@ -110,6 +143,12 @@ class CallActivity : BaseActivity() {
             uiState.status = getString(R.string.call_status_ringing)
         }
         startWatching()
+        // المتصل بيجهّز الصوت من أول ما الشاشة تفتح، والمستقبل بيجهّزه لما يرد.
+        // The caller prepares the voice as soon as the screen opens, the callee when it answers.
+        if (outgoing && call != null) {
+            val relay = TurnConfig.parse(intent?.getStringExtra(EXTRA_TURN))
+            ensureMic { startVoice(relay) }
+        }
         handleAction(intent?.action)
     }
 
@@ -125,6 +164,7 @@ class CallActivity : BaseActivity() {
     }
 
     override fun onDestroy() {
+        stopVoice()
         try {
             watch?.remove()
         } catch (e: Throwable) {
@@ -146,6 +186,13 @@ class CallActivity : BaseActivity() {
     internal fun accept() {
         val call = invite ?: return
         if (!CallTransitions.canAccept(uiState.state)) return
+        // المايك الأول: من غير إذن مفيش رد، ومن غير ما نخلّي الطرف التاني يفتكر إننا ردينا.
+        // The microphone first: without the permission there is no answer, and the other side is not
+        // led to think we answered.
+        if (!MicPermission.granted(this)) {
+            ensureMic { accept() }
+            return
+        }
         uiState.state = CallState.ANSWERING
         uiState.status = getString(R.string.call_status_answering)
         uiState.note = ""
@@ -173,7 +220,10 @@ class CallActivity : BaseActivity() {
             if (token.isNullOrBlank()) {
                 finishAnswer(Result.failure(CallFailure("no_token", getString(R.string.call_need_account))))
             } else {
-                AppExecutors.networkIO.execute { finishAnswer(CallApi.answer(token, call.callId)) }
+                AppExecutors.networkIO.execute {
+                    val answered = CallApi.answerWithTurn(token, call.callId)
+                    finishAnswer(answered.map { }, answered.getOrNull())
+                }
             }
         }
     }
@@ -216,16 +266,18 @@ class CallActivity : BaseActivity() {
     }
 
     /** الرجوع للخيط الرئيسي بالنتيجة، والتنضيف مرة واحدة هنا. / Back to the main thread with the result. */
-    private fun finishAnswer(result: Result<Unit>) {
+    private fun finishAnswer(result: Result<Unit>, relay: TurnConfig? = null) {
         AppExecutors.main {
             if (isFinishing || isDestroyed) return@main
             result.fold(
                 onSuccess = {
                     uiState.state = CallState.ACCEPTED
                     uiState.status = getString(R.string.call_status_accepted)
-                    // الصوت لسه مش في البناء ده: الشاشة بتقولها بصراحة بدل ما تدّعي إن فيه مكالمة.
-                    // Audio is not in this build: the screen says so instead of pretending there is a call.
-                    uiState.note = getString(R.string.call_audio_not_ready)
+                    // الرد نجح: الصوت بيتوصّل دلوقتي، والشاشة بتقول لما يوصل أو يفشل.
+                    // The answer worked: the audio is connecting now, and the screen says when it is up or failed.
+                    uiState.note = getString(R.string.call_audio_connecting)
+                    armWatchdog()
+                    startVoice(relay)
                 },
                 onFailure = { error ->
                     uiState.state = CallState.FAILED
@@ -274,6 +326,8 @@ class CallActivity : BaseActivity() {
      */
     internal fun applyDoc(doc: CallDoc) {
         if (isFinishing || isDestroyed) return
+        lastDoc = doc
+        voice?.onDoc(doc)
         val mine = currentUid()
         val iAmCaller = mine.isNotEmpty() && doc.callerUid == mine
         when (doc.status) {
@@ -283,6 +337,7 @@ class CallActivity : BaseActivity() {
                     val who = doc.calleeName.ifBlank { getString(R.string.call_someone) }
                     uiState.status = getString(R.string.call_declined_by, who)
                     uiState.note = ""
+                    stopVoice()
                     CallNotifications.cancel(this)
                 }
             }
@@ -291,6 +346,7 @@ class CallActivity : BaseActivity() {
                     uiState.state = CallState.ENDED
                     uiState.status = getString(R.string.call_status_ended)
                     uiState.note = ""
+                    stopVoice()
                     CallNotifications.cancel(this)
                 }
             }
@@ -298,7 +354,8 @@ class CallActivity : BaseActivity() {
                 if (uiState.state == CallState.RINGING) {
                     uiState.state = CallState.ACCEPTED
                     uiState.status = getString(R.string.call_status_accepted)
-                    uiState.note = getString(R.string.call_audio_not_ready)
+                    uiState.note = getString(R.string.call_audio_connecting)
+                    armWatchdog()
                 }
             }
         }
@@ -353,6 +410,7 @@ class CallActivity : BaseActivity() {
                         // thinks the call is on.
                         uiState.note = getString(R.string.call_end_failed)
                     } else {
+                        stopVoice()
                         finish()
                     }
                 }
@@ -363,13 +421,138 @@ class CallActivity : BaseActivity() {
             val ringing = invite
             if (ringing != null) CallDocs.end(ringing.callId, currentUid()) { }
         }
+        stopVoice()
         finish()
+    }
+
+    // ---- الصوت / Voice ----
+
+    /**
+     * إذن المايك: لو ممنوح بنكمل على طول، ولو لأ بنسأل وبنكمل لما المستخدم يرد. الرفض بيتقال بصوت
+     * عالي في [micDenied]، مش بيفشل في صمت.
+     *
+     * The microphone permission: when granted we go on at once, otherwise we ask and go on when the
+     * person answers. A refusal is said out loud in [micDenied], never a silent failure.
+     */
+    private fun ensureMic(then: () -> Unit) {
+        if (MicPermission.granted(this)) {
+            then()
+            return
+        }
+        afterMic = then
+        requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQ_MIC)
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != REQ_MIC) return
+        val next = afterMic
+        afterMic = null
+        if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
+            next?.invoke()
+        } else {
+            micDenied()
+        }
+    }
+
+    /**
+     * المايك اتمنع: المستقبل بيفضل بيرن ومعاه سبب واضح (ممكن يرفض أو يسمح ويرد)، والمتصل مكالمته
+     * بتتقفل على السيرفر كمان فالطرف التاني مايفضلش يرن. ولو المنع نهائي بنعرض فتح الإعدادات.
+     *
+     * The microphone was refused: the callee keeps ringing with a clear reason (it can decline, or
+     * allow and answer), and the caller's call is ended on the server too so the other side stops
+     * ringing. A permanent refusal offers the app settings.
+     */
+    internal fun micDenied() {
+        if (outgoing) {
+            uiState.state = CallState.FAILED
+            uiState.status = getString(R.string.call_mic_denied_caller)
+            uiState.note = ""
+            invite?.let { CallDocs.end(it.callId, currentUid()) { } }
+        } else {
+            uiState.note = getString(R.string.call_mic_denied)
+        }
+        if (MicPermission.permanentlyDenied(this)) MicPermission.askForSettings(this)
+    }
+
+    /** يبدّي الصوت بخادم الترحيل. بيتنده مرة واحدة لكل مكالمة. / Starts the voice with the relay. Once per call. */
+    private fun startVoice(relay: TurnConfig?) {
+        val call = invite ?: return
+        if (voice != null || CallTransitions.isFinished(uiState.state)) return
+        val engine: VoiceEngine = try {
+            voiceFactory?.invoke() ?: WebRtcVoice(this)
+        } catch (e: Throwable) {
+            audioFailed("voice_init")
+            return
+        }
+        val started = CallVoice(call.callId, currentUid(), outgoing, engine, AudioRouter(this), voiceCallback)
+        voice = started
+        // الشاشة تفضل صاحية والمكالمة شغالة: من غير خدمة في الخلفية الصوت بيتوقف لو الشاشة قفلت.
+        // The screen stays awake during the call: with no background service the audio would stop if it turned off.
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        started.start(relay)
+        lastDoc?.let { started.onDoc(it) }
+    }
+
+    /** بيوقف الصوت ويرجّع وضع الصوت الطبيعي والشاشة. آمن يتنده أكتر من مرة. */
+    /** Stops the voice and restores the normal audio mode and the screen. Safe to call twice. */
+    private fun stopVoice() {
+        mainHandler.removeCallbacks(watchdog)
+        voice?.stop()
+        voice = null
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
+    private fun armWatchdog() {
+        mainHandler.removeCallbacks(watchdog)
+        mainHandler.postDelayed(watchdog, AUDIO_TIMEOUT_MS)
+    }
+
+    /** الصوت فشل: المكالمة بتتقفل للطرفين وبنقول السبب بكود قصير. / The audio failed: the call ends for both, with a short code. */
+    private fun audioFailed(code: String) {
+        if (isFinishing || isDestroyed) return
+        if (CallTransitions.isFinished(uiState.state)) return
+        stopVoice()
+        uiState.state = CallState.FAILED
+        uiState.status = getString(R.string.call_audio_failed, code)
+        uiState.note = ""
+        invite?.let { CallDocs.end(it.callId, currentUid()) { } }
+    }
+
+    private val voiceCallback = object : CallVoice.Callback {
+        override fun connected() {
+            mainHandler.removeCallbacks(watchdog)
+            uiState.note = getString(R.string.call_audio_connected)
+        }
+
+        override fun weak() {
+            uiState.note = getString(R.string.call_audio_weak)
+        }
+
+        override fun failed(code: String) = audioFailed(code)
+    }
+
+    /** كتم المايك أو فكّه، وبيتقال بصوت عالي. / Mutes or unmutes, and says so out loud. */
+    internal fun toggleMute() {
+        val v = voice ?: return
+        v.setMuted(!v.muted)
+        uiState.muted = v.muted
+        uiState.note = getString(if (v.muted) R.string.call_note_muted else R.string.call_note_unmuted)
+    }
+
+    /** السماعة الخارجية أو سماعة الأذن، وبيتقال بصوت عالي. / Loudspeaker or earpiece, said out loud. */
+    internal fun toggleSpeaker() {
+        val v = voice ?: return
+        uiState.speakerOn = v.setSpeaker(!v.speakerOn)
+        uiState.note = getString(if (uiState.speakerOn) R.string.call_note_speaker_on else R.string.call_note_speaker_off)
     }
 
     private inner class Actions : CallActions {
         override fun onAccept() = accept()
         override fun onDecline() = decline()
         override fun onClose() = close()
+        override fun onToggleMute() = toggleMute()
+        override fun onToggleSpeaker() = toggleSpeaker()
     }
 
     companion object {
@@ -378,5 +561,17 @@ class CallActivity : BaseActivity() {
 
         /** اسم اللي المتصل بيرن عليه. / The name the caller is ringing. */
         const val EXTRA_CALLEE_NAME = "calleeName"
+
+        /** خادم الترحيل اللي `/call/start` رجّعه، للمتصل. / The relay server `/call/start` returned, for the caller. */
+        const val EXTRA_TURN = "turn"
+
+        internal const val REQ_MIC = 7201
+
+        /** أقصى وقت بين بدء المكالمة ووصول الصوت. / The longest wait between the call starting and the audio arriving. */
+        private const val AUDIO_TIMEOUT_MS = 40_000L
+
+        /** الاختبار بيحط محرك بديل هنا بدل WebRTC. / Tests put a stand-in engine here instead of WebRTC. */
+        @Volatile
+        internal var voiceFactory: (() -> VoiceEngine)? = null
     }
 }
