@@ -2,12 +2,16 @@ package com.maat.legal
 
 import android.content.Context
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.maat.legal.calls.CallApi
+import com.maat.legal.calls.CallFailure
+import com.maat.legal.calls.CallStart
 import com.maat.legal.data.SettingsStore
 import com.maat.legal.lessons.Connection
 import com.maat.legal.lessons.FirebaseSubmissionBackend
@@ -18,6 +22,7 @@ import com.maat.legal.ui.ContactsActivity
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -144,6 +149,7 @@ class ContactsScreenTest {
     @get:org.junit.Rule val compose = createAndroidComposeRule<ContactsActivity>()
 
     @After fun tearDown() {
+        CallApi.startOverride = null
         SubmissionService.backend = FirebaseSubmissionBackend()
         SettingsStore.setListedInDirectory(ctx, false)
         ctx.getSharedPreferences("maat_account", Context.MODE_PRIVATE).edit().clear().commit()
@@ -295,5 +301,63 @@ class ContactsScreenTest {
         compose.onNodeWithTag("contact_listed").performClick()
         assertEquals("my card came down", listOf("s1"), fake.removed)
         assertFalse(SettingsStore.listedInDirectory(ctx))
+    }
+
+    // ------------------------------------------------------------ المكالمة
+
+    @Test fun aFriendCardOffersACall() {
+        compose.onNodeWithTag("contact_friend_call_0").assertExists()
+        // الوصف بيقول الزرار بيعمل إيه ولمين، فالقارئ بيفرّق بين «اتصل» و«أرسل رسالة».
+        // The description says what the button does and to whom, so a reader can tell the call from
+        // the message.
+        compose.onNodeWithContentDescription(
+            compose.activity.getString(R.string.contacts_call) + ": سارة محمد"
+        ).assertExists()
+    }
+
+    @Test fun aTeacherRowOffersACallAndARequestDoesNot() {
+        // صف دليل المعلمين فيه مكالمة ومراسلة، والطلب واللي بتتابعهم مفيش فيهم مكالمة.
+        // A teachers' directory row has a call and a message; a request and a followed person have
+        // no call.
+        compose.onNodeWithTag("contact_call_0").assertExists()
+        compose.onNodeWithTag("contact_request_call_0").assertDoesNotExist()
+        compose.onNodeWithTag("contact_following_call_0").assertDoesNotExist()
+    }
+
+    @Test fun theCallStartsOnTheWorkerAndOpensTheCallerScreen() {
+        CallApi.startOverride = { Result.success(CallStart("call-7", "سارة محمد")) }
+        compose.onNodeWithTag("contact_friend_call_0").performScrollTo().performClick()
+        val started = org.robolectric.Shadows.shadowOf(compose.activity).nextStartedActivity
+        assertEquals(
+            "the caller's screen opened",
+            com.maat.legal.ui.CallActivity::class.java.name,
+            started?.component?.className
+        )
+        assertEquals("it opens as the caller", true, started?.getBooleanExtra(com.maat.legal.ui.CallActivity.EXTRA_AS_CALLER, false))
+        assertEquals("with the call the worker started", "call-7", started?.getStringExtra(com.maat.legal.calls.CallNotifications.EXTRA_CALL_ID))
+        assertEquals("and the name being rung", "سارة محمد", started?.getStringExtra(com.maat.legal.ui.CallActivity.EXTRA_CALLEE_NAME))
+    }
+
+    @Test fun aBusyCallIsSaidInTheWorkersOwnWords() {
+        val line = "فيه مكالمة شغالة بالفعل. اقفلها وجرّب تاني."
+        CallApi.startOverride = { Result.failure(CallFailure("conflict", line)) }
+        compose.onNodeWithTag("contact_friend_call_0").performScrollTo().performClick()
+        assertEquals("the worker's own Arabic line is what is read", line, compose.activity.uiState.status)
+        assertNull("no screen opened for a call that did not start", org.robolectric.Shadows.shadowOf(compose.activity).nextStartedActivity)
+    }
+
+    @Test fun aCallThatCannotStartSaysWhy() {
+        // من غير رسالة من السيرفر (الشبكة وقعت): السبب بكود قصير بدل رسالة عامة.
+        // With no line from the server (the network dropped): the reason in a short code.
+        CallApi.startOverride = { Result.failure(java.io.IOException("offline")) }
+        compose.onNodeWithTag("contact_friend_call_0").performScrollTo().performClick()
+        assertEquals(compose.activity.getString(R.string.call_start_offline), compose.activity.uiState.status)
+
+        CallApi.startOverride = { Result.failure(CallFailure("callee_unreachable", "")) }
+        compose.onNodeWithTag("contact_friend_call_0").performScrollTo().performClick()
+        assertEquals(
+            compose.activity.getString(R.string.call_start_failed, "callee_unreachable"),
+            compose.activity.uiState.status
+        )
     }
 }

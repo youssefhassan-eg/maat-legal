@@ -1,0 +1,203 @@
+package com.maat.legal.ui.compose
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.maat.legal.calls.CallState
+import com.maat.legal.calls.CallTransitions
+
+/**
+ * كل اللي شاشة المكالمة بتعرضه: العنوان، ومين بيتصل، وحالة المكالمة، وملاحظة لو فيه حاجة لازم
+ * تتقال، والزرار اللي مسموح في الحالة دي.
+ *
+ * Everything the call screen shows: the title, who is calling, the call's state, a note when there
+ * is something that must be said, and the button this state allows.
+ */
+class CallUiState(
+    val title: String,
+    /** «من فلان · معلم» — الاسم والدور. / "from X · teacher" — the name and the role. */
+    callerLine: String,
+    val acceptLabel: String,
+    /** وصف زرار الرد: القارئ بيقول الزرار بيعمل إيه. / The answer button's description. */
+    val acceptHint: String,
+    val declineLabel: String,
+    val declineHint: String,
+    val closeLabel: String,
+    val closeHint: String,
+    /** اسم زرار القفل بعد ما المكالمة تبدأ: القفل هنا بيقفل المكالمة نفسها للطرفين. */
+    /** The close button's name once the call has started: closing here ends the call for both sides. */
+    val endLabel: String,
+    val endHint: String,
+    /** الشاشة دي للمتصل: بترن على حد، فمفيش رد ولا رفض، والقفل بس. */
+    /** This screen is the caller's side: it rings somebody, so there is no answer or decline, only close. */
+    val outgoing: Boolean = false
+) {
+    /** بيتكتب لما المكالمة توصل، وبيتغيّر لو وصلت مكالمة تانية والشاشة مفتوحة. */
+    /** Written when the call arrives, and changed when another call arrives on the open screen. */
+    var callerLine by mutableStateOf(callerLine)
+    var state by mutableStateOf(CallState.RINGING)
+    /** الحالة بالكلام، وبتتعلن لوحدها لما تتغير. / The state in words, announced when it changes. */
+    var status by mutableStateOf("")
+    /** ملاحظة ثابتة تحت الحالة، زي إن الصوت لسه مش في البناء. / A fixed note under the state. */
+    var note by mutableStateOf("")
+}
+
+interface CallActions {
+    fun onAccept()
+    fun onDecline()
+    fun onClose()
+}
+
+/**
+ * شاشة المكالمة: مفيش فيها صورة ولا لون بيقول حاجة لوحده. كل معلومة مكتوبة، وكل زرار ليه اسم ووصف
+ * بيتقروا، والزرار اللي مش مسموح مابيتعرضش أصلًا بدل ما يتعرض مقفول.
+ *
+ * The call screen: nothing here is carried by a picture or a colour alone. Every fact is written,
+ * every button has a name and a description that get read, and a button that is not allowed is not
+ * shown at all instead of being shown disabled.
+ */
+@Composable
+fun CallScreen(state: CallUiState, actions: CallActions) {
+    val colors = LocalMaatColors.current
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+    ) {
+        Text(
+            text = state.title,
+            color = colors.heading,
+            fontSize = 22.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics { heading() }
+                .testTag("call_title")
+        )
+        if (state.callerLine.isNotBlank()) {
+            Text(
+                text = state.callerLine,
+                color = colors.text,
+                fontSize = 20.sp,
+                lineHeight = 30.sp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 10.dp)
+                    .testTag("call_caller")
+            )
+        }
+        if (state.status.isNotBlank()) {
+            Text(
+                text = state.status,
+                color = colors.textSecondary,
+                fontSize = 17.sp,
+                lineHeight = 26.sp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 10.dp)
+                    .semantics { liveRegion = LiveRegionMode.Assertive }
+                    .testTag("call_status")
+            )
+        }
+        if (state.note.isNotBlank()) {
+            Text(
+                text = state.note,
+                color = colors.textSecondary,
+                fontSize = 16.sp,
+                lineHeight = 24.sp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp)
+                    .testTag("call_note")
+            )
+        }
+        Spacer(Modifier.height(20.dp))
+        // المتصل مابيقدرش يرد على مكالمته: زرار الرد والرفض للمستقبل بس.
+        // The caller cannot answer its own call: Answer and Decline belong to the callee alone.
+        if (!state.outgoing && CallTransitions.canAccept(state.state)) {
+            CallButton(state.acceptLabel, state.acceptHint, "call_accept", filled = true, onClick = actions::onAccept)
+        }
+        if (!state.outgoing && CallTransitions.canDecline(state.state)) {
+            CallButton(state.declineLabel, state.declineHint, "call_decline", filled = false, onClick = actions::onDecline)
+        }
+        // بعد ما المكالمة تبدأ مفيش رفض: زرار واحد بس اسمه «اقفل المكالمة»، وده اللي بيقفلها للطرفين.
+        // Once the call has started there is no decline: one button named "end the call", and it ends
+        // it for both sides.
+        val started = state.state == CallState.ACCEPTED
+        if (state.outgoing || CallTransitions.isFinished(state.state) || started) {
+            CallButton(
+                if (started) state.endLabel else state.closeLabel,
+                if (started) state.endHint else state.closeHint,
+                "call_close",
+                filled = false,
+                onClick = actions::onClose
+            )
+        }
+    }
+}
+
+/**
+ * زرار المكالمة: بياخد عرض الشاشة وطوله ٦٤ نقطة على الأقل، ووصفه بيقول هو بيعمل إيه، فاللي بيسمع
+ * بس يعرف يفرّق بين «رد» و«رفض» من غير ما يشوف حاجة.
+ *
+ * A call button: full width and at least 64dp tall, with a description of what it does, so somebody
+ * who only hears can tell "answer" from "decline" without seeing anything.
+ */
+@Composable
+private fun CallButton(label: String, hint: String, tag: String, filled: Boolean, onClick: () -> Unit) {
+    val colors = LocalMaatColors.current
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = 12.dp)
+            .heightIn(min = 64.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (filled) colors.accent else colors.card)
+            .border(BorderStroke(1.dp, if (filled) colors.accent else colors.stroke), RoundedCornerShape(16.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label + ". " + hint }
+            .testTag(tag)
+            .padding(horizontal = 14.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = label,
+            color = if (filled) colors.onAccent else colors.text,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Medium
+        )
+    }
+}

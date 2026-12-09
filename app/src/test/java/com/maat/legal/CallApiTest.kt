@@ -1,0 +1,135 @@
+package com.maat.legal
+
+import com.maat.legal.calls.CallApi
+import com.maat.legal.calls.CallFailure
+import com.maat.legal.calls.CallStart
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/**
+ * نداء `/call/answer`: شكل الطلب، والفحوصات اللي قبله، وشكل الخطأ اللي راجع من الـWorker. الاختبار
+ * بيمشي على الفحوصات نفسها بدل الشبكة، فمابيعلقش على إنترنت ومابيبعتش توكن لأي مكان.
+ *
+ * The `/call/answer` call: the request shape, the checks before it, and the error shape coming back
+ * from the Worker. The test walks the checks themselves instead of the network, so it neither waits
+ * on the internet nor sends a token anywhere.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class CallApiTest {
+
+    @Test
+    fun theBodyCarriesTheCallId() {
+        val body = JSONObject(CallApi.body("call-1"))
+        assertEquals("call-1", body.getString("callId"))
+        assertEquals("nothing else is sent", 1, body.length())
+    }
+
+    @Test
+    fun aBuildWithNoAddressIsRefusedBeforeAnythingLeaves() {
+        assertEquals("no_endpoint", CallApi.guard("tok", "call-1", false)?.code)
+    }
+
+    @Test
+    fun aMissingTokenIsRefused() {
+        assertEquals("no_token", CallApi.guard("", "call-1", true)?.code)
+        assertEquals("no_token", CallApi.guard("   ", "call-1", true)?.code)
+    }
+
+    @Test
+    fun aMissingCallIdIsRefused() {
+        assertEquals("bad_request", CallApi.guard("tok", "", true)?.code)
+    }
+
+    @Test
+    fun everythingInPlaceGoesThrough() {
+        assertNull(CallApi.guard("tok", "call-1", true))
+    }
+
+    @Test
+    fun aRefusalKeepsItsCodeAndItsArabicLine() {
+        val body = """{"error":{"code":"call_not_ringing","message_ar":"المكالمة دي مش بترن دلوقتي."}}"""
+        val failure = CallApi.parseError(409, body)
+        assertEquals("call_not_ringing", failure.code)
+        assertEquals("المكالمة دي مش بترن دلوقتي.", failure.messageAr)
+    }
+
+    @Test
+    fun aFailureWithNoBodyStillGetsACode() {
+        val failure = CallApi.parseError(502, "<html>502</html>")
+        assertEquals("http_502", failure.code)
+        assertEquals("", failure.messageAr)
+    }
+
+    @Test
+    fun aRefusalWithNoCodeFallsBackToTheStatus() {
+        val failure = CallApi.parseError(403, """{"error":{"message_ar":"مش مسموح."}}""")
+        assertEquals("http_403", failure.code)
+        assertEquals("مش مسموح.", failure.messageAr)
+    }
+
+    @Test
+    fun theStartBodyCarriesTheCalleeAndNothingElse() {
+        val body = JSONObject(CallApi.startBody("uid-9"))
+        assertEquals("uid-9", body.getString("calleeUid"))
+        assertEquals(1, body.length())
+    }
+
+    @Test
+    fun theStartReplyGivesTheCallIdAndTheName() {
+        val started = CallApi.parseStart("""{"callId":"call-7","calleeName":"يوسف","turn":{"username":"u"}}""")
+        assertEquals("call-7", started?.callId)
+        assertEquals("يوسف", started?.calleeName)
+    }
+
+    @Test
+    fun aStartReplyWithNoCallIdIsNotACall() {
+        assertNull("no id, no call", CallApi.parseStart("""{"calleeName":"يوسف"}"""))
+        assertNull("not json at all", CallApi.parseStart("<html>502</html>"))
+    }
+
+    @Test
+    fun theStartStandInTakesTheSamePathAsTheNetwork() {
+        CallApi.startOverride = { uid ->
+            if (uid == "uid-9") {
+                Result.success(CallStart("call-7", "يوسف"))
+            } else {
+                Result.failure(CallFailure("forbidden", "مش مسموح بالمكالمة دي."))
+            }
+        }
+        assertEquals("call-7", CallApi.start("token", "uid-9").getOrNull()?.callId)
+        assertEquals(
+            "forbidden",
+            (CallApi.start("token", "uid-8").exceptionOrNull() as CallFailure).code
+        )
+        CallApi.startOverride = null
+    }
+
+    @Test
+    fun startingWithTheAccountGoesThroughTheSameStandIn() {
+        CallApi.startOverride = { Result.success(CallStart("call-7", "يوسف")) }
+        var got: CallStart? = null
+        CallApi.startWithAccount("uid-9") { result -> got = result.getOrNull() }
+        assertEquals("call-7", got?.callId)
+        CallApi.startOverride = null
+    }
+
+    @Test
+    fun theStandInTakesTheSamePathAsTheNetwork() {
+        CallApi.senderOverride = { callId ->
+            if (callId == "call-1") Result.success(Unit) else Result.failure(CallFailure("call_not_found", "المكالمة مش موجودة."))
+        }
+        assertTrue(CallApi.answer("token", "call-1").isSuccess)
+        assertEquals(
+            "call_not_found",
+            (CallApi.answer("token", "call-2").exceptionOrNull() as CallFailure).code
+        )
+        CallApi.senderOverride = null
+    }
+}

@@ -2,6 +2,9 @@ package com.maat.legal.ui
 
 import android.os.Bundle
 import com.maat.legal.R
+import com.maat.legal.calls.CallApi
+import com.maat.legal.calls.CallFailure
+import com.maat.legal.calls.CallNotifications
 import com.maat.legal.lessons.Accounts
 import com.maat.legal.lessons.Connection
 import com.maat.legal.lessons.SignedInUser
@@ -47,6 +50,7 @@ class ContactsActivity : BaseActivity() {
             listedHint = getString(R.string.contacts_listed_hint),
             listedOnLabel = getString(R.string.contacts_listed_on),
             messageLabel = getString(R.string.contacts_message),
+            callLabel = getString(R.string.contacts_call),
             listedOffLabel = getString(R.string.contacts_listed_off),
             emptyNoSearch = getString(R.string.contacts_empty_all),
             // الدور من الكاش المحفوظ عند تسجيل الدخول؛ الشاشة بتفتح بيه أدوات المعلم.
@@ -239,6 +243,29 @@ class ContactsActivity : BaseActivity() {
             )
         }
 
+        /**
+         * مكالمة: النداء على /call/start بالمعرّف، وبعدها شاشة المتصل بمعرّف المكالمة اللي رجع.
+         * الأخطاء بتتقال بالعربي اللي الـWorker بعته، ومن غير رسالة بيتقال كود قصير.
+         *
+         * A call: `/call/start` with the id, then the caller's screen with the call id that came
+         * back. Errors are said in the Worker's own Arabic line, or a short code without one.
+         */
+        override fun onCall(uid: String) {
+            val card = card(uid)
+            val name = card?.name?.takeIf { it.isNotBlank() } ?: getString(R.string.contacts_no_name)
+            uiState.status = getString(R.string.contacts_call_starting, name)
+            CallApi.startWithAccount(uid) { result ->
+                runOnUiThread {
+                    result.fold(
+                        onSuccess = { started ->
+                            openCallScreen(started.callId, started.calleeName.ifBlank { name })
+                        },
+                        onFailure = { error -> uiState.status = callMessage(error) }
+                    )
+                }
+            }
+        }
+
         override fun onOpenFile(uid: String) {
             val card = card(uid)
             // ملف الطالب ونتايجه للمعلم؛ البريد مش في الدليل، فالملف بيتفتح بالمعرّف والاسم.
@@ -271,6 +298,36 @@ class ContactsActivity : BaseActivity() {
             SubmissionService.backend.setFollowing(user.uid, uid, false) { r ->
                 runOnUiThread { uiState.status = getString(if (r.isSuccess) R.string.contacts_unfollowed else R.string.contacts_action_failed) }
             }
+        }
+    }
+
+    /** شاشة المتصل: نفس شاشة المكالمة في وضع صادر، بمعرّف المكالمة واسم اللي بيرن عليه. */
+    /** The caller's screen: the same call screen in outgoing mode, with the id and the callee's name. */
+    private fun openCallScreen(callId: String, calleeName: String) {
+        startActivity(
+            android.content.Intent(this, CallActivity::class.java)
+                .putExtra(CallActivity.EXTRA_AS_CALLER, true)
+                .putExtra(CallNotifications.EXTRA_CALL_ID, callId)
+                .putExtra(CallActivity.EXTRA_CALLEE_NAME, calleeName)
+        )
+    }
+
+    /**
+     * اللي المستخدم بيسمعه لما المكالمة ماتبدأش: رسالة الـWorker العربية زي ما هي، ولو مفيش رسالة
+     * (الشبكة وقعت مثلًا) بنقول السبب بكود قصير.
+     *
+     * What the user hears when the call does not start: the Worker's own Arabic line, and when there
+     * is no line at all (the network dropped, for instance) the reason in a short code.
+     */
+    internal fun callMessage(error: Throwable): String {
+        val failure = error as? CallFailure
+        val arabic = failure?.messageAr.orEmpty()
+        if (arabic.isNotBlank()) return arabic
+        return when (failure?.code) {
+            "no_endpoint" -> getString(R.string.call_no_endpoint)
+            "no_token" -> getString(R.string.call_need_account)
+            null -> getString(R.string.call_start_offline)
+            else -> getString(R.string.call_start_failed, failure.code)
         }
     }
 
