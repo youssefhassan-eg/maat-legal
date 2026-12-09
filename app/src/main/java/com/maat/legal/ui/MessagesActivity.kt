@@ -2,7 +2,11 @@ package com.maat.legal.ui
 
 import android.os.Bundle
 import com.maat.legal.R
+import com.maat.legal.calls.CallApi
+import com.maat.legal.calls.CallLog
+import com.maat.legal.calls.CallNotifications
 import com.maat.legal.lessons.Accounts
+import com.maat.legal.lessons.PeopleDirectory
 import com.maat.legal.lessons.SignedInUser
 import com.maat.legal.lessons.SubmissionService
 import com.maat.legal.lessons.TeacherMessage
@@ -38,6 +42,28 @@ class MessagesActivity : BaseActivity() {
     private var amTeacher = false
     private var stop: (() -> Unit)? = null
 
+    /**
+     * كل الطلبة للمعلم، من الدليل اللي بيتقرا مرة كل عشر دقايق. فاضي للطالب.
+     * Every student for a teacher, from the directory that is read once every ten minutes. Empty for
+     * a student.
+     */
+    private var students: List<PeopleDirectory.Person> = emptyList()
+    private var loadingStudents = false
+
+    /** اللي المحادثة المفتوحة على الطرف التاني فيه: بيه بتبدأ المكالمة. */
+    /** The other side of the open conversation: a call starts with him. */
+    private var otherUid = ""
+    private var otherName = ""
+
+    /**
+     * المستلم في محادثة جديدة: الحساب اللي اتفتح من القايمة أو اللي الشاشة جت عليه، وبيتبعتله
+     * أول رسالة. بيتفرّغ لما نرجع للقايمة.
+     * The recipient of a new conversation: the account picked from the list or the one the screen came
+     * on, and the first message goes to him. Cleared when the list comes back.
+     */
+    private var pickedUid = ""
+    private var pickedEmail = ""
+
     /** كل رسالة وصلت، بالترتيب. / Every message received, in order. */
     private var all: List<TeacherMessage> = emptyList()
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,7 +77,12 @@ class MessagesActivity : BaseActivity() {
             sendLabel = getString(R.string.msg_send),
             backLabel = getString(R.string.msg_back),
             newMessageLabel = getString(R.string.msg_new),
-            newThreadTitle = getString(R.string.msg_new_title)
+            newThreadTitle = getString(R.string.msg_new_title),
+            searchHint = getString(R.string.msg_search_hint),
+            searchEmptyLine = getString(R.string.msg_search_empty),
+            callLabel = getString(R.string.msg_call),
+            openCallLabel = getString(R.string.contacts_open_call),
+            openCallHint = getString(R.string.contacts_open_call_hint)
         )
         actions = Actions()
         // الرجوع: من المحادثة بيرجع للقائمة، ومن القائمة بيقفل الشاشة. زرار واحد بس في الشريط.
@@ -80,7 +111,10 @@ class MessagesActivity : BaseActivity() {
         // محادثة مع طالب بعينه: الشاشة بتفتح عليها بالاسم، والرسالة بتروح له هو مش لصندوق المعلمين.
         // A conversation with one named student: the screen opens on it by name, and the message goes
         // to that person, not to the teachers' inbox.
-        if (targetUid.isNotBlank()) openNewWith(targetName)
+        if (targetUid.isNotBlank()) openNewWith(targetName, targetUid, targetEmail)
+        // قايمة المعلم فيها كل الطلبة، مش المحادثات بس، عشان يبعت لأي حد.
+        // A teacher's list holds every student, not only the conversations, so anyone can be written to.
+        if (amTeacher) loadStudents(user)
         stop = SubmissionService.backend.watchMyMessages(user, amTeacher) { r ->
             runOnUiThread {
                 r.fold({ list ->
@@ -97,7 +131,7 @@ class MessagesActivity : BaseActivity() {
         val mine = all.filter { m -> participantsOf(m).contains(me?.uid.orEmpty()) || (amTeacher && m.toRole == "teacher") }
         val byThread = LinkedHashMap<String, MutableList<TeacherMessage>>()
         mine.forEach { m -> byThread.getOrPut(m.threadId.ifEmpty { m.id }) { ArrayList() }.add(m) }
-        val rows = byThread.entries.sortedByDescending { it.value.last().sentAt }.map { (threadId, list) ->
+        val threads = byThread.entries.sortedByDescending { it.value.last().sentAt }.map { (threadId, list) ->
             val last = list.last()
             val other = list.lastOrNull { it.fromUid != me?.uid.orEmpty() }
             // غير مقروء: رسالة ليّا، أو رسالة في صندوق المعلمين وأنا معلم، ولسه ما اتقريتش.
@@ -110,10 +144,35 @@ class MessagesActivity : BaseActivity() {
                 title = other?.fromName?.ifBlank { other.fromEmail }.orEmpty().ifBlank { getString(R.string.msg_unknown_sender) },
                 preview = last.body.take(80),
                 unread = unread,
-                whenLine = whenLine(last.sentAt)
+                whenLine = whenLine(last.sentAt),
+                uid = other?.fromUid.orEmpty(),
+                email = other?.fromEmail.orEmpty()
             )
         }
-        uiState.rows = rows
+        // القايمة: كل الطلبة للمعلم. اللي بينه وبينه محادثة بيظهر بآخر كلام فيها ووقته، واللي مفيش
+        // بينه وبينه حاجة بيظهر باسمه بس — عشان يبقى يقدر يبعت لأي حد من غير ما يدور عليه.
+        // The list: every student for a teacher. One with a conversation shows its last line and its
+        // time; one without shows just a name, so anyone can be written to without hunting for them.
+        val known = threads.map { it.uid }.filter { it.isNotBlank() }.toSet()
+        val everyone = if (amTeacher) {
+            threads + students.filter { it.uid !in known }.map {
+                MessageRowUi(
+                    threadId = "",
+                    title = it.name,
+                    preview = "",
+                    unread = false,
+                    whenLine = "",
+                    uid = it.uid,
+                    email = it.email
+                )
+            }
+        } else threads
+        // البحث بيظهر لما القايمة تبقى طويلة، وبيدور في الاسم بس.
+        // The search shows once the list is long, and it looks through names only.
+        uiState.canSearch = everyone.size > SEARCH_AFTER
+        val query = uiState.search.trim()
+        uiState.rows =
+            if (query.isEmpty()) everyone else everyone.filter { it.title.contains(query, ignoreCase = true) }
         // عدد غير المقروء: رسالة ليّا، أو رسالة في صندوق المعلمين وأنا معلم، ولسه ما اتقريتش.
         // The unread count: a message addressed to me, or in the teachers' inbox while I am a
         // teacher, that has not been read yet.
@@ -156,18 +215,67 @@ class MessagesActivity : BaseActivity() {
         uiState.openThreadId = ""
         uiState.openTitle = uiState.newThreadTitle
         uiState.bubbles = emptyList()
+        // رسالة جديدة لصندوق المعلمين: مفيش شخص معروف، فمفيش مكالمة.
+        // A new message to the teachers' inbox: no known person, so no call.
+        pick("", "", "")
     }
 
     /** محادثة جديدة مع شخص بعينه، وعنوانها اسمه. / A new conversation with one person, titled with their name. */
-    private fun openNewWith(name: String) {
+    private fun openNewWith(name: String, uid: String = "", email: String = "") {
         uiState.openThreadId = ""
         uiState.openTitle = name.ifBlank { uiState.newThreadTitle }
         uiState.bubbles = emptyList()
+        pick(uid, email, name)
+    }
+
+    /**
+     * الطرف التاني في المحادثة المفتوحة: المستلم، واللي المكالمة بترن عليه.
+     * The other side of the open conversation: the recipient, and the person a call rings.
+     */
+    private fun pick(uid: String, email: String, name: String) {
+        pickedUid = uid
+        pickedEmail = email
+        otherUid = uid
+        otherName = name
+        uiState.canCall = uid.isNotBlank()
+        uiState.callHint = if (uid.isNotBlank()) getString(R.string.msg_call_hint, name) else ""
+        uiState.stuckCall = false
     }
 
     private fun openThread(threadId: String) {
         uiState.openThreadId = threadId
+        val myUid = me?.uid.orEmpty()
+        // الطرف التاني في المحادثة: صاحب آخر رسالة مش مني.
+        // The other side of the conversation: whoever wrote the last message that is not mine.
+        val other = all.filter { it.threadId.ifEmpty { it.id } == threadId }.lastOrNull { it.fromUid != myUid }
+        pick(
+            other?.fromUid.orEmpty(),
+            other?.fromEmail.orEmpty(),
+            other?.fromName?.ifBlank { other.fromEmail }.orEmpty()
+        )
         renderThread(threadId)
+    }
+
+    /**
+     * كل الطلبة: بيتقروا من الدليل مرة كل عشر دقايق، وفشل القراءة مش خطأ في الشاشة — القايمة بتشتغل
+     * بالمحادثات اللي موجودة، والحسابات بتظهر لما القراءة تنجح.
+     * Every student: read from the directory once every ten minutes, and a failed read is not an error
+     * on the screen — the list works with the conversations there are, and the accounts appear when the
+     * read succeeds.
+     */
+    private fun loadStudents(user: SignedInUser) {
+        if (loadingStudents) return
+        loadingStudents = true
+        PeopleDirectory.load(user) { r ->
+            runOnUiThread {
+                loadingStudents = false
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                r.fold({ people ->
+                    students = people
+                    renderList()
+                }, { })
+            }
+        }
     }
 
     private fun send() {
@@ -183,8 +291,8 @@ class MessagesActivity : BaseActivity() {
         // المستلم: صاحب آخر رسالة مش مني، وإلا الشخص اللي الشاشة اتفتحت عليه، وإلا صندوق المعلمين.
         // The recipient: whoever wrote the last message that is not mine, else the person this screen
         // was opened on, else the teachers' inbox.
-        val toUid = other?.fromUid ?: targetUid
-        val toEmail = other?.fromEmail ?: targetEmail
+        val toUid = other?.fromUid ?: pickedUid
+        val toEmail = other?.fromEmail ?: pickedEmail
         val message = TeacherMessage(
             id = "",
             threadId = threadId,
@@ -230,16 +338,71 @@ class MessagesActivity : BaseActivity() {
     /** الأفعال اللي الشاشة بتنادي عليها. / The actions the screen calls. */
     private inner class Actions : MessagesActions {
         override fun onOpen(threadId: String) = openThread(threadId)
+
+        override fun onOpenStudent(uid: String, name: String) {
+            val person = students.firstOrNull { it.uid == uid }
+            openNewWith(name, uid, person?.email.orEmpty())
+        }
+
         override fun onBack() {
             uiState.openThreadId = null
             uiState.bubbles = emptyList()
             uiState.reply = ""
             uiState.status = ""
+            // رجعنا للقايمة: مفيش طرف تاني مفتوح، فمفيش مكالمة ولا مستلم محفوظ.
+            // Back on the list: no open conversation, so no call and no remembered recipient.
+            pick("", "", "")
             renderList()
         }
+
         override fun onNewMessage() = openNew()
         override fun onReplyChange(text: String) { uiState.reply = text }
         override fun onSend() = send()
+
+        override fun onSearchChange(text: String) {
+            uiState.search = text
+            renderList()
+        }
+
+        /**
+         * مكالمة صوتية من جوه المحادثة: نفس الطريق اللي في شاشة الزمايل — نداء على /call/start،
+         * وبعدها شاشة المتصل، والأخطاء بالعربي اللي الـWorker بعته.
+         * A voice call from inside the conversation: the same road as the classmates screen — a call
+         * to /call/start, then the caller's screen, and failures in the Worker's own Arabic.
+         */
+        override fun onCall() {
+            val uid = otherUid
+            if (uid.isBlank()) return
+            val name = otherName.ifBlank { getString(R.string.msg_unknown_sender) }
+            uiState.status = getString(R.string.contacts_call_starting, name)
+            CallApi.startWithAccount(uid) { result ->
+                runOnUiThread {
+                    result.fold(
+                        onSuccess = { started ->
+                            startActivity(CallStart.screen(this@MessagesActivity, started.callId, started.calleeName.ifBlank { name }, started.turn))
+                        },
+                        onFailure = { error ->
+                            uiState.status = CallStart.message(this@MessagesActivity, error)
+                            // الـWorker رد إن فيه مكالمة شغالة: زرار بيفتحها عشان تتقفل، وإلا الرسالة
+                            // لوحدها مالهاش سكة.
+                            // The Worker answered that a call is running: a button opens it so it can
+                            // end, otherwise the message alone has no way out.
+                            uiState.stuckCall = CallStart.isStuck(this@MessagesActivity, error)
+                        }
+                    )
+                }
+            }
+        }
+
+        /** المكالمة المعلّقة: بيفتحها بمعرّفها من آخر مكالمة اتعملت على الجهاز. */
+        /** The stuck call: opens it by the id of the last call this device made. */
+        override fun onOpenCall() {
+            val last = CallLog.last(this@MessagesActivity) ?: return
+            startActivity(
+                android.content.Intent(this@MessagesActivity, CallActivity::class.java)
+                    .putExtra(CallNotifications.EXTRA_CALL_ID, last.callId)
+            )
+        }
     }
 
     override fun onDestroy() {
@@ -251,9 +414,13 @@ class MessagesActivity : BaseActivity() {
     companion object {
         /** بيفتح الشاشة على رسالة جديدة للمعلم. / Opens the screen on a new message to the teacher. */
         const val EXTRA_NEW = "new_message"
-        private const val EXTRA_TO_UID = "to_uid"
-        private const val EXTRA_TO_NAME = "to_name"
-        private const val EXTRA_TO_EMAIL = "to_email"
+        internal const val EXTRA_TO_UID = "to_uid"
+        internal const val EXTRA_TO_NAME = "to_name"
+        internal const val EXTRA_TO_EMAIL = "to_email"
+
+        /** عدد الصفوف اللي بعده القايمة بتبقى طويلة ويظهر فيها البحث. */
+        /** The number of rows after which the list is long and the search shows. */
+        internal const val SEARCH_AFTER = 8
 
         /**
          * شاشة محادثة مع طالب بعينه، من قسم تواصل الطلاب.
