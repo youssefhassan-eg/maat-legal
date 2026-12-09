@@ -27,6 +27,20 @@ const RING_TTL_MS = 90 * 1000;
 /** أقصى مدة مكالمة: ساعتين، ونفس مدة توكن TURN. / Longest call: two hours, same as the TURN token. */
 const CALL_TTL_MS = 2 * 60 * 60 * 1000;
 
+/**
+ * أقصى عدد في المكالمة. التلاتة حد الـmesh مش اختيار: كل جهاز بيبعت صوته لكل واحد تاني، وفوق التلاتة
+ * الاتصال بيبقى مش عملي على واي فاي عادي.
+ *
+ * The most people in one call. Three is the mesh's own limit, not a preference: every device sends its
+ * voice to every other one, and above three it stops being practical on ordinary Wi-Fi.
+ */
+const MAX_PARTICIPANTS = 3;
+
+/** حالات العضو جوه المكالمة: بيترن عليه، جوه، أو خرج. / A member's states: being rung, in, or left. */
+const MEMBER_RINGING = "ringing";
+const MEMBER_JOINED = "joined";
+const MEMBER_LEFT = "left";
+
 /** حد المكالمات في الساعة للشخص الواحد لو المتغير مش متظبط. / Per-person hourly limit by default. */
 const DEFAULT_CALL_LIMIT = 30;
 
@@ -110,6 +124,26 @@ function roleOf(person, teacher) {
   return person.codeType || "student";
 }
 
+/**
+ * حقل العضو الواحد: `m_<uid>`، وفيه حالته واسمه ودوره وآخر نبض. الاسم بيفضل بعد ما يخرج عشان الشاشة
+ * تقدر تقول مين خرج.
+ *
+ * One member's field: `m_<uid>`, holding the state, the name, the role and the last heartbeat. The name
+ * stays after they leave so the screen can say who left.
+ */
+function memberField(uid) {
+  return "m_" + uid;
+}
+
+function member(state, person, role, now) {
+  return { state, name: person.name || person.email, role, lastSeen: now };
+}
+
+/** المشاركين من المستند، وأي حاجة غلط بتتقري قايمة فاضية. / Participants from the document; anything odd reads as none. */
+function participantsOf(fields) {
+  return Array.isArray(fields.participants) ? fields.participants.slice() : [];
+}
+
 /** جسم الطلب، أو null لو مش JSON. / The request body, or null when it is not JSON. */
 async function readBody(request) {
   try {
@@ -174,6 +208,8 @@ export async function handleCallStart(request, env, claims) {
   const callId = crypto.randomUUID();
   const turn = await turnCredentials(env, CALL_TURN_TTL, { clientIp: clientIp(request), room: callId });
   const now = Date.now();
+  const callerRole = roleOf(caller, callerTeacher);
+  const calleeRole = roleOf(callee, calleeTeacher);
   await firestoreCreate(env, "calls", callId, {
     callId,
     callerUid,
@@ -182,10 +218,14 @@ export async function handleCallStart(request, env, claims) {
     status: "ringing",
     callerName: caller.name || caller.email,
     calleeName: callee.name || callee.email,
-    callerRole: roleOf(caller, callerTeacher),
-    calleeRole: roleOf(callee, calleeTeacher),
+    callerRole,
+    calleeRole,
     createdAt: ts(now),
-    expiresAt: ts(now + RING_TTL_MS)
+    expiresAt: ts(now + RING_TTL_MS),
+    // المتصل جوه من أول لحظة، واللي بيرن عليه لسه بره لحد ما يرد.
+    // The caller is in from the first moment; the person being rung is out until they answer.
+    [memberField(callerUid)]: member(MEMBER_JOINED, caller, callerRole, now),
+    [memberField(calleeUid)]: member(MEMBER_RINGING, callee, calleeRole, now)
   });
 
   try {
@@ -221,13 +261,19 @@ export async function handleCallAnswer(request, env, claims) {
   const fields = call.fields || {};
   if (fields.calleeUid !== uid) return fail("forbidden", 403);
   if (fields.status !== "ringing") return fail("call_not_ringing", 409);
+  const callee = await account(env, uid);
+  if (!callee) return fail("forbidden", 403);
+  const calleeTeacher = await isTeacher(env, callee.email);
 
   const turn = await turnCredentials(env, CALL_TURN_TTL, { clientIp: clientIp(request), room: callId });
   const now = Date.now();
   await firestorePatch(env, `calls/${callId}`, {
     status: "accepted",
     answeredAt: ts(now),
-    expiresAt: ts(now + CALL_TTL_MS)
+    expiresAt: ts(now + CALL_TTL_MS),
+    // الرد معناه إن العضو بقى جوه المكالمة، والحقل ده هو اللي الشاشة بتقراه.
+    // Answering means the member is now inside the call, and that field is what the screen reads.
+    [memberField(uid)]: member(MEMBER_JOINED, callee, roleOf(callee, calleeTeacher), now)
   });
   return json({ turn });
 }
@@ -245,9 +291,150 @@ export async function handleTurn(request, env, claims) {
 
   const call = await firestoreGet(env, `calls/${callId}`);
   const fields = call ? call.fields || {} : null;
-  const partOfCall = Boolean(fields) && (fields.callerUid === uid || fields.calleeUid === uid);
+  // أي عضو في المكالمة، مش المتصل والمستقبل بس: التالت محتاج توكن برضه.
+  // Any member of the call, not just caller and callee: the third person needs a token too.
+  const partOfCall = Boolean(fields)
+    && (participantsOf(fields).includes(uid) || fields.callerUid === uid || fields.calleeUid === uid);
   if (!partOfCall || !ACTIVE.includes(fields.status)) return fail("forbidden", 403);
   if (!(await callQuota(env, uid))) return fail("rate_limited", 429);
 
   return json({ turn: await turnCredentials(env, CALL_TURN_TTL, { clientIp: clientIp(request), room: callId }) });
+}
+
+/**
+ * POST /call/join — {callId} → {turn}. أي عضو في مكالمة شغالة، مش المستقبل بس: ده اللي بيخلّي التالت
+ * ينضم، واللي خرج يرجع. بيعلّم العضو joined ويرجّع توكن TURN، وأول واحد ينضم على مكالمة بترن هو اللي
+ * بيحوّلها لـaccepted.
+ *
+ * الأخطاء: 403 مش عضو، 404 مفيش مكالمة، 409 المكالمة خلصت، 429 كتير.
+ *
+ * POST /call/join — {callId} → {turn}. Any member of a live call, not only the callee: this is what
+ * lets the third person in and what a person who left comes back through. It marks the member joined
+ * and hands back a TURN token, and the first one to join a ringing call is what turns it accepted.
+ *
+ * Errors: 403 not a member, 404 no such call, 409 the call is over, 429 too many.
+ */
+export async function handleCallJoin(request, env, claims) {
+  const uid = claims.sub;
+  const body = await readBody(request);
+  const callId = idFrom(body, "callId");
+  if (!callId) return fail("bad_request", 400);
+  if (!callsConfigured(env)) return fail("not_configured", 500);
+
+  const call = await firestoreGet(env, `calls/${callId}`);
+  if (!call) return fail("call_not_found", 404);
+  const fields = call.fields || {};
+  if (!participantsOf(fields).includes(uid)) return fail("forbidden", 403);
+  if (!ACTIVE.includes(fields.status)) return fail("call_not_active", 409);
+  if (!(await callQuota(env, uid))) return fail("rate_limited", 429);
+
+  const person = await account(env, uid);
+  if (!person) return fail("forbidden", 403);
+  if (person.suspended) return fail("forbidden", 403);
+
+  const now = Date.now();
+  const turn = await turnCredentials(env, CALL_TURN_TTL, { clientIp: clientIp(request), room: callId });
+  const patch = {
+    [memberField(uid)]: member(MEMBER_JOINED, person, roleOf(person, await isTeacher(env, person.email)), now),
+    expiresAt: ts(now + CALL_TTL_MS)
+  };
+  if (fields.status === "ringing") {
+    patch.status = "accepted";
+    patch.answeredAt = ts(now);
+  }
+  await firestorePatch(env, `calls/${callId}`, patch);
+  return json({ turn });
+}
+
+/**
+ * POST /call/add — {callId, uid} → {callId, calleeName, participants}. عضو بيضيف واحد تالت للمكالمة.
+ * الصلاحية زي /call/start بالحرف: اللي بيضيف معلم، أو الاتنين أصحاب. والسقف تلاتة.
+ *
+ * الأخطاء: 400 طلب غلط، 403 ممنوع، 404 مش موجود أو مش متاح، 409 مشغول أو كاملة أو هو أصلًا جوه،
+ * 429 كتير، 500 مش متظبط، 502 سيرفر.
+ *
+ * POST /call/add — {callId, uid} → {callId, calleeName, participants}. A member adds a third person to
+ * the call. Permission is the same as /call/start word for word: the adder is a teacher, or the two are
+ * friends. The cap is three.
+ */
+export async function handleCallAdd(request, env, claims) {
+  const adder = claims.sub;
+  const body = await readBody(request);
+  const callId = idFrom(body, "callId");
+  const calleeUid = idFrom(body, "uid");
+  if (!callId || !calleeUid || calleeUid === adder) return fail("bad_request", 400);
+  if (!callsConfigured(env)) return fail("not_configured", 500);
+  if (!(await callQuota(env, adder))) return fail("rate_limited", 429);
+
+  const call = await firestoreGet(env, `calls/${callId}`);
+  if (!call) return fail("call_not_found", 404);
+  const fields = call.fields || {};
+  const participants = participantsOf(fields);
+  if (!participants.includes(adder)) return fail("forbidden", 403);
+  if (!ACTIVE.includes(fields.status)) return fail("call_not_active", 409);
+  if (participants.includes(calleeUid)) return fail("already_in", 409);
+  if (participants.length >= MAX_PARTICIPANTS) return fail("full", 409);
+
+  const adderAccount = await account(env, adder);
+  if (!adderAccount) return fail("forbidden", 403);
+  const person = await account(env, calleeUid);
+  if (!person) return fail("callee_not_found", 404);
+  if (adderAccount.suspended || person.suspended) return fail("forbidden", 403);
+
+  const adderTeacher = await isTeacher(env, adderAccount.email);
+  const personTeacher = adderTeacher ? false : await isTeacher(env, person.email);
+  const friends = adderTeacher || personTeacher ? false : await areFriends(env, adder, calleeUid);
+  if (!adderTeacher && !personTeacher && !friends) return fail("forbidden", 403);
+
+  if (await busyCall(env, calleeUid)) return fail("conflict", 409);
+
+  const token = await deviceToken(env, calleeUid, person);
+  if (!token) return fail("callee_unreachable", 404);
+
+  const now = Date.now();
+  const personRole = roleOf(person, personTeacher);
+  await firestorePatch(env, `calls/${callId}`, {
+    participants: participants.concat([calleeUid]),
+    [memberField(calleeUid)]: member(MEMBER_RINGING, person, personRole, now)
+  });
+
+  // الاسم اللي بيتقال للطرف الجديد: التاني اللي جوه المكالمة، لو فيه.
+  // The name the newcomer hears: the other person already in the call, when there is one.
+  const withName = participants
+    .filter((other) => other !== adder)
+    .map((other) => {
+      const m = fields[memberField(other)];
+      return m && m.state === MEMBER_JOINED && typeof m.name === "string" ? m.name.trim() : "";
+    })
+    .find((name) => name) || "";
+
+  try {
+    await sendDataMessage(env, token, {
+      type: "call",
+      callId,
+      fromUid: adder,
+      callerName: adderAccount.name || adderAccount.email,
+      callerRole: roleOf(adderAccount, adderTeacher),
+      group: true,
+      count: participants.length + 1,
+      withName
+    });
+  } catch (error) {
+    // الإضافة فشلت والجهاز ما رنش: المعرّف بيتشال تاني عشان المكالمة ما تفضلش بتلاتة من غير جهاز.
+    // The add failed and the phone never rang: the id is taken back out so the call is not left at three
+    // with a device that never joined.
+    await firestorePatch(env, `calls/${callId}`, {
+      participants,
+      [memberField(calleeUid)]: member(MEMBER_LEFT, person, personRole, Date.now())
+    });
+    if (error instanceof UpstreamError && error.unregistered) return fail("callee_unreachable", 404);
+    throw error;
+  }
+
+  return json({
+    callId,
+    calleeName: person.name || person.email,
+    participants: participants.length + 1,
+    group: true
+  });
 }
