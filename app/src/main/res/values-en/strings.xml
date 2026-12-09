@@ -117,21 +117,21 @@
     <string name="about_app_tagline">An Egyptian legal reference</string>
 
     <string name="about_what_h">About the app</string>
-    <string name="about_what_b">Maat is a reference app for Egyptian law. It works offline and gathers the texts of legislation in one place, with the source of each law and the date it was checked.</string>
+    <string name="about_what_b">Maat is an Egyptian legal reference that works offline. It gathers the texts of legislation in one place, shows an article\'s text and number in seconds, and attaches each law\'s source and the date it was last checked, so you know where the text came from and when it was reviewed.</string>
 
     <string name="about_idea_h">The goal</string>
-    <string name="about_idea_b">To give law students and lawyers one shared legal reference instead of texts scattered across apps, files and papers, to let a reader reach an article\'s text and number in seconds, and to prepare legal memos grounded in the text and its source.</string>
+    <string name="about_idea_b">To give the law student and the lawyer one shared reference instead of texts scattered across apps, files and papers, to let a reader reach an article\'s text and number quickly, and to build a memo on the text and its source rather than on memory.</string>
     <string name="about_who_h">Who it is for</string>
-    <string name="about_who_b">Law students, for a quick look at an article before a lecture or an exam.\nLawyers, to check an article\'s text and number while working.</string>
+    <string name="about_who_b">Law students: a quick look at an article\'s text before a lecture or an exam.\nLawyers and researchers: checking an article\'s text and number and court rulings while working and researching.</string>
 
     <string name="about_access_h">Accessibility</string>
-    <string name="about_access_b">The app works with screen readers. Every text is read aloud, and every element on the screen has a clear description, so the whole app can be used without sight.</string>
+    <string name="about_access_b">The app is built to work with screen readers from the first line. Every text is read aloud, and every element on the screen has a clear description, so the whole app can be used without looking at the screen.</string>
 
     <string name="about_story_h">The story and the build</string>
-    <string name="about_story_b">The idea started from a suggestion by Samira: an app that gathers Egyptian laws in one place to serve students and lawyers.\nThe app was built by Yousef Hassan, who wrote the code, the programming, the project planning, the engineering plan and every stage of the work up to this version.</string>
+    <string name="about_story_b">The idea started with a suggestion by Samira El-Sayed: to gather Egyptian laws in one place for students and lawyers. She designed the app\'s entire visual identity: the logo (the feather), the shapes and the visual elements.\nYousef Hassan built the app: the code and programming, the project planning, the software engineering, and every stage of the work up to this version.</string>
 
     <string name="about_content_h">Content and sources</string>
-    <string name="about_content_b">The texts of the laws are gathered from published sources, and each law carries its source and the date it was last checked. Any text that has not had a human review is marked clearly.</string>
+    <string name="about_content_b">The texts of the laws are gathered from official and published sources, and each law carries its source and the date it was last checked. Any text that has not yet had a full human review is marked clearly.</string>
 
     <string name="about_version_h">Version</string>
     <string name="about_logo_desc">The app\'s logo</string>
@@ -1028,10 +1028,9 @@
     <string name="lesson_summary_hint">Write your own summary of this lesson here. It is kept on your device and comes back when you open the lesson again.</string>
     <string name="lesson_summary_hint_female">Write your own summary of this lesson here. It is kept on your device and comes back when you open the lesson again.</string>
     <string name="lesson_summary_saved">Summary saved</string>
-    <string name="about_credit_h">Idea and visual identity</string>
-    <string name="about_credit_b">Original idea by Samira. The visual identity of the whole app, the logo (the feather), the shapes and the files she contributed, is her work.</string>
-    <string name="about_rulings_h">Source of the rulings</string>
-    <string name="rulings_source_line">Rulings source: the Memory and Knowledge Center for Studies website</string>
+    <string name="about_rulings_h">Sources of the rulings</string>
+    <string name="rulings_source_line">Rulings source: the Memory and Knowledge Center for Studies website.</string>
+    <string name="rulings_source_line_2">Source of Supreme Constitutional Court rulings: the official website of the Supreme Constitutional Court.</string>
     <string name="rulings_site_url">https://mksegypt.org</string>
     <string name="rulings_site_desc">Open the Memory and Knowledge Center for Studies website in the browser</string>
     <string name="rulings_site_desc_female">Open the Memory and Knowledge Center for Studies website in the browser</string>

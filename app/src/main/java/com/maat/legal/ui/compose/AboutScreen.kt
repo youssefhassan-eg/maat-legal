@@ -111,14 +111,22 @@ fun AboutScreen(versionText: String, onOpen: (String) -> Unit) {
         Section(R.string.about_who_h, R.string.about_who_b)
         Section(R.string.about_access_h, R.string.about_access_b)
         Section(R.string.about_story_h, R.string.about_story_b)
-        Section(R.string.about_credit_h, R.string.about_credit_b)
         Section(R.string.about_content_h, R.string.about_content_b)
         // مصدر الأحكام: السطر الحرفي اللي طلبه الدكتور، وتحته الرابط كعنصر لوحده بيتقري كنص ويفتح بالدوس.
         // The rulings source: the exact line the doctor asked for, with the link under it as its own
         // element that is read as text and opens when pressed.
+        // مصادر الأحكام: السطرين اللي كتبهم الدكتور بنفسه، كل واحد عنصر لوحده بيتقري كنص.
+        // The rulings sources: the two lines the doctor wrote himself, each its own element
+        // that is read as text.
         Heading(stringResource(R.string.about_rulings_h))
         Text(
             text = stringResource(R.string.rulings_source_line),
+            style = MaterialTheme.typography.bodyLarge,
+            color = LocalMaatColors.current.text,
+            modifier = Modifier.padding(top = 4.dp)
+        )
+        Text(
+            text = stringResource(R.string.rulings_source_line_2),
             style = MaterialTheme.typography.bodyLarge,
             color = LocalMaatColors.current.text,
             modifier = Modifier.padding(top = 4.dp)
