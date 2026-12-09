@@ -6,6 +6,16 @@ plugins {
     id("jacoco")
 }
 
+// هل نبني نسخة لكل معمارية؟ الـCI بيمرر -PMAAT_SPLIT_ABI=true وقت بناء الـAPK بس.
+// bundleRelease بتاعة الـAAB بتفشل لما splits تكون شغالة (AGP بترمي «Sequence contains more than
+// one matching element» جوه PerModuleBundleTask)، فالـAAB بيتبني من غيرها وبيرجع لـndk abiFilters.
+// من غير الخاصية السلوك القديم زي ما هو: APK موحّد وAAB بمعماريتين.
+// Split per ABI? The CI passes -PMAAT_SPLIT_ABI=true for the APK build only. bundleRelease fails
+// when splits are on (AGP throws "Sequence contains more than one matching element" inside
+// PerModuleBundleTask), so the AAB builds without them and falls back to ndk abiFilters. Without
+// the property nothing changes: one universal APK and a two-ABI bundle.
+val splitAbi = (project.findProperty("MAAT_SPLIT_ABI") ?: "false").toString().toBoolean()
+
 android {
     namespace = "com.maat.legal"
     compileSdk = 36
@@ -49,10 +59,33 @@ android {
             "\"${project.findProperty("MAAT_ASSISTANT_ENDPOINT") ?: System.getenv("MAAT_ASSISTANT_ENDPOINT") ?: ""}\""
         )
 
-        ndk {
-            // Both phone ABIs: a family member's device is 32-bit, so armeabi-v7a must ship.
-            // x86/x86_64 are dropped (~57 MB unpacked); no phone uses them.
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        // لما مفيش splits، ده اللي بيحدد المعماريات اللي بتتشحن (والـAAB بيرجع له). مع splits
+        // القائمة اللي تحت هي اللي بتحدد، والاتنين مع بعض بيرفضهم AGP.
+        // Without splits this is what decides which ABIs ship (and the AAB uses it). With splits the
+        // list below decides instead, and AGP refuses both together.
+        if (!splitAbi) {
+            ndk {
+                // Both phone ABIs: a family member's device is 32-bit, so armeabi-v7a must ship.
+                // x86/x86_64 are dropped (~57 MB unpacked); no phone uses them.
+                abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+            }
+        }
+    }
+
+    // نسخة لكل معمارية: التطبيق بيطلع APK لوحده لـarm64-v8a ولوحده لـarmeabi-v7a، ومفيش نسخة موحّدة،
+    // عشان كل تليفون ينزّل اللي يخصه بس (المكتبة الأصلية لوحدها ~٢٥ ميجا). القائمة دي هي اللي بتحدد
+    // المعماريات اللي بتتشحن: تليفون في العيلة ٣٢ بت، فـarmeabi-v7a لازم يتشحن، وx86/x86_64 مش محتاجينهم
+    // (كانوا بياخدوا ~٥٧ ميجا). ومفيش `ndk { abiFilters }` جانبها: AGP بيرفض الاتنين مع بعض.
+    // One APK per ABI: arm64-v8a and armeabi-v7a each get their own APK and there is no universal
+    // build, so every phone downloads only what it uses (the native library alone is ~25 MB). This
+    // list is what decides which ABIs ship: a family member's device is 32-bit, so armeabi-v7a must
+    // be there, and x86/x86_64 are dropped. No `ndk { abiFilters }` alongside it: AGP refuses both.
+    splits {
+        abi {
+            isEnable = splitAbi
+            reset()
+            include("arm64-v8a", "armeabi-v7a")
+            isUniversalApk = false
         }
     }
 

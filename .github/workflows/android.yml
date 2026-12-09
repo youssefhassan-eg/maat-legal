@@ -227,21 +227,32 @@ jobs:
             if [ -z "${!v:-}" ]; then echo "::error::$v is missing"; exit 1; fi
           done
           # من غير توكن App Check: الإصدار مالوش توكن ديبج. / No App Check token: a release carries no debug token.
-          ./gradlew assembleRelease -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
-          APK=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
-          test -n "$APK" || { echo "::error::no release APK was produced"; exit 1; }
+          # -PMAAT_SPLIT_ABI=true بتشغّل splits هنا بس: bundleRelease (خطوة الـAAB) بتفشل معاها،
+          # فبتتبني من غيرها وترجع لـndk abiFilters. النتيجة: APK لكل معمارية، وAAB زي ما كان.
+          # -PMAAT_SPLIT_ABI=true turns splits on for this build only: bundleRelease (the AAB step)
+          # fails with them on, so it builds without them and uses ndk abiFilters. Result: one APK per
+          # ABI, and the AAB exactly as before.
+          ./gradlew assembleRelease -PMAAT_SPLIT_ABI=true -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
+          # نسخة لكل معمارية: كل APK بيتفحص ويتوقّع ويتحسب لوحده، ومفيش نسخة واحدة بتمثل الكل.
+          # One APK per ABI: each one is verified, checked and hashed on its own; no single APK stands
+          # for the whole build any more.
+          APKS=$(find app/build/outputs/apk/release -name '*.apk' | sort)
+          test -n "$APKS" || { echo "::error::no release APK was produced"; exit 1; }
           APKSIGNER=$(ls -d "${ANDROID_SDK_ROOT:-$ANDROID_HOME}"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)
-          "$APKSIGNER" verify --print-certs "$APK" | tee certs.txt
-          if grep -qiE 'Android Debug|CN=Android Debug' certs.txt; then
-            echo "::error::the APK is signed with the debug certificate"
-            exit 1
-          fi
           AAPT=$(ls -d "${ANDROID_SDK_ROOT:-$ANDROID_HOME}"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1)
-          "$AAPT" dump badging "$APK" | grep -E "^package:" | tee badging.txt
           CODE=$(grep -m1 -E '^[[:space:]]*versionCode[[:space:]]*=' app/build.gradle.kts | grep -oE '[0-9]+')
-          grep -q "versionCode='$CODE'" badging.txt || { echo "::error::the APK versionCode does not match app/build.gradle.kts ($CODE)"; exit 1; }
-          sha256sum "$APK" | tee "$APK.sha256"
-          echo "APK=$APK" >> "$GITHUB_ENV"
+          for APK in $APKS; do
+            echo "== $APK"
+            "$APKSIGNER" verify --print-certs "$APK" | tee "$APK.certs.txt"
+            if grep -qiE 'Android Debug|CN=Android Debug' "$APK.certs.txt"; then
+              echo "::error::$APK is signed with the debug certificate"
+              exit 1
+            fi
+            "$AAPT" dump badging "$APK" | grep -E "^package:" | tee "$APK.badging.txt"
+            grep -q "versionCode='$CODE'" "$APK.badging.txt" || { echo "::error::$APK versionCode does not match app/build.gradle.kts ($CODE)"; exit 1; }
+            sha256sum "$APK" | tee "$APK.sha256"
+          done
+          echo "APK_DIR=app/build/outputs/apk/release" >> "$GITHUB_ENV"
 
       # بوابة: توكن App Check بتاع الديبج ممنوع يتشحن في نسخة إصدار. النسخة ٢٩ طلعت بتوكن شغّال جوه
       # الـdex، وأي حد نزّل الـAPK قدر يطلّعه. الخطوة دي بتفحص الـAPK بعد التوقيع وقبل النشر: كل dex
@@ -257,15 +268,10 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
         env:
           APP_CHECK_TOKEN: ${{ secrets.MAAT_APP_CHECK_DEBUG_TOKEN }}
-          APK: ${{ env.APK }}
+          APK_DIR: ${{ env.APK_DIR }}
         run: |
           set -euo pipefail
-          test -n "${APK:-}" || { echo "::error::no release APK to check"; exit 1; }
-          DEX="$RUNNER_TEMP/maat-dex"
-          rm -rf "$DEX"; mkdir -p "$DEX"
-          unzip -o -q "$APK" 'classes*.dex' -d "$DEX"
-          COUNT=$(ls "$DEX"/classes*.dex 2>/dev/null | wc -l)
-          [ "$COUNT" -gt 0 ] || { echo "::error::the release APK has no dex to check"; exit 1; }
+          test -n "${APK_DIR:-}" || { echo "::error::no release APKs to check"; exit 1; }
           BC=$(find app/build/generated -path '*buildConfig*release*' -name BuildConfig.java 2>/dev/null | head -1)
           if [ -n "$BC" ]; then
             LINE=$(grep -E 'MAAT_APP_CHECK_DEBUG_TOKEN' "$BC" || true)
@@ -277,15 +283,23 @@ jobs:
           else
             echo "::warning::no release BuildConfig.java was found; checking the dex only"
           fi
-          if [ -n "${APP_CHECK_TOKEN:-}" ]; then
-            if grep -qaF -- "$APP_CHECK_TOKEN" "$DEX"/classes*.dex; then
-              echo "::error::the App Check debug token is inside the release dex. A debug token must never ship."
-              exit 1
+          for APK in "$APK_DIR"/*.apk; do
+            echo "== $APK"
+            DEX="$RUNNER_TEMP/maat-dex-$(basename "$APK" .apk)"
+            rm -rf "$DEX"; mkdir -p "$DEX"
+            unzip -o -q "$APK" 'classes*.dex' -d "$DEX"
+            COUNT=$(ls "$DEX"/classes*.dex 2>/dev/null | wc -l)
+            [ "$COUNT" -gt 0 ] || { echo "::error::$APK has no dex to check"; exit 1; }
+            if [ -n "${APP_CHECK_TOKEN:-}" ]; then
+              if grep -qaF -- "$APP_CHECK_TOKEN" "$DEX"/classes*.dex; then
+                echo "::error::the App Check debug token is inside $APK. A debug token must never ship."
+                exit 1
+              fi
+              echo "checked $COUNT dex files in $APK: the App Check debug token is not there"
+            else
+              echo "::warning::MAAT_APP_CHECK_DEBUG_TOKEN is not set here; $APK was not checked for the token value"
             fi
-            echo "checked $COUNT dex files: the App Check debug token is not in the release APK"
-          else
-            echo "::warning::MAAT_APP_CHECK_DEBUG_TOKEN is not set here; the dex was not checked for the token value"
-          fi
+          done
 
       # بوابة: النسخة اللي هتترفع لازم تكون نسخة release فعلًا. نسخة ٢٩ طلعت بناء debug موقّع
       # بمفتاح الإصدار: debuggable=true وBUILD_TYPE=debug جوه الـdex. الخطوة دي بتقرا الملف المبني
@@ -297,10 +311,10 @@ jobs:
       - name: The release APK is a release build
         if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
         env:
-          APK: ${{ env.APK }}
+          APK_DIR: ${{ env.APK_DIR }}
         run: |
           set -euo pipefail
-          test -n "${APK:-}" || { echo "::error::no release APK to check"; exit 1; }
+          test -n "${APK_DIR:-}" || { echo "::error::no release APKs to check"; exit 1; }
           DEBUG_APK=$(find app/build/outputs/apk/debug -name '*.apk' | head -1)
           if [ -n "$DEBUG_APK" ]; then
             if python3 tools/check-release-variant.py "$DEBUG_APK"; then
@@ -311,8 +325,10 @@ jobs:
           else
             echo "::warning::there was no debug APK to self-test against"
           fi
-          python3 tools/check-release-variant.py "$APK"
-          echo "the release APK is a release build"
+          for APK in "$APK_DIR"/*.apk; do
+            python3 tools/check-release-variant.py "$APK"
+            echo "the release APK is a release build: $APK"
+          done
 
       # النسخة الموقّعة بتترفع كـartifact كمان، عشان تتراجع قبل النشر. النشر نفسه بيفضل
       # مربوط بالوسم بس: التشغيل اليدوي بيبني ويوقّع ويرفع، وعمره ما بينشر إصدار.
@@ -334,8 +350,8 @@ jobs:
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65  # v2
         with:
           files: |
-            ${{ env.APK }}
-            ${{ env.APK }}.sha256
+            app/build/outputs/apk/release/*.apk
+            app/build/outputs/apk/release/*.apk.sha256
 
       # إشعار التحديث بيتنفذ هنا، جوه نفس الجوب: الإصدار بيتعمل بتوكن GitHub، والأحداث اللي بتتعمل
       # بالتوكن ده مابتبدأش تشغيل workflow تاني، فـnotify-update.yml (release: published) عمره ما
