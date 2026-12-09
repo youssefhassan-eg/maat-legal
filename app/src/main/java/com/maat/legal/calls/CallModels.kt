@@ -120,3 +120,34 @@ data class CallInvite(
         }
     }
 }
+
+/**
+ * عضو في المكالمة زي ما مستندها بيقول: حالته، واسمه، ودوره، وآخر نبضة منه. الاسم بيفضل بعد ما يخرج
+ * عشان الشاشة تقدر تقول مين خرج.
+ *
+ * A member of the call as its document says: their state, name, role and last heartbeat. The name
+ * stays after they leave so the screen can say who left.
+ */
+data class CallMember(
+    val uid: String,
+    val state: String,
+    val name: String,
+    val role: String,
+    val lastSeen: Long
+) {
+    companion object {
+        /** الحقل اللي بيتكتب على مستند المكالمة. / The field written on the call document. */
+        const val PREFIX = "m_"
+
+        /** بيترن عليه، جوه، أو خرج. / Being rung, inside, or left. */
+        const val RINGING = "ringing"
+        const val JOINED = "joined"
+        const val LEFT = "left"
+
+        /** حقل العضو الواحد. / One member's field. */
+        fun field(uid: String): String = PREFIX + uid
+
+        /** العضو جوه المكالمة دلوقتي؟ / Is the member inside the call now? */
+        fun isJoined(state: String): Boolean = state == JOINED
+    }
+}

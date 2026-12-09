@@ -353,6 +353,25 @@ class CallVoiceTest {
     }
 
     @Test
+    fun theAudioModeStaysUntilTheLastLegLeaves() {
+        // وضع الصوت واحد للجهاز كله: أول leg بيدخله، وآخر leg هو اللي بيرجّعه.
+        // One audio mode for the whole device: the first leg enters it and the last leg puts it back.
+        val router = AudioRouter(ctx())
+        router.begin()
+        router.begin()
+        router.release()
+        assertEquals(
+            "one leg left, so the call's audio mode stays",
+            AudioManager.MODE_IN_COMMUNICATION,
+            audio().mode
+        )
+        router.release()
+        assertEquals("the last leg left, so the mode is back", AudioManager.MODE_NORMAL, audio().mode)
+        router.release()
+        assertEquals("an extra release changes nothing", AudioManager.MODE_NORMAL, audio().mode)
+    }
+
+    @Test
     fun startingTwiceStartsTheEngineOnce() {
         val v = voice(true)
         v.start(relay)

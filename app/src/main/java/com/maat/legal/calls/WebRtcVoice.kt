@@ -32,9 +32,6 @@ class WebRtcVoice(context: Context) : VoiceEngine {
     private val lock = Any()
 
     private var listener: VoiceEngine.Listener? = null
-    private var factory: PeerConnectionFactory? = null
-    private var module: JavaAudioDeviceModule? = null
-    private var source: AudioSource? = null
     private var track: AudioTrack? = null
     private var connection: PeerConnection? = null
 
@@ -52,32 +49,18 @@ class WebRtcVoice(context: Context) : VoiceEngine {
             return
         }
         try {
-            init(app)
-            val adm = JavaAudioDeviceModule.builder(app)
-                .setUseHardwareAcousticEchoCanceler(true)
-                .setUseHardwareNoiseSuppressor(true)
-                .setAudioRecordErrorCallback(object : JavaAudioDeviceModule.AudioRecordErrorCallback {
-                    override fun onWebRtcAudioRecordInitError(message: String?) = fail("mic_init")
-                    override fun onWebRtcAudioRecordStartError(
-                        code: JavaAudioDeviceModule.AudioRecordStartErrorCode?,
-                        message: String?
-                    ) = fail("mic_start")
-
-                    override fun onWebRtcAudioRecordError(message: String?) = fail("mic_error")
-                })
-                .setAudioTrackErrorCallback(object : JavaAudioDeviceModule.AudioTrackErrorCallback {
-                    override fun onWebRtcAudioTrackInitError(message: String?) = fail("out_init")
-                    override fun onWebRtcAudioTrackStartError(
-                        code: JavaAudioDeviceModule.AudioTrackStartErrorCode?,
-                        message: String?
-                    ) = fail("out_start")
-
-                    override fun onWebRtcAudioTrackError(message: String?) = fail("out_error")
-                })
-                .createAudioDeviceModule()
-            module = adm
-            val f = PeerConnectionFactory.builder().setAudioDeviceModule(adm).createPeerConnectionFactory()
-            factory = f
+            // المصنع والمايك واحد للعملية كلها: تلات legs معناها تلات اتصالات، ومايك واحد.
+            // One factory and one microphone for the whole process: three legs mean three connections
+            // and one microphone.
+            val holder = acquire(app)
+            synchronized(holder) { holder.legs.add(this) }
+            val f = holder.factory
+            val audio = holder.track
+            if (f == null || audio == null) {
+                fail("voice_init")
+                return
+            }
+            track = audio
 
             val server = PeerConnection.IceServer.builder(turn.urls).apply {
                 if (turn.username.isNotBlank()) setUsername(turn.username)
@@ -92,10 +75,9 @@ class WebRtcVoice(context: Context) : VoiceEngine {
                 return
             }
             connection = pc
-            val src = f.createAudioSource(MediaConstraints())
-            source = src
-            val audio = f.createAudioTrack("maat-audio", src)
-            track = audio
+            // نفس المسار الصوتي بيتضاف لكل اتصال، والكتم عليه بيكتم المايك في كلهم مرة واحدة.
+            // The same audio track goes into every connection, so muting it mutes the microphone in
+            // all of them at once.
             pc.addTrack(audio, listOf("maat-stream"))
             if (asCaller) makeOffer(pc)
         } catch (e: Throwable) {
@@ -167,28 +149,21 @@ class WebRtcVoice(context: Context) : VoiceEngine {
         if (stopped) return
         stopped = true
         val pc = connection
-        val audio = track
-        val src = source
-        val f = factory
-        val adm = module
         connection = null
         track = null
-        source = null
-        factory = null
-        module = null
         listener = null
-        // التنضيف على خيط لوحده: dispose ممكن يستنى، ومانوقفش الشاشة بسببه.
-        // Cleanup on its own thread: dispose can wait, and the screen must not stall on it.
+        val leg = this
+        // التنضيف على خيط لوحده: dispose ممكن يستنى، ومانوقفش الشاشة بسببه. المصنع والمايك بيتقفلوا
+        // لما آخر leg يخرج بس.
+        // Cleanup on its own thread: dispose can wait, and the screen must not stall on it. The factory
+        // and the microphone are closed only when the last leg leaves.
         Thread {
             try {
                 pc?.close()
                 pc?.dispose()
-                audio?.dispose()
-                src?.dispose()
-                f?.dispose()
-                adm?.release()
             } catch (e: Throwable) {
             }
+            release(leg)
         }.start()
     }
 
@@ -242,8 +217,20 @@ class WebRtcVoice(context: Context) : VoiceEngine {
         override fun onSetFailure(error: String?) = fail(what + "_s")
     }
 
+    /** اللي بيتشارك بين الlegs: المصنع، والمايك، والمسار الصوتي، وعدّاد اللي بيستخدموه. */
+    /** What the legs share: the factory, the microphone, the audio track and a count of its users. */
+    private class Shared {
+        var factory: PeerConnectionFactory? = null
+        var module: JavaAudioDeviceModule? = null
+        var source: AudioSource? = null
+        var track: AudioTrack? = null
+        var users = 0
+        val legs = ArrayList<WebRtcVoice>()
+    }
+
     companion object {
         private var ready = false
+        private val shared = Shared()
 
         /** تهيئة المكتبة مرة واحدة في العملية. / Initializes the library once per process. */
         @Synchronized
@@ -253,6 +240,83 @@ class WebRtcVoice(context: Context) : VoiceEngine {
                 PeerConnectionFactory.InitializationOptions.builder(context).createInitializationOptions()
             )
             ready = true
+        }
+
+        /**
+         * المصنع والمايك بيتعملوا أول مرة، وبعد كده كل leg بياخد نفس المصنع ونفس المسار الصوتي.
+         * أخطاء المايك أو مخرج الصوت بتروح لكل الlegs الشغالة، لأن المايك واحد.
+         *
+         * The factory and the microphone are made once, and every leg after that takes the same
+         * factory and the same audio track. A microphone or output error reaches every running leg,
+         * because there is one microphone.
+         */
+        @Synchronized
+        private fun acquire(context: Context): Shared {
+            if (shared.factory == null) {
+                init(context)
+                val adm = JavaAudioDeviceModule.builder(context)
+                    .setUseHardwareAcousticEchoCanceler(true)
+                    .setUseHardwareNoiseSuppressor(true)
+                    .setAudioRecordErrorCallback(object : JavaAudioDeviceModule.AudioRecordErrorCallback {
+                        override fun onWebRtcAudioRecordInitError(message: String?) = allFail("mic_init")
+                        override fun onWebRtcAudioRecordStartError(
+                            code: JavaAudioDeviceModule.AudioRecordStartErrorCode?,
+                            message: String?
+                        ) = allFail("mic_start")
+
+                        override fun onWebRtcAudioRecordError(message: String?) = allFail("mic_error")
+                    })
+                    .setAudioTrackErrorCallback(object : JavaAudioDeviceModule.AudioTrackErrorCallback {
+                        override fun onWebRtcAudioTrackInitError(message: String?) = allFail("out_init")
+                        override fun onWebRtcAudioTrackStartError(
+                            code: JavaAudioDeviceModule.AudioTrackStartErrorCode?,
+                            message: String?
+                        ) = allFail("out_start")
+
+                        override fun onWebRtcAudioTrackError(message: String?) = allFail("out_error")
+                    })
+                    .createAudioDeviceModule()
+                shared.module = adm
+                val factory = PeerConnectionFactory.builder().setAudioDeviceModule(adm).createPeerConnectionFactory()
+                shared.factory = factory
+                val source = factory.createAudioSource(MediaConstraints())
+                shared.source = source
+                shared.track = factory.createAudioTrack("maat-audio", source)
+            }
+            shared.users++
+            return shared
+        }
+
+        /** المايك أو مخرج الصوت وقع: كل الlegs الشغالة بتفشل، لأن المايك واحد. */
+        /** The microphone or the output failed: every running leg fails, because there is one microphone. */
+        private fun allFail(code: String) {
+            val running = synchronized(shared) { ArrayList(shared.legs) }
+            for (leg in running) leg.fail(code)
+        }
+
+        /** leg خرج: بيتشال من القايمة، وآخر واحد بيقفل المصنع والمايك. / A leg leaves; the last one closes the factory and the microphone. */
+        @Synchronized
+        private fun release(leg: WebRtcVoice) {
+            synchronized(shared) { shared.legs.remove(leg) }
+            if (shared.users > 0) shared.users--
+            if (shared.users > 0) return
+            val factory = shared.factory
+            val module = shared.module
+            val track = shared.track
+            val source = shared.source
+            shared.factory = null
+            shared.module = null
+            shared.track = null
+            shared.source = null
+            Thread {
+                try {
+                    track?.dispose()
+                    source?.dispose()
+                    factory?.dispose()
+                    module?.release()
+                } catch (e: Throwable) {
+                }
+            }.start()
         }
     }
 }
