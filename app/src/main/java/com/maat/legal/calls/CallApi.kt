@@ -15,7 +15,7 @@ class CallFailure(val code: String, val messageAr: String) : Exception(messageAr
  * مكالمة اتبدأت على السيرفر: معرّفها، واسم اللي بيرن عليه زي ما السيرفر رجّعه.
  * A call the server started: its id, and the name of the person being rung as the server returned it.
  */
-data class CallStart(val callId: String, val calleeName: String)
+data class CallStart(val callId: String, val calleeName: String, val turn: TurnConfig? = null)
 
 /**
  * نداء `/call/answer` على نفس الـWorker بتاع المساعد، بنفس أسلوب `AssistantClient`:
@@ -134,18 +134,32 @@ object CallApi {
         if (id.isEmpty()) {
             null
         } else {
-            CallStart(callId = id, calleeName = json.optString("calleeName").trim())
+            CallStart(
+                callId = id,
+                calleeName = json.optString("calleeName").trim(),
+                turn = TurnConfig.from(json.optJSONObject("turn"))
+            )
         }
     } catch (e: Exception) {
         null
     }
 
     /** رد على مكالمة: بينادي الشبكة، فبيتنده من خيط الشغل. / Answer a call; it touches the network, so call it off the main thread. */
-    fun answer(token: String, callId: String): Result<Unit> {
-        senderOverride?.let { return it(callId) }
+    fun answer(token: String, callId: String): Result<Unit> =
+        answerWithTurn(token, callId).map { }
+
+    /**
+     * رد على مكالمة وبيرجع معاه خادم الترحيل اللي الـWorker بعته (أو null لو الرد مفيهوش)، لأن
+     * المستقبل محتاجه عشان يبني الاتصال الصوتي.
+     *
+     * Answers a call and returns the relay server the Worker sent with it (null when the reply has
+     * none), because the callee needs it to build the audio connection.
+     */
+    fun answerWithTurn(token: String, callId: String): Result<TurnConfig?> {
+        senderOverride?.let { stand -> return stand(callId).map { null } }
         guard(token, callId, isConfigured())?.let { return Result.failure(it) }
         return try {
-            send(AssistantClient.endpoint() + "/call/answer", token, callId)
+            sendForTurn(AssistantClient.endpoint() + "/call/answer", token, callId)
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -183,6 +197,28 @@ object CallApi {
         } finally {
             conn.disconnect()
         }
+    }
+
+    /** نفس [send] لكن الرد بيتقرا لخادم الترحيل. / The same as [send], with the reply read for the relay server. */
+    internal fun sendForTurn(url: String, token: String, callId: String): Result<TurnConfig?> {
+        val conn = open(url, token)
+        try {
+            conn.outputStream.use { it.write(body(callId).toByteArray(Charsets.UTF_8)) }
+            val code = conn.responseCode
+            val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+            val text = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+            if (code !in 200..299) return Result.failure(parseError(code, text))
+            return Result.success(parseTurn(text))
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    /** `turn` من رد فيه `{turn: {...}}`، أو null. / The `turn` of a `{turn: {...}}` reply, or null. */
+    internal fun parseTurn(text: String): TurnConfig? = try {
+        TurnConfig.from(JSONObject(text).optJSONObject("turn"))
+    } catch (e: Exception) {
+        null
     }
 
     /** بدء المكالمة نفسه: نفس الاتصال، والرد بيتقرا لمعرّف مكالمة. / The start request, read for a call id. */

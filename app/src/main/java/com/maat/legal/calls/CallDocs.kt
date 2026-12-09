@@ -14,7 +14,13 @@ data class CallDoc(
     val calleeUid: String,
     val callerName: String,
     val calleeName: String,
-    val endedBy: String
+    val endedBy: String,
+    /** عرض المتصل ورد المستقبل: نص SDP، وفاضي لحد ما الطرف يبعت. / The offer and the answer: SDP text, empty until sent. */
+    val offer: String = "",
+    val answer: String = "",
+    /** مرشحين كل طرف بالترتيب اللي اتكتبوا بيه. / Each side's candidates, in the order they were written. */
+    val callerCandidates: List<String> = emptyList(),
+    val calleeCandidates: List<String> = emptyList()
 ) {
     companion object {
         /** الحالات اللي الـWorker والتطبيق بيكتبوها. / The states the Worker and the app write. */
@@ -32,10 +38,21 @@ data class CallDoc(
             calleeUid = text(data["calleeUid"]),
             callerName = text(data["callerName"]),
             calleeName = text(data["calleeName"]),
-            endedBy = text(data["endedBy"])
+            endedBy = text(data["endedBy"]),
+            offer = raw(data["offer"]),
+            answer = raw(data["answer"]),
+            callerCandidates = list(data["callerCandidates"]),
+            calleeCandidates = list(data["calleeCandidates"])
         )
 
         private fun text(value: Any?): String = (value as? String).orEmpty().trim()
+
+        /** نص SDP من غير قص: المسافات والأسطر فيه معنى. / SDP text untouched: its line breaks matter. */
+        private fun raw(value: Any?): String = (value as? String).orEmpty()
+
+        /** قايمة نصوص، وأي عنصر مش نص بيتنسى. / A list of strings; anything that is not one is skipped. */
+        private fun list(value: Any?): List<String> =
+            (value as? List<*>).orEmpty().filterIsInstance<String>()
     }
 }
 
@@ -74,6 +91,48 @@ object CallDocs {
         "endedBy" to uid,
         "endedAt" to FieldValue.serverTimestamp()
     )
+
+    /** حقول عرض المتصل: العرض ووقت الكتابة، وبس. / The caller's offer fields: the offer and the write time. */
+    fun offerFields(sdp: String): Map<String, Any> = mapOf(
+        "offer" to sdp,
+        "updatedAt" to FieldValue.serverTimestamp()
+    )
+
+    /** حقول رد المستقبل: الرد ووقت الكتابة، وبس. / The callee's answer fields: the answer and the write time. */
+    fun answerFields(sdp: String): Map<String, Any> = mapOf(
+        "answer" to sdp,
+        "updatedAt" to FieldValue.serverTimestamp()
+    )
+
+    /**
+     * حقول المرشحين: الحقل بتاع الطرف ده بس، بإضافة من غير مسح (arrayUnion)، وهو اللي القواعد
+     * بتطلبه: المرشحين بيزيدوا ومابيتشالوش. [asCaller] بيحدد أنهي حقل.
+     *
+     * The candidate fields: this side's own field only, added to and never replaced (arrayUnion),
+     * which is what the rules ask: candidates grow and are never removed. [asCaller] picks the field.
+     */
+    fun candidateFields(asCaller: Boolean, encoded: List<String>): Map<String, Any> = mapOf(
+        (if (asCaller) "callerCandidates" else "calleeCandidates") to
+            FieldValue.arrayUnion(*encoded.toTypedArray()),
+        "updatedAt" to FieldValue.serverTimestamp()
+    )
+
+    /** بيكتب عرض المتصل. / Writes the caller's offer. */
+    fun sendOffer(callId: String, uid: String, sdp: String, done: (Result<Unit>) -> Unit = {}) =
+        write(callId, uid, offerFields(sdp), "offer_failed", done)
+
+    /** بيكتب رد المستقبل. / Writes the callee's answer. */
+    fun sendAnswer(callId: String, uid: String, sdp: String, done: (Result<Unit>) -> Unit = {}) =
+        write(callId, uid, answerFields(sdp), "answer_failed", done)
+
+    /** بيضيف مرشحين لطرف واحد. / Adds candidates for one side. */
+    fun sendCandidates(
+        callId: String,
+        uid: String,
+        asCaller: Boolean,
+        encoded: List<String>,
+        done: (Result<Unit>) -> Unit = {}
+    ) = write(callId, uid, candidateFields(asCaller, encoded), "candidates_failed", done)
 
     /**
      * بيرفض المكالمة: بيكتب declined و endedBy و endedAt. بيرجع فشل لو فايرستور مش متاح أو المستند
