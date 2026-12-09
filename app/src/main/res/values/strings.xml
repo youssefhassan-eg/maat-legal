@@ -1176,10 +1176,12 @@
     <string name="call_end_hint">يقفل المكالمة ويقفل الشاشة</string>
     <string name="call_status_ringing">المكالمة بترن</string>
     <string name="call_status_answering">بنجهّز المكالمة</string>
-    <string name="call_status_accepted">المكالمة بدأت</string>
+    <string name="call_status_accepted">مكالمة مع %1$s</string>
     <string name="call_status_declined">المكالمة اترفضت</string>
     <string name="call_status_ended">المكالمة قفلت</string>
     <string name="call_status_failed">المكالمة مقدرتش تبدأ</string>
+    <string name="call_duration">مدة المكالمة %1$s</string>
+    <string name="call_mic_silenced">أندرويد سكّت المايك. المكالمة شغالة بس الطرف التاني مش سامعك. افتح التطبيق ورجّع المايك.</string>
     <string name="call_audio_connecting">بنوصّل الصوت، استنى ثواني.</string>
     <string name="call_audio_connected">الصوت متوصّل. تقدر تتكلم دلوقتي.</string>
     <string name="call_audio_weak">الاتصال ضعيف. بنحاول نرجّعه.</string>
@@ -1203,10 +1205,15 @@
     <string name="call_need_account">لازم تسجّل دخول عشان ترد على المكالمة</string>
     <string name="call_channel_incoming">المكالمات الجاية</string>
     <string name="call_channel_incoming_desc">إشعار لما حد يتصل بيك</string>
+    <string name="call_service_channel">المكالمة الشغالة</string>
+    <string name="call_service_channel_desc">إشعار طول المكالمة، وفيه زرار إنهاء المكالمة</string>
+    <string name="call_service_title">مكالمة مع %1$s</string>
+    <string name="call_service_text">المكالمة شغالة. تقدر تقفل الشاشة أو تخرج من التطبيق.</string>
+    <string name="call_service_end">إنهاء المكالمة</string>
 
     <!-- المكالمة الصادرة: العنوان، واللي بيترن عليه، والرفض اللي وصل، والرفض اللي مابوصلش. / The outgoing call: the title, who is being rung, a decline that arrived, and one that did not. -->
     <string name="call_outgoing_title">مكالمة صادرة</string>
-    <string name="call_dialing">بترن على %1$s</string>
+    <string name="call_dialing">جاري الاتصال ب%1$s</string>
     <string name="call_declined_by">%1$s رفض المكالمة</string>
     <string name="call_decline_failed">الرفض مابوصلش للمتصل. جرّب تاني.</string>
     <string name="call_end_failed">قفل المكالمة مابوصلش للمتصل. جرّب تاني.</string>

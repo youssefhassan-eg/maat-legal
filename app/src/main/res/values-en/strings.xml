@@ -1144,10 +1144,12 @@
     <string name="call_end_hint">Ends the call and closes the screen</string>
     <string name="call_status_ringing">The call is ringing</string>
     <string name="call_status_answering">Setting up the call</string>
-    <string name="call_status_accepted">The call started</string>
+    <string name="call_status_accepted">Call with %1$s</string>
     <string name="call_status_declined">The call was declined</string>
     <string name="call_status_ended">The call ended</string>
     <string name="call_status_failed">The call could not start</string>
+    <string name="call_duration">Call length %1$s</string>
+    <string name="call_mic_silenced">Android silenced the microphone. The call is still on but the other side cannot hear you. Open the app and give the microphone back.</string>
     <string name="call_audio_connecting">Connecting the audio. Wait a few seconds.</string>
     <string name="call_audio_connected">Audio is connected. You can talk now.</string>
     <string name="call_audio_weak">The connection is weak. Trying to bring it back.</string>
@@ -1171,10 +1173,15 @@
     <string name="call_need_account">Sign in to answer the call</string>
     <string name="call_channel_incoming">Incoming calls</string>
     <string name="call_channel_incoming_desc">A notification when somebody calls you</string>
+    <string name="call_service_channel">Live call</string>
+    <string name="call_service_channel_desc">Shown for the length of the call, with an end button</string>
+    <string name="call_service_title">Call with %1$s</string>
+    <string name="call_service_text">The call is on. You can lock the screen or leave the app.</string>
+    <string name="call_service_end">End the call</string>
 
     <!-- The outgoing call: the title, who is being rung, a decline that arrived, and one that did not. -->
     <string name="call_outgoing_title">Outgoing call</string>
-    <string name="call_dialing">Ringing %1$s</string>
+    <string name="call_dialing">Calling %1$s</string>
     <string name="call_declined_by">%1$s declined the call</string>
     <string name="call_decline_failed">The decline did not reach the caller. Try again.</string>
     <string name="call_end_failed">Ending the call did not reach the other side. Try again.</string>

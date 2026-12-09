@@ -92,6 +92,9 @@ class CallUiState(
 
     /** الشاشة تفضل صاحية: صح طول ما الصوت شغال. / Keep the screen awake: true while the voice runs. */
     var keepAwake by mutableStateOf(false)
+
+    /** مدة المكالمة زي ما بتتعرض، وفاضية قبل ما الصوت يوصل. / The call's length as shown; empty before the audio is up. */
+    var duration by mutableStateOf("")
 }
 
 interface CallActions {
@@ -177,6 +180,22 @@ fun CallScreen(state: CallUiState, actions: CallActions) {
                     .testTag("call_note")
             )
         }
+        // عدّاد المدة: بيتغيّر كل ثانية، ومفيش عليه إعلان تلقائي، فقارئ الشاشة بيقوله لما المستخدم
+        // يوصله، مش كل ثانية في نص المكالمة.
+        // The length counter: it changes every second and carries no live region, so the screen reader
+        // says it when the person reaches it, not every second in the middle of the call.
+        if (state.state == CallState.ACCEPTED && state.duration.isNotBlank()) {
+            Text(
+                text = state.duration,
+                color = colors.textSecondary,
+                fontSize = 16.sp,
+                lineHeight = 24.sp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp)
+                    .testTag("call_duration")
+            )
+        }
         Spacer(Modifier.height(20.dp))
         // المتصل مابيقدرش يرد على مكالمته: زرار الرد والرفض للمستقبل بس.
         // The caller cannot answer its own call: Answer and Decline belong to the callee alone.
@@ -208,10 +227,14 @@ fun CallScreen(state: CallUiState, actions: CallActions) {
         // Once the call has started there is no decline: one button named "end the call", and it ends
         // it for both sides.
         val started = state.state == CallState.ACCEPTED
+        // المتصل وهو بيرن: زراره بيقفل المكالمة نفسها (الطرف التاني بيسيب الرنين)، مش الشاشة بس.
+        // The caller while it rings: its button ends the call itself (the other side stops ringing),
+        // not just the screen.
+        val endsTheCall = started || (state.outgoing && state.state == CallState.RINGING)
         if (state.outgoing || CallTransitions.isFinished(state.state) || started) {
             CallButton(
-                if (started) state.endLabel else state.closeLabel,
-                if (started) state.endHint else state.closeHint,
+                if (endsTheCall) state.endLabel else state.closeLabel,
+                if (endsTheCall) state.endHint else state.closeHint,
                 "call_close",
                 filled = false,
                 onClick = actions::onClose
