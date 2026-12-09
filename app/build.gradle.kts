@@ -159,6 +159,16 @@ android {
         }
     }
 
+    // مكتبات النيتف (WebRTC وsherpa) بتتخزن مضغوطة جوه الـAPK: الملف بيصغر حوالي ٢٢ ميجا، والتثبيت
+    // بيفك الضغط على الجهاز. من غير كده الـAPK بيعدّي حد تليجرام ٥٠ ميجا.
+    // The native libraries (WebRTC and sherpa) are stored compressed inside the APK: the file shrinks by
+    // about 22 MB and the install unpacks them on the device. Without this the APK passes Telegram's 50 MB limit.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     buildFeatures {
         viewBinding = true
         buildConfig = true
