@@ -44,6 +44,7 @@ object GenderedStrings {
         R.string.lesson_summary_edit to R.string.lesson_summary_edit_female,
         R.string.lesson_summary_hint to R.string.lesson_summary_hint_female,
         R.string.rulings_site_desc to R.string.rulings_site_desc_female,
-        R.string.case_mksegypt_desc to R.string.case_mksegypt_desc_female
+        R.string.case_mksegypt_desc to R.string.case_mksegypt_desc_female,
+        R.string.rulings_scc_desc to R.string.rulings_scc_desc_female
     )
 }
