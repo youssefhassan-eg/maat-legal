@@ -25,6 +25,9 @@ class MicGuard(context: Context, private val onSilenced: (Boolean) -> Unit) {
     private var watching = false
 
     private val callback = object : AudioManager.AudioRecordingCallback() {
+        // isClientSilenced بدأ في API 29، والـcallback مابيتسجّلش إلا بعد فحص SDK_INT >= 29 في start().
+        // isClientSilenced arrived in API 29, and the callback is only registered after the SDK_INT >= 29 check in start().
+        @android.annotation.SuppressLint("NewApi")
         override fun onRecordingConfigChanged(configs: MutableList<AudioRecordingConfiguration>) {
             if (!watching) return
             onSilenced(configs.any { it.isClientSilenced })
