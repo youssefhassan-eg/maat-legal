@@ -1,0 +1,130 @@
+# الـWorker: المساعد المنشور ومسارات المكالمات
+
+الـWorker اللي شغال على `maat-assistant.maat-legal.workers.dev` بقى فيه مسارات المكالمات كمان، من
+غير ما يتغيّر حرف واحد في منطق المساعد. الفولدر ده هو مصدر النشر: `wrangler deploy` من جواه.
+
+The Worker running at `maat-assistant.maat-legal.workers.dev` now also carries the call routes,
+without one character of the assistant's logic changing. This folder is the deploy source:
+`wrangler deploy` from inside it.
+
+## الملفات / The files
+
+| ملف | إيه هو | مين بيعدل فيه |
+|---|---|---|
+| `maat-assistant.worker.js` | الكود المنشور للمساعد، منسوخ بالحرف: ٤٥١٣٢ بايت، ١٠٥٨ سطر، بصمة `8e41feb2…bfe3bd0`. فيه `/health` و`/v1/answer` بس. | **محدش.** صاحبه بيعدّله في مصدره وينشره، وبعدها بيتنسخ هنا تاني. اختبار `test/vendored.test.mjs` بيفشل لو اتغيّر بايت. |
+| `router.js` | الراوتر: `/call/start` و`/call/answer` و`/turn` بيروحوا لـ`calls.js`، وأي مسار تاني بيروح للمساعد زي ما هو. ده `main` في `wrangler.toml`. | هنا. |
+| `calls.js` | المسارات التلاتة: الصلاحية، والمكالمة الشغالة، ومستند `calls/{id}`، وإرسال FCM. | هنا. |
+| `google.js` | توكن حساب الخدمة بـWebCrypto، وFirestore REST، وFCM v1 — من غير مكتبات. | هنا. |
+| `turn.js` | توكن TURN قصير العمر: Turnix الأساسي، وبعده Metered Open Relay، وبعده كلاودفلير، وSTUN لوحده لو مفيش أي مفتاح أو لو الحد الشهري خلص. | هنا. |
+| `errors.js` | شكل الخطأ `{error:{code, message_ar}}` والرسايل العربية. | هنا. |
+| `wrangler.toml` | الحساب، والـKV، والمتغيرات. | هنا. |
+
+المساعد نفسه مابيتعدلش من هنا: أي تغيير في ردوده أو حدوده بيتم في مصدره الأصلي، بيتنشر، وبيتنسخ
+الملف المبني هنا من جديد بنفس الاسم والبصمة الجديدة.
+
+The assistant itself is never edited here: a change to its answers or limits happens in its own
+source, gets deployed, and the built file is copied here again with the new hash.
+
+## الأسرار المطلوبة في كلاودفلير / The secrets Cloudflare needs
+
+بتتحط مرة واحدة لكل سكربت، بـ`wrangler secret put <الاسم>` أو من لوحة التحكم (Settings → Variables
+and Secrets). مابتدخلش الريبو ولا `wrangler.toml`.
+
+Set once per script with `wrangler secret put <name>` or from the dashboard; they never enter the
+repo or `wrangler.toml`.
+
+| الاسم | إيه هو | منين |
+|---|---|---|
+| `GEMINI_API_KEY` | مفتاح Gemini بتاع المساعد (موجود أصلًا). | موجود. |
+| `TURNIX_TOKEN` | توكن Turnix، المسار الأساسي. | turnix.io → لوحة الحساب → API token. |
+| `METERED_API_KEY` | مفتاح Metered Open Relay، البديل الأول. | metered.ca → Open Relay → المفتاح في لوحة الحساب. |
+| `TURN_KEY_ID` | رقم مفتاح TURN من كلاودفلير (البديل، اختياري). | Cloudflare → Realtime → TURN Server → إنشاء مفتاح، بيطلع `uid`. |
+| `TURN_KEY_API_TOKEN` | سر نفس المفتاح. | بيطلع مرة واحدة وقت الإنشاء (`secret`). |
+| `FIREBASE_SERVICE_ACCOUNT` | JSON حساب خدمة كامل (`client_email` و`private_key` و`project_id`) لـFCM وFirestore. | Firebase → Project settings → Service accounts → Generate new private key. |
+
+المتغيرات (مش أسرار، في `wrangler.toml`): `MODEL`، `HOURLY_LIMIT`، `CALL_HOURLY_LIMIT`، واختياري
+`FIREBASE_PROJECT_ID` (لو مش موجود بيتقرا من `project_id` بتاع حساب الخدمة).
+The vars (not secrets, in `wrangler.toml`): `MODEL`, `HOURLY_LIMIT`, `CALL_HOURLY_LIMIT`, and the
+optional `FIREBASE_PROJECT_ID` (defaults to the service account's `project_id`).
+
+## العقد / The contract
+
+كل المسارات `POST`، وكلها بتقرا `Authorization: Bearer <Firebase ID token>` بنفس فحص التوكن بتاع
+المساعد. الخطأ دايمًا `{error:{code, message_ar}}`، والتطبيق بيعرض `message_ar` زي ما هو.
+
+Every route is `POST` and reads `Authorization: Bearer <Firebase ID token>` through the assistant's
+own token check. Errors are always `{error:{code, message_ar}}` and the app shows `message_ar` as it is.
+
+| المسار | دخل | خرج | أخطاء |
+|---|---|---|---|
+| `/call/start` | `{calleeUid}` | `{callId, calleeName, turn:{urls, username, credential, ttl}}` | 400، 401، 403، 404 (`callee_not_found` / `callee_unreachable`)، 409، 429، 500، 502 |
+| `/call/answer` | `{callId}` | `{turn:{…}}` | 400، 401، 403، 404 (`call_not_found`)، 409 (`call_not_ringing`)، 500، 502 |
+| `/turn` | `{callId}` | `{turn:{…}}` | 401، 403، 429، 500، 502 |
+
+- الصلاحية: أصدقاء (`connections/{a}_{b}` بحالة `friends`)، أو المتصل معلم معتمد (`teachers/{email}`)،
+  أو المستقبل معلم معتمد.
+- 409 لو أي طرف عنده مكالمة `ringing` أو `accepted` لسه في وقتها.
+- توكن TURN: من Turnix مدته اللي بيرجعها في `expiresAt` (٦٠٠ ثانية في العقد)، ومن غيره ساعتين
+  (`ttl` في الرد). والرد فيه `relay` بيقول إن فيه مرحّل. من غير أي مفتاح، أو لما Turnix يرد 429
+  (الحد الشهري خلص)، بيرجع STUN بس مع `may_fail_on_mobile: true` بدل خطأ.
+- TURN credentials from Turnix live as long as its `expiresAt` says (600 seconds in the contract), and
+  two hours otherwise (`ttl` in the reply). The reply carries `relay` saying whether a relay is
+  present. With no key at all, or when Turnix answers 429 (the monthly quota is used up), it returns
+  STUN alone with `may_fail_on_mobile: true` instead of an error.
+- البيانات اللي بتوصل للجهاز: `{type:"call", callId, fromUid, callerName, callerRole}` بأولوية عالية.
+- 400 مش في العقد الأصلي: ضفته لجسم ناقص أو مش JSON، عشان مايبقاش خطأ سيرفر.
+
+## مستند المكالمة / The call document
+
+`calls/{callId}` بيتكتب بحساب الخدمة (بيتخطى القواعد)، والتطبيق بيقراه ويكتب عليه:
+
+```
+callId, callerUid, calleeUid, participants: [callerUid, calleeUid],
+status: "ringing" | "accepted" | "declined" | "ended" | "missed" | "failed",
+callerName, calleeName, callerRole, calleeRole,
+createdAt, expiresAt, answeredAt
+```
+
+`participants` هي اللي بتخلي «فيه مكالمة شغالة؟» استعلام شرط واحد (`array-contains`) من غير فهرس
+مركّب. الحالة والمدة بيتفلتروا في الكود، والمكالمة اللي بترن وأكتر من ٩٠ ثانية مابتحجبش مكالمة جديدة.
+
+`participants` is what makes "is there a live call?" a one-condition `array-contains` query with no
+composite index. The state and the expiry are filtered in code, and a ringing call older than 90
+seconds stops blocking a new one.
+
+## تشغيل الاختبارات / Running the tests
+
+```
+node --test worker/test/*.test.mjs
+```
+
+٤٨ اختبار: ٢٧ للمسارات، و١ للملف المنسوخ، و٤ للراوتر، و١٦ لتوكن TURN. من غير نيتورك: جوجل ومزودي
+TURN (Turnix وMetered وكلاودفلير) بيتحاكوا، والتوكن بيتوقّع بمفتاح RSA بيتولد وقت التشغيل. مفيش أي
+حاجة منهم محتاجة حساب ولا نشر.
+
+48 tests: 27 for the routes, one for the vendored file, four for the router and sixteen for the TURN
+credentials. No network: Google and the TURN providers (Turnix, Metered and Cloudflare) are faked, and
+the service-account token is signed with an RSA key generated at run time. None of it needs an account
+or
+a deploy.
+
+## اللي لسه بره الفولدر ده / What is still outside this folder
+
+1. **قواعد Firestore**: `docs/firestore.rules` مافيهاش `match /calls/{id}`، فالتطبيق مش هيقدر يقرا
+   المكالمة ولا يكتب فيها (الإشارات والـICE) لحد ما القاعدة تتضاف. الـWorker بيكتب بحساب الخدمة
+   فبيتخطى القواعد، إنما التطبيق لأ.
+2. **توكن الجهاز**: التطبيق ما بيسجّلش `users/{uid}/devices/{token}` لحد دلوقتي (بيعمل subscribe
+   على topic اسمه `updates` بس). لحد ما ده يتضاف، كل `/call/start` هيرجع `callee_unreachable`، لأن
+   مفيش جهاز يتقرع. الـWorker بيقبل كمان `users/{uid}.fcmToken` كحل أبسط لو ده اللي التطبيق كتبه.
+3. **استقبال المكالمة**: التطبيق محتاج `FirebaseMessagingService` بيفهم `{type:"call"}` ويفتح شاشة
+   المكالمة — ده شغل التطبيق، مش الـWorker.
+
+1. **Firestore rules**: `docs/firestore.rules` has no `match /calls/{id}`, so the app cannot read the
+   call or write into it (signals and ICE) until that rule is added. The Worker writes with the
+   service account and bypasses rules; the app does not.
+2. **Device token**: the app does not register `users/{uid}/devices/{token}` yet (it only subscribes
+   to a topic called `updates`). Until it does, every `/call/start` returns `callee_unreachable`,
+   because there is no phone to ring. The Worker also accepts `users/{uid}.fcmToken` as the simpler
+   option if that is what the app writes.
+3. **Answering the call**: the app needs a `FirebaseMessagingService` that understands `{type:"call"}`
+   and opens the call screen — app work, not Worker work.
