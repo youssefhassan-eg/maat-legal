@@ -125,15 +125,20 @@ fun AboutScreen(versionText: String, onOpen: (String) -> Unit) {
             color = LocalMaatColors.current.text,
             modifier = Modifier.padding(top = 4.dp)
         )
+        LinkRow(
+            url = stringResource(R.string.rulings_site_url),
+            description = stringResource(R.string.rulings_site_desc),
+            onOpen = onOpen
+        )
         Text(
             text = stringResource(R.string.rulings_source_line_2),
             style = MaterialTheme.typography.bodyLarge,
             color = LocalMaatColors.current.text,
-            modifier = Modifier.padding(top = 4.dp)
+            modifier = Modifier.padding(top = 12.dp)
         )
         LinkRow(
-            url = stringResource(R.string.rulings_site_url),
-            description = stringResource(R.string.rulings_site_desc),
+            url = stringResource(R.string.rulings_scc_url),
+            description = stringResource(R.string.rulings_scc_desc),
             onOpen = onOpen
         )
     }
