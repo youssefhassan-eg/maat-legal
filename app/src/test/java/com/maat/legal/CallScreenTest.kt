@@ -550,7 +550,7 @@ class CallScreenTest {
 
         a.actions.onToggleMute()
         compose.waitForIdle()
-        assertTrue("the engine was muted", engine.muted)
+        assertTrue("the engine was muted", engine.mutedState)
         assertEquals("the name now says what unmuting does",
             a.getString(R.string.call_unmute) + ". " + a.getString(R.string.call_unmute_hint), said("call_mute"))
         assertEquals("and the change is said out loud", a.getString(R.string.call_note_muted), textOf("call_note"))
@@ -564,7 +564,7 @@ class CallScreenTest {
 
         a.actions.onToggleMute()
         compose.waitForIdle()
-        assertFalse(engine.muted)
+        assertFalse(engine.mutedState)
     }
 
     @Test
