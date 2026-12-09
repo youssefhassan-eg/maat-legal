@@ -55,7 +55,10 @@ class CallUiState(
     val declineLabel: String,
     val declineHint: String,
     val closeLabel: String,
-    val closeHint: String
+    val closeHint: String,
+    /** الشاشة دي للمتصل: بترن على حد، فمفيش رد ولا رفض، والقفل بس. */
+    /** This screen is the caller's side: it rings somebody, so there is no answer or decline, only close. */
+    val outgoing: Boolean = false
 ) {
     /** بيتكتب لما المكالمة توصل، وبيتغيّر لو وصلت مكالمة تانية والشاشة مفتوحة. */
     /** Written when the call arrives, and changed when another call arrives on the open screen. */
@@ -138,13 +141,15 @@ fun CallScreen(state: CallUiState, actions: CallActions) {
             )
         }
         Spacer(Modifier.height(20.dp))
-        if (CallTransitions.canAccept(state.state)) {
+        // المتصل مابيقدرش يرد على مكالمته: زرار الرد والرفض للمستقبل بس.
+        // The caller cannot answer its own call: Answer and Decline belong to the callee alone.
+        if (!state.outgoing && CallTransitions.canAccept(state.state)) {
             CallButton(state.acceptLabel, state.acceptHint, "call_accept", filled = true, onClick = actions::onAccept)
         }
-        if (CallTransitions.canDecline(state.state)) {
+        if (!state.outgoing && CallTransitions.canDecline(state.state)) {
             CallButton(state.declineLabel, state.declineHint, "call_decline", filled = false, onClick = actions::onDecline)
         }
-        if (CallTransitions.isFinished(state.state) || state.state == CallState.ACCEPTED) {
+        if (state.outgoing || CallTransitions.isFinished(state.state) || state.state == CallState.ACCEPTED) {
             CallButton(state.closeLabel, state.closeHint, "call_close", filled = false, onClick = actions::onClose)
         }
     }

@@ -1184,4 +1184,10 @@
     <string name="call_need_account">لازم تسجّل دخول عشان ترد على المكالمة</string>
     <string name="call_channel_incoming">المكالمات الجاية</string>
     <string name="call_channel_incoming_desc">إشعار لما حد يتصل بيك</string>
+
+    <!-- المكالمة الصادرة: العنوان، واللي بيترن عليه، والرفض اللي وصل، والرفض اللي مابوصلش. / The outgoing call: the title, who is being rung, a decline that arrived, and one that did not. -->
+    <string name="call_outgoing_title">مكالمة صادرة</string>
+    <string name="call_dialing">بترن على %1$s</string>
+    <string name="call_declined_by">%1$s رفض المكالمة</string>
+    <string name="call_decline_failed">الرفض مابوصلش للمتصل. جرّب تقفل المكالمة.</string>
 </resources>

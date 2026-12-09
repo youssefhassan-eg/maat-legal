@@ -7,6 +7,8 @@ import com.google.firebase.auth.FirebaseAuth
 import com.maat.legal.R
 import com.maat.legal.calls.CallAction
 import com.maat.legal.calls.CallApi
+import com.maat.legal.calls.CallDoc
+import com.maat.legal.calls.CallDocs
 import com.maat.legal.calls.CallFailure
 import com.maat.legal.calls.CallInvite
 import com.maat.legal.calls.CallNotifications
@@ -30,6 +32,13 @@ import com.maat.legal.util.AppExecutors
  *
  * The whole screen is read by the screen reader: the title, the name and the role, the state
  * announced on its own when it changes, and every button carrying a description of what it does.
+ *
+ * والشاشة بتكتب الرفض في مستند المكالمة، وبتسمع المستند طول ما هي مفتوحة: المتصل بيعرف إن الطرف
+ * التاني رفض من غير ما يعمل حاجة، والمستقبل بيعرف إن المتصل قفل، والاتنين الشاشة بتقفل عندهم.
+ *
+ * The screen writes a decline into the call document and listens to it while it is open: the caller
+ * learns the other side declined without doing anything, the callee learns the caller hung up, and
+ * the screen closes for both.
  */
 class CallActivity : BaseActivity() {
 
@@ -38,6 +47,16 @@ class CallActivity : BaseActivity() {
 
     /** المكالمة اللي الشاشة فتحت عشانها، أو null لو الـIntent مش ناقص. / The call this screen is about. */
     internal var invite: CallInvite? = null
+
+    /** الشاشة دي للمتصل مش للمستقبل: بترن على حد، ومفيش زرار رد. / This screen is the caller's side. */
+    internal var outgoing: Boolean = false
+
+    /** الاختبار بيحط المعرّف هنا بدل حساب فايربيز. / Tests put the id here instead of a Firebase account. */
+    @Volatile
+    internal var uidOverride: String? = null
+
+    /** السماع على المستند، بيتشال لما الشاشة تقفل. / The document listener, removed when the screen goes. */
+    private var watch: com.google.firebase.firestore.ListenerRegistration? = null
 
     /**
      * الاختبار بيحط بديل هنا بدل الشبكة والتوكن، فالرد بيمشي في نفس الطريق من غيرهم.
@@ -54,30 +73,42 @@ class CallActivity : BaseActivity() {
             setShowWhenLocked(true)
             setTurnScreenOn(true)
         }
-        title = getString(R.string.call_incoming_title)
+        outgoing = intent?.getBooleanExtra(EXTRA_AS_CALLER, false) == true
+        val screenTitle = getString(
+            if (outgoing) R.string.call_outgoing_title else R.string.call_incoming_title
+        )
+        title = screenTitle
         uiState = CallUiState(
-            title = getString(R.string.call_incoming_title),
+            title = screenTitle,
             callerLine = "",
             acceptLabel = getString(R.string.call_accept),
             acceptHint = getString(R.string.call_accept_hint),
             declineLabel = getString(R.string.call_decline),
             declineHint = getString(R.string.call_decline_hint),
             closeLabel = getString(R.string.call_close),
-            closeHint = getString(R.string.call_close_hint)
+            closeHint = getString(R.string.call_close_hint),
+            outgoing = outgoing
         )
         actions = Actions()
         setScreenContent { CallScreen(uiState, actions) }
         CallNotifications.cancel(this)
 
-        invite = inviteFrom(intent)
+        invite = if (outgoing) outgoingInvite(intent) else inviteFrom(intent)
         val call = invite
         if (call == null) {
             uiState.state = CallState.FAILED
             uiState.status = getString(R.string.call_status_failed)
         } else {
-            uiState.callerLine = CallPush.line(this, call)
+            // المتصل بيقرا اسم اللي بيرن عليه، والمستقبل بيقرا اسم اللي بيتصل بيه ودوره.
+            // The caller reads the name of the person being rung, the callee reads who is calling.
+            uiState.callerLine = if (outgoing) {
+                getString(R.string.call_dialing, call.callerName.ifBlank { getString(R.string.call_someone) })
+            } else {
+                CallPush.line(this, call)
+            }
             uiState.status = getString(R.string.call_status_ringing)
         }
+        startWatching()
         handleAction(intent?.action)
     }
 
@@ -87,11 +118,17 @@ class CallActivity : BaseActivity() {
         if (invite == null) {
             invite = inviteFrom(intent)
             invite?.let { uiState.callerLine = CallPush.line(this, it) }
+            startWatching()
         }
         handleAction(intent.action)
     }
 
     override fun onDestroy() {
+        try {
+            watch?.remove()
+        } catch (e: Throwable) {
+        }
+        watch = null
         CallNotifications.cancel(this)
         super.onDestroy()
     }
@@ -140,12 +177,22 @@ class CallActivity : BaseActivity() {
         }
     }
 
-    /** رفض أو قفل. / Decline or close. */
+    /**
+     * رفض أو قفل. الرفض وهو بترن بيتكتب في مستند المكالمة، فالمتصل بيسيبه يرن على الفاضي ويقفل
+     * شاشته ويسمع إن اللي بيرن عليه رفض. والقفل بعد ما المكالمة بدأت مابيتكتبش، لأن الـWorker هو
+     * اللي بيقفل المستند في الحالة دي.
+     *
+     * Decline or close. A decline while it rings is written into the call document, so the caller
+     * stops ringing, closes the screen and hears that the other side declined. Closing a call that
+     * already started is not written here, because the Worker closes the document in that case.
+     */
     internal fun decline() {
         if (!CallTransitions.canDecline(uiState.state)) {
             finish()
             return
         }
+        val wasRinging = uiState.state == CallState.RINGING
+        val call = invite
         val next = CallTransitions.next(uiState.state, CallAction.DECLINE) ?: CallState.DECLINED
         uiState.state = next
         // الرفض قبل الرد حاجة، وقفل مكالمة بدأت حاجة تانية: القارئ بيسمع اللي حصل فعلًا.
@@ -156,6 +203,20 @@ class CallActivity : BaseActivity() {
         )
         uiState.note = ""
         CallNotifications.cancel(this)
+        if (wasRinging && call != null) {
+            CallDocs.decline(call.callId, currentUid()) { result ->
+                if (result.isFailure) {
+                    AppExecutors.main {
+                        if (!isFinishing && !isDestroyed) {
+                            // الرفض مابوصلش: بنقولها للمستخدم بدل ما نسيب المتصل يرن وهو فاكر إنه اتقفل.
+                            // The decline did not arrive: said plainly instead of leaving the caller
+                            // ringing while this side thinks it is over.
+                            uiState.note = getString(R.string.call_decline_failed)
+                        }
+                    }
+                }
+            }
+        }
     }
 
     /** الرجوع للخيط الرئيسي بالنتيجة، والتنضيف مرة واحدة هنا. / Back to the main thread with the result. */
@@ -189,6 +250,77 @@ class CallActivity : BaseActivity() {
         null
     }
 
+    /** معرّف الحساب الحالي، أو فراغ لو مفيش حساب. / The current account id, or empty when there is none. */
+    internal fun currentUid(): String = uidOverride ?: try {
+        FirebaseAuth.getInstance().currentUser?.uid.orEmpty()
+    } catch (e: Throwable) {
+        ""
+    }
+
+    /** بيسمع مستند المكالمة طول ما الشاشة مفتوحة. / Listens to the call document while the screen is open. */
+    private fun startWatching() {
+        val call = invite ?: return
+        try {
+            watch?.remove()
+        } catch (e: Throwable) {
+        }
+        watch = CallDocs.watch(call.callId) { doc ->
+            if (doc != null) AppExecutors.main { applyDoc(doc) }
+        }
+    }
+
+    /**
+     * اللي بيوصل من المستند: رفض من الطرف التاني، أو قبول، أو قفل. الشاشة بتتغير على الخيط الرئيسي،
+     * واللي عمل الفعل بنفسه مابيتقالهوش تاني.
+     *
+     * What arrives from the document: the other side's decline, an acceptance, or an end. The screen
+     * changes on the main thread, and whoever did the action is not told about it again.
+     */
+    internal fun applyDoc(doc: CallDoc) {
+        if (isFinishing || isDestroyed) return
+        val mine = currentUid()
+        val iAmCaller = mine.isNotEmpty() && doc.callerUid == mine
+        when (doc.status) {
+            CallDoc.DECLINED -> {
+                if (iAmCaller && uiState.state != CallState.DECLINED) {
+                    uiState.state = CallState.DECLINED
+                    val who = doc.calleeName.ifBlank { getString(R.string.call_someone) }
+                    uiState.status = getString(R.string.call_declined_by, who)
+                    uiState.note = ""
+                    CallNotifications.cancel(this)
+                }
+            }
+            CallDoc.ENDED -> {
+                if (uiState.state != CallState.ENDED && uiState.state != CallState.DECLINED) {
+                    uiState.state = CallState.ENDED
+                    uiState.status = getString(R.string.call_status_ended)
+                    uiState.note = ""
+                    CallNotifications.cancel(this)
+                }
+            }
+            CallDoc.ACCEPTED -> {
+                if (uiState.state == CallState.RINGING) {
+                    uiState.state = CallState.ACCEPTED
+                    uiState.status = getString(R.string.call_status_accepted)
+                    uiState.note = getString(R.string.call_audio_not_ready)
+                }
+            }
+        }
+    }
+
+    /** مكالمة صادرة: معرّفها واسم اللي بيرن عليه. / An outgoing call: its id and the name being rung. */
+    private fun outgoingInvite(intent: Intent?): CallInvite? {
+        val source = intent ?: return null
+        val callId = source.getStringExtra(CallNotifications.EXTRA_CALL_ID).orEmpty().trim()
+        if (callId.isEmpty()) return null
+        return CallInvite(
+            callId = callId,
+            fromUid = "",
+            callerName = source.getStringExtra(EXTRA_CALLEE_NAME).orEmpty().trim(),
+            callerRole = ""
+        )
+    }
+
     /** المكالمة من الـIntent، أو null لو مش كاملة. / The call from the intent, or null when incomplete. */
     private fun inviteFrom(intent: Intent?): CallInvite? {
         val source = intent ?: return null
@@ -207,5 +339,13 @@ class CallActivity : BaseActivity() {
         override fun onAccept() = accept()
         override fun onDecline() = decline()
         override fun onClose() = finish()
+    }
+
+    companion object {
+        /** الشاشة دي للمتصل: بترن على حد، ومفيش زرار رد. / This screen is the caller's side. */
+        const val EXTRA_AS_CALLER = "asCaller"
+
+        /** اسم اللي المتصل بيرن عليه. / The name the caller is ringing. */
+        const val EXTRA_CALLEE_NAME = "calleeName"
     }
 }

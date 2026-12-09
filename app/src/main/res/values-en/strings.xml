@@ -1152,4 +1152,10 @@
     <string name="call_need_account">Sign in to answer the call</string>
     <string name="call_channel_incoming">Incoming calls</string>
     <string name="call_channel_incoming_desc">A notification when somebody calls you</string>
+
+    <!-- The outgoing call: the title, who is being rung, a decline that arrived, and one that did not. -->
+    <string name="call_outgoing_title">Outgoing call</string>
+    <string name="call_dialing">Ringing %1$s</string>
+    <string name="call_declined_by">%1$s declined the call</string>
+    <string name="call_decline_failed">The decline did not reach the caller. Try closing the call.</string>
 </resources>

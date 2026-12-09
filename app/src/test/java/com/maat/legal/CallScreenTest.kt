@@ -6,6 +6,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import com.maat.legal.calls.CallDoc
+import com.maat.legal.calls.CallDocs
 import com.maat.legal.calls.CallFailure
 import com.maat.legal.calls.CallNotifications
 import com.maat.legal.calls.CallState
@@ -44,6 +46,14 @@ class CallScreenTest {
                 putExtra(CallNotifications.EXTRA_CALLER_NAME, "أ. أحمد")
                 putExtra(CallNotifications.EXTRA_CALLER_ROLE, "teacher")
             }
+        }
+
+    /** مكالمة صادرة: الشاشة دي للمتصل. / An outgoing call: this screen is the caller's side. */
+    private fun callerIntent(): Intent =
+        Intent(context(), CallActivity::class.java).apply {
+            putExtra(CallActivity.EXTRA_AS_CALLER, true)
+            putExtra(CallNotifications.EXTRA_CALL_ID, "call-1")
+            putExtra(CallActivity.EXTRA_CALLEE_NAME, "يوسف")
         }
 
     private fun open(withCall: Boolean = true): CallActivity {
@@ -180,5 +190,130 @@ class CallScreenTest {
         assertTrue("no answer button on a broken call", !exists("call_accept"))
         assertTrue("no decline button on a broken call", !exists("call_decline"))
         assertTrue("only a close control is left", exists("call_close"))
+    }
+
+    @Test
+    fun decliningWritesItIntoTheCallSoTheCallerStopsRinging() {
+        var seenId: String? = null
+        var seenFields: Map<String, Any>? = null
+        CallDocs.writeOverride = { callId, fields, done ->
+            seenId = callId
+            seenFields = fields
+            done(Result.success(Unit))
+        }
+        try {
+            val a = open()
+            a.uidOverride = "me-1"
+            a.actions.onDecline()
+            compose.waitForIdle()
+
+            assertEquals("the decline goes to this very call", "call-1", seenId)
+            assertEquals("declined", seenFields?.get("status"))
+            assertEquals("under the account that declined", "me-1", seenFields?.get("endedBy"))
+            assertEquals(
+                "the three fields the rules allow and nothing else",
+                setOf("status", "endedBy", "endedAt"),
+                seenFields?.keys
+            )
+            assertEquals(a.getString(R.string.call_status_declined), textOf("call_status"))
+            assertTrue("the note says nothing went wrong", textOf("call_note").isEmpty())
+        } finally {
+            CallDocs.writeOverride = null
+        }
+    }
+
+    @Test
+    fun aDeclineThatDidNotArriveIsSaidOutLoud() {
+        CallDocs.writeOverride = { _, _, done -> done(Result.failure(com.maat.legal.calls.CallFailure("decline_failed", ""))) }
+        try {
+            val a = open()
+            a.uidOverride = "me-1"
+            a.actions.onDecline()
+            compose.waitForIdle()
+
+            assertEquals(a.getString(R.string.call_decline_failed), textOf("call_note"))
+        } finally {
+            CallDocs.writeOverride = null
+        }
+    }
+
+    @Test
+    fun theCallerIsToldWhoDeclinedAndCanClose() {
+        var feed: ((CallDoc?) -> Unit)? = null
+        CallDocs.watchOverride = { _, onChange -> feed = onChange }
+        try {
+            val a = Robolectric.buildActivity(CallActivity::class.java, callerIntent()).setup().get()
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            a.uidOverride = "caller-me"
+            compose.waitForIdle()
+
+            // المتصل مابيردش على مكالمته: مفيش زرار رد، والقفل موجود من الأول.
+            // The caller does not answer its own call: no answer button, and close is there already.
+            assertTrue("no answer button for the caller", !exists("call_accept"))
+            assertTrue("no decline button for the caller", !exists("call_decline"))
+            assertTrue("the caller can close", exists("call_close"))
+            assertTrue(
+                "the screen says who is being rung: " + textOf("call_caller"),
+                textOf("call_caller").contains("يوسف")
+            )
+
+            // الطرف التاني رفض: المتصل بيسمع مين رفض، والشاشة بتفضل مفتوحة بقفل.
+            // The other side declined: the caller hears who, and the screen stays with a close button.
+            feed?.invoke(CallDoc(CallDoc.DECLINED, "caller-me", "callee-1", "أ. أحمد", "يوسف", "callee-1"))
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            compose.waitForIdle()
+
+            assertEquals(a.getString(R.string.call_declined_by, "يوسف"), textOf("call_status"))
+            assertTrue("the caller can close after the decline", exists("call_close"))
+            assertTrue(!exists("call_accept"))
+        } finally {
+            CallDocs.watchOverride = null
+        }
+    }
+
+    @Test
+    fun theCalleeScreenClosesWhenTheCallerEndsIt() {
+        var feed: ((CallDoc?) -> Unit)? = null
+        CallDocs.watchOverride = { _, onChange -> feed = onChange }
+        try {
+            val a = open()
+            a.uidOverride = "me-1"
+            compose.waitForIdle()
+
+            feed?.invoke(CallDoc(CallDoc.ENDED, "uid-9", "me-1", "أ. أحمد", "أنا", "uid-9"))
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            compose.waitForIdle()
+
+            assertEquals(a.getString(R.string.call_status_ended), textOf("call_status"))
+            assertTrue("the callee can close", exists("call_close"))
+            assertTrue(!exists("call_accept"))
+        } finally {
+            CallDocs.watchOverride = null
+        }
+    }
+
+    @Test
+    fun theCalleeIsNotToldAboutItsOwnDeclineAgain() {
+        var feed: ((CallDoc?) -> Unit)? = null
+        CallDocs.watchOverride = { _, onChange -> feed = onChange }
+        CallDocs.writeOverride = { _, _, done -> done(Result.success(Unit)) }
+        try {
+            val a = open()
+            a.uidOverride = "me-1"
+            a.actions.onDecline()
+            compose.waitForIdle()
+            val afterOwnDecline = textOf("call_status")
+
+            // نفس الرفض رجع من المستند: الشاشة مابتتغيّرش ولا بتقول حاجة تانية.
+            // The same decline comes back from the document: the screen does not change its words.
+            feed?.invoke(CallDoc(CallDoc.DECLINED, "uid-9", "me-1", "أ. أحمد", "أنا", "me-1"))
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            compose.waitForIdle()
+
+            assertEquals(afterOwnDecline, textOf("call_status"))
+        } finally {
+            CallDocs.writeOverride = null
+            CallDocs.watchOverride = null
+        }
     }
 }
