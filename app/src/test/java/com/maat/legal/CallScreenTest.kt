@@ -13,6 +13,8 @@ import com.maat.legal.calls.CallDoc
 import com.maat.legal.calls.CallDocs
 import com.maat.legal.calls.CallLog
 import com.maat.legal.calls.CallRuntime
+import com.maat.legal.calls.CallSounds
+import com.maat.legal.calls.IncomingRing
 import com.maat.legal.calls.CallFailure
 import com.maat.legal.calls.CallNotifications
 import com.maat.legal.calls.CallState
@@ -53,6 +55,11 @@ class CallScreenTest {
     /** محرك الصوت البديل اللي كل شاشة بتاخده بدل WebRTC. / The stand-in engine every screen takes instead of WebRTC. */
     private lateinit var engine: FakeVoiceEngine
 
+    /** النغمات اللي اتنادت، والرنة اشتغلت ولا وقفت: بيتسجلوا بدل ما يتشغلوا. */
+    /** The tones that were called, and whether the ring started or stopped: recorded instead of played. */
+    private val tones = ArrayList<Int>()
+    private val rings = ArrayList<Boolean>()
+
     @Before
     fun voiceSetUp() {
         // مكالمة سايبة من تست قبله بتتقفل من غير ما تكتب حاجة، والمحرك البديل بيتحط من جديد.
@@ -67,11 +74,21 @@ class CallScreenTest {
         CallDocs.writeOverride = { _, fields, done -> written.add(fields); done(Result.success(Unit)) }
         engine = FakeVoiceEngine()
         CallRuntime.voiceFactory = { engine }
+        // مفيش صوت حقيقي في تست: النغمة والرنة بيتسجلوا، والرنة بتتصفّر قبل كل تست.
+        // No real sound in a test: the tone and the ring are recorded, and the ring is reset per test.
+        IncomingRing.hook = { rings.add(it) }
+        IncomingRing.stop()
+        rings.clear()
+        tones.clear()
+        CallSounds.hook = { tones.add(it) }
         org.robolectric.Shadows.shadowOf(context()).grantPermissions(Manifest.permission.RECORD_AUDIO)
     }
 
     @After
     fun voiceTearDown() {
+        CallSounds.hook = null
+        IncomingRing.hook = null
+        IncomingRing.stop()
         CallRuntime.reset()
         CallLog.forget(context())
         CallDocs.readOverride = null
@@ -547,8 +564,13 @@ class CallScreenTest {
 
             assertEquals("the title says it is a group", a.getString(R.string.call_group_title), a.uiState.title)
             assertEquals(
-                "and the state names who is in it",
+                "and a line under the state names who is in it",
                 a.getString(R.string.call_in_call, "اسم uid-9 واسم u3"),
+                textOf("call_in_call")
+            )
+            assertEquals(
+                "while the state itself stays the plain one",
+                a.getString(R.string.call_status_accepted, "أ. أحمد"),
                 textOf("call_status")
             )
 
@@ -557,6 +579,7 @@ class CallScreenTest {
             compose.waitForIdle()
 
             assertEquals("back to two, so the title goes back", a.getString(R.string.call_incoming_title), a.uiState.title)
+            assertTrue("and the names line is gone", !exists("call_in_call"))
             assertEquals(
                 "and the state is the two-person one again",
                 a.getString(R.string.call_status_accepted, "أ. أحمد"),
@@ -913,6 +936,89 @@ class CallScreenTest {
             assertEquals("no voice was started", 0, engine.startCount)
         } finally {
             CallDocs.writeOverride = null
+        }
+    }
+
+    @Test
+    fun theLineAboutWhoCameInGoesAwayByItself() {
+        val pushes = ArrayList<(CallDoc?) -> Unit>()
+        CallDocs.watchOverride = { _, onChange -> pushes.add(onChange) }
+        try {
+            val a = answered()
+            pushes.forEach { it(callDoc("me-1" to "joined", "uid-9" to "joined", "u3" to "joined")) }
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            compose.waitForIdle()
+            assertEquals(
+                "the line is there when it happens",
+                a.getString(R.string.call_joined, "اسم u3"),
+                textOf("call_note")
+            )
+
+            // أربع ثواني وبعدها السطر بيمشي لوحده، والإعلان فضل زي ما هو.
+            // Four seconds and the line clears itself, with the announcement unchanged.
+            org.robolectric.shadows.ShadowLooper.idleMainLooper(4, java.util.concurrent.TimeUnit.SECONDS)
+            compose.waitForIdle()
+            assertEquals("and it clears itself after a moment", "", textOf("call_note"))
+            assertTrue("and nothing about the echo came back", !exists("call_echo"))
+        } finally {
+            CallDocs.watchOverride = null
+        }
+    }
+
+    @Test
+    fun comingInAndGoingOutEachHaveTheirOwnTone() {
+        val pushes = ArrayList<(CallDoc?) -> Unit>()
+        CallDocs.watchOverride = { _, onChange -> pushes.add(onChange) }
+        try {
+            answered()
+            // الطرف التاني في المكالمة: نغمة دخول.
+            // The other side is in the call: the join tone.
+            pushes.forEach { it(callDoc("me-1" to "joined", "uid-9" to "joined")) }
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            compose.waitForIdle()
+            assertEquals("the join tone plays", listOf(R.raw.maat_join), tones)
+
+            pushes.forEach { it(callDoc("me-1" to "joined", "uid-9" to "joined", "u3" to "joined")) }
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            compose.waitForIdle()
+            assertEquals(
+                "and the same tone when a third person comes in",
+                listOf(R.raw.maat_join, R.raw.maat_join),
+                tones
+            )
+
+            pushes.forEach { it(callDoc("me-1" to "joined", "uid-9" to "joined", "u3" to "left")) }
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            compose.waitForIdle()
+            assertEquals(
+                "and the leave tone is a different one",
+                listOf(R.raw.maat_join, R.raw.maat_join, R.raw.maat_leave),
+                tones
+            )
+        } finally {
+            CallDocs.watchOverride = null
+        }
+    }
+
+    @Test
+    fun theNamesLineIsShownWithoutBeingAnnounced() {
+        val pushes = ArrayList<(CallDoc?) -> Unit>()
+        CallDocs.watchOverride = { _, onChange -> pushes.add(onChange) }
+        try {
+            answered()
+            pushes.forEach { it(callDoc("me-1" to "joined", "uid-9" to "joined", "u3" to "joined")) }
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            compose.waitForIdle()
+
+            val names = compose.onAllNodesWithTag("call_in_call", useUnmergedTree = true)
+                .fetchSemanticsNodes().firstOrNull()
+            assertTrue("the names are on the screen", names != null)
+            assertTrue(
+                "and it is not a live region, so it is not said on its own",
+                names?.config?.getOrNull(SemanticsProperties.LiveRegion) == null
+            )
+        } finally {
+            CallDocs.watchOverride = null
         }
     }
 }

@@ -4,6 +4,7 @@ import android.content.Intent
 import com.maat.legal.calls.CallInvite
 import com.maat.legal.calls.CallNotifications
 import com.maat.legal.calls.CallPush
+import com.maat.legal.calls.IncomingRing
 import com.maat.legal.ui.CallActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -124,5 +125,25 @@ class CallPushTest {
     @Test
     fun theTwoNotificationButtonsDoNotDoTheSameThing() {
         assertTrue(CallNotifications.ACTION_ACCEPT != CallNotifications.ACTION_DECLINE)
+    }
+
+    @Test
+    fun theRingStartsWithTheNotificationAndStopsWithIt() {
+        val started = ArrayList<Boolean>()
+        IncomingRing.stop()
+        IncomingRing.hook = { started.add(it) }
+        try {
+            assertTrue(CallPush.handle(context(), callData()))
+            // الرنة بتستنى لحظة لو قارئ الشاشة شغال، فبنمشي الوقت لحد ما تبدأ.
+            // The ring waits a moment when a screen reader is on, so the time is moved on until it starts.
+            org.robolectric.shadows.ShadowLooper.idleMainLooper(2, java.util.concurrent.TimeUnit.SECONDS)
+            assertTrue("the phone rings from the notification", started.contains(true))
+
+            CallNotifications.cancel(context())
+            assertEquals("and it stops when the notification goes", false, started.last())
+        } finally {
+            IncomingRing.hook = null
+            IncomingRing.stop()
+        }
     }
 }

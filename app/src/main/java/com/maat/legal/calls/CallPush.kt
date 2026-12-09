@@ -22,6 +22,11 @@ object CallPush {
     fun handle(context: Context, data: Map<String, String>): Boolean {
         val invite = CallInvite.fromData(data) ?: return false
         CallNotifications.showIncoming(context, invite, line(context, invite))
+        // الرنة بتبدأ من هنا، مش من الشاشة: الإشعار ممكن يوصل والتليفون مقفول، والرنة لازم تسمع
+        // قبل ما حد يفتح حاجة.
+        // The ring starts here, not from the screen: the notification can arrive with the phone locked,
+        // and the ring has to be heard before anybody opens anything.
+        IncomingRing.start(context)
         return true
     }
 

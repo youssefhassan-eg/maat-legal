@@ -22,7 +22,11 @@ import com.maat.legal.ui.CallActivity
 object CallNotifications {
 
     /** قناة المكالمات الجاية، منفصلة عن قناة التحديثات. / The incoming call channel, apart from updates. */
-    const val CHANNEL_INCOMING = "maat_calls_incoming"
+    const val CHANNEL_INCOMING = "maat_calls_incoming_v2"
+
+    /** القناة القديمة اللي كانت ليها صوت: بتتشال عشان مايفضلش فيها صوت مع رنة التطبيق. */
+    /** The old channel that had a sound: removed so it never rings on top of the app's own ring. */
+    private const val CHANNEL_OLD = "maat_calls_incoming"
 
     /** رقم إشعار المكالمة. / The call notification id. */
     const val ID_INCOMING = 7101
@@ -50,6 +54,12 @@ object CallNotifications {
     fun ensureChannel(context: Context) {
         if (android.os.Build.VERSION.SDK_INT < 26) return
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        // قناة قديمة بصوت: بتتشال، وصوت الإشعار كله بقى من رنة التطبيق نفسها.
+        // An old channel with a sound: removed, and the whole notification sound is the app's own ring now.
+        try {
+            if (nm.getNotificationChannel(CHANNEL_OLD) != null) nm.deleteNotificationChannel(CHANNEL_OLD)
+        } catch (e: Throwable) {
+        }
         if (nm.getNotificationChannel(CHANNEL_INCOMING) != null) return
         val channel = NotificationChannel(
             CHANNEL_INCOMING,
@@ -57,6 +67,9 @@ object CallNotifications {
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
             description = context.getString(R.string.call_channel_incoming_desc)
+            // من غير صوت: الرنة بتاعت التطبيق هي الصوت الوحيد، وإلا كان فيه صوتين مع بعض.
+            // No sound: the app's ring is the only sound, otherwise there would be two at once.
+            setSound(null, null)
             enableVibration(true)
             setShowBadge(true)
             lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
@@ -129,8 +142,9 @@ object CallNotifications {
         }
     }
 
-    /** يشيل إشعار المكالمة لما ترد أو ترفض أو تقفل. / Removes the call notification. */
+    /** يشيل إشعار المكالمة لما ترد أو ترفض أو تقفل، ويسكّت الرنة معاه. / Removes the call notification and stops the ring with it. */
     fun cancel(context: Context) {
+        IncomingRing.stop()
         try {
             NotificationManagerCompat.from(context).cancel(ID_INCOMING)
         } catch (e: Throwable) {
