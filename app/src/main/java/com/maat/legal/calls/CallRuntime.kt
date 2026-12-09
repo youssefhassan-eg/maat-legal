@@ -330,7 +330,7 @@ class CallRuntime private constructor(
      * Stops everything. [writeEnd] also ends the call in the document, and is used when the call dies
      * without anybody closing it, so the other side is not left inside a call that is over.
      */
-    fun stop(writeEnd: Boolean) {
+    fun stop(writeEnd: Boolean, markLeft: Boolean = true) {
         if (stopped) return
         stopped = true
         handler.removeCallbacks(watchdog)
@@ -353,7 +353,7 @@ class CallRuntime private constructor(
             if (live) {
                 CallDocs.end(callId, uid) { }
             }
-        } else if (uid.isNotBlank()) {
+        } else if (markLeft && uid.isNotBlank()) {
             // خرج من غير ما يقفل المكالمة على الباقيين: حقل العضو بيقول إنه خرج، والباقي بيكمل.
             // Left without ending the call for the others: the member field says so, and the rest carry on.
             val doc = lastDoc

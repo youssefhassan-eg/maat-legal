@@ -503,9 +503,11 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
                 }
             }
         }
-        // الرفض خلّص المكالمة من الناحية دي: مفيش صوت ولا خدمة ولا مكالمة معلّقة بعدها.
-        // The decline finished the call on this side: no voice, no service and nothing left pending.
-        stopVoice(false)
+        // الرفض خلّص المكالمة من الناحية دي: مفيش صوت ولا خدمة ولا مكالمة معلّقة بعدها،
+        // ومفيش كتابة تانية للعضو لأن الرفض نفسه مكتوب فوق.
+        // The decline finished the call on this side: no voice, no service, nothing left pending,
+        // and no second member write because the decline itself is written above.
+        stopVoice(false, markLeft = false)
     }
 
     /** الرجوع للخيط الرئيسي بالنتيجة، والتنضيف مرة واحدة هنا. / Back to the main thread with the result. */
@@ -614,7 +616,9 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
                         // other side still thinks the call is on.
                         say(getString(R.string.call_end_failed))
                     } else {
-                        stopVoice(false)
+                        // القفل مكتوب فوق، فالشاشة مابتكتبش العضو تاني.
+                        // The close is written above, so the screen does not write the member again.
+                        stopVoice(false, markLeft = false)
                         finish()
                     }
                 }
@@ -627,7 +631,7 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
             // write it again.
             CallDocs.end(callId, currentUid()) { }
         }
-        stopVoice(false)
+        stopVoice(false, markLeft = false)
         finish()
     }
 
@@ -702,7 +706,7 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
      * Detaches the screen from the call, and ends the call when [writeEnd]. The screen never stops a
      * live call by itself: the call carries on in [CallRuntime] and the screen only detaches.
      */
-    private fun stopVoice(writeEnd: Boolean) {
+    private fun stopVoice(writeEnd: Boolean, markLeft: Boolean = true) {
         uiState.canRejoin = false
         uiState.inCallLine = ""
         mainHandler.removeCallbacks(clearNote)
@@ -713,19 +717,31 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
         val live = runtime
         runtime = null
         live?.detach(this)
-        live?.stop(writeEnd)
+        live?.stop(writeEnd, markLeft)
     }
 
     /**
      * ملاحظة تحت الحالة، وبتتقال لقارئ الشاشة على طول من غير ما العنصر يتعلّم كمنطقة حيّة.
      * A note under the state, said to the screen reader at once without marking the element a live region.
      */
+    /**
+     * إعلان الشاشة زي ما هو، بس قابل للتبديل من التستات: إعلان الـdecor view الحقيقي بيسيب
+     * Compose مش قادر يهدى في Robolectric، فالتست بيسجّل الإعلان بدل ما يبعته.
+     *
+     * The screen's announcement as it is, only swappable from tests: the real decor-view
+     * announcement leaves Compose unable to go idle under Robolectric, so a test records it.
+     */
     private fun say(text: String) {
         mainHandler.removeCallbacks(clearNote)
         uiState.note = text
-        try {
-            window.decorView.announceForAccessibility(text)
-        } catch (e: Throwable) {
+        val hook = announceHook
+        if (hook != null) {
+            hook(text)
+        } else {
+            try {
+                window.decorView.announceForAccessibility(text)
+            } catch (e: Throwable) {
+            }
         }
     }
 
@@ -956,7 +972,9 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
         uiState.state = CallState.DECLINED
         uiState.status = getString(R.string.call_declined_by, by.ifBlank { getString(R.string.call_someone) })
         uiState.note = ""
-        stopVoice(false)
+        // الطرف التاني رفض: المستند خلص خلاص، فمفيش كتابة عضو من هنا.
+        // The other side declined: the document is already finished, so no member write from here.
+        stopVoice(false, markLeft = false)
         CallNotifications.cancel(this)
     }
 
@@ -965,7 +983,9 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
         uiState.state = CallState.ENDED
         uiState.status = getString(R.string.call_status_ended)
         uiState.note = ""
-        stopVoice(false)
+        // الطرف التاني قفل: المستند خلص خلاص، فمفيش كتابة عضو من هنا.
+        // The other side ended it: the document is already finished, so no member write from here.
+        stopVoice(false, markLeft = false)
         CallNotifications.cancel(this)
     }
 
@@ -1013,5 +1033,16 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
 
         /** قد إيه سطر «فلان دخل/خرج» بيفضل معروض قبل ما يختفي. / How long the join/leave line stays on screen. */
         private const val NOTE_VISIBLE_MS = 4_000L
+
+        /**
+         * الإعلان بيتسجّل بدل ما يتبعت في التستات. إعلان الـdecor view الحقيقي بيسيب Compose مش
+         * قادر يهدى في Robolectric، والتست بيحط هنا بديل وبيشيله بعد ما يخلص.
+         *
+         * The announcement is recorded instead of sent in tests. The real decor-view announcement
+         * leaves Compose unable to go idle under Robolectric, so a test puts a stand-in here and
+         * clears it afterwards.
+         */
+        @JvmStatic
+        internal var announceHook: ((String) -> Unit)? = null
     }
 }

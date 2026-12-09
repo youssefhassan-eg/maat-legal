@@ -10,6 +10,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import com.maat.legal.calls.CallDoc
+import com.maat.legal.calls.LegDoc
 import com.maat.legal.calls.CallDocs
 import com.maat.legal.calls.CallLog
 import com.maat.legal.calls.CallRuntime
@@ -81,11 +82,17 @@ class CallScreenTest {
         rings.clear()
         tones.clear()
         CallSounds.hook = { tones.add(it) }
+        // إعلان الـdecor view الحقيقي بيسيب Compose مش قادر يهدى في Robolectric، فبيتسجّل هنا بدل
+        // ما يتبعت. الكلام المعروض بيتقرأ من الشجرة زي ما هو.
+        // The real decor-view announcement leaves Compose unable to go idle under Robolectric, so it
+        // is recorded here instead of sent. The text on screen is read from the tree as usual.
+        CallActivity.announceHook = { }
         org.robolectric.Shadows.shadowOf(context()).grantPermissions(Manifest.permission.RECORD_AUDIO)
     }
 
     @After
     fun voiceTearDown() {
+        CallActivity.announceHook = null
         CallSounds.hook = null
         IncomingRing.hook = null
         IncomingRing.stop()
@@ -653,18 +660,37 @@ class CallScreenTest {
     }
 
     @Test
-    fun theCalleeHandsTheCallersOfferToTheEngine() {
+    fun theOtherSidesOfferAndCandidatesReachTheEngine() {
+        // المستند بقى بيدّي أعضائه، والleg هو اللي بيوصّل اللي الطرف التاني كتبه للمحرك.
+        // The document names its members now, and the leg is what carries what the other side wrote
+        // to the engine.
         var feed: ((CallDoc?) -> Unit)? = null
+        var legFeed: ((LegDoc?) -> Unit)? = null
         CallDocs.watchOverride = { _, onChange -> feed = onChange }
+        CallDocs.legWatchOverride = { _, _, onChange -> legFeed = onChange }
         try {
             val a = answered()
-            feed?.invoke(CallDoc(CallDoc.ACCEPTED, "uid-9", "me-1", "أ. أحمد", "أنا", "", offer = "v=0 offer",
-                callerCandidates = listOf(SignalCandidate("0", 0, "far").encode())))
+            feed?.invoke(callDoc("me-1" to "joined", "uid-9" to "joined"))
             org.robolectric.shadows.ShadowLooper.idleMainLooper()
-            assertEquals(listOf("v=0 offer"), engine.remoteOffers)
+            compose.waitForIdle()
+            assertTrue("the leg is watched", legFeed != null)
+            // me-1 هو الأصغر، فهو اللي بيعمل العرض، واللي بيوصل للمحرك هو رد الطرف التاني ومرشحينه.
+            // me-1 is the smaller id, so it makes the offer; what reaches the engine is the other
+            // side's answer and their candidates.
+            legFeed?.invoke(
+                LegDoc(
+                    uids = listOf("me-1", "uid-9"),
+                    answer = "v=0 answer",
+                    candidates = listOf("uid-9|" + SignalCandidate("0", 0, "far").encode())
+                )
+            )
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            compose.waitForIdle()
+            assertEquals(listOf("v=0 answer"), engine.remoteAnswers)
             assertEquals(listOf("far"), engine.remoteCandidates.map { it.sdp })
             assertEquals(CallState.ACCEPTED, a.uiState.state)
         } finally {
+            CallDocs.legWatchOverride = null
             CallDocs.watchOverride = null
         }
     }
@@ -977,7 +1003,9 @@ class CallScreenTest {
             org.robolectric.shadows.ShadowLooper.idleMainLooper()
             compose.waitForIdle()
             assertTrue("the first one in makes no tone", tones.isEmpty())
-            assertTrue("and no line either", textOf("call_note").isEmpty())
+            // سطر الدخول مالوش وجود؛ سطر «الصوت وصل» مسموح وبيتقفل لوحده.
+            // There is no join line; the "audio is up" line is expected and clears itself.
+            assertTrue("and no join line either", !textOf("call_note").contains("دخل"))
 
             pushes.forEach { it(callDoc("me-1" to "joined", "uid-9" to "joined", "u3" to "joined")) }
             org.robolectric.shadows.ShadowLooper.idleMainLooper()
