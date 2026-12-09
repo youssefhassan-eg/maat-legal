@@ -26,6 +26,9 @@ const RULES = fs.readFileSync(
 const CALLER = { uid: 'caller-1', email: 'caller@example.com' };
 const CALLEE = { uid: 'callee-1', email: 'callee@example.com' };
 const STRANGER = { uid: 'stranger-1', email: 'stranger@example.com' };
+const THIRD = { uid: 'third-1', email: 'third@example.com' };
+/** معرّف الleg: المعرّفين مرتبين زي ما التطبيق بيعمل. / The leg's id: the two ids sorted, as the app does. */
+const legId = (a, b) => [a, b].sort().join('_');
 
 /** مستند مكالمة زي اللي الـWorker بيكتبه بالحرف. / A call document exactly as the Worker writes it. */
 function callDoc(id, status, extra = {}) {
@@ -65,6 +68,16 @@ before(async () => {
       callerCandidates: [{ candidate: 'a' }, { candidate: 'b' }],
       calleeCandidates: []
     }));
+    // مكالمة تلاتة، ومكالمة فيها حقل عضو باسم ودور، ومكالمة لسه اتنين عشان اللي فاضل لوحده.
+    // A call of three, one whose member field carries a name and a role, and one still at two for
+    // whoever is left alone.
+    await setDoc(doc(db, 'calls', 'group-1'), callDoc('group-1', 'accepted', {
+      participants: [CALLER.uid, CALLEE.uid, THIRD.uid]
+    }));
+    await setDoc(doc(db, 'calls', 'named-1'), callDoc('named-1', 'accepted', {
+      ['m_' + CALLEE.uid]: { state: 'joined', lastSeen: 1, name: 'يوسف', role: 'student' }
+    }));
+    await setDoc(doc(db, 'calls', 'alone-1'), callDoc('alone-1', 'accepted'));
   });
 });
 
@@ -78,6 +91,7 @@ const as = (user) =>
 const callerDb = () => as(CALLER);
 const calleeDb = () => as(CALLEE);
 const strangerDb = () => as(STRANGER);
+const thirdDb = () => as(THIRD);
 
 // ------------------------------------------------------------------ القراءة
 
@@ -230,4 +244,108 @@ test('التوكن لازم يكون معرّف المستند نفسه', async 
     platform: 'android',
     updatedAt: serverTimestamp()
   }));
+});
+
+// ------------------------------------------------------------------ حقل العضو
+
+test('العضو بيكتب حقل نفسه', async () => {
+  await assertSucceeds(updateDoc(doc(calleeDb(), 'calls', 'group-1'), {
+    ['m_' + CALLEE.uid]: { state: 'joined', lastSeen: 5 }
+  }));
+});
+
+test('العضو مايلمسش حقل عضو تاني', async () => {
+  await assertFails(updateDoc(doc(callerDb(), 'calls', 'group-1'), {
+    ['m_' + CALLEE.uid]: { state: 'left', lastSeen: 6 }
+  }));
+});
+
+test('الغريب مايكتبش حقل عضو', async () => {
+  await assertFails(updateDoc(doc(strangerDb(), 'calls', 'group-1'), {
+    ['m_' + STRANGER.uid]: { state: 'joined', lastSeen: 7 }
+  }));
+});
+
+test('الاسم والدور اللي كتبهم الـWorker مايتغيّروش', async () => {
+  // الحقل بتاعه هو، بس الاسم والدور مش بتاعه: بيتكتبوا مرة واحدة من الـWorker.
+  // Its own field, but not the name and role: those are written once, by the Worker.
+  await assertFails(updateDoc(doc(calleeDb(), 'calls', 'named-1'), {
+    ['m_' + CALLEE.uid]: { state: 'left', lastSeen: 2, name: 'حد تاني', role: 'student' }
+  }));
+  await assertSucceeds(updateDoc(doc(calleeDb(), 'calls', 'named-1'), {
+    ['m_' + CALLEE.uid]: { state: 'left', lastSeen: 3, name: 'يوسف', role: 'student' }
+  }));
+});
+
+test('حقل العضو مالوش غير دخل أو خرج', async () => {
+  await assertFails(updateDoc(doc(calleeDb(), 'calls', 'group-1'), {
+    ['m_' + CALLEE.uid]: { state: 'ringing', lastSeen: 8 }
+  }));
+});
+
+test('اللي فاضل لوحده بيقفل المكالمة وبيكتب خروجه في نفس الكتابة', async () => {
+  await assertFails(updateDoc(doc(calleeDb(), 'calls', 'alone-1'), {
+    status: 'ended', endedBy: CALLEE.uid, endedAt: serverTimestamp(),
+    ['m_' + CALLEE.uid]: { state: 'joined', lastSeen: 9 }
+  }));
+  await assertSucceeds(updateDoc(doc(calleeDb(), 'calls', 'alone-1'), {
+    status: 'ended', endedBy: CALLEE.uid, endedAt: serverTimestamp(),
+    ['m_' + CALLEE.uid]: { state: 'left', lastSeen: 10 }
+  }));
+});
+
+// ------------------------------------------------------------------ الleg
+
+/** مستند الleg زي ما التطبيق بيكتبه. / A leg document exactly as the app writes it. */
+function legDoc(a, b, extra = {}) {
+  return {
+    uids: [a, b],
+    offer: '',
+    answer: '',
+    candidates: [],
+    createdAt: 1,
+    updatedAt: 2,
+    ...extra
+  };
+}
+
+test('الاتنين اللي في الزوج بيكتبوا الleg', async () => {
+  await assertSucceeds(setDoc(
+    doc(callerDb(), 'calls', 'group-1', 'legs', legId(CALLER.uid, CALLEE.uid)),
+    legDoc(CALLER.uid, CALLEE.uid)
+  ));
+});
+
+test('الغريب مايكتبش الleg', async () => {
+  await assertFails(setDoc(
+    doc(strangerDb(), 'calls', 'group-1', 'legs', legId(CALLER.uid, THIRD.uid)),
+    legDoc(CALLER.uid, THIRD.uid)
+  ));
+});
+
+test('التالت اللي مش في الزوج مايقراش الleg', async () => {
+  await assertSucceeds(getDoc(
+    doc(callerDb(), 'calls', 'group-1', 'legs', legId(CALLER.uid, CALLEE.uid))
+  ));
+  await assertFails(getDoc(
+    doc(thirdDb(), 'calls', 'group-1', 'legs', legId(CALLER.uid, CALLEE.uid))
+  ));
+});
+
+test('الزوج في الleg مايتغيّرش والمرشحين بيزيدوا بس', async () => {
+  const id = legId(CALLER.uid, CALLEE.uid);
+  await assertFails(setDoc(
+    doc(callerDb(), 'calls', 'group-1', 'legs', id),
+    legDoc(CALLER.uid, THIRD.uid)
+  ));
+  await assertSucceeds(updateDoc(doc(callerDb(), 'calls', 'group-1', 'legs', id), {
+    candidates: [{ candidate: 'a' }]
+  }));
+  await assertFails(updateDoc(doc(callerDb(), 'calls', 'group-1', 'legs', id), {
+    candidates: []
+  }));
+});
+
+test('مفيش سرد للlegs', async () => {
+  await assertFails(getDocs(collection(callerDb(), 'calls', 'group-1', 'legs')));
 });
