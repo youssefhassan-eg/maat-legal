@@ -42,6 +42,15 @@ Output: `app/build/outputs/apk/debug/app-debug.apk`
 
 ---
 
+## ٢-ب) قبل الوسم · Before the tag
+
+- الـREADME لازم يوصف البناء اللي هيتنشر بالظبط: اللي بيفتح من غير حساب، واللي محتاج حساب، واللي محتاج إنترنت، في سطور المقدمة وفي قسم «الحساب والبيانات» وفي قسم الخصوصية.
+  The README must describe the build being published: what opens without an account, what needs one, and what needs the internet, in the intro lines, the account section and the privacy section.
+- شغّل `python3 tools/check-readme-version.py` بإيدك قبل الوسم: تعديل الـREADME لوحده مالوش CI، لأن مسار البناء بيتجاهل `**/*.md`.
+  Run `python3 tools/check-readme-version.py` by hand before the tag: a README-only change gets no CI run, because the build path ignores `**/*.md`.
+
+---
+
 ## ٣) نشر الإصدار · Publish the release
 
 اسم الوسم والعنوان مهمّان، لأن التطبيق يقرأ `releases/latest` ويقارن الوسم برقم نسخته، وينزّل أول ملف ينتهي بـ `.apk`.
