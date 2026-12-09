@@ -257,7 +257,7 @@ class ContactsActivity : BaseActivity() {
                 runOnUiThread {
                     result.fold(
                         onSuccess = { started ->
-                            openCallScreen(started.callId, started.calleeName.ifBlank { name })
+                            openCallScreen(started.callId, started.calleeName.ifBlank { name }, started.turn)
                         },
                         onFailure = { error -> uiState.status = callMessage(error) }
                     )
@@ -302,13 +302,15 @@ class ContactsActivity : BaseActivity() {
 
     /** شاشة المتصل: نفس شاشة المكالمة في وضع صادر، بمعرّف المكالمة واسم اللي بيرن عليه. */
     /** The caller's screen: the same call screen in outgoing mode, with the id and the callee's name. */
-    private fun openCallScreen(callId: String, calleeName: String) {
-        startActivity(
-            android.content.Intent(this, CallActivity::class.java)
-                .putExtra(CallActivity.EXTRA_AS_CALLER, true)
-                .putExtra(CallNotifications.EXTRA_CALL_ID, callId)
-                .putExtra(CallActivity.EXTRA_CALLEE_NAME, calleeName)
-        )
+    private fun openCallScreen(callId: String, calleeName: String, turn: com.maat.legal.calls.TurnConfig? = null) {
+        val open = android.content.Intent(this, CallActivity::class.java)
+            .putExtra(CallActivity.EXTRA_AS_CALLER, true)
+            .putExtra(CallNotifications.EXTRA_CALL_ID, callId)
+            .putExtra(CallActivity.EXTRA_CALLEE_NAME, calleeName)
+        // خادم الترحيل بيروح لشاشة المتصل مع المكالمة، عشان الصوت يتبني من غير نداء تاني.
+        // The relay server goes to the caller's screen with the call, so the audio builds without another call.
+        if (turn != null) open.putExtra(CallActivity.EXTRA_TURN, com.maat.legal.calls.TurnConfig.toJson(turn))
+        startActivity(open)
     }
 
     /**
