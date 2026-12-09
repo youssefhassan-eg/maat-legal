@@ -349,9 +349,15 @@ class ContactsScreenTest {
     @Test fun aCallThatCannotStartSaysWhy() {
         // من غير رسالة من السيرفر (الشبكة وقعت): السبب بكود قصير بدل رسالة عامة.
         // With no line from the server (the network dropped): the reason in a short code.
-        CallApi.startOverride = { Result.failure(java.io.IOException("offline")) }
+        CallApi.startOverride = { Result.failure(java.net.UnknownHostException("offline")) }
         compose.onNodeWithTag("contact_friend_call_0").performScrollTo().performClick()
-        assertEquals(compose.activity.getString(R.string.call_start_offline), compose.activity.uiState.status)
+        assertEquals(compose.activity.getString(R.string.call_start_offline, "net_dns"), compose.activity.uiState.status)
+
+        // عطل مش إنترنت مابيتقالش «مفيش إنترنت»: بيتقال بكوده.
+        // A fault that is not the internet is never called "no internet": it is said by its code.
+        CallApi.startOverride = { Result.failure(android.os.NetworkOnMainThreadException()) }
+        compose.onNodeWithTag("contact_friend_call_0").performScrollTo().performClick()
+        assertEquals(compose.activity.getString(R.string.call_start_failed, "net_main"), compose.activity.uiState.status)
 
         CallApi.startOverride = { Result.failure(CallFailure("callee_unreachable", "")) }
         compose.onNodeWithTag("contact_friend_call_0").performScrollTo().performClick()

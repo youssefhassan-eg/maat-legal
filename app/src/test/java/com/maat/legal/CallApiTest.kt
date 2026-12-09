@@ -25,6 +25,19 @@ import org.robolectric.annotation.Config
 class CallApiTest {
 
     @Test
+    fun everyNetworkExceptionGetsItsOwnShortCode() {
+        assertEquals("net_dns", CallApi.classify(java.net.UnknownHostException("x")).code)
+        assertEquals("net_timeout", CallApi.classify(java.net.SocketTimeoutException("x")).code)
+        assertEquals("net_connect", CallApi.classify(java.net.ConnectException("x")).code)
+        assertEquals("net_ssl", CallApi.classify(javax.net.ssl.SSLException("x")).code)
+        assertEquals("net_io", CallApi.classify(java.io.IOException("x")).code)
+        assertEquals("net_main", CallApi.classify(android.os.NetworkOnMainThreadException()).code)
+        assertEquals("err_IllegalStateException", CallApi.classify(IllegalStateException("x")).code)
+        val own = CallFailure("conflict", "سطر")
+        assertTrue("a CallFailure passes through untouched", CallApi.classify(own) === own)
+    }
+
+    @Test
     fun theBodyCarriesTheCallId() {
         val body = JSONObject(CallApi.body("call-1"))
         assertEquals("call-1", body.getString("callId"))
