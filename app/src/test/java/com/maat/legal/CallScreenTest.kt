@@ -504,15 +504,14 @@ class CallScreenTest {
             compose.waitForIdle()
 
             assertEquals("who came in is said", a.getString(R.string.call_joined, "اسم u3"), textOf("call_note"))
-            assertEquals("and a call of three says how to avoid the echo",
-                a.getString(R.string.call_echo_note), textOf("call_echo"))
+            assertTrue("and nothing about the echo is on the screen", !exists("call_echo"))
 
             pushes.forEach { it(callDoc("me-1" to "joined", "uid-9" to "joined", "u3" to "left")) }
             org.robolectric.shadows.ShadowLooper.idleMainLooper()
             compose.waitForIdle()
 
             assertEquals("who left is said", a.getString(R.string.call_left, "اسم u3"), textOf("call_note"))
-            assertEquals("back to two, so the echo note goes", "", textOf("call_echo"))
+            assertTrue("and it is still nothing at two", !exists("call_echo"))
         } finally {
             CallDocs.watchOverride = null
         }
@@ -718,7 +717,7 @@ class CallScreenTest {
         val a = answered()
         compose.waitForIdle()
         assertEquals(a.getString(R.string.call_mute) + ". " + a.getString(R.string.call_mute_hint), said("call_mute"))
-        assertEquals(a.getString(R.string.call_speaker_on) + ". " + a.getString(R.string.call_speaker_on_hint), said("call_speaker"))
+        assertEquals("the speaker has a name and no description under it", a.getString(R.string.call_speaker_on), said("call_speaker"))
 
         a.actions.onToggleMute()
         compose.waitForIdle()
@@ -731,7 +730,7 @@ class CallScreenTest {
         a.actions.onToggleSpeaker()
         compose.waitForIdle()
         assertTrue((a.getSystemService(android.content.Context.AUDIO_SERVICE) as AudioManager).isSpeakerphoneOn)
-        assertEquals(a.getString(R.string.call_note_speaker_on), textOf("call_note"))
+        assertEquals("and the speaker is not announced any more", a.getString(R.string.call_note_muted), textOf("call_note"))
         assertEquals(a.getString(R.string.call_speaker_off) + ". " + a.getString(R.string.call_speaker_off_hint), said("call_speaker"))
 
         a.actions.onToggleMute()

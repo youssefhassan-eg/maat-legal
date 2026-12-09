@@ -77,7 +77,6 @@ class CallUiState(
     val unmuteHint: String = "",
     /** السماعة الخارجية وسماعة الأذن، بنفس الفكرة. / The loudspeaker and the earpiece, the same way. */
     val speakerOnLabel: String = "",
-    val speakerOnHint: String = "",
     val speakerOffLabel: String = "",
     val speakerOffHint: String = "",
     /** زرار «ارجع للمكالمة»: بيبان لما leg يفصل والمكالمة لسه شغالة. */
@@ -122,12 +121,6 @@ class CallUiState(
 
     /** مدة المكالمة زي ما بتتعرض، وفاضية قبل ما الصوت يوصل. / The call's length as shown; empty before the audio is up. */
     var duration by mutableStateOf("")
-
-    /**
-     * ملاحظة الصدى: بتظهر في المكالمة الجماعية بس، وبتتقال لوحدها أول ما المكالمة تبقى تلاتة.
-     * The echo note: shown in a group call only, and said on its own the moment the call is three.
-     */
-    var echo by mutableStateOf("")
 
     /** زرار «ارجع للمكالمة» ظاهر؟ / Is the "return to the call" button showing? */
     var canRejoin by mutableStateOf(false)
@@ -210,21 +203,6 @@ fun CallScreen(state: CallUiState, actions: CallActions) {
                     .testTag("call_status")
             )
         }
-        // ملاحظة الصدى: في المكالمة الجماعية بس، وبتتقال لوحدها أول ما تبقى تلاتة.
-        // The echo note: in a group call only, and said on its own the moment the call is three.
-        if (state.echo.isNotBlank()) {
-            Text(
-                text = state.echo,
-                color = colors.textSecondary,
-                fontSize = 16.sp,
-                lineHeight = 24.sp,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp)
-                    .semantics { liveRegion = LiveRegionMode.Polite }
-                    .testTag("call_echo")
-            )
-        }
         if (state.note.isNotBlank()) {
             Text(
                 text = state.note,
@@ -274,7 +252,7 @@ fun CallScreen(state: CallUiState, actions: CallActions) {
             )
             CallButton(
                 if (state.speakerOn) state.speakerOffLabel else state.speakerOnLabel,
-                if (state.speakerOn) state.speakerOffHint else state.speakerOnHint,
+                if (state.speakerOn) state.speakerOffHint else "",
                 "call_speaker",
                 filled = false,
                 onClick = actions::onToggleSpeaker
@@ -331,7 +309,7 @@ private fun CallButton(label: String, hint: String, tag: String, filled: Boolean
             .background(if (filled) colors.accent else colors.card)
             .border(BorderStroke(1.dp, if (filled) colors.accent else colors.stroke), RoundedCornerShape(16.dp))
             .clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = label + ". " + hint }
+            .semantics { contentDescription = if (hint.isBlank()) label else label + ". " + hint }
             .testTag(tag)
             .padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center
