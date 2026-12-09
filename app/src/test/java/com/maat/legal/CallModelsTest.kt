@@ -30,11 +30,16 @@ class CallModelsTest {
     }
 
     @Test
-    fun declineIsOpenWhileRingingAndAfterItStarted() {
+    fun declineIsOpenOnlyWhileItRings() {
         assertTrue(CallTransitions.canDecline(CallState.RINGING))
-        assertTrue(CallTransitions.canDecline(CallState.ACCEPTED))
+        assertFalse(
+            "after the call started there is no decline, only ending it",
+            CallTransitions.canDecline(CallState.ACCEPTED)
+        )
+        assertFalse(CallTransitions.canDecline(CallState.ANSWERING))
         assertFalse(CallTransitions.canDecline(CallState.DECLINED))
         assertFalse(CallTransitions.canDecline(CallState.ENDED))
+        assertFalse(CallTransitions.canDecline(CallState.FAILED))
     }
 
     @Test
