@@ -1,0 +1,92 @@
+package com.maat.legal.calls
+
+import android.content.Context
+
+/**
+ * آخر مكالمة اتعملت على الجهاز، محفوظة بره العملية. التطبيق اللي بيتقفل بالعافية بيسيب مكالمة مفتوحة
+ * في المستند، وأول ما يفتح تاني لازم يبقى عارف معرّفها عشان يقفلها، بدل ما هو والطرف التاني يفضلوا
+ * معلّقين في مكالمة خلصت.
+ *
+ * The last call this device made or answered, kept outside the process. An app killed outright
+ * leaves a call open in the document, and the next start has to know its id to end it, instead of
+ * leaving both sides stuck inside a call that is over.
+ */
+object CallLog {
+
+    /** مكالمة محفوظة: معرّفها، واتجاهها، واسم الطرف التاني، ووقت حفظها. */
+    /** A remembered call: its id, its direction, the other side's name, and when it was saved. */
+    data class Entry(val callId: String, val outgoing: Boolean, val peerName: String, val at: Long)
+
+    private const val FILE = "maat_last_call"
+    private const val KEY_ID = "callId"
+    private const val KEY_OUTGOING = "outgoing"
+    private const val KEY_PEER = "peer"
+    private const val KEY_AT = "at"
+
+    /** الاختبار بيحط بديل هنا بدل التخزين. / Tests put a stand-in here instead of the store. */
+    @Volatile
+    var storeOverride: MutableMap<String, Entry>? = null
+
+    /** بتفتكر المكالمة اللي بتبدأ دلوقتي. / Remembers the call that is starting now. */
+    fun remember(context: Context, callId: String, outgoing: Boolean, peerName: String) {
+        if (callId.isBlank()) return
+        val entry = Entry(callId, outgoing, peerName, System.currentTimeMillis())
+        val standIn = storeOverride
+        if (standIn != null) {
+            standIn["last"] = entry
+            return
+        }
+        try {
+            prefs(context).edit()
+                .putString(KEY_ID, entry.callId)
+                .putBoolean(KEY_OUTGOING, entry.outgoing)
+                .putString(KEY_PEER, entry.peerName)
+                .putLong(KEY_AT, entry.at)
+                .apply()
+        } catch (e: Throwable) {
+        }
+    }
+
+    /** بتنسى المكالمة: خلصت أو اتقفلت. / Forgets the call: it is over or was ended. */
+    fun forget(context: Context) {
+        val standIn = storeOverride
+        if (standIn != null) {
+            standIn.remove("last")
+            return
+        }
+        try {
+            prefs(context).edit()
+                .remove(KEY_ID)
+                .remove(KEY_OUTGOING)
+                .remove(KEY_PEER)
+                .remove(KEY_AT)
+                .apply()
+        } catch (e: Throwable) {
+        }
+    }
+
+    /** آخر مكالمة محفوظة، أو null لو مفيش. / The last remembered call, or null when there is none. */
+    fun last(context: Context): Entry? {
+        val standIn = storeOverride
+        if (standIn != null) return standIn["last"]
+        return try {
+            val p = prefs(context)
+            val id = p.getString(KEY_ID, "").orEmpty()
+            if (id.isBlank()) {
+                null
+            } else {
+                Entry(
+                    callId = id,
+                    outgoing = p.getBoolean(KEY_OUTGOING, false),
+                    peerName = p.getString(KEY_PEER, "").orEmpty(),
+                    at = p.getLong(KEY_AT, 0L)
+                )
+            }
+        } catch (e: Throwable) {
+            null
+        }
+    }
+
+    private fun prefs(context: Context) =
+        context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+}

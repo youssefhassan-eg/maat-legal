@@ -76,6 +76,10 @@ object CallDocs {
     @Volatile
     var watchOverride: ((String, (CallDoc?) -> Unit) -> Unit)? = null
 
+    /** الاختبار بيقرا المستند مرة واحدة من هنا بدل فايرستور. / Tests answer the one-shot read from here. */
+    @Volatile
+    var readOverride: ((String, (CallDoc?) -> Unit) -> Unit)? = null
+
     /** الحقول اللي الرفض بيكتبها، وبالظبط اللي القواعد بتسمح بيه: تلاتة وبس. */
     /** The fields a decline writes, exactly what the rules allow: three and nothing else. */
     fun declineFields(uid: String): Map<String, Any> = mapOf(
@@ -183,6 +187,40 @@ object CallDocs {
                 }
         } catch (e: Throwable) {
             done(Result.failure(CallFailure(failureCode, "")))
+        }
+    }
+
+    /**
+     * بيقرا المستند مرة واحدة: شاشة المكالمة اللي بتتفتح على مكالمة موجودة (من الإشعار أو من زرار
+     * «افتح المكالمة الحالية») لازم تعرف حالتها قبل ما تعرض أي حاجة، والقراءة دي بتقبلها القواعد
+     * لأن اللي بيقرا طرف في المكالمة.
+     *
+     * Reads the document once: a call screen opened on a call that already exists (from the
+     * notification or from the "open the current call" button) has to know its state before showing
+     * anything, and the rules accept this read because the reader is a party to the call.
+     */
+    fun read(callId: String, done: (CallDoc?) -> Unit) {
+        if (callId.isBlank()) {
+            done(null)
+            return
+        }
+        val standIn = readOverride
+        if (standIn != null) {
+            standIn(callId, done)
+            return
+        }
+        try {
+            db().collection("calls").document(callId).get()
+                .addOnCompleteListener { task ->
+                    val data = try {
+                        task.result?.data
+                    } catch (e: Throwable) {
+                        null
+                    }
+                    done(if (data == null) null else CallDoc.from(data))
+                }
+        } catch (e: Throwable) {
+            done(null)
         }
     }
 

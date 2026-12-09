@@ -58,7 +58,9 @@ class ContactsActivity : BaseActivity() {
             // نفس السؤال اللي فوق: سويتش الدليل للمعلمين بس.
             // The same question as above: the directory switch is for teachers only.
             showListed = com.maat.legal.lessons.Accounts.isTeacher(this, SubmissionService.backend.currentUser()?.email),
-            fileLabel = getString(R.string.contacts_file)
+            fileLabel = getString(R.string.contacts_file),
+            openCallLabel = getString(R.string.contacts_open_call),
+            openCallHint = getString(R.string.contacts_open_call_hint)
         )
         actions = Actions()
         // الشاشة على مضيف كومبوز واحد: الخلفية والشريط والمحتوى في تركيب واحد.
@@ -259,10 +261,32 @@ class ContactsActivity : BaseActivity() {
                         onSuccess = { started ->
                             openCallScreen(started.callId, started.calleeName.ifBlank { name }, started.turn)
                         },
-                        onFailure = { error -> uiState.status = callMessage(error) }
+                        onFailure = { error ->
+                            uiState.status = callMessage(error)
+                            // الـWorker رد إن فيه مكالمة شغالة: الرسالة لوحدها مالهاش سكة، فبنعرض
+                            // زرار بيفتح آخر مكالمة اتعملت على الجهاز عشان تتقفل.
+                            // The Worker answered that a call is running: the message alone has no way
+                            // out, so a button opens the last call this device made so it can be ended.
+                            uiState.stuckCall = isStuckCall(error)
+                        }
                     )
                 }
             }
+        }
+
+        /**
+         * المكالمة المعلّقة: بيفتح شاشة المكالمة على آخر مكالمة محفوظة، والشاشة دي بتقرا حالتها من
+         * المستند وبتعرض زرار إنهائها (أو بتقول إنها خلصت).
+         *
+         * The stuck call: opens the call screen on the last remembered call, and that screen reads its
+         * state from the document and shows the button that ends it (or says it is over).
+         */
+        override fun onOpenCall() {
+            val last = com.maat.legal.calls.CallLog.last(this@ContactsActivity) ?: return
+            startActivity(
+                android.content.Intent(this@ContactsActivity, CallActivity::class.java)
+                    .putExtra(CallNotifications.EXTRA_CALL_ID, last.callId)
+            )
         }
 
         override fun onOpenFile(uid: String) {
@@ -311,6 +335,19 @@ class ContactsActivity : BaseActivity() {
         // The relay server goes to the caller's screen with the call, so the audio builds without another call.
         if (turn != null) open.putExtra(CallActivity.EXTRA_TURN, com.maat.legal.calls.TurnConfig.toJson(turn))
         startActivity(open)
+    }
+
+    /**
+     * المكالمة اللي ماتبدأتش بسبب مكالمة تانية شغالة: الـWorker بيرد بكود conflict، وساعتها بس
+     * الزرار اللي بيفتح المكالمة المعلّقة بيبان — وبيبان لو الجهاز عارف آخر مكالمة عملها.
+     *
+     * The call that did not start because another call is running: the Worker answers with the code
+     * conflict, and only then does the button that opens the stuck call appear — and only when this
+     * device knows the last call it made.
+     */
+    internal fun isStuckCall(error: Throwable): Boolean {
+        val failure = CallApi.classify(error)
+        return failure.code == "conflict" && com.maat.legal.calls.CallLog.last(this) != null
     }
 
     /**

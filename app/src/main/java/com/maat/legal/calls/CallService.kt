@@ -38,6 +38,9 @@ class CallService : Service() {
     private var lock: PowerManager.WakeLock? = null
     private var peer = ""
 
+    /** معرّف المكالمة اللي الإشعار بيفتحها. / The call the notification opens. */
+    private var call = ""
+
     private val handler = Handler(Looper.getMainLooper())
 
     /**
@@ -70,6 +73,7 @@ class CallService : Service() {
             return START_NOT_STICKY
         }
         peer = intent?.getStringExtra(EXTRA_PEER).orEmpty()
+        call = intent?.getStringExtra(EXTRA_CALL).orEmpty()
         val notification = try {
             build()
         } catch (e: Throwable) {
@@ -137,8 +141,13 @@ class CallService : Service() {
                 }
             )
         }
+        // الإشعار بيفتح شاشة المكالمة بمعرّفها، فاللي بيدوس عليه بيرجع للمكالمة الشغالة نفسها
+        // بدل شاشة مكالمة بايظة.
+        // The notification opens the call screen with the call's id, so tapping it goes back to the
+        // live call itself instead of a screen for a call that is not there.
         val open = Intent(this, CallActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            putExtra(CallNotifications.EXTRA_CALL_ID, call)
         }
         val openPending = PendingIntent.getActivity(
             this,
@@ -187,6 +196,9 @@ class CallService : Service() {
 
         private const val EXTRA_PEER = "peer"
 
+        /** معرّف المكالمة في الـIntent. / The call's id in the intent. */
+        private const val EXTRA_CALL = "callId"
+
         /**
          * اللي بيتنده لما زرار الإشعار يتداس. الشاشة بتحطه طول المكالمة وبتشيله لما تقفل، فمفيش
          * مكالمة بتتقفل بعد ما تكون خلصت.
@@ -202,11 +214,13 @@ class CallService : Service() {
             private set
 
         /** بتشغّل الخدمة على المكالمة اللي شغالة. / Starts the service for the live call. */
-        fun start(c: Context, peer: String) {
+        fun start(c: Context, callId: String, peer: String) {
             try {
                 ContextCompat.startForegroundService(
                     c,
-                    Intent(c, CallService::class.java).putExtra(EXTRA_PEER, peer)
+                    Intent(c, CallService::class.java)
+                        .putExtra(EXTRA_PEER, peer)
+                        .putExtra(EXTRA_CALL, callId)
                 )
             } catch (e: Throwable) {
             }
