@@ -1,8 +1,8 @@
 # ماعت · Maat
 
-مرجع قانوني مصري على أندرويد، عربي بالكامل، مبني ليعمل مع قارئ الشاشة TalkBack. الحساب مطلوب لاستخدام التطبيق، وبعد أول تسجيل دخول يعمل دون إنترنت.
+مرجع قانوني مصري على أندرويد، عربي بالكامل، مبني ليعمل مع قارئ الشاشة TalkBack. المرجع نفسه يعمل دون إنترنت ومن غير حساب، وباقي الشاشات تحتاج حسابًا.
 
-An Egyptian legal reference app for Android. Fully Arabic and right-to-left, built from the first screen to work with the TalkBack screen reader. An account is required to use it, and after the first sign-in it works offline.
+An Egyptian legal reference app for Android. Fully Arabic and right-to-left, built from the first screen to work with the TalkBack screen reader. The reference itself works offline and without an account; the other screens need one.
 
 [![آخر إصدار متاح](https://img.shields.io/github/v/release/youssefhassan-eg/maat-legal?label=latest)](https://github.com/youssefhassan-eg/maat-legal/releases/latest)
 [![الرخصة](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
@@ -17,9 +17,9 @@ An Egyptian legal reference app for Android. Fully Arabic and right-to-left, bui
 
 ## حالة الإصدار · Release status
 
-**النسخة المنشورة دلوقتي هي v35**. التاج `v35` على كوميت البناء نفسه، و`main` فيه الكود المنشور.
+**النسخة المنشورة دلوقتي هي v35**. التاج `v35` على كوميت البناء نفسه، و`main` فيه الكود المنشور. من أول إصدار جاي الاسم الظاهر للناس بيبقى 1.0 وبعده 1.1 و1.2، ورقم التاج هو رقم البناء الداخلي.
 
-**The published version is v35.** The `v35` tag sits on the commit that built it, and `main` holds the published code.
+**The published version is v35.** The `v35` tag sits on the commit that built it, and `main` holds the published code. From the next release the name people see is 1.0, then 1.1 and 1.2, and the tag number is the internal build number.
 
 المحتوى: ٣٢ قانونًا و٥٦٣٠ مادة في اثني عشر قسمًا، مقيسة من ملفات المحتوى في المستودع.
 
@@ -45,13 +45,9 @@ The app is not on Google Play yet; builds are downloaded from the Releases page 
 
 ## الحساب والبيانات · The account and the data
 
-**الحساب إجباري لاستخدام التطبيق، وهذا مقصود.** لا تُفتح أي شاشة قبل تسجيل الدخول أو إنشاء حساب: شاشة الدخول تغطي التطبيق ولا تُغلق، وتُعاد كلما رجع التطبيق إلى المقدمة. السبب أن عدد المستخدمين يُحصى بعدد الحسابات الموجودة، وهو ما يبيّن كم طالبًا وكم محاميًا يستخدم التطبيق فعلًا.
+**المرجع نفسه يعمل دون إنترنت ومن غير حساب: نصوص القوانين والأحكام والتعريفات والمذكرات والبحث.** وباقي الشاشات تحتاج حسابًا، وأول تسجيل دخول يحتاج إنترنت، وبعدها تعمل الدروس والامتحانات وبنك الأسئلة دون إنترنت. وتحتاج المكالمات والرسائل والمساعد والمحاضرات والتكليفات والإشعارات وشاشات المعلم إلى اتصال بالإنترنت.
 
-**An account is required to use the app, and that is deliberate.** No screen opens before signing in or creating an account: the sign-in screen covers the app, cannot be dismissed, and comes back every time the app returns to the foreground. The reason is that the number of users is counted by the number of accounts, which is what shows how many students and how many lawyers actually use the app.
-
-**أوفلاين بعد أول دخول، لا قبله.** أول تسجيل دخول يحتاج إنترنت، لأن الحساب يُنشأ في Firebase Authentication. بعد ذلك تبقى الجلسة محفوظة على الهاتف، فيفتح التطبيق ويُقرأ ويُبحث ويُحفظ ويُكتب دون إنترنت. هذا هو معنى «يعمل دون إنترنت» في هذا الملف.
-
-**Offline after the first sign-in, not before.** The first sign-in needs the internet, because the account is created in Firebase Authentication. After that the session stays on the phone, so the app opens, reads, searches, saves and writes with no internet. That is what "works offline" means in this file.
+**The reference itself works offline and without an account: the law texts, rulings, definitions, memos and search.** The other screens need an account, and the first sign-in needs internet; after that, lessons, exams and the question bank work offline. Calls, messages, the assistant, lectures, assignments, notifications and the teacher screens need a connection.
 
 **ما يُخزَّن عنك بالضبط.** عند إنشاء الحساب تُكتب هذه القيم على مستند المستخدم `users/{uid}` في Cloud Firestore داخل مشروع Firebase الخاص بالتطبيق:
 
@@ -437,9 +433,9 @@ Publishing steps are in [PUBLISH.md](PUBLISH.md).
 
 ## الخصوصية · Privacy
 
-التطبيق لا يجمع بيانات لأغراض تجارية ولا يتتبّع ولا يعرض إعلانات، ولا يطلب إذن الموقع ولا الكاميرا ولا جهات الاتصال. الحساب إجباري لاستخدام التطبيق كله، لا لقسم الطالب وحده، ويُحفظ فيه البريد والاسم والنوع وتاريخ الميلاد وكفيف أو مبصر والمحافظة والجامعة، مع الإجابات والدرجات. اللي يُخزَّن بالتفصيل، والغرض من كل قيمة، ومدة الاحتفاظ، وطريقة حذف الحساب في [PRIVACY_POLICY.md](PRIVACY_POLICY.md) وفي قسم «الحساب والبيانات» أعلاه.
+التطبيق لا يجمع بيانات لأغراض تجارية ولا يتتبّع ولا يعرض إعلانات، ولا يطلب إذن الموقع ولا الكاميرا ولا جهات الاتصال. الحساب مطلوب للشاشات اللي بتحتاج حساب (الدروس والامتحانات وبنك الأسئلة والمساعد والمحادثات والمكالمات وشاشات المعلم)، ويُحفظ فيه البريد والاسم والنوع وتاريخ الميلاد وكفيف أو مبصر والمحافظة والجامعة، مع الإجابات والدرجات. اللي يُخزَّن بالتفصيل، والغرض من كل قيمة، ومدة الاحتفاظ، وطريقة حذف الحساب في [PRIVACY_POLICY.md](PRIVACY_POLICY.md) وفي قسم «الحساب والبيانات» أعلاه.
 
-The app collects no data for commercial purposes, tracks nothing and shows no ads, and asks for no location, camera or contacts permission. An account is required for the whole app, not only the student section, and it holds the email, name, gender, birthdate, blind or sighted, governorate and university, with answers and grades. What is stored in detail, the purpose of each value, retention, and how to delete the account are in [PRIVACY_POLICY.md](PRIVACY_POLICY.md) and in "The account and the data" above.
+The app collects no data for commercial purposes, tracks nothing and shows no ads, and asks for no location, camera or contacts permission. An account is required for the screens that need one (lessons, exams, the question bank, the assistant, messages, calls and the teacher screens), and it holds the email, name, gender, birthdate, blind or sighted, governorate and university, with answers and grades. What is stored in detail, the purpose of each value, retention, and how to delete the account are in [PRIVACY_POLICY.md](PRIVACY_POLICY.md) and in "The account and the data" above.
 
 ---
 
