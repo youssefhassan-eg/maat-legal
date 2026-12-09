@@ -103,6 +103,26 @@ service cloud.firestore {
         allow delete: if admin();
       }
 
+      // أجهزة المستخدم: توكن الجهاز اللي الـWorker بيبعت عليه المكالمة الجاية. صاحبه بس بيقراه
+      // ويكتبه ويمسحه، وبالحقول الثلاثة اللي التطبيق بيكتبها بالظبط: التوكن، والمنصة، ووقت التحديث
+      // (وقت السيرفر، فمفيش جهاز بتاريخ من ساعته). معرّف المستند هو التوكن نفسه، فالتسجيل المتكرر
+      // بيعدّل نفس المستند بدل ما يضيف واحد تاني.
+      // The user's devices: the device token the Worker sends an incoming call to. Only the owner
+      // reads, writes or deletes it, with exactly the three fields the app writes: the token, the
+      // platform, and the update time (the server's, so no device carries its own clock). The
+      // document id is the token itself, so registering again updates one document instead of
+      // adding another.
+      match /devices/{token} {
+        allow read: if signedIn() && request.auth.uid == uid;
+        allow create, update: if signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['token', 'platform', 'updatedAt'])
+          && request.resource.data.token == token
+          && request.resource.data.platform is string
+          && request.resource.data.platform.size() <= 16
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if signedIn() && request.auth.uid == uid;
+      }
+
       // إعدادات المستخدم: هو بس بيقرا ويكتب، ومحدش تاني، ومفيش حذف غير للأدمن.
       // The user's settings: only the owner reads or writes them, and only the admin deletes.
       match /settings/{doc} {
@@ -247,14 +267,103 @@ service cloud.firestore {
     // Friendship: one document for both sides, read and changed only by its two sides, and only the
     // status changes.
     match /connections/{id} {
-      function mine() { return signedIn() && (request.auth.uid == resource.data.a || request.auth.uid == resource.data.b); }
+      function mine() {
+        return signedIn() && resource != null
+          && (request.auth.uid == resource.data.get('a', '')
+            || request.auth.uid == resource.data.get('b', ''));
+      }
       allow read: if mine();
+      // الطلب بيتعمل بحالة pending وبس: مفيش مستند صداقة بيتعمل جاهز من التطبيق.
+      // A request is filed as pending and nothing else: no friendship document is created ready-made
+      // from the app.
       allow create: if signedIn() && notSuspended()
         && request.resource.data.requestedBy == request.auth.uid
         && (request.auth.uid == request.resource.data.a || request.auth.uid ==request.resource.data.b)
+        && request.resource.data.status == 'pending'
         && request.resource.data.keys().hasOnly(['a', 'b', 'status', 'requestedBy', 'createdAt']);
-      allow update: if mine() &&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+      // القبول: الطرف اللي ماطلبش هو اللي بيقبل، والطلب لازم يكون لسه pending. من غير الشرطين دول
+      // كان أي حد يقدر يكتب friends على نفسه ويبقى صاحب أي حد، والمكالمة بتعتمد على نفس المستند.
+      // Accepting: the side that did not ask is the one that accepts, and the request must still be
+      // pending. Without the two, anyone could write friends on themselves and be everybody's
+      // friend, and the call permission reads this very document.
+      allow update: if mine()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && resource.data.status == 'pending'
+        && request.resource.data.status == 'friends'
+        && request.auth.uid != resource.data.requestedBy;
       allow delete: if mine() || admin();
+    }
+
+    // المكالمات: الـWorker هو اللي بيعمل مستند المكالمة بحساب الخدمة، وحساب الخدمة بيتخطى القواعد،
+    // فالتطبيق مابيعملش create ولا delete خالص. الطرفين بس بيقروا المستند، والطرفين بس بيبادلوا
+    // إشارات الاتصال (offer/answer/مرشحين ICE) ويقفلوا المكالمة. الحالة accepted بيكتبها الـWorker
+    // بعد ما يتأكد إن اللي رد هو المستقبل، فالتطبيق مابيكتبهاش، وكذلك failed وringing.
+    //
+    // Calls: the Worker creates the call document with the service account, which bypasses the
+    // rules, so the app never creates or deletes one. Only the two parties read it, and only they
+    // exchange the connection signals (offer/answer/ICE candidates) and end the call. The accepted
+    // status is written by the Worker after it checks that the answerer is the callee, so the app
+    // never writes it, and neither ringing nor failed.
+    match /calls/{callId} {
+      function party() {
+        return signedIn() && (request.auth.uid == resource.data.callerUid
+          || request.auth.uid == resource.data.calleeUid);
+      }
+      function caller() { return signedIn() && request.auth.uid == resource.data.callerUid; }
+      function callee() { return signedIn() && request.auth.uid == resource.data.calleeUid; }
+      // المكالمة الشغالة بس هي اللي بتتكتب. / Only a live call is written.
+      function live() { return resource.data.status in ['ringing', 'accepted']; }
+      function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+      // إشارة الاتصال: نص واحد مش طويل، والغياب معناه إن الطرف لسه مابعتش.
+      // A connection signal: one string, not long, and absence means the side has not sent yet.
+      function signal() {
+        return request.resource.data.get('offer', '') is string
+          && request.resource.data.get('answer', '') is string
+          && request.resource.data.get('offer', '').size() <= 8192
+          && request.resource.data.get('answer', '').size() <= 8192;
+      }
+      // المرشحين بيزيدوا بس ومابيتشالش، وبعدد محدود. / Candidates are added, never removed, and capped.
+      function candidates() {
+        return request.resource.data.get('callerCandidates', []).size()
+            >= resource.data.get('callerCandidates', []).size()
+          && request.resource.data.get('calleeCandidates', []).size()
+            >= resource.data.get('calleeCandidates', []).size()
+          && request.resource.data.get('callerCandidates', []).size() <= 128
+          && request.resource.data.get('calleeCandidates', []).size() <= 128;
+      }
+
+      allow read: if party();
+      // مفيش سرد: مفيش استعلام بيضمن إن كل اللي راجع بتاع اللي بيسأل، والمكالمة بتوصل بمعرّفها في
+      // الإشعار، والـWorker هو اللي بيتأكد إن مفيش مكالمة شغالة قبل ما يبدأ واحدة.
+      // No listing: no query can guarantee that every result belongs to the asker, a call arrives
+      // with its id in the notification, and the Worker is what checks for a live call before
+      // starting a new one.
+      allow list: if false;
+      allow create, delete: if false;
+
+      // ١) المستقبل بيرفض وهو بترن، والرفض بيتكتب باسمه.
+      // 1) The callee declines while it rings, and the decline is written under its own id.
+      allow update: if callee() && resource.data.status == 'ringing'
+        && changed().hasOnly(['status', 'endedBy', 'endedAt'])
+        && request.resource.data.status == 'declined'
+        && request.resource.data.get('endedBy', request.auth.uid) == request.auth.uid;
+
+      // ٢) أي طرف بيقفل مكالمة شغالة. / 2) Either party ends a live call.
+      allow update: if party() && live()
+        && changed().hasOnly(['status', 'endedBy', 'endedAt'])
+        && request.resource.data.status == 'ended'
+        && request.resource.data.get('endedBy', request.auth.uid) == request.auth.uid;
+
+      // ٣) المتصل بيحط عرضه ومرشحيه، والمستقبل بيحط رده ومرشحيه، ومحدش بيلمس حقل التاني.
+      // 3) The caller writes its offer and its candidates, the callee its answer and its candidates,
+      //    and neither touches the other's field.
+      allow update: if caller() && live() && signal() && candidates()
+        && changed().hasOnly(['offer', 'callerCandidates', 'updatedAt']);
+      // المستقبل مابيكتبش حاجة وهو بترن: رده ومرشحيه بعد ما الـWorker يكتب accepted.
+      // The callee writes nothing while it rings: its answer and candidates come after the Worker
+      // writes accepted.
+      allow update: if callee() && resource.data.status == 'accepted' && signal() && candidates()
+        && changed().hasOnly(['answer', 'calleeCandidates', 'updatedAt']);
     }
 
     // المتابعة: صف واحد لكل متابعة، بيكتبه المتابع بس، وبيتقرا عشان الأعداد تبان.
