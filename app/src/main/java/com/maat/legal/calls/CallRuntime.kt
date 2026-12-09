@@ -216,6 +216,10 @@ class CallRuntime private constructor(
     /** المكالمة فيها تلاتة أو أكتر؟ / Are there three or more in this call? */
     val isGroup: Boolean get() = othersInside.size >= 2
 
+    /** معرّفات كل اللي في المكالمة دلوقتي، عشان قايمة الإضافة تستثنيهم. */
+    /** The ids of everyone in the call now, so the add list leaves them out. */
+    val participantUids: List<String> get() = lastDoc?.participants.orEmpty()
+
     /**
      * بيرجع يفتح الlegs اللي وقعت، من غير ما يبدأ مكالمة جديدة: اللي فشل بيقفل ويحاول تاني بنفس
      * المستند، واللي نجح ما بيتلمسش.

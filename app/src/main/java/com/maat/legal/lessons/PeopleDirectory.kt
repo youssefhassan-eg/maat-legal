@@ -22,6 +22,10 @@ object PeopleDirectory {
     /** حساب في الدليل: المعرّف والاسم والبريد. / One account in the directory: id, name, address. */
     data class Person(val uid: String, val name: String, val email: String)
 
+    /** الاختبار بيحط بديل هنا بدل السحابة. / Tests put a stand-in here instead of the cloud. */
+    @Volatile
+    var loadOverride: ((SignedInUser, (Result<List<Person>>) -> Unit) -> Unit)? = null
+
     private var kept: List<Person>? = null
     private var keptFor = ""
     private var keptAt = 0L
@@ -53,6 +57,7 @@ object PeopleDirectory {
      * Fetches the directory: every account except teachers and except [me], ordered by name.
      */
     fun load(me: SignedInUser, done: (Result<List<Person>>) -> Unit) {
+        loadOverride?.let { it(me, done); return }
         cached(me.uid)?.let { done(Result.success(it)); return }
         val b = SubmissionService.backend
         b.adminListTeacherEmails { teachers ->

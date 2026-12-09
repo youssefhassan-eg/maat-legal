@@ -19,6 +19,7 @@ import com.maat.legal.calls.CallState
 import com.maat.legal.calls.SignalCandidate
 import com.maat.legal.calls.TurnConfig
 import com.maat.legal.ui.CallActivity
+import com.maat.legal.ui.CallAddActivity
 import com.maat.legal.util.MicPermission
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -515,6 +516,24 @@ class CallScreenTest {
         } finally {
             CallDocs.watchOverride = null
         }
+    }
+
+    @Test
+    fun theCallOffersAddingSomebodyAndOpensTheList() {
+        val a = answered()
+        compose.waitForIdle()
+
+        assertTrue("the button is there once the call is on", exists("call_add"))
+        assertEquals(
+            a.getString(R.string.call_add_person) + ". " + a.getString(R.string.call_add_person_hint),
+            said("call_add")
+        )
+
+        a.actions.onAddPerson()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        val opened = org.robolectric.Shadows.shadowOf(a).nextStartedActivity
+        assertTrue("the list of accounts opens", opened != null)
+        assertEquals("for this call", "call-1", opened?.getStringExtra(CallAddActivity.EXTRA_CALL_ID))
     }
 
     @Test
