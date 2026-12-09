@@ -40,8 +40,12 @@ object CallTransitions {
     /** الرد متاح وهو بترن بس. / Accept is open only while it rings. */
     fun canAccept(state: CallState): Boolean = state == CallState.RINGING
 
-    /** الرفض متاح وهو بترن أو بعد ما بدأت. / Decline is open while ringing and after it started. */
-    fun canDecline(state: CallState): Boolean = state == CallState.RINGING || state == CallState.ACCEPTED
+    /**
+     * الرفض متاح وهو بترن بس. بعد القبول مفيش رفض: المكالمة بدأت، واللي فاضل هو قفلها.
+     * Decline is open only while it rings. After acceptance there is no decline: the call has started,
+     * and what is left is ending it.
+     */
+    fun canDecline(state: CallState): Boolean = state == CallState.RINGING
 
     /**
      * الحالة اللي بعد الفعل، أو null لو الفعل مش مسموح في الحالة دي. null معناه «متعملش حاجة»،
