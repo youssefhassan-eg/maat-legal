@@ -91,8 +91,24 @@ class CallScreenTest {
     }
 
     @After
+    fun closeScreens() {
+        for (controller in screens) {
+            try {
+                controller.pause().stop().destroy()
+            } catch (e: Throwable) {
+            }
+        }
+        screens.clear()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+    }
+
+    @After
     fun voiceTearDown() {
-        CallActivity.announceHook = null
+        // المفتاح بيفضل مسيَّب للتستات كلها: شاشة سايبة من تست قبله وبتعلن على decor view الحقيقي
+        // بتسيب Compose في حلقة مابتهدىش، والتست اللي بعدها بيقع من غير ما يكون فيه حاجة غلط.
+        // The hook stays set for the whole class: a screen left over from an earlier test that
+        // announces on the real decor view leaves Compose looping, and the next test fails for
+        // nothing it did.
         CallSounds.hook = null
         IncomingRing.hook = null
         IncomingRing.stop()
@@ -124,11 +140,25 @@ class CallScreenTest {
             putExtra(CallActivity.EXTRA_CALLEE_UID, "uid-9")
         }
 
-    private fun open(withCall: Boolean = true): CallActivity {
-        val a = Robolectric.buildActivity(CallActivity::class.java, callIntent(withCall)).setup().get()
+    /**
+     * كل شاشة بتتفتح في تست بيتسجّل كنترولرها، والـ@After بيمرّرها على pause/stop/destroy عشان
+     * مؤقّت المدة والملاحظة مايفضلوش شغالين بعد التست ويسيبوا اللي بعده من غير سكون.
+     *
+     * Every screen opened in a test has its controller recorded, and @After takes each one through
+     * pause/stop/destroy so the length counter and the note do not keep running after the test and
+     * leave the next one unable to go idle.
+     */
+    private val screens = ArrayList<org.robolectric.android.controller.ActivityController<CallActivity>>()
+
+    private fun screen(intent: Intent): CallActivity {
+        val controller = Robolectric.buildActivity(CallActivity::class.java, intent)
+        screens.add(controller)
+        val a = controller.setup().get()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
         return a
     }
+
+    private fun open(withCall: Boolean = true): CallActivity = screen(callIntent(withCall))
 
     /** بينتظر لحد ما الشرط يتحقق، وبيرجع بعد ١٠ ثواني. / Waits for the condition, giving up after ten seconds. */
     private fun await(what: String, cond: () -> Boolean) {
@@ -187,13 +217,12 @@ class CallScreenTest {
 
     @Test
     fun aCallWithNoNameStillSaysSomebodyIsCalling() {
-        val a = Robolectric.buildActivity(
-            CallActivity::class.java,
+        val a = screen(
             Intent(context(), CallActivity::class.java).apply {
                 putExtra(CallNotifications.EXTRA_CALL_ID, "call-2")
                 putExtra(CallNotifications.EXTRA_FROM_UID, "uid-9")
             }
-        ).setup().get()
+        )
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
         compose.waitForIdle()
 
@@ -377,7 +406,7 @@ class CallScreenTest {
         var feed: ((CallDoc?) -> Unit)? = null
         CallDocs.watchOverride = { _, onChange -> feed = onChange }
         try {
-            val a = Robolectric.buildActivity(CallActivity::class.java, callerIntent()).setup().get()
+            val a = screen(callerIntent())
             org.robolectric.shadows.ShadowLooper.idleMainLooper()
             a.uidOverride = "caller-me"
             compose.waitForIdle()
@@ -435,7 +464,7 @@ class CallScreenTest {
             done(Result.success(Unit))
         }
         try {
-            val a = Robolectric.buildActivity(CallActivity::class.java, callerIntent()).setup().get()
+            val a = screen(callerIntent())
             org.robolectric.shadows.ShadowLooper.idleMainLooper()
             a.uidOverride = "caller-me"
             compose.waitForIdle()
@@ -600,7 +629,7 @@ class CallScreenTest {
     @Test
     fun anIncomingGroupCallSaysSoFromTheFirstMoment() {
         val intent = callIntent().putExtra(CallNotifications.EXTRA_GROUP, true)
-        val a = Robolectric.buildActivity(CallActivity::class.java, intent).setup().get()
+        val a = screen(intent)
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
         assertEquals(a.getString(R.string.call_incoming_group_title), a.uiState.title)
     }
@@ -835,7 +864,7 @@ class CallScreenTest {
     fun theCallerStartsTheVoiceWithTheRelayFromTheStartReply() {
         val relay = TurnConfig(listOf("turn:relay.example:3478"), "u", "p")
         val intent = callerIntent().putExtra(CallActivity.EXTRA_TURN, TurnConfig.toJson(relay))
-        Robolectric.buildActivity(CallActivity::class.java, intent).setup().get()
+        screen(intent)
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
 
         assertEquals("the engine started on its own", 1, engine.startCount)
@@ -846,6 +875,7 @@ class CallScreenTest {
     @Test
     fun theCallKeepsRunningWhenTheScreenLeavesTheForeground() {
         val controller = Robolectric.buildActivity(CallActivity::class.java, callIntent())
+        screens.add(controller)
         val a = controller.setup().get()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
         a.uidOverride = "me-1"
@@ -874,6 +904,7 @@ class CallScreenTest {
     @Test
     fun backHidesTheScreenAndLeavesTheCallRunning() {
         val controller = Robolectric.buildActivity(CallActivity::class.java, callIntent())
+        screens.add(controller)
         val a = controller.setup().get()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
         a.uidOverride = "me-1"
@@ -904,11 +935,10 @@ class CallScreenTest {
         try {
             // إشعار المكالمة الشغالة أو زرار «افتح المكالمة الحالية»: معرّف مكالمة وبس.
             // The live call's notification or the "open the current call" button: a call id and nothing else.
-            val a = Robolectric.buildActivity(
-                CallActivity::class.java,
+            val a = screen(
                 Intent(context(), CallActivity::class.java)
                     .putExtra(CallNotifications.EXTRA_CALL_ID, "call-9")
-            ).setup().get()
+            )
             a.uidOverride = "me-1"
             org.robolectric.shadows.ShadowLooper.idleMainLooper()
             compose.waitForIdle()
@@ -950,7 +980,7 @@ class CallScreenTest {
         val written = ArrayList<Map<String, Any>>()
         CallDocs.writeOverride = { _, fields, done -> written.add(fields); done(Result.success(Unit)) }
         try {
-            val a = Robolectric.buildActivity(CallActivity::class.java, callerIntent()).setup().get()
+            val a = screen(callerIntent())
             org.robolectric.shadows.ShadowLooper.idleMainLooper()
             a.uidOverride = "caller-me"
             a.onRequestPermissionsResult(CallActivity.REQ_MIC, arrayOf(Manifest.permission.RECORD_AUDIO), intArrayOf(PackageManager.PERMISSION_DENIED))
