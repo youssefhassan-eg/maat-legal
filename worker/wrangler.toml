@@ -28,6 +28,8 @@ CALL_HOURLY_LIMIT = "30"
 
 # الأسرار المطلوبة (مش في الملف ده): / Required secrets (not in this file):
 #   GEMINI_API_KEY          — المساعد / the assistant
-#   TURN_KEY_ID             — مفتاح TURN من كلاودفلير / the Cloudflare TURN key id
-#   TURN_KEY_API_TOKEN      — سر مفتاح TURN / the TURN key secret
+#   METERED_API_KEY         — مفتاح Metered Open Relay (المسار الأساسي) / the Metered Open Relay key
+#   TURN_KEY_ID             — مفتاح TURN من كلاودفلير (البديل) / the Cloudflare TURN key id
+#   TURN_KEY_API_TOKEN      — سر مفتاح TURN (البديل) / the TURN key secret
+# من غير أي مفتاح من دول الرد بيرجع STUN بس. / With none of these the reply carries STUN alone.
 #   FIREBASE_SERVICE_ACCOUNT — JSON حساب الخدمة (FCM + Firestore) / the service-account JSON
