@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""يفشل لو README ذكر إصدار غير اللي في build.gradle.kts، أو ذكر إصدار في أكتر من سطرين (العربي وترجمته).
+"""يفشل لو README ذكر رقم بناء غير versionCode في build.gradle.kts، أو ذكر رقم في أكتر من سطرين (العربي وترجمته).
+versionName اسم ظاهر (1.0، 1.1...) ومش بيتقارن هنا: التاج vNN هو رقم البناء.
 
-Fails when the README names a version other than the one in build.gradle.kts, or names a version
+Fails when the README names a build number other than the versionCode in build.gradle.kts, or names one
 anywhere except the two lines of the release status paragraph (the Arabic line and its translation).
+versionName is a display name (1.0, 1.1...) and is not compared here: the vNN tag is the build number.
 """
 import re
 import sys
@@ -11,9 +13,9 @@ MARKERS = ("النسخة المنشورة دلوقتي هي", "The published ver
 FIRST_TRACKED = 31  # v30 وما قبلها بيتذكروا في README كقاعدة تاريخية، مش كنسخة حالية.
 
 gradle = open("app/build.gradle.kts", encoding="utf-8").read()
-m = re.search(r'versionName\s*=\s*"(\d+)"', gradle)
+m = re.search(r'^\s*versionCode\s*=\s*(\d+)', gradle, re.M)
 if not m:
-    print("::error::versionName not found in app/build.gradle.kts")
+    print("::error::versionCode not found in app/build.gradle.kts")
     sys.exit(2)
 current = int(m.group(1))
 

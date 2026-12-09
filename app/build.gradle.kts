@@ -24,10 +24,13 @@ android {
         applicationId = "com.maat.legal"
         minSdk = 24
         targetSdk = 36
-        // رقم الإصدار هو المصدر الوحيد للترقيم، والاسم مكتوب بنفس الرقم جنبه.
-        // The version code is the only numbering source; the name carries the same number beside it.
+        // versionCode رقم بناء داخلي بيزيد واحد كل مرة، والتاج على جيت هب (vNN) بيساويه، ومنه التطبيق بيعرف
+        // فيه تحديث ولا لأ. versionName هو الاسم الظاهر للناس: 1.0 ثم 1.1 ثم 1.2.
+        // versionCode is an internal build number that goes up by one each time; the GitHub tag (vNN) equals
+        // it, and the app tells whether there is an update from it. versionName is the name people see:
+        // 1.0, then 1.1, then 1.2.
         versionCode = 35
-        versionName = "35"
+        versionName = "1.0"
 
         // إيميلات مالكي التطبيق (مفصولة بفواصل) بتيجي من متغيّر في المستودع، عشان حساباتهم تبان
         // «معلم» من غير مستند في الكونسول. القيمة الفاضية معناها مفيش مالكين مضافين.
