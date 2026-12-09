@@ -46,7 +46,7 @@ import com.maat.legal.calls.CallTransitions
  * is something that must be said, and the button this state allows.
  */
 class CallUiState(
-    val title: String,
+    screenTitle: String,
     /** «من فلان · معلم» — الاسم والدور. / "from X · teacher" — the name and the role. */
     callerLine: String,
     val acceptLabel: String,
@@ -60,9 +60,15 @@ class CallUiState(
     /** The close button's name once the call has started: closing here ends the call for both sides. */
     val endLabel: String,
     val endHint: String,
-    /** الشاشة دي للمتصل: بترن على حد، فمفيش رد ولا رفض، والقفل بس. */
-    /** This screen is the caller's side: it rings somebody, so there is no answer or decline, only close. */
-    val outgoing: Boolean = false,
+    /**
+     * الشاشة دي للمتصل: بترن على حد، فمفيش رد ولا رفض، والقفل بس. بيتغيّر لما الشاشة تتفتح على مكالمة
+     * موجودة وتقرا من المستند مين المتصل فيها.
+     *
+     * This screen is the caller's side: it rings somebody, so there is no answer or decline, only
+     * close. It changes when the screen opens on an existing call and reads the caller from the
+     * document.
+     */
+    outgoingSide: Boolean = false,
     /** كتم المايك: الاسم والوصف في الحالتين، عشان قارئ الشاشة يقول الفعل اللي هيحصل مش الحالة. */
     /** Mute: the name and description in both states, so the screen reader says the action, not the state. */
     val muteLabel: String = "",
@@ -75,9 +81,14 @@ class CallUiState(
     val speakerOffLabel: String = "",
     val speakerOffHint: String = ""
 ) {
+    /** عنوان الشاشة، وبيتغيّر لو الشاشة اتفتحت على مكالمة موجودة وعرفنا اتجاهها من المستند. */
+    /** The screen title, changed when the screen opens on an existing call and the document says its direction. */
+    var title by mutableStateOf(screenTitle)
     /** بيتكتب لما المكالمة توصل، وبيتغيّر لو وصلت مكالمة تانية والشاشة مفتوحة. */
     /** Written when the call arrives, and changed when another call arrives on the open screen. */
     var callerLine by mutableStateOf(callerLine)
+    /** الشاشة دي للمتصل؟ / Is this the caller's side? */
+    var outgoing by mutableStateOf(outgoingSide)
     var state by mutableStateOf(CallState.RINGING)
     /** الحالة بالكلام، وبتتعلن لوحدها لما تتغير. / The state in words, announced when it changes. */
     var status by mutableStateOf("")
@@ -89,6 +100,15 @@ class CallUiState(
 
     /** السماعة الخارجية شغالة؟ / Is the loudspeaker on? */
     var speakerOn by mutableStateOf(false)
+
+    /**
+     * فيه صوت في التطبيق ده للمكالمة دي؟ مكالمة بتتفتح من المستند بعد ما التطبيق يتقفل مالهاش صوت
+     * هنا، فكتم المايك والسماعة مابيظهروش عليها.
+     *
+     * Is there audio for this call in this app? A call opened from the document after the app was
+     * killed has no audio here, so mute and the speaker are not shown on it.
+     */
+    var liveControls by mutableStateOf(true)
 
     /** الشاشة تفضل صاحية: صح طول ما الصوت شغال. / Keep the screen awake: true while the voice runs. */
     var keepAwake by mutableStateOf(false)
@@ -207,7 +227,7 @@ fun CallScreen(state: CallUiState, actions: CallActions) {
         }
         // بعد ما المكالمة تبدأ: كتم المايك والسماعة، وكل واحد باسمه ووصفه.
         // Once the call has started: mute and the speaker, each with its name and description.
-        if (state.state == CallState.ACCEPTED) {
+        if (state.state == CallState.ACCEPTED && state.liveControls) {
             CallButton(
                 if (state.muted) state.unmuteLabel else state.muteLabel,
                 if (state.muted) state.unmuteHint else state.muteHint,

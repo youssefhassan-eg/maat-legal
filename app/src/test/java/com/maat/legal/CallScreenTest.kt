@@ -11,6 +11,8 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import com.maat.legal.calls.CallDoc
 import com.maat.legal.calls.CallDocs
+import com.maat.legal.calls.CallLog
+import com.maat.legal.calls.CallRuntime
 import com.maat.legal.calls.CallFailure
 import com.maat.legal.calls.CallNotifications
 import com.maat.legal.calls.CallState
@@ -52,14 +54,26 @@ class CallScreenTest {
 
     @Before
     fun voiceSetUp() {
+        // مكالمة سايبة من تست قبله بتتقفل من غير ما تكتب حاجة، والمحرك البديل بيتحط من جديد.
+        // A call left over from an earlier test is closed without writing anything, and the stand-in
+        // engine is set again.
+        CallRuntime.reset()
+        CallLog.forget(context())
+        CallDocs.readOverride = null
+        written.clear()
+        // كل كتابة بتتسجل وبتنجح، والتست اللي عايز حقول معيّنة بيحط بديله هو.
+        // Every write is recorded and succeeds; a test that wants exact fields puts its own stand-in.
+        CallDocs.writeOverride = { _, fields, done -> written.add(fields); done(Result.success(Unit)) }
         engine = FakeVoiceEngine()
-        CallActivity.voiceFactory = { engine }
+        CallRuntime.voiceFactory = { engine }
         org.robolectric.Shadows.shadowOf(context()).grantPermissions(Manifest.permission.RECORD_AUDIO)
     }
 
     @After
     fun voiceTearDown() {
-        CallActivity.voiceFactory = null
+        CallRuntime.reset()
+        CallLog.forget(context())
+        CallDocs.readOverride = null
         MicPermission.permanentlyDeniedOverride = null
     }
 
@@ -443,6 +457,12 @@ class CallScreenTest {
 
     // ---- الصوت / Voice ----
 
+    /**
+     * كل كتابة في مستند المكالمة بتحصل في التست، عشان اللي بيتأكد إن مفيش كتابة يحصل فعلًا يشوفها.
+     * Every write to the call document during a test, so a check that nothing was written can see it.
+     */
+    private val written = ArrayList<Map<String, Any>>()
+
     /** مستقبل رد والمحرك البديل بدأ: شاشة جاهزة للتجارب. / A callee that answered, the stand-in engine started. */
     private fun answered(): CallActivity {
         val a = open()
@@ -640,6 +660,82 @@ class CallScreenTest {
         assertEquals("the engine started on its own", 1, engine.startCount)
         assertEquals("as the caller", true, engine.asCaller)
         assertEquals("with the relay the start reply carried", relay, engine.turn)
+    }
+
+    @Test
+    fun theCallKeepsRunningWhenTheScreenLeavesTheForeground() {
+        val controller = Robolectric.buildActivity(CallActivity::class.java, callIntent())
+        val a = controller.setup().get()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        a.uidOverride = "me-1"
+        a.answerOverride = { Result.success(Unit) }
+        a.actions.onAccept()
+        await("the call was accepted") { a.uiState.state == CallState.ACCEPTED }
+        assertEquals("the engine started once", 1, engine.startCount)
+
+        // التطبيق راح للخلفية والشاشة اتقفت: الصوت مابيتوقفش، والمكالمة هي هي.
+        // The app went to the background and the screen closed: the audio is not stopped, and the
+        // call is the same call.
+        controller.pause().stop()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        assertEquals("the audio was not stopped", 0, engine.stopCount)
+        assertEquals("the call is still the live one", "call-1", CallRuntime.current?.callId)
+
+        // والشاشة اتشالت خلاص من غير ما حد يقفلها: المكالمة لسه شغالة.
+        // The screen is gone altogether without anybody closing it: the call is still up.
+        controller.destroy()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        assertEquals("the engine is still running", 0, engine.stopCount)
+        assertEquals("the call outlived the screen", "call-1", CallRuntime.current?.callId)
+        assertEquals("nothing was written to the call", 0, written.size)
+    }
+
+    @Test
+    fun aStuckCallOpensFromTheDocumentAndEndsFromItsOwnButton() {
+        CallDocs.readOverride = { _, done ->
+            done(CallDoc(CallDoc.ACCEPTED, "caller-1", "callee-2", "أ. أحمد", "يوسف", ""))
+        }
+        CallLog.remember(context(), "call-9", true, "يوسف")
+        try {
+            // إشعار المكالمة الشغالة أو زرار «افتح المكالمة الحالية»: معرّف مكالمة وبس.
+            // The live call's notification or the "open the current call" button: a call id and nothing else.
+            val a = Robolectric.buildActivity(
+                CallActivity::class.java,
+                Intent(context(), CallActivity::class.java)
+                    .putExtra(CallNotifications.EXTRA_CALL_ID, "call-9")
+            ).setup().get()
+            a.uidOverride = "me-1"
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            compose.waitForIdle()
+
+            assertEquals("the call's own state, from the document", CallState.ACCEPTED, a.uiState.state)
+            assertEquals(
+                a.getString(R.string.call_status_accepted, "أ. أحمد"),
+                textOf("call_status")
+            )
+            assertTrue("the way out is a button that ends it", exists("call_close"))
+            assertEquals(
+                a.getString(R.string.call_end) + ". " + a.getString(R.string.call_end_hint),
+                said("call_close")
+            )
+            // مفيش صوت في التطبيق ده للمكالمة دي، فكتم المايك والسماعة مالهمش لازمة عليها.
+            // There is no audio in this app for this call, so mute and the speaker have no place on it.
+            assertTrue("no mute on a call with no audio here", !exists("call_mute"))
+            assertTrue("no speaker either", !exists("call_speaker"))
+
+            a.actions.onClose()
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+
+            assertTrue("the stuck call is ended in the document", written.any { it["status"] == "ended" })
+            assertEquals(
+                "under the account that ended it",
+                "me-1",
+                written.firstOrNull { it["status"] == "ended" }?.get("endedBy")
+            )
+            assertTrue("the screen is gone once the call ended", a.isFinishing)
+        } finally {
+            CallDocs.readOverride = null
+        }
     }
 
     @Test

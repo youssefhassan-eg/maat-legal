@@ -1191,6 +1191,8 @@
     <!-- The outgoing call from contacts: the button, the start, the errors. -->
     <string name="contacts_call">Call</string>
     <string name="contacts_call_female">Call</string>
+    <string name="contacts_open_call">Open the current call</string>
+    <string name="contacts_open_call_hint">Opens the call that is still open, with the button that ends it</string>
     <string name="contacts_call_starting">Starting a call with %1$s</string>
     <string name="call_start_offline">No internet connection (%1$s). Try again when the network is back.</string>
     <string name="call_start_failed">The call did not start (%1$s). Try again.</string>

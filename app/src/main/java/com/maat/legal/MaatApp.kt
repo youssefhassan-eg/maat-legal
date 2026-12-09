@@ -31,6 +31,14 @@ class MaatApp : Application() {
             }
         } catch (e: Throwable) {
         }
+        // مكالمة سابها التطبيق لما اتقفل بالعافية: بتتقفل في المستند أول ما التطبيق يفتح، فالطرفين
+        // مايفضلوش معلّقين في مكالمة خلصت.
+        // A call the app left behind when it was killed outright: it is ended in the document the first
+        // time the app opens, so neither side is left stuck inside a call that is over.
+        try {
+            com.maat.legal.calls.CallRuntime.settleStale(this)
+        } catch (e: Throwable) {
+        }
         // التسجيلات بتتمسح بعد ثلاثين يوم من تاريخ التسجيل، والمسح بيشتغل عند فتح التطبيق مش بمؤقت في الخلفية.
         // Recordings expire thirty days after they were recorded; the sweep runs at app open, not on a background timer.
         Thread {
