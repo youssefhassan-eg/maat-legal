@@ -63,9 +63,9 @@ The convention in use:
 
 | العنصر<br>Item | الشكل<br>Format | مثال<br>Example |
 | --- | --- | --- |
-| الوسم<br>Tag | `vNN` | `v27` |
-| العنوان<br>Title | «ماعت NN · Maat NN (0.1.NN)» | «ماعت ٢٧ · Maat 27 (0.1.27)» |
-| الملف<br>Asset | `maat-vNN.apk` | `maat-v27.apk` |
+| الوسم<br>Tag | `vNN`، وNN هو versionCode | `v36` |
+| العنوان<br>Title | «ماعت 1.0 · Maat 1.0» | «ماعت 1.0 · Maat 1.0» |
+| الملف<br>Asset | `app-arm64-v8a-release.apk` و`app-armeabi-v7a-release.apk` | — |
 | الملاحظات<br>Notes | ثلاثة أقسام: «الجديد · What's new»، و«التثبيت · Install»، وسطر `SHA-256` لبصمة الـAPK<br>Three sections: "What's new", "Install", and a `SHA-256` line with the APK fingerprint | — |
 
 من سطر الأوامر:
@@ -75,7 +75,7 @@ From the command line:
 ```bash
 # الـCI هو اللي بيبني الملف الموقّع ويرفعه مع الوسم، فمفيش نسخ يدوي لملف debug.
 # CI builds the signed file and uploads it with the tag, so nothing is copied by hand from a debug build.
-git tag v27 && git push origin v27
+git tag v36 && git push origin v36
 ```
 
 الملفات اللي بتتنشر هي `app-arm64-v8a-release.apk` و`app-armeabi-v7a-release.apk` جوه `app/build/outputs/apk/release/`، كل واحد فيهم موقّع بمفتاح الإصدار ومرفوع تلقائيًا كـasset على الإصدار مع سطر `SHA-256` بتاعه.
@@ -86,17 +86,17 @@ The published files are `app-arm64-v8a-release.apk` and `app-armeabi-v7a-release
 
 If you create the release yourself in the browser, take the file from the build artifacts of the run on that tag; its fingerprint must match the line in the notes.
 
-أو من المتصفح: Releases ← Draft a new release ← اختر الوسم أو أنشئه ← ارفع ملف `maat-v27.apk` ← اكتب العنوان والملاحظات ← Publish release، وتأكد أنه معلَّم كـ Latest.
+أو من المتصفح: Releases ← Draft a new release ← اختر الوسم أو أنشئه ← ارفع الملفين `app-arm64-v8a-release.apk` و`app-armeabi-v7a-release.apk` ← اكتب العنوان والملاحظات ← Publish release، وتأكد أنه معلَّم كـ Latest.
 
-Or in the browser: Releases → Draft a new release → choose or create the tag → upload `maat-v27.apk` → fill in the title and notes → Publish release, and make sure it is marked Latest.
+Or in the browser: Releases → Draft a new release → choose or create the tag → upload `app-arm64-v8a-release.apk` and `app-armeabi-v7a-release.apk` → fill in the title and notes → Publish release, and make sure it is marked Latest.
 
 ---
 
 ## ٤) بعد النشر · After publishing
 
-- تأكد أن صفحة `releases/latest` تفتح على النسخة الجديدة، وأن اسم الملف داخلها هو `maat-vNN.apk`.
+- تأكد أن صفحة `releases/latest` تفتح على النسخة الجديدة، وأن أسماء الملفات داخلها هي `app-arm64-v8a-release.apk` و`app-armeabi-v7a-release.apk`.
 
-  Confirm that `releases/latest` opens on the new version and that the asset is named `maat-vNN.apk`.
+  Confirm that `releases/latest` opens on the new version and that the assets are named `app-arm64-v8a-release.apk` and `app-armeabi-v7a-release.apk`.
 
 - حدّث رقم `versionCode` و`versionName` قبل البناء التالي، وإلا لن يرى التطبيق أن هناك نسخة أحدث.
 
