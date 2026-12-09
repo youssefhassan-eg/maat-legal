@@ -83,7 +83,10 @@ class CallUiState(
     /** زرار «ارجع للمكالمة»: بيبان لما leg يفصل والمكالمة لسه شغالة. */
     /** The "return to the call" button: it shows when a leg dropped and the call is still running. */
     val rejoinLabel: String = "",
-    val rejoinHint: String = ""
+    val rejoinHint: String = "",
+    /** زرار «إضافة شخص»: بيفتح قايمة الحسابات. / The "add a person" button: opens the list of accounts. */
+    val addLabel: String = "",
+    val addHint: String = ""
 ) {
     /** عنوان الشاشة، وبيتغيّر لو الشاشة اتفتحت على مكالمة موجودة وعرفنا اتجاهها من المستند. */
     /** The screen title, changed when the screen opens on an existing call and the document says its direction. */
@@ -143,6 +146,9 @@ interface CallActions {
 
     /** الرجوع للمكالمة بعد ما الleg وقع. / Back to the call after a leg dropped. */
     fun onRejoin() {}
+
+    /** إضافة شخص للمكالمة. / Add somebody to the call. */
+    fun onAddPerson() {}
 }
 
 /**
@@ -273,6 +279,12 @@ fun CallScreen(state: CallUiState, actions: CallActions) {
                 filled = false,
                 onClick = actions::onToggleSpeaker
             )
+        }
+        // إضافة شخص: بتفتح قايمة الحسابات، والـWorker هو اللي بيرد بالسقف والصلاحية.
+        // Adding a person: it opens the list of accounts, and the Worker answers with the cap and the
+        // permission.
+        if (state.state == CallState.ACCEPTED && state.liveControls) {
+            CallButton(state.addLabel, state.addHint, "call_add", filled = false, onClick = actions::onAddPerson)
         }
         // الleg وقع والمكالمة لسه شغالة: زرار واحد بيرجّع الاتصال من غير ما يبدأ مكالمة جديدة.
         // A leg dropped and the call is still running: one button brings the link back without

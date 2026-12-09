@@ -107,6 +107,15 @@
             android:exported="false"
             android:label="@string/wtd_title" />
 
+        <!-- شاشة «إضافة شخص»: بتفتح من جوه المكالمة، وقايمتها فيها بحث، فاللوحة بتزحّق المحتوى. -->
+        <!-- The "add a person" screen: it opens from inside the call, its list carries a search field,
+             so the keyboard pushes the content up. -->
+        <activity
+            android:name=".ui.CallAddActivity"
+            android:exported="false"
+            android:label="@string/call_add_title"
+            android:windowSoftInputMode="adjustResize" />
+
         <activity
             android:name=".ui.ContactsActivity"
             android:exported="false"
