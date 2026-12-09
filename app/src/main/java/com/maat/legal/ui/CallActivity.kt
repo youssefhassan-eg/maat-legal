@@ -143,7 +143,9 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
             speakerOnLabel = getString(R.string.call_speaker_on),
             speakerOnHint = getString(R.string.call_speaker_on_hint),
             speakerOffLabel = getString(R.string.call_speaker_off),
-            speakerOffHint = getString(R.string.call_speaker_off_hint)
+            speakerOffHint = getString(R.string.call_speaker_off_hint),
+            rejoinLabel = getString(R.string.call_rejoin),
+            rejoinHint = getString(R.string.call_rejoin_hint)
         )
         actions = Actions()
         setScreenContent { CallScreen(uiState, actions) }
@@ -310,6 +312,7 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
             uiState.status = getString(R.string.call_status_accepted, peerName())
             acceptedAt = live.acceptedAt
         }
+        refreshGroupNote()
         if (!CallTransitions.isFinished(uiState.state)) live.ring()
         if (live.connected) {
             uiState.note = getString(R.string.call_audio_connected)
@@ -686,6 +689,8 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
      * live call by itself: the call carries on in [CallRuntime] and the screen only detaches.
      */
     private fun stopVoice(writeEnd: Boolean) {
+        uiState.canRejoin = false
+        uiState.echo = ""
         mainHandler.removeCallbacks(ticker)
         uiState.keepAwake = false
         uiState.duration = ""
@@ -732,6 +737,17 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
     private fun peerName(): String =
         invite?.callerName?.takeIf { it.isNotBlank() } ?: getString(R.string.call_someone)
 
+    /**
+     * ملاحظة الصدى: بتظهر طول ما المكالمة الجماعية شغالة، وبتتشال أول ما ترجع مكالمة اتنين.
+     * The echo note: it shows for as long as the group call is running, and goes once the call is two
+     * people again.
+     */
+    private fun refreshGroupNote() {
+        val group = runtime?.isGroup == true
+        val wanted = if (group) getString(R.string.call_echo_note) else ""
+        uiState.echo = wanted
+    }
+
     /** بيبدأ عدّاد المدة: القيمة على طول، وبعدها كل ثانية. / Starts the length counter: now, then every second. */
     private fun startTicker() {
         mainHandler.removeCallbacks(ticker)
@@ -773,6 +789,7 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
             if (uiState.note.isBlank()) uiState.note = getString(R.string.call_audio_connecting)
         }
         acceptedAt = runtime?.acceptedAt ?: acceptedAt
+        refreshGroupNote()
     }
 
     override fun onVoiceConnected() {
@@ -786,6 +803,53 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
     }
 
     override fun onVoiceFailed(code: String) = audioFailed(code)
+
+    /**
+     * واحد تاني دخل المكالمة: بيتقال باسمه، وملاحظة الصدى بتظهر لو المكالمة بقت تلاتة.
+     * Somebody else came into the call: said by name, and the echo note shows once the call is three.
+     */
+    override fun onPeerJoined(name: String) {
+        if (isFinishing || isDestroyed) return
+        if (uiState.state != CallState.ACCEPTED) return
+        say(getString(R.string.call_joined, name.ifBlank { getString(R.string.call_someone) }))
+        refreshGroupNote()
+    }
+
+    /**
+     * واحد تاني خرج: بيتقال باسمه، ولو ما فضلش حد تاني بيتقال إن المكالمة قفلت.
+     * Somebody else left: said by name, and when nobody is left it says the call ended.
+     */
+    override fun onPeerLeft(name: String, alone: Boolean) {
+        if (isFinishing || isDestroyed) return
+        if (uiState.state != CallState.ACCEPTED) return
+        val who = name.ifBlank { getString(R.string.call_someone) }
+        say(getString(if (alone) R.string.call_left_alone else R.string.call_left, who))
+        refreshGroupNote()
+    }
+
+    /**
+     * leg واحد وقع والمكالمة لسه شغالة: بيتقال اللي حصل، وزرار الرجوع بيبان من [onCanRejoin].
+     * One leg dropped and the call is still running: the drop is said, and the way back shows from
+     * [onCanRejoin].
+     */
+    override fun onPeerFailed(name: String) {
+        if (isFinishing || isDestroyed) return
+        if (uiState.state != CallState.ACCEPTED) return
+        say(getString(R.string.call_leg_failed, name.ifBlank { getString(R.string.call_someone) }))
+    }
+
+    override fun onCanRejoin(can: Boolean) {
+        if (isFinishing || isDestroyed) return
+        uiState.canRejoin = can
+    }
+
+    /** الرجوع للمكالمة: نفس المستند، من غير مكالمة جديدة. / Back to the call: same document, no new call. */
+    internal fun rejoin() {
+        val live = runtime ?: return
+        if (uiState.state != CallState.ACCEPTED) return
+        live.rejoin()
+        uiState.canRejoin = live.canRejoin
+    }
 
     override fun onCallDeclined(by: String) {
         if (uiState.state == CallState.DECLINED) return
@@ -828,6 +892,7 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
         override fun onClose() = close()
         override fun onToggleMute() = toggleMute()
         override fun onToggleSpeaker() = toggleSpeaker()
+        override fun onRejoin() = rejoin()
     }
 
     companion object {
