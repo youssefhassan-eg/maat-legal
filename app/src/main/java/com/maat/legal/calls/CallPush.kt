@@ -25,10 +25,23 @@ object CallPush {
         return true
     }
 
-    /** اللي بيتقري في الإشعار: «من فلان · معلم». / What the notification reads: "from X · teacher". */
+    /**
+     * اللي بيتقري في الإشعار: «من فلان · معلم»، وللمكالمة الجماعية «مكالمة جماعية من فلان · معلم،
+     * ومعاكم فلانة».
+     *
+     * What the notification reads: "from X · teacher", and for a group call "a group call from X ·
+     * teacher, with Y".
+     */
     fun line(context: Context, invite: CallInvite): String {
         val name = invite.callerName.ifBlank { context.getString(R.string.call_someone) }
-        return context.getString(R.string.call_from, name + " · " + roleLabel(context, invite.callerRole))
+        val who = name + " · " + roleLabel(context, invite.callerRole)
+        // اللي بيتضاف بيعرف من السطر ده إنها جماعية، ومين اللي جوه معاه.
+        // Whoever is added learns from this line that it is a group call, and who is already inside.
+        if (invite.group) {
+            val with = invite.withName.ifBlank { context.getString(R.string.call_someone) }
+            return context.getString(R.string.call_group_from, who, with)
+        }
+        return context.getString(R.string.call_from, who)
     }
 
     /** اسم الدور بالعربي أو الإنجليزي حسب لغة التطبيق. / The role name in the app's language. */

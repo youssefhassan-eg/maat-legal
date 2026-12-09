@@ -120,8 +120,15 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
             setTurnScreenOn(true)
         }
         outgoing = intent?.getBooleanExtra(EXTRA_AS_CALLER, false) == true
+        // المكالمة الجماعية ليها عنوانها من أول لحظة، حتى قبل ما الشاشة تقرا المستند.
+        // A group call carries its own title from the first moment, before the screen reads the document.
+        val groupComing = !outgoing && intent?.getBooleanExtra(CallNotifications.EXTRA_GROUP, false) == true
         val screenTitle = getString(
-            if (outgoing) R.string.call_outgoing_title else R.string.call_incoming_title
+            when {
+                outgoing -> R.string.call_outgoing_title
+                groupComing -> R.string.call_incoming_group_title
+                else -> R.string.call_incoming_title
+            }
         )
         title = screenTitle
         uiState = CallUiState(
@@ -314,7 +321,7 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
             uiState.status = getString(R.string.call_status_accepted, peerName())
             acceptedAt = live.acceptedAt
         }
-        refreshGroupNote()
+        refreshGroup()
         if (!CallTransitions.isFinished(uiState.state)) live.ring()
         if (live.connected) {
             uiState.note = getString(R.string.call_audio_connected)
@@ -577,7 +584,10 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
             callId = id,
             fromUid = fromUid,
             callerName = source.getStringExtra(CallNotifications.EXTRA_CALLER_NAME).orEmpty().trim(),
-            callerRole = source.getStringExtra(CallNotifications.EXTRA_CALLER_ROLE).orEmpty().trim()
+            callerRole = source.getStringExtra(CallNotifications.EXTRA_CALLER_ROLE).orEmpty().trim(),
+            group = source.getBooleanExtra(CallNotifications.EXTRA_GROUP, false),
+            count = source.getIntExtra(CallNotifications.EXTRA_COUNT, 0),
+            withName = source.getStringExtra(CallNotifications.EXTRA_WITH_NAME).orEmpty().trim()
         )
     }
 
@@ -740,14 +750,42 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
         invite?.callerName?.takeIf { it.isNotBlank() } ?: getString(R.string.call_someone)
 
     /**
-     * ملاحظة الصدى: بتظهر طول ما المكالمة الجماعية شغالة، وبتتشال أول ما ترجع مكالمة اتنين.
-     * The echo note: it shows for as long as the group call is running, and goes once the call is two
-     * people again.
+     * حالة المكالمة الجماعية: العنوان بيبقى «مكالمة جماعية» لما يبقوا تلاتة، والحالة بتقول مين في
+     * المكالمة بأسمائهم، وملاحظة الصدى بتظهر. أول ما ترجع اتنين كل ده بيرجع زي ما كان.
+     *
+     * The group call's state: the title becomes "a group call" once they are three, the state names who
+     * is in the call, and the echo note shows. The moment it is two again all of that goes back.
      */
-    private fun refreshGroupNote() {
-        val group = runtime?.isGroup == true
-        val wanted = if (group) getString(R.string.call_echo_note) else ""
-        uiState.echo = wanted
+    private fun refreshGroup() {
+        val live = runtime
+        val group = live?.isGroup == true
+        uiState.echo = if (group) getString(R.string.call_echo_note) else ""
+        // اللي بيتضاف بيفضل عنوانه «مكالمة جماعية جاية» لحد ما المستند يقول عدد الناس، عشان العنوان
+        // ما يترجعش لورا في أول لحظة.
+        // Whoever is added keeps the "incoming group call" title until the document says how many are
+        // in it, so the title never steps backwards on the first moment.
+        val wanted = getString(
+            when {
+                group -> R.string.call_group_title
+                uiState.outgoing -> R.string.call_outgoing_title
+                invite?.group == true -> R.string.call_incoming_group_title
+                else -> R.string.call_incoming_title
+            }
+        )
+        if (uiState.title != wanted) {
+            uiState.title = wanted
+            title = wanted
+        }
+        // الحالة: أسماء اللي في المكالمة لما يبقوا تلاتة، وإلا «مكالمة مع فلان».
+        // The state: the names in the call once they are three, otherwise "a call with X".
+        if (uiState.state == CallState.ACCEPTED) {
+            val names = live?.othersInside.orEmpty()
+            uiState.status = if (group && names.isNotEmpty()) {
+                getString(R.string.call_in_call, names.reduce { first, next -> first + " و" + next })
+            } else {
+                getString(R.string.call_status_accepted, peerName())
+            }
+        }
     }
 
     /** بيبدأ عدّاد المدة: القيمة على طول، وبعدها كل ثانية. / Starts the length counter: now, then every second. */
@@ -791,7 +829,7 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
             if (uiState.note.isBlank()) uiState.note = getString(R.string.call_audio_connecting)
         }
         acceptedAt = runtime?.acceptedAt ?: acceptedAt
-        refreshGroupNote()
+        refreshGroup()
     }
 
     override fun onVoiceConnected() {
@@ -814,7 +852,7 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
         if (isFinishing || isDestroyed) return
         if (uiState.state != CallState.ACCEPTED) return
         say(getString(R.string.call_joined, name.ifBlank { getString(R.string.call_someone) }))
-        refreshGroupNote()
+        refreshGroup()
     }
 
     /**
@@ -826,7 +864,7 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
         if (uiState.state != CallState.ACCEPTED) return
         val who = name.ifBlank { getString(R.string.call_someone) }
         say(getString(if (alone) R.string.call_left_alone else R.string.call_left, who))
-        refreshGroupNote()
+        refreshGroup()
     }
 
     /**
