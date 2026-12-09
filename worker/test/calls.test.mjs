@@ -77,7 +77,8 @@ test("a student calls a friend: the call is created, the phone is rung, and TURN
     ],
     username: "turn-user",
     credential: "turn-credential",
-    ttl: 7200
+    ttl: 7200,
+    relay: true
   });
 
   const call = store.get(`calls/${body.callId}`);
@@ -239,13 +240,31 @@ test("over the hourly limit: 429 rate_limited", async () => {
   assert.equal((await res.json()).error.code, "rate_limited");
 });
 
-test("TURN secrets missing: 500 not_configured", async () => {
+test("no TURN keys at all: the call still starts, with STUN alone and the mobile warning", async () => {
   resetTokenCache();
-  installFetch({ store: seed() });
-  const env = await makeEnv({ TURN_KEY_ID: "", TURN_KEY_API_TOKEN: "" });
+  const store = seed();
+  const log = installFetch({ store });
+  const env = await makeEnv({ TURN_KEY_ID: "", TURN_KEY_API_TOKEN: "", METERED_API_KEY: "" });
   const res = await start(env, CALLER, FRIEND);
-  assert.equal(res.status, 500);
-  assert.equal((await res.json()).error.code, "not_configured");
+  assert.equal(res.status, 200);
+  const body = await res.json();
+
+  // مفيش مرحّل، فالمكالمة مابتفشلش عند البدء، بس الرد بيقول إنها ممكن تفشل على الموبايل.
+  // With no relay the start does not fail, but the reply says the call may fail on mobile.
+  assert.equal(body.turn.relay, false);
+  assert.equal(body.turn.may_fail_on_mobile, true);
+  assert.equal(body.turn.username, "");
+  assert.equal(body.turn.credential, "");
+  assert.ok(body.turn.urls.length >= 1);
+  for (const url of body.turn.urls) assert.ok(url.startsWith("stun:"), url);
+
+  // المكالمة اتسجلت واتصلت فعلًا، ومفيش نداء لمزود TURN.
+  // The call was stored and rung for real, and no TURN provider was called.
+  const call = store.get(`calls/${body.callId}`);
+  assert.equal(call.status, "ringing");
+  assert.equal(fcmMessage(log).data.callId, body.callId);
+  assert.ok(!log.some((entry) => entry.url.includes("openrelay.metered.ca")));
+  assert.ok(!log.some((entry) => entry.url.includes("rtc.live.cloudflare.com")));
 });
 
 // ---------- /call/answer ----------

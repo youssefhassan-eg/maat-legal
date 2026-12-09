@@ -38,8 +38,11 @@ export function projectId(env) {
 
 /** هل السرين اللي المكالمات محتاجاهم موجودين؟ / Are the two secrets the call routes need present? */
 export function callsConfigured(env) {
-  return Boolean(serviceAccount(env)) && Boolean(projectId(env)) && Boolean((env.TURN_KEY_ID || "").trim()) &&
-    Boolean((env.TURN_KEY_API_TOKEN || "").trim()) && Boolean(env.RATE);
+  // المكالمات محتاجة حساب الخدمة والمشروع والـKV بس. مفاتيح TURN اختيارية: من غيرها الرد بيرجع STUN
+  // بس، والمكالمة ممكن تفشل على شبكات الموبايل.
+  // Calls need the service account, the project and the KV alone. TURN keys are optional: without
+  // them the reply carries STUN alone, and the call may fail on mobile networks.
+  return Boolean(serviceAccount(env)) && Boolean(projectId(env)) && Boolean(env.RATE);
 }
 
 function base64url(bytes) {
