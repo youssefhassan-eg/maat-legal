@@ -1,12 +1,12 @@
 /**
  * بديل الشبكة في اختبارات الـWorker: مفيش نيتورك ولا كلاودفلير. جوجل (توكن حساب الخدمة، Firestore
- * REST، FCM) ومزودي TURN (Metered وكلاودفلير) كلهم بيتحاكوا هنا، والحساب بيتوقّع بمفتاح RSA حقيقي
- * بيتولد في وقت التشغيل — فمسار التوقيع نفسه بيتجرّب مش بيتخطى.
+ * REST، FCM) ومزودي TURN (Turnix وMetered وكلاودفلير) كلهم بيتحاكوا هنا، والحساب بيتوقّع بمفتاح RSA
+ * حقيقي بيتولد في وقت التشغيل — فمسار التوقيع نفسه بيتجرّب مش بيتخطى.
  *
  * The network stand-in for the Worker tests: no network and no Cloudflare. Google (service-account
- * token, Firestore REST, FCM) and the TURN providers (Metered, Cloudflare) are all faked here, and the
- * token is signed with a real RSA key generated at run time — so the signing path itself is exercised,
- * not skipped.
+ * token, Firestore REST, FCM) and the TURN providers (Turnix, Metered, Cloudflare) are all faked here,
+ * and the token is signed with a real RSA key generated at run time — so the signing path itself is
+ * exercised, not skipped.
  */
 import { decodeFields, encodeFields } from "../google.js";
 
@@ -35,6 +35,9 @@ function pem() {
 /** بيئة فيها السرين والحساب والـKV الوهمي. / An env with the secrets, the account and a fake KV. */
 export async function makeEnv(overrides = {}) {
   const kv = new Map();
+  // خيارات الكتابة في الـKV، عشان الاختبار يتأكد إن الكاش مابيعيشش أطول من التوكن.
+  // The KV write options, so a test can check the cache does not outlive the token.
+  const kvOptions = new Map();
   const env = {
     FIREBASE_SERVICE_ACCOUNT: JSON.stringify({
       type: "service_account",
@@ -42,20 +45,23 @@ export async function makeEnv(overrides = {}) {
       client_email: "maat-calls@maat-legal.iam.gserviceaccount.com",
       private_key: await pem()
     }),
-    // من غير METERED_API_KEY افتراضيًا، فالاختبارات القديمة تفضل على كلاودفلير زي ما هي.
-    // No METERED_API_KEY by default, so the older tests stay on Cloudflare as they were.
+    // من غير TURNIX_TOKEN ولا METERED_API_KEY افتراضيًا، فالاختبارات القديمة تفضل على كلاودفلير
+    // زي ما هي. / No TURNIX_TOKEN and no METERED_API_KEY by default, so the older tests stay on
+    // Cloudflare as they were.
     TURN_KEY_ID: "turn-key-id",
     TURN_KEY_API_TOKEN: "turn-key-secret",
     CALL_HOURLY_LIMIT: "30",
     RATE: {
       get: async (key) => (kv.has(key) ? kv.get(key) : null),
-      put: async (key, value) => {
+      put: async (key, value, options) => {
         kv.set(key, value);
+        if (options) kvOptions.set(key, options);
       }
     }
   };
   Object.assign(env, overrides);
   env.__kv = kv;
+  env.__kvOptions = kvOptions;
   return env;
 }
 
@@ -76,7 +82,19 @@ function docName(path) {
  * بيحط `fetch` وهمي مكان العام، وبيرجع سجل بكل طلب عشان الاختبار يتأكد من اللي خرج فعلًا.
  * Replaces the global `fetch` and returns a log of every request, so a test can check what went out.
  */
-export function installFetch({ store, log = [], fcmError = null, turnError = null, meteredError = null } = {}) {
+export function installFetch({
+  store,
+  log = [],
+  fcmError = null,
+  turnError = null,
+  meteredError = null,
+  turnixError = null,
+  turnixExpiresIn = 600
+} = {}) {
+  // ردود Turnix اللي بتفشل، بالترتيب: أول نداء بياخد الأول وهكذا، وبعدهم الرد العادي.
+  // The Turnix replies that fail, in order: the first call takes the first and so on, then the normal
+  // reply.
+  const turnixQueue = Array.isArray(turnixError) ? turnixError.slice() : turnixError ? [turnixError] : [];
   globalThis.fetch = async (input, init = {}) => {
     const url = typeof input === "string" ? input : input.url;
     const method = (init.method || "GET").toUpperCase();
@@ -85,6 +103,24 @@ export function installFetch({ store, log = [], fcmError = null, turnError = nul
 
     if (url.startsWith("https://oauth2.googleapis.com/token")) {
       return jsonResponse({ access_token: "sa-access-token", expires_in: 3600 });
+    }
+    if (url.startsWith("https://turnix.io/api/v1/credentials/ice")) {
+      const failed = turnixQueue.shift();
+      if (failed) return jsonResponse(failed.body, failed.status);
+      // زي رد Turnix: عنصر STUN وعنصر TURN فيه الاسم وكلمة السر، ومعاهم `expiresAt`.
+      // As Turnix replies: a STUN entry and a TURN entry carrying the username and credential, with
+      // `expiresAt` alongside them.
+      return jsonResponse({
+        iceServers: [
+          { urls: ["stun:stun.turnix.io:3478"] },
+          {
+            username: "turnix-user",
+            credential: "turnix-credential",
+            urls: ["turn:eu-central.turnix.io:3478?transport=udp", "turns:eu-central.turnix.io:443?transport=tcp"]
+          }
+        ],
+        expiresAt: new Date(Date.now() + turnixExpiresIn * 1000).toISOString()
+      });
     }
     if (url.startsWith("https://openrelay.metered.ca/api/v1/turn/credentials")) {
       if (meteredError) return jsonResponse(meteredError.body, meteredError.status);

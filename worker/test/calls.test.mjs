@@ -244,7 +244,7 @@ test("no TURN keys at all: the call still starts, with STUN alone and the mobile
   resetTokenCache();
   const store = seed();
   const log = installFetch({ store });
-  const env = await makeEnv({ TURN_KEY_ID: "", TURN_KEY_API_TOKEN: "", METERED_API_KEY: "" });
+  const env = await makeEnv({ TURNIX_TOKEN: "", TURN_KEY_ID: "", TURN_KEY_API_TOKEN: "", METERED_API_KEY: "" });
   const res = await start(env, CALLER, FRIEND);
   assert.equal(res.status, 200);
   const body = await res.json();
