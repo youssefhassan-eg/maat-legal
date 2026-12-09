@@ -184,13 +184,30 @@ class CallRuntime private constructor(
             CallDoc.DECLINED -> {
                 declinedBy = doc.calleeName
                 ringer.stop()
-                // اللي رفض شاشته بتقول إنه رفض أصلًا؛ اللي بيتقاله هو المتصل.
-                // Whoever declined already sees it on their screen; the one who is told is the caller.
-                if (outgoing) listener?.onCallDeclined(doc.calleeName)
+                val screen = listener
+                if (screen == null) {
+                    // مفيش شاشة: الشاشة اتخبّت والمكالمة اتقفلت من الطرف التاني، فالمكالمة بتتوقف
+                    // هنا بدل ما تفضل شغالة من غير حد يشوفها.
+                    // No screen: the screen was hidden and the other side declined, so the call stops
+                    // here instead of running with nobody watching it.
+                    stop(false)
+                } else if (outgoing) {
+                    // اللي رفض شاشته بتقول إنه رفض أصلًا؛ اللي بيتقاله هو المتصل.
+                    // Whoever declined already sees it on their screen; the one who is told is the caller.
+                    screen.onCallDeclined(doc.calleeName)
+                }
             }
             CallDoc.ENDED -> {
                 ringer.stop()
-                listener?.onCallEnded()
+                val screen = listener
+                if (screen == null) {
+                    // الشاشة اتخبّت والطرف التاني قفل: المكالمة بتتوقف من غير ما حد يقفلها تاني.
+                    // The screen was hidden and the other side ended it: the call stops without
+                    // anybody ending it again.
+                    stop(false)
+                } else {
+                    screen.onCallEnded()
+                }
             }
         }
     }

@@ -691,6 +691,30 @@ class CallScreenTest {
     }
 
     @Test
+    fun backHidesTheScreenAndLeavesTheCallRunning() {
+        val controller = Robolectric.buildActivity(CallActivity::class.java, callIntent())
+        val a = controller.setup().get()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        a.uidOverride = "me-1"
+        a.answerOverride = { Result.success(Unit) }
+        a.actions.onAccept()
+        await("the call was accepted") { a.uiState.state == CallState.ACCEPTED }
+        assertEquals("the engine started once", 1, engine.startCount)
+
+        // الرجوع مش إنهاء: الشاشة بتختفي، والمكالمة بتفضل شغالة.
+        // Back is not ending: the screen hides and the call keeps running.
+        a.onBackPressedDispatcher.onBackPressed()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        assertTrue("the screen went away", a.isFinishing)
+
+        controller.pause().stop().destroy()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        assertEquals("the audio was not stopped", 0, engine.stopCount)
+        assertEquals("the call is still the live one", "call-1", CallRuntime.current?.callId)
+        assertTrue("the call was not ended in the document", written.none { it["status"] == "ended" })
+    }
+
+    @Test
     fun aStuckCallOpensFromTheDocumentAndEndsFromItsOwnButton() {
         CallDocs.readOverride = { _, done ->
             done(CallDoc(CallDoc.ACCEPTED, "caller-1", "callee-2", "أ. أحمد", "يوسف", ""))
