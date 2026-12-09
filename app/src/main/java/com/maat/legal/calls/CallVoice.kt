@@ -45,7 +45,7 @@ class CallVoice(
     private var remoteSdpApplied = false
     private var remoteSeen = 0
 
-    var muted: Boolean = false
+    var micMuted: Boolean = false
         private set
 
     /** السماعة الخارجية شغالة؟ / Is the loudspeaker on? */
@@ -77,7 +77,7 @@ class CallVoice(
 
     /** كتم المايك أو فكّه. / Mutes or unmutes the microphone. */
     fun setMuted(value: Boolean) {
-        muted = value
+        micMuted = value
         if (!stopped) engine.setMuted(value)
     }
 
