@@ -1199,6 +1199,15 @@
     <string name="call_echo_note">Use earphones so it does not echo.</string>
     <string name="call_rejoin">Return to the call</string>
     <string name="call_rejoin_hint">Tries to connect you to the call that is still running.</string>
+    <string name="call_add_person">Add a person</string>
+    <string name="call_add_person_hint">Opens the list of accounts to add someone to the call. Three people at most.</string>
+    <string name="call_add_title">Add someone to the call</string>
+    <string name="call_add_empty">Nobody you can add right now.</string>
+    <string name="call_add_full">The call is full: three people at most.</string>
+    <string name="call_add_sent">Asked; waiting for an answer.</string>
+    <string name="call_add_failed">Could not add %1$s (%2$s)</string>
+    <string name="call_add_unreachable">%1$s is not reachable right now.</string>
+    <string name="call_add_busy">%1$s is in another call.</string>
 
     <!-- The outgoing call from contacts: the button, the start, the errors. -->
     <string name="contacts_call">Call</string>

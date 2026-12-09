@@ -145,7 +145,9 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
             speakerOffLabel = getString(R.string.call_speaker_off),
             speakerOffHint = getString(R.string.call_speaker_off_hint),
             rejoinLabel = getString(R.string.call_rejoin),
-            rejoinHint = getString(R.string.call_rejoin_hint)
+            rejoinHint = getString(R.string.call_rejoin_hint),
+            addLabel = getString(R.string.call_add_person),
+            addHint = getString(R.string.call_add_person_hint)
         )
         actions = Actions()
         setScreenContent { CallScreen(uiState, actions) }
@@ -843,6 +845,26 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
         uiState.canRejoin = can
     }
 
+    /**
+     * شاشة «إضافة شخص»: بترجع `RESULT_OK` لما الطلب ينجح، وساعتها بس بنقول إنه اتبعت.
+     * The "add a person" screen: it returns RESULT_OK once the request works, and only then do we say
+     * it went.
+     */
+    private val addLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == android.app.Activity.RESULT_OK) {
+            say(getString(R.string.call_add_sent))
+        }
+    }
+
+    /** فتح قايمة الإضافة: المكالمة دي، ومن غير اللي فيها. / Opens the add list: this call, minus who is in it. */
+    internal fun addPerson() {
+        if (uiState.state != CallState.ACCEPTED || callId.isBlank()) return
+        val live = runtime ?: return
+        addLauncher.launch(CallAddActivity.intent(this, callId, live.participantUids))
+    }
+
     /** الرجوع للمكالمة: نفس المستند، من غير مكالمة جديدة. / Back to the call: same document, no new call. */
     internal fun rejoin() {
         val live = runtime ?: return
@@ -893,6 +915,7 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
         override fun onToggleMute() = toggleMute()
         override fun onToggleSpeaker() = toggleSpeaker()
         override fun onRejoin() = rejoin()
+        override fun onAddPerson() = addPerson()
     }
 
     companion object {
