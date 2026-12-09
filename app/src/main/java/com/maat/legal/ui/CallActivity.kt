@@ -7,7 +7,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.view.WindowManager
 import com.google.firebase.auth.FirebaseAuth
 import com.maat.legal.R
 import com.maat.legal.calls.AudioRouter
@@ -488,8 +487,10 @@ class CallActivity : BaseActivity() {
         val started = CallVoice(call.callId, currentUid(), outgoing, engine, AudioRouter(this), voiceCallback)
         voice = started
         // الشاشة تفضل صاحية والمكالمة شغالة: من غير خدمة في الخلفية الصوت بيتوقف لو الشاشة قفلت.
+        // بتتظبط على العرض نفسه (مش على نافذة الشاشة) من جوه CallScreen.
         // The screen stays awake during the call: with no background service the audio would stop if it turned off.
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        // It is set on the view itself (not on the window) from inside CallScreen.
+        uiState.keepAwake = true
         started.start(relay)
         lastDoc?.let { started.onDoc(it) }
     }
@@ -500,7 +501,7 @@ class CallActivity : BaseActivity() {
         mainHandler.removeCallbacks(watchdog)
         voice?.stop()
         voice = null
-        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        uiState.keepAwake = false
     }
 
     private fun armWatchdog() {
@@ -522,14 +523,26 @@ class CallActivity : BaseActivity() {
     private val voiceCallback = object : CallVoice.Callback {
         override fun connected() {
             mainHandler.removeCallbacks(watchdog)
-            uiState.note = getString(R.string.call_audio_connected)
+            say(getString(R.string.call_audio_connected))
         }
 
         override fun weak() {
-            uiState.note = getString(R.string.call_audio_weak)
+            say(getString(R.string.call_audio_weak))
         }
 
         override fun failed(code: String) = audioFailed(code)
+    }
+
+    /**
+     * ملاحظة تحت الحالة، وبتتقال لقارئ الشاشة على طول من غير ما العنصر يتعلّم كمنطقة حيّة.
+     * A note under the state, said to the screen reader at once without marking the element a live region.
+     */
+    private fun say(text: String) {
+        uiState.note = text
+        try {
+            window.decorView.announceForAccessibility(text)
+        } catch (e: Throwable) {
+        }
     }
 
     /** كتم المايك أو فكّه، وبيتقال بصوت عالي. / Mutes or unmutes, and says so out loud. */
@@ -537,14 +550,14 @@ class CallActivity : BaseActivity() {
         val v = voice ?: return
         v.setMuted(!v.micMuted)
         uiState.muted = v.micMuted
-        uiState.note = getString(if (v.micMuted) R.string.call_note_muted else R.string.call_note_unmuted)
+        say(getString(if (v.micMuted) R.string.call_note_muted else R.string.call_note_unmuted))
     }
 
     /** السماعة الخارجية أو سماعة الأذن، وبيتقال بصوت عالي. / Loudspeaker or earpiece, said out loud. */
     internal fun toggleSpeaker() {
         val v = voice ?: return
         uiState.speakerOn = v.setSpeaker(!v.speakerOn)
-        uiState.note = getString(if (uiState.speakerOn) R.string.call_note_speaker_on else R.string.call_note_speaker_off)
+        say(getString(if (uiState.speakerOn) R.string.call_note_speaker_on else R.string.call_note_speaker_off))
     }
 
     private inner class Actions : CallActions {
