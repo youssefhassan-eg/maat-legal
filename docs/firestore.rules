@@ -348,12 +348,14 @@ service cloud.firestore {
           && request.resource.data.get('calleeCandidates', []).size() <= 128;
       }
 
-      allow read: if party();
-      // مفيش سرد: مفيش استعلام بيضمن إن كل اللي راجع بتاع اللي بيسأل، والمكالمة بتوصل بمعرّفها في
-      // الإشعار، والـWorker هو اللي بيتأكد إن مفيش مكالمة شغالة قبل ما يبدأ واحدة.
-      // No listing: no query can guarantee that every result belongs to the asker, a call arrives
-      // with its id in the notification, and the Worker is what checks for a live call before
-      // starting a new one.
+      // القراءة بمعرّفها بس: المكالمة بتوصل بمعرّفها في الإشعار، والـWorker هو اللي بيتأكد إن مفيش
+      // مكالمة شغالة قبل ما يبدأ واحدة. السرد مقفول بالنص: شرط العضوية بقى ممكن يتثبت من استعلام
+      // `array-contains` على participants، فلو سيبنا `read` كان الاستعلام هيعدي.
+      // Read by its own id only: a call arrives with its id in the notification, and the Worker is
+      // what checks for a live call before starting a new one. Listing is closed explicitly: the
+      // membership condition is now provable from an `array-contains` query on participants, so
+      // leaving `read` in place would let that query through.
+      allow get: if party();
       allow list: if false;
       allow create, delete: if false;
 
@@ -370,7 +372,7 @@ service cloud.firestore {
         && request.resource.data.status == 'ended'
         && request.resource.data.get('endedBy', request.auth.uid) == request.auth.uid
         && myFieldOk()
-        && request.resource.data.get(myField()).get('state', '') == 'left';
+        && request.resource.data.get(myField(), {}).get('state', '') == 'left';
 
       // ٣) اللي بيترن عليه بيرفض وهو بترن، والرفض بيتكتب باسمه.
       // 3) The person being rung declines while it rings, and the decline is written under its id.
@@ -379,7 +381,7 @@ service cloud.firestore {
         && request.resource.data.status == 'declined'
         && request.resource.data.get('endedBy', request.auth.uid) == request.auth.uid
         && myFieldOk()
-        && request.resource.data.get(myField()).get('state', '') == 'left';
+        && request.resource.data.get(myField(), {}).get('state', '') == 'left';
 
       // ٤) لحد ٧) فروع مكالمة الاتنين القديمة على مستند المكالمة: الرفض، والقفل، وإشارة الاتصال
       // والمرشحين. سايبينها مؤقتًا لحد ما التطبيق يتحول للـlegs ويكتب m_<uid> في المراحل اللي بعدها،
@@ -428,7 +430,7 @@ service cloud.firestore {
             && request.resource.data.get('answer', '').size() <= 8192
             && request.resource.data.get('candidates', []).size() <= 128;
         }
-        allow read: if inCall() && request.auth.uid in resource.data.get('uids', []);
+        allow get: if inCall() && request.auth.uid in resource.data.get('uids', []);
         allow list: if false;
         allow create: if inCall() && shape();
         // التحديث: الزوج زي ما هو، والمرشحين بيزيدوا بس ومابيتشالش.
