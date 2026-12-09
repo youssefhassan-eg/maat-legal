@@ -45,8 +45,11 @@ class CallRuntime private constructor(
         /** واحد تاني دخل المكالمة، باسمه. / Somebody else came into the call, by name. */
         fun onPeerJoined(name: String) {}
 
-        /** واحد تاني خرج منها، باسمه. / Somebody else left it, by name. */
-        fun onPeerLeft(name: String) {}
+        /**
+         * واحد تاني خرج منها، باسمه، و[alone] لما مايفضلش معايا حد تاني في المكالمة.
+         * Somebody else left it, by name, and [alone] when nobody else is left with me in the call.
+         */
+        fun onPeerLeft(name: String, alone: Boolean) {}
 
         /** leg واحد وقع ولسه ممكن يرجع. / One leg dropped and can still come back. */
         fun onPeerFailed(name: String) {}
@@ -201,6 +204,18 @@ class CallRuntime private constructor(
     /** الleg بتاعه وقع ولسه في المكالمة؟ / Did their leg drop while they are still in the call? */
     val canRejoin: Boolean get() = failedPeers.isNotEmpty()
 
+    /** اللي لسه في المكالمة معايا، بأسمائهم. / Who is still inside the call with me, by name. */
+    val othersInside: List<String>
+        get() {
+            val doc = lastDoc ?: return emptyList()
+            return doc.participants
+                .filter { it != uid && doc.stateOf(it) != CallMember.LEFT }
+                .map { doc.nameOf(it) }
+        }
+
+    /** المكالمة فيها تلاتة أو أكتر؟ / Are there three or more in this call? */
+    val isGroup: Boolean get() = othersInside.size >= 2
+
     /**
      * بيرجع يفتح الlegs اللي وقعت، من غير ما يبدأ مكالمة جديدة: اللي فشل بيقفل ويحاول تاني بنفس
      * المستند، واللي نجح ما بيتلمسش.
@@ -235,8 +250,21 @@ class CallRuntime private constructor(
         // Somebody came in: it is said once, by name, not on every document update.
         for (member in doc.participants) {
             if (member == uid) continue
-            if (before != null && before.stateOf(member) == CallMember.JOINED) continue
+            val wasInside = before != null && before.stateOf(member) == CallMember.JOINED
+            if (wasInside && doc.stateOf(member) == CallMember.LEFT) {
+                // خرج: بيتقال باسمه مرة واحدة، ولو ما فضلش معايا حد بيتقال إن المكالمة قفلت.
+                // Left: said once, by name, and when nobody is left with me it says the call ended.
+                listener?.onPeerLeft(doc.nameOf(member), leftAlone(doc, member))
+                continue
+            }
+            if (wasInside) continue
             if (doc.stateOf(member) == CallMember.JOINED) listener?.onPeerJoined(doc.nameOf(member))
+        }
+        // فضل واحد بس في المكالمة: هو اللي بيقفلها على الباقيين، عشان مايفضلش حد في مكالمة مالهاش تاني.
+        // Only one is left in the call: they end it for the others, so nobody is left in a call with
+        // no one else in it.
+        if (doc.status == CallDoc.ACCEPTED && uid.isNotBlank() && nobodyElseInside(doc)) {
+            CallDocs.end(callId, uid) { }
         }
         when (doc.status) {
             CallDoc.ACCEPTED -> {
@@ -442,12 +470,40 @@ class CallRuntime private constructor(
                     if (lastSeen > 0L && now - lastSeen > DEAD_MS) {
                         closeLeg(member)
                         failedPeers.remove(member)
-                        listener?.onPeerLeft(doc.nameOf(member))
+                        listener?.onPeerLeft(doc.nameOf(member), leftAlone(doc, member))
                     }
                 }
             }
             handler.postDelayed(this, HEARTBEAT_MS)
         }
+    }
+
+    /**
+     * مفيش حد تاني غيري في المكالمة؟ / Is there nobody but me left in the call?
+     */
+    private fun nobodyElseInside(doc: CallDoc): Boolean {
+        var others = 0
+        for (member in doc.participants) {
+            if (member == uid) continue
+            others++
+            val state = doc.stateOf(member)
+            if (state == CallMember.JOINED || state == CallMember.RINGING) return false
+        }
+        return others > 0
+    }
+
+    /**
+     * اللي خرج ده كان آخر واحد معايا؟ / Was the one who left the last person here with me?
+     */
+    private fun leftAlone(doc: CallDoc, member: String): Boolean {
+        var others = 0
+        for (other in doc.participants) {
+            if (other == uid || other == member) continue
+            others++
+            val state = doc.stateOf(other)
+            if (state == CallMember.JOINED || state == CallMember.RINGING) return false
+        }
+        return others == 0
     }
 
     private fun onLegConnected(peer: String) {
@@ -479,10 +535,16 @@ class CallRuntime private constructor(
         closeLeg(peer)
         val doc = lastDoc
         val stillThere = doc == null || (doc.isMember(peer) && doc.stateOf(peer) != CallMember.LEFT)
-        if (stillThere) {
+        // لسه فيه حاجة تمسك المكالمة: شاشة تشوف الزرار، أو leg تانية شغالة. ساعتها اللي وقع بيتقال
+        // وطريق الرجوع بيتعرض، والمكالمة مابتتقفلش.
+        // Something still holds the call: a screen to see the button, or another leg that works. Then
+        // the drop is said and the way back is offered, and the call is not ended.
+        val held = stillThere && (listener != null || legs.isNotEmpty())
+        if (held) {
             failedPeers.add(peer)
             listener?.onPeerFailed(doc?.nameOf(peer).orEmpty())
             listener?.onCanRejoin(true)
+            return
         }
         val screen = listener
         if (screen == null) {
