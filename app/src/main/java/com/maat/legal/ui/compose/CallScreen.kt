@@ -101,6 +101,15 @@ class CallUiState(
     /** ملاحظة ثابتة تحت الحالة، زي إن الصوت لسه مش في البناء. / A fixed note under the state. */
     var note by mutableStateOf("")
 
+    /**
+     * سطر «في المكالمة: …» في المكالمة الجماعية: بيتعرض وما بيتعلنش لوحده، عشان دخول واحد أو
+     * خروج واحد يتقال مرة واحدة من سطر «فلان دخل/خرج».
+     *
+     * The "in the call: ..." line in a group call: shown and never announced on its own, so one join
+     * or one leave is said once, from the "X came in / left" line.
+     */
+    var inCallLine by mutableStateOf("")
+
     /** المايك مكتوم؟ / Is the microphone muted? */
     var muted by mutableStateOf(false)
 
@@ -201,6 +210,21 @@ fun CallScreen(state: CallUiState, actions: CallActions) {
                     .padding(top = 10.dp)
                     .semantics { liveRegion = LiveRegionMode.Assertive }
                     .testTag("call_status")
+            )
+        }
+        // الأسماء: معروضة تحت الحالة من غير منطقة حية، فمفيش إعلان تاني مع الإعلان اللي بيتقال.
+        // The names: shown under the state with no live region, so no second announcement comes with
+        // the one that is said.
+        if (state.inCallLine.isNotBlank()) {
+            Text(
+                text = state.inCallLine,
+                color = colors.textSecondary,
+                fontSize = 17.sp,
+                lineHeight = 26.sp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 6.dp)
+                    .testTag("call_in_call")
             )
         }
         if (state.note.isNotBlank()) {

@@ -19,6 +19,7 @@ import com.maat.legal.calls.CallLog
 import com.maat.legal.calls.CallNotifications
 import com.maat.legal.calls.CallPush
 import com.maat.legal.calls.CallRuntime
+import com.maat.legal.calls.CallSounds
 import com.maat.legal.calls.CallState
 import com.maat.legal.calls.CallTime
 import com.maat.legal.calls.CallTransitions
@@ -492,10 +493,11 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
                 if (result.isFailure) {
                     AppExecutors.main {
                         if (!isFinishing && !isDestroyed) {
-                            // الرفض مابوصلش: بنقولها للمستخدم بدل ما نسيب المتصل يرن وهو فاكر إنه اتقفل.
-                            // The decline did not arrive: said plainly instead of leaving the caller
-                            // ringing while this side thinks it is over.
-                            uiState.note = getString(R.string.call_decline_failed)
+                            // الرفض مابوصلش: بتتقال بصوت عالي، مش بتتعرض بس، بدل ما نسيب المتصل يرن
+                            // وهو فاكر إنه اتقفل.
+                            // The decline did not arrive: said out loud, not only shown, instead of
+                            // leaving the caller ringing while this side thinks it is over.
+                            say(getString(R.string.call_decline_failed))
                         }
                     }
                 }
@@ -606,10 +608,11 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
                 AppExecutors.main {
                     if (isFinishing || isDestroyed) return@main
                     if (result.isFailure) {
-                        // القفل مابوصلش: بنقفلش الشاشة والطرف التاني لسه فاكر إن المكالمة شغالة.
-                        // The end did not arrive: the screen does not close while the other side still
-                        // thinks the call is on.
-                        uiState.note = getString(R.string.call_end_failed)
+                        // القفل مابوصلش: بتتقال بصوت عالي، والشاشة مابتتقفلش والطرف التاني لسه فاكر
+                        // إن المكالمة شغالة.
+                        // The end did not arrive: said out loud, and the screen does not close while the
+                        // other side still thinks the call is on.
+                        say(getString(R.string.call_end_failed))
                     } else {
                         stopVoice(false)
                         finish()
@@ -701,6 +704,8 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
      */
     private fun stopVoice(writeEnd: Boolean) {
         uiState.canRejoin = false
+        uiState.inCallLine = ""
+        mainHandler.removeCallbacks(clearNote)
         mainHandler.removeCallbacks(ticker)
         uiState.keepAwake = false
         uiState.duration = ""
@@ -716,12 +721,29 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
      * A note under the state, said to the screen reader at once without marking the element a live region.
      */
     private fun say(text: String) {
+        mainHandler.removeCallbacks(clearNote)
         uiState.note = text
         try {
             window.decorView.announceForAccessibility(text)
         } catch (e: Throwable) {
         }
     }
+
+    /**
+     * ملاحظة بتتقال مرة وتختفي: سطور «فلان دخل» و«فلان خرج». الإعلان بيفضل زي ما هو، والسطر
+     * المعروض بيمشي لوحده بعد شوية عشان مايفضلش على الشاشة على طول.
+     *
+     * A note said once and then gone: the "X came in" and "X left" lines. The announcement is
+     * unchanged, and the line on screen clears itself after a moment so it does not sit there.
+     */
+    private fun sayBriefly(text: String) {
+        say(text)
+        mainHandler.removeCallbacks(clearNote)
+        mainHandler.postDelayed(clearNote, NOTE_VISIBLE_MS)
+    }
+
+    /** بيمسح السطر المعروض لما وقته يخلص. / Clears the line on screen when its time is up. */
+    private val clearNote = Runnable { uiState.note = "" }
 
     /** كتم المايك أو فكّه، وبيتقال بصوت عالي. / Mutes or unmutes, and says so out loud. */
     internal fun toggleMute() {
@@ -778,15 +800,18 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
             uiState.title = wanted
             title = wanted
         }
-        // الحالة: أسماء اللي في المكالمة لما يبقوا تلاتة، وإلا «مكالمة مع فلان».
-        // The state: the names in the call once they are three, otherwise "a call with X".
+        // الأسماء سطر لوحده تحت الحالة، مش جوه الحالة: بيتعرض وما بيتقالش لوحده، عشان الحدث
+        // الواحد (دخول أو خروج) يتقال مرة واحدة بس من سطر «فلان دخل/خرج».
+        // The names are a line of their own under the state, not inside it: shown and never announced
+        // by itself, so one event (a join or a leave) is said once, from the "X came in / left" line.
         if (uiState.state == CallState.ACCEPTED) {
             val names = live?.othersInside.orEmpty()
-            uiState.status = if (group && names.isNotEmpty()) {
+            uiState.inCallLine = if (group && names.isNotEmpty()) {
                 getString(R.string.call_in_call, names.reduce { first, next -> first + " و" + next })
             } else {
-                getString(R.string.call_status_accepted, peerName())
+                ""
             }
+            uiState.status = getString(R.string.call_status_accepted, peerName())
         }
     }
 
@@ -853,7 +878,8 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
     override fun onPeerJoined(name: String) {
         if (isFinishing || isDestroyed) return
         if (uiState.state != CallState.ACCEPTED) return
-        say(getString(R.string.call_joined, name.ifBlank { getString(R.string.call_someone) }))
+        CallSounds.playJoin(this)
+        sayBriefly(getString(R.string.call_joined, name.ifBlank { getString(R.string.call_someone) }))
         refreshGroup()
     }
 
@@ -865,7 +891,8 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
         if (isFinishing || isDestroyed) return
         if (uiState.state != CallState.ACCEPTED) return
         val who = name.ifBlank { getString(R.string.call_someone) }
-        say(getString(if (alone) R.string.call_left_alone else R.string.call_left, who))
+        CallSounds.playLeave(this)
+        sayBriefly(getString(if (alone) R.string.call_left_alone else R.string.call_left, who))
         refreshGroup()
     }
 
@@ -972,5 +999,8 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
         const val EXTRA_TURN = "turn"
 
         internal const val REQ_MIC = 7201
+
+        /** قد إيه سطر «فلان دخل/خرج» بيفضل معروض قبل ما يختفي. / How long the join/leave line stays on screen. */
+        private const val NOTE_VISIBLE_MS = 4_000L
     }
 }
