@@ -96,6 +96,7 @@ class CallScreenTest {
             putExtra(CallActivity.EXTRA_AS_CALLER, true)
             putExtra(CallNotifications.EXTRA_CALL_ID, "call-1")
             putExtra(CallActivity.EXTRA_CALLEE_NAME, "يوسف")
+            putExtra(CallActivity.EXTRA_CALLEE_UID, "uid-9")
         }
 
     private fun open(withCall: Boolean = true): CallActivity {
@@ -477,7 +478,10 @@ class CallScreenTest {
     fun answeringStartsTheVoiceAsTheCalleeAndSaysWhenTheAudioIsUp() {
         val a = answered()
         assertEquals("the engine started once", 1, engine.startCount)
-        assertEquals("as the callee", false, engine.asCaller)
+        // الleg بيحكم مين يعمل العرض: اللي معرّفه أصغر، مش اللي اتصل. معرّف المستقبل هنا أصغر.
+        // The leg decides who makes the offer: the smaller id, not the one who placed the call. The
+        // callee's id is the smaller one here.
+        assertEquals("as the offerer of this leg", true, engine.asCaller)
         assertEquals("the call's audio mode is on", AudioManager.MODE_IN_COMMUNICATION,
             (a.getSystemService(android.content.Context.AUDIO_SERVICE) as AudioManager).mode)
 

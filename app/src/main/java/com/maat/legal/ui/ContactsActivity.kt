@@ -259,7 +259,7 @@ class ContactsActivity : BaseActivity() {
                 runOnUiThread {
                     result.fold(
                         onSuccess = { started ->
-                            openCallScreen(started.callId, started.calleeName.ifBlank { name }, started.turn)
+                            openCallScreen(started.callId, started.calleeName.ifBlank { name }, started.turn, uid)
                         },
                         onFailure = { error ->
                             uiState.status = callMessage(error)
@@ -326,8 +326,13 @@ class ContactsActivity : BaseActivity() {
 
     /** شاشة المتصل: نفس شاشة المكالمة في وضع صادر، بمعرّف المكالمة واسم اللي بيرن عليه. */
     /** The caller's screen: the same call screen in outgoing mode, with the id and the callee's name. */
-    private fun openCallScreen(callId: String, calleeName: String, turn: com.maat.legal.calls.TurnConfig? = null) {
-        startActivity(CallStart.screen(this, callId, calleeName, turn))
+    private fun openCallScreen(
+        callId: String,
+        calleeName: String,
+        turn: com.maat.legal.calls.TurnConfig? = null,
+        calleeUid: String = ""
+    ) {
+        startActivity(CallStart.screen(this, callId, calleeName, turn, calleeUid))
     }
 
     /**

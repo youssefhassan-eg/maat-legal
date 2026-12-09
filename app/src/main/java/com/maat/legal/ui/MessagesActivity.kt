@@ -380,7 +380,15 @@ class MessagesActivity : BaseActivity() {
                 runOnUiThread {
                     result.fold(
                         onSuccess = { started ->
-                            startActivity(CallStart.screen(this@MessagesActivity, started.callId, started.calleeName.ifBlank { name }, started.turn))
+                            startActivity(
+                                CallStart.screen(
+                                    this@MessagesActivity,
+                                    started.callId,
+                                    started.calleeName.ifBlank { name },
+                                    started.turn,
+                                    uid
+                                )
+                            )
                         },
                         onFailure = { error ->
                             uiState.status = CallStart.message(this@MessagesActivity, error)
