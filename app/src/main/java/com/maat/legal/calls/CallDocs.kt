@@ -94,7 +94,14 @@ data class LegDoc(
     /** مرشحين الطرف التاني بس، بالترتيب. / The other side's candidates only, in order. */
     fun candidatesFrom(uid: String): List<String> {
         val prefix = uid + SEPARATOR
-        return candidates.filter { it.startsWith(prefix) }.map { it.substring(prefix.length) }
+        // الطرف التاني هو اللي بيتسلّم، مش اللي كتبهم: كل مدخل معاه معرّف كاتبه، واللي بناديه
+        // بيتشال. قبل كده كان الفلتر مقلوب، فالـleg كان بيرجّع مرشحين صاحبه ويغذّي بيهم محركه هو.
+        // The other side is handed over, not the writer: every entry carries its writer's id, and
+        // the caller's own entries are dropped. The filter used to be inverted, so a leg handed the
+        // caller their own candidates and fed them back into their own engine.
+        return candidates
+            .filter { it.contains(SEPARATOR) && !it.startsWith(prefix) }
+            .map { it.substringAfter(SEPARATOR) }
     }
 
     companion object {
