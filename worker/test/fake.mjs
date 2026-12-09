@@ -1,11 +1,12 @@
 /**
  * بديل الشبكة في اختبارات الـWorker: مفيش نيتورك ولا كلاودفلير. جوجل (توكن حساب الخدمة، Firestore
- * REST، FCM) وكلاودفلير (TURN) كلهم بيتحاكوا هنا، والحساب بيتوقّع بمفتاح RSA حقيقي بيتولد في وقت
- * التشغيل — فمسار التوقيع نفسه بيتجرّب مش بيتخطى.
+ * REST، FCM) ومزودي TURN (Metered وكلاودفلير) كلهم بيتحاكوا هنا، والحساب بيتوقّع بمفتاح RSA حقيقي
+ * بيتولد في وقت التشغيل — فمسار التوقيع نفسه بيتجرّب مش بيتخطى.
  *
  * The network stand-in for the Worker tests: no network and no Cloudflare. Google (service-account
- * token, Firestore REST, FCM) and Cloudflare (TURN) are all faked here, and the token is signed with
- * a real RSA key generated at run time — so the signing path itself is exercised, not skipped.
+ * token, Firestore REST, FCM) and the TURN providers (Metered, Cloudflare) are all faked here, and the
+ * token is signed with a real RSA key generated at run time — so the signing path itself is exercised,
+ * not skipped.
  */
 import { decodeFields, encodeFields } from "../google.js";
 
@@ -41,6 +42,8 @@ export async function makeEnv(overrides = {}) {
       client_email: "maat-calls@maat-legal.iam.gserviceaccount.com",
       private_key: await pem()
     }),
+    // من غير METERED_API_KEY افتراضيًا، فالاختبارات القديمة تفضل على كلاودفلير زي ما هي.
+    // No METERED_API_KEY by default, so the older tests stay on Cloudflare as they were.
     TURN_KEY_ID: "turn-key-id",
     TURN_KEY_API_TOKEN: "turn-key-secret",
     CALL_HOURLY_LIMIT: "30",
@@ -73,7 +76,7 @@ function docName(path) {
  * بيحط `fetch` وهمي مكان العام، وبيرجع سجل بكل طلب عشان الاختبار يتأكد من اللي خرج فعلًا.
  * Replaces the global `fetch` and returns a log of every request, so a test can check what went out.
  */
-export function installFetch({ store, log = [], fcmError = null, turnError = null } = {}) {
+export function installFetch({ store, log = [], fcmError = null, turnError = null, meteredError = null } = {}) {
   globalThis.fetch = async (input, init = {}) => {
     const url = typeof input === "string" ? input : input.url;
     const method = (init.method || "GET").toUpperCase();
@@ -82,6 +85,18 @@ export function installFetch({ store, log = [], fcmError = null, turnError = nul
 
     if (url.startsWith("https://oauth2.googleapis.com/token")) {
       return jsonResponse({ access_token: "sa-access-token", expires_in: 3600 });
+    }
+    if (url.startsWith("https://openrelay.metered.ca/api/v1/turn/credentials")) {
+      if (meteredError) return jsonResponse(meteredError.body, meteredError.status);
+      // زي ما Metered بيرجّع: مصفوفة، و`urls` نص مش مصفوفة، والاسم وكلمة السر في عناصر TURN بس.
+      // As Metered returns it: an array, `urls` is a string not an array, and the secret sits on the
+      // TURN entries alone.
+      return jsonResponse([
+        { urls: "stun:stun.relay.metered.ca:80" },
+        { urls: "turn:global.relay.metered.ca:80", username: "metered-user", credential: "metered-credential" },
+        { urls: "turn:global.relay.metered.ca:80?transport=tcp", username: "metered-user", credential: "metered-credential" },
+        { urls: "turns:global.relay.metered.ca:443?transport=tcp", username: "metered-user", credential: "metered-credential" }
+      ]);
     }
     if (url.startsWith("https://rtc.live.cloudflare.com/v1/turn/keys/")) {
       if (turnError) return jsonResponse(turnError.body, turnError.status);
