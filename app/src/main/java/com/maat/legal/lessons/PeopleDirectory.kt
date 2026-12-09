@@ -1,0 +1,73 @@
+package com.maat.legal.lessons
+
+import java.util.Locale
+
+/**
+ * الدليل اللي المعلم بيبعت منه: كل حساب مش معلم ومش هو نفسه — الطلبة والخريجين.
+ * قراءة القايمة من السحابة بتقرا مستند لكل حساب، فبتتم مرة واحدة والنتيجة بتفضل عشر دقايق؛ عشرين
+ * فتحة للقايمة في عشر دقايق بيبقوا قراءة واحدة. الحساب المعلم بيتعرف بطريقتين: مستند في مجموعة
+ * المعلمين، أو نوع الكود بتاعه — عشان حساب معلم لسه ما اتضافش للمجموعة ما يظهرش كطالب.
+ *
+ * The directory a teacher writes from: every account that is not a teacher and not himself, students
+ * and graduates alike. Reading the list costs one document per account, so it happens once and the
+ * result is kept for ten minutes; twenty openings of the list in ten minutes are one read. A teacher
+ * account is recognised two ways: a document in the teachers collection, or its own code type, so a
+ * teacher whose document is not there yet does not show up as a student.
+ */
+object PeopleDirectory {
+
+    /** المدة اللي القراءة بتفضل صالحة فيها. / How long a read stays good. */
+    const val TTL_MS = 10 * 60 * 1000L
+
+    /** حساب في الدليل: المعرّف والاسم والبريد. / One account in the directory: id, name, address. */
+    data class Person(val uid: String, val name: String, val email: String)
+
+    private var kept: List<Person>? = null
+    private var keptFor = ""
+    private var keptAt = 0L
+
+    /** الدليل المحفوظ لو لسه في المدة ولنفس المعلم، وإلا null. */
+    /** The kept directory while it is still fresh and belongs to the same teacher, else null. */
+    fun cached(forUid: String): List<Person>? {
+        val list = kept ?: return null
+        if (keptFor != forUid) return null
+        if (System.currentTimeMillis() - keptAt >= TTL_MS) return null
+        return list
+    }
+
+    /** بيفرّغ المحفوظ، فالقراءة الجاية تروح للسحابة. / Drops the kept copy, so the next read goes to the cloud. */
+    fun clear() {
+        kept = null
+        keptFor = ""
+        keptAt = 0L
+    }
+
+    /**
+     * بيجيب الدليل: الحسابات كلها ناقص المعلمين وناقص [me]، مرتبة بالاسم.
+     * Fetches the directory: every account except teachers and except [me], ordered by name.
+     */
+    fun load(me: SignedInUser, done: (Result<List<Person>>) -> Unit) {
+        cached(me.uid)?.let { done(Result.success(it)); return }
+        val b = SubmissionService.backend
+        b.adminListTeacherEmails { teachers ->
+            val teacherEmails = teachers.getOrDefault(emptySet())
+                .map { it.trim().lowercase(Locale.US) }
+                .toSet()
+            b.adminListUsers { users ->
+                users.fold({ rows ->
+                    val people = rows.asSequence()
+                        .filter { it.uid.isNotBlank() && it.uid != me.uid }
+                        .filter { it.email.trim().lowercase(Locale.US) !in teacherEmails }
+                        .filter { it.codeType != AccessCode.TYPE_TEACHER }
+                        .map { Person(it.uid, it.name.ifBlank { it.email }, it.email) }
+                        .sortedBy { it.name }
+                        .toList()
+                    kept = people
+                    keptFor = me.uid
+                    keptAt = System.currentTimeMillis()
+                    done(Result.success(people))
+                }, { error -> done(Result.failure(error)) })
+            }
+        }
+    }
+}

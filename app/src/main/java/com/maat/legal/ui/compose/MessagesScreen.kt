@@ -44,7 +44,15 @@ data class MessageRowUi(
     val title: String,
     val preview: String,
     val unread: Boolean,
-    val whenLine: String
+    val whenLine: String,
+    /**
+     * الطرف التاني: بيه يتفتح الرد عليه، ولو [threadId] فاضي يبقى الصف ده حساب لسه ما بينّاش وبينه
+     * محادثة، والضغط عليه بيفتح محادثة جديدة معاه.
+     * The person on the other side: the reply goes to him, and when [threadId] is empty this row is an
+     * account with no conversation yet, and pressing it opens a new one with him.
+     */
+    val uid: String = "",
+    val email: String = ""
 )
 
 /** رسالة داخل المحادثة. [mine] يعني أنا اللي كاتبها. / One message inside a conversation. */
@@ -68,7 +76,12 @@ class MessagesUiState(
     val sendLabel: String,
     val backLabel: String,
     val newMessageLabel: String,
-    val newThreadTitle: String
+    val newThreadTitle: String,
+    val searchHint: String = "",
+    val searchEmptyLine: String = "",
+    val callLabel: String = "",
+    val openCallLabel: String = "",
+    val openCallHint: String = ""
 ) {
     /** محادثاتي. / My conversations. */
     var rows by mutableStateOf<List<MessageRowUi>>(emptyList())
@@ -96,6 +109,22 @@ class MessagesUiState(
      * nothing new.
      */
     var unreadLine by mutableStateOf("")
+
+    /** نص البحث في القايمة. / The list's search text. */
+    var search by mutableStateOf("")
+
+    /** البحث بيظهر لما القايمة تبقى طويلة. / The search shows when the list gets long. */
+    var canSearch by mutableStateOf(false)
+
+    /** المحادثة المفتوحة معاها طرف تاني معروف، فتنفع مكالمة. */
+    /** The open conversation has a known person on the other side, so a call can start. */
+    var canCall by mutableStateOf(false)
+
+    /** وصف زرار المكالمة، وفيه اسم الطرف التاني. / The call button's description, with the other person's name. */
+    var callHint by mutableStateOf("")
+
+    /** المكالمة اللي ماتبدأتش بسبب مكالمة شغالة. / The call that did not start because one is running. */
+    var stuckCall by mutableStateOf(false)
 }
 
 /** اللي الشاشة بتطلبه من النشاط. / What the screen asks the activity to do. */
@@ -105,6 +134,18 @@ interface MessagesActions {
     fun onNewMessage()
     fun onReplyChange(text: String)
     fun onSend()
+
+    /** حساب لسه ما بينّاش وبينه محادثة: بيفتح محادثة جديدة معاه. / An account with no conversation yet. */
+    fun onOpenStudent(uid: String, name: String) {}
+
+    /** البحث في القايمة بالاسم. / Searching the list by name. */
+    fun onSearchChange(text: String) {}
+
+    /** مكالمة صوتية مع اللي المحادثة مفتوحة عليه. / A voice call with the open conversation's person. */
+    fun onCall() {}
+
+    /** فتح المكالمة اللي لسه شغالة عشان تتقفل. / Opening the call that is still running so it can end. */
+    fun onOpenCall() {}
 }
 
 @Composable
@@ -126,16 +167,49 @@ fun MessagesScreen(state: MessagesUiState, actions: MessagesActions) {
             )
     ) {
         if (state.openThreadId == null) {
+            // البحث الأول لما القايمة تبقى طويلة: بيدور بالاسم، والقايمة بتتغيّر وهو بيكتب.
+            // Search first once the list is long: it looks through names, and the list follows the typing.
+            if (state.canSearch) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp, bottom = 4.dp)
+                        .heightIn(min = 56.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(c.card)
+                        .border(BorderStroke(1.dp, c.accent2), RoundedCornerShape(16.dp))
+                        .padding(horizontal = 16.dp, vertical = 14.dp)
+                ) {
+                    BasicTextField(
+                        value = state.search,
+                        onValueChange = actions::onSearchChange,
+                        singleLine = true,
+                        textStyle = TextStyle(color = c.text, fontSize = 17.sp),
+                        cursorBrush = SolidColor(c.accent2),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .testTag("msg_search")
+                            .semantics { contentDescription = state.searchHint }
+                    )
+                    if (state.search.isEmpty()) {
+                        Text(text = state.searchHint, color = c.textSecondary, fontSize = 17.sp)
+                    }
+                }
+            }
             if (state.rows.isEmpty()) {
+                // القايمة الفاضية ليها كلمة، والبحث اللي مالقاش حاجة ليه كلمة تانية.
+                // An empty list has its own line, and a search that found nobody has another.
+                val emptyText = if (state.search.isBlank()) state.emptyLine else state.searchEmptyLine
                 Text(
-                    text = state.emptyLine,
+                    text = emptyText,
                     color = c.textSecondary,
                     fontSize = 17.sp,
                     lineHeight = 26.sp,
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 56.dp)
-                        .semantics { contentDescription = state.emptyLine }
+                        .semantics { contentDescription = emptyText }
                         .testTag("msg_empty")
                 )
             }
@@ -147,7 +221,13 @@ fun MessagesScreen(state: MessagesUiState, actions: MessagesActions) {
                     unread = row.unread,
                     tag = "msg_thread_$i",
                     unreadTag = "msg_unread_$i"
-                ) { actions.onOpen(row.threadId) }
+                ) {
+                    // صف محادثة بيفتحها، وصف حساب مالوش محادثة بيفتح محادثة جديدة معاه.
+                    // A conversation row opens it; a row for an account with no conversation opens a
+                    // new one with that account.
+                    if (row.threadId.isEmpty()) actions.onOpenStudent(row.uid, row.title)
+                    else actions.onOpen(row.threadId)
+                }
             }
             // رسالة جديدة: للطالب اللي عايز يبدأ محادثة مع المعلم.
             // A new message: for a student starting a conversation with the teacher.
@@ -168,6 +248,20 @@ fun MessagesScreen(state: MessagesUiState, actions: MessagesActions) {
                 .padding(vertical = 8.dp)
                 .testTag("msg_thread_title")
         )
+        // المكالمة أول حاجة بعد العنوان: اللي عايز يتكلم بيلاقيها من غير ما يدور في المحادثة.
+        // The call is the first thing after the title: someone who wants to talk finds it without
+        // walking through the conversation.
+        if (state.canCall && state.callLabel.isNotBlank()) {
+            WideButton(state.callLabel, state.callHint, "msg_call", actions::onCall)
+        }
+        if (state.stuckCall && state.openCallLabel.isNotBlank()) {
+            WideButton(
+                state.openCallLabel,
+                state.openCallLabel + ". " + state.openCallHint,
+                "msg_open_call",
+                actions::onOpenCall
+            )
+        }
         state.bubbles.forEachIndexed { i, b ->
             Column(
                 Modifier
@@ -248,15 +342,26 @@ private fun ThreadRow(title: String, preview: String, whenLine: String, unread: 
             .background(c.card)
             .border(BorderStroke(1.dp, if (unread) c.accent2 else c.card), RoundedCornerShape(16.dp))
             .clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = title + ". " + preview + ". " + whenLine + (if (unread) ". جديد" else "") }
+            .semantics {
+                // الصف بيتقري كوحدة واحدة: الاسم، وآخر كلام، والوقت، وعلامة جديد. الحساب اللي لسه
+                // ما بينّاش وبينه محادثة مالوش آخر كلام ولا وقت، فما بيتقالوش حاجة فاضية.
+                // The row is read as one unit: the name, the last line, the time, and the new mark. An
+                // account with no conversation yet has neither a last line nor a time, so nothing
+                // empty is said about it.
+                contentDescription = listOf(title, preview, whenLine)
+                    .filter { it.isNotBlank() }
+                    .joinToString(". ") + (if (unread) ". جديد" else "")
+            }
             .testTag(tag)
             .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
         Text(text = title, color = c.text, fontSize = 17.sp, fontWeight = FontWeight.Medium)
         // آخر رسالة في سطر، ووقتها في سطر تحته، عشان ما يلزقوش في بعض.
         // The last message on its own line, with its time on the line under it, so the two do not run together.
-        Text(text = preview, color = c.text, fontSize = 15.sp, lineHeight = 23.sp)
-        Text(text = whenLine, color = c.textSecondary, fontSize = 13.sp, modifier =Modifier.padding(top = 2.dp))
+        if (preview.isNotBlank()) Text(text = preview, color = c.text, fontSize = 15.sp, lineHeight = 23.sp)
+        if (whenLine.isNotBlank()) {
+            Text(text = whenLine, color = c.textSecondary, fontSize = 13.sp, modifier =Modifier.padding(top = 2.dp))
+        }
         if (unread) {
             Text(text = "جديد", color = c.accent2, fontSize = 13.sp, modifier =Modifier.testTag(unreadTag))
         }
@@ -298,6 +403,36 @@ private fun OutlinedButton(label: String, tag: String, onClick: () -> Unit) {
         contentAlignment = Alignment.Center
     ) {
         Text(text = label, color = c.accent2, fontSize = 17.sp, fontWeight =FontWeight.Medium)
+    }
+}
+
+/**
+ * زرار بعرض الشاشة: اسمه ووصفه بيتقروا، وطوله ٤٨ نقطة على الأقل عشان ينداس بسهولة.
+ * A full-width button: its name and description are read, and it is at least 48dp tall so it is easy
+ * to hit.
+ */
+@Composable
+private fun WideButton(label: String, description: String, tag: String, onClick: () -> Unit) {
+    val c = LocalMaatColors.current
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp)
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(c.accent2)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = if (description.isBlank()) label else description }
+            .testTag(tag)
+            .padding(horizontal = 12.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = label,
+            color = c.onAccent2,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Medium
+        )
     }
 }
 

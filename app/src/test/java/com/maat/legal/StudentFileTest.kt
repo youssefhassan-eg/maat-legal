@@ -98,5 +98,33 @@ class StudentFileTest {
         val a = open()
         assertTrue(tagged(a, "student_file_denied").isNotBlank())
         assertEquals("", tagged(a, "sf_exams"))
+        // الطالب اللي بيدخل ملف حد تاني ما بيشوفش زرار رسالة، لأن مفيش ملف أصلًا.
+        // A student who opens someone else's file sees no message button, because there is no file.
+        assertEquals("", (a as com.maat.legal.ui.StudentFileActivity).messageLabel.value)
+    }
+
+    /**
+     * ملف الطالب فيه زرار «أرسل رسالة»: اسمه ووصفه اللي قارئ الشاشة بيقوله، وبيفتح محادثة مع الطالب
+     * ده بالذات مش صندوق المعلمين.
+     * The student's file carries a "send a message" button: its text and the description the screen
+     * reader says, and it opens a conversation with this student, not the teachers' inbox.
+     */
+    @Test fun theFileOffersAConversationWithTheStudentHimself() {
+        SubmissionService.backend = backend(emptyList())
+        val a = open() as com.maat.legal.ui.StudentFileActivity
+        ShadowLooper.idleMainLooper()
+        assertEquals(ctx.getString(R.string.contacts_message), a.messageLabel.value)
+        assertTrue(
+            "وصف الزرار بيقول الرسالة بتروح لمين: ${a.messageHint.value}",
+            a.messageHint.value.contains("مريم")
+        )
+        a.openMessage()
+        val started = org.robolectric.Shadows.shadowOf(a).nextStartedActivity
+        assertEquals(
+            com.maat.legal.ui.MessagesActivity::class.java.name,
+            started.component?.className
+        )
+        assertEquals("u1", started.getStringExtra(com.maat.legal.ui.MessagesActivity.EXTRA_TO_UID))
+        assertEquals("m@example.com", started.getStringExtra(com.maat.legal.ui.MessagesActivity.EXTRA_TO_EMAIL))
     }
 }

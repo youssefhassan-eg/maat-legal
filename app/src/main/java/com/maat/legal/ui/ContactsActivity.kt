@@ -327,14 +327,7 @@ class ContactsActivity : BaseActivity() {
     /** شاشة المتصل: نفس شاشة المكالمة في وضع صادر، بمعرّف المكالمة واسم اللي بيرن عليه. */
     /** The caller's screen: the same call screen in outgoing mode, with the id and the callee's name. */
     private fun openCallScreen(callId: String, calleeName: String, turn: com.maat.legal.calls.TurnConfig? = null) {
-        val open = android.content.Intent(this, CallActivity::class.java)
-            .putExtra(CallActivity.EXTRA_AS_CALLER, true)
-            .putExtra(CallNotifications.EXTRA_CALL_ID, callId)
-            .putExtra(CallActivity.EXTRA_CALLEE_NAME, calleeName)
-        // خادم الترحيل بيروح لشاشة المتصل مع المكالمة، عشان الصوت يتبني من غير نداء تاني.
-        // The relay server goes to the caller's screen with the call, so the audio builds without another call.
-        if (turn != null) open.putExtra(CallActivity.EXTRA_TURN, com.maat.legal.calls.TurnConfig.toJson(turn))
-        startActivity(open)
+        startActivity(CallStart.screen(this, callId, calleeName, turn))
     }
 
     /**
@@ -345,10 +338,7 @@ class ContactsActivity : BaseActivity() {
      * conflict, and only then does the button that opens the stuck call appear — and only when this
      * device knows the last call it made.
      */
-    internal fun isStuckCall(error: Throwable): Boolean {
-        val failure = CallApi.classify(error)
-        return failure.code == "conflict" && com.maat.legal.calls.CallLog.last(this) != null
-    }
+    internal fun isStuckCall(error: Throwable): Boolean = CallStart.isStuck(this, error)
 
     /**
      * اللي المستخدم بيسمعه لما المكالمة ماتبدأش: رسالة الـWorker العربية زي ما هي، ولو مفيش رسالة
@@ -357,22 +347,7 @@ class ContactsActivity : BaseActivity() {
      * What the user hears when the call does not start: the Worker's own Arabic line, and when there
      * is no line at all (the network dropped, for instance) the reason in a short code.
      */
-    internal fun callMessage(error: Throwable): String {
-        val failure = CallApi.classify(error)
-        if (failure.messageAr.isNotBlank()) return failure.messageAr
-        return when {
-            failure.code == "no_endpoint" -> getString(R.string.call_no_endpoint)
-            failure.code == "no_token" -> getString(R.string.call_need_account)
-            // «مفيش إنترنت» لعطل شبكة فعلًا بس (DNS أو مهلة أو اتصال)، ومعاها الكود.
-            // "No internet" only for a real network fault (DNS, timeout, connect), with its code.
-            failure.code in NETWORK_CODES -> getString(R.string.call_start_offline, failure.code)
-            else -> getString(R.string.call_start_failed, failure.code)
-        }
-    }
-
-    private companion object {
-        val NETWORK_CODES = setOf("net_dns", "net_timeout", "net_connect")
-    }
+    internal fun callMessage(error: Throwable): String = CallStart.message(this, error)
 
     override fun onDestroy() {
         try { stopConnections?.invoke() } catch (e: Throwable) { }
