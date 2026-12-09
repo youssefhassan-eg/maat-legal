@@ -1217,4 +1217,12 @@
     <string name="contacts_call_starting">Starting a call with %1$s</string>
     <string name="call_start_offline">No internet connection (%1$s). Try again when the network is back.</string>
     <string name="call_start_failed">The call did not start (%1$s). Try again.</string>
+    <string name="settings_call_heading">Calls</string>
+    <string name="settings_call_ringtone">Call ringtone: %1$s</string>
+    <string name="settings_call_ringtone_default">Maat ringtone</string>
+    <string name="settings_call_ringtone_picked">A ringtone from the phone</string>
+    <string name="settings_call_ringtone_no_picker">This device has no ringtone picker, so calls ring with the app\'s own ringtone.</string>
+    <string name="settings_call_vibrate">Vibration for the next call: %1$s</string>
+    <string name="settings_on">on</string>
+    <string name="settings_off">off</string>
 </resources>

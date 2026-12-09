@@ -970,6 +970,14 @@
     <!-- إعدادات ٨٢: قسمين، عام وتخصيص الشكل. -->
     <string name="settings_section_general">عام</string>
     <string name="settings_section_look">تخصيص شكل التطبيق</string>
+    <string name="settings_call_heading">المكالمات</string>
+    <string name="settings_call_ringtone">رنة المكالمات: %1$s</string>
+    <string name="settings_call_ringtone_default">رنة ماعت</string>
+    <string name="settings_call_ringtone_picked">رنة من التليفون</string>
+    <string name="settings_call_ringtone_no_picker">الجهاز ده مافيهوش شاشة اختيار رنّات، فالمكالمة هترن برنة التطبيق.</string>
+    <string name="settings_call_vibrate">فايبرشن المكالمة الجاية: %1$s</string>
+    <string name="settings_on">شغال</string>
+    <string name="settings_off">مقفول</string>
     <string name="settings_language_heading">اللغة</string>
     <string name="settings_language_ar">العربية</string>
     <string name="settings_language_en">الإنجليزية</string>

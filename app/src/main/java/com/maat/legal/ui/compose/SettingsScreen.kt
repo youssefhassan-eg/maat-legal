@@ -56,7 +56,9 @@ class SettingsUiState(
     savedMessage: String,
     updateStatus: String,
     updateInstallLabel: String?,
-    leaveText: String
+    leaveText: String,
+    ringtoneName: String,
+    vibrateText: String
 ) {
     // كل خاصية حالة قابلة للملاحظة، وإلا كومبوز مش هيعيد الرسم لما الشاشة تغيّرها.
     // Every field is observable state, or Compose will not redraw when the screen changes it.
@@ -76,6 +78,10 @@ class SettingsUiState(
     var fontWeightLabel by mutableStateOf(fontWeightLabel)
     /** فاضي لما مفيش رسالة حفظ؛ بيتقري بصوت مسموع لما يتغير. */
     var savedMessage by mutableStateOf(savedMessage)
+    /** اسم رنة المكالمات اللي مختارة دلوقتي. / The name of the call ringtone chosen now. */
+    var ringtoneName by mutableStateOf(ringtoneName)
+    /** «شغال» أو «مقفول» جنب مفتاح الفايبرشن. / "on" or "off" next to the vibration switch. */
+    var vibrateText by mutableStateOf(vibrateText)
     var updateStatus by mutableStateOf(updateStatus)
     var updateInstallLabel by mutableStateOf(updateInstallLabel)
     var leaveText by mutableStateOf(leaveText)
@@ -95,6 +101,10 @@ interface SettingsActions {
     fun onFontSizePick()
     fun onFontFamilyPick()
     fun onFontWeightPick()
+    /** فتح اختيار رنة من التليفون. / Open the phone's own ringtone picker. */
+    fun onPickRingtone()
+    /** فتح وقفل فايبرشن المكالمة الجاية. / Turn the next call's vibration on or off. */
+    fun onToggleCallVibrate()
     fun onLeaveToggle()
     fun onCheckUpdate()
     fun onInstallUpdate()
@@ -184,6 +194,19 @@ private fun GeneralSection(state: SettingsUiState, actions: SettingsActions) {
     // اختيار مكان الدراسة هنا خلاص.
     // The governorate and the university moved to the create-account screen, and the faculty is now
     // a fixed label for the whole app, so there is no place-of-study choice here any more.
+
+    // رنة المكالمات والفايبرشن: بتاعين التليفون ده، فمكانهم في «عام» مع بقية إعدادات الجهاز.
+    // The call ringtone and the vibration belong to this phone, so they sit in "general" with the
+    // rest of the device settings.
+    SettingsHeading(stringResource(R.string.settings_call_heading))
+    SettingsActionRow(
+        stringResource(R.string.settings_call_ringtone, state.ringtoneName),
+        "settings_call_ringtone"
+    ) { actions.onPickRingtone() }
+    SettingsActionRow(
+        stringResource(R.string.settings_call_vibrate, state.vibrateText),
+        "settings_call_vibrate"
+    ) { actions.onToggleCallVibrate() }
 
     GoldButton(stringResource(R.string.settings_save), actions::onSaveGeneral)
     if (state.savedMessage.isNotEmpty()) {
