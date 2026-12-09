@@ -23,15 +23,25 @@ internal object CallStart {
     private val NETWORK_CODES = setOf("net_dns", "net_timeout", "net_connect")
 
     /**
-     * شاشة المتصل: معرّف المكالمة، واسم اللي بيرن عليه، وخادم الترحيل لو رجع مع المكالمة.
-     * The caller's screen: the call id, the callee's name, and the relay server when the call came
-     * back with one.
+     * شاشة المتصل: معرّف المكالمة، واسم اللي بيرن عليه، وخادم الترحيل لو رجع مع المكالمة، ومعرّفه هو
+     * كمان عشان الـleg الأول يتفتح عليه على طول من غير ما يستنى المستند.
+     *
+     * The caller's screen: the call id, the callee's name, the relay server when the call came back
+     * with one, and the callee's id too so the first leg opens on it at once without waiting for the
+     * document.
      */
-    fun screen(context: Context, callId: String, calleeName: String, turn: TurnConfig?): Intent {
+    fun screen(
+        context: Context,
+        callId: String,
+        calleeName: String,
+        turn: TurnConfig?,
+        calleeUid: String = ""
+    ): Intent {
         val open = Intent(context, CallActivity::class.java)
             .putExtra(CallActivity.EXTRA_AS_CALLER, true)
             .putExtra(CallNotifications.EXTRA_CALL_ID, callId)
             .putExtra(CallActivity.EXTRA_CALLEE_NAME, calleeName)
+            .putExtra(CallActivity.EXTRA_CALLEE_UID, calleeUid)
         if (turn != null) open.putExtra(CallActivity.EXTRA_TURN, TurnConfig.toJson(turn))
         return open
     }
