@@ -1167,14 +1167,11 @@
     <string name="call_mute_hint">Stops the other side hearing you; the call stays on</string>
     <string name="call_unmute">Unmute the microphone</string>
     <string name="call_unmute_hint">The other side hears you again</string>
-    <string name="call_speaker_on">Turn on the loudspeaker</string>
-    <string name="call_speaker_on_hint">Plays the call sound through the loudspeaker</string>
-    <string name="call_speaker_off">Back to the earpiece</string>
+    <string name="call_speaker_on">Loudspeaker</string>
+    <string name="call_speaker_off">Turn off the loudspeaker</string>
     <string name="call_speaker_off_hint">Plays the call sound through the earpiece again</string>
     <string name="call_note_muted">The microphone is muted</string>
     <string name="call_note_unmuted">The microphone is on</string>
-    <string name="call_note_speaker_on">The loudspeaker is on</string>
-    <string name="call_note_speaker_off">The earpiece is on</string>
     <string name="call_answer_failed">We could not answer the call. Try again.</string>
     <string name="call_no_endpoint">Calls are not set up in this build</string>
     <string name="call_need_account">Sign in to answer the call</string>
@@ -1196,7 +1193,6 @@
     <string name="call_left">%1$s left the call</string>
     <string name="call_left_alone">%1$s left and nobody is left, so the call ended</string>
     <string name="call_leg_failed">The link to %1$s dropped; trying to bring it back</string>
-    <string name="call_echo_note">Use earphones so it does not echo.</string>
     <string name="call_rejoin">Return to the call</string>
     <string name="call_rejoin_hint">Tries to connect you to the call that is still running.</string>
     <string name="call_add_person">Add a person</string>
