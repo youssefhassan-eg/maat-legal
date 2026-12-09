@@ -62,7 +62,18 @@ class CallUiState(
     val endHint: String,
     /** الشاشة دي للمتصل: بترن على حد، فمفيش رد ولا رفض، والقفل بس. */
     /** This screen is the caller's side: it rings somebody, so there is no answer or decline, only close. */
-    val outgoing: Boolean = false
+    val outgoing: Boolean = false,
+    /** كتم المايك: الاسم والوصف في الحالتين، عشان قارئ الشاشة يقول الفعل اللي هيحصل مش الحالة. */
+    /** Mute: the name and description in both states, so the screen reader says the action, not the state. */
+    val muteLabel: String = "",
+    val muteHint: String = "",
+    val unmuteLabel: String = "",
+    val unmuteHint: String = "",
+    /** السماعة الخارجية وسماعة الأذن، بنفس الفكرة. / The loudspeaker and the earpiece, the same way. */
+    val speakerOnLabel: String = "",
+    val speakerOnHint: String = "",
+    val speakerOffLabel: String = "",
+    val speakerOffHint: String = ""
 ) {
     /** بيتكتب لما المكالمة توصل، وبيتغيّر لو وصلت مكالمة تانية والشاشة مفتوحة. */
     /** Written when the call arrives, and changed when another call arrives on the open screen. */
@@ -72,12 +83,27 @@ class CallUiState(
     var status by mutableStateOf("")
     /** ملاحظة ثابتة تحت الحالة، زي إن الصوت لسه مش في البناء. / A fixed note under the state. */
     var note by mutableStateOf("")
+
+    /** المايك مكتوم؟ / Is the microphone muted? */
+    var muted by mutableStateOf(false)
+
+    /** السماعة الخارجية شغالة؟ / Is the loudspeaker on? */
+    var speakerOn by mutableStateOf(false)
+
+    /** الشاشة تفضل صاحية: صح طول ما الصوت شغال. / Keep the screen awake: true while the voice runs. */
+    var keepAwake by mutableStateOf(false)
 }
 
 interface CallActions {
     fun onAccept()
     fun onDecline()
     fun onClose()
+
+    /** كتم المايك أو فكّه. / Mute or unmute. */
+    fun onToggleMute() {}
+
+    /** السماعة الخارجية أو سماعة الأذن. / Loudspeaker or earpiece. */
+    fun onToggleSpeaker() {}
 }
 
 /**
@@ -91,6 +117,13 @@ interface CallActions {
 @Composable
 fun CallScreen(state: CallUiState, actions: CallActions) {
     val colors = LocalMaatColors.current
+    // الشاشة صاحية على مستوى العرض نفسه، ومابتلمسش نافذة التطبيق ولا بتعمل ترتيب جديد لها.
+    // Awake at the level of the view itself; it does not touch the app window or force a new layout.
+    val host = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.DisposableEffect(state.keepAwake) {
+        host.keepScreenOn = state.keepAwake
+        onDispose { host.keepScreenOn = false }
+    }
     Column(
         Modifier
             .fillMaxSize()
@@ -152,6 +185,24 @@ fun CallScreen(state: CallUiState, actions: CallActions) {
         }
         if (!state.outgoing && CallTransitions.canDecline(state.state)) {
             CallButton(state.declineLabel, state.declineHint, "call_decline", filled = false, onClick = actions::onDecline)
+        }
+        // بعد ما المكالمة تبدأ: كتم المايك والسماعة، وكل واحد باسمه ووصفه.
+        // Once the call has started: mute and the speaker, each with its name and description.
+        if (state.state == CallState.ACCEPTED) {
+            CallButton(
+                if (state.muted) state.unmuteLabel else state.muteLabel,
+                if (state.muted) state.unmuteHint else state.muteHint,
+                "call_mute",
+                filled = false,
+                onClick = actions::onToggleMute
+            )
+            CallButton(
+                if (state.speakerOn) state.speakerOffLabel else state.speakerOnLabel,
+                if (state.speakerOn) state.speakerOffHint else state.speakerOnHint,
+                "call_speaker",
+                filled = false,
+                onClick = actions::onToggleSpeaker
+            )
         }
         // بعد ما المكالمة تبدأ مفيش رفض: زرار واحد بس اسمه «اقفل المكالمة»، وده اللي بيقفلها للطرفين.
         // Once the call has started there is no decline: one button named "end the call", and it ends
