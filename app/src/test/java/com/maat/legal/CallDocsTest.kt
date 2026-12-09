@@ -53,6 +53,14 @@ class CallDocsTest {
     }
 
     @Test
+    fun theEndIsTheSameThreeFieldsWithTheEndedStatus() {
+        val fields = CallDocs.endFields("caller-1")
+        assertEquals(setOf("status", "endedBy", "endedAt"), fields.keys)
+        assertEquals(CallDoc.ENDED, fields["status"])
+        assertEquals("caller-1", fields["endedBy"])
+    }
+
+    @Test
     fun aDeclineWithNoCallOrNoAccountSendsNothing() {
         var called = false
         CallDocs.writeOverride = { _, _, _ -> called = true }

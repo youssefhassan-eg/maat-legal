@@ -1158,4 +1158,11 @@
     <string name="call_dialing">Ringing %1$s</string>
     <string name="call_declined_by">%1$s declined the call</string>
     <string name="call_decline_failed">The decline did not reach the caller. Try closing the call.</string>
+
+    <!-- The outgoing call from contacts: the button, the start, the errors. -->
+    <string name="contacts_call">Call</string>
+    <string name="contacts_call_female">Call</string>
+    <string name="contacts_call_starting">Starting a call with %1$s</string>
+    <string name="call_start_offline">No internet connection. Try again when the network is back.</string>
+    <string name="call_start_failed">The call did not start (%1$s). Try again.</string>
 </resources>

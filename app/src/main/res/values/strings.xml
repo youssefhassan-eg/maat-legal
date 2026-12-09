@@ -1190,4 +1190,11 @@
     <string name="call_dialing">بترن على %1$s</string>
     <string name="call_declined_by">%1$s رفض المكالمة</string>
     <string name="call_decline_failed">الرفض مابوصلش للمتصل. جرّب تقفل المكالمة.</string>
+
+    <!-- المكالمة الصادرة من قسم التواصل: الزرار، والبداية، والأخطاء. / The outgoing call from contacts: the button, the start, the errors. -->
+    <string name="contacts_call">اتصل</string>
+    <string name="contacts_call_female">اتصلي</string>
+    <string name="contacts_call_starting">بنبدأ مكالمة مع %1$s</string>
+    <string name="call_start_offline">مفيش اتصال بالإنترنت. جرّب تاني لما الشبكة ترجع.</string>
+    <string name="call_start_failed">المكالمة مابدأتش (%1$s). جرّب تاني.</string>
 </resources>

@@ -293,6 +293,35 @@ class CallScreenTest {
     }
 
     @Test
+    fun theCallerClosingStopsTheRingingOnTheOtherPhone() {
+        var seenFields: Map<String, Any>? = null
+        CallDocs.writeOverride = { _, fields, done ->
+            seenFields = fields
+            done(Result.success(Unit))
+        }
+        try {
+            val a = Robolectric.buildActivity(CallActivity::class.java, callerIntent()).setup().get()
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            a.uidOverride = "caller-me"
+            compose.waitForIdle()
+
+            a.actions.onClose()
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+
+            assertEquals("the call is ended, not just the screen", "ended", seenFields?.get("status"))
+            assertEquals("under the account that closed it", "caller-me", seenFields?.get("endedBy"))
+            assertEquals(
+                "the three fields the rules allow and nothing else",
+                setOf("status", "endedBy", "endedAt"),
+                seenFields?.keys
+            )
+            assertTrue("the screen is gone", a.isFinishing)
+        } finally {
+            CallDocs.writeOverride = null
+        }
+    }
+
+    @Test
     fun theCalleeIsNotToldAboutItsOwnDeclineAgain() {
         var feed: ((CallDoc?) -> Unit)? = null
         CallDocs.watchOverride = { _, onChange -> feed = onChange }
