@@ -30,7 +30,7 @@ class AboutScreenTest {
         val texts = listOf(
             R.string.about_app_tagline,
             R.string.about_what_h, R.string.about_idea_h, R.string.about_who_h,
-            R.string.about_access_h, R.string.about_story_h, R.string.about_credit_h,
+            R.string.about_access_h, R.string.about_story_h,
             R.string.about_content_h, R.string.about_rulings_h
         ).map { rule.activity.getString(it) }
         // Exists, not displayed: sections below the fold are still in the semantics tree,
@@ -55,6 +55,7 @@ class AboutScreenTest {
         // السطر الحرفي لمصدر الأحكام والرابط بتاعه، والاتنين بيتقروا كنص.
         // The exact rulings-source line and its link, both read as text.
         rule.onNodeWithText(rule.activity.getString(R.string.rulings_source_line)).assertExists()
+        rule.onNodeWithText(rule.activity.getString(R.string.rulings_source_line_2)).assertExists()
         rule.onNodeWithText(rule.activity.getString(R.string.rulings_site_url)).assertExists()
     }
 }
