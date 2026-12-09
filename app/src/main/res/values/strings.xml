@@ -1224,6 +1224,13 @@
     <string name="call_declined_by">%1$s رفض المكالمة</string>
     <string name="call_decline_failed">الرفض مابوصلش للمتصل. جرّب تاني.</string>
     <string name="call_end_failed">قفل المكالمة مابوصلش للمتصل. جرّب تاني.</string>
+    <string name="call_joined">%1$s انضم للمكالمة</string>
+    <string name="call_left">%1$s خرج من المكالمة</string>
+    <string name="call_left_alone">%1$s خرج من المكالمة، ومفيش حد تاني، فالمكالمة قفلت</string>
+    <string name="call_leg_failed">الاتصال بـ%1$s وقع، بنحاول نرجّعه</string>
+    <string name="call_echo_note">استخدم سماعة أذن عشان الصدى.</string>
+    <string name="call_rejoin">ارجع للمكالمة</string>
+    <string name="call_rejoin_hint">بيحاول يوصّلك تاني بالمكالمة اللي لسه شغالة.</string>
 
     <!-- المكالمة الصادرة من قسم التواصل: الزرار، والبداية، والأخطاء. / The outgoing call from contacts: the button, the start, the errors. -->
     <string name="contacts_call">اتصل</string>

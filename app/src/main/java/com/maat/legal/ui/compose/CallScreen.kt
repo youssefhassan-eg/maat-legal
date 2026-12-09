@@ -79,7 +79,11 @@ class CallUiState(
     val speakerOnLabel: String = "",
     val speakerOnHint: String = "",
     val speakerOffLabel: String = "",
-    val speakerOffHint: String = ""
+    val speakerOffHint: String = "",
+    /** زرار «ارجع للمكالمة»: بيبان لما leg يفصل والمكالمة لسه شغالة. */
+    /** The "return to the call" button: it shows when a leg dropped and the call is still running. */
+    val rejoinLabel: String = "",
+    val rejoinHint: String = ""
 ) {
     /** عنوان الشاشة، وبيتغيّر لو الشاشة اتفتحت على مكالمة موجودة وعرفنا اتجاهها من المستند. */
     /** The screen title, changed when the screen opens on an existing call and the document says its direction. */
@@ -115,6 +119,15 @@ class CallUiState(
 
     /** مدة المكالمة زي ما بتتعرض، وفاضية قبل ما الصوت يوصل. / The call's length as shown; empty before the audio is up. */
     var duration by mutableStateOf("")
+
+    /**
+     * ملاحظة الصدى: بتظهر في المكالمة الجماعية بس، وبتتقال لوحدها أول ما المكالمة تبقى تلاتة.
+     * The echo note: shown in a group call only, and said on its own the moment the call is three.
+     */
+    var echo by mutableStateOf("")
+
+    /** زرار «ارجع للمكالمة» ظاهر؟ / Is the "return to the call" button showing? */
+    var canRejoin by mutableStateOf(false)
 }
 
 interface CallActions {
@@ -127,6 +140,9 @@ interface CallActions {
 
     /** السماعة الخارجية أو سماعة الأذن. / Loudspeaker or earpiece. */
     fun onToggleSpeaker() {}
+
+    /** الرجوع للمكالمة بعد ما الleg وقع. / Back to the call after a leg dropped. */
+    fun onRejoin() {}
 }
 
 /**
@@ -188,6 +204,21 @@ fun CallScreen(state: CallUiState, actions: CallActions) {
                     .testTag("call_status")
             )
         }
+        // ملاحظة الصدى: في المكالمة الجماعية بس، وبتتقال لوحدها أول ما تبقى تلاتة.
+        // The echo note: in a group call only, and said on its own the moment the call is three.
+        if (state.echo.isNotBlank()) {
+            Text(
+                text = state.echo,
+                color = colors.textSecondary,
+                fontSize = 16.sp,
+                lineHeight = 24.sp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp)
+                    .semantics { liveRegion = LiveRegionMode.Polite }
+                    .testTag("call_echo")
+            )
+        }
         if (state.note.isNotBlank()) {
             Text(
                 text = state.note,
@@ -242,6 +273,12 @@ fun CallScreen(state: CallUiState, actions: CallActions) {
                 filled = false,
                 onClick = actions::onToggleSpeaker
             )
+        }
+        // الleg وقع والمكالمة لسه شغالة: زرار واحد بيرجّع الاتصال من غير ما يبدأ مكالمة جديدة.
+        // A leg dropped and the call is still running: one button brings the link back without
+        // starting a new call.
+        if (state.state == CallState.ACCEPTED && state.canRejoin) {
+            CallButton(state.rejoinLabel, state.rejoinHint, "call_rejoin", filled = true, onClick = actions::onRejoin)
         }
         // بعد ما المكالمة تبدأ مفيش رفض: زرار واحد بس اسمه «اقفل المكالمة»، وده اللي بيقفلها للطرفين.
         // Once the call has started there is no decline: one button named "end the call", and it ends

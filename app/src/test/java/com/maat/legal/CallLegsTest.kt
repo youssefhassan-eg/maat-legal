@@ -100,8 +100,9 @@ class CallLegsTest {
                 events.add("joined:" + name)
             }
 
-            override fun onPeerLeft(name: String) {
+            override fun onPeerLeft(name: String, alone: Boolean) {
                 events.add("left:" + name)
+                if (alone) events.add("leftalone:" + name)
             }
 
             override fun onPeerFailed(name: String) {
@@ -162,6 +163,28 @@ class CallLegsTest {
         push(doc(Triple("me-1", "joined", now()), Triple("u2", "joined", now()), Triple("u3", "left", now())))
         assertEquals("the one who left has their leg closed", 1, engines[1].stopCount)
         assertEquals("and the other leg is untouched", 0, engines[0].stopCount)
+    }
+
+    @Test
+    fun aMemberLeavingIsAnnouncedByName() {
+        begin()
+        push(doc(Triple("me-1", "joined", now()), Triple("u2", "joined", now()), Triple("u3", "joined", now())))
+        push(doc(Triple("me-1", "joined", now()), Triple("u2", "joined", now()), Triple("u3", "left", now())))
+        assertTrue("their name is said", events.contains("left:اسم u3"))
+        assertFalse("somebody is still here, so it is not the last one", events.contains("leftalone:اسم u3"))
+        assertTrue("and the call is not ended", writes.none { it.second["status"] == "ended" })
+    }
+
+    @Test
+    fun theLastOneLeavingEndsTheCallForWhoeverIsLeft() {
+        begin()
+        push(doc(Triple("me-1", "joined", now()), Triple("u2", "joined", now())))
+        writes.clear()
+        push(doc(Triple("me-1", "joined", now()), Triple("u2", "left", now())))
+        assertTrue("it is said that nobody is left", events.contains("leftalone:اسم u2"))
+        val ended = writes.firstOrNull { it.second["status"] == "ended" }
+        assertTrue("and the call is ended in the document", ended != null)
+        assertEquals("by the one who is left", "me-1", ended?.second?.get("endedBy"))
     }
 
     @Test

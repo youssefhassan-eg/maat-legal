@@ -1192,6 +1192,13 @@
     <string name="call_declined_by">%1$s declined the call</string>
     <string name="call_decline_failed">The decline did not reach the caller. Try again.</string>
     <string name="call_end_failed">Ending the call did not reach the other side. Try again.</string>
+    <string name="call_joined">%1$s joined the call</string>
+    <string name="call_left">%1$s left the call</string>
+    <string name="call_left_alone">%1$s left and nobody is left, so the call ended</string>
+    <string name="call_leg_failed">The link to %1$s dropped; trying to bring it back</string>
+    <string name="call_echo_note">Use earphones so it does not echo.</string>
+    <string name="call_rejoin">Return to the call</string>
+    <string name="call_rejoin_hint">Tries to connect you to the call that is still running.</string>
 
     <!-- The outgoing call from contacts: the button, the start, the errors. -->
     <string name="contacts_call">Call</string>

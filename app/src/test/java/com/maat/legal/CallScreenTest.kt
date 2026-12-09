@@ -474,6 +474,76 @@ class CallScreenTest {
         return a
     }
 
+    /** مستند مكالمة بأعضائه وحالتهم، زي ما الشاشة بتقراه. / A call document with its members and states. */
+    private fun callDoc(vararg members: Pair<String, String>): CallDoc {
+        val data = LinkedHashMap<String, Any?>()
+        data["status"] = "accepted"
+        data["callerUid"] = "me-1"
+        data["calleeUid"] = "uid-9"
+        data["participants"] = members.map { it.first }
+        for (member in members) {
+            data["m_" + member.first] = mapOf(
+                "state" to member.second,
+                "name" to "اسم " + member.first,
+                "role" to "student",
+                "lastSeen" to System.currentTimeMillis()
+            )
+        }
+        return CallDoc.from(data)
+    }
+
+    @Test
+    fun aThirdPersonJoiningAndLeavingIsSaidOutLoud() {
+        val pushes = ArrayList<(CallDoc?) -> Unit>()
+        CallDocs.watchOverride = { _, onChange -> pushes.add(onChange) }
+        try {
+            val a = answered()
+            pushes.forEach { it(callDoc("me-1" to "joined", "uid-9" to "joined", "u3" to "joined")) }
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            compose.waitForIdle()
+
+            assertEquals("who came in is said", a.getString(R.string.call_joined, "اسم u3"), textOf("call_note"))
+            assertEquals("and a call of three says how to avoid the echo",
+                a.getString(R.string.call_echo_note), textOf("call_echo"))
+
+            pushes.forEach { it(callDoc("me-1" to "joined", "uid-9" to "joined", "u3" to "left")) }
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            compose.waitForIdle()
+
+            assertEquals("who left is said", a.getString(R.string.call_left, "اسم u3"), textOf("call_note"))
+            assertEquals("back to two, so the echo note goes", "", textOf("call_echo"))
+        } finally {
+            CallDocs.watchOverride = null
+        }
+    }
+
+    @Test
+    fun aDroppedLegOffersTheWayBack() {
+        val a = answered()
+        engine.listener!!.onFailed("ice_failed")
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        compose.waitForIdle()
+
+        // الاسم مش معروف من غير مستند، فالسطر بيقول «حد» زي باقي الشاشة.
+        // The name is not known without a document, so the line says "someone" like the rest of the screen.
+        assertEquals(
+            "the drop is said",
+            a.getString(R.string.call_leg_failed, a.getString(R.string.call_someone)),
+            textOf("call_note")
+        )
+        assertTrue("and the way back is there", exists("call_rejoin"))
+        assertEquals(
+            a.getString(R.string.call_rejoin) + ". " + a.getString(R.string.call_rejoin_hint),
+            said("call_rejoin")
+        )
+        assertEquals("the call is still on", CallState.ACCEPTED, a.uiState.state)
+
+        a.actions.onRejoin()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        compose.waitForIdle()
+        assertTrue("the button goes once it is back", !exists("call_rejoin"))
+    }
+
     @Test
     fun answeringStartsTheVoiceAsTheCalleeAndSaysWhenTheAudioIsUp() {
         val a = answered()
