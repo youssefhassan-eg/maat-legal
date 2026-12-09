@@ -1,5 +1,6 @@
 package com.maat.legal
 
+import com.maat.legal.calls.CallAdded
 import com.maat.legal.calls.CallApi
 import com.maat.legal.calls.CallFailure
 import com.maat.legal.calls.CallStart
@@ -13,12 +14,13 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * نداء `/call/answer`: شكل الطلب، والفحوصات اللي قبله، وشكل الخطأ اللي راجع من الـWorker. الاختبار
- * بيمشي على الفحوصات نفسها بدل الشبكة، فمابيعلقش على إنترنت ومابيبعتش توكن لأي مكان.
+ * نداءات المكالمات: شكل الطلب، والفحوصات اللي قبله، وشكل الخطأ اللي راجع من الـWorker، والانضمام
+ * والإضافة كمان. الاختبار بيمشي على الفحوصات نفسها بدل الشبكة، فمابيعلقش على إنترنت ومابيبعتش توكن
+ * لأي مكان.
  *
- * The `/call/answer` call: the request shape, the checks before it, and the error shape coming back
- * from the Worker. The test walks the checks themselves instead of the network, so it neither waits
- * on the internet nor sends a token anywhere.
+ * The call routes: the request shape, the checks before it, the error shape coming back from the
+ * Worker, and joining and adding too. The test walks the checks themselves instead of the network,
+ * so it neither waits on the internet nor sends a token anywhere.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -131,6 +133,80 @@ class CallApiTest {
         CallApi.startWithAccount("uid-9") { result -> got = result.getOrNull() }
         assertEquals("call-7", got?.callId)
         CallApi.startOverride = null
+    }
+
+    @Test
+    fun theAddBodyCarriesTheCallAndThePersonAdded() {
+        val body = JSONObject(CallApi.addBody("call-1", "uid-9"))
+        assertEquals("call-1", body.getString("callId"))
+        assertEquals("uid-9", body.getString("uid"))
+        assertEquals("nothing else is sent", 2, body.length())
+    }
+
+    @Test
+    fun theAddReplyGivesTheCallTheNameAndTheHeadCount() {
+        val added = CallApi.parseAdd("""{"callId":"call-1","calleeName":"أ. أحمد","participants":3,"group":true}""")
+        assertEquals("call-1", added?.callId)
+        assertEquals("أ. أحمد", added?.calleeName)
+        assertEquals(3, added?.participants)
+        assertNull("no id, no call", CallApi.parseAdd("""{"calleeName":"أ. أحمد"}"""))
+        assertNull("not json at all", CallApi.parseAdd("<html>409</html>"))
+    }
+
+    @Test
+    fun addingWithNobodyToAddIsRefusedBeforeAnythingLeaves() {
+        assertEquals(
+            "bad_request",
+            (CallApi.addPerson("token", "call-1", "  ").exceptionOrNull() as CallFailure).code
+        )
+        assertEquals("bad_request", CallApi.guard("tok", "", true)?.code)
+    }
+
+    @Test
+    fun theAddStandInTakesTheSamePathAsTheNetwork() {
+        CallApi.addOverride = { callId, uid ->
+            if (uid == "uid-9") {
+                Result.success(CallAdded(callId, "أ. أحمد", 3))
+            } else {
+                Result.failure(CallFailure("full", "المكالمة كاملة."))
+            }
+        }
+        assertEquals(3, CallApi.addPerson("token", "call-1", "uid-9").getOrNull()?.participants)
+        assertEquals(
+            "full",
+            (CallApi.addPerson("token", "call-1", "uid-8").exceptionOrNull() as CallFailure).code
+        )
+        var got: CallAdded? = null
+        CallApi.addWithAccount("call-1", "uid-9") { result -> got = result.getOrNull() }
+        assertEquals("call-1", got?.callId)
+        CallApi.addOverride = null
+    }
+
+    @Test
+    fun theJoinStandInTakesTheSamePathAsTheNetwork() {
+        CallApi.joinOverride = { callId ->
+            if (callId == "call-1") {
+                Result.success(null)
+            } else {
+                Result.failure(CallFailure("call_not_active", "المكالمة دي خلصت."))
+            }
+        }
+        assertTrue("a member joins a live call", CallApi.joinWithTurn("token", "call-1").isSuccess)
+        assertEquals(
+            "call_not_active",
+            (CallApi.joinWithTurn("token", "call-2").exceptionOrNull() as CallFailure).code
+        )
+        var seen = false
+        CallApi.joinWithAccount("call-1") { result -> seen = result.isSuccess }
+        assertTrue("joining with the account goes through the same stand-in", seen)
+        CallApi.joinOverride = null
+    }
+
+    @Test
+    fun joiningGoesThroughTheSameChecksAsEveryOtherCallRoute() {
+        assertEquals("no_token", CallApi.guard("", "call-1", true)?.code)
+        assertEquals("bad_request", CallApi.guard("tok", " ", true)?.code)
+        assertNull("nothing in the way when everything is there", CallApi.guard("tok", "call-1", true))
     }
 
     @Test

@@ -2,6 +2,8 @@ package com.maat.legal
 
 import com.maat.legal.calls.CallDoc
 import com.maat.legal.calls.CallDocs
+import com.maat.legal.calls.CallMember
+import com.maat.legal.calls.LegDoc
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -11,23 +13,34 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * اللي التطبيق بيكتبه في مستند المكالمة: الرفض بثلاث حقول بالظبط زي ما القواعد بتسمح، والقراءة
- * بتمشي على مستند ناقص من غير ما تقع.
+ * اللي التطبيق بيكتبه في مستند المكالمة والـleg: الرفض والقفل بحقولهم اللي القواعد بتسمح بيها، وحقل
+ * العضو اللي بيقول إنه خرج، والـleg اللي بيتقرا ويتكتب للزوج بس، والقراءة بتمشي على مستند ناقص من
+ * غير ما تقع.
  *
- * What the app writes into the call document: a decline with exactly the three fields the rules
- * allow, and a read that walks a half-written document without falling over.
+ * What the app writes into the call document and the leg: a decline and an end with the fields the
+ * rules allow, the member field saying the person left, the leg read and written for that pair alone,
+ * and a read that walks a half-written document without falling over.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class CallDocsTest {
 
     @Test
-    fun theDeclineIsTheThreeFieldsTheRulesAllow() {
+    fun theDeclineCarriesItsOwnFieldsAndSaysTheDeclinerLeft() {
         val fields = CallDocs.declineFields("callee-1")
-        assertEquals(setOf("status", "endedBy", "endedAt"), fields.keys)
+        assertEquals(setOf("status", "endedBy", "endedAt", "m_callee-1"), fields.keys)
         assertEquals(CallDoc.DECLINED, fields["status"])
         assertEquals("callee-1", fields["endedBy"])
         assertTrue("the time is the server's", fields.containsKey("endedAt"))
+        // الرفض معناه إن اللي رفض خرج، والقواعد بترفض رفض من غير الخروج ده.
+        // A decline means the decliner left, and the rules refuse a decline without that exit.
+        val member = fields["m_callee-1"] as Map<*, *>
+        assertEquals(CallMember.LEFT, member["state"])
+        assertEquals(
+            "only the state and the heartbeat: the name and the role belong to the Worker",
+            setOf("state", "lastSeen"),
+            member.keys
+        )
     }
 
     @Test
@@ -53,11 +66,82 @@ class CallDocsTest {
     }
 
     @Test
-    fun theEndIsTheSameThreeFieldsWithTheEndedStatus() {
+    fun theEndIsTheSameFieldsWithTheEndedStatus() {
         val fields = CallDocs.endFields("caller-1")
-        assertEquals(setOf("status", "endedBy", "endedAt"), fields.keys)
+        assertEquals(setOf("status", "endedBy", "endedAt", "m_caller-1"), fields.keys)
         assertEquals(CallDoc.ENDED, fields["status"])
         assertEquals("caller-1", fields["endedBy"])
+        assertEquals(CallMember.LEFT, (fields["m_caller-1"] as Map<*, *>)["state"])
+    }
+
+    @Test
+    fun aMemberWriteIsTheStateAndTheHeartbeatAndNothingElse() {
+        val fields = CallDocs.memberFields("me-1", CallMember.JOINED)
+        assertEquals(setOf("m_me-1"), fields.keys)
+        val member = fields["m_me-1"] as Map<*, *>
+        assertEquals(CallMember.JOINED, member["state"])
+        assertEquals("the heartbeat is the server's time", setOf("state", "lastSeen"), member.keys)
+    }
+
+    @Test
+    fun theTwoSidesOfAPairNameTheirLegTheSameWay() {
+        assertEquals("a_b", CallDocs.legId("a", "b"))
+        assertEquals("the same leg whichever side computes it", CallDocs.legId("b", "a"), CallDocs.legId("a", "b"))
+        assertEquals("call-1/legs/a_b", CallDocs.legPath("call-1", CallDocs.legId("a", "b")))
+    }
+
+    @Test
+    fun theLegOfferAndAnswerKeepToTheFieldsTheRulesAccept() {
+        val uids = listOf("a", "b")
+        assertEquals(setOf("uids", "offer", "createdAt", "updatedAt"), CallDocs.legOfferFields(uids, "v=0").keys)
+        assertEquals(
+            "the offer write never touches the answer, so a second offer does not clear it",
+            false,
+            CallDocs.legOfferFields(uids, "v=0").containsKey("answer")
+        )
+        assertEquals(setOf("uids", "answer", "createdAt", "updatedAt"), CallDocs.legAnswerFields(uids, "v=0").keys)
+        assertEquals(uids, CallDocs.legOfferFields(uids, "v=0")["uids"])
+    }
+
+    @Test
+    fun aLegCandidateCarriesTheIdOfWhoeverWroteIt() {
+        val fields = CallDocs.legCandidateFields(listOf("a", "b"), "b", listOf("c1", "c2"))
+        assertEquals(setOf("uids", "candidates", "createdAt", "updatedAt"), fields.keys)
+        // المرشح بيتخزن ومعاه معرّف اللي كتبه، والطرف التاني هو اللي بيقراه.
+        // The candidate is stored with its writer's id, and the other side is what reads it.
+        val leg = LegDoc(uids = listOf("a", "b"), candidates = listOf("b|c1", "a|c2"))
+        assertEquals(listOf("c2"), leg.candidatesFrom("b"))
+        assertEquals(listOf("c1"), leg.candidatesFrom("a"))
+        assertEquals("nobody reads their own candidates", emptyList<String>(), leg.candidatesFrom("c"))
+    }
+
+    @Test
+    fun aLegIsWatchedOnItsOwnPathOrNotAtAll() {
+        var seenCall: String? = null
+        var seenPair: String? = null
+        CallDocs.legWatchOverride = { callId, pairId, _ ->
+            seenCall = callId
+            seenPair = pairId
+        }
+        try {
+            assertNull("no call, no listener", CallDocs.watchLeg("", "a_b") { })
+            assertNull("no pair, no listener", CallDocs.watchLeg("call-1", "") { })
+            CallDocs.watchLeg("call-1", "a_b") { }
+            assertEquals("call-1", seenCall)
+            assertEquals("a_b", seenPair)
+        } finally {
+            CallDocs.legWatchOverride = null
+        }
+    }
+
+    @Test
+    fun aLegThatArrivesHalfWrittenReadsWithoutFallingOver() {
+        val leg = LegDoc.from(mapOf("uids" to listOf("a", "b"), "offer" to "v=0", "candidates" to listOf("a|x", 5)))
+        assertEquals(listOf("a", "b"), leg.uids)
+        assertEquals("v=0", leg.offer)
+        assertEquals("", leg.answer)
+        assertEquals("a value that is not text is skipped", listOf("a|x"), leg.candidates)
+        assertEquals("an empty leg is empty, not broken", LegDoc(), LegDoc.from(mapOf()))
     }
 
     @Test
