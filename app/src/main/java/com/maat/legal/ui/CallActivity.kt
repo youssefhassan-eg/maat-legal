@@ -84,6 +84,15 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
     /** اللي هيتعمل لما المستخدم يرد على نافذة المايك. / What happens once the microphone window is answered. */
     private var afterMic: (() -> Unit)? = null
 
+    /**
+     * الشاشة اختفت من غير ما المكالمة تتقفل: الرجوع. المكالمة بتكمل في [CallRuntime]، والرجوع ليها
+     * من إشعار المكالمة الشغالة.
+     *
+     * The screen went away without ending the call: the back action. The call carries on in
+     * [CallRuntime], and the way back to it is the live call's notification.
+     */
+    private var hidden = false
+
     private val mainHandler = Handler(Looper.getMainLooper())
 
     /** بداية المكالمة بالساعة، والعدّاد اللي بيحدّث المدة كل ثانية. / When the call started, and the second counter. */
@@ -139,6 +148,18 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
         actions = Actions()
         setScreenContent { CallScreen(uiState, actions) }
         CallNotifications.cancel(this)
+        // الرجوع بيخبّي الشاشة بس ومابيقفلش المكالمة: الإنهاء من زرار «اقفل المكالمة» أو من زرار
+        // الإشعار، والرجوع للمكالمة من إشعار المكالمة الشغالة.
+        // Back hides the screen only and does not end the call: ending is the "end the call" button or
+        // the notification's button, and the way back to the call is the live call's notification.
+        onBackPressedDispatcher.addCallback(
+            this,
+            object : androidx.activity.OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    hideScreen()
+                }
+            }
+        )
 
         invite = if (outgoing) outgoingInvite(intent) else inviteFrom(intent)
         callId = invite?.callId
@@ -222,13 +243,34 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
         // The screen closes and the call carries on: only the screen detaches. When the screen itself is
         // finishing (the person closed it or removed the app from the recents list) the call is also
         // ended in the document, so the other side is not left inside a call that is over.
-        if (isFinishing) {
+        if (isFinishing && !hidden) {
             stopVoice(true)
         } else {
             runtime?.detach(this)
         }
         CallNotifications.cancel(this)
         super.onDestroy()
+    }
+
+    /**
+     * الشاشة بتختفي والمكالمة بتكمل. مكالمة جاية لسه بترن مالهاش «مكالمة» تتخبّى، فالرجوع عليها
+     * بيرفضها زي زرار الرفض بالظبط. ولو المكالمة خلصت أصلًا الشاشة بتقفل عادي.
+     *
+     * The screen hides and the call carries on. An incoming call that is still ringing has no started
+     * call to hide, so back on it declines it exactly like the decline button. When the call is
+     * already over the screen just closes.
+     */
+    private fun hideScreen() {
+        if (uiState.state == CallState.RINGING && !outgoing) {
+            decline()
+            return
+        }
+        if (CallTransitions.isFinished(uiState.state)) {
+            finish()
+            return
+        }
+        hidden = true
+        finish()
     }
 
     /** زرار الإشعار وصل: نفس اللي الزرار بيعمله على الشاشة. / A notification button arrived. */
