@@ -56,6 +56,26 @@ class CallScreenTest {
         org.robolectric.Shadows.shadowOf(context()).grantPermissions(Manifest.permission.RECORD_AUDIO)
     }
 
+    /**
+     * waitForIdle بتقرير: لو الشاشة ما هديتش في ٨ ثواني بيطلع محتوى طابور الخيط الرئيسي ووقت المهمة
+     * الجاية، عشان نعرف إيه اللي شغّال بالظبط بدل التخمين.
+     * waitForIdle with a report: when the screen does not settle in 8 seconds it prints the main
+     * thread's queue and the next task time, so we know exactly what is running instead of guessing.
+     */
+    private fun settle(label: String) {
+        androidx.test.espresso.IdlingPolicies.setMasterPolicyTimeout(8, java.util.concurrent.TimeUnit.SECONDS)
+        try {
+            compose.waitForIdle()
+        } catch (e: Throwable) {
+            val queue = StringBuilder()
+            android.os.Looper.getMainLooper().dump({ line -> queue.append(line).append(" | ") }, "q:")
+            val next = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).nextScheduledTaskTime
+            throw AssertionError("not idle at " + label + "; next task in " + next + "; main queue: " + queue, e)
+        } finally {
+            androidx.test.espresso.IdlingPolicies.setMasterPolicyTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
+        }
+    }
+
     @After
     fun voiceTearDown() {
         CallActivity.voiceFactory = null
@@ -349,7 +369,7 @@ class CallScreenTest {
             // The other side declined: the caller hears who, and the screen stays with a close button.
             feed?.invoke(CallDoc(CallDoc.DECLINED, "caller-me", "callee-1", "أ. أحمد", "يوسف", "callee-1"))
             org.robolectric.shadows.ShadowLooper.idleMainLooper()
-            compose.waitForIdle()
+            settle("line 352")
 
             assertEquals(a.getString(R.string.call_declined_by, "يوسف"), textOf("call_status"))
             assertTrue("the caller can close after the decline", exists("call_close"))
@@ -495,7 +515,7 @@ class CallScreenTest {
             val a = answered()
             engine.listener!!.onFailed("ice_failed")
             org.robolectric.shadows.ShadowLooper.idleMainLooper()
-            compose.waitForIdle()
+            settle("line 498")
 
             assertEquals(CallState.FAILED, a.uiState.state)
             assertEquals(a.getString(R.string.call_audio_failed, "ice_failed"), textOf("call_status"))
@@ -549,7 +569,7 @@ class CallScreenTest {
         assertEquals(a.getString(R.string.call_speaker_on) + ". " + a.getString(R.string.call_speaker_on_hint), said("call_speaker"))
 
         a.actions.onToggleMute()
-        compose.waitForIdle()
+        settle("line 552")
         assertTrue("the engine was muted", engine.mutedState)
         assertEquals("the name now says what unmuting does",
             a.getString(R.string.call_unmute) + ". " + a.getString(R.string.call_unmute_hint), said("call_mute"))
