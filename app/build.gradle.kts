@@ -29,7 +29,7 @@ android {
         // versionCode is an internal build number that goes up by one each time; the GitHub tag (vNN) equals
         // it, and the app tells whether there is an update from it. versionName is the name people see:
         // 1.0, then 1.1, then 1.2.
-        versionCode = 35
+        versionCode = 36
         versionName = "1.0"
 
         // إيميلات مالكي التطبيق (مفصولة بفواصل) بتيجي من متغيّر في المستودع، عشان حساباتهم تبان
