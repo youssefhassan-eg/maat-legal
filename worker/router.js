@@ -1,20 +1,23 @@
 /**
- * راوتر رقيق فوق المساعد المنشور: المسارات التلاتة بتاعة المكالمات بتروح لدوال في `calls.js`، وأي
- * مسار تاني بيروح للمساعد نفسه (`maat-assistant.worker.js`) زي ما هو بالحرف — نفس الملف المنشور،
- * متغيّرش فيه حرف.
+ * راوتر رقيق فوق المساعد المنشور: مسارات المكالمات بتروح لدوال في `calls.js`، وأي مسار تاني بيروح
+ * للمساعد نفسه (`maat-assistant.worker.js`) زي ما هو بالحرف — نفس الملف المنشور، متغيّرش فيه حرف.
  *
- * A thin router over the published assistant: the three call paths go to the handlers in `calls.js`,
- * and every other path goes to the assistant itself (`maat-assistant.worker.js`) word for word — the
- * same published file, not one character changed.
+ * A thin router over the published assistant: the call paths go to the handlers in `calls.js`, and
+ * every other path goes to the assistant itself (`maat-assistant.worker.js`) word for word — the same
+ * published file, not one character changed.
  */
 import assistant, { CertsUnavailable, verifyIdToken } from "./maat-assistant.worker.js";
-import { handleCallAnswer, handleCallStart, handleTurn } from "./calls.js";
+import { handleCallAdd, handleCallAnswer, handleCallJoin, handleCallStart, handleTurn } from "./calls.js";
 import { ConfigError, fail } from "./errors.js";
 
 /** المسارات الجديدة، وكل واحد لازم POST. / The new paths, each of them POST only. */
 const ROUTES = new Map([
   ["/call/start", handleCallStart],
   ["/call/answer", handleCallAnswer],
+  // مكالمة جماعية: التالت بينضم، وعضو بيضيف واحد.
+  // Group calls: the third person joins, and a member adds somebody.
+  ["/call/join", handleCallJoin],
+  ["/call/add", handleCallAdd],
   ["/turn", handleTurn]
 ]);
 

@@ -12,8 +12,8 @@ without one character of the assistant's logic changing. This folder is the depl
 | ملف | إيه هو | مين بيعدل فيه |
 |---|---|---|
 | `maat-assistant.worker.js` | الكود المنشور للمساعد، منسوخ بالحرف: ٤٥١٣٢ بايت، ١٠٥٨ سطر، بصمة `8e41feb2…bfe3bd0`. فيه `/health` و`/v1/answer` بس. | **محدش.** صاحبه بيعدّله في مصدره وينشره، وبعدها بيتنسخ هنا تاني. اختبار `test/vendored.test.mjs` بيفشل لو اتغيّر بايت. |
-| `router.js` | الراوتر: `/call/start` و`/call/answer` و`/turn` بيروحوا لـ`calls.js`، وأي مسار تاني بيروح للمساعد زي ما هو. ده `main` في `wrangler.toml`. | هنا. |
-| `calls.js` | المسارات التلاتة: الصلاحية، والمكالمة الشغالة، ومستند `calls/{id}`، وإرسال FCM. | هنا. |
+| `router.js` | الراوتر: `/call/start` و`/call/answer` و`/call/join` و`/call/add` و`/turn` بيروحوا لـ`calls.js`، وأي مسار تاني بيروح للمساعد زي ما هو. ده `main` في `wrangler.toml`. | هنا. |
+| `calls.js` | المسارات الخمسة: الصلاحية، والمكالمة الشغالة، ومستند `calls/{id}` وحقل كل عضو `m_<uid>`، وإرسال FCM. | هنا. |
 | `google.js` | توكن حساب الخدمة بـWebCrypto، وFirestore REST، وFCM v1 — من غير مكتبات. | هنا. |
 | `turn.js` | توكن TURN قصير العمر: Turnix الأساسي، وبعده Metered Open Relay، وبعده كلاودفلير، وSTUN لوحده لو مفيش أي مفتاح أو لو الحد الشهري خلص. | هنا. |
 | `errors.js` | شكل الخطأ `{error:{code, message_ar}}` والرسايل العربية. | هنا. |
@@ -59,7 +59,32 @@ own token check. Errors are always `{error:{code, message_ar}}` and the app show
 |---|---|---|---|
 | `/call/start` | `{calleeUid}` | `{callId, calleeName, turn:{urls, username, credential, ttl}}` | 400، 401، 403، 404 (`callee_not_found` / `callee_unreachable`)، 409، 429، 500، 502 |
 | `/call/answer` | `{callId}` | `{turn:{…}}` | 400، 401، 403، 404 (`call_not_found`)، 409 (`call_not_ringing`)، 500، 502 |
+| `/call/join` | `{callId}` | `{turn:{…}}` | 400، 401، 403، 404 (`call_not_found`)، 409 (`call_not_active`)، 429، 500، 502 |
+| `/call/add` | `{callId, uid}` | `{callId, calleeName, participants, group}` | 400، 401، 403، 404 (`call_not_found` / `callee_not_found` / `callee_unreachable`)، 409 (`conflict` / `full` / `already_in` / `call_not_active`)، 429، 500، 502 |
 | `/turn` | `{callId}` | `{turn:{…}}` | 401، 403، 429، 500، 502 |
+
+- `/call/answer` هو اسم المسار القديم لمكالمة الاتنين، ولسه شغال زي ما هو لحد ما التطبيق يتحول
+  لـ`/call/join` في المراحل اللي بعدها. `/call/join` بيقبل أي عضو في `participants` (مش المستقبل
+  بس)، وأول واحد ينضم على مكالمة بترن هو اللي بيحوّلها لـaccepted.
+- `/call/answer` is the old name for the two-person call and still works exactly as it did, until the
+  app moves to `/call/join` in the later stages. `/call/join` accepts any member in `participants`,
+  not only the callee, and the first one to join a ringing call is what turns it accepted.
+- السقف ٣ أعضاء (`MAX_PARTICIPANTS`)، و`/call/add` بيرجع `full` بعد كده. الصلاحية في `/call/add` هي
+  نفس صلاحية `/call/start` بالحرف: اللي بيضيف معلم معتمد، أو الاتنين أصحاب.
+- The cap is three members (`MAX_PARTICIPANTS`) and `/call/add` answers `full` beyond that. Permission
+  in `/call/add` is the same as `/call/start` word for word: the adder is an approved teacher, or the
+  two are friends.
+- كل عضو ليه حقل `m_<uid>` على مستند المكالمة: `{state, name, role, lastSeen}`، و`state` واحدة من
+  `ringing` و`joined` و`left`. التطبيق بيكتب `state` و`lastSeen` بس (نبضة كل ٢٥ ثانية)، والـWorker
+  بيكتب الاسم والدور. اللي ما بيتكلمش ٩٠ ثانية بيتعامل كإنه خرج.
+- Every member has an `m_<uid>` field on the call document: `{state, name, role, lastSeen}`, where
+  `state` is one of `ringing`, `joined`, `left`. The app writes `state` and `lastSeen` only (a
+  heartbeat every 25 seconds) and the Worker writes the name and the role. A member silent for 90
+  seconds is treated as having left.
+- رسالة FCM بتاعة `/call/add` هي نفس رسالة المكالمة بزيادة `group: true` و`count` بعدد الناس و
+  `withName` باسم اللي جوه المكالمة غير اللي ضافه.
+- The `/call/add` FCM message is the same call message plus `group: true`, `count` with the number of
+  people, and `withName` with the name of the person in the call other than the one who added them.
 
 - الصلاحية: أصدقاء (`connections/{a}_{b}` بحالة `friends`)، أو المتصل معلم معتمد (`teachers/{email}`)،
   أو المستقبل معلم معتمد.

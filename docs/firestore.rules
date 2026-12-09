@@ -295,27 +295,43 @@ service cloud.firestore {
     }
 
     // المكالمات: الـWorker هو اللي بيعمل مستند المكالمة بحساب الخدمة، وحساب الخدمة بيتخطى القواعد،
-    // فالتطبيق مابيعملش create ولا delete خالص. الطرفين بس بيقروا المستند، والطرفين بس بيبادلوا
-    // إشارات الاتصال (offer/answer/مرشحين ICE) ويقفلوا المكالمة. الحالة accepted بيكتبها الـWorker
-    // بعد ما يتأكد إن اللي رد هو المستقبل، فالتطبيق مابيكتبهاش، وكذلك failed وringing.
+    // فالتطبيق مابيعملش create ولا delete خالص. الأعضاء اللي في participants بس هما اللي بيقروا
+    // المستند. كل عضو بيكتب حقل نفسه `m_<uid>` (دخل، خرج، نبضة)، واللي فاضل لوحده بيقفل المكالمة،
+    // والاتنين في كل زوج بيبادلوا إشارة الاتصال في الleg بتاعهم. الحالة accepted وringing وfailed
+    // بيكتبهم الـWorker بعد ما يتأكد مين اللي بيسأل.
     //
     // Calls: the Worker creates the call document with the service account, which bypasses the
-    // rules, so the app never creates or deletes one. Only the two parties read it, and only they
-    // exchange the connection signals (offer/answer/ICE candidates) and end the call. The accepted
-    // status is written by the Worker after it checks that the answerer is the callee, so the app
-    // never writes it, and neither ringing nor failed.
+    // rules, so the app never creates or deletes one. Only the members in participants read it. Each
+    // member writes its own `m_<uid>` field (in, out, heartbeat), whoever is left alone ends the call,
+    // and the two people in each pair exchange the connection signal on their own leg. The accepted,
+    // ringing and failed statuses are written by the Worker after it checks who is asking.
     match /calls/{callId} {
+      // العضو هو اللي معرّفه في participants، مش «متصل/مستقبل»: التالت بيلاقي نفسه تحت نفس الشرط.
+      // A member is whoever's id is in participants, not "caller/callee": the third person falls under
+      // the same condition.
       function party() {
-        return signedIn() && (request.auth.uid == resource.data.callerUid
-          || request.auth.uid == resource.data.calleeUid);
+        return signedIn() && request.auth.uid in resource.data.get('participants', []);
       }
-      function caller() { return signedIn() && request.auth.uid == resource.data.callerUid; }
-      function callee() { return signedIn() && request.auth.uid == resource.data.calleeUid; }
       // المكالمة الشغالة بس هي اللي بتتكتب. / Only a live call is written.
       function live() { return resource.data.status in ['ringing', 'accepted']; }
       function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
-      // إشارة الاتصال: نص واحد مش طويل، والغياب معناه إن الطرف لسه مابعتش.
-      // A connection signal: one string, not long, and absence means the side has not sent yet.
+      // حقل العضو: العضو بيكتب state و lastSeen بس، والاسم والدور اللي كتبهم الـWorker ما بيتلمسوش،
+      // ومحدش بيقدر يكتب حقل عضو تاني لأنه مش بيقدر يسمّي غير حقل نفسه.
+      // A member field: the member writes state and lastSeen only, the name and role the Worker wrote
+      // are never touched, and nobody can write another member's field because the only name it can
+      // write is its own.
+      function myField() { return 'm_' + request.auth.uid; }
+      function myFieldOnly() { return changed().hasOnly([myField()]); }
+      function myFieldOk() {
+        let after = request.resource.data.get(myField(), {});
+        let before = resource.data.get(myField(), {});
+        return after.keys().hasOnly(['state', 'lastSeen', 'name', 'role'])
+          && after.get('state', '') in ['joined', 'left']
+          && after.get('name', '') == before.get('name', '')
+          && after.get('role', '') == before.get('role', '');
+      }
+      // إشارة الاتصال على مستند المكالمة: قديمة، وبتتشال لما التطبيق يتحول للـlegs.
+      // Connection signal on the call document: old, and removed once the app moves to the legs.
       function signal() {
         return request.resource.data.get('offer', '') is string
           && request.resource.data.get('answer', '') is string
@@ -341,29 +357,89 @@ service cloud.firestore {
       allow list: if false;
       allow create, delete: if false;
 
-      // ١) المستقبل بيرفض وهو بترن، والرفض بيتكتب باسمه.
-      // 1) The callee declines while it rings, and the decline is written under its own id.
-      allow update: if callee() && resource.data.status == 'ringing'
+      // ١) العضو بيعلّم نفسه: دخل، أو خرج، أو نبضة كل ٢٥ ثانية. الحقل بتاعه هو بس.
+      // 1) A member marks itself: joined, or left, or a heartbeat every 25 seconds. Its own field only.
+      allow update: if party() && live()
+        && myFieldOnly()
+        && myFieldOk();
+
+      // ٢) اللي فاضل لوحده بيقفل المكالمة، وبيكتب خروجه في نفس الكتابة.
+      // 2) Whoever is left alone ends the call, and writes its own exit in the same write.
+      allow update: if party() && live()
+        && changed().hasOnly(['status', 'endedBy', 'endedAt', myField()])
+        && request.resource.data.status == 'ended'
+        && request.resource.data.get('endedBy', request.auth.uid) == request.auth.uid
+        && myFieldOk()
+        && request.resource.data.get(myField()).get('state', '') == 'left';
+
+      // ٣) اللي بيترن عليه بيرفض وهو بترن، والرفض بيتكتب باسمه.
+      // 3) The person being rung declines while it rings, and the decline is written under its id.
+      allow update: if party() && resource.data.status == 'ringing'
+        && changed().hasOnly(['status', 'endedBy', 'endedAt', myField()])
+        && request.resource.data.status == 'declined'
+        && request.resource.data.get('endedBy', request.auth.uid) == request.auth.uid
+        && myFieldOk()
+        && request.resource.data.get(myField()).get('state', '') == 'left';
+
+      // ٤) لحد ٧) فروع مكالمة الاتنين القديمة على مستند المكالمة: الرفض، والقفل، وإشارة الاتصال
+      // والمرشحين. سايبينها مؤقتًا لحد ما التطبيق يتحول للـlegs ويكتب m_<uid> في المراحل اللي بعدها،
+      // عشان نشر القواعد ما يكسرش النسخة اللي مع الدكتور. بتتشال في آخر مرحلة.
+      // 4) to 7) The old two-person branches on the call document: the decline, the end, and the
+      // connection signal with the candidates. They stay for now, until the app moves to the legs and
+      // writes m_<uid> in the later stages, so deploying the rules cannot break the build the doctor
+      // has. They are removed in the last stage.
+      allow update: if signedIn() && request.auth.uid == resource.data.get('calleeUid', '')
+        && resource.data.status == 'ringing'
         && changed().hasOnly(['status', 'endedBy', 'endedAt'])
         && request.resource.data.status == 'declined'
         && request.resource.data.get('endedBy', request.auth.uid) == request.auth.uid;
-
-      // ٢) أي طرف بيقفل مكالمة شغالة. / 2) Either party ends a live call.
-      allow update: if party() && live()
+      allow update: if signedIn() && live()
+        && (request.auth.uid == resource.data.get('callerUid', '')
+          || request.auth.uid == resource.data.get('calleeUid', ''))
         && changed().hasOnly(['status', 'endedBy', 'endedAt'])
         && request.resource.data.status == 'ended'
         && request.resource.data.get('endedBy', request.auth.uid) == request.auth.uid;
-
-      // ٣) المتصل بيحط عرضه ومرشحيه، والمستقبل بيحط رده ومرشحيه، ومحدش بيلمس حقل التاني.
-      // 3) The caller writes its offer and its candidates, the callee its answer and its candidates,
-      //    and neither touches the other's field.
-      allow update: if caller() && live() && signal() && candidates()
+      allow update: if signedIn() && request.auth.uid == resource.data.get('callerUid', '') && live()
+        && signal() && candidates()
         && changed().hasOnly(['offer', 'callerCandidates', 'updatedAt']);
-      // المستقبل مابيكتبش حاجة وهو بترن: رده ومرشحيه بعد ما الـWorker يكتب accepted.
-      // The callee writes nothing while it rings: its answer and candidates come after the Worker
-      // writes accepted.
-      allow update: if callee() && resource.data.status == 'accepted' && signal() && candidates()
+      allow update: if signedIn() && request.auth.uid == resource.data.get('calleeUid', '')
+        && resource.data.status == 'accepted' && signal() && candidates()
         && changed().hasOnly(['answer', 'calleeCandidates', 'updatedAt']);
+
+      // الleg: مستند لكل زوج، والاتنين اللي في الزوج بس هما اللي بيقروه ويكتبوه.
+      // A leg: one document per pair, and only the two people in the pair read and write it.
+      match /legs/{pairId} {
+        function callData() {
+          return get(/databases/$(database)/documents/calls/$(callId)).data;
+        }
+        function inCall() {
+          return signedIn() && request.auth.uid in callData().get('participants', []);
+        }
+        // شكل الleg: المعرّفين معرّفين، والعرض والرد نص واحد مش طويل، والمرشحين محدودين.
+        // The leg's shape: its two ids, an offer and an answer that are one string and not long, and a
+        // capped candidate list.
+        function shape() {
+          return request.resource.data.keys().hasOnly(['uids', 'offer', 'answer', 'candidates', 'createdAt', 'updatedAt'])
+            && request.resource.data.get('uids', []).size() == 2
+            && request.auth.uid in request.resource.data.get('uids', [])
+            && request.resource.data.get('offer', '') is string
+            && request.resource.data.get('answer', '') is string
+            && request.resource.data.get('offer', '').size() <= 8192
+            && request.resource.data.get('answer', '').size() <= 8192
+            && request.resource.data.get('candidates', []).size() <= 128;
+        }
+        allow read: if inCall() && request.auth.uid in resource.data.get('uids', []);
+        allow list: if false;
+        allow create: if inCall() && shape();
+        // التحديث: الزوج زي ما هو، والمرشحين بيزيدوا بس ومابيتشالش.
+        // Update: the pair stays as it is, and candidates are added, never removed.
+        allow update: if inCall()
+          && request.auth.uid in resource.data.get('uids', [])
+          && shape()
+          && request.resource.data.get('uids', []) == resource.data.get('uids', [])
+          && request.resource.data.get('candidates', []).size() >= resource.data.get('candidates', []).size();
+        allow delete: if false;
+      }
     }
 
     // المتابعة: صف واحد لكل متابعة، بيكتبه المتابع بس، وبيتقرا عشان الأعداد تبان.
