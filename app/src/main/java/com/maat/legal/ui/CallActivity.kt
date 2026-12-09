@@ -535,9 +535,9 @@ class CallActivity : BaseActivity() {
     /** كتم المايك أو فكّه، وبيتقال بصوت عالي. / Mutes or unmutes, and says so out loud. */
     internal fun toggleMute() {
         val v = voice ?: return
-        v.setMuted(!v.muted)
-        uiState.muted = v.muted
-        uiState.note = getString(if (v.muted) R.string.call_note_muted else R.string.call_note_unmuted)
+        v.setMuted(!v.micMuted)
+        uiState.muted = v.micMuted
+        uiState.note = getString(if (v.micMuted) R.string.call_note_muted else R.string.call_note_unmuted)
     }
 
     /** السماعة الخارجية أو سماعة الأذن، وبيتقال بصوت عالي. / Loudspeaker or earpiece, said out loud. */

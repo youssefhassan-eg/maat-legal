@@ -18,7 +18,7 @@ class FakeVoiceEngine : VoiceEngine {
     var turn: TurnConfig? = null
     var asCaller: Boolean? = null
     var listener: VoiceEngine.Listener? = null
-    var muted = false
+    var mutedState = false
     val remoteOffers = ArrayList<String>()
     val remoteAnswers = ArrayList<String>()
     val remoteCandidates = ArrayList<SignalCandidate>()
@@ -43,7 +43,7 @@ class FakeVoiceEngine : VoiceEngine {
     }
 
     override fun setMuted(muted: Boolean) {
-        this.muted = muted
+        mutedState = muted
     }
 
     override fun stop() {

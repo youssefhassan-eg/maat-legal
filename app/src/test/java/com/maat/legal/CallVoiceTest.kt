@@ -60,10 +60,12 @@ class CallVoiceTest {
     fun standIn() {
         CallDocs.writeOverride = { id, fields, done ->
             writes.add(id to fields)
-            when {
-                holdWrites -> held = done
-                failWhen(fields) -> done(Result.failure(CallFailure("x", "")))
-                else -> done(Result.success(Unit))
+            if (holdWrites) {
+                held = done
+            } else if (failWhen(fields)) {
+                done(Result.failure(CallFailure("x", "")))
+            } else {
+                done(Result.success(Unit))
             }
         }
     }
@@ -304,10 +306,10 @@ class CallVoiceTest {
         val v = voice(true)
         v.start(relay)
         v.setMuted(true)
-        assertTrue(engine.muted)
-        assertTrue(v.muted)
+        assertTrue(engine.mutedState)
+        assertTrue(v.micMuted)
         v.setMuted(false)
-        assertFalse(engine.muted)
+        assertFalse(engine.mutedState)
         assertEquals("muting never closes the engine", 0, engine.stopCount)
     }
 
