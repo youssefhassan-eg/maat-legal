@@ -1,5 +1,7 @@
 package com.maat.legal.data
 
+import com.maat.legal.util.ThemeManager
+
 /**
  * إعدادات المستخدم كاملة، في مكان واحد.
  * Every setting a user can change, in one place.
@@ -13,9 +15,9 @@ data class UserSettings(
     val university: String = "",
     /** A faculty name from the chosen university, or a general one; empty until picked. */
     val faculty: String = "",
-    /** لون التطبيق: "navy" (أو )الافتراضي "gold". */
-    val themeKey: String = "navy",
-    /** السمة: "dark" (أو )الافتراضية "light". */
+    /** لون التطبيق: "navy" (الافتراضي) أو "gold". */
+    val themeKey: String = THEME_KEY_NAVY,
+    /** السمة: "dark" (الافتراضية) أو "light". */
     val appTheme: String = THEME_DARK,
     /** Index into ThemeManager.fontSteps. */
     val fontStep: Int = 1,
@@ -36,7 +38,18 @@ data class UserSettings(
         const val WEIGHT_NORMAL = "normal"
         const val WEIGHT_BOLD = "bold"
 
+        /**
+         * مفاتيح لون التطبيق، بنفس نصوص [ThemeManager] اللي بيحفظها ويعرضها، عشان النص الخام
+         * "navy" مايتكتبش في مكان تاني ويغيّر معنى القيمة لوحده.
+         *
+         * The app colour keys, carrying the same strings [ThemeManager] stores and shows, so the raw
+         * "navy" is not written anywhere else and cannot drift from what the theme reads.
+         */
+        const val THEME_KEY_NAVY = ThemeManager.COLOUR_NAVY
+        const val THEME_KEY_GOLD = ThemeManager.COLOUR_GOLD
+
         val LANGUAGES = listOf(AR, EN)
+        val THEME_KEYS = listOf(THEME_KEY_NAVY, THEME_KEY_GOLD)
         val APP_THEMES = listOf(THEME_DARK, THEME_LIGHT)
         val FONT_FAMILIES = listOf(FONT_DEFAULT, FONT_AMIRI, FONT_NASKH)
         val FONT_WEIGHTS = listOf(WEIGHT_LIGHT, WEIGHT_NORMAL, WEIGHT_BOLD)

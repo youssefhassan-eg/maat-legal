@@ -1,10 +1,6 @@
 package com.maat.legal.ui
 
-import android.content.ActivityNotFoundException
-import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
-import android.widget.Toast
 import com.maat.legal.BuildConfig
 import com.maat.legal.R
 import com.maat.legal.ui.compose.AboutScreen
@@ -24,10 +20,6 @@ class AboutActivity : BaseActivity() {
 
     /** الرابط بيتفتح في المتصفح، ولو مفيش متصفح بيتقال للمستخدم بوضوح. */
     private fun open(url: String) {
-        try {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-        } catch (e: ActivityNotFoundException) {
-            Toast.makeText(this, R.string.link_failed, Toast.LENGTH_SHORT).show()
-        }
+        ExternalLink.open(this, url)
     }
 }

@@ -13,7 +13,11 @@ import android.content.Context
 object RecordingPublishLog {
     private const val PREFS = "maat_publish_log"
 
-    private fun prefs(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    // applicationContext زي Db.kt وVerifyResend.kt: النسخة دي بتعيش مع العملية، فمفيش حاجة بتتسرب
+    // لو الـContext اللي وصل كان شاشة اتقفلت.
+    // applicationContext as Db.kt and VerifyResend.kt do: this instance lives with the process, so
+    // nothing is leaked when the Context that arrived belonged to a screen that has closed.
+    private fun prefs(c: Context) = c.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     fun isPublished(c: Context, recordingKey: String): Boolean =
         prefs(c).getString(recordingKey, null) != null
