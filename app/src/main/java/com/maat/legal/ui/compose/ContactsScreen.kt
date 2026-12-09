@@ -63,6 +63,8 @@ class ContactsUiState(
     val listedOnLabel: String,
     /** نص زرار المحادثة. / The conversation button label. */
     val messageLabel: String,
+    /** نص زرار المكالمة. / The call button label. */
+    val callLabel: String,
     val listedOffLabel: String,
     val emptyNoSearch: String,
     /** الحساب معلم ولا طالب؛ بيغيّر أدوات كل بطاقة في الدليل. */
@@ -112,6 +114,15 @@ interface ContactsActions {
     fun onListedChange(listed: Boolean)
     /** فتح محادثة مع زميل. / Open a conversation with a classmate. */
     fun onMessage(uid: String)
+
+    /**
+     * مكالمة مع صديق مقبول أو معلم معتمد. الزرار مابيظهرش غير في الكارتين دول، والصلاحية نفسها
+     * الـWorker بيتأكد منها قبل ما يبدأ أي مكالمة.
+     *
+     * A call to an accepted friend or an approved teacher. The button appears in those two cards
+     * only, and the Worker checks the permission itself before any call starts.
+     */
+    fun onCall(uid: String) {}
 
     /** فتح ملف طالب ونتايجه، للمعلم. / Open a student's file and results, for a teacher. */
     fun onOpenFile(uid: String) {}
@@ -244,7 +255,12 @@ fun ContactsScreen(state: ContactsUiState, actions: ContactsActions) {
                     // A tag of its own, apart from the results rows: one tag never appears twice in
                     // the tree.
                     actionTag = "contact_friend_message_$i",
-                    onAction = { actions.onMessage(p.uid) }
+                    onAction = { actions.onMessage(p.uid) },
+                    // الصديق المقبول: المكالمة متاحة، والصلاحية دي الـWorker بيعيد التأكد منها.
+                    // An accepted friend: the call is open, and the Worker checks that again.
+                    callLabel = state.callLabel,
+                    callTag = "contact_friend_call_$i",
+                    onCall = { actions.onCall(p.uid) }
                 )
             }
         }
@@ -290,7 +306,13 @@ fun ContactsScreen(state: ContactsUiState, actions: ContactsActions) {
                 "contact_result_$i",
                 actionLabel = state.messageLabel,
                 actionTag = "contact_message_$i",
-                onAction = { actions.onMessage(p.uid) }
+                onAction = { actions.onMessage(p.uid) },
+                // كارت المعلم: المكالمة متاحة لطالب أو لمعلم تاني، والـWorker بيتأكد إنه معلم معتمد.
+                // A teacher's card: the call is open to a student or another teacher, and the Worker
+                // checks that the account really is an approved teacher.
+                callLabel = state.callLabel,
+                callTag = "contact_call_$i",
+                onCall = { actions.onCall(p.uid) }
             )
         }
 
@@ -309,6 +331,35 @@ fun ContactsScreen(state: ContactsUiState, actions: ContactsActions) {
         }
     }
 }
+/**
+ * زرار صغير جوه كارت شخص: اسمه ووصفه بيقول هو بيعمل إيه ولمين، وطوله ٤٤ نقطة على الأقل.
+ * A small button inside a person's card: its name and a description saying what it does and to whom,
+ * and at least 44dp tall.
+ */
+@Composable
+private fun CardButton(label: String, tag: String, person: String, filled: Boolean, onClick: () -> Unit) {
+    val c = LocalMaatColors.current
+    Box(
+        Modifier
+            .heightIn(min = 44.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(if (filled) c.accent2 else c.card)
+            .border(BorderStroke(1.dp, c.accent2), RoundedCornerShape(12.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label + ": " + person }
+            .testTag(tag)
+            .padding(horizontal = 12.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = label,
+            color = if (filled) c.onAccent2 else c.accent2,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Medium
+        )
+    }
+}
+
 /** عنوان قسم دهبي صغير. / A small gold section title. */
 @Composable
 private fun Section(title: String) {
@@ -331,7 +382,10 @@ private fun PersonCard(
     tag: String,
     actionLabel: String? = null,
     actionTag: String? = null,
-    onAction: (() -> Unit)? = null
+    onAction: (() -> Unit)? = null,
+    callLabel: String? = null,
+    callTag: String? = null,
+    onCall: (() -> Unit)? = null
 ) {
     val c = LocalMaatColors.current
     Column(
@@ -355,19 +409,13 @@ private fun PersonCard(
                     Text(text = p.name, color = c.text, fontSize = 17.sp, fontWeight =FontWeight.Medium)
                     if (p.line.isNotBlank()) Text(text = p.line, color = c.textSecondary, fontSize = 14.sp, lineHeight = 21.sp)
                 }
-                Box(
-                    Modifier
-                        .heightIn(min = 44.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .border(BorderStroke(1.dp, c.accent2), RoundedCornerShape(12.dp))
-                        .clickable(role = Role.Button, onClick = onAction)
-                        .semantics { contentDescription = actionLabel + ": " + p.name }
-                        .testTag(actionTag)
-                        .padding(horizontal = 12.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(text = actionLabel, color = c.accent2, fontSize = 15.sp, fontWeight =FontWeight.Medium)
+                // المكالمة الأول وبعدها المحادثة، والاتنين جوه كارت صاحبه: القارئ بيعرف هو بيكلم مين.
+                // The call first and the conversation after it, both inside their own person's card,
+                // so a reader knows who each one reaches.
+                if (callLabel != null && callTag != null && onCall != null) {
+                    CardButton(callLabel, callTag, p.name, filled = true, onClick = onCall)
                 }
+                CardButton(actionLabel, actionTag, p.name, filled = false, onClick = onAction)
             }
         } else {
             Text(text = p.name, color = c.text, fontSize = 17.sp, fontWeight =FontWeight.Medium)
