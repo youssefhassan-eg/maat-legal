@@ -725,8 +725,8 @@
     <string name="msg_send_failed">تعذر إرسال الرسالة (%1$s)</string>
     <string name="msg_load_failed">تعذر تحميل الرسائل (%1$s)</string>
     <string name="msg_signed_out">سجّل الدخول الأول عشان تشوف رسائلك.</string>
-    <string name="msg_search_hint">ابحث باسم الطالب</string>
-    <string name="msg_search_empty">مفيش طالب بالاسم ده.</string>
+    <string name="msg_search_hint">ابحث بالاسم</string>
+    <string name="msg_search_empty">مفيش حد بالاسم ده.</string>
     <string name="msg_call">مكالمة صوتية</string>
     <string name="msg_call_hint">مكالمة صوتية مع %1$s. بتفتح شاشة المكالمة.</string>
 
