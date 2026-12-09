@@ -148,7 +148,6 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
             unmuteLabel = getString(R.string.call_unmute),
             unmuteHint = getString(R.string.call_unmute_hint),
             speakerOnLabel = getString(R.string.call_speaker_on),
-            speakerOnHint = getString(R.string.call_speaker_on_hint),
             speakerOffLabel = getString(R.string.call_speaker_off),
             speakerOffHint = getString(R.string.call_speaker_off_hint),
             rejoinLabel = getString(R.string.call_rejoin),
@@ -702,7 +701,6 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
      */
     private fun stopVoice(writeEnd: Boolean) {
         uiState.canRejoin = false
-        uiState.echo = ""
         mainHandler.removeCallbacks(ticker)
         uiState.keepAwake = false
         uiState.duration = ""
@@ -732,11 +730,16 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
         say(getString(if (uiState.muted) R.string.call_note_muted else R.string.call_note_unmuted))
     }
 
-    /** السماعة الخارجية أو سماعة الأذن، وبيتقال بصوت عالي. / Loudspeaker or earpiece, said out loud. */
+    /**
+     * السماعة الخارجية أو سماعة الأذن، من غير إعلان: الزرار بيقول الاسم الجديد بنفسه، والإعلان كان
+     * بيتقال مع كل ضغطة فبقى زيادة.
+     *
+     * The loudspeaker or the earpiece, with no announcement: the button says its new name by itself, and
+     * the announcement came with every press, so it was one line too many.
+     */
     internal fun toggleSpeaker() {
         val live = runtime ?: return
         uiState.speakerOn = live.setSpeaker(!uiState.speakerOn)
-        say(getString(if (uiState.speakerOn) R.string.call_note_speaker_on else R.string.call_note_speaker_off))
     }
 
     /**
@@ -751,15 +754,14 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
 
     /**
      * حالة المكالمة الجماعية: العنوان بيبقى «مكالمة جماعية» لما يبقوا تلاتة، والحالة بتقول مين في
-     * المكالمة بأسمائهم، وملاحظة الصدى بتظهر. أول ما ترجع اتنين كل ده بيرجع زي ما كان.
+     * المكالمة بأسمائهم. أول ما ترجع اتنين كل ده بيرجع زي ما كان.
      *
-     * The group call's state: the title becomes "a group call" once they are three, the state names who
-     * is in the call, and the echo note shows. The moment it is two again all of that goes back.
+     * The group call's state: the title becomes "a group call" once they are three and the state names
+     * who is in the call. The moment it is two again all of that goes back.
      */
     private fun refreshGroup() {
         val live = runtime
         val group = live?.isGroup == true
-        uiState.echo = if (group) getString(R.string.call_echo_note) else ""
         // اللي بيتضاف بيفضل عنوانه «مكالمة جماعية جاية» لحد ما المستند يقول عدد الناس، عشان العنوان
         // ما يترجعش لورا في أول لحظة.
         // Whoever is added keeps the "incoming group call" title until the document says how many are
@@ -845,8 +847,8 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
     override fun onVoiceFailed(code: String) = audioFailed(code)
 
     /**
-     * واحد تاني دخل المكالمة: بيتقال باسمه، وملاحظة الصدى بتظهر لو المكالمة بقت تلاتة.
-     * Somebody else came into the call: said by name, and the echo note shows once the call is three.
+     * واحد تاني دخل المكالمة: بيتقال باسمه.
+     * Somebody else came into the call: said by name.
      */
     override fun onPeerJoined(name: String) {
         if (isFinishing || isDestroyed) return
