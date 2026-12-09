@@ -179,6 +179,15 @@
             android:exported="false"
             android:foregroundServiceType="microphone" />
 
+        <!-- خدمة المكالمة: بتخلّي المكالمة تكمل والشاشة مقفولة أو التطبيق في الخلفية، ونوعها مايك
+             عشان أندرويد مايقطعش الصوت على تطبيق مش في المقدمة. -->
+        <!-- The call service: keeps the call up with the screen off or the app in the background, typed
+             microphone so Android does not cut the audio of an app that is not in front. -->
+        <service
+            android:name=".calls.CallService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+
         <service
             android:name=".update.UpdateMessagingService"
             android:exported="false">
