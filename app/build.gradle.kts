@@ -281,6 +281,10 @@ dependencies {
     implementation("com.google.android.gms:play-services-auth:21.3.0")
     implementation("com.google.firebase:firebase-firestore-ktx")
     implementation("com.google.firebase:firebase-messaging-ktx")
+
+    // صوت المكالمة (WebRTC): النسخة اللي بتتصان من Stream بدل مكتبة جوجل المتوقفة، من Maven Central.
+    // Call audio (WebRTC): the maintained Stream build instead of Google's retired library, from Maven Central.
+    implementation("io.getstream:stream-webrtc-android:1.3.10")
     // App Check: التوكن بيتبعت مع كل نداء للخدمة، وقيمته بتجيله من البناء مش من الكود.
     // App Check: the token rides with every service call, and its value comes from the build, not the code.
     implementation("com.google.firebase:firebase-appcheck")
