@@ -93,14 +93,14 @@ data class LegDoc(
 ) {
     /** مرشحين الطرف التاني بس، بالترتيب. / The other side's candidates only, in order. */
     fun candidatesFrom(uid: String): List<String> {
-        val prefix = uid + SEPARATOR
-        // الطرف التاني هو اللي بيتسلّم، مش اللي كتبهم: كل مدخل معاه معرّف كاتبه، واللي بناديه
-        // بيتشال. قبل كده كان الفلتر مقلوب، فالـleg كان بيرجّع مرشحين صاحبه ويغذّي بيهم محركه هو.
-        // The other side is handed over, not the writer: every entry carries its writer's id, and
-        // the caller's own entries are dropped. The filter used to be inverted, so a leg handed the
-        // caller their own candidates and fed them back into their own engine.
+        // اللي بيقرا لازم يكون طرف في الleg، وبياخد بس اللي كتبهم الطرف التاني. اللي مش من
+        // المكالمة ما يقراش حاجة، وصاحب المرشح ما يقراش بتاعه.
+        // Only a side of this leg reads, and it reads only what the other side wrote: somebody
+        // outside the call reads nothing, and nobody reads their own candidates.
+        if (uids.none { it == uid }) return emptyList()
+        val peers = uids.filter { it != uid }
         return candidates
-            .filter { it.contains(SEPARATOR) && !it.startsWith(prefix) }
+            .filter { entry -> peers.any { entry.startsWith(it + SEPARATOR) } }
             .map { it.substringAfter(SEPARATOR) }
     }
 
