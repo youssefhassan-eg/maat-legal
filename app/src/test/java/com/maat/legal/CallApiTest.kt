@@ -2,6 +2,7 @@ package com.maat.legal
 
 import com.maat.legal.calls.CallApi
 import com.maat.legal.calls.CallFailure
+import com.maat.legal.calls.CallStart
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -71,6 +72,52 @@ class CallApiTest {
         val failure = CallApi.parseError(403, """{"error":{"message_ar":"مش مسموح."}}""")
         assertEquals("http_403", failure.code)
         assertEquals("مش مسموح.", failure.messageAr)
+    }
+
+    @Test
+    fun theStartBodyCarriesTheCalleeAndNothingElse() {
+        val body = JSONObject(CallApi.startBody("uid-9"))
+        assertEquals("uid-9", body.getString("calleeUid"))
+        assertEquals(1, body.length())
+    }
+
+    @Test
+    fun theStartReplyGivesTheCallIdAndTheName() {
+        val started = CallApi.parseStart("""{"callId":"call-7","calleeName":"يوسف","turn":{"username":"u"}}""")
+        assertEquals("call-7", started?.callId)
+        assertEquals("يوسف", started?.calleeName)
+    }
+
+    @Test
+    fun aStartReplyWithNoCallIdIsNotACall() {
+        assertNull("no id, no call", CallApi.parseStart("""{"calleeName":"يوسف"}"""))
+        assertNull("not json at all", CallApi.parseStart("<html>502</html>"))
+    }
+
+    @Test
+    fun theStartStandInTakesTheSamePathAsTheNetwork() {
+        CallApi.startOverride = { uid ->
+            if (uid == "uid-9") {
+                Result.success(CallStart("call-7", "يوسف"))
+            } else {
+                Result.failure(CallFailure("forbidden", "مش مسموح بالمكالمة دي."))
+            }
+        }
+        assertEquals("call-7", CallApi.start("token", "uid-9").getOrNull()?.callId)
+        assertEquals(
+            "forbidden",
+            (CallApi.start("token", "uid-8").exceptionOrNull() as CallFailure).code
+        )
+        CallApi.startOverride = null
+    }
+
+    @Test
+    fun startingWithTheAccountGoesThroughTheSameStandIn() {
+        CallApi.startOverride = { Result.success(CallStart("call-7", "يوسف")) }
+        var got: CallStart? = null
+        CallApi.startWithAccount("uid-9") { result -> got = result.getOrNull() }
+        assertEquals("call-7", got?.callId)
+        CallApi.startOverride = null
     }
 
     @Test
