@@ -1031,6 +1031,9 @@
     <string name="about_rulings_h">Sources of the rulings</string>
     <string name="rulings_source_line">Rulings source: the Memory and Knowledge Center for Studies website.</string>
     <string name="rulings_source_line_2">Source of Supreme Constitutional Court rulings: the official website of the Supreme Constitutional Court.</string>
+    <string name="rulings_scc_url">https://www.sccourt.gov.eg/</string>
+    <string name="rulings_scc_desc">Open the official website of the Supreme Constitutional Court in the browser</string>
+    <string name="rulings_scc_desc_female">Open the official website of the Supreme Constitutional Court in the browser</string>
     <string name="rulings_site_url">https://mksegypt.org</string>
     <string name="rulings_site_desc">Open the Memory and Knowledge Center for Studies website in the browser</string>
     <string name="rulings_site_desc_female">Open the Memory and Knowledge Center for Studies website in the browser</string>

@@ -135,6 +135,9 @@
     <string name="about_rulings_h">مصادر الأحكام</string>
     <string name="rulings_source_line">مصدر الأحكام: موقع مركز الذاكرة والمعرفة للدراسات.</string>
     <string name="rulings_source_line_2">مصدر أحكام المحكمة الدستورية العليا: الموقع الرسمي للمحكمة الدستورية العليا.</string>
+    <string name="rulings_scc_url">https://www.sccourt.gov.eg/</string>
+    <string name="rulings_scc_desc">افتح الموقع الرسمي للمحكمة الدستورية العليا في المتصفح</string>
+    <string name="rulings_scc_desc_female">افتحي الموقع الرسمي للمحكمة الدستورية العليا في المتصفح</string>
     <string name="rulings_site_url">https://mksegypt.org</string>
     <string name="rulings_site_desc">افتح موقع مركز الذاكرة والمعرفة للدراسات في المتصفح</string>
     <string name="rulings_site_desc_female">افتحي موقع مركز الذاكرة والمعرفة للدراسات في المتصفح</string>

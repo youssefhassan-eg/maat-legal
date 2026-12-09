@@ -56,6 +56,7 @@ class AboutScreenTest {
         // The exact rulings-source line and its link, both read as text.
         rule.onNodeWithText(rule.activity.getString(R.string.rulings_source_line)).assertExists()
         rule.onNodeWithText(rule.activity.getString(R.string.rulings_source_line_2)).assertExists()
+        rule.onNodeWithText(rule.activity.getString(R.string.rulings_scc_url)).assertExists()
         rule.onNodeWithText(rule.activity.getString(R.string.rulings_site_url)).assertExists()
     }
 }
