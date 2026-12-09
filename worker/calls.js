@@ -130,6 +130,21 @@ function idFrom(body, key) {
  * POST /call/start — {calleeUid} → {callId, calleeName, turn}.
  * الأخطاء: 401 مش داخل، 403 ممنوع، 404 المستقبل مش موجود أو مش متاح، 409 مشغول، 429 كتير، 502 سيرفر.
  */
+/**
+ * عنوان العميل من كلاودفلير، وTurnix بيختار بيه أقرب region. بيرجع فراغ لو مش موجود، والطلب بيمشي
+ * من غيره.
+ *
+ * The client's address as Cloudflare gives it, which Turnix uses to pick the nearest region. Returns
+ * an empty string when it is not there, and the request goes without it.
+ */
+function clientIp(request) {
+  try {
+    return (request.headers.get("cf-connecting-ip") || "").trim();
+  } catch (error) {
+    return "";
+  }
+}
+
 export async function handleCallStart(request, env, claims) {
   const callerUid = claims.sub;
   const body = await readBody(request);
@@ -154,8 +169,10 @@ export async function handleCallStart(request, env, claims) {
   const token = await deviceToken(env, calleeUid, callee);
   if (!token) return fail("callee_unreachable", 404);
 
-  const turn = await turnCredentials(env, CALL_TURN_TTL);
+  // رقم المكالمة بيتعمل قبل التوكن عشان يتبعت لـTurnix كـroom.
+  // The call id is made before the token so it can go to Turnix as the room.
   const callId = crypto.randomUUID();
+  const turn = await turnCredentials(env, CALL_TURN_TTL, { clientIp: clientIp(request), room: callId });
   const now = Date.now();
   await firestoreCreate(env, "calls", callId, {
     callId,
@@ -205,7 +222,7 @@ export async function handleCallAnswer(request, env, claims) {
   if (fields.calleeUid !== uid) return fail("forbidden", 403);
   if (fields.status !== "ringing") return fail("call_not_ringing", 409);
 
-  const turn = await turnCredentials(env, CALL_TURN_TTL);
+  const turn = await turnCredentials(env, CALL_TURN_TTL, { clientIp: clientIp(request), room: callId });
   const now = Date.now();
   await firestorePatch(env, `calls/${callId}`, {
     status: "accepted",
@@ -232,5 +249,5 @@ export async function handleTurn(request, env, claims) {
   if (!partOfCall || !ACTIVE.includes(fields.status)) return fail("forbidden", 403);
   if (!(await callQuota(env, uid))) return fail("rate_limited", 429);
 
-  return json({ turn: await turnCredentials(env, CALL_TURN_TTL) });
+  return json({ turn: await turnCredentials(env, CALL_TURN_TTL, { clientIp: clientIp(request), room: callId }) });
 }
