@@ -25,6 +25,9 @@ object SettingsStore {
     private const val K_FONT_FAMILY = "font_family"
     private const val K_FONT_WEIGHT = "font_weight"
     private const val K_LISTED = "listed_in_directory"
+    private const val K_CALL_RINGTONE = "call_ringtone_uri"
+    private const val K_CALL_RINGTONE_NAME = "call_ringtone_name"
+    private const val K_CALL_VIBRATE = "call_vibrate"
 
     private fun prefs(c: Context) = c.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -57,6 +60,30 @@ object SettingsStore {
     /** بيسجل اختيار الطالب للظهور في الدليل. / Records the student's choice about the directory. */
     fun setListedInDirectory(c: Context, listed: Boolean) {
         prefs(c).edit().putBoolean(K_LISTED, listed).apply()
+    }
+
+    /**
+     * رنة المكالمات اللي اختارها الطالب من التليفون. فاضي معناه رنة التطبيق نفسها.
+     * The call ringtone the student picked from the phone. Empty means the app's own ring.
+     */
+    fun callRingtone(c: Context): String = prefs(c).getString(K_CALL_RINGTONE, "") ?: ""
+
+    /** اسم الرنة المختارة زي ما التليفون قاله، عشان الشاشة تعرضه من غير ما تسأل تاني. */
+    /** The chosen ring's name as the phone gave it, so the screen can show it without asking again. */
+    fun callRingtoneName(c: Context): String = prefs(c).getString(K_CALL_RINGTONE_NAME, "") ?: ""
+
+    /** بيسجّل الرنة المختارة واسمها. / Records the chosen ring and its name. */
+    fun setCallRingtone(c: Context, uri: String, name: String) {
+        prefs(c).edit().putString(K_CALL_RINGTONE, uri).putString(K_CALL_RINGTONE_NAME, name).apply()
+    }
+
+    /** الفايبرشن مع المكالمة الجاية: شغال افتراضيًا، والطالب هو اللي بيقفله. */
+    /** Vibration with the incoming call: on by default, and the student turns it off. */
+    fun callVibrate(c: Context): Boolean = prefs(c).getBoolean(K_CALL_VIBRATE, true)
+
+    /** بيسجّل اختيار الطالب للفايبرشن. / Records the student's vibration choice. */
+    fun setCallVibrate(c: Context, on: Boolean) {
+        prefs(c).edit().putBoolean(K_CALL_VIBRATE, on).apply()
     }
 
     /** المستخدم الجديد بيبدأ من الافتراضي: كحلي، عربي، حجم متوسط. */

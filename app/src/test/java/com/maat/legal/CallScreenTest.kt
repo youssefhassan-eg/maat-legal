@@ -724,6 +724,25 @@ class CallScreenTest {
         }
     }
 
+    @Test
+    fun theCounterStopsWhenTheScreenClosesAndTheCallGoesOn() {
+        val a = answered()
+        engine.listener!!.onConnected()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        compose.waitForIdle()
+        val before = a.uiState.duration
+        assertTrue("the counter is running", before.isNotBlank())
+        // الشاشة بتتقفل والمكالمة شغالة: المؤقّت بيمشي معاها، مش يفضل يصحّي المعالج كل ثانية.
+        // The screen closes while the call goes on: the counter goes with it instead of waking the
+        // processor every second.
+        screens.last().pause().stop().destroy()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+            .idleFor(java.time.Duration.ofSeconds(5))
+        assertEquals("the call is still on", CallState.ACCEPTED, a.uiState.state)
+        assertEquals("the counter stopped with the screen", before, a.uiState.duration)
+    }
+
     // متعطّل مؤقتًا: التست بيعلّق في waitForIdle بعد حدث بيغيّر حالة الشاشة، وبيرمي
     // AppNotIdleException بعد ٦٠ ثانية. أولوية الليلة إن بناء الصوت يوصل، ونرجع للتلاتة بعد كده.
     // Disabled for now: the test hangs in waitForIdle after an event that changes the screen

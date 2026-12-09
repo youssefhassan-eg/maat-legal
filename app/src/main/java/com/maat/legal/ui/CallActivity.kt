@@ -248,6 +248,14 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
     }
 
     override fun onDestroy() {
+        // الشاشة بتتقفل: المؤقّت والسطر المعروض بيتشالوا معاها. المكالمة نفسها بتكمل في
+        // CallRuntime، والشاشة اللي بترجع بتحسب المدة من acceptedAt بتاع المكالمة، فمفيش حاجة بتضيع
+        // ومفيش مؤقّت بيفضل يصحّي المعالج كل ثانية بعد ما الشاشة اختفت.
+        // The screen is closing: the counter and the note go with it. The call itself carries on in
+        // CallRuntime, and a screen that comes back computes the length from the call's acceptedAt,
+        // so nothing is lost and no timer keeps waking the processor after the screen is gone.
+        mainHandler.removeCallbacks(ticker)
+        mainHandler.removeCallbacks(clearNote)
         // الشاشة بتقفل والمكالمة بتفضل شغالة: الشاشة بس اللي بتتشال. لو الشاشة هي اللي بتخلص
         // (المستخدم قفلها أو شال التطبيق من قائمة التطبيقات) المكالمة بتتقفل في المستند كمان، فالطرف
         // التاني مايفضلش في مكالمة معلّقة.

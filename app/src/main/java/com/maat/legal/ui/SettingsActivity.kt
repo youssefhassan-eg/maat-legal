@@ -1,6 +1,11 @@
 package com.maat.legal.ui
 
+import android.content.Intent
+import android.media.RingtoneManager
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -44,7 +49,9 @@ class SettingsActivity : BaseActivity(), SettingsActions {
             savedMessage = "",
             updateStatus = "",
             updateInstallLabel = null,
-            leaveText = ""
+            leaveText = "",
+            ringtoneName = "",
+            vibrateText = ""
         )
     )
     private var pendingAnnounce: String? = null
@@ -79,7 +86,11 @@ class SettingsActivity : BaseActivity(), SettingsActions {
             savedMessage = "",
             updateStatus = getString(R.string.update_current, BuildConfig.VERSION_CODE.toArabicDigits()),
             updateInstallLabel = null,
-            leaveText = leaveText()
+            leaveText = leaveText(),
+            ringtoneName = com.maat.legal.calls.CallRingtones.label(this),
+            vibrateText = getString(
+                if (com.maat.legal.data.SettingsStore.callVibrate(this)) R.string.settings_on else R.string.settings_off
+            )
         )
 
         // الشاشة على مضيف كومبوز واحد: الخلفية والشريط والمحتوى في تركيب واحد.
@@ -123,6 +134,61 @@ class SettingsActivity : BaseActivity(), SettingsActions {
     override fun onLeaveToggle() {
         SessionGuard.setGoesHome(this, !SessionGuard.goesHome(this))
         state.leaveText = leaveText()
+    }
+
+    /**
+     * اختيار رنة المكالمات من التليفون: بنفتح شاشة الرنّات بتاعة أندرويد نفسها، واللي يختاره
+     * الطالب بيتخزن على الجهاز وبيترن بيه المكالمة الجاية.
+     *
+     * Picking the call ringtone from the phone: Android's own ringtone screen opens, and whatever the
+     * student picks is stored on the device and rings the next call.
+     */
+    override fun onPickRingtone() {
+        val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
+            putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_RINGTONE)
+            putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, false)
+            putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+            val current = com.maat.legal.data.SettingsStore.callRingtone(this@SettingsActivity)
+            if (current.isNotBlank()) putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Uri.parse(current))
+        }
+        try {
+            pickRingtone.launch(intent)
+        } catch (e: Throwable) {
+            // مفيش شاشة رنّات على الجهاز ده: بنقولها بالكلام بدل ما الشاشة تفضل زي ما هي من غير سبب.
+            // No ringtone screen on this device: it is said out loud instead of doing nothing.
+            state.savedMessage = getString(R.string.settings_call_ringtone_no_picker)
+        }
+    }
+
+    /** اللي رجع من شاشة الرنّات: بنحفظ الرنة واسمها، والـnull معناه رجوع لرنة التطبيق. */
+    /** What came back from the ringtone screen: the ring and its name; null means the app's own ring. */
+    private val pickRingtone = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode != RESULT_OK) return@registerForActivityResult
+        val data = result.data ?: return@registerForActivityResult
+        val picked = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            data.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri::class.java)
+        } else {
+            @Suppress("DEPRECATION")
+            data.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+        }
+        if (picked == null) {
+            com.maat.legal.calls.CallRingtones.set(this, "", "")
+        } else {
+            val name = try {
+                RingtoneManager.getRingtone(this, picked)?.getTitle(this)
+            } catch (e: Throwable) {
+                null
+            } ?: getString(R.string.settings_call_ringtone_picked)
+            com.maat.legal.calls.CallRingtones.set(this, picked.toString(), name)
+        }
+        state.ringtoneName = com.maat.legal.calls.CallRingtones.label(this)
+    }
+
+    /** مفتاح الفايبرشن: بيتقلب وبيتخزن، والمكالمة الجاية بتحترمه. / The vibration switch: flipped, stored, and the next call obeys it. */
+    override fun onToggleCallVibrate() {
+        val on = !com.maat.legal.data.SettingsStore.callVibrate(this)
+        com.maat.legal.data.SettingsStore.setCallVibrate(this, on)
+        state.vibrateText = getString(if (on) R.string.settings_on else R.string.settings_off)
     }
 
     override fun onCheckUpdate() = UpdateCenter.check()

@@ -3,11 +3,9 @@ package com.maat.legal.calls
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.MediaPlayer
-import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.view.accessibility.AccessibilityManager
-import com.maat.legal.R
 
 /**
  * رنة المكالمة الجاية: `maat_ring` بتتلف من لحظة وصول الإشعار لحد ما حد يرد أو يرفض أو تخلص مدة
@@ -59,6 +57,7 @@ object IncomingRing {
         val recorder = hook
         if (recorder != null) {
             recorder(true)
+            CallRingtones.startVibration(context)
             handler.removeCallbacks(timeUp)
             handler.postDelayed(timeUp, RING_MAX_MS)
             return
@@ -71,11 +70,15 @@ object IncomingRing {
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build()
             )
-            sound.setDataSource(context, Uri.parse("android.resource://" + context.packageName + "/" + R.raw.maat_ring))
+            // الرنة اللي الطالب اختارها، ولو الملف اتشال من التليفون بعد الاختيار بترجع لرنة التطبيق.
+            // The ring the student chose, and if that file left the phone after the choice it falls
+            // back to the app's own ring.
+            sound.setDataSource(context, CallRingtones.uri(context))
             sound.isLooping = true
             sound.prepare()
             sound.start()
             player = sound
+            CallRingtones.startVibration(context)
         } catch (e: Throwable) {
             player = null
         }
@@ -92,6 +95,9 @@ object IncomingRing {
         run++
         started = false
         handler.removeCallbacksAndMessages(null)
+        // الهزّ بيمشي مع الرنة: وقفت الرنة، وقف الهزّ.
+        // The shake goes with the ring: the ring stops, the shake stops.
+        CallRingtones.stopVibration()
         val playing = player
         player = null
         val recorder = hook
