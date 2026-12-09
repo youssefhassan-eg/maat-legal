@@ -67,6 +67,14 @@ object CallDocs {
         "endedAt" to FieldValue.serverTimestamp()
     )
 
+    /** الحقول اللي القفل بيكتبها: نفس التلاتة اللي القواعد بتسمح بيها، والحالة ended. */
+    /** The fields a hang-up writes: the same three the rules allow, with the status ended. */
+    fun endFields(uid: String): Map<String, Any> = mapOf(
+        "status" to CallDoc.ENDED,
+        "endedBy" to uid,
+        "endedAt" to FieldValue.serverTimestamp()
+    )
+
     /**
      * بيرفض المكالمة: بيكتب declined و endedBy و endedAt. بيرجع فشل لو فايرستور مش متاح أو المستند
      * اتغيّر قبله، والشاشة بتقول للمستخدم إن الرفض مابوصلش.
@@ -75,12 +83,32 @@ object CallDocs {
      * unavailable or the document changed first, and the screen tells the user the decline did not
      * arrive.
      */
-    fun decline(callId: String, uid: String, done: (Result<Unit>) -> Unit = {}) {
+    fun decline(callId: String, uid: String, done: (Result<Unit>) -> Unit = {}) =
+        write(callId, uid, declineFields(uid), "decline_failed", done)
+
+    /**
+     * بيقفل المكالمة: بيكتب ended و endedBy و endedAt. ده اللي بيخلّي المتصل اللي غيّر رأيه يوقف
+     * رنين المستقبل بدل ما يسيبه يرن لحد ما وقت المكالمة يخلص.
+     *
+     * Ends the call: writes ended, endedBy and endedAt. This is what stops the callee's phone ringing
+     * when the caller changes their mind, instead of ringing until the call's time runs out.
+     */
+    fun end(callId: String, uid: String, done: (Result<Unit>) -> Unit = {}) =
+        write(callId, uid, endFields(uid), "end_failed", done)
+
+    /** الكتابة نفسها: تلات حقول بس، والبديل في الاختبار بياخد نفس الطريق. */
+    /** The write itself: three fields only, and the test stand-in takes the same path. */
+    private fun write(
+        callId: String,
+        uid: String,
+        fields: Map<String, Any>,
+        failureCode: String,
+        done: (Result<Unit>) -> Unit
+    ) {
         if (callId.isBlank() || uid.isBlank()) {
             done(Result.failure(CallFailure("bad_request", "")))
             return
         }
-        val fields = declineFields(uid)
         val standIn = writeOverride
         if (standIn != null) {
             standIn(callId, fields, done)
@@ -91,11 +119,11 @@ object CallDocs {
                 .addOnCompleteListener { task ->
                     done(
                         if (task.isSuccessful) Result.success(Unit)
-                        else Result.failure(CallFailure("decline_failed", ""))
+                        else Result.failure(CallFailure(failureCode, ""))
                     )
                 }
         } catch (e: Throwable) {
-            done(Result.failure(CallFailure("decline_failed", "")))
+            done(Result.failure(CallFailure(failureCode, "")))
         }
     }
 

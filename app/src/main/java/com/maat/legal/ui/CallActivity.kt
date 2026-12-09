@@ -335,10 +335,25 @@ class CallActivity : BaseActivity() {
         )
     }
 
+    /**
+     * القفل: المتصل اللي بيقفل وهو بترن بيقفل المكالمة على السيرفر كمان، وإلا المستقبل يفضل يرن
+     * لحد ما وقت المكالمة يخلص وهو مش عارف إن المتصل غيّر رأيه.
+     *
+     * Close: a caller who closes while it rings ends the call on the server too, or the callee keeps
+     * ringing until the call's time runs out without knowing the caller changed their mind.
+     */
+    internal fun close() {
+        if (outgoing && uiState.state == CallState.RINGING) {
+            val call = invite
+            if (call != null) CallDocs.end(call.callId, currentUid()) { }
+        }
+        finish()
+    }
+
     private inner class Actions : CallActions {
         override fun onAccept() = accept()
         override fun onDecline() = decline()
-        override fun onClose() = finish()
+        override fun onClose() = close()
     }
 
     companion object {
