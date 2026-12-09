@@ -21,7 +21,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
 /** رسايل بتتحفظ في الذاكرة وتتفتح على الشاشة زي ما السحابة بتعمل. / Messages kept in memory and pushed to the screen. */
-class MessageFake(user: SignedInUser?) : FakeBackend(user) {
+open class MessageFake(user: SignedInUser?) : FakeBackend(user) {
     val all = ArrayList<TeacherMessage>()
     val sent = ArrayList<TeacherMessage>()
     private var listener: ((Result<List<TeacherMessage>>) -> Unit)? = null
@@ -62,6 +62,10 @@ class MessagesScreenTest {
         c.getSharedPreferences("maat_account", Context.MODE_PRIVATE).edit().clear()
             .putBoolean("admin_email_" + TEST_ADMIN_EMAIL, true).apply()
         SubmissionService.backend = fake
+        // دليل الطلبة بيتحفظ عشر دقايق، فبيتفرّغ قبل الفحص عشان ما يجيش من فحص تاني.
+        // The students' directory is kept for ten minutes, so it is dropped before the check so it
+        // never arrives from another one.
+        com.maat.legal.lessons.PeopleDirectory.clear()
         // رسالة من الطالبة لصندوق المعلمين، قبل ما الشاشة تفتح.
         // A message from the student to the teachers' inbox, before the screen opens.
         fake.all.add(
@@ -79,6 +83,7 @@ class MessagesScreenTest {
 
     @After fun tearDown() {
         SubmissionService.backend = FirebaseSubmissionBackend()
+        com.maat.legal.lessons.PeopleDirectory.clear()
         ctx.getSharedPreferences("maat_account", Context.MODE_PRIVATE).edit().clear().commit()
     }
 

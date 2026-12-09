@@ -388,6 +388,12 @@ it.name.startsWith("إغلاق")) }
                     ctx.getString(R.string.student_file_lessons_heading)
                 ), activity = a)
             )
+            // زرار الرسالة بيتقري باسم الزرار وباسم الطالب اللي الرسالة بتروح له.
+            // The message button is read with the button's own words and the name of the student the
+            // message reaches.
+            val message = said("student_file_message")
+            assertTrue("اسم زرار الرسالة: $message", message.contains(ctx.getString(R.string.contacts_message)))
+            assertTrue("والرسالة بتروح لمين: $message", message.contains("مريم"))
         } finally {
             com.maat.legal.lessons.SubmissionService.backend = previous
         }
@@ -579,6 +585,12 @@ it.name.startsWith("إغلاق")) }
             assertTrue("نص الرسالة في الفقاعة: $bubble", bubble.contains(body))
             assertTrue("وقت الرسالة في الفقاعة: $bubble", bubble.contains(whenOf(sentAt)))
             assertEquals("عنوان المحادثة اسم اللي كتب", "يوسف", a.uiState.openTitle)
+            // جوه المحادثة زرار مكالمة صوتية، ووصفه بيقول هو بيعمل إيه ومع مين.
+            // Inside the conversation there is a voice call button, and its description says what it
+            // does and who it is with.
+            val call = said("msg_call")
+            assertTrue("زرار المكالمة بيقول إنها مكالمة صوتية: $call", call.contains(ctx.getString(R.string.msg_call)))
+            assertTrue("وبيقول مع مين: $call", call.contains("يوسف"))
         } finally {
             com.maat.legal.lessons.SubmissionService.backend = previous
         }

@@ -693,6 +693,10 @@
     <string name="msg_send_failed">Could not send the message (%1$s)</string>
     <string name="msg_load_failed">Could not load the messages (%1$s)</string>
     <string name="msg_signed_out">Sign in first to see your messages.</string>
+    <string name="msg_search_hint">Search by student name</string>
+    <string name="msg_search_empty">No student with that name.</string>
+    <string name="msg_call">Voice call</string>
+    <string name="msg_call_hint">A voice call with %1$s. Opens the call screen.</string>
 
     <string name="notice_title">Notifications</string>
     <string name="notice_empty">No notifications yet.</string>
@@ -820,6 +824,7 @@
     <string name="dev_contact_subject">Maat: a message from a user</string>
 
     <string name="student_file_title">Student file</string>
+    <string name="student_file_message_hint">Send a message to %1$s. Opens a conversation.</string>
     <string name="student_file_who">Student: %1$s</string>
     <string name="student_file_governorate">Governorate: %1$s</string>
     <string name="student_file_university">University: %1$s</string>

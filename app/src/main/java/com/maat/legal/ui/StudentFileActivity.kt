@@ -43,6 +43,15 @@ class StudentFileActivity : BaseActivity() {
     private val status = mutableStateOf("")
     private val lines = mutableStateOf<List<ReportLine>>(emptyList())
 
+    /**
+     * اسم زرار المحادثة ووصفه زي ما الشاشة بتعرضهم؛ الاختبار بيقراهم عشان يتأكد إن اللي بيتقال
+     * للقارئ الصوتي هو اللي إحنا عايزينه بالظبط.
+     * The conversation button's text and description as the screen shows them; the test reads them to
+     * check that what reaches the screen reader is exactly what is meant.
+     */
+    internal val messageLabel = mutableStateOf("")
+    internal val messageHint = mutableStateOf("")
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // الشاشة على مضيف كومبوز واحد: الخلفية والشريط والمحتوى في تركيب واحد.
@@ -51,7 +60,10 @@ class StudentFileActivity : BaseActivity() {
             StudentFileScreen(
                                     header = header.value,
                                     status = status.value,
-                                    lines = lines.value
+                                    lines = lines.value,
+                                    messageLabel = messageLabel.value,
+                                    messageHint = messageHint.value,
+                                    onMessage = if (messageLabel.value.isBlank()) null else ::openMessage
                                 )
         }
         title = getString(R.string.student_file_title)
@@ -69,6 +81,14 @@ class StudentFileActivity : BaseActivity() {
         header.value = listOf(who, note)
         put("student_file_who", who)
         put("student_file_note", note)
+        // زرار المحادثة: بيظهر لما الطالب معروف بمعرّفه، ووصفه بيقول لمين الرسالة بتروح.
+        // The conversation button: it shows when the student is known by id, and its description says
+        // who the message reaches.
+        val uid = intent.getStringExtra(EXTRA_UID).orEmpty()
+        if (uid.isNotBlank()) {
+            messageLabel.value = getString(R.string.contacts_message)
+            messageHint.value = getString(R.string.student_file_message_hint, name)
+        }
         say(getString(R.string.student_file_loading))
         load()
     }
@@ -181,6 +201,20 @@ class StudentFileActivity : BaseActivity() {
     /** سطر الحالة بيتعلن لوحده لما يتغير. */
     private fun say(s: String) {
         status.value = s
+    }
+
+    /**
+     * محادثة مع الطالب من ملفه: شاشة الرسائل بتفتح على محادثة معاه هو، والرسالة بتروح له مش لصندوق
+     * المعلمين.
+     * A conversation with the student from his file: the messages screen opens on a conversation with
+     * him, and the message goes to him, not to the teachers' inbox.
+     */
+    internal fun openMessage() {
+        val uid = intent.getStringExtra(EXTRA_UID).orEmpty()
+        if (uid.isBlank()) return
+        val email = intent.getStringExtra(EXTRA_EMAIL).orEmpty()
+        val name = intent.getStringExtra(EXTRA_NAME).orEmpty().ifBlank { email }
+        startActivity(MessagesActivity.intentForStudent(this, uid, name, email))
     }
 
     @Suppress("unused")
