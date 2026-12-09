@@ -260,6 +260,10 @@ class ProfileActivity : BaseActivity() {
             AlertDialog.Builder(this@ProfileActivity)
                 .setMessage(getString(R.string.profile_signout_ask, user.email))
                 .setPositiveButton(R.string.profile_signout_yes) { _, _ ->
+                    // الجهاز مايفضلش مسجّل على الحساب اللي خرج، وإلا يتقرع بعد كده من غير صاحبه.
+                    // The phone does not stay registered to the account that left, or it rings later
+                    // for somebody who is no longer signed in.
+                    com.maat.legal.calls.DeviceTokens.forget(this@ProfileActivity)
                     SubmissionService.backend.signOut()
                     startActivity(
                         Intent(this@ProfileActivity, MainActivity::class.java)
