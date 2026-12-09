@@ -30,8 +30,16 @@ import org.robolectric.annotation.Config
  */
 class DirectoryFake(user: SignedInUser?) : MessageFake(user) {
     val people = ArrayList<UserRow>()
-    override fun adminListUsers(done: (Result<List<UserRow>>) -> Unit) { done(Result.success(people.toList())) }
+    /** عدد مرات قراءة الدليل: الفحص بيتأكد إنها صفر لحساب مش معلم. */
+    /** How many times the directory was read: the check makes sure it is zero for a non-teacher. */
+    var userReads = 0
+    var teacherReads = 0
+    override fun adminListUsers(done: (Result<List<UserRow>>) -> Unit) {
+        userReads++
+        done(Result.success(people.toList()))
+    }
     override fun adminListTeacherEmails(done: (Result<Set<String>>) -> Unit) {
+        teacherReads++
         done(Result.success(setOf(TEST_ADMIN_EMAIL, "teacher2@example.com")))
     }
 }

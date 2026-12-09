@@ -265,6 +265,9 @@ class ProfileActivity : BaseActivity() {
                     // for somebody who is no longer signed in.
                     com.maat.legal.calls.DeviceTokens.forget(this@ProfileActivity)
                     SubmissionService.backend.signOut()
+                    // ونفس الحكاية لدليل الأسماء والإيميلات: بيتفرّغ مع الخروج.
+                    // And the same for the directory of names and addresses: dropped on the way out.
+                    com.maat.legal.lessons.PeopleDirectory.clear()
                     startActivity(
                         Intent(this@ProfileActivity, MainActivity::class.java)
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)

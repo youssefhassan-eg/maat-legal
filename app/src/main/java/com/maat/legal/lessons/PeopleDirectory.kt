@@ -31,6 +31,12 @@ object PeopleDirectory {
     fun cached(forUid: String): List<Person>? {
         val list = kept ?: return null
         if (keptFor != forUid) return null
+        // الدليل بيتسلّم للحساب اللي اتقرا له بس: لو اللي مسجّل دخول دلوقتي حد تاني، المحفوظ
+        // بيتجاهل حتى لو لسه في المدة، فحساب تاني على نفس الجهاز ما يشوفش أسماء وإيميلات.
+        // The directory is handed only to the account it was read for: when the person signed in now
+        // is somebody else, the kept copy is ignored even inside the ten minutes, so another account
+        // on the same device never sees the names and addresses.
+        if (SubmissionService.backend.currentUser()?.uid != forUid) return null
         if (System.currentTimeMillis() - keptAt >= TTL_MS) return null
         return list
     }

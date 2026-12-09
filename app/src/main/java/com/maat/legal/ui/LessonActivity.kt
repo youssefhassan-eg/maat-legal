@@ -756,6 +756,10 @@ class LessonActivity : BaseActivity() {
         }
         optionButton(getString(R.string.account_sign_out), getString(R.string.account_sign_out)) {
             backend.signOut()
+            // دليل الأسماء والإيميلات بيتفرّغ مع الخروج، فما يفضلش في الذاكرة لحد ما يدخل حد تاني.
+            // The directory of names and addresses is dropped on the way out, so it does not sit in
+            // memory until somebody else signs in.
+            com.maat.legal.lessons.PeopleDirectory.clear()
             render()
         }.tag = "account_button"
         // The teacher dashboard is offered only to the teacher account; the security rules are what enforce it.

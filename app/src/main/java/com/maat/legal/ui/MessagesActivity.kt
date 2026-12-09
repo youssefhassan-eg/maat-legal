@@ -43,8 +43,8 @@ class MessagesActivity : BaseActivity() {
     private var stop: (() -> Unit)? = null
 
     /**
-     * كل الطلبة للمعلم، من الدليل اللي بيتقرا مرة كل عشر دقايق. فاضي للطالب.
-     * Every student for a teacher, from the directory that is read once every ten minutes. Empty for
+     * كل الحسابات للمعلم، من الدليل اللي بيتقرا مرة كل عشر دقايق. فاضي للطالب.
+     * Every account for a teacher, from the directory that is read once every ten minutes. Empty for
      * a student.
      */
     private var students: List<PeopleDirectory.Person> = emptyList()
@@ -112,8 +112,9 @@ class MessagesActivity : BaseActivity() {
         // A conversation with one named student: the screen opens on it by name, and the message goes
         // to that person, not to the teachers' inbox.
         if (targetUid.isNotBlank()) openNewWith(targetName, targetUid, targetEmail)
-        // قايمة المعلم فيها كل الطلبة، مش المحادثات بس، عشان يبعت لأي حد.
-        // A teacher's list holds every student, not only the conversations, so anyone can be written to.
+        // قايمة المعلم فيها كل الحسابات (طلبة وخريجين)، مش المحادثات بس، عشان يبعت لأي حد.
+        // A teacher's list holds every account, students and graduates, not only the conversations,
+        // so anyone can be written to.
         if (amTeacher) loadStudents(user)
         stop = SubmissionService.backend.watchMyMessages(user, amTeacher) { r ->
             runOnUiThread {
@@ -149,9 +150,9 @@ class MessagesActivity : BaseActivity() {
                 email = other?.fromEmail.orEmpty()
             )
         }
-        // القايمة: كل الطلبة للمعلم. اللي بينه وبينه محادثة بيظهر بآخر كلام فيها ووقته، واللي مفيش
+        // القايمة: كل الحسابات للمعلم. اللي بينه وبينه محادثة بيظهر بآخر كلام فيها ووقته، واللي مفيش
         // بينه وبينه حاجة بيظهر باسمه بس — عشان يبقى يقدر يبعت لأي حد من غير ما يدور عليه.
-        // The list: every student for a teacher. One with a conversation shows its last line and its
+        // The list: every account for a teacher. One with a conversation shows its last line and its
         // time; one without shows just a name, so anyone can be written to without hunting for them.
         val known = threads.map { it.uid }.filter { it.isNotBlank() }.toSet()
         val everyone = if (amTeacher) {
@@ -257,9 +258,9 @@ class MessagesActivity : BaseActivity() {
     }
 
     /**
-     * كل الطلبة: بيتقروا من الدليل مرة كل عشر دقايق، وفشل القراءة مش خطأ في الشاشة — القايمة بتشتغل
+     * كل الحسابات: بيتقروا من الدليل مرة كل عشر دقايق، وفشل القراءة مش خطأ في الشاشة — القايمة بتشتغل
      * بالمحادثات اللي موجودة، والحسابات بتظهر لما القراءة تنجح.
-     * Every student: read from the directory once every ten minutes, and a failed read is not an error
+     * Every account: read from the directory once every ten minutes, and a failed read is not an error
      * on the screen — the list works with the conversations there are, and the accounts appear when the
      * read succeeds.
      */
