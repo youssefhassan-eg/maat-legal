@@ -14,6 +14,11 @@ export const MESSAGES = {
   not_found: "المسار مش موجود.",
   callee_not_found: "مش لاقي حساب الشخص اللي بتحاول تتصل بيه.",
   callee_unreachable: "الشخص ده مش متاح دلوقتي. جرّب تكلمه بعد شوية.",
+  // جهاز الشخص متسجل على مشروع Firebase تاني، فFCM بيرفض المُرسل نفسه. ده مش «مش متاح»، والرسالة
+  // بتقول السبب الحقيقي بدل ما تخمّن.
+  // The person's phone is registered on another Firebase project, so FCM refuses the sender itself.
+  // That is not "unavailable", and the line names the real reason instead of guessing.
+  callee_push_mismatch: "مش قادرين نبعت المكالمة لجهاز الشخص ده: جهازه متسجل على مشروع Firebase تاني. المشكلة مش في الشبكة ولا في الحساب. (callee_push_mismatch)",
   conflict: "فيه مكالمة شغالة بالفعل. اقفلها وجرّب تاني.",
   call_not_found: "المكالمة دي مش موجودة.",
   call_not_ringing: "المكالمة دي مش بترن دلوقتي.",

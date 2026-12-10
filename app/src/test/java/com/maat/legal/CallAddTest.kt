@@ -171,6 +171,21 @@ class CallAddTest {
     }
 
     @Test
+    fun aDeviceOnAnotherFirebaseProjectSaysSoAndIsNotCalledUnreachable() {
+        answer = { Result.failure(CallFailure("callee_push_mismatch", "")) }
+        val a = open()
+        a.actions.onPick("u3")
+        compose.waitForIdle()
+
+        val shown = textOf("call_add_status")
+        assertEquals(a.getString(R.string.call_add_push_mismatch, "أحمد"), shown)
+        assertTrue(
+            "the line must not say the person is unavailable / السطر مابيقولش إنه مش متاح",
+            !shown.contains(a.getString(R.string.call_add_unreachable, "أحمد"))
+        )
+    }
+
+    @Test
     fun anyOtherFailureCarriesItsCode() {
         answer = { Result.failure(CallFailure("forbidden", "")) }
         val a = open()

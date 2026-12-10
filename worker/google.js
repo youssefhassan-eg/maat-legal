@@ -212,6 +212,15 @@ export async function firestoreList(env, path, pageSize = 10) {
   }));
 }
 
+/** مسح مستند برقمه. / Delete one document by its path. */
+export async function firestoreDelete(env, path) {
+  const res = await authorized(env, SCOPE_FIRESTORE, `${documentsUrl(env)}/${path}`, { method: "DELETE" });
+  if (res.ok || res.status === 404) return;
+  const detail = await res.text();
+  console.log(`firestore delete ${path}: HTTP ${res.status} ${detail.slice(0, 200)}`);
+  throw new UpstreamError(`firestore delete: HTTP ${res.status}`);
+}
+
 /** إنشاء مستند برقم معروف. / Create a document with a known id. */
 export async function firestoreCreate(env, collection, docId, fields) {
   const url = `${documentsUrl(env)}/${collection}?documentId=${encodeURIComponent(docId)}`;
@@ -300,6 +309,19 @@ export async function sendDataMessage(env, deviceToken, data) {
   const detail = await res.text();
   console.log(`fcm: HTTP ${res.status} ${detail.slice(0, 200)}`);
   const error = new UpstreamError(`fcm: HTTP ${res.status}`);
-  if (/UNREGISTERED|NOT_FOUND|INVALID_ARGUMENT/i.test(detail)) error.unregistered = true;
+  // تلات حالات مختلفة الشكل، وكل واحدة ليها رد مختلف على الطالب:
+  // SENDER_ID_MISMATCH = التوكن بتاع مشروع تاني، والتوكن الميت = 404 UNREGISTERED، والباقي رفض
+  // عام للتوكن. التلاتة بيسقّطوا المحاولة على التوكن ده، لكن واحد بس منهم (الميت) بيتمسح.
+  // Three different shapes, each answered differently to the caller: SENDER_ID_MISMATCH is a token
+  // from another project, a dead token is 404 UNREGISTERED, and the rest is a general refusal. All
+  // three move on to the next token, but only the dead one is deleted.
+  if (/SENDER_ID_MISMATCH/i.test(detail)) {
+    error.senderMismatch = true;
+  } else if (/UNREGISTERED/i.test(detail)) {
+    error.unregistered = true;
+    error.deadToken = true;
+  } else if (/NOT_FOUND|INVALID_ARGUMENT/i.test(detail)) {
+    error.unregistered = true;
+  }
   throw error;
 }

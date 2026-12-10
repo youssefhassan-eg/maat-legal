@@ -134,6 +134,10 @@ class CallAddActivity : BaseActivity() {
                     "full" -> getString(R.string.call_add_full)
                     "conflict" -> getString(R.string.call_add_busy, name)
                     "callee_unreachable" -> getString(R.string.call_add_unreachable, name)
+                    // جهاز الشخص متسجل على مشروع تاني: ده مش «مش متاح»، وليه سطره اللي بيقول السبب.
+                    // The person's phone is registered on another project: that is not "unreachable",
+                    // and it has its own line naming the reason.
+                    "callee_push_mismatch" -> getString(R.string.call_add_push_mismatch, name)
                     else -> getString(R.string.call_add_failed, name, failure.code)
                 }
             }

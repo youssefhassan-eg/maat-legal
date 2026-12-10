@@ -1244,6 +1244,7 @@
     <string name="call_add_sent">الإضافة اتبعتت، مستنيين الرد.</string>
     <string name="call_add_failed">مقدرتش أضيف %1$s (%2$s)</string>
     <string name="call_add_unreachable">%1$s مش متاح دلوقتي.</string>
+    <string name="call_add_push_mismatch">مش قادرين نبعت الطلب لجهاز %1$s: جهازه متسجل على مشروع Firebase تاني. المشكلة مش في الشبكة ولا في الحساب.</string>
     <string name="call_add_busy">%1$s في مكالمة تانية.</string>
     <string name="call_group_title">مكالمة جماعية</string>
     <string name="call_incoming_group_title">مكالمة جماعية جاية</string>

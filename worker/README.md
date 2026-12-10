@@ -57,10 +57,10 @@ own token check. Errors are always `{error:{code, message_ar}}` and the app show
 
 | المسار | دخل | خرج | أخطاء |
 |---|---|---|---|
-| `/call/start` | `{calleeUid}` | `{callId, calleeName, turn:{urls, username, credential, ttl}}` | 400، 401، 403، 404 (`callee_not_found` / `callee_unreachable`)، 409، 429، 500، 502 |
+| `/call/start` | `{calleeUid}` | `{callId, calleeName, turn:{urls, username, credential, ttl}}` | 400، 401، 403، 404 (`callee_not_found` / `callee_unreachable`)، 409، 429، 500، 502 (`callee_push_mismatch` / `upstream_error`) |
 | `/call/answer` | `{callId}` | `{turn:{…}}` | 400، 401، 403، 404 (`call_not_found`)، 409 (`call_not_ringing`)، 500، 502 |
 | `/call/join` | `{callId}` | `{turn:{…}}` | 400، 401، 403، 404 (`call_not_found`)، 409 (`call_not_active`)، 429، 500، 502 |
-| `/call/add` | `{callId, uid}` | `{callId, calleeName, participants, group}` | 400، 401، 403، 404 (`call_not_found` / `callee_not_found` / `callee_unreachable`)، 409 (`conflict` / `full` / `already_in` / `call_not_active`)، 429، 500، 502 |
+| `/call/add` | `{callId, uid}` | `{callId, calleeName, participants, group}` | 400، 401، 403، 404 (`call_not_found` / `callee_not_found` / `callee_unreachable`)، 409 (`conflict` / `full` / `already_in` / `call_not_active`)، 429، 500، 502 (`callee_push_mismatch` / `upstream_error`) |
 | `/turn` | `{callId}` | `{turn:{…}}` | 401، 403، 429، 500، 502 |
 
 - `/call/answer` هو اسم المسار القديم لمكالمة الاتنين، ولسه شغال زي ما هو لحد ما التطبيق يتحول
@@ -127,7 +127,7 @@ node --test worker/test/*.test.mjs
 TURN (Turnix وMetered وكلاودفلير) بيتحاكوا، والتوكن بيتوقّع بمفتاح RSA بيتولد وقت التشغيل. مفيش أي
 حاجة منهم محتاجة حساب ولا نشر.
 
-48 tests: 27 for the routes, one for the vendored file, four for the router and sixteen for the TURN
+81 tests: 57 for the routes, one for the vendored file, seven for the router and sixteen for the TURN
 credentials. No network: Google and the TURN providers (Turnix, Metered and Cloudflare) are faked, and
 the service-account token is signed with an RSA key generated at run time. None of it needs an account
 or
@@ -138,18 +138,24 @@ a deploy.
 1. **قواعد Firestore**: `docs/firestore.rules` مافيهاش `match /calls/{id}`، فالتطبيق مش هيقدر يقرا
    المكالمة ولا يكتب فيها (الإشارات والـICE) لحد ما القاعدة تتضاف. الـWorker بيكتب بحساب الخدمة
    فبيتخطى القواعد، إنما التطبيق لأ.
-2. **توكن الجهاز**: التطبيق ما بيسجّلش `users/{uid}/devices/{token}` لحد دلوقتي (بيعمل subscribe
-   على topic اسمه `updates` بس). لحد ما ده يتضاف، كل `/call/start` هيرجع `callee_unreachable`، لأن
-   مفيش جهاز يتقرع. الـWorker بيقبل كمان `users/{uid}.fcmToken` كحل أبسط لو ده اللي التطبيق كتبه.
+2. **توكن الجهاز**: التطبيق بيسجّل `users/{uid}/devices/{token}` عند الدخول وكل مرة فايربيز يبدّل
+   التوكن، والـWorker بيقرا منها كل توكنات الحساب ويرن على الأحدث الأول (`updatedAt`)، وبيكمّل على
+   اللي بعده لو FCM رفض الأول، وبيمسح التوكن اللي رجع `UNREGISTERED` (ده توكن من نفس المشروع وميت).
+   لو التوكن بتاع مشروع Firebase تاني، FCM بيرجع `SENDER_ID_MISMATCH` والمسار بيرد
+   `callee_push_mismatch` مش `callee_unreachable`. الـWorker لسه بيقبل `users/{uid}.fcmToken` كحل
+   أبسط، وبيبقى آخر واحد في الترتيب.
 3. **استقبال المكالمة**: التطبيق محتاج `FirebaseMessagingService` بيفهم `{type:"call"}` ويفتح شاشة
    المكالمة — ده شغل التطبيق، مش الـWorker.
 
 1. **Firestore rules**: `docs/firestore.rules` has no `match /calls/{id}`, so the app cannot read the
    call or write into it (signals and ICE) until that rule is added. The Worker writes with the
    service account and bypasses rules; the app does not.
-2. **Device token**: the app does not register `users/{uid}/devices/{token}` yet (it only subscribes
-   to a topic called `updates`). Until it does, every `/call/start` returns `callee_unreachable`,
-   because there is no phone to ring. The Worker also accepts `users/{uid}.fcmToken` as the simpler
-   option if that is what the app writes.
+2. **Device token**: the app registers `users/{uid}/devices/{token}` at sign-in and every time
+   Firebase rotates the token. The Worker reads every token on the account and rings the newest first
+   (`updatedAt`), moves on to the next one when FCM refuses the first, and deletes a token FCM reports
+   as `UNREGISTERED` (a dead token of this same project). A token from another Firebase project comes
+   back as `SENDER_ID_MISMATCH`, and the route answers `callee_push_mismatch`, not
+   `callee_unreachable`. The Worker still accepts `users/{uid}.fcmToken` as the simpler option, and
+   it comes last in that order.
 3. **Answering the call**: the app needs a `FirebaseMessagingService` that understands `{type:"call"}`
    and opens the call screen — app work, not Worker work.
