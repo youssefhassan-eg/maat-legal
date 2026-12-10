@@ -17,9 +17,9 @@ An Egyptian legal reference app for Android. Fully Arabic and right-to-left, bui
 
 ## حالة الإصدار · Release status
 
-**النسخة المنشورة دلوقتي هي v37**. التاج `v37` على كوميت البناء نفسه، و`main` فيه الكود المنشور. من أول إصدار جاي الاسم الظاهر للناس بيبقى 1.0 وبعده 1.1 و1.2، ورقم التاج هو رقم البناء الداخلي.
+**النسخة المنشورة دلوقتي هي v38**. التاج `v38` على كوميت البناء نفسه، و`main` فيه الكود المنشور. من أول إصدار جاي الاسم الظاهر للناس بيبقى 1.0 وبعده 1.1 و1.2، ورقم التاج هو رقم البناء الداخلي.
 
-**The published version is v37.** The `v37` tag sits on the commit that built it, and `main` holds the published code. From the next release the name people see is 1.0, then 1.1 and 1.2, and the tag number is the internal build number.
+**The published version is v38.** The `v38` tag sits on the commit that built it, and `main` holds the published code. From the next release the name people see is 1.0, then 1.1 and 1.2, and the tag number is the internal build number.
 
 المحتوى: ٣٢ قانونًا و٥٦٣٠ مادة في اثني عشر قسمًا، مقيسة من ملفات المحتوى في المستودع.
 
