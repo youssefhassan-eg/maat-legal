@@ -17,6 +17,7 @@ const CALLER = "student-1";
 const FRIEND = "friend-1";
 const TEACHER = "teacher-1";
 const STRANGER = "stranger-1";
+const THIRD = "third-1";
 const PAIR = [CALLER, FRIEND].sort().join("_");
 const FCM = "fcm.googleapis.com";
 
@@ -254,6 +255,121 @@ test("the log says which kind of unreachable it was: a token FCM refused", async
     lines.some((line) => line.includes(`call start: the token for ${FRIEND} is unregistered`)),
     "the log should say the token is dead, got: " + lines.join(" | ")
   );
+});
+
+/** جهازين على نفس الحساب، وأوقاتهم مختلفة: القديم رقمه أبجدي قبل الجديد. */
+/** Two devices on one account with different times: the old one's id sorts before the new one's. */
+function twoDevices(store) {
+  store.set(`users/${FRIEND}/devices/aaa-old-token`, { token: "old-token", platform: "android", updatedAt: 1000 });
+  store.set(`users/${FRIEND}/devices/zzz-new-token`, { token: "new-token", platform: "android", updatedAt: 9000 });
+  store.delete(`users/${FRIEND}/devices/phone`);
+  return store;
+}
+
+const unregistered = {
+  status: 404,
+  body: JSON.stringify({ error: { status: "NOT_FOUND", details: [{ errorCode: "UNREGISTERED" }] } })
+};
+
+test("the newest token is tried first, not the one whose id sorts first", async () => {
+  resetTokenCache();
+  const log = installFetch({ store: twoDevices(seed()) });
+  assert.equal((await start(await makeEnv(), CALLER, FRIEND)).status, 200);
+  assert.equal(fcmMessage(log).token, "new-token");
+});
+
+test("the newest token is dead and the older one works: the call still rings", async () => {
+  resetTokenCache();
+  const store = twoDevices(seed());
+  const log = installFetch({ store, fcmErrors: [unregistered, null] });
+  const res = await start(await makeEnv(), CALLER, FRIEND);
+  assert.equal(res.status, 200);
+  const tokens = log.filter((item) => item.url.includes(FCM)).map((item) => JSON.parse(item.body).message.token);
+  assert.deepEqual(tokens, ["new-token", "old-token"]);
+});
+
+test("a dead token is deleted from devices, and the live one stays", async () => {
+  resetTokenCache();
+  const store = twoDevices(seed());
+  installFetch({ store, fcmErrors: [unregistered, null] });
+  assert.equal((await start(await makeEnv(), CALLER, FRIEND)).status, 200);
+  assert.equal(store.has(`users/${FRIEND}/devices/zzz-new-token`), false);
+  assert.equal(store.has(`users/${FRIEND}/devices/aaa-old-token`), true);
+});
+
+test("a token refused as INVALID_ARGUMENT is not deleted, only an unregistered one", async () => {
+  resetTokenCache();
+  const store = seed();
+  installFetch({
+    store,
+    fcmErrors: [{ status: 400, body: JSON.stringify({ error: { status: "INVALID_ARGUMENT", details: [{ errorCode: "INVALID_ARGUMENT" }] } }) }]
+  });
+  const res = await start(await makeEnv(), CALLER, FRIEND);
+  assert.equal(res.status, 404);
+  assert.equal((await res.json()).error.code, "callee_unreachable");
+  assert.equal(store.has(`users/${FRIEND}/devices/phone`), true);
+});
+
+test("every token dead: 404 callee_unreachable, and the call is marked failed", async () => {
+  resetTokenCache();
+  const store = twoDevices(seed());
+  installFetch({ store, fcmErrors: [unregistered, unregistered] });
+  const res = await start(await makeEnv(), CALLER, FRIEND);
+  assert.equal(res.status, 404);
+  assert.equal((await res.json()).error.code, "callee_unreachable");
+  assert.equal(store.has(`users/${FRIEND}/devices/zzz-new-token`), false);
+  assert.equal(store.has(`users/${FRIEND}/devices/aaa-old-token`), false);
+});
+
+test("a token from another Firebase project: 502 callee_push_mismatch, not callee_unreachable", async () => {
+  resetTokenCache();
+  const store = seed();
+  installFetch({
+    store,
+    fcmErrors: [{
+      status: 403,
+      body: JSON.stringify({ error: { status: "PERMISSION_DENIED", details: [{ errorCode: "SENDER_ID_MISMATCH" }] } })
+    }]
+  });
+  const res = await start(await makeEnv(), CALLER, FRIEND);
+  assert.equal(res.status, 502);
+  const body = await res.json();
+  assert.equal(body.error.code, "callee_push_mismatch");
+  assert.ok(!/مش متاح/.test(body.error.message_ar), "the line must not say the person is unavailable");
+  assert.equal(store.has(`users/${FRIEND}/devices/phone`), true);
+});
+
+test("a sender mismatch on /call/add is its own code too, and the member is taken back out", async () => {
+  resetTokenCache();
+  const store = seed();
+  // التالت صاحب المتصل، وإلا الرفض بييجي من الصلاحية قبل أي محاولة إرسال.
+  // The third person is the caller's friend, or the refusal comes from the permission check before
+  // any push is attempted.
+  store.set(`users/${THIRD}`, { name: "تالت", email: "third@example.com", codeType: "student" });
+  store.set(`users/${THIRD}/devices/phone`, { token: "device-token-third", updatedAt: 5000 });
+  store.set(`connections/${[CALLER, THIRD].sort().join("_")}`, { a: CALLER, b: THIRD, status: "friends" });
+  store.set("calls/group-1", {
+    callId: "group-1",
+    callerUid: CALLER,
+    calleeUid: FRIEND,
+    participants: [CALLER, FRIEND],
+    status: "accepted",
+    [`m_${CALLER}`]: { state: "joined", name: "يوسف", role: "student", lastSeen: Date.now() },
+    [`m_${FRIEND}`]: { state: "joined", name: "صديق", role: "student", lastSeen: Date.now() }
+  });
+  installFetch({
+    store,
+    fcmErrors: [{
+      status: 403,
+      body: JSON.stringify({ error: { status: "PERMISSION_DENIED", details: [{ errorCode: "SENDER_ID_MISMATCH" }] } })
+    }]
+  });
+  const res = await handleCallAdd(request("/call/add", { callId: "group-1", uid: THIRD }), await makeEnv(), claims(CALLER));
+  assert.equal(res.status, 502);
+  assert.equal((await res.json()).error.code, "callee_push_mismatch");
+  const call = store.get("calls/group-1");
+  assert.deepEqual(call.participants, [CALLER, FRIEND]);
+  assert.equal(call[`m_${THIRD}`].state, "left");
 });
 
 test("a token on the account document is used when there is no devices collection", async () => {

@@ -86,6 +86,10 @@ export function installFetch({
   store,
   log = [],
   fcmError = null,
+  // ردود FCM اللي بتفشل، بالترتيب: أول نداء بياخد الأول وهكذا، وبعدهم الرد العادي — عشان الاختبار
+  // يجرّب توكن ميت ورا توكن حيّ. / FCM replies that fail, in order, then the normal reply — so a
+  // test can put a dead token before a live one.
+  fcmErrors = null,
   turnError = null,
   meteredError = null,
   turnixError = null,
@@ -95,6 +99,7 @@ export function installFetch({
   // The Turnix replies that fail, in order: the first call takes the first and so on, then the normal
   // reply.
   const turnixQueue = Array.isArray(turnixError) ? turnixError.slice() : turnixError ? [turnixError] : [];
+  const fcmQueue = Array.isArray(fcmErrors) ? fcmErrors.slice() : fcmErrors ? [fcmErrors] : [];
   globalThis.fetch = async (input, init = {}) => {
     const url = typeof input === "string" ? input : input.url;
     const method = (init.method || "GET").toUpperCase();
@@ -148,7 +153,8 @@ export function installFetch({
       }, 201);
     }
     if (url.startsWith("https://fcm.googleapis.com/v1/projects/")) {
-      if (fcmError) return jsonResponse(fcmError.body, fcmError.status);
+      const queued = fcmQueue.length ? fcmQueue.shift() : fcmError;
+      if (queued) return jsonResponse(queued.body, queued.status);
       return jsonResponse({ name: `projects/${PROJECT}/messages/1` });
     }
     if (url.startsWith(DOCS)) return firestore(url, method, body, store);
@@ -189,6 +195,10 @@ function firestore(url, method, rawBody, store) {
       if (!store.has(path)) return jsonResponse({ error: { status: "NOT_FOUND" } }, 404);
       return jsonResponse({ name: docName(path), fields: encodeFields(store.get(path)) });
     }
+    if (method === "DELETE") {
+      store.delete(path);
+      return jsonResponse({}, 200);
+    }
     if (method === "PATCH") {
       const merged = Object.assign({}, store.get(path) || {}, decodeFields(payload.fields));
       store.set(path, merged);
@@ -197,6 +207,10 @@ function firestore(url, method, rawBody, store) {
     return jsonResponse({ error: { status: "METHOD_NOT_ALLOWED" } }, 405);
   }
 
+  if (method === "DELETE") {
+    store.delete(path);
+    return jsonResponse({}, 200);
+  }
   if (method === "GET") {
     const documents = [];
     for (const [key, doc] of store) {

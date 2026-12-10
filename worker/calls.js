@@ -13,8 +13,8 @@
  */
 import { UpstreamError, fail, json } from "./errors.js";
 import {
-  callsConfigured, firestoreCreate, firestoreGet, firestoreList, firestorePatch, firestoreQuery,
-  sendDataMessage, ts
+  callsConfigured, firestoreCreate, firestoreDelete, firestoreGet, firestoreList, firestorePatch,
+  firestoreQuery, sendDataMessage, ts
 } from "./google.js";
 import { CALL_TURN_TTL, turnCredentials } from "./turn.js";
 
@@ -133,14 +133,74 @@ function lastBeat(fields) {
   return latest;
 }
 
-/** توكن الجهاز: من `users/{uid}/devices`، وإلا من حقل `fcmToken` على المستند. / The device token. */
-async function deviceToken(env, uid, fields) {
+/**
+ * كل توكنات الحساب، الأحدث الأول: `updatedAt` هو اللي بيرتّب، مش رقم المستند. رقم المستند هو التوكن
+ * نفسه، فترتيبه أبجدي — وده كان بيخلي الـWorker يمسك توكن قديم ميت ويسيب اللي جنبه الحيّ. وحقل
+ * `fcmToken` على مستند الحساب بييجي آخر واحد، زي ما كان.
+ *
+ * Every token on the account, newest first: `updatedAt` is what orders them, not the document id.
+ * The document id is the token itself, so its order is alphabetical — which used to leave the Worker
+ * holding an old dead token while a live one sat next to it. The `fcmToken` field on the account
+ * document comes last, as it always did.
+ */
+async function deviceTokens(env, uid, fields) {
   const devices = await firestoreList(env, `users/${uid}/devices`, 5);
+  const rows = [];
   for (const device of devices) {
     const token = device.fields && device.fields.token;
-    if (typeof token === "string" && token.trim()) return token.trim();
+    if (typeof token !== "string" || !token.trim()) continue;
+    const at = device.fields && device.fields.updatedAt;
+    // رقم المستند بيتحفظ مع التوكن: هو اللي بيتمسح لما FCM يقول إن التوكن ميت، والاتنين واحد في
+    // التطبيق (رقم المستند = التوكن)، بس مش شرط في مستند قديم.
+    // The document id is kept beside the token: it is what gets deleted when FCM says the token is
+    // dead. The two are the same in the app (id = token), but not necessarily on an old document.
+    rows.push({ id: device.id, token: token.trim(), at: typeof at === "number" && Number.isFinite(at) ? at : 0 });
   }
-  return fields && typeof fields.fcmToken === "string" ? fields.fcmToken.trim() : "";
+  rows.sort((a, b) => b.at - a.at);
+  const legacy = fields && typeof fields.fcmToken === "string" ? fields.fcmToken.trim() : "";
+  if (legacy && !rows.some((row) => row.token === legacy)) rows.push({ id: legacy, token: legacy, at: 0 });
+  return rows;
+}
+
+/**
+ * بيرن على الأجهزة واحد ورا التاني: أول توكن ينجح بيوقف المحاولة. التوكن اللي FCM قال عليه إنه مش
+ * مسجّل بيتمسح — ده توكن من نفس المشروع وميت، مش توكن مشروع تاني (ده بيرجع SENDER_ID_MISMATCH).
+ * وأي عطل تاني (FCM واقع مثلًا) بيطلع بره، عشان مايتقالش على الجهاز إنه مش متاح.
+ *
+ * Rings the devices one after another: the first token that works stops the attempt. A token FCM
+ * reports as unregistered is deleted — that is a dead token of this same project, not another
+ * project's token (that one comes back as SENDER_ID_MISMATCH). Any other fault (FCM down, say) is
+ * thrown out, so the phone is never reported as unreachable because of it.
+ */
+async function ringEveryDevice(env, uid, devices, data) {
+  let dead = false;
+  let mismatch = false;
+  for (const device of devices) {
+    try {
+      await sendDataMessage(env, device.token, data);
+      return { rang: true, dead, mismatch };
+    } catch (error) {
+      if (error instanceof UpstreamError && error.senderMismatch) {
+        mismatch = true;
+        console.log(`call: FCM refused the sender for ${uid} (SENDER_ID_MISMATCH)`);
+        break;
+      }
+      if (error instanceof UpstreamError && error.unregistered) {
+        dead = true;
+        console.log(`call: a token for ${uid} was refused, trying the next device`);
+        if (error.deadToken) {
+          try {
+            await firestoreDelete(env, `users/${uid}/devices/${device.id}`);
+          } catch (e) {
+            console.log(`call: could not delete a dead token for ${uid}`);
+          }
+        }
+        continue;
+      }
+      throw error;
+    }
+  }
+  return { rang: false, dead, mismatch };
 }
 
 /** الدور اللي بيتقال للمستقبل: معلم، أو نوع الحساب، أو طالب. / The role the callee hears. */
@@ -225,8 +285,8 @@ export async function handleCallStart(request, env, claims) {
 
   if ((await busyCall(env, callerUid)) || (await busyCall(env, calleeUid))) return fail("conflict", 409);
 
-  const token = await deviceToken(env, calleeUid, callee);
-  if (!token) {
+  const devices = await deviceTokens(env, calleeUid, callee);
+  if (!devices.length) {
     // سطر واحد بيفرّق بين الحالتين في السجلات: مفيش توكن مسجّل للحساب، ولا توكن موجود وFCM رفضه.
     // One line that tells the two apart in the logs: no registered token for the account, or a
     // token that exists and FCM refused.
@@ -259,8 +319,9 @@ export async function handleCallStart(request, env, claims) {
     [memberField(calleeUid)]: member(MEMBER_RINGING, callee, calleeRole, now)
   });
 
+  let ring;
   try {
-    await sendDataMessage(env, token, {
+    ring = await ringEveryDevice(env, calleeUid, devices, {
       type: "call",
       callId,
       fromUid: callerUid,
@@ -269,11 +330,23 @@ export async function handleCallStart(request, env, claims) {
     });
   } catch (error) {
     await firestorePatch(env, `calls/${callId}`, { status: "failed" });
-    if (error instanceof UpstreamError && error.unregistered) {
+    throw error;
+  }
+  if (!ring.rang) {
+    await firestorePatch(env, `calls/${callId}`, { status: "failed" });
+    // التوكن بتاع مشروع تاني: مش «الشخص مش متاح»، وله كود ورسالة بيقولوا السبب الحقيقي.
+    // A token from another project: not "the person is unavailable", and it gets its own code and
+    // line that name the real reason.
+    if (ring.mismatch) {
+      console.log(`call start: the token for ${calleeUid} belongs to another Firebase project`);
+      return fail("callee_push_mismatch", 502);
+    }
+    if (ring.dead) {
       console.log(`call start: the token for ${calleeUid} is unregistered`);
       return fail("callee_unreachable", 404);
     }
-    throw error;
+    console.log(`call start: no device rang for ${calleeUid}`);
+    return fail("callee_unreachable", 404);
   }
 
   return json({ callId, calleeName: callee.name || callee.email, turn });
@@ -422,8 +495,8 @@ export async function handleCallAdd(request, env, claims) {
 
   if (await busyCall(env, calleeUid)) return fail("conflict", 409);
 
-  const token = await deviceToken(env, calleeUid, person);
-  if (!token) {
+  const devices = await deviceTokens(env, calleeUid, person);
+  if (!devices.length) {
     console.log(`call add: no device token for ${calleeUid}`);
     return fail("callee_unreachable", 404);
   }
@@ -445,8 +518,9 @@ export async function handleCallAdd(request, env, claims) {
     })
     .find((name) => name) || "";
 
+  let ring;
   try {
-    await sendDataMessage(env, token, {
+    ring = await ringEveryDevice(env, calleeUid, devices, {
       type: "call",
       callId,
       fromUid: adder,
@@ -464,11 +538,23 @@ export async function handleCallAdd(request, env, claims) {
       participants,
       [memberField(calleeUid)]: member(MEMBER_LEFT, person, personRole, Date.now())
     });
-    if (error instanceof UpstreamError && error.unregistered) {
+    throw error;
+  }
+  if (!ring.rang) {
+    await firestorePatch(env, `calls/${callId}`, {
+      participants,
+      [memberField(calleeUid)]: member(MEMBER_LEFT, person, personRole, Date.now())
+    });
+    if (ring.mismatch) {
+      console.log(`call add: the token for ${calleeUid} belongs to another Firebase project`);
+      return fail("callee_push_mismatch", 502);
+    }
+    if (ring.dead) {
       console.log(`call add: the token for ${calleeUid} is unregistered`);
       return fail("callee_unreachable", 404);
     }
-    throw error;
+    console.log(`call add: no device rang for ${calleeUid}`);
+    return fail("callee_unreachable", 404);
   }
 
   return json({
