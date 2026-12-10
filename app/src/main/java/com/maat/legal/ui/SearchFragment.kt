@@ -17,7 +17,6 @@ import com.maat.legal.model.LawDocument
 import com.maat.legal.util.AccessibilityHelper
 import com.maat.legal.util.ArabicTextNormalizer
 import com.maat.legal.util.toArabicDigits
-import java.util.concurrent.Executors
 
 /**
  * Encyclopedia: browse section -> law -> article, or type in the box to search
@@ -30,7 +29,11 @@ class SearchFragment : BaseFragment(), Resettable {
     private val binding get() = _binding!!
     /** The rows the screen is showing. The list is drawn in Compose from this one value. */
     private val rows = androidx.compose.runtime.mutableStateOf<List<Row>>(emptyList())
-    private val io = Executors.newSingleThreadExecutor()
+    // البحث بيمشي على مشغّل التطبيق المشترك، مش على مشغّل خاص بالشاشة: مشغّل جوه شاشة بيفضل
+    // بره الطابور المشترك، وترتيبه مع باقي الشغل على الجهاز بيبقى مش معروف.
+    // The search runs on the app's shared executor instead of a pool of the screen's own: a pool
+    // inside a screen sits outside the shared queue, and its place among the device's work is
+    // unknown.
     private val main = Handler(Looper.getMainLooper())
     private var pending: Runnable? = null
     private var requestId = 0
@@ -129,7 +132,7 @@ class SearchFragment : BaseFragment(), Resettable {
         val ctx = requireContext().applicationContext
         val sec = section
         val lw = law
-        io.execute {
+        com.maat.legal.util.AppExecutors.diskIO.execute {
             val content = com.maat.legal.data.Db.content(ctx)
             val search = com.maat.legal.data.Db.search(ctx)
             val result: () -> Unit = try {
@@ -287,8 +290,4 @@ class SearchFragment : BaseFragment(), Resettable {
         super.onDestroyView()
     }
 
-    override fun onDestroy() {
-        io.shutdown()
-        super.onDestroy()
-    }
 }
