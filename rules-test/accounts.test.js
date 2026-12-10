@@ -127,11 +127,11 @@ test('الأدمن هو اللي بيوقف الحساب، والطالب ممن
 });
 
 test('الطالب بيعدّل بياناته هو، والأدمن بيعدّل بيانات أي حساب', async () => {
-  // ملاحظة للقرار: القواعد الحالية بتسمح لصاحب الحساب بتعديل الجامعة والكلية على نفسه، وبتمنعه من
-  // suspended وبس. الاختبار بيثبّت السلوك الحالي زي ما هو، مش بيحكم عليه.
-  // Note for the decision: today's rules let an account edit its own university and faculty, and
-  // refuse only the suspended flag. This test records the current behaviour, it does not judge it.
-  await assertSucceeds(setDoc(doc(as(STUDENT), 'users', STUDENT.uid), { governorate: 'الجيزة' }, { merge: true }));
+  // قرار ١٠ ديسمبر ٢٠٢٦: مكان الدراسة بقى ليه سجل، فتغييره من غير سطر في السجل مابيمشيش. الاختبار
+  // ده بيثبّت اللي لسه مسموح لصاحب الحساب (الاسم)، واللي لسه مسموح للأدمن.
+  // The 10 Dec 2026 decision: the study place now has a log, so changing it without a log line does
+  // not pass. This test records what the account still may write (the name) and what the admin may.
+  await assertSucceeds(setDoc(doc(as(STUDENT), 'users', STUDENT.uid), { name: 'اسم جديد' }, { merge: true }));
   await assertSucceeds(setDoc(doc(as(ADMIN), 'users', OTHER.uid), { university: 'جامعة القاهرة' }, { merge: true }));
 });
 
