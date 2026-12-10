@@ -28,19 +28,17 @@ class CallDocsTest {
     @Test
     fun theDeclineCarriesItsOwnFieldsAndSaysTheDeclinerLeft() {
         val fields = CallDocs.declineFields("callee-1")
-        assertEquals(setOf("status", "endedBy", "endedAt", "m_callee-1"), fields.keys)
+        assertEquals(setOf("status", "endedBy", "endedAt", "m_callee-1.state", "m_callee-1.lastSeen"), fields.keys)
         assertEquals(CallDoc.DECLINED, fields["status"])
         assertEquals("callee-1", fields["endedBy"])
         assertTrue("the time is the server's", fields.containsKey("endedAt"))
-        // الرفض معناه إن اللي رفض خرج، والقواعد بترفض رفض من غير الخروج ده.
-        // A decline means the decliner left, and the rules refuse a decline without that exit.
-        val member = fields["m_callee-1"] as Map<*, *>
-        assertEquals(CallMember.LEFT, member["state"])
-        assertEquals(
-            "only the state and the heartbeat: the name and the role belong to the Worker",
-            setOf("state", "lastSeen"),
-            member.keys
-        )
+        // الرفض معناه إن اللي رفض خرج، والقواعد بترفض رفض من غير الخروج ده. والخروج بيتكتب بمسار
+        // الحقل نفسه، عشان الاسم والدور اللي الـWorker كتبهم ما يتمسحوش والكتابة تتعرض.
+        // A decline means the decliner left, and the rules refuse a decline without that exit. The
+        // exit is written at the field's own path, so the name and role the Worker wrote are not wiped
+        // and the write is not refused.
+        assertEquals(CallMember.LEFT, fields["m_callee-1.state"])
+        assertTrue("and the heartbeat goes with it", fields.containsKey("m_callee-1.lastSeen"))
     }
 
     @Test
@@ -68,19 +66,23 @@ class CallDocsTest {
     @Test
     fun theEndIsTheSameFieldsWithTheEndedStatus() {
         val fields = CallDocs.endFields("caller-1")
-        assertEquals(setOf("status", "endedBy", "endedAt", "m_caller-1"), fields.keys)
+        assertEquals(setOf("status", "endedBy", "endedAt", "m_caller-1.state", "m_caller-1.lastSeen"), fields.keys)
         assertEquals(CallDoc.ENDED, fields["status"])
         assertEquals("caller-1", fields["endedBy"])
-        assertEquals(CallMember.LEFT, (fields["m_caller-1"] as Map<*, *>)["state"])
+        assertEquals(CallMember.LEFT, fields["m_caller-1.state"])
     }
 
     @Test
     fun aMemberWriteIsTheStateAndTheHeartbeatAndNothingElse() {
+        // مسار الحقل مش خريطة: الكتابة بخريطة بتستبدل حقل العضو كله، فالاسم والدور بيتمسحوا والقواعد
+        // بترفض، والنبضة ما بتوصلش، والصوت بيقطع بعد ٩٠ ثانية.
+        // The field path, not a map: a map write replaces the whole member field, so the name and role
+        // are wiped, the rules refuse it, the heartbeat never lands, and the audio dies after ninety
+        // seconds.
         val fields = CallDocs.memberFields("me-1", CallMember.JOINED)
-        assertEquals(setOf("m_me-1"), fields.keys)
-        val member = fields["m_me-1"] as Map<*, *>
-        assertEquals(CallMember.JOINED, member["state"])
-        assertEquals("the heartbeat is the server's time", setOf("state", "lastSeen"), member.keys)
+        assertEquals(setOf("m_me-1.state", "m_me-1.lastSeen"), fields.keys)
+        assertEquals(CallMember.JOINED, fields["m_me-1.state"])
+        assertTrue("the heartbeat is the server's time", fields.containsKey("m_me-1.lastSeen"))
     }
 
     @Test

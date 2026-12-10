@@ -275,7 +275,7 @@ class CallScreenTest {
             assertEquals("under the account that ended it", "me-1", seenFields?.get("endedBy"))
             assertEquals(
                 "the fields the rules allow and nothing else: the end, and the member saying it left",
-                setOf("status", "endedBy", "endedAt", "m_me-1"),
+                setOf("status", "endedBy", "endedAt", "m_me-1.state", "m_me-1.lastSeen"),
                 seenFields?.keys
             )
             assertTrue("the screen is gone once the call ended", a.isFinishing)
@@ -370,7 +370,7 @@ class CallScreenTest {
             assertEquals("under the account that declined", "me-1", seenFields?.get("endedBy"))
             assertEquals(
                 "the fields the rules allow and nothing else: the decline, and the member saying it left",
-                setOf("status", "endedBy", "endedAt", "m_me-1"),
+                setOf("status", "endedBy", "endedAt", "m_me-1.state", "m_me-1.lastSeen"),
                 seenFields?.keys
             )
             assertEquals(a.getString(R.string.call_status_declined), textOf("call_status"))
@@ -476,7 +476,7 @@ class CallScreenTest {
             assertEquals("under the account that closed it", "caller-me", seenFields?.get("endedBy"))
             assertEquals(
                 "the fields the rules allow and nothing else: the end, and the member saying it left",
-                setOf("status", "endedBy", "endedAt", "m_caller-me"),
+                setOf("status", "endedBy", "endedAt", "m_caller-me.state", "m_caller-me.lastSeen"),
                 seenFields?.keys
             )
             assertTrue("the screen is gone", a.isFinishing)
