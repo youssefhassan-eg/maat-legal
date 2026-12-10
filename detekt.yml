@@ -1,0 +1,85 @@
+# إعداد Detekt للمستودع. الأساس قواعد Detekt الافتراضية، والتعديلات اللي تحت كلها مبرَّرة بالكود اللي عندنا.
+# Detekt configuration for this repository. The base is detekt's default rule set; every change below
+# is justified by the code this repository actually has.
+#
+# القديم كله متسجّل في detekt-baseline.xml، والبوابة بتفشل على الجديد بس.
+# Everything that exists today is recorded in detekt-baseline.xml, so the gate fails on new findings only.
+#
+# التشغيل / Run:
+#   java -jar detekt-cli.jar --build-upon-default-config --config detekt.yml --baseline detekt-baseline.xml --input app/src/main/java
+#
+# `buildUponDefaultConfig` و`parallel` مش إعدادات في الملف، دول أعلام على سطر الأوامر.
+# `buildUponDefaultConfig` and `parallel` are command-line flags, not properties of this file.
+
+config:
+  validation: true
+  warningsAsErrors: false
+
+complexity:
+  LongMethod:
+    # الشاشات هنا دوال Compose طويلة بطبعها؛ الرقم الأعلى شوية أحسن من تعطيل القاعدة.
+    # Compose screens are long functions by nature; a slightly higher number beats disabling the rule.
+    threshold: 120
+  LongParameterList:
+    functionThreshold: 8
+    constructorThreshold: 10
+  TooManyFunctions:
+    thresholdInFiles: 40
+    thresholdInClasses: 25
+  CyclomaticComplexMethod:
+    threshold: 25
+
+style:
+  MaxLineLength:
+    # أطول سطر في الكود ٢٢٣ حرف (عربي وإنجليزي جنب بعض). الحد ده بيغطيهم كلهم، فمافيش سطر بيتقص
+    # من غير فايدة، وأي سطر جديد أطول من ٢٤٠ بيتوقف.
+    # The longest line in the code is 223 characters (Arabic and English side by side). This limit
+    # covers them all, so no line is truncated for nothing, and any new line over 240 stops the gate.
+    maxLineLength: 240
+    excludeCommentStatements: true
+  MagicNumber:
+    # الأرقام هنا أرقام مواد ومواعيد وإصدارات، مش أرقام سحرية.
+    # The numbers here are article numbers, dates and versions, not magic numbers.
+    active: false
+  ReturnCount:
+    max: 6
+  UnusedPrivateMember:
+    allowedNames: "(_|ignored|unused)"
+  WildcardImport:
+    active: true
+
+naming:
+  FunctionNaming:
+    # دوال Compose بتبدأ بحرف كبير، وده اصطلاحها.
+    # Composable functions start with a capital letter; that is their convention.
+    ignoreAnnotated: ['Composable']
+  TopLevelPropertyNaming:
+    constantPattern: '[A-Z][_A-Za-z0-9]*'
+  MatchingDeclarationName:
+    # ملفات فيها أكتر من عنصر واحد مقصودة (شاشة + أجزاءها).
+    # Files that hold more than one declaration are deliberate (a screen and its parts).
+    active: false
+
+potential-bugs:
+  UnsafeCallOnNullableType:
+    active: true
+  LateinitUsage:
+    # الكود بيستخدم lateinit في الاختبارات والشاشات، ومفيش بديل أنضف في كل حالة.
+    # The code uses lateinit in tests and screens, and there is no cleaner alternative everywhere.
+    active: false
+
+exceptions:
+  TooGenericExceptionCaught:
+    # شبكة وملفات وJSON: `catch (e: Throwable)` هنا مقصود عشان التطبيق ما يقعش.
+    # Network, files and JSON: catching Throwable here is deliberate so the app never falls over.
+    active: false
+  SwallowedException:
+    active: false
+
+comments:
+  CommentOverPrivateFunction:
+    active: false
+  UndocumentedPublicClass:
+    active: false
+  UndocumentedPublicFunction:
+    active: false

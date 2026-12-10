@@ -1,0 +1,149 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:AppCheckSetup.kt$AppCheckSetup$m.contains("PERMISSION_DENIED") || m.contains("Missing or insufficient permissions") || m.contains("UNAUTHENTICATED") || m.contains("App Check", true) || m.contains("AppCheck", true)</ID>
+    <ID>ComplexCondition:CallRuntime.kt$CallRuntime.Companion$doc != null &amp;&amp; (doc.status == CallDoc.RINGING || doc.status == CallDoc.ACCEPTED) &amp;&amp; (doc.callerUid == uid || doc.calleeUid == uid)</ID>
+    <ID>ComplexCondition:CallVoice.kt$CallVoice$!gateOpen || inFlight || queued.isEmpty() || stopped || !canWrite</ID>
+    <ID>ComplexCondition:CallVoice.kt$CallVoice$stopped || !started || !legacy || legSeen</ID>
+    <ID>ComplexCondition:SearchFragment.kt$SearchFragment$_binding == null || isHidden || searching || level() == 0</ID>
+    <ID>ComplexCondition:SmartSearch.kt$SmartSearch$refLawIds != null &amp;&amp; ref != null &amp;&amp; d.article.lawId in refLawIds &amp;&amp;d.numberKey == ref.key</ID>
+    <ID>CyclomaticComplexMethod:ArticleSearchStore.kt$ArticleSearchStore$fun searchArticles(query: String?, lawId: String?, limit: Int = 200): List&lt;LawArticle&gt;</ID>
+    <ID>CyclomaticComplexMethod:AudioCodec.kt$AudioCodec$fun decodeToPcm(source: File, target: File, beat: () -&gt; Unit = {}): Pcm?</ID>
+    <ID>CyclomaticComplexMethod:AudioCodec.kt$AudioCodec$fun encodePcm(pcm: File, frames: Long, sampleRate: Int, target: File, beat: () -&gt; Unit ={}): Boolean</ID>
+    <ID>CyclomaticComplexMethod:CallRuntime.kt$CallRuntime$fun onDoc(doc: CallDoc)</ID>
+    <ID>CyclomaticComplexMethod:CallScreen.kt$@Composable fun CallScreen(state: CallUiState, actions: CallActions)</ID>
+    <ID>CyclomaticComplexMethod:Denoise.kt$DenoisePass$fun run(raw: File, attenuationLimitDb: Float, onProgress: (Int) -&gt; Unit, onDone: (File?) -&gt; Unit)</ID>
+    <ID>CyclomaticComplexMethod:RowAdapter.kt$RowAdapter$override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int)</ID>
+    <ID>CyclomaticComplexMethod:SmartSearch.kt$SmartSearch$fun search(query: String, limit: Int = 20): List&lt;Hit&gt;</ID>
+    <ID>CyclomaticComplexMethod:UpdateDownloader.kt$UpdateDownloader$fun download( url: String, dest: File, sha256: String = "", onProgress: (Int) -&gt; Unit, done: (Result&lt;File&gt;) -&gt; Unit )</ID>
+    <ID>EmptyCatchBlock:AccessibilityHelper.kt$AccessibilityHelper${ }</ID>
+    <ID>EmptyCatchBlock:AdminActivity.kt$AdminActivity${ }</ID>
+    <ID>EmptyCatchBlock:AudioCodec.kt$AudioCodec${ }</ID>
+    <ID>EmptyCatchBlock:Autofill.kt$Autofill${ }</ID>
+    <ID>EmptyCatchBlock:CallActivity.kt$CallActivity${ }</ID>
+    <ID>EmptyCatchBlock:CallLog.kt$CallLog${ }</ID>
+    <ID>EmptyCatchBlock:CallNotifications.kt$CallNotifications${ }</ID>
+    <ID>EmptyCatchBlock:CallRinger.kt$CallRinger${ }</ID>
+    <ID>EmptyCatchBlock:CallRinger.kt$CallRinger.&lt;no name provided&gt;${ }</ID>
+    <ID>EmptyCatchBlock:CallRingtones.kt$CallRingtones${ }</ID>
+    <ID>EmptyCatchBlock:CallRuntime.kt$CallRuntime${ }</ID>
+    <ID>EmptyCatchBlock:CallService.kt$CallService${ }</ID>
+    <ID>EmptyCatchBlock:CallService.kt$CallService.&lt;no name provided&gt;${ }</ID>
+    <ID>EmptyCatchBlock:CallService.kt$CallService.Companion${ }</ID>
+    <ID>EmptyCatchBlock:CallSounds.kt$CallSounds${ }</ID>
+    <ID>EmptyCatchBlock:CallVoice.kt$CallVoice${ }</ID>
+    <ID>EmptyCatchBlock:ContactsActivity.kt$ContactsActivity${ }</ID>
+    <ID>EmptyCatchBlock:Denoise.kt$DenoisePass${ }</ID>
+    <ID>EmptyCatchBlock:ErrorLog.kt$ErrorLog${ }</ID>
+    <ID>EmptyCatchBlock:FirebaseSubmissionBackend.kt$FirebaseSubmissionBackend${ }</ID>
+    <ID>EmptyCatchBlock:IncomingRing.kt$IncomingRing${ }</ID>
+    <ID>EmptyCatchBlock:LecturePlayerActivity.kt$LecturePlayerActivity${ }</ID>
+    <ID>EmptyCatchBlock:LessonActivity.kt$LessonActivity${ }</ID>
+    <ID>EmptyCatchBlock:MaatApp.kt$MaatApp${ }</ID>
+    <ID>EmptyCatchBlock:MaatDatabase.kt$MaatDatabase${ }</ID>
+    <ID>EmptyCatchBlock:MainActivity.kt$MainActivity${ }</ID>
+    <ID>EmptyCatchBlock:MessagesActivity.kt$MessagesActivity${ }</ID>
+    <ID>EmptyCatchBlock:MicGuard.kt$MicGuard${ }</ID>
+    <ID>EmptyCatchBlock:MicPermission.kt$MicPermission${ }</ID>
+    <ID>EmptyCatchBlock:PasswordToggle.kt$PasswordToggle${ }</ID>
+    <ID>EmptyCatchBlock:RecorderActivity.kt$RecorderActivity${ }</ID>
+    <ID>EmptyCatchBlock:Recording.kt$MicCapture${ }</ID>
+    <ID>EmptyCatchBlock:RecordingService.kt$RecordingService${ }</ID>
+    <ID>EmptyCatchBlock:RecordingService.kt$RecordingService.&lt;no name provided&gt;${ }</ID>
+    <ID>EmptyCatchBlock:RecordingService.kt$RecordingService.Companion${ }</ID>
+    <ID>EmptyCatchBlock:WebRtcVoice.kt$WebRtcVoice${ }</ID>
+    <ID>EmptyCatchBlock:WebRtcVoice.kt$WebRtcVoice.Companion${ }</ID>
+    <ID>EmptyFunctionBlock:MaatApp.kt$MaatApp.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:ProfileActivity.kt$ProfileActivity.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:SearchFragment.kt$SearchFragment.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:WebRtcVoice.kt$WebRtcVoice.&lt;no name provided&gt;${}</ID>
+    <ID>FunctionOnlyReturningConstant:ThemeManager.kt$ThemeManager$fun themeKey(c: Context): String</ID>
+    <ID>LargeClass:CallActivity.kt$CallActivity : BaseActivityListener</ID>
+    <ID>LargeClass:FirebaseSubmissionBackend.kt$FirebaseSubmissionBackend : SubmissionBackend</ID>
+    <ID>LargeClass:LessonActivity.kt$LessonActivity : BaseActivity</ID>
+    <ID>LongMethod:AdminActivity.kt$AdminActivity$private fun render(requests: List&lt;TeacherRequest&gt;, users: List&lt;UserRow&gt;, allSubs:List&lt;SubmissionRow&gt;, teacherEmails: Set&lt;String&gt;, then: String?)</ID>
+    <ID>LongMethod:AssetJsonLoader.kt$AssetJsonLoader$fun seed(): SeedResult</ID>
+    <ID>LongMethod:AuthPrompt.kt$AuthPrompt$fun showSignIn(activity: AppCompatActivity, onSignedIn: () -&gt; Unit)</ID>
+    <ID>LongMethod:AuthRegisterPrompt.kt$AuthRegisterPrompt$fun showRegister(activity: AppCompatActivity, onSignedIn: () -&gt; Unit)</ID>
+    <ID>LongMethod:CallScreen.kt$@Composable fun CallScreen(state: CallUiState, actions: CallActions)</ID>
+    <ID>LongMethod:CaseSheet.kt$CaseSheet$fun show(ctx: Context, d: Data): BottomSheetDialog</ID>
+    <ID>LongMethod:ContactsScreen.kt$@Composable fun ContactsScreen(state: ContactsUiState, actions: ContactsActions)</ID>
+    <ID>LongMethod:CurriculumScreen.kt$@Composable fun CurriculumScreen( paragraph: String, passedLine: String, passed: Int, lessonTotal: Int, profileLine: String, teacherNote: String?, teacherNoteLine: String, hint: String, rows: List&lt;Row&gt;, onVerifySend: () -&gt; Unit, onVerifyCheck: () -&gt; Unit, teacherLine: String? = null )</ID>
+    <ID>LongMethod:FavoritesScreen.kt$@Composable fun FavoritesScreen( lastRead: String?, onLastRead: () -&gt; Unit, cards: List&lt;FavCard&gt;, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:MessagesScreen.kt$@Composable fun MessagesScreen(state: MessagesUiState, actions: MessagesActions)</ID>
+    <ID>LongMethod:RecorderScreen.kt$@Composable fun RecorderScreen(state: RecorderUiState, actions: RecorderActions)</ID>
+    <ID>LongParameterList:CallScreen.kt$CallUiState$( screenTitle: String, /** «من فلان · معلم» — الاسم والدور. / "from X · teacher" — the name and the role. */ callerLine: String, val acceptLabel: String, /** وصف زرار الرد: القارئ بيقول الزرار بيعمل إيه. / The answer button's description. */ val acceptHint: String, val declineLabel: String, val declineHint: String, val closeLabel: String, val closeHint: String, /** اسم زرار القفل بعد ما المكالمة تبدأ: القفل هنا بيقفل المكالمة نفسها للطرفين. */ /** The close button's name once the call has started: closing here ends the call for both sides. */ val endLabel: String, val endHint: String, /** * الشاشة دي للمتصل: بترن على حد، فمفيش رد ولا رفض، والقفل بس. بيتغيّر لما الشاشة تتفتح على مكالمة * موجودة وتقرا من المستند مين المتصل فيها. * * This screen is the caller's side: it rings somebody, so there is no answer or decline, only * close. It changes when the screen opens on an existing call and reads the caller from the * document. */ outgoingSide: Boolean = false, /** كتم المايك: الاسم والوصف في الحالتين، عشان قارئ الشاشة يقول الفعل اللي هيحصل مش الحالة. */ /** Mute: the name and description in both states, so the screen reader says the action, not the state. */ val muteLabel: String = "", val muteHint: String = "", val unmuteLabel: String = "", val unmuteHint: String = "", /** السماعة الخارجية وسماعة الأذن، بنفس الفكرة. / The loudspeaker and the earpiece, the same way. */ val speakerOnLabel: String = "", val speakerOffLabel: String = "", val speakerOffHint: String = "", /** زرار «ارجع للمكالمة»: بيبان لما leg يفصل والمكالمة لسه شغالة. */ /** The "return to the call" button: it shows when a leg dropped and the call is still running. */ val rejoinLabel: String = "", val rejoinHint: String = "", /** زرار «إضافة شخص»: بيفتح قايمة الحسابات. / The "add a person" button: opens the list of accounts. */ val addLabel: String = "", val addHint: String = "" )</ID>
+    <ID>LongParameterList:CaseSheet.kt$CaseSheet.Data$( val title: String, val court: String, val number: String, val year: String, val session: String, val ruling: String, val correction: String?, val explanation: String?, val sourceUrl:String, val sourceLabel: String, val mksegyptUrl: String )</ID>
+    <ID>LongParameterList:ContactsScreen.kt$( p: PersonRowUi, tag: String, actionLabel: String? = null, actionTag: String? = null, onAction: (() -&gt; Unit)? = null, callLabel: String? = null, callTag: String? = null, onCall: (() -&gt; Unit)? = null )</ID>
+    <ID>LongParameterList:ContactsScreen.kt$ContactsUiState$( val requestsHeading: String, val friendsHeading: String, val followingHeading: String, val directoryHeading: String, val emptyLine: String, val searchHint: String, val acceptLabel: String, val rejectLabel: String, val addLabel: String, val followLabel: String, val unfollowLabel: String, val listedLabel: String, val listedHint: String, val listedOnLabel: String, /** نص زرار المحادثة. / The conversation button label. */ val messageLabel: String, /** نص زرار المكالمة. / The call button label. */ val callLabel: String, val listedOffLabel: String, val emptyNoSearch: String, /** الحساب معلم ولا طالب؛ بيغيّر أدوات كل بطاقة في الدليل. */ val isTeacher: Boolean = false, /** * سويتش الظهور في الدليل للمعلمين بس: الدليل بقى دليل معلمين، والطالب مالوش كارت فيه. * The directory switch is for teachers only: the directory is a teachers' directory now, and a * student has no card in it. */ val showListed: Boolean = false, /** نص زرار ملف الطالب، للمعلم بس. / The student-file button label, for a teacher only. */ val fileLabel: String = "", /** * زرار المكالمة المعلّقة: بيظهر لما آخر محاولة اتصال ترد بـ«فيه مكالمة شغالة بالفعل»، وبيفتح * المكالمة اللي لسه مفتوحة عشان تتقفل. * * The stuck-call button: it shows when the last call attempt was answered with "there is already a * call", and opens the call that is still open so it can be ended. */ val openCallLabel: String = "", val openCallHint: String = "" )</ID>
+    <ID>LongParameterList:CurriculumScreen.kt$( paragraph: String, passedLine: String, passed: Int, lessonTotal: Int, profileLine: String, teacherNote: String?, teacherNoteLine: String, hint: String, rows: List&lt;Row&gt;, onVerifySend: () -&gt; Unit, onVerifyCheck: () -&gt; Unit, teacherLine: String? = null )</ID>
+    <ID>LongParameterList:LecturePublisher.kt$LecturePublisher$( context: Context, backend: SubmissionBackend, title: String, audio: ByteArray, durationSeconds: Int, onProgress: ((Int, Int) -&gt; Unit)?, recordingKey: String? = null, done: (Result&lt;Lecture&gt;) -&gt; Unit )</ID>
+    <ID>LongParameterList:LecturePublisher.kt$LecturePublisher$( context: Context, backend: SubmissionBackend, title: String, file: java.io.File, durationSeconds: Int, onProgress: ((Int, Int) -&gt; Unit)?, recordingKey: String? = null, done: (Result&lt;Lecture&gt;) -&gt; Unit )</ID>
+    <ID>LongParameterList:MessagesScreen.kt$MessagesUiState$( val heading: String, val emptyLine: String, val replyHint: String, val replyLabel: String, val sendLabel: String, val backLabel: String, val newMessageLabel: String, val newThreadTitle: String, val searchHint: String = "", val searchEmptyLine: String = "", val callLabel: String = "", val openCallLabel: String = "", val openCallHint: String = "" )</ID>
+    <ID>LongParameterList:ProfileScreen.kt$ProfileUiState$( val signedOut: Boolean, val signedOutLine: String, nameLine: String, emailValue: String, details: List&lt;ProfileDetail&gt;, val editLabel: String, val roleLine: String, val verifiedLine: String, val progressHeading: String, val progressLine: String?, val nameHeading: String, val nameHint: String, val nameSaveLabel: String, val teacherHeading: String, val teacherRequestLabel: String, val teacherToolsHeading: String, val signOutLabel: String, name: String, teacherState: String, showTeacherRequest: Boolean, showResend: Boolean, resendLabel: String, tools: List&lt;ProfileButton&gt; )</ID>
+    <ID>LongParameterList:SettingsScreen.kt$SettingsUiState$( section: String?, language: String, governorate: String, university: String, faculty: String, modeLabel: String, /** الوضع الحالي كحلي ولا أبيض وذهبي. / Whether the current look is navy or white and gold. */ isNavy: Boolean, fontStatus: String, /** المقياس اللي المؤشر واقف عليه دلوقتي، وممكن يكون تحت السحب. / The scale the handle is on now, possibly mid-drag. */ fontScale: Float, /** المقياس المطبوع على الشاشة حاليًا، وبيتحسب منه حجم سطر المعاينة. / The scale the screen is drawn at now, the base for the preview line's size. */ fontScaleNow: Float, fontSizeLabel: String, fontFamilyLabel: String, fontWeightLabel: String, savedMessage: String, updateStatus: String, updateInstallLabel: String?, leaveText: String, ringtoneName: String, vibrateText: String )</ID>
+    <ID>LongParameterList:TeacherScreen.kt$TeacherDetail$( val examLine: String, val answerLines: List&lt;String&gt;, val essayHeading: String, val essayText: String, val gradeHeading: String, val noteLabel: String, val note: String, val gradeLabel: String, val grade: String, val saveStatus: String, val saveLabel: String, val backLabel: String, val onNote: (String) -&gt; Unit, val onGrade: (String) -&gt; Unit, val onSave: () -&gt; Unit, val onBack: () -&gt; Unit )</ID>
+    <ID>LongParameterList:Tiles.kt$Tiles$( ctx: Context, text: CharSequence, tone: Tone = Tone.PLAIN, sizeSp: Float = 18f, bold: Boolean = false, gold: Boolean = false, tag: String? = null, focusable: Boolean = true )</ID>
+    <ID>LoopWithTooManyJumpStatements:AudioCodec.kt$AudioCodec$for</ID>
+    <ID>LoopWithTooManyJumpStatements:CallDocs.kt$for</ID>
+    <ID>LoopWithTooManyJumpStatements:CallRuntime.kt$CallRuntime$for</ID>
+    <ID>LoopWithTooManyJumpStatements:CallRuntime.kt$CallRuntime.&lt;no name provided&gt;$for</ID>
+    <ID>LoopWithTooManyJumpStatements:DefinitionSearch.kt$DefinitionSearch$for</ID>
+    <ID>LoopWithTooManyJumpStatements:ExamModels.kt$ExamBuilder$for</ID>
+    <ID>LoopWithTooManyJumpStatements:FirebaseSubmissionBackend.kt$FirebaseSubmissionBackend$for</ID>
+    <ID>LoopWithTooManyJumpStatements:LawUpdate.kt$LawUpdate$for</ID>
+    <ID>LoopWithTooManyJumpStatements:StudentProfile.kt$StudentProfile$for</ID>
+    <ID>LoopWithTooManyJumpStatements:UpdateChecker.kt$UpdateChecker$for</ID>
+    <ID>NestedBlockDepth:ArticleSearchStore.kt$ArticleSearchStore$fun searchArticles(query: String?, lawId: String?, limit: Int = 200): List&lt;LawArticle&gt;</ID>
+    <ID>NestedBlockDepth:AudioCodec.kt$AudioCodec$fun decodeToPcm(source: File, target: File, beat: () -&gt; Unit = {}): Pcm?</ID>
+    <ID>NestedBlockDepth:AudioCodec.kt$AudioCodec$fun encodePcm(pcm: File, frames: Long, sampleRate: Int, target: File, beat: () -&gt; Unit ={}): Boolean</ID>
+    <ID>NestedBlockDepth:BrowseList.kt$@Composable fun BrowseGrid(rows: List&lt;Row&gt;, modifier: Modifier = Modifier)</ID>
+    <ID>NestedBlockDepth:ContentUpdateStore.kt$ContentUpdateStore$fun applyLawUpdate(version: Int, items: List&lt;com.maat.legal.data.LawUpdate.Item&gt;): Int</ID>
+    <ID>NestedBlockDepth:LegalLanguageFragment.kt$LegalLanguageFragment$private fun buildRows()</ID>
+    <ID>NestedBlockDepth:SmartSearch.kt$SmartSearch$fun search(query: String, limit: Int = 20): List&lt;Hit&gt;</ID>
+    <ID>NestedBlockDepth:UpdateChecker.kt$UpdateChecker$fun parseResult(json: String): Result&lt;ReleaseInfo?&gt;</ID>
+    <ID>NewLineAtEndOfFile:AdminActivity.kt$com.maat.legal.ui.AdminActivity.kt</ID>
+    <ID>NewLineAtEndOfFile:AuthRegisterPrompt.kt$com.maat.legal.ui.AuthRegisterPrompt.kt</ID>
+    <ID>NewLineAtEndOfFile:EditProfileActivity.kt$com.maat.legal.ui.EditProfileActivity.kt</ID>
+    <ID>NewLineAtEndOfFile:FirebaseSubmissionBackend.kt$com.maat.legal.lessons.FirebaseSubmissionBackend.kt</ID>
+    <ID>NewLineAtEndOfFile:SubmissionBackend.kt$com.maat.legal.lessons.SubmissionBackend.kt</ID>
+    <ID>ReturnCount:AssistantActivity.kt$AssistantActivity$internal fun ask()</ID>
+    <ID>ReturnCount:AuthMessages.kt$AuthMessages$internal fun line(t: Throwable, code: String): Int</ID>
+    <ID>SpreadOperator:CallDocs.kt$CallDocs$(*encoded.map { uid + LegDoc.SEPARATOR + it }.toTypedArray())</ID>
+    <ID>SpreadOperator:CallDocs.kt$CallDocs$(*encoded.toTypedArray())</ID>
+    <ID>TooManyFunctions:Accounts.kt$Accounts</ID>
+    <ID>TooManyFunctions:AppCheckSetup.kt$AppCheckSetup</ID>
+    <ID>TooManyFunctions:ArticleActions.kt$ArticleActions</ID>
+    <ID>TooManyFunctions:CallActivity.kt$CallActivity : BaseActivityListener</ID>
+    <ID>TooManyFunctions:CallApi.kt$CallApi</ID>
+    <ID>TooManyFunctions:CallDocs.kt$CallDocs</ID>
+    <ID>TooManyFunctions:CallRuntime.kt$CallRuntime$Listener</ID>
+    <ID>TooManyFunctions:ContactsScreen.kt$ContactsActions</ID>
+    <ID>TooManyFunctions:DeviceTokens.kt$DeviceTokens</ID>
+    <ID>TooManyFunctions:ErrorLog.kt$ErrorLog</ID>
+    <ID>TooManyFunctions:FirebaseSubmissionBackend.kt$FirebaseSubmissionBackend : SubmissionBackend</ID>
+    <ID>TooManyFunctions:LessonActivity.kt$LessonActivity : BaseActivity</ID>
+    <ID>TooManyFunctions:MainActivity.kt$MainActivity : BaseActivity</ID>
+    <ID>TooManyFunctions:RecorderActivity.kt$RecorderActivity : BaseActivity</ID>
+    <ID>TooManyFunctions:SettingsActivity.kt$SettingsActivity : BaseActivitySettingsActions</ID>
+    <ID>TooManyFunctions:SettingsScreen.kt$SettingsActions</ID>
+    <ID>TooManyFunctions:SettingsStore.kt$SettingsStore</ID>
+    <ID>TooManyFunctions:SubmissionBackend.kt$SubmissionBackend</ID>
+    <ID>TooManyFunctions:ThemeManager.kt$ThemeManager</ID>
+    <ID>UnusedParameter:AssignmentsActivity.kt$AssignmentsActivity$articles: Map&lt;String, com.maat.legal.model.LawArticle?&gt;</ID>
+    <ID>UnusedParameter:AuthGoogle.kt$AuthGoogle$activity: AppCompatActivity</ID>
+    <ID>UnusedParameter:AuthGoogle.kt$AuthGoogle$resultCode: Int</ID>
+    <ID>UnusedParameter:ThemeManager.kt$ThemeManager$c: Context</ID>
+    <ID>UnusedParameter:WtdScreen.kt$disclaimer: String</ID>
+    <ID>UnusedPrivateMember:LecturePlayerActivity.kt$LecturePlayerActivity$private fun addButton(parent: LinearLayout, label: String, tag: String, click: () -&gt; Unit): Button</ID>
+    <ID>UnusedPrivateMember:SearchFragment.kt$SearchFragment$private fun backRow(textRes: Int)</ID>
+    <ID>UnusedPrivateProperty:SearchFragment.kt$SearchFragment$private var lastShownLevel = -1</ID>
+    <ID>UseCheckOrError:DbThreadGuard.kt$DbThreadGuard$throw IllegalStateException( "قاعدة البيانات اتقرأت أو اتكتبت على الخيط الرئيسي. حط الشغل على AppExecutors.diskIO." )</ID>
+    <ID>UseCheckOrError:Recording.kt$MicCapture$throw lastError ?: IllegalStateException("NO_AUDIO_SOURCE")</ID>
+    <ID>WildcardImport:AssignmentsActivity.kt$import com.maat.legal.lessons.*</ID>
+    <ID>WildcardImport:LessonActivity.kt$import com.maat.legal.lessons.*</ID>
+    <ID>WildcardImport:NewAssignmentActivity.kt$import com.maat.legal.lessons.*</ID>
+    <ID>WildcardImport:RecorderActivity.kt$import com.maat.legal.record.*</ID>
+  </CurrentIssues>
+</SmellBaseline>
