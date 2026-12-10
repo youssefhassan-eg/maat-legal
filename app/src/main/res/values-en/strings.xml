@@ -1204,6 +1204,7 @@
     <string name="call_add_sent">Asked; waiting for an answer.</string>
     <string name="call_add_failed">Could not add %1$s (%2$s)</string>
     <string name="call_add_unreachable">%1$s is not reachable right now.</string>
+    <string name="call_add_push_mismatch">Could not send the request to the device of %1$s: it is registered on a different Firebase project. The problem is neither the network nor the account.</string>
     <string name="call_add_busy">%1$s is in another call.</string>
     <string name="call_group_title">Group call</string>
     <string name="call_incoming_group_title">Incoming group call</string>
