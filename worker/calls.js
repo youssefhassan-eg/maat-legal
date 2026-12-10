@@ -226,7 +226,13 @@ export async function handleCallStart(request, env, claims) {
   if ((await busyCall(env, callerUid)) || (await busyCall(env, calleeUid))) return fail("conflict", 409);
 
   const token = await deviceToken(env, calleeUid, callee);
-  if (!token) return fail("callee_unreachable", 404);
+  if (!token) {
+    // سطر واحد بيفرّق بين الحالتين في السجلات: مفيش توكن مسجّل للحساب، ولا توكن موجود وFCM رفضه.
+    // One line that tells the two apart in the logs: no registered token for the account, or a
+    // token that exists and FCM refused.
+    console.log(`call start: no device token for ${calleeUid}`);
+    return fail("callee_unreachable", 404);
+  }
 
   // رقم المكالمة بيتعمل قبل التوكن عشان يتبعت لـTurnix كـroom.
   // The call id is made before the token so it can go to Turnix as the room.
@@ -263,7 +269,10 @@ export async function handleCallStart(request, env, claims) {
     });
   } catch (error) {
     await firestorePatch(env, `calls/${callId}`, { status: "failed" });
-    if (error instanceof UpstreamError && error.unregistered) return fail("callee_unreachable", 404);
+    if (error instanceof UpstreamError && error.unregistered) {
+      console.log(`call start: the token for ${calleeUid} is unregistered`);
+      return fail("callee_unreachable", 404);
+    }
     throw error;
   }
 
@@ -414,7 +423,10 @@ export async function handleCallAdd(request, env, claims) {
   if (await busyCall(env, calleeUid)) return fail("conflict", 409);
 
   const token = await deviceToken(env, calleeUid, person);
-  if (!token) return fail("callee_unreachable", 404);
+  if (!token) {
+    console.log(`call add: no device token for ${calleeUid}`);
+    return fail("callee_unreachable", 404);
+  }
 
   const now = Date.now();
   const personRole = roleOf(person, personTeacher);
@@ -452,7 +464,10 @@ export async function handleCallAdd(request, env, claims) {
       participants,
       [memberField(calleeUid)]: member(MEMBER_LEFT, person, personRole, Date.now())
     });
-    if (error instanceof UpstreamError && error.unregistered) return fail("callee_unreachable", 404);
+    if (error instanceof UpstreamError && error.unregistered) {
+      console.log(`call add: the token for ${calleeUid} is unregistered`);
+      return fail("callee_unreachable", 404);
+    }
     throw error;
   }
 
