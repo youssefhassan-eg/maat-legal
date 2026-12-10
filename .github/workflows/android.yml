@@ -148,6 +148,32 @@ jobs:
           path: app/lint-baseline.xml
           if-no-files-found: ignore
 
+      # detekt بوابة: القديم كله متسجّل في detekt-baseline.xml، والجديد بس هو اللي بيفشّل. الجرة مثبّتة
+      # بالـsha256 زي باقي التنزيلات، وبتتكاش بين التشغيلات.
+      # The detekt gate: everything that exists today is recorded in detekt-baseline.xml, so only a new
+      # finding fails. The jar is pinned by sha256 like every other download and cached between runs.
+      - name: Cache detekt
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
+        with:
+          path: ~/.cache/maat-detekt
+          key: detekt-1.23.8
+
+      - name: Detekt
+        run: |
+          set -euo pipefail
+          JAR="$HOME/.cache/maat-detekt/detekt-cli-1.23.8-all.jar"
+          SHA=2ce2ff952e150baf28a29cda70a363b0340b3e81a55f43e51ec5edffc3d066c1
+          mkdir -p "$(dirname "$JAR")"
+          if ! echo "$SHA  $JAR" | sha256sum -c - > /dev/null 2>&1; then
+            rm -f "$JAR"
+            curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 \
+              -o "$JAR" https://github.com/detekt/detekt/releases/download/v1.23.8/detekt-cli-1.23.8-all.jar
+            echo "$SHA  $JAR" | sha256sum -c -
+          fi
+          java -jar "$JAR" --config detekt.yml --jvm-target 17 \
+            --input app/src/main/java --build-upon-default-config \
+            --baseline detekt-baseline.xml
+
       # التغطية بتتقاس في نفس التشغيل: jacocoTestReport بيعتمد على testDebugUnitTest، فالاستدعاء
       # الواحد بيشغّل الاختبارات مرة واحدة وبعدها بيكتب التقرير — مش تشغيلين.
       # Coverage is measured in the same run: jacocoTestReport depends on testDebugUnitTest, so one
