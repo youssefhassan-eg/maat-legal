@@ -380,15 +380,58 @@ class CallScreenTest {
     }
 
     @Test
-    fun aDeclineThatDidNotArriveIsSaidOutLoud() {
-        CallDocs.writeOverride = { _, _, done -> done(Result.failure(com.maat.legal.calls.CallFailure("decline_failed", ""))) }
+    fun aDeclineThatDidNotArriveIsSaidOutLoudOnlyAfterTheLastTry() {
+        val tries = ArrayList<Map<String, Any>>()
+        CallDocs.writeOverride = { _, fields, done ->
+            tries.add(fields)
+            done(Result.failure(com.maat.legal.calls.CallFailure("decline_failed", "")))
+        }
         try {
             val a = open()
             a.uidOverride = "me-1"
             a.actions.onDecline()
             compose.waitForIdle()
 
+            // أول محاولة فشلت: مفيش كلام لسه، لأن المحاولة اللي بعدها ممكن تنجح.
+            // The first try failed: nothing is said yet, because the next try may land.
+            assertEquals("nothing is said while the retries are still coming", "", textOf("call_note"))
+
+            org.robolectric.shadows.ShadowLooper.idleMainLooper(13, java.util.concurrent.TimeUnit.SECONDS)
+            compose.waitForIdle()
+
+            // محاولة واحدة + تلات إعادات: الرفض الضايع بيسيب المتصل يرن لحد آخر وقت الرنين.
+            // One try plus three retries: a lost decline leaves the caller ringing until the ring time ends.
+            assertEquals("a lost decline is retried, not written once", 4, tries.size)
             assertEquals(a.getString(R.string.call_decline_failed), textOf("call_note"))
+        } finally {
+            CallDocs.writeOverride = null
+        }
+    }
+
+    @Test
+    fun aDeclineThatLandsOnTheRetryIsNotSaidAsAFailure() {
+        var calls = 0
+        val landed = ArrayList<Map<String, Any>>()
+        CallDocs.writeOverride = { _, fields, done ->
+            calls++
+            if (calls == 1) {
+                done(Result.failure(com.maat.legal.calls.CallFailure("decline_failed", "")))
+            } else {
+                landed.add(fields)
+                done(Result.success(Unit))
+            }
+        }
+        try {
+            val a = open()
+            a.uidOverride = "me-1"
+            a.actions.onDecline()
+            compose.waitForIdle()
+            org.robolectric.shadows.ShadowLooper.idleMainLooper(5, java.util.concurrent.TimeUnit.SECONDS)
+            compose.waitForIdle()
+
+            assertEquals("the write is tried again", 2, calls)
+            assertEquals("the decline landed on the retry", "declined", landed.firstOrNull()?.get("status"))
+            assertEquals("and no failure is said", "", textOf("call_note"))
         } finally {
             CallDocs.writeOverride = null
         }
