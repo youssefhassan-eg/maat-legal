@@ -825,10 +825,17 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
     override fun publishTeacherCard(user: SignedInUser, faculty: String, done: (Result<Unit>) -> Unit) {
         try {
             val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
-            // الكارت فيه الاسم والبريد والكلية بس. رقم المستند هو معرّف الحساب، فمفيش حقل زيادة.
-            // The card holds the name, the address and the faculty only. The document id is the
-            // account id, so there is no extra field.
-            val data = mapOf("name" to user.name, "email" to user.email, "faculty" to faculty)
+            // الكارت فيه الاسم والكلية بس. رقم المستند هو معرّف الحساب، فمفيش حقل زيادة. والبريد اللي
+            // كانت الكروت القديمة شايلاه بيتمسح بالكتابة دي نفسها، عشان مستند قديم مايفضلش شايل بريد
+            // صاحبه والناس بتقرا الدليل كله.
+            // The card holds the name and the faculty only. The document id is the account id, so
+            // there is no extra field. The address older cards carried is deleted by this same write,
+            // so an old document never keeps its owner's address while everyone reads the directory.
+            val data = mapOf(
+                "name" to user.name,
+                "faculty" to faculty,
+                "email" to FieldValue.delete()
+            )
             d.collection(teacherDirectory).document(user.uid).set(data, SetOptions.merge())
                 .addOnCompleteListener { t -> done(if (t.isSuccessful) Result.success(Unit) else fail(t)) }
         } catch (e: Throwable) { done(Result.failure(e)) }
@@ -843,7 +850,6 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
                     TeacherCard(
                         uid = doc.id,
                         name = doc.getString("name").orEmpty(),
-                        email = doc.getString("email").orEmpty(),
                         faculty = doc.getString("faculty").orEmpty()
                     )
                 }.orEmpty()))

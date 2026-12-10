@@ -230,14 +230,15 @@ data class TeacherMessage(
 const val ESSAY_MAX_SCORE = 100
 
 /**
- * معلم في دليل المعلمين: اسمه، وبريده، وكليته. المستند بيتكتب عند دخوله، والقايمة عند الطالب بتقراه.
- * A teacher in the teachers' directory: the name, the address and the faculty. The document is written
- * at their sign-in, and the student's list reads it.
+ * معلم في دليل المعلمين: اسمه وكليته. المستند بيتكتب عند دخوله، والقايمة عند الطالب بتقراه، والطالب
+ * بيوصل له بمعرّف حسابه مش ببريده، فالكارت مالوش بريد.
+ * A teacher in the teachers' directory: the name and the faculty. The document is written at their
+ * sign-in, and the student's list reads it. A student reaches the teacher by the account id, not by
+ * the address, so the card carries no address.
  */
 data class TeacherCard(
     val uid: String,
     val name: String,
-    val email: String,
     val faculty: String
 )
 

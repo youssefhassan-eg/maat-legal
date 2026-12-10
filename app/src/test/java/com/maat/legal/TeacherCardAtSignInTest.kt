@@ -19,17 +19,17 @@ import org.robolectric.annotation.Config
 /** The backend records the card it is handed, so the test can see who published one and with what place. */
 class CardFake(user: SignedInUser?) : FakeBackend(user) {
     /**
-     * الكروت اللي اتبعتت: (المعرّف، الاسم، البريد، الكلية). والكارت لازم يروح دليل المعلمين مش دليل
-     * الطلبة، عشان كده الكارت الطلابي بيتسجل لوحده هنا.
+     * الكروت اللي اتبعتت: (المعرّف، الاسم، الكلية). والكارت لازم يروح دليل المعلمين مش دليل الطلبة،
+     * عشان كده الكارت الطلابي بيتسجل لوحده هنا.
      *
-     * The cards sent: (id, name, address, faculty). The card must go to the teachers' directory, not
-     * the student one, so a student card is recorded separately here.
+     * The cards sent: (id, name, faculty). The card must go to the teachers' directory, not the
+     * student one, so a student card is recorded separately here.
      */
     val cards = mutableListOf<List<String>>()
     val studentCards = mutableListOf<String>()
 
     override fun publishTeacherCard(user: SignedInUser, faculty: String, done: (Result<Unit>) -> Unit) {
-        cards += listOf(user.uid, user.name, user.email, faculty)
+        cards += listOf(user.uid, user.name, faculty)
         done(Result.success(Unit))
     }
 
@@ -86,7 +86,7 @@ class TeacherCardAtSignInTest {
         val f = fake(SignedInUser("t1", "teacher@example.com", "أ. أحمد"), teacher = true)
         Accounts.sync(ctx)
         assertEquals(1, f.cards.size)
-        assertEquals(listOf("t1", "أ. أحمد", "teacher@example.com", "حقوق"), f.cards[0])
+        assertEquals(listOf("t1", "أ. أحمد", "حقوق"), f.cards[0])
         assertTrue("الكارت بيروح دليل المعلمين بس / the card goes to the teachers' directory only",
             f.studentCards.isEmpty())
     }
@@ -109,6 +109,6 @@ class TeacherCardAtSignInTest {
         f.accountState = AccountState(suspended = false, approvedTeacher = true, requestStatus = null)
         Accounts.sync(ctx)
         assertEquals(1, f.cards.size)
-        assertEquals("اقتصاد وعلوم سياسية", f.cards[0][3])
+        assertEquals("اقتصاد وعلوم سياسية", f.cards[0][2])
     }
 }

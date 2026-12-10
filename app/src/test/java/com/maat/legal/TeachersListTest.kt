@@ -56,8 +56,8 @@ class TeachersListTest {
         // طالب عادي، مش معلم: القايمة دي للطالب.
         // An ordinary student, not a teacher: this list is the student's.
         fake.cards = listOf(
-            TeacherCard("t1", "أ. أحمد", "teacher1@example.com", "حقوق"),
-            TeacherCard("t2", "د. مريم", "teacher2@example.com", "اقتصاد وعلوم سياسية")
+            TeacherCard("t1", "أ. أحمد", "حقوق"),
+            TeacherCard("t2", "د. مريم", "اقتصاد وعلوم سياسية")
         )
         SubmissionService.backend = fake
         SubmissionService.onlineOverride = true
@@ -95,7 +95,7 @@ class TeachersListTest {
     }
 
     @Test fun aTeacherWithNoFacultySaysSoInsteadOfHidingTheLine() {
-        fake.cards = listOf(TeacherCard("t3", "أ. سامي", "sami@example.com", ""))
+        fake.cards = listOf(TeacherCard("t3", "أ. سامي", ""))
         compose.activity.recreate()
         val row = compose.activity.uiState.rows.single()
         assertEquals(ctx.getString(R.string.teachers_no_faculty), row.line)
@@ -125,8 +125,8 @@ class TeachersListTest {
 
     @Test fun theAccountNeverListsItself() {
         fake.cards = listOf(
-            TeacherCard("s1", "يوسف", "student@example.com", "حقوق"),
-            TeacherCard("t1", "أ. أحمد", "teacher1@example.com", "حقوق")
+            TeacherCard("s1", "يوسف", "حقوق"),
+            TeacherCard("t1", "أ. أحمد", "حقوق")
         )
         compose.activity.recreate()
         assertFalse(
