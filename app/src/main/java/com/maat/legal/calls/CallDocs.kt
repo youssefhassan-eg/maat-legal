@@ -184,17 +184,19 @@ object CallDocs {
 
     /**
      * حقل العضو: حالته وآخر نبضة، وبس. الاسم والدور بيكتبهم الـWorker، والقواعد بتمنع التطبيق إنه
-     * يغيّرهم، فالسكوت عنهم هو اللي بيخلّي الكتابة مقبولة.
+     * يغيّرهم. والكتابة بتتم بمسار الحقل نفسه (`m_x.state`) مش بخريطة جوه `m_x`: الكتابة بخريطة
+     * بتستبدل حقل العضو كله، فالاسم والدور بيتمسحوا والقواعد بترفض الكتابة، والنبضة ما بتوصلش
+     * أبدًا، فالطرف التاني بيعتبر اللي معاه خرج بعد ٩٠ ثانية والصوت بيقطع في نص المكالمة.
      *
      * A member field: the state and the last heartbeat, nothing else. The Worker writes the name and
-     * the role and the rules stop the app changing them, so leaving them out is what keeps the write
-     * accepted.
+     * the role and the rules stop the app changing them. The write goes to the field's own path
+     * (`m_x.state`) rather than a map inside `m_x`: a map write replaces the whole member field, so the
+     * name and the role are wiped, the rules refuse the write, the heartbeat never lands, and the other
+     * side counts this side as gone after ninety seconds and the audio dies in the middle of the call.
      */
     fun memberFields(uid: String, state: String): Map<String, Any> = mapOf(
-        CallMember.field(uid) to mapOf(
-            "state" to state,
-            "lastSeen" to FieldValue.serverTimestamp()
-        )
+        CallMember.field(uid) + ".state" to state,
+        CallMember.field(uid) + ".lastSeen" to FieldValue.serverTimestamp()
     )
 
     /**
