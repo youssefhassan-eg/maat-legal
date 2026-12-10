@@ -97,7 +97,17 @@ internal fun MainActivity.buildMenu() {
         getString(if (isTeacher) R.string.drawer_messages_teacher else R.string.drawer_message_teacher),
         R.drawable.ic_note
     ) {
-        requireAccount { startActivity(Intent(this, com.maat.legal.ui.MessagesActivity::class.java)) }
+        requireAccount {
+            // الطالب بيفتح قايمة المعلمين ويختار بالاسم، والمعلم بيفتح صندوق رسايل الطلبة.
+            // A student opens the teachers list and picks by name; a teacher opens the students' inbox.
+            startActivity(
+                Intent(
+                    this,
+                    if (isTeacher) com.maat.legal.ui.MessagesActivity::class.java
+                    else com.maat.legal.ui.TeachersActivity::class.java
+                )
+            )
+        }
     }
     // Assignments belong to a student account; a teacher sets them, so the row is not theirs.
     if (user != null && !isTeacher) rows += MenuRow(getString(R.string.drawer_assign), R.drawable.ic_list) {
