@@ -522,6 +522,31 @@ class CallScreenTest {
     }
 
     @Test
+    fun aCallerWhoseEndDidNotArriveWhileRingingIsToldAndStaysOnTheCall() {
+        CallDocs.writeOverride = { _, _, done -> done(Result.failure(CallFailure("end_failed", ""))) }
+        try {
+            val a = screen(callerIntent())
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            a.uidOverride = "caller-me"
+            a.actions.onClose()
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+
+            // القفل مابوصلش والطرف التاني لسه بيرن: الشاشة مابتتقفلش، والكلام بيقولها، والمكالمة
+            // بتتحفظ معلّمة إن قفلها ناقص.
+            // The end did not arrive and the other side is still ringing: the screen does not close,
+            // the words say so, and the call stays remembered as an end that did not land.
+            assertTrue("the screen does not close on an end that did not arrive", !a.isFinishing)
+            assertEquals(a.getString(R.string.call_end_failed), a.uiState.note)
+            assertTrue(
+                "and the call is kept for the next start",
+                CallLog.last(context())?.pendingEnd == true
+            )
+        } finally {
+            CallDocs.writeOverride = null
+        }
+    }
+
+    @Test
     fun theCalleeIsNotToldAboutItsOwnDeclineAgain() {
         var feed: ((CallDoc?) -> Unit)? = null
         CallDocs.watchOverride = { _, onChange -> feed = onChange }

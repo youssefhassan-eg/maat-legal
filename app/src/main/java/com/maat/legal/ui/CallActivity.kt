@@ -666,13 +666,25 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
             // A caller closing while it rings: the end is written here once, and the screen does not
             // write it again.
             CallDocs.end(callId, currentUid()) { result ->
-                // القفل مابوصلش والجهاز نسي المكالمة: بتتحفظ تاني معلّمة إن قفلها ناقص، فأول فتحة
-                // بعدها تقفلها بدل ما المستند يفضل مفتوح ويقفل على صاحبها كل مكالمة جديدة.
-                // The end did not arrive and the device forgot the call: it is remembered again,
-                // marked as an end that did not land, so the next start closes it instead of the
-                // document staying open and blocking the owner's next call.
-                if (result.isFailure) keepCallForEnding()
+                AppExecutors.main {
+                    if (isFinishing || isDestroyed) return@main
+                    if (result.isFailure) {
+                        // القفل مابوصلش: الشاشة مابتتقفلش وبتقولها، والطرف التاني لسه بيرن. والمكالمة
+                        // بتتحفظ معلّمة إن قفلها ناقص، فأول فتحة بعدها تقفلها لو التطبيق اتقفل بالعافية.
+                        // The end did not arrive: the screen does not close and says so, and the other
+                        // side is still ringing. The call is kept marked as an end that did not land, so
+                        // the next start closes it if the app was killed first.
+                        keepCallForEnding()
+                        say(getString(R.string.call_end_failed))
+                    } else {
+                        // القفل مكتوب: الشاشة بتتقفل زي ما كانت، ومافيش كتابة عضو تانية.
+                        // The end is written: the screen closes as before, and no member is written again.
+                        stopVoice(false, markLeft = false)
+                        finish()
+                    }
+                }
             }
+            return
         }
         stopVoice(false, markLeft = false)
         finish()
