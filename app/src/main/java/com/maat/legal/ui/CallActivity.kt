@@ -85,6 +85,9 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
     /** اللي هيتعمل لما المستخدم يرد على نافذة المايك. / What happens once the microphone window is answered. */
     private var afterMic: (() -> Unit)? = null
 
+    /** محاولات كتابة الرفض اللي فشلت لحد دلوقتي. / How many decline writes have failed so far. */
+    private var declineTries = 0
+
     /**
      * الشاشة اختفت من غير ما المكالمة تتقفل: الرجوع. المكالمة بتكمل في [CallRuntime]، والرجوع ليها
      * من إشعار المكالمة الشغالة.
@@ -497,25 +500,46 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
         runtime?.stopRinging()
         CallNotifications.cancel(this)
         if (callId.isNotBlank()) {
-            CallDocs.decline(callId, currentUid()) { result ->
-                if (result.isFailure) {
-                    AppExecutors.main {
-                        if (!isFinishing && !isDestroyed) {
-                            // الرفض مابوصلش: بتتقال بصوت عالي، مش بتتعرض بس، بدل ما نسيب المتصل يرن
-                            // وهو فاكر إنه اتقفل.
-                            // The decline did not arrive: said out loud, not only shown, instead of
-                            // leaving the caller ringing while this side thinks it is over.
-                            say(getString(R.string.call_decline_failed))
-                        }
-                    }
-                }
-            }
+            declineTries = 0
+            writeDecline()
         }
         // الرفض خلّص المكالمة من الناحية دي: مفيش صوت ولا خدمة ولا مكالمة معلّقة بعدها،
         // ومفيش كتابة تانية للعضو لأن الرفض نفسه مكتوب فوق.
         // The decline finished the call on this side: no voice, no service, nothing left pending,
         // and no second member write because the decline itself is written above.
         stopVoice(false, markLeft = false)
+    }
+
+    /**
+     * الرفض بيتكتب، ولو مابوصلش بيتعاد زيه زي قفل المكالمة بالظبط: الرفض الضايع بيسيب المتصل يرن لحد
+     * ما وقت الرنين يخلص (٩٥ ثانية) وهو فاكر إن حد هيرد، ومحاولة واحدة مش كفاية على شبكة وحشة.
+     * والرسالة بتتقال بعد آخر محاولة بس، عشان مايتقالش «مابوصلش» وهو لسه بيحاول.
+     *
+     * The decline is written, and when it does not land it is retried exactly like ending a call: a
+     * lost decline leaves the caller ringing until the ring time runs out (95 seconds) thinking
+     * somebody will answer, and one attempt is not enough on a bad network. The message is said only
+     * after the last attempt, so it never says "did not arrive" while it is still trying.
+     */
+    private fun writeDecline() {
+        CallDocs.decline(callId, currentUid()) { result ->
+            if (result.isSuccess) return@decline
+            AppExecutors.main {
+                if (isFinishing || isDestroyed) return@main
+                if (declineTries < DECLINE_TRIES) {
+                    declineTries++
+                    mainHandler.postDelayed(
+                        { if (!isFinishing && !isDestroyed) writeDecline() },
+                        DECLINE_RETRY_MS * declineTries
+                    )
+                    return@main
+                }
+                // الرفض مابوصلش بعد كل المحاولات: بتتقال بصوت عالي، مش بتتعرض بس، بدل ما نسيب المتصل
+                // يرن وهو فاكر إنه اتقفل.
+                // The decline did not arrive after every attempt: said out loud, not only shown,
+                // instead of leaving the caller ringing while this side thinks it is over.
+                say(getString(R.string.call_decline_failed))
+            }
+        }
     }
 
     /** الرجوع للخيط الرئيسي بالنتيجة، والتنضيف مرة واحدة هنا. / Back to the main thread with the result. */
@@ -1073,6 +1097,10 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
         const val EXTRA_TURN = "turn"
 
         internal const val REQ_MIC = 7201
+
+        /** محاولات الرفض والوقت بينهم، زي محاولات قفل المكالمة. / Decline attempts and the gap between them, the same as ending a call. */
+        private const val DECLINE_TRIES = 3
+        private const val DECLINE_RETRY_MS = 4_000L
 
         /** قد إيه سطر «فلان دخل/خرج» بيفضل معروض قبل ما يختفي. / How long the join/leave line stays on screen. */
         private const val NOTE_VISIBLE_MS = 4_000L
