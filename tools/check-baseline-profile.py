@@ -4,7 +4,7 @@
 Checks that the Baseline Profile made it into the APK as a file, instead of sitting in the source
 tree only.
 
-    python3 tools/check-baseline-profile.py app/build/outputs/apk/debug/app-debug.apk
+    python3 tools/check-baseline-profile.py --strict app/build/outputs/bundle/release/app-release.aab
     python3 tools/check-baseline-profile.py --strict app/build/outputs/apk/release/app-arm64-v8a-release.apk
 
 الملف اللي بنقيسه هو `assets/dexopt/baseline.prof` جوه الـAPK: أول أربع بايت `pro\\0`، وبعدهم
@@ -23,7 +23,13 @@ import argparse
 import sys
 import zipfile
 
-MEMBER = "assets/dexopt/baseline.prof"
+# مسار الملف في الـAPK، ومساره في الـAAB (AGP بيحفظه في BUNDLE-METADATA قبل ما Play يحوّله).
+# The path inside an APK, and inside an AAB (AGP keeps it in BUNDLE-METADATA before Play converts it).
+MEMBERS = (
+    "assets/dexopt/baseline.prof",
+    "BUNDLE-METADATA/com.android.tools.build.profiles/baseline.prof",
+    "base/assets/dexopt/baseline.prof",
+)
 MAGIC = b"pro\x00"
 
 
@@ -35,25 +41,26 @@ def check(apk):
     try:
         with zipfile.ZipFile(apk) as archive:
             names = archive.namelist()
-            if MEMBER not in names:
+            member = next((m for m in MEMBERS if m in names), None)
+            if member is None:
                 # بعض إصدارات AGP بتحط الملف باسم مختلف جوه نفس المجلد، فبنقول اللي لقيناه.
                 # Some AGP versions write it under another name in the same folder, so we say what we saw.
-                near = [n for n in names if n.startswith("assets/dexopt/")]
+                near = [n for n in names if "dexopt" in n or "build.profiles/baseline" in n]
                 if near:
-                    return "missing", f"{apk}: no {MEMBER}; found instead: {', '.join(sorted(near))}"
-                return "missing", f"{apk}: no {MEMBER} and no assets/dexopt/ folder at all"
-            data = archive.read(MEMBER)
+                    return "missing", f"{apk}: no {MEMBERS[0]}; found instead: {', '.join(sorted(near))}"
+                return "missing", f"{apk}: no baseline profile inside: no {MEMBERS[0]} and no {MEMBERS[1]}"
+            data = archive.read(member)
     except (zipfile.BadZipFile, OSError) as error:
         return "unreadable", f"{apk}: cannot read the APK ({error})"
 
     if len(data) < 8:
-        return "broken", f"{apk}: {MEMBER} is {len(data)} bytes, too short to be a profile"
+        return "broken", f"{apk}: {member} is {len(data)} bytes, too short to be a profile"
     if not data.startswith(MAGIC):
-        return "broken", f"{apk}: {MEMBER} does not start with the profile magic bytes"
+        return "broken", f"{apk}: {member} does not start with the profile magic bytes"
     version = data[4:8]
     if not version.startswith(b"0") or not version.endswith(b"\x00"):
-        return "broken", f"{apk}: {MEMBER} has an unexpected version field {version!r}"
-    return "ok", f"{apk}: {MEMBER} is there, {len(data)} bytes, version {version[:3].decode('ascii', 'replace')}"
+        return "broken", f"{apk}: {member} has an unexpected version field {version!r}"
+    return "ok", f"{apk}: {member} is there, {len(data)} bytes, version {version[:3].decode('ascii', 'replace')}"
 
 
 def main():
