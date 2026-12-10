@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""يفشل لو README ذكر رقم بناء غير versionCode في build.gradle.kts، أو ذكر رقم في أكتر من سطرين (العربي وترجمته).
+"""يفشل لو README ذكر رقم بناء غير versionCode في build.gradle.kts، أو ذكره في غير سطر حالة الإصدار.
 versionName اسم ظاهر (1.0، 1.1...) ومش بيتقارن هنا: التاج vNN هو رقم البناء.
 
 Fails when the README names a build number other than the versionCode in build.gradle.kts, or names one
-anywhere except the two lines of the release status paragraph (the Arabic line and its translation).
+anywhere except the single release status line. The README is English only, so the line it looks for is
+the English one.
 versionName is a display name (1.0, 1.1...) and is not compared here: the vNN tag is the build number.
 """
 import re
 import sys
 
-MARKERS = ("النسخة المنشورة دلوقتي هي", "The published version is")
+MARKERS = ("The published version is",)
 FIRST_TRACKED = 31  # v30 وما قبلها بيتذكروا في README كقاعدة تاريخية، مش كنسخة حالية.
 
 gradle = open("app/build.gradle.kts", encoding="utf-8").read()
@@ -31,8 +32,8 @@ for n, line in enumerate(open("README.md", encoding="utf-8").read().splitlines()
             bad.append(f"README.md:{n} says v{versions[0]}, the app is v{current}")
     else:
         bad.append(f"README.md:{n} names a version outside the release status paragraph")
-if marked != 2:
-    bad.append(f"expected the Arabic line and its translation, found {marked} marker lines")
+if marked != 1:
+    bad.append(f"expected the release status line, found {marked} marker lines")
 for b in bad:
     print("::error::" + b)
 sys.exit(1 if bad else 0)
