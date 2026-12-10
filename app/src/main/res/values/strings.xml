@@ -769,6 +769,11 @@
     <string name="contacts_unfollowed">اتلغت المتابعة.</string>
     <string name="contacts_action_failed">تعذر تنفيذ الطلب.</string>
     <string name="contacts_load_failed">تعذر تحميل القايمة (%1$s)</string>
+    <string name="teachers_title">المعلمين</string>
+    <string name="teachers_empty">مفيش معلمين في القايمة دلوقتي.</string>
+    <string name="teachers_no_faculty">الكلية مش مكتوبة</string>
+    <string name="teachers_open_hint">اضغط لتفتح محادثة</string>
+    <string name="teachers_count">%1$s معلم في القايمة.</string>
     <string name="drawer_contacts">تواصل المعلمين</string>
     <string name="assign_students_title">اختر الطلاب</string>
     <string name="assign_students_ok">تم</string>

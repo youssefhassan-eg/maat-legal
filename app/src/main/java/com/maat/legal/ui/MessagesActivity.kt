@@ -105,9 +105,6 @@ class MessagesActivity : BaseActivity() {
             uiState.status = getString(R.string.msg_signed_out)
             return
         }
-        // الشاشة بتفتح على محادثة معينة لو جت من «مراسلة المدرس».
-        // The screen opens on a conversation when it comes from "message the teacher".
-        if (intent.getBooleanExtra(EXTRA_NEW, false)) openNew()
         // محادثة مع طالب بعينه: الشاشة بتفتح عليها بالاسم، والرسالة بتروح له هو مش لصندوق المعلمين.
         // A conversation with one named student: the screen opens on it by name, and the message goes
         // to that person, not to the teachers' inbox.
@@ -210,15 +207,6 @@ class MessagesActivity : BaseActivity() {
         }.forEach { m ->
             SubmissionService.backend.markMessageRead(m.id) { }
         }
-    }
-
-    private fun openNew() {
-        uiState.openThreadId = ""
-        uiState.openTitle = uiState.newThreadTitle
-        uiState.bubbles = emptyList()
-        // رسالة جديدة لصندوق المعلمين: مفيش شخص معروف، فمفيش مكالمة.
-        // A new message to the teachers' inbox: no known person, so no call.
-        pick("", "", "")
     }
 
     /** محادثة جديدة مع شخص بعينه، وعنوانها اسمه. / A new conversation with one person, titled with their name. */
@@ -356,7 +344,19 @@ class MessagesActivity : BaseActivity() {
             renderList()
         }
 
-        override fun onNewMessage() = openNew()
+        /**
+         * «مراسلة المدرس» بقيت بتفتح قايمة المعلمين، والطالب بيختار بالاسم: باب واحد واضح، والمحادثة
+         * اللي بتتفتح من القايمة فيها زرار المكالمة لأن الشخص بقى معروف. المحادثات القديمة اللي كانت
+         * على صندوق المعلمين فضلت زي ما هي في القايمة، والرد فيها لسه بيروح للصندوق.
+         *
+         * "Message the teacher" now opens the teachers list and the student picks by name: one clear
+         * door, and a conversation opened from the list carries the call button because the person is
+         * known. Old conversations that went to the teachers' inbox stay as they are in the list, and
+         * a reply in one still goes to the inbox.
+         */
+        override fun onNewMessage() {
+            startActivity(TeachersActivity.intent(this@MessagesActivity))
+        }
         override fun onReplyChange(text: String) { uiState.reply = text }
         override fun onSend() = send()
 
@@ -421,8 +421,6 @@ class MessagesActivity : BaseActivity() {
     }
 
     companion object {
-        /** بيفتح الشاشة على رسالة جديدة للمعلم. / Opens the screen on a new message to the teacher. */
-        const val EXTRA_NEW = "new_message"
         internal const val EXTRA_TO_UID = "to_uid"
         internal const val EXTRA_TO_NAME = "to_name"
         internal const val EXTRA_TO_EMAIL = "to_email"
