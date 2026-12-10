@@ -192,9 +192,9 @@ class ThemeRenderTest {
         // الشريط بيعلن النسبة في نفس اللحظة اللي بتتسحب فيها، من غير ما يحفظ.
         ThemeManager.setFontScaleValue(ctx, ThemeManager.fontSteps[1])
         val s = Robolectric.buildActivity(SettingsActivity::class.java).setup().get()
-        s.onFontPreview(1.6f)
+        s.onFontPreview(1.2f)
         assertEquals(ThemeManager.fontSteps[1], ThemeManager.fontScaleValue(ctx), 0.001f)
-        assertEquals(1.6f, s.state.fontScale, 0.001f)
+        assertEquals(1.2f, s.state.fontScale, 0.001f)
         ThemeManager.setFontStep(ctx, 1)
     }
 
