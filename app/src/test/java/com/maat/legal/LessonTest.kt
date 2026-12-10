@@ -130,6 +130,12 @@ open class FakeBackend(var user: SignedInUser? = null) : SubmissionBackend {
     override fun requestTeacher(user: SignedInUser, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
     override fun sendMessage(m: TeacherMessage, done: (Result<String>) -> Unit) { done(Result.success(m.threadId.ifEmpty { m.id })) }
     override fun publishDirectoryCard(user: SignedInUser, faculty: String, university: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    /** كروت المعلمين اللي اتبعتت: (المعرّف، البريد، الكلية). / The teacher cards sent: (id, address, faculty). */
+    val teacherCards = mutableListOf<List<String>>()
+    override fun publishTeacherCard(user: SignedInUser, faculty: String, done: (Result<Unit>) -> Unit) {
+        teacherCards += listOf(user.uid, user.email, faculty)
+        done(Result.success(Unit))
+    }
     override fun removeDirectoryCard(uid: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
     override fun sendFriendRequest(fromUid: String, toUid: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
     override fun respondToConnection(id: String, accept: Boolean, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }

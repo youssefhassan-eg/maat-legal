@@ -263,6 +263,25 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['uid', 'name', 'faculty', 'university']);
       allow delete: if admin() || (signedIn() && request.auth.uid == uid);
     }
+    // دليل المعلمين: كل معلم بيكتب كارته بنفسه عند الدخول (الاسم والبريد والكلية)، والأدمن بيكتب أي
+    // كارته. القراءة لأي حساب مسجّل، لأن الطالب بيدوّر على معلمه من غير ما يبقى بينهم علاقة. ولما
+    // المعلم يكتب كارته بنفسه البريد لازم يبقى بريد حسابه الموثّق، فمحدش يكتب بريد حد تاني على نفسه.
+    // The teachers' directory: each teacher writes their own card at sign-in (name, address, faculty),
+    // and the admin writes any card. Any signed-in account reads it, because a student looks up their
+    // teacher with no relation between them. When a teacher writes their own card the address must be
+    // that account's own verified address, so nobody writes somebody else's address on themselves.
+    match /teacher_directory/{uid} {
+      allow get, list: if signedIn();
+      allow create, update: if isTeacher()
+        && (request.auth.uid == uid || admin())
+        && request.resource.data.keys().hasOnly(['name', 'email', 'faculty'])
+        && request.resource.data.name is string
+        && request.resource.data.faculty is string
+        && request.resource.data.email is string
+        && (admin() || request.resource.data.email == request.auth.token.email);
+      allow delete: if admin() || (isTeacher() && request.auth.uid == uid);
+    }
+
     // الصداقة: مستند واحد للطرفين، بيقراه ويعدّ له طرفيها بس، والحالة بس هي اللي بتتغير.
     // Friendship: one document for both sides, read and changed only by its two sides, and only the
     // status changes.
