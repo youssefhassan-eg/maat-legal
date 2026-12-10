@@ -172,6 +172,18 @@ class CallLegsTest {
     }
 
     @Test
+    fun anEngineThatCannotStartIsADroppedLegAndNotACrash() {
+        CallRuntime.voiceFactory = { FakeVoiceEngine().also { it.throwOnStart = true; engines.add(it) } }
+        val runtime = begin()
+        // المحرك اللي مابيبدأش: مفيش رمية بتطلع من المكالمة، واللي وقع بيتقال وطريق الرجوع بيتعرض.
+        // An engine that cannot start: nothing is thrown out of the call, and the drop is said with
+        // the way back offered.
+        assertTrue("the drop is said", events.any { it.startsWith("peerfailed") })
+        assertTrue("and the way back is offered", events.contains("canrejoin:true"))
+        assertTrue("the call is still the live one", CallRuntime.current === runtime)
+    }
+
+    @Test
     fun theFirstLegOpensOnTheOtherSideBeforeAnyDocument() {
         begin()
         assertEquals("one leg, to the other side", 1, engines.size)

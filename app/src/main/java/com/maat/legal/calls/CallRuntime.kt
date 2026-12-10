@@ -464,7 +464,19 @@ class CallRuntime private constructor(
         legWatches[peer] = CallDocs.watchLeg(callId, built.pairId) { leg ->
             if (leg != null) com.maat.legal.util.AppExecutors.main { built.onLeg(leg) }
         }
-        built.start(relay)
+        // محرك الصوت اللي مابيبدأش كان بيرمي من جوه start، والرمية دي بتطلع من startCall على الخيط
+        // الرئيسي فالتطبيق بيقع أول ما المكالمة تبدأ. دلوقتي بيتعامل كإن الleg وقعت: الكلام بيتقال
+        // وطريق الرجوع بيتعرض، والمكالمة بتفضل شغالة لو فيه حد تاني معايا.
+        // A voice engine that cannot start used to throw from inside start, and that throw left
+        // startCall on the main thread and crashed the app the moment the call began. It now counts as
+        // a dropped leg: the words are said and the way back is offered, and the call stays up when
+        // somebody else is still with me.
+        try {
+            built.start(relay)
+        } catch (e: Throwable) {
+            onLegFailed(peer, "voice_start")
+            return
+        }
         doc?.let { built.onDoc(it) }
     }
 
