@@ -306,6 +306,10 @@ dependencies {
     // Memory leaks in debug builds: LeakCanary installs itself at startup and never enters a release.
     debugImplementation("com.squareup.leakcanary:leakcanary-android:2.14")
 
+    // Baseline Profile: الملف اللي بيوصف مسار الإقلاع، وprofileinstaller هو اللي بيتركبه على الجهاز.
+    // Baseline Profile: the file that describes the startup path, installed on the device by profileinstaller.
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
+
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
     testImplementation("androidx.test:core:1.6.1")
