@@ -6,10 +6,12 @@
 -keep class com.k2fsa.sherpa.onnx.** { *; }
 -keepclassmembers class com.k2fsa.sherpa.onnx.** { *; }
 
-# Firebase: بيتنادى بالانعكاس من الـSDK، وقواعده بتيجي مع المكتبة، وده احتياط.
-# Firebase is reached reflectively by its own SDK; its consumer rules ship with the library, this is a belt.
--keep class com.google.firebase.** { *; }
--keep class com.google.android.gms.** { *; }
+# Firebase: مكتبة فايربيز بتشحن قواعد R8 بتاعتها (consumer rules) جوه الـAAR، وده اللي بيحمي
+# اللي بيتنادى بالانعكاس. القاعدتين الواسعتين اللي كانوا هنا (-keep لكل com.google.firebase.**
+# وcom.google.android.gms.**) كانوا بيمنعوا التصغير من شغلهم وبيكبّروا الـAPK من غير داعي.
+# Firebase ships its own R8 consumer rules inside the AARs, and those are what protect the reflectively
+# reached members. The two broad rules that used to sit here (-keep on all of com.google.firebase.**
+# and com.google.android.gms.**) stopped the shrinker from doing its job and grew the APK for nothing.
 -dontwarn com.google.firebase.**
 -dontwarn com.google.android.gms.**
 

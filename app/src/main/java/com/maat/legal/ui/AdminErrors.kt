@@ -4,6 +4,7 @@ import android.content.Context
 import com.maat.legal.R
 import com.maat.legal.lessons.SubmissionService
 import com.maat.legal.lessons.failureCode
+import java.util.Locale
 
 /**
  * سبب رفض فايربيس بالنص، مش رمز لوحده.
@@ -23,8 +24,17 @@ object AdminErrors {
     /** الرمز اللي القواعد بترجعه لما ترفض. / The code the rules return when they refuse. */
     private const val DENIED = "PERMISSION_DENIED"
 
-    /** الرفض جاي من القواعد ولا لأ. / Whether the failure came from the rules. */
-    fun refused(code: String): Boolean = code.uppercase().contains(DENIED)
+    /**
+     * الرفض جاي من القواعد ولا لأ. المقارنة بـ[Locale.ROOT] عشان الحروف الكبيرة تتحسب بقواعد
+     * الحياد: في التركية `i` الكبيرة بتبقى `İ`، والكود اللي جاي بحروف صغيرة كان بيتحوّل لحاجة مش
+     * `PERMISSION_DENIED` والرفض بيعدّي كأنه خطأ تاني.
+     *
+     * Whether the failure came from the rules. The comparison uses [Locale.ROOT] so upper-casing
+     * follows the neutral rules: in Turkish a small `i` upper-cases to `İ`, and a code that arrives
+     * in small letters turned into something that is not `PERMISSION_DENIED`, so the refusal read as
+     * an unrelated failure.
+     */
+    fun refused(code: String): Boolean = code.uppercase(Locale.ROOT).contains(DENIED)
 
     /**
      * الرمز الحقيقي زي ما هو، ومعه السبب بالنص لو العملية اترفضت بقواعد فايربيس. الرمز بيفضل على
@@ -33,7 +43,14 @@ object AdminErrors {
     fun code(c: Context, t: Throwable): String {
         val raw = failureCode(t)
         if (!refused(raw)) return raw
-        val verified = try { SubmissionService.backend.isEmailVerified() } catch (e: Throwable) { false }
+        // تحديث الحساب قبل القراءة دي مش هنا: الدالة دي بترجّع نص للسطر، والتحديث غير متزامن.
+        // التحديث بيتعمل عند بوابات القرار نفسها (AdminActivity، TeacherActivity، LessonActivity)
+        // قبل ما isEmailVerified يبقى الجواب النهائي، والقيمة هنا مجرد تلميح للسبب.
+        // Refreshing the account before this read does not belong here: this function returns a line
+        // for the screen, and a refresh is asynchronous. The refresh happens at the decision gates
+        // themselves (AdminActivity, TeacherActivity, LessonActivity) before isEmailVerified becomes
+        // the final answer; the value here is only a hint at the cause.
+        val verified = try { SubmissionService.backend.isEmailVerified() } catch (e: Exception) { false }
         val why = if (verified) R.string.rules_role_missing else R.string.rules_email_unverified
         return raw + " — " + c.getString(why)
     }

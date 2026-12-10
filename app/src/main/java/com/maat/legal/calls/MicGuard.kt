@@ -22,6 +22,16 @@ class MicGuard(context: Context, private val onSilenced: (Boolean) -> Unit) {
         context.applicationContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
 
     private val handler = Handler(Looper.getMainLooper())
+
+    /**
+     * @Volatile لأن النداء بيدخل من الخيط الرئيسي والـcallback ممكن يوصل من غيره؛ من غيره
+     * الخيط التاني ممكن يقرا قيمة قديمة ويفضل شايف المتابعة شغالة بعد ما اتقفلت.
+     *
+     * @Volatile because the calls come from the main thread while the callback can arrive on
+     * another one; without it that thread can read a stale value and still believe it is watching
+     * after it was stopped.
+     */
+    @Volatile
     private var watching = false
 
     private val callback = object : AudioManager.AudioRecordingCallback() {
@@ -42,7 +52,7 @@ class MicGuard(context: Context, private val onSilenced: (Boolean) -> Unit) {
         watching = true
         try {
             am.registerAudioRecordingCallback(callback, handler)
-        } catch (e: Throwable) {
+        } catch (e: Exception) {
             watching = false
         }
     }
@@ -52,9 +62,12 @@ class MicGuard(context: Context, private val onSilenced: (Boolean) -> Unit) {
         val am = audio ?: return
         if (!watching) return
         watching = false
+        // أي رسالة متبقية على الـhandler بتتشال، فمفيش نداء بيوصل بعد ما المتابعة اتقفلت.
+        // Any message still queued on the handler is dropped, so nothing arrives after the stop.
+        handler.removeCallbacksAndMessages(null)
         try {
             am.unregisterAudioRecordingCallback(callback)
-        } catch (e: Throwable) {
+        } catch (e: Exception) {
         }
     }
 }

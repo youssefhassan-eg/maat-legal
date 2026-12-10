@@ -1,7 +1,5 @@
 package com.maat.legal.ui
 
-import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 import com.maat.legal.R
@@ -39,15 +37,11 @@ class DefinitionActivity : BaseActivity() {
     }
 
     /**
-     * يفتح صفحة المصدر في المتصفح، ولو مفيش متصفح يقول للمستخدم بدل ما يقع.
-     * Opens the source page; if no browser can take it, the person is told instead of crashing.
+     * يفتح صفحة المصدر في المتصفح، ولو مفيش متصفح أو الرابط مش رابط ويب بيقول للمستخدم.
+     * Opens the source page; a missing browser or a link that is not a web address is reported.
      */
     private fun openSource(url: String) {
-        try {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-        } catch (e: Exception) {
-            Toast.makeText(this, R.string.link_failed, Toast.LENGTH_SHORT).show()
-        }
+        ExternalLink.open(this, url)
     }
 
     companion object {
