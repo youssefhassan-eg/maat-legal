@@ -175,7 +175,7 @@ object CallApi {
         senderOverride?.let { stand -> return stand(callId).map { null } }
         guard(token, callId, isConfigured())?.let { return Result.failure(it) }
         return try {
-            sendForTurn(AssistantClient.endpoint() + "/call/answer", token, callId)
+            sendForTurn(AssistantClient.endpoint() + "/call/answer", token, callId, "answer")
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -193,7 +193,7 @@ object CallApi {
         joinOverride?.let { stand -> return stand(callId) }
         guard(token, callId, isConfigured())?.let { return Result.failure(it) }
         return try {
-            sendForTurn(AssistantClient.endpoint() + "/call/join", token, callId)
+            sendForTurn(AssistantClient.endpoint() + "/call/join", token, callId, "join")
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -319,15 +319,27 @@ object CallApi {
     }
 
     /** نفس [send] لكن الرد بيتقرا لخادم الترحيل. / The same as [send], with the reply read for the relay server. */
-    internal fun sendForTurn(url: String, token: String, callId: String): Result<TurnConfig?> {
+    internal fun sendForTurn(url: String, token: String, callId: String, route: String): Result<TurnConfig?> {
         val conn = open(url, token)
         try {
             conn.outputStream.use { it.write(body(callId).toByteArray(Charsets.UTF_8)) }
             val code = conn.responseCode
             val stream = if (code in 200..299) conn.inputStream else conn.errorStream
             val text = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
-            if (code !in 200..299) return Result.failure(parseError(code, text))
-            return Result.success(parseTurn(text))
+            if (code !in 200..299) {
+                val failure = parseError(code, text)
+                // رد فشل: الحالة والكود بيتسجلوا، فالعطل يبان من السجل بدل ما يفضل تخمين.
+                // A failed reply: the status and the code are recorded, so the fault shows in the log
+                // instead of staying a guess.
+                CallDiagnostics.relayFailed(route, failure.code)
+                return Result.failure(failure)
+            }
+            val turn = parseTurn(text)
+            // رد ناجح من غير `turn`: ده اللي بيوصل للشاشة كـ«no_relay»، والسبب بيتسجل هنا.
+            // A successful reply with no `turn`: this is what reaches the screen as "no_relay", and
+            // the reason is recorded here.
+            if (turn == null) CallDiagnostics.relayMissing(route, code, "", turnShape(text))
+            return Result.success(turn)
         } finally {
             conn.disconnect()
         }
@@ -360,6 +372,43 @@ object CallApi {
         null
     }
 
+    /**
+     * شكل الرد لما `turn` مايتقريش: هل الجسم فاضي، ولا مفيهوش `turn`، ولا فيه `turn` وعناوينه مرفوضة.
+     * وعدد العناوين **بعد الفلترة** (اللي التطبيق شافها صالحة)، وبريفيكس العناوين اللي جوه الرد بس —
+     * من غير hostname ولا اسم مستخدم ولا كلمة سر، عشان السطر مايبقاش فيه أي جزء من الاعتماد.
+     *
+     * The shape of the reply when `turn` cannot be read: whether the body is empty, has no `turn`, or
+     * has a `turn` whose addresses were rejected. The address count is **after filtering** (the ones the
+     * app saw as usable), with the prefixes of the addresses in the reply only — no hostname, no user
+     * name and no secret, so no part of the credential ever reaches the line.
+     */
+    internal fun turnShape(text: String): String {
+        if (text.isBlank()) return "body=empty urls=0 prefixes=none"
+        val json = try {
+            JSONObject(text)
+        } catch (e: Exception) {
+            return "body=empty urls=0 prefixes=none"
+        }
+        val raw = json.opt("turn")
+        if (raw !is JSONObject) return "body=no_turn urls=0 prefixes=none"
+        val all = ArrayList<String>()
+        when (val urls = raw.opt("urls")) {
+            is String -> all.add(urls)
+            is org.json.JSONArray -> for (i in 0 until urls.length()) all.add(urls.optString(i, ""))
+        }
+        val prefixes = all.map { schemeOf(it) }.distinct().joinToString(",").ifBlank { "none" }
+        val kept = TurnConfig.from(raw)
+        val shape = if (kept == null) "turn_unusable" else "turn_ok"
+        return "body=" + shape + " urls=" + (kept?.urls?.size ?: 0) + " prefixes=" + prefixes
+    }
+
+    /** البريفيكس بتاع العنوان وحده (قبل النقطتين)، ومفيش أي جزء من الـhost. / The address prefix alone, with nothing of the host. */
+    private fun schemeOf(url: String): String {
+        val cut = url.indexOf(':')
+        if (cut <= 0) return "none"
+        return url.substring(0, cut).filter { it.isLetterOrDigit() || it == '+' || it == '-' || it == '.' }.take(12).ifBlank { "none" }
+    }
+
     /** بدء المكالمة نفسه: نفس الاتصال، والرد بيتقرا لمعرّف مكالمة. / The start request, read for a call id. */
     internal fun sendStart(url: String, token: String, calleeUid: String): Result<CallStart> {
         val conn = open(url, token)
@@ -370,11 +419,13 @@ object CallApi {
             val text = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
             if (code !in 200..299) return Result.failure(parseError(code, text))
             val started = parseStart(text)
-            return if (started == null) {
-                Result.failure(CallFailure("bad_reply", ""))
-            } else {
-                Result.success(started)
-            }
+            if (started == null) return Result.failure(CallFailure("bad_reply", ""))
+            // بدء المكالمة بيرجع الترحيل معاه: لو جه من غيره، المتصل بيفشل بعد كده بـ«no_relay»،
+            // فالسطر هنا بيقول إن السبب في رد `/call/start` نفسه.
+            // A call start carries the relay with it: without one the caller fails later with
+            // "no_relay", so the line here says the cause is the `/call/start` reply itself.
+            if (started.turn == null) CallDiagnostics.relayMissing("start", code, "", turnShape(text))
+            return Result.success(started)
         } finally {
             conn.disconnect()
         }
