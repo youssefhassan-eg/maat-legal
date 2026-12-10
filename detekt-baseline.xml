@@ -118,6 +118,7 @@
     <ID>TooManyFunctions:CallActivity.kt$CallActivity : BaseActivityListener</ID>
     <ID>TooManyFunctions:CallApi.kt$CallApi</ID>
     <ID>TooManyFunctions:CallDocs.kt$CallDocs</ID>
+    <ID>TooManyFunctions:CallRuntime.kt$CallRuntime</ID>
     <ID>TooManyFunctions:CallRuntime.kt$CallRuntime$Listener</ID>
     <ID>TooManyFunctions:ContactsScreen.kt$ContactsActions</ID>
     <ID>TooManyFunctions:DeviceTokens.kt$DeviceTokens</ID>
