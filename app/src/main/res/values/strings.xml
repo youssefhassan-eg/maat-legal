@@ -166,8 +166,7 @@
     <string name="tab_lessons">اللغة القانونية</string>
     <string name="heading_lessons">اللغة القانونية</string>
     <string name="lessons_hint">منهج مقسم إلى وحدات ودروس. الدروس المتاحة مفتوحة للحسابات المسجلة، وفتح الدروس يتطلب تسجيل الدخول.</string>
-    <string name="lessons_hint_all">منهج من %1$s درسً ا في %2$s وحدات، وكل الدروس متاحة الآن. فتح الدرس
-يتطلب تسجيل الدخول، وبقية التطبيق لا يحتاج حسابًا.</string>
+    <string name="lessons_hint_all">منهج من %1$s درسًا في %2$s وحدات، وكل الدروس متاحة الآن. فتح الدرس يتطلب تسجيل الدخول.</string>
     <string name="lessons_hint_counts">منهج من %1$s درسًا في %2$s وحدات. المتاح الآن %3$s منها، والباقي قريبًا. فتح الدروس يتطلب تسجيل الدخول.</string>
     <string name="lesson_status_open">متاح، يتطلب تسجيل الدخول، اضغط لفتح الدرس</string>
     <string name="lesson_status_soon">قريبًا، غير متاح بعد</string>
