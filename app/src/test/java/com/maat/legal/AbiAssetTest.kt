@@ -5,6 +5,9 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * اختيار الأصل حسب معمارية الجهاز.
@@ -19,6 +22,12 @@ import org.junit.Test
  * refused it. These cover an arm64-only device, a v7a-only device, a device that supports both, a
  * device with no match, and a release that lacks the asset the device wants.
  */
+// Robolectric بيشغّل org.json الحقيقي. من غيره كلاسّات أندرويد في تستات الوحدة مقطوعة (not mocked)،
+// فـJSONObject بيرمي استثناء وكل تست بيرجع «مفيش تحديث».
+// Robolectric brings the real org.json. Without it the Android classes are stubbed out ("not mocked")
+// in unit tests, so JSONObject throws and every case reads as "no update".
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
 class AbiAssetTest {
 
     private val arm64Url = "https://example.test/app-arm64-v8a-release.apk"
