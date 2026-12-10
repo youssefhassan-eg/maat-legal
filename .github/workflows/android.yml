@@ -183,6 +183,14 @@ jobs:
           ROBOLECTRIC_OFFLINE_DIR: ${{ runner.temp }}/robolectric
         run: ./gradlew testDebugUnitTest jacocoTestReport -Pmaat.coverage=true -PMAAT_APP_CHECK_DEBUG_TOKEN="${{ secrets.MAAT_APP_CHECK_DEBUG_TOKEN }}" -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
 
+      # الرقم في ملخص التشغيل: نفس رقم Codecov، بس على صفحة التشغيل نفسها عشان يبان بيتحرك من
+      # غير ما حد يفتح حاجة تانية. مفيش حد أدنى لسه، فالخطوة عمرها ما تفشّل تشغيل.
+      # The number on the run page: the same one Codecov gets, but visible where the run is, so it is
+      # easy to watch move. There is no minimum yet, so the step never fails a run.
+      - name: Coverage number
+        if: always()
+        run: python3 tools/coverage-summary.py
+
       # التغطية بتروح لـCodecov. الريبو public، بس action v5 مش بيقبل رفع من غير توكن إلا بـOIDC
       # (أو لو المؤسسة فعّلت الرفع من غير توكن من إعداداتها)، فبنستخدم use_oidc اللي محتاج id-token: write
       # فوق. والخطوة عمرها ما تكسّر الـCI: لو Codecov وقع أو رجّع خطأ، التشغيل بيكمّل عادي.
