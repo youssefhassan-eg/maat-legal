@@ -943,12 +943,21 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
     }
 
     override fun onVoiceConnected() {
+        // الـleg ممكن توصل متأخرة بعد ما المكالمة خلصت (فشل صوت أو قفل): مفيش «اتوصلت» على مكالمة
+        // خلصت، والعدّاد ما يرجعش يشتغل عليها. كل كولباك تاني في الشاشة بيحمي نفسه كده.
+        // The leg can arrive late after the call is over (an audio failure or a close): no "connected"
+        // on a call that is over, and the counter does not start again on it. Every other callback in
+        // this screen guards itself the same way.
+        if (isFinishing || isDestroyed) return
+        if (CallTransitions.isFinished(uiState.state)) return
         acceptedAt = runtime?.acceptedAt ?: acceptedAt
         startTicker()
         say(getString(R.string.call_audio_connected))
     }
 
     override fun onVoiceWeak() {
+        if (isFinishing || isDestroyed) return
+        if (CallTransitions.isFinished(uiState.state)) return
         say(getString(R.string.call_audio_weak))
     }
 

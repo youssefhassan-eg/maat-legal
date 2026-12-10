@@ -850,6 +850,27 @@ class CallScreenTest {
     }
 
     @Test
+    fun aLateConnectedOrWeakLineIsNotSaidAfterTheCallIsOver() {
+        val a = answered()
+        engine.listener!!.onFailed("ice_failed")
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        assertEquals(CallState.FAILED, a.uiState.state)
+        val status = a.uiState.status
+        val note = a.uiState.note
+
+        // الـleg بتوصل متأخرة بعد ما الصوت فشل: مفيش «اتوصلت» ولا عدّاد بيرجع يشتغل على مكالمة خلصت.
+        // The leg arrives late after the audio failed: no "connected", and no counter starting again on
+        // a call that is over.
+        a.onVoiceConnected()
+        a.onVoiceWeak()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+
+        assertEquals("the failure stays on screen", status, a.uiState.status)
+        assertEquals("and nothing new is said", note, a.uiState.note)
+        assertEquals("and no counter starts on a failed call", "", a.uiState.duration)
+    }
+
+    @Test
     fun theCallEndingElsewhereClosesTheEngineAndRestoresTheAudio() {
         var feed: ((CallDoc?) -> Unit)? = null
         CallDocs.watchOverride = { _, onChange -> feed = onChange }
