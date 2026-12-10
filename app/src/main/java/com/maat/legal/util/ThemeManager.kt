@@ -50,9 +50,10 @@ object ThemeManager {
     )
 
     /** Text size steps, as a multiple of the phone's own font size. */
-    // سقف حجم الخط تحت الضعف: ملاحظة الدكتور إن السقف كان مبالغًا فيه.
-    // The top text size stays under double: the doctor's note was that the cap was too much.
-    val fontSteps = floatArrayOf(0.9f, 1.0f, 1.15f, 1.3f, 1.45f, 1.6f, 1.75f)
+    // المدى من ٩٠٪ لـ١٥٠٪ من خط الهاتف: سميرة شافت السقف القديم كبير بزيادة، والحد الأدنى بقى ٩٠٪.
+    // The range runs from 90% to 150% of the phone's own size: Samira saw the old cap as too large,
+    // and the smallest step is 90%.
+    val fontSteps = floatArrayOf(0.9f, 1.0f, 1.15f, 1.3f, 1.5f)
 
     /** أدنى وأعلى مقياس للخط على الشريط المستمر: نفس طرفي الدرجات. */
     val MIN_SCALE: Float get() = fontSteps.first()

@@ -21,6 +21,14 @@ data class UserSettings(
     val appTheme: String = THEME_DARK,
     /** Index into ThemeManager.fontSteps. */
     val fontStep: Int = 1,
+    /**
+     * المقياس المستمر اللي المستخدم ظبطه بالسحب، وهو الحقيقة اللي بتتطبق على النص. صفر معناه
+     * «مش متسجل» فالدرجة [fontStep] هي اللي بتحكم، وده حال النسخ القديمة.
+     *
+     * The continuous scale the user set by dragging, and the truth applied to the text. Zero means
+     * "not recorded", so [fontStep] decides, which is the case for older installs.
+     */
+    val fontScale: Float = 0f,
     /** "default", "amiri" or "naskh". */
     val fontFamily: String = FONT_DEFAULT,
     /** "light", "normal" or "bold". */

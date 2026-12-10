@@ -127,6 +127,13 @@ class SettingsActivity : BaseActivity(), SettingsActions {
             return
         }
         ThemeManager.setFontScaleValue(this, v)
+        // اللقطة اللي الشاشة بتحفظها بتتحدّث مع الإعداد، وإلا أي حفظ تاني بيكتب القيمة القديمة،
+        // والسحابة تفضل على القديم فترجّع الخط للافتراضي أول ما الشاشة تتفتح تاني.
+        // The snapshot the screen saves moves with the setting; otherwise any other save writes the
+        // old value, the cloud stays old, and the text goes back to the default the next time the
+        // screen opens.
+        settings = settings.copy(fontScale = v, fontStep = ThemeManager.nearestStep(v))
+        pushCloudSettings()
         pendingAnnounce = fontLine(v)
         recreate()
     }
@@ -253,7 +260,7 @@ class SettingsActivity : BaseActivity(), SettingsActions {
         val user = SubmissionService.backend.currentUser() ?: return
         SubmissionService.backend.saveUserSettings(
             user,
-            com.maat.legal.data.SettingsStore.toAppearanceMap(settings)
+            com.maat.legal.data.SettingsStore.toAppearanceMap(settings, ThemeManager.fontScaleValue(this))
         ) { }
     }
 

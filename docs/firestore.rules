@@ -129,7 +129,7 @@ service cloud.firestore {
         allow read: if signedIn() && request.auth.uid == uid;
         allow create, update: if signedIn() && request.auth.uid == uid
           && request.resource.data.keys().hasOnly(
-            ['language', 'governorate', 'university', 'faculty', 'theme', 'app_theme', 'font_step', 'font_family', 'font_weight', 'updatedAt']
+            ['language', 'governorate', 'university', 'faculty', 'theme', 'app_theme', 'font_step', 'font_scale', 'font_family', 'font_weight', 'updatedAt']
           );
         allow delete: if admin();
       }
