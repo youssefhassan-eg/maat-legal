@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import com.maat.legal.util.ErrorLog
 
 /**
  * المكالمة الشغالة نفسها، من غير أي شاشة: المحرك اللي فيه الـPeerConnection والمايك والسماعة، ووضع
@@ -170,14 +171,21 @@ class CallRuntime private constructor(
         guard?.start()
     }
 
-    /** المكالمة قبلت: مؤقت انتظار الصوت بيبدأ من هنا، وأي leg جديد بيتفتح. */
-    /** The call was accepted: the audio watchdog starts here, and any new leg opens. */
+    /** المكالمة قبلت، وأي leg جديد بيتفتح. */
+    /** The call was accepted, and any new leg opens. */
     fun markAccepted() {
         if (acceptedAt == 0L) acceptedAt = SystemClock.elapsedRealtime()
         accepted = true
         handler.removeCallbacks(ringTimeout)
         lastDoc?.let { syncLegs(it) }
-        armWatchdog()
+        // مؤقت الصوت مابيبدأش هنا: القبول مش معناه إن التفاوض بدأ. الطرف التاني ممكن يكون على تليفون
+        // بطيء وجهّز عرضه متأخر، والمؤقت كان بيقفل المكالمة قبل ما العرض يوصل أصلًا. بيبدأ لما الleg
+        // تستلم وصف الطرف التاني، فبيقيس التفاوض نفسه مش سرعة التليفون التاني.
+        //
+        // The audio timer does not start here: accepting is not the negotiation starting. The other
+        // side may be on a slow phone and get its offer out late, and the timer used to end the call
+        // before the offer even arrived. It starts when a leg receives the other side's description,
+        // so it measures the negotiation itself, not the other phone's speed.
     }
 
     /** كتم المايك أو فكّه، وبيرجع الحالة الجديدة. / Mutes or unmutes; returns the new state. */
@@ -280,7 +288,6 @@ class CallRuntime private constructor(
                     accepted = true
                     if (acceptedAt == 0L) acceptedAt = SystemClock.elapsedRealtime()
                     handler.removeCallbacks(ringTimeout)
-                    armWatchdog()
                 }
                 listener?.onCallAccepted()
             }
@@ -435,6 +442,7 @@ class CallRuntime private constructor(
                 override fun connected() = onLegConnected(peer)
                 override fun weak() = onLegWeak()
                 override fun failed(code: String) = onLegFailed(peer, code)
+                override fun negotiating() = onNegotiating()
             },
             legacy = legacy
         )
@@ -567,6 +575,7 @@ class CallRuntime private constructor(
      */
     private fun onLegFailed(peer: String, code: String) {
         if (stopped) return
+        reportFailure(code)
         closeLeg(peer)
         val doc = lastDoc
         val stillThere = doc == null || (doc.isMember(peer) && doc.stateOf(peer) != CallMember.LEFT)
@@ -592,6 +601,16 @@ class CallRuntime private constructor(
         }
     }
 
+    /**
+     * leg استلمت وصف الطرف التاني: التفاوض بدأ، ومن هنا بس بيعدّ مؤقت الصوت.
+     * A leg received the other side's description: the negotiation started, and only from here does
+     * the audio timer count.
+     */
+    private fun onNegotiating() {
+        if (stopped) return
+        armWatchdog()
+    }
+
     // ---- جوه / inside ----
 
     /**
@@ -603,6 +622,7 @@ class CallRuntime private constructor(
      */
     private fun fail(code: String) {
         if (stopped) return
+        reportFailure(code)
         val screen = listener
         if (screen != null) {
             screen.onVoiceFailed(code)
@@ -626,6 +646,30 @@ class CallRuntime private constructor(
     private fun armWatchdog() {
         handler.removeCallbacks(watchdog)
         handler.postDelayed(watchdog, AUDIO_TIMEOUT_MS)
+    }
+
+    /**
+     * فشل المكالمة بيتكتب في سجل الأخطاء: رقم المكالمة، وكود السبب، والدور، والوقت اللي فات من القبول.
+     * أربع قيم بس — مفيش صوت ولا كلام ولا اسم ولا إيميل، عشان السجل ما يحملش حاجة من المكالمة نفسها.
+     *
+     * A call failure goes into the error log: the call id, the reason code, the role and the time since
+     * accepting. Four values only - no audio, no speech, no name, no email, so the log carries nothing
+     * from the call itself.
+     */
+    private fun reportFailure(code: String) {
+        val since = if (acceptedAt == 0L) 0L else SystemClock.elapsedRealtime() - acceptedAt
+        val line = "call=" + callId + " code=" + code + " role=" +
+            (if (outgoing) "caller" else "callee") + " ms=" + since
+        val sink = failureSink
+        if (sink != null) {
+            sink(line)
+            return
+        }
+        try {
+            ErrorLog.upload(app, "call", line) { }
+        } catch (e: Throwable) {
+            // سجل الأخطاء نفسه مابيوقعش المكالمة. / The error log itself never brings the call down.
+        }
     }
 
     private fun armRingTimeout() {
@@ -656,9 +700,24 @@ class CallRuntime private constructor(
         var voiceFactory: (() -> VoiceEngine)? = null
 
         /**
-         * أقصى وقت بين قبول المكالمة ووصول الصوت. / The longest wait between accepting and the audio arriving.
+         * تقرير فشل المكالمة بيروح هنا: في التطبيق لسجل الأخطاء، وفي التست بيتسجّل مكانه.
+         * A call failure report goes here: to the error log in the app, and to a record in tests.
          */
-        private const val AUDIO_TIMEOUT_MS = 12_000L
+        @Volatile
+        var failureSink: ((String) -> Unit)? = null
+
+        /**
+         * أقصى وقت بين ما الleg تستلم وصف الطرف التاني وبين ما الصوت يوصل. مش من لحظة القبول: العرض
+         * ممكن يتأخر على تليفون بطيء، والمكالمة كانت بتتقفل قبل ما يبدأ التفاوض أصلًا. تلاتين ثانية
+         * بتسيب مساحة لتبادل العرض والرد والمرشحين على شبكة موبايل بطيئة، وبعدها في حاجة غلط فعلًا.
+         *
+         * The longest wait between a leg receiving the other side's description and the audio arriving.
+         * Not from the moment of accepting: the offer can be late on a slow phone, and the call used to
+         * be ended before the negotiation had even started. Thirty seconds leaves room for the offer,
+         * the answer and the candidates to cross a slow mobile network, and after that something is
+         * really wrong.
+         */
+        private const val AUDIO_TIMEOUT_MS = 30_000L
 
         /**
          * أقصى وقت للرنين. الـWorker بيسيب المكالمة الجاية ٩٠ ثانية قبل ما تعتبر خلصت، وخمسة زيادة
@@ -750,6 +809,7 @@ class CallRuntime private constructor(
             current?.stop(false)
             current = null
             voiceFactory = null
+            failureSink = null
         }
     }
 }
