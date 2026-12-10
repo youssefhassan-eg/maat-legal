@@ -29,7 +29,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.After
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -395,12 +394,6 @@ class CallScreenTest {
         }
     }
 
-    // متعطّل مؤقتًا: التست بيعلّق في waitForIdle بعد حدث بيغيّر حالة الشاشة، وبيرمي
-    // AppNotIdleException بعد ٦٠ ثانية. أولوية الليلة إن بناء الصوت يوصل، ونرجع للتلاتة بعد كده.
-    // Disabled for now: the test hangs in waitForIdle after an event that changes the screen
-    // state, and throws AppNotIdleException after 60 seconds. Tonight the voice build comes
-    // first; these three come back once the cause is found.
-    @Ignore
     @Test
     fun theCallerIsToldWhoDeclinedAndCanClose() {
         var feed: ((CallDoc?) -> Unit)? = null
@@ -777,12 +770,6 @@ class CallScreenTest {
         assertEquals("the counter stopped with the screen", before, a.uiState.duration)
     }
 
-    // متعطّل مؤقتًا: التست بيعلّق في waitForIdle بعد حدث بيغيّر حالة الشاشة، وبيرمي
-    // AppNotIdleException بعد ٦٠ ثانية. أولوية الليلة إن بناء الصوت يوصل، ونرجع للتلاتة بعد كده.
-    // Disabled for now: the test hangs in waitForIdle after an event that changes the screen
-    // state, and throws AppNotIdleException after 60 seconds. Tonight the voice build comes
-    // first; these three come back once the cause is found.
-    @Ignore
     @Test
     fun anAudioFailureEndsTheCallForBothAndSaysTheCode() {
         val written = ArrayList<Map<String, Any>>()
@@ -837,12 +824,6 @@ class CallScreenTest {
         }
     }
 
-    // متعطّل مؤقتًا: التست بيعلّق في waitForIdle بعد حدث بيغيّر حالة الشاشة، وبيرمي
-    // AppNotIdleException بعد ٦٠ ثانية. أولوية الليلة إن بناء الصوت يوصل، ونرجع للتلاتة بعد كده.
-    // Disabled for now: the test hangs in waitForIdle after an event that changes the screen
-    // state, and throws AppNotIdleException after 60 seconds. Tonight the voice build comes
-    // first; these three come back once the cause is found.
-    @Ignore
     @Test
     fun muteAndSpeakerEachHaveANameThatSaysWhatTheyWillDo() {
         val a = answered()
