@@ -280,11 +280,6 @@ jobs:
           # One APK per ABI: each one is verified, checked and hashed on its own; no single APK stands
           # for the whole build any more.
 
-      # نفس الفحص على الـAPK اللي المستخدم بينزّله، مش على الحزمة بس.
-      # The same check on the APK the user actually downloads, not only on the bundle.
-      - name: The Baseline Profile is inside the release APK
-        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
-        run: python3 tools/check-baseline-profile.py --strict app/build/outputs/apk/release/*.apk
           APKS=$(find app/build/outputs/apk/release -name '*.apk' | sort)
           test -n "$APKS" || { echo "::error::no release APK was produced"; exit 1; }
           APKSIGNER=$(ls -d "${ANDROID_SDK_ROOT:-$ANDROID_HOME}"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)
@@ -302,6 +297,12 @@ jobs:
             sha256sum "$APK" | tee "$APK.sha256"
           done
           echo "APK_DIR=app/build/outputs/apk/release" >> "$GITHUB_ENV"
+
+      # نفس الفحص على الـAPK اللي المستخدم بينزّله، مش على الحزمة بس.
+      # The same check on the APK the user actually downloads, not only on the bundle.
+      - name: The Baseline Profile is inside the release APK
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        run: python3 tools/check-baseline-profile.py --strict app/build/outputs/apk/release/*.apk
 
       # بوابة: توكن App Check بتاع الديبج ممنوع يتشحن في نسخة إصدار. النسخة ٢٩ طلعت بتوكن شغّال جوه
       # الـdex، وأي حد نزّل الـAPK قدر يطلّعه. الخطوة دي بتفحص الـAPK بعد التوقيع وقبل النشر: كل dex
