@@ -535,7 +535,18 @@ class CallRuntime private constructor(
     private val heartbeat = object : Runnable {
         override fun run() {
             if (stopped) return
-            if (uid.isNotBlank()) CallDocs.mark(callId, uid, CallMember.JOINED) { }
+            // النبضة هي اللي بتقول للطرف التاني إني لسه موجود. لو ساقي الوحيدة وقعت مفيش صوت أصلًا،
+            // ولو فضلت بنبض الطرف التاني بيحسبني موجود على طول ويفضل معلّق من غير صوت ومن غير سطر
+            // ومن غير زرار. فبنبطّل النبض لحد ما الرجوع ينجح، والطرف التاني بعدها بيعدّي ٩٠ ثانية
+            // ويقفل عنده ويقول إن اللي كان معاه خرج.
+            //
+            // The heartbeat is what tells the other side I am still here. When my only leg is down
+            // there is no audio at all, and beating on would have the other side count me present the
+            // whole time and sit there with no sound, no line and no button. So the beat stops until
+            // the rejoin works, and the other side then counts ninety seconds and ends its side,
+            // saying whoever was with them left.
+            val noWorkingLeg = legs.isEmpty() && failedPeers.isNotEmpty()
+            if (uid.isNotBlank() && !noWorkingLeg) CallDocs.mark(callId, uid, CallMember.JOINED) { }
             val doc = lastDoc
             if (doc != null) {
                 val now = System.currentTimeMillis()
