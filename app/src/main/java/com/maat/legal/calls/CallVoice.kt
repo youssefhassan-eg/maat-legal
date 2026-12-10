@@ -38,6 +38,13 @@ class CallVoice(
         fun connected()
         fun weak()
         fun failed(code: String)
+
+        /**
+         * وصف الطرف التاني وصل للمحرك: التفاوض بدأ، ومؤقت الصوت بيعدّ من هنا.
+         * The other side's description reached the engine: the negotiation started, and the audio
+         * timer counts from here.
+         */
+        fun negotiating() {}
     }
 
     /** مستند الزوج: المعرّفين مرتبين. / The pair's document: both ids sorted. */
@@ -224,11 +231,13 @@ class CallVoice(
         }
     }
 
-    /** الرد البعيد بيتسلّم للمحرك مرة واحدة. / The remote description goes to the engine once. */
+    /** الرد البعيد بيتسلّم للمحرك مرة واحدة، ومؤقت الصوت بيبدأ من اللحظة دي. */
+    /** The remote description goes to the engine once, and the audio timer starts at this moment. */
     private fun applySdp(sdp: String) {
         if (remoteSdpApplied || sdp.isBlank()) return
         remoteSdpApplied = true
         if (asCaller) engine.onRemoteAnswer(sdp) else engine.onRemoteOffer(sdp)
+        callback.negotiating()
     }
 
     /** مرشحين الطرف التاني: كل واحد مرة واحدة وبالترتيب. / The other side's candidates, each once and in order. */
