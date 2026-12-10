@@ -133,6 +133,10 @@
             android:exported="false"
             android:label="@string/notice_title" />
         <activity
+            android:name=".ui.TeachersActivity"
+            android:exported="false"
+            android:label="@string/teachers_title" />
+        <activity
             android:name=".ui.MessagesActivity"
             android:exported="false"
             android:label="@string/msg_title"

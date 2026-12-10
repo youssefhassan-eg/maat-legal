@@ -734,6 +734,11 @@
     <string name="contacts_unfollowed">Unfollowed.</string>
     <string name="contacts_action_failed">The action could not be done.</string>
     <string name="contacts_load_failed">Could not load the list (%1$s)</string>
+    <string name="teachers_title">Teachers</string>
+    <string name="teachers_empty">No teachers in the list right now.</string>
+    <string name="teachers_no_faculty">Faculty not set</string>
+    <string name="teachers_open_hint">Tap to open a conversation</string>
+    <string name="teachers_count">%1$s teachers in the list.</string>
     <string name="drawer_contacts">Teacher contacts</string>
     <string name="assign_students_title">Choose the students</string>
     <string name="assign_students_ok">Done</string>
