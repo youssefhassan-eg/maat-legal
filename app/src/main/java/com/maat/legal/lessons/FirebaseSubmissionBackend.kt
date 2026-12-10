@@ -254,16 +254,69 @@ d.collection(SubmissionPayload.COLLECTION).document(SubmissionPayload.docId(user
         } catch (e: Throwable) { done(Result.failure(e)) }
     }
 
+    /**
+     * مكان الدراسة على مستند الحساب، والسجل بيتكتب معاه في نفس الدفعة.
+     * The study place on the account document, with its log line in the same batch.
+     *
+     * القواعد بترفض تغيير الجامعة أو المحافظة من غير سطر في users/{uid}/studyLog، وترفض السطر لو
+     * اللي كان واللي بقى فيه مش مطابقين للمستند قبل الكتابة وبعدها. عشان كده بنقرا المستند الأول:
+     * من غير قراية مافيش "كان" نكتبه، والكتابة كلها هتترفض.
+     * The rules refuse a university or governorate change without a line in users/{uid}/studyLog, and
+     * refuse the line when its "was" and "became" do not match the document before and after the
+     * write. That is why the document is read first: with no read there is no "was" to write, and the
+     * whole write would be refused.
+     */
     override fun saveStudyPlace(governorate: String, university: String, faculty: String, done: (Result<Unit>) -> Unit) {
         try {
             val u = auth()?.currentUser ?: return done(Result.failure(IllegalStateException("no user")))
             val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
-            val data = HashMap<String, Any>()
-            data["governorate"] = governorate
-            data["university"] = university
-            data["faculty"] = faculty
-            d.collection("users").document(u.uid).set(data, com.google.firebase.firestore.SetOptions.merge())
-                .addOnCompleteListener { t -> done(if (t.isSuccessful) Result.success(Unit) else fail(t)) }
+            val ref = d.collection("users").document(u.uid)
+            ref.get().addOnCompleteListener { g ->
+                try {
+                    if (!g.isSuccessful) return@addOnCompleteListener done(Result.failure(g.exception ?: IllegalStateException("failed")))
+                    val before = g.result?.takeIf { it.exists() }
+                    val data = HashMap<String, Any>()
+                    data["governorate"] = governorate
+                    data["university"] = university
+                    data["faculty"] = faculty
+                    val oldGovernorate = before?.getString("governorate").orEmpty()
+                    val oldUniversity = before?.getString("university").orEmpty()
+                    val oldFaculty = before?.getString("faculty").orEmpty()
+                    // أول مرة، أو نفس المكان: مفيش تغيير يتسجل، فالكتابة بتمشي لوحدها.
+                    // First time, or the same place: nothing changed, so the write goes on its own.
+                    val moved = before != null
+                        && (oldGovernorate != governorate || oldUniversity != university || oldFaculty != faculty)
+                    if (!moved) {
+                        ref.set(data, SetOptions.merge())
+                            .addOnCompleteListener { t -> done(if (t.isSuccessful) Result.success(Unit) else fail(t)) }
+                        return@addOnCompleteListener
+                    }
+                    // سطر السجل + مؤشر عليه في المستند، في نفس الدفعة: المستند بيقول فين السطر، والقواعد
+                    // بتتأكد إن السطر موجود بالفعل وبيطابق الكتابة.
+                    // The log line plus a pointer to it on the document, in one batch: the document
+                    // says where the line is, and the rules check that the line is really there and
+                    // matches the write.
+                    val log = ref.collection("studyLog").document()
+                    data["lastStudyChange"] = log.id
+                    val batch = d.batch()
+                    batch.set(ref, data, SetOptions.merge())
+                    batch.set(
+                        log,
+                        mapOf(
+                            "uid" to u.uid,
+                            "governorateFrom" to oldGovernorate,
+                            "governorateTo" to governorate,
+                            "universityFrom" to oldUniversity,
+                            "universityTo" to university,
+                            "facultyFrom" to oldFaculty,
+                            "facultyTo" to faculty,
+                            "at" to FieldValue.serverTimestamp()
+                        )
+                    )
+                    batch.commit()
+                        .addOnCompleteListener { t -> done(if (t.isSuccessful) Result.success(Unit) else fail(t)) }
+                } catch (e: Throwable) { done(Result.failure(e)) }
+            }
         } catch (e: Throwable) { done(Result.failure(e)) }
     }
 
