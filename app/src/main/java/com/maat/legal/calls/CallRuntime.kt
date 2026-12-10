@@ -215,6 +215,9 @@ class CallRuntime private constructor(
     /** الleg بتاعه وقع ولسه في المكالمة؟ / Did their leg drop while they are still in the call? */
     val canRejoin: Boolean get() = failedPeers.isNotEmpty()
 
+    /** اللي وقعوا في المكالمة دي، للقراءة بس. للاختبار يشوف مين اتسجل. / Who dropped in this call, read-only, so a test can see who was recorded. */
+    internal val failedPeerUids: List<String> get() = failedPeers.toList()
+
     /** اللي لسه في المكالمة معايا، بأسمائهم. / Who is still inside the call with me, by name. */
     val othersInside: List<String>
         get() {

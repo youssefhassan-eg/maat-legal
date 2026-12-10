@@ -11,7 +11,6 @@ import com.maat.legal.ai.AssistantReply
 import com.maat.legal.ui.AssistantActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -114,14 +113,18 @@ class AssistantScreenTest {
     }
 
     @Test fun aBuildWithNoAddressSaysSoAndSendsNothing() {
-        // البناء اللي مابيمررش عنوان هو اللي بيتجرّب هنا؛ لو البناء فيه عنوان، الاختبار ما ينفعش.
-        // This runs on a build with no address; on a build that carries one it does not apply.
-        assumeTrue(!AssistantClient.isConfigured())
-        val a = open()
-        assertEquals(a.getString(R.string.assistant_no_endpoint), a.uiState.status)
-        a.actions.onQuestionChange("سؤال")
-        a.actions.onAsk()
-        assertEquals("nothing was sent", 0, a.asks)
+        // البناء اللي ملوش عنوان بيتجرّب بعنوان بديل فاضي، فالاختبار بيشتغل على أي بناء.
+        // A build with no address is tried through an empty stand-in, so this runs on any build.
+        AssistantClient.endpointOverride = ""
+        try {
+            val a = open()
+            assertEquals(a.getString(R.string.assistant_no_endpoint), a.uiState.status)
+            a.actions.onQuestionChange("سؤال")
+            a.actions.onAsk()
+            assertEquals("nothing was sent", 0, a.asks)
+        } finally {
+            AssistantClient.endpointOverride = null
+        }
     }
 
     @Test fun theFieldAndTheButtonSayWhatTheyAre() {
