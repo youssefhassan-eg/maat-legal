@@ -20,7 +20,15 @@ object CallPush {
      * else returns false and continues on the old path.
      */
     fun handle(context: Context, data: Map<String, String>): Boolean {
-        val invite = CallInvite.fromData(data) ?: return false
+        val invite = CallInvite.fromData(data) ?: run {
+            // إشعار نوعه `call` وما اتفهمش: بيتسجل بمعرّف المكالمة، وإلا بيضيع في صمت ومحدش يعرف
+            // إنه وصل ولا ليه. الرسالة اللي مش مكالمة مابتتسجلش هنا خالص.
+            // A push of type `call` that was not understood is recorded with its call id, otherwise it
+            // disappears silently and nobody knows it arrived. A message that is not a call is not
+            // recorded here at all.
+            if (data["type"].orEmpty().trim() == "call") CallDiagnostics.pushUnreadable(context, data)
+            return false
+        }
         CallNotifications.showIncoming(context, invite, line(context, invite))
         // الرنة بتبدأ من هنا، مش من الشاشة: الإشعار ممكن يوصل والتليفون مقفول، والرنة لازم تسمع
         // قبل ما حد يفتح حاجة.
