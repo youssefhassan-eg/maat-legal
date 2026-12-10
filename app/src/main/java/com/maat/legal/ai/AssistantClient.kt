@@ -58,7 +58,13 @@ object AssistantClient {
      * The endpoint from the build (`MAAT_ASSISTANT_ENDPOINT`), never from the code: no address is
      * written in any source file.
      */
-    fun endpoint(): String = BuildConfig.MAAT_ASSISTANT_ENDPOINT.trim().trimEnd('/')
+    fun endpoint(): String = (endpointOverride ?: BuildConfig.MAAT_ASSISTANT_ENDPOINT).trim().trimEnd('/')
+
+    /**
+     * عنوان بديل للاختبار، عشان البناء اللي ملوش عنوان يتجرّب على أي بناء.
+     * A stand-in address for tests, so a build with no address can be tried on any build.
+     */
+    @Volatile var endpointOverride: String? = null
 
     /** هل البناء ده عنده عنوان صالح؟ / Does this build carry a usable endpoint? */
     fun isConfigured(): Boolean = isConfiguredFor(endpoint())
