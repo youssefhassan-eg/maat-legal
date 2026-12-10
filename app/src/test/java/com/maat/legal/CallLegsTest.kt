@@ -202,6 +202,35 @@ class CallLegsTest {
     }
 
     @Test
+    fun anEndThatFailsWhenTheLastOneIsLeftIsKeptForTheNextStart() {
+        val store = HashMap<String, CallLog.Entry>()
+        store["last"] = CallLog.Entry("call-1", true, "صديق", now())
+        CallLog.storeOverride = store
+        try {
+            begin()
+            push(doc(Triple("me-1", "joined", now()), Triple("u2", "joined", now())))
+            // القفل بيفشل: الكتابة اللي بيعملها «آخر واحد» مابتوصلش للسيرفر.
+            // The end fails: the write the last one makes never reaches the server.
+            CallDocs.writeOverride = { path, fields, done ->
+                writes.add(path to fields)
+                done(Result.failure(com.maat.legal.calls.CallFailure("end_failed", "")))
+            }
+            push(doc(Triple("me-1", "joined", now()), Triple("u2", "left", now())))
+            org.robolectric.shadows.ShadowLooper.idleMainLooper(30, TimeUnit.SECONDS)
+
+            val ends = writes.count { it.second["status"] == "ended" }
+            assertTrue("the end is tried again instead of written once and dropped", ends > 1)
+            assertTrue(
+                "and the call stays remembered as an end that did not land",
+                CallLog.last(ctx())?.pendingEnd == true
+            )
+        } finally {
+            CallDocs.writeOverride = null
+            CallLog.storeOverride = null
+        }
+    }
+
+    @Test
     fun theLastOneLeavingEndsTheCallForWhoeverIsLeft() {
         begin()
         push(doc(Triple("me-1", "joined", now()), Triple("u2", "joined", now())))

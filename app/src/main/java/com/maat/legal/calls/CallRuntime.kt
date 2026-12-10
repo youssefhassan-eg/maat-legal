@@ -104,6 +104,9 @@ class CallRuntime private constructor(
     /** محاولات كتابة القفل اللي فشلت لحد دلوقتي. / How many end writes have failed so far. */
     private var endTries = 0
 
+    /** قفل «آخر واحد» اتبعت مرة واحدة. / The "last one" end has been sent once. */
+    private var endedAlone = false
+
     private val handler = Handler(Looper.getMainLooper())
     private val watchdog = Runnable { fail("audio_timeout") }
 
@@ -281,8 +284,16 @@ class CallRuntime private constructor(
         // فضل واحد بس في المكالمة: هو اللي بيقفلها على الباقيين، عشان مايفضلش حد في مكالمة مالهاش تاني.
         // Only one is left in the call: they end it for the others, so nobody is left in a call with
         // no one else in it.
-        if (doc.status == CallDoc.ACCEPTED && uid.isNotBlank() && nobodyElseInside(doc)) {
-            CallDocs.end(callId, uid) { }
+        if (doc.status == CallDoc.ACCEPTED && uid.isNotBlank() && nobodyElseInside(doc) && !endedAlone) {
+            // آخر واحد في المكالمة: القفل بيتبعت مرة واحدة، ولو مابوصلش بيتعاد ويتحفظ معلّم إن قفله
+            // ناقص، زي أي قفل تاني في المكالمة. النداء الفاضي قبل كده كان بيضيّع الفشل، والمستند
+            // يفضل مفتوح من غير حد جواه ويحجز صاحبه ساعتين.
+            // The last one in the call: the end is sent once, and when it does not land it is retried
+            // and kept marked as an end that did not arrive, like any other end in the call. The empty
+            // callback before this lost the failure, and the document stayed open with nobody inside
+            // and held its owner for two hours.
+            endedAlone = true
+            endCall()
         }
         when (doc.status) {
             CallDoc.ACCEPTED -> {
