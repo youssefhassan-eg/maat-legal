@@ -1,12 +1,12 @@
 /**
  * اختبارات قواعد دليل المعلمين: المعلم بيكتب كارته بنفسه، والأدمن بيكتب أي كارته، وأي حساب مسجّل
- * بيقرا الدليل. واللي مابيتسمحش: طالب يكتب كارته، معلم يكتب كارت حد تاني، أو معلم يكتب بريد حد تاني
- * على نفسه — التلاتة دول كانوا هيخلوا القايمة تقول حاجة مش حقيقية.
+ * بيقرا الدليل. واللي مابيتسمحش: طالب يكتب كارته، معلم يكتب كارت حد تاني، أو حد يحط بريد على الكارت —
+ * التلاتة دول كانوا هيخلوا القايمة تقول حاجة مش حقيقية أو تشيل حاجة مطلوبة.
  *
  * Teachers' directory rules tests: a teacher writes their own card, the admin writes any card, and any
  * signed-in account reads the directory. What is refused: a student writing a card, a teacher writing
- * somebody else's card, and a teacher writing somebody else's address on their own card — each of those
- * would make the list say something untrue.
+ * somebody else's card, and any card carrying an address — each of those would make the list say
+ * something untrue, or carry something nobody asked for.
  *
  * التشغيل: firebase emulators:exec --only firestore --project demo-maat 'npm test'
  */
@@ -15,7 +15,7 @@ const path = require('path');
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
 const { assertFails, assertSucceeds, initializeTestEnvironment } = require('@firebase/rules-unit-testing');
-const { doc, setDoc, deleteDoc, getDocs, collection } = require('firebase/firestore');
+const { doc, setDoc, deleteDoc, getDocs, getDoc, deleteField, collection } = require('firebase/firestore');
 
 const RULES = fs.readFileSync(
   process.env.MAAT_RULES || path.join(__dirname, '..', 'docs', 'firestore.rules'),
@@ -45,7 +45,6 @@ before(async () => {
     // كارته اللي هيعدّلها في تست التعديل. / The card that gets updated in the update test.
     await setDoc(doc(db, 'teacher_directory', TEACHER.uid), {
       name: 'أ. أحمد',
-      email: TEACHER.email,
       faculty: 'حقوق'
     });
   });
@@ -61,7 +60,6 @@ const as = (user) =>
 /** كارت معلم زي اللي التطبيق بيكتبه بالحرف. / A teacher card exactly as the app writes it. */
 const card = (user, faculty = 'حقوق') => ({
   name: 'أ. أحمد',
-  email: user.email,
   faculty
 });
 
@@ -81,8 +79,36 @@ test('المعلم مايكتبش كارت معلم تاني', async () => {
   await assertFails(setDoc(doc(as(OTHER_TEACHER), 'teacher_directory', TEACHER.uid), card(OTHER_TEACHER)));
 });
 
-test('المعلم مايكتبش بريد حد تاني على كارته', async () => {
-  await assertFails(setDoc(doc(as(TEACHER), 'teacher_directory', TEACHER.uid), card(OTHER_TEACHER)));
+test('الكارت مابيشيلش بريد، ولا بريد صاحبه', async () => {
+  // البريد اتشال من الكارت: الطالب بيوصل للمعلم بمعرّف حسابه، فمفيش سبب يبقى بريده مقروء للكل.
+  // The address is gone from the card: a student reaches a teacher by the account id, so there is no
+  // reason for the address to be readable by everyone.
+  await assertFails(setDoc(doc(as(TEACHER), 'teacher_directory', TEACHER.uid), {
+    ...card(TEACHER),
+    email: TEACHER.email
+  }));
+});
+
+test('كارت قديم فيه بريد: الكتابة الجديدة بتمسحه وبتعدّي', async () => {
+  // كارت من v39 كان فيه بريد، والكتابة الجديدة بتمسحه بـdeleteField مع merge: المستند بعد الكتابة
+  // فيه الاسم والكلية بس، فالشرط الجديد بيعدّي من غير أي سطر زيادة في القواعد.
+  // A card from v39 carried an address, and the new write deletes it with deleteField and merge: the
+  // document after the write holds the name and the faculty only, so the new rule passes with no
+  // extra line in the rules.
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'teacher_directory', OTHER_TEACHER.uid), {
+      name: 'أ. أحمد',
+      email: OTHER_TEACHER.email,
+      faculty: 'حقوق'
+    });
+  });
+  await assertSucceeds(setDoc(
+    doc(as(OTHER_TEACHER), 'teacher_directory', OTHER_TEACHER.uid),
+    { name: 'أ. أحمد', faculty: 'حقوق', email: deleteField() },
+    { merge: true }
+  ));
+  const after = await getDoc(doc(as(OTHER_TEACHER), 'teacher_directory', OTHER_TEACHER.uid));
+  assert.strictEqual(after.data().email, undefined);
 });
 
 test('مفيش حقل زيادة على الكارت', async () => {
