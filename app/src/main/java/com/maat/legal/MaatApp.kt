@@ -10,6 +10,11 @@ class MaatApp : Application() {
     private var started = 0
 
     override fun onCreate() {
+        // في نسخة التطوير بس: الشغل التقيل على الخيط الرئيسي والتسريبات بتتكتب في السجل بدل ما تعدي
+        // صامتة. نسخة الإصدار مابتشغّلش السطر ده خالص.
+        // Debug builds only: heavy main-thread work and leaks are written to the log instead of slipping
+        // by silently. A release build never runs this line.
+        if (BuildConfig.DEBUG) com.maat.legal.util.StrictModeSetup.install()
         // App Check قبل أي استخدام لـFirebase، في الإصدار كمان مش الـdebug بس. توكن فاضي معناه
         // مفيش تثبيت ومفيش انتظار، والتطبيق بيكمل عادي.
         // App Check before any Firebase use, in release as well, not only debug. An empty token means

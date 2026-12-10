@@ -302,6 +302,10 @@ dependencies {
     // App Check: the token rides with every service call, and its value comes from the build, not the code.
     implementation("com.google.firebase:firebase-appcheck")
 
+    // تسريب الذاكرة في نسخة التطوير: LeakCanary بيركب نفسه عند البدء، ومابيدخلش نسخة الإصدار أصلاً.
+    // Memory leaks in debug builds: LeakCanary installs itself at startup and never enters a release.
+    debugImplementation("com.squareup.leakcanary:leakcanary-android:2.14")
+
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
     testImplementation("androidx.test:core:1.6.1")
