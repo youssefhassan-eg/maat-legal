@@ -49,6 +49,8 @@ class ProfileUiState(
     val editLabel: String,
     val roleLine: String,
     val verifiedLine: String,
+    /** سطر كود الحساب، وفاضي للمعلم. / The account code line, empty for a teacher. */
+    val codeLine: String,
     val progressHeading: String,
     val progressLine: String?,
     val nameHeading: String,
@@ -133,6 +135,10 @@ fun ProfileScreen(state: ProfileUiState, actions: ProfileActions) {
         ActionButton(state.editLabel, "profile_edit", onClick = actions::onEditProfile)
         Line(state.roleLine, "profile_role")
         Line(state.verifiedLine, "profile_verified")
+        // كود الحساب: سطر لوحده، ومعاه إنه هو اللي الدخول بيحصل بيه، فالقارئ الصوتي يفهمه لوحده.
+        // The account code: a line of its own that says it is what the person signs in with, so the
+        // screen reader understands it alone.
+        if (state.codeLine.isNotBlank()) Line(state.codeLine, "profile_code")
 
         if (state.showResend) {
             ActionButton(state.resendLabel, "profile_resend_verify", enabled =state.resendEnabled) {

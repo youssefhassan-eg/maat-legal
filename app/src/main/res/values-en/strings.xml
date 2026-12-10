@@ -393,6 +393,7 @@
     <string name="profile_email_value">Email: %1$s</string>
     <string name="profile_role">Account type: %1$s.</string>
     <string name="profile_verified_yes">Email state: activated.</string>
+    <string name="profile_code_line">The account code you sign in with: %1$s.</string>
     <string name="profile_verified_no">Email state: not activated yet.</string>
     <string name="profile_progress_heading">Your progress in the lessons</string>
     <string name="profile_progress">Lessons done: %1$s of %2$s. Average: %3$s. Level: %4$s.</string>
