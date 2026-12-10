@@ -19,11 +19,14 @@ class FakeVoiceEngine : VoiceEngine {
     var asCaller: Boolean? = null
     var listener: VoiceEngine.Listener? = null
     var mutedState = false
+    /** بيقلّد محرك الصوت اللي مابيعرفش يبدأ. / Stands in for a voice engine that cannot start. */
+    var throwOnStart = false
     val remoteOffers = ArrayList<String>()
     val remoteAnswers = ArrayList<String>()
     val remoteCandidates = ArrayList<SignalCandidate>()
 
     override fun start(turn: TurnConfig?, asCaller: Boolean, listener: VoiceEngine.Listener) {
+        if (throwOnStart) throw IllegalStateException("no engine")
         startCount++
         this.turn = turn
         this.asCaller = asCaller
