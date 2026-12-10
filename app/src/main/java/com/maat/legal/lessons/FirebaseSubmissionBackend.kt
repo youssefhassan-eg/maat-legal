@@ -819,6 +819,38 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
         } catch (e: Throwable) { done(Result.failure(e)) }
     }
 
+    /** مجموعة دليل المعلمين. / The teachers' directory collection. */
+    private val teacherDirectory get() = "teacher_directory"
+
+    override fun publishTeacherCard(user: SignedInUser, faculty: String, done: (Result<Unit>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            // الكارت فيه الاسم والبريد والكلية بس. رقم المستند هو معرّف الحساب، فمفيش حقل زيادة.
+            // The card holds the name, the address and the faculty only. The document id is the
+            // account id, so there is no extra field.
+            val data = mapOf("name" to user.name, "email" to user.email, "faculty" to faculty)
+            d.collection(teacherDirectory).document(user.uid).set(data, SetOptions.merge())
+                .addOnCompleteListener { t -> done(if (t.isSuccessful) Result.success(Unit) else fail(t)) }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    override fun listTeachers(done: (Result<List<TeacherCard>>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            d.collection(teacherDirectory).get().addOnCompleteListener { t ->
+                if (!t.isSuccessful) return@addOnCompleteListener done(Result.failure(t.exception ?: IllegalStateException("failed")))
+                done(Result.success(t.result?.documents?.map { doc ->
+                    TeacherCard(
+                        uid = doc.id,
+                        name = doc.getString("name").orEmpty(),
+                        email = doc.getString("email").orEmpty(),
+                        faculty = doc.getString("faculty").orEmpty()
+                    )
+                }.orEmpty()))
+            }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
     override fun removeDirectoryCard(uid: String, done: (Result<Unit>) -> Unit) {
         try {
             val d = db() ?: return done(Result.failure(IllegalStateException("no db")))

@@ -41,6 +41,7 @@ class BackendContractTest {
         override fun requestTeacher(user: SignedInUser, done: (Result<Unit>) -> Unit) = fail(done)
         override fun sendMessage(m: TeacherMessage, done: (Result<String>) -> Unit) = fail(done)
         override fun publishDirectoryCard(user: SignedInUser, faculty: String, university: String, done: (Result<Unit>) -> Unit) = fail(done)
+        override fun publishTeacherCard(user: SignedInUser, faculty: String, done: (Result<Unit>) -> Unit) = fail(done)
         override fun removeDirectoryCard(uid: String, done: (Result<Unit>) -> Unit) = fail(done)
         override fun sendFriendRequest(fromUid: String, toUid: String, done: (Result<Unit>) -> Unit) = fail(done)
         override fun respondToConnection(id: String, accept: Boolean, done: (Result<Unit>) -> Unit) = fail(done)
@@ -96,6 +97,7 @@ class BackendContractTest {
         saysNoBackend("adminListRequests") { done -> b.adminListRequests(done) }
         saysNoBackend("adminListTeacherEmails") { done -> b.adminListTeacherEmails(done) }
         saysNoBackend("listDirectory") { done -> b.listDirectory(done) }
+        saysNoBackend("listTeachers") { done -> b.listTeachers(done) }
         saysNoBackend("listMySubmissions") { done -> b.listMySubmissions(me, done) }
         saysNoBackend("getUserSettings") { done -> b.getUserSettings(me, done) }
         saysNoBackend("fetchAccount") { done -> b.fetchAccount(me, done) }

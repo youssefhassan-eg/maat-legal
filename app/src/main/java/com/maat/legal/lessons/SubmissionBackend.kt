@@ -229,6 +229,18 @@ data class TeacherMessage(
  */
 const val ESSAY_MAX_SCORE = 100
 
+/**
+ * معلم في دليل المعلمين: اسمه، وبريده، وكليته. المستند بيتكتب عند دخوله، والقايمة عند الطالب بتقراه.
+ * A teacher in the teachers' directory: the name, the address and the faculty. The document is written
+ * at their sign-in, and the student's list reads it.
+ */
+data class TeacherCard(
+    val uid: String,
+    val name: String,
+    val email: String,
+    val faculty: String
+)
+
 data class StudentCard(
     val uid: String,
     val name: String,
@@ -403,6 +415,19 @@ interface SubmissionBackend {
 
     /** دليل الطلبة، والباقي بيتفلتر عند العرض. / The student directory; filtering happens on screen. */
     fun listDirectory(done: (Result<List<StudentCard>>) -> Unit) = noBackend(done)
+
+    /**
+     * بينشر كارت المعلم في دليل المعلمين (الاسم والبريد والكلية)، والدليل ده هو اللي قايمة الطالب
+     * بتقراه. البريد بيتكتب من الحساب نفسه، والقواعد بتشترط إنه يبقى بريده الموثّق.
+     *
+     * Publishes the teacher's card into the teachers' directory (name, address, faculty), which is
+     * what the student's list reads. The address comes from the account itself, and the rules require
+     * it to be that account's own verified address.
+     */
+    fun publishTeacherCard(user: SignedInUser, faculty: String, done: (Result<Unit>) -> Unit)
+
+    /** دليل المعلمين: كل المعلمين مهما كانت كليتهم. / The teachers' directory: every teacher, whatever their faculty. */
+    fun listTeachers(done: (Result<List<TeacherCard>>) -> Unit) = noBackend(done)
 
     /** علاقاتي: صداقات وطلبات في الاتجاهين. بيرجّع دالة بتوقف الاستماع. */
     fun watchMyConnections(uid: String, onData: (Result<List<Connection>>) -> Unit): () -> Unit {
