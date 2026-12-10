@@ -184,6 +184,21 @@ class CallLegsTest {
     }
 
     @Test
+    fun aRejoinKeepsTheMutedMicrophoneTheUserLeftOn() {
+        val runtime = begin()
+        runtime.setMuted(true)
+        engines[0].listener!!.onFailed("ice_failed")
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        runtime.rejoin()
+
+        assertEquals("the rejoin opened a new leg", 2, engines.size)
+        // المايك كان مكتوم قبل ما الساق تقع: الساق الجديدة بتبدأ مكتومة، والواجهة والمايك متفقين.
+        // The microphone was muted before the leg dropped: the new leg starts muted, so the screen and
+        // the microphone agree.
+        assertTrue("the new leg starts muted", engines.last().mutedState)
+    }
+
+    @Test
     fun theFirstLegOpensOnTheOtherSideBeforeAnyDocument() {
         begin()
         assertEquals("one leg, to the other side", 1, engines.size)

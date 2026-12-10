@@ -477,6 +477,17 @@ class CallRuntime private constructor(
             onLegFailed(peer, "voice_start")
             return
         }
+        // الساق الجديدة بتبدأ مفتوحة: لو المايك كان مكتوم قبل ما الساق تقع، الكتم بيترجع عليها.
+        // من غير كده الواجهة لسه بتقول مكتوم والمايك شغال، واللي بيتكلم فاكر إنه مسكوت.
+        // A new leg starts unmuted: when the microphone was muted before the leg dropped, the mute is
+        // applied to it again. Without that the screen still says muted while the microphone is live,
+        // and whoever is talking thinks they are silenced.
+        if (mutedState) {
+            try {
+                built.setMuted(true)
+            } catch (e: Throwable) {
+            }
+        }
         doc?.let { built.onDoc(it) }
     }
 
