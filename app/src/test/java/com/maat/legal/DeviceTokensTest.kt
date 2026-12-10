@@ -62,4 +62,42 @@ class DeviceTokensTest {
         assertTrue("nothing crashed and nothing was kept", DeviceTokens.lastToken(context()) != "tok-9")
         assertFalse(DeviceTokens.lastToken(context()) == "tok-9")
     }
+
+    @Test
+    fun aRefusedWriteIsTriedTwiceAndThenRecorded() {
+        val tries = java.util.concurrent.atomic.AtomicInteger(0)
+        DeviceTokens.writeOverride = { _, _, done -> tries.incrementAndGet(); done(false) }
+        try {
+            var answer: Boolean? = null
+            DeviceTokens.writeAndRecord(context(), "uid-9", "tok-9") { answer = it }
+            assertEquals("الكتابة بتتعاد مرة / the write is tried twice", 2, tries.get())
+            assertEquals("وبعدها بتقول فشل / then it reports the failure", false, answer)
+            assertTrue(
+                "الفشل بيتسجل في سجل الأخطاء / the failure is written into the error log",
+                com.maat.legal.util.ErrorLog.recent(context()).any { it.contains("device_token") }
+            )
+        } finally {
+            DeviceTokens.writeOverride = null
+        }
+    }
+
+    @Test
+    fun aSecondTryThatWorksKeepsTheTokenAndRecordsNothing() {
+        val tries = java.util.concurrent.atomic.AtomicInteger(0)
+        DeviceTokens.writeOverride = { _, _, done ->
+            done(tries.incrementAndGet() > 1)
+        }
+        try {
+            var answer: Boolean? = null
+            DeviceTokens.writeAndRecord(context(), "uid-9", "tok-9") { answer = it }
+            assertEquals(2, tries.get())
+            assertEquals("المحاولة التانية نجحت / the second try worked", true, answer)
+            assertFalse(
+                "ومفيش فشل بيتسجل / and no failure is recorded",
+                com.maat.legal.util.ErrorLog.recent(context()).any { it.contains("device_token") }
+            )
+        } finally {
+            DeviceTokens.writeOverride = null
+        }
+    }
 }

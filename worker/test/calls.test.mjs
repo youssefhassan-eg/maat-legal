@@ -48,6 +48,19 @@ async function start(env, uid, calleeUid) {
   return handleCallStart(request("/call/start", { calleeUid }), env, claims(uid));
 }
 
+/** بيمسك سطور اللوج اللي الكود بيكتبها وهو شغال. / Catches the log lines the code writes while it runs. */
+async function captureLog(run) {
+  const lines = [];
+  const real = console.log;
+  console.log = (...args) => lines.push(args.join(" "));
+  try {
+    await run();
+  } finally {
+    console.log = real;
+  }
+  return lines;
+}
+
 function fcmMessage(log) {
   const entry = log.find((item) => item.url.includes(FCM));
   assert.ok(entry, "FCM was never called");
@@ -212,6 +225,35 @@ test("a callee with no device token: 404 callee_unreachable", async () => {
   const res = await start(await makeEnv(), CALLER, FRIEND);
   assert.equal(res.status, 404);
   assert.equal((await res.json()).error.code, "callee_unreachable");
+});
+
+test("the log says which kind of unreachable it was: no token on the account", async () => {
+  resetTokenCache();
+  const store = seed();
+  store.delete(`users/${FRIEND}/devices/phone`);
+  installFetch({ store });
+  const lines = await captureLog(async () => start(await makeEnv(), CALLER, FRIEND));
+  assert.ok(
+    lines.some((line) => line.includes(`call start: no device token for ${FRIEND}`)),
+    "the log should say the account carries no device token, got: " + lines.join(" | ")
+  );
+});
+
+test("the log says which kind of unreachable it was: a token FCM refused", async () => {
+  resetTokenCache();
+  const store = seed();
+  installFetch({
+    store,
+    fcmError: {
+      status: 404,
+      body: JSON.stringify({ error: { status: "NOT_FOUND", details: [{ errorCode: "UNREGISTERED" }] } })
+    }
+  });
+  const lines = await captureLog(async () => start(await makeEnv(), CALLER, FRIEND));
+  assert.ok(
+    lines.some((line) => line.includes(`call start: the token for ${FRIEND} is unregistered`)),
+    "the log should say the token is dead, got: " + lines.join(" | ")
+  );
 });
 
 test("a token on the account document is used when there is no devices collection", async () => {
@@ -633,6 +675,19 @@ test("adding somebody with no device: 404 callee_unreachable", async () => {
   assert.equal(res.status, 404);
   assert.equal((await res.json()).error.code, "callee_unreachable");
   assert.deepEqual(store.get(`calls/${id}`).participants, [CALLER, FRIEND]);
+});
+
+test("adding: the log says the account carries no device token", async () => {
+  resetTokenCache();
+  const store = seed();
+  const id = liveCall(store, "add-nodevice-log");
+  store.delete(`users/${TEACHER}/devices/phone`);
+  installFetch({ store });
+  const lines = await captureLog(async () => add(await makeEnv(), CALLER, id, TEACHER));
+  assert.ok(
+    lines.some((line) => line.includes(`call add: no device token for ${TEACHER}`)),
+    "the log should say the account carries no device token, got: " + lines.join(" | ")
+  );
 });
 
 test("adding a suspended account: 403", async () => {

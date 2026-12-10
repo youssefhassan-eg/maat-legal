@@ -17,11 +17,22 @@ import com.google.firebase.messaging.FirebaseMessaging
  */
 object DeviceTokens {
 
+    /** اسم المساحة في سجل الأخطاء. / The area name in the error log. */
+    private const val AREA = "device_token"
+
     /** المنصة اللي بيتكتب في المستند. / The platform written on the document. */
     const val PLATFORM = "android"
 
     private const val PREFS = "maat_devices"
     private const val KEY_TOKEN = "last_token"
+
+    /**
+     * الاختبار بيحط بديل للكتابة هنا بدل فايربيز، عشان يشوف الفشل بيتسجل وبيتعاد.
+     * Tests put a stand-in writer here instead of Firestore, so a failure can be seen being
+     * recorded and retried.
+     */
+    @Volatile
+    internal var writeOverride: ((String, String, (Boolean) -> Unit) -> Unit)? = null
 
     /** رقم المستند: التوكن نفسه، فالتكرار بيعدّل نفس المستند مش بيضيف واحد تاني. */
     /** The document id: the token itself, so a repeat updates one document instead of adding another. */
@@ -57,9 +68,19 @@ object DeviceTokens {
                 } catch (e: Throwable) {
                     ""
                 }
-                if (token.isEmpty()) done(false) else write(context, uid, token, done)
+                if (token.isEmpty()) {
+                    // التوكن نفسه ماجاش: بيتسجل، والفتحة الجاية بتحاول تاني، وإلا الحساب بيفضل
+                    // غير متاح للمكالمات ومحدش يعرف ليه.
+                    // The token itself did not arrive: it is recorded, the next launch tries again,
+                    // otherwise the account stays unreachable for calls and nobody knows why.
+                    com.maat.legal.util.ErrorLog.record(context, AREA, IllegalStateException("no token from Firebase for $uid"))
+                    done(false)
+                } else {
+                    writeAndRecord(context, uid, token, done)
+                }
             }
         } catch (e: Throwable) {
+            com.maat.legal.util.ErrorLog.record(context, AREA, e)
             done(false)
         }
     }
@@ -68,7 +89,7 @@ object DeviceTokens {
     fun onNewToken(context: Context, token: String) {
         val uid = currentUid()
         if (uid.isEmpty() || token.isBlank()) return
-        write(context, uid, token.trim()) { }
+        writeAndRecord(context, uid, token.trim()) { }
     }
 
     /** عند الخروج: يمسح مستند الجهاز ده قبل ما الحساب يخرج. / On sign-out: delete this device's document. */
@@ -90,7 +111,28 @@ object DeviceTokens {
         }
     }
 
+    /**
+     * الكتابة مع محاولة تانية: لو القواعد رفضت أو الشبكة وقعت، بنحاول مرة كمان قبل ما نقول فشل،
+     * والفشل بيتسجل في سجل الأخطاء عشان يبان في تقرير المستخدم بدل ما يختفي.
+     * The write with one more try: when the rules refuse or the network drops, it tries once more
+     * before it reports a failure, and the failure is written into the error log so it shows in the
+     * user's report instead of vanishing.
+     */
+    internal fun writeAndRecord(context: Context, uid: String, token: String, done: (Boolean) -> Unit) {
+        write(context, uid, token) { ok ->
+            if (ok) { done(true); return@write }
+            write(context, uid, token) { second ->
+                if (!second) {
+                    com.maat.legal.util.ErrorLog.record(context, AREA, IllegalStateException("device token write refused for $uid"))
+                }
+                done(second)
+            }
+        }
+    }
+
     private fun write(context: Context, uid: String, token: String, done: (Boolean) -> Unit) {
+        val standIn = writeOverride
+        if (standIn != null) { standIn(uid, token, done); return }
         try {
             db().collection("users").document(uid).collection("devices").document(token)
                 .set(fields(token))
