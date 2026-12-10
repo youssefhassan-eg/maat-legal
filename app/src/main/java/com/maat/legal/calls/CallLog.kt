@@ -15,13 +15,25 @@ object CallLog {
 
     /** مكالمة محفوظة: معرّفها، واتجاهها، واسم الطرف التاني، ووقت حفظها. */
     /** A remembered call: its id, its direction, the other side's name, and when it was saved. */
-    data class Entry(val callId: String, val outgoing: Boolean, val peerName: String, val at: Long)
+    data class Entry(
+        val callId: String,
+        val outgoing: Boolean,
+        val peerName: String,
+        val at: Long,
+        /**
+         * القفل اتجرّب ومسابش: الكتابة فشلت، فالمكالمة محفوظة عشان أول فتحة بعدها تقفلها.
+         * The end was tried and did not land: the write failed, so the call stays remembered for the
+         * next start to end it.
+         */
+        val pendingEnd: Boolean = false
+    )
 
     private const val FILE = "maat_last_call"
     private const val KEY_ID = "callId"
     private const val KEY_OUTGOING = "outgoing"
     private const val KEY_PEER = "peer"
     private const val KEY_AT = "at"
+    private const val KEY_PENDING_END = "pending_end"
 
     /** الاختبار بيحط بديل هنا بدل التخزين. / Tests put a stand-in here instead of the store. */
     @Volatile
@@ -42,6 +54,7 @@ object CallLog {
                 .putBoolean(KEY_OUTGOING, entry.outgoing)
                 .putString(KEY_PEER, entry.peerName)
                 .putLong(KEY_AT, entry.at)
+                .putBoolean(KEY_PENDING_END, entry.pendingEnd)
                 .apply()
         } catch (e: Throwable) {
         }
@@ -60,6 +73,7 @@ object CallLog {
                 .remove(KEY_OUTGOING)
                 .remove(KEY_PEER)
                 .remove(KEY_AT)
+                .remove(KEY_PENDING_END)
                 .apply()
         } catch (e: Throwable) {
         }
@@ -79,11 +93,34 @@ object CallLog {
                     callId = id,
                     outgoing = p.getBoolean(KEY_OUTGOING, false),
                     peerName = p.getString(KEY_PEER, "").orEmpty(),
-                    at = p.getLong(KEY_AT, 0L)
+                    at = p.getLong(KEY_AT, 0L),
+                    pendingEnd = p.getBoolean(KEY_PENDING_END, false)
                 )
             }
         } catch (e: Throwable) {
             null
+        }
+    }
+
+    /**
+     * المكالمة المحفوظة بتتعلّم إن قفلها مابوصلش، فبتفضل محفوظة لحد ما تقفل فعلًا. من غير كده
+     * المستند بيفضل مفتوح على السيرفر والجهاز نسي المكالمة، فمفيش حاجة تقفلها ومفيش زرار يفتحها.
+     *
+     * The remembered call is marked as having an end that did not land, so it stays remembered until
+     * it is really closed. Without this the document stays open on the server while the device has
+     * forgotten the call: nothing closes it and no button opens it.
+     */
+    fun keepPendingEnd(context: Context) {
+        val last = last(context) ?: return
+        remember(context, last.callId, last.outgoing, last.peerName)
+        val standIn = storeOverride
+        if (standIn != null) {
+            standIn["last"] = last.copy(pendingEnd = true)
+            return
+        }
+        try {
+            prefs(context).edit().putBoolean(KEY_PENDING_END, true).apply()
+        } catch (e: Throwable) {
         }
     }
 

@@ -100,6 +100,9 @@ class CallRuntime private constructor(
     private var speakerState = false
     private var stopped = false
 
+    /** محاولات كتابة القفل اللي فشلت لحد دلوقتي. / How many end writes have failed so far. */
+    private var endTries = 0
+
     private val handler = Handler(Looper.getMainLooper())
     private val watchdog = Runnable { fail("audio_timeout") }
 
@@ -351,7 +354,11 @@ class CallRuntime private constructor(
             val doc = lastDoc
             val live = doc == null || doc.status == CallDoc.RINGING || doc.status == CallDoc.ACCEPTED
             if (live) {
-                CallDocs.end(callId, uid) { }
+                // القفل بيتكتب، والنسيان بيحصل لما الكتابة توصل بس.
+                // The end is written, and the record is dropped only once the write lands.
+                endCall()
+            } else {
+                CallLog.forget(app)
             }
         } else if (markLeft && uid.isNotBlank()) {
             // خرج من غير ما يقفل المكالمة على الباقيين: حقل العضو بيقول إنه خرج، والباقي بيكمل.
@@ -359,13 +366,37 @@ class CallRuntime private constructor(
             val doc = lastDoc
             val live = doc == null || doc.status == CallDoc.RINGING || doc.status == CallDoc.ACCEPTED
             if (live) CallDocs.mark(callId, uid, CallMember.LEFT) { }
+            CallLog.forget(app)
+        } else {
+            CallLog.forget(app)
         }
         CallService.endRequest = null
         CallService.stop(app)
-        // المكالمة خلصت أو اتقفلت: مفيش حاجة معلّقة تتحسب بعد كده.
-        // The call is over or ended: nothing is left pending to settle later.
-        CallLog.forget(app)
         if (CallRuntime.current === this) CallRuntime.current = null
+    }
+
+    /**
+     * بيكتب نهاية المكالمة، ولو الكتابة فشلت بيعيدها تلات مرات. بعد آخر محاولة المكالمة بتفضل محفوظة
+     * على الجهاز ومعلّمة إن قفلها مابوصلش، فأول فتحة بعدها بتقفلها. من غير ده، مستند بيقفل من غير
+     * ما يكتب ended بيسيب صاحبه محجوز في مكالمة لمدة ساعتين (expiresAt) ومايقدرش يتصل بحد.
+     *
+     * Writes the call's end, and retries a failed write three times. After the last try the call
+     * stays remembered on the device, marked as an end that did not land, so the next start closes
+     * it. Without this, a document closed without writing ended leaves its owner stuck in a call for
+     * two hours (expiresAt) and unable to call anybody.
+     */
+    private fun endCall() {
+        CallDocs.end(callId, uid) { result ->
+            if (result.isSuccess) {
+                CallLog.forget(app)
+            } else {
+                CallLog.keepPendingEnd(app)
+                if (endTries < END_TRIES) {
+                    endTries++
+                    handler.postDelayed({ endCall() }, END_RETRY_MS * endTries)
+                }
+            }
+        }
     }
 
     // ---- الlegs / the legs ----
@@ -671,16 +702,24 @@ class CallRuntime private constructor(
         fun settleStale(context: Context) {
             if (current != null) return
             val last = CallLog.last(context) ?: return
-            if (System.currentTimeMillis() - last.at < STALE_AFTER_MS) return
+            // المكالمة اللي قفلها مابوصلش بتتقفل على طول، ومش مستنية دقيقتين: هي أصلًا كانت مكالمة
+            // شغالة وخلصت، والقفل اللي اتجرّب مابوصلش.
+            // A call whose end did not land is closed at once, not after two minutes: it was a live
+            // call that finished, and the end that was tried never arrived.
+            if (!last.pendingEnd && System.currentTimeMillis() - last.at < STALE_AFTER_MS) return
             val uid = signedUid()
             if (uid.isBlank()) return
             CallDocs.read(last.callId) { doc ->
-                if (doc != null && (doc.status == CallDoc.RINGING || doc.status == CallDoc.ACCEPTED)
-                    && (doc.callerUid == uid || doc.calleeUid == uid)
-                ) {
-                    CallDocs.end(last.callId, uid) { }
+                val live = doc != null && (doc.status == CallDoc.RINGING || doc.status == CallDoc.ACCEPTED) &&
+                    (doc.callerUid == uid || doc.calleeUid == uid)
+                if (!live) {
+                    CallLog.forget(context)
+                } else {
+                    CallLog.keepPendingEnd(context)
+                    CallDocs.end(last.callId, uid) { result ->
+                        if (result.isSuccess) CallLog.forget(context)
+                    }
                 }
-                CallLog.forget(context)
             }
         }
 
@@ -692,6 +731,12 @@ class CallRuntime private constructor(
 
         /** أقل عمر لمكالمة تتحسب سايبة. / The youngest age for a call to count as left behind. */
         private const val STALE_AFTER_MS = 2L * 60L * 1000L
+
+        /** محاولات كتابة القفل قبل ما نسيبها لأول فتحة بعدها. / End-write tries before the next start takes over. */
+        private const val END_TRIES = 3
+
+        /** بين المحاولة واللي بعدها، وبيتضاعف مع كل محاولة. / Between one try and the next, growing each time. */
+        private const val END_RETRY_MS = 4_000L
 
         /** الحساب اللي بيكتب في المستند، أو فراغ لو مفيش. / The account that writes, or blank. */
         private fun signedUid(): String = try {
