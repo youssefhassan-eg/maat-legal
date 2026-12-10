@@ -18,11 +18,21 @@ service cloud.firestore {
         && request.auth.token.email_verified == true
         &&exists(/databases/$(database)/documents/teachers/$(request.auth.token.email.lower())));
     }
-    // A suspended student (flag set by the admin on users/{uid}) cannot write submissions.
-    function notSuspended() {
-      return !(exists(/databases/$(database)/documents/users/$(request.auth.uid))
-        &&get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('suspended', false) == true);
+    // الحساب الموقوف: القراءة مسموحة، وأي كتابة ممنوعة. الشرط هنا واحد، وكل allow للكتابة في
+    // الملف ده بيمشي عليه. القراءة مابتلمسوش خالص، فالحساب الموقوف يقرا عادي.
+    // A suspended account: reads are allowed and every write is refused. The condition lives here
+    // once, and every write rule in this file goes through it. Reads never touch it, so a suspended
+    // account still reads normally.
+    function suspended() {
+      // exists() الأول: get() على مستند مش موجود بترمي خطأ تقييم، والخطأ في القواعد معناه رفض،
+      // فالحساب الجديد كان هيترفض قبل ما يعمل ملفه. التمن: قراءتين لكل كتابة بدل واحدة.
+      // exists() comes first: get() on a document that does not exist raises an evaluation error,
+      // and an error in rules means a refusal, so a new account would be refused before it ever
+      // wrote its own document. The price: two reads on every write instead of one.
+      let me = /databases/$(database)/documents/users/$(request.auth.uid);
+      return exists(me) && get(me).data.get('suspended', false) == true;
     }
+    function active() { return signedIn() && !suspended(); }
 
     // مستند الصلاحية: صاحبه بس بيقراه، ومحدش بيكتبه من التطبيق خالص.
     // The permission document: only its owner reads it, and no client writes it at all.
@@ -38,10 +48,10 @@ service cloud.firestore {
       allow read: if isTeacher();
       // حساب المدرّس مابيسجّلش تقدّم طالب: لا اختبار ولا مقال، لا إنشاء ولا تعديل.
       // A teacher's account records no student progress: no exam and no essay, neither create nor update.
-      allow create: if signedIn() && !isTeacher() && request.resource.data.userId == request.auth.uid &&notSuspended()
+      allow create: if active() && !isTeacher() && request.resource.data.userId == request.auth.uid
         && !request.resource.data.keys().hasAny(['feedback', 'essayScore', 'gradedAt', 'gradedBy']);
       allow update: if
-        (signedIn() && !isTeacher() && resource.data.userId == request.auth.uid && notSuspended()
+        (active() && !isTeacher() && resource.data.userId == request.auth.uid
           && request.resource.data.userId == request.auth.uid
           && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['feedback', 'essayScore', 'gradedAt', 'gradedBy']))
         || (isTeacher()
@@ -55,12 +65,12 @@ service cloud.firestore {
     match /users/{uid} {
       // Teachers read the list to choose assignment recipients; only the admin changes or deletes.
       allow read: if signedIn() && (request.auth.uid == uid || isTeacher());
-      allow create: if signedIn() && request.auth.uid == uid
+      allow create: if active() && request.auth.uid == uid
         && request.resource.data.uid == uid
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'gender', 'birthdate', 'blind', 'governorate', 'university', 'faculty', 'createdAt', 'lastSeen']);
       allow update: if
-        (signedIn() && request.auth.uid == uid
+        (active() && request.auth.uid == uid
           // البريد مش بيتغيّر من التطبيق: القيمة المقبولة هي بريد الحساب الموثّق نفسه، فحساب ما
           // يقدرش يكتب بريد حد تاني على نفسه. المستند القديم اللي مالوش بريد خالص بيمشي عادي.
           // The address cannot be changed from the app: the only accepted value is the account's own
@@ -73,7 +83,7 @@ service cloud.firestore {
         // Verifying with a code: the owner may write verified, its type and its code in the same
         // transaction that takes the code, and the rules require that very code to be used by this
         // account in the same write, with the same type.
-        || (signedIn() && request.auth.uid == uid && notSuspended()
+        || (active() && request.auth.uid == uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['verified', 'codeType', 'code', 'codeVerifiedAt'])
           && request.resource.data.verified == true
           && request.resource.data.code is string
@@ -98,7 +108,8 @@ service cloud.firestore {
       // عدّاد أسئلة المساعد: مستند لكل يوم، وصاحبه بس بيقراه ويكتبه، ومفيش قراءة لغيره.
       // The assistant's question counter: one document per day, read and written by its owner alone.
       match /aiUsage/{day} {
-        allow read, create, update: if signedIn() && request.auth.uid == uid
+        allow read: if signedIn() && request.auth.uid == uid;
+        allow create, update: if active() && request.auth.uid == uid
           && request.resource.data.keys().hasOnly(['count']);
         allow delete: if admin();
       }
@@ -114,20 +125,20 @@ service cloud.firestore {
       // adding another.
       match /devices/{token} {
         allow read: if signedIn() && request.auth.uid == uid;
-        allow create, update: if signedIn() && request.auth.uid == uid
+        allow create, update: if active() && request.auth.uid == uid
           && request.resource.data.keys().hasOnly(['token', 'platform', 'updatedAt'])
           && request.resource.data.token == token
           && request.resource.data.platform is string
           && request.resource.data.platform.size() <= 16
           && request.resource.data.updatedAt == request.time;
-        allow delete: if signedIn() && request.auth.uid == uid;
+        allow delete: if active() && request.auth.uid == uid;
       }
 
       // إعدادات المستخدم: هو بس بيقرا ويكتب، ومحدش تاني، ومفيش حذف غير للأدمن.
       // The user's settings: only the owner reads or writes them, and only the admin deletes.
       match /settings/{doc} {
         allow read: if signedIn() && request.auth.uid == uid;
-        allow create, update: if signedIn() && request.auth.uid == uid
+        allow create, update: if active() && request.auth.uid == uid
           && request.resource.data.keys().hasOnly(
             ['language', 'governorate', 'university', 'faculty', 'theme', 'app_theme', 'font_step', 'font_scale', 'font_family', 'font_weight', 'updatedAt']
           );
@@ -138,14 +149,14 @@ service cloud.firestore {
     // A teacher request: the student files it as pending, only the admin can approve or reject.
     match /teacherRequests/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || admin());
-      allow create: if signedIn() && request.auth.uid == uid
+      allow create: if active() && request.auth.uid == uid
         && request.resource.data.uid == uid
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.status == 'pending'
         && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'status', 'createdAt']);
       // After a rejection the student may ask again (the request returns to pending), nothing else.
       allow update: if admin()
-        || (signedIn() && request.auth.uid == uid && resource.data.status == 'rejected'
+        || (active() && request.auth.uid == uid && resource.data.status == 'rejected'
             && request.resource.data.status == 'pending'
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'name', 'createdAt']));
       allow delete: if admin();
@@ -168,7 +179,7 @@ service cloud.firestore {
       allow create, delete: if admin();
       // الكود المحجوز لصاحب بياخده صاحبه بس: الحقل assignedTo بيتكتب وقت الإصدار.
       // A reserved code is taken by its owner alone: assignedTo is written when the code is issued.
-      allow update: if admin() || (signedIn()
+      allow update: if admin() || (active()
         && resource.data.status == 'unused'
         && (!('assignedTo' in resource.data) || resource.data.assignedTo == request.auth.uid)
         && request.resource.data.status == 'used'
@@ -192,19 +203,19 @@ service cloud.firestore {
     // Assignments: a teacher creates and deletes them; a student reads only the ones that list their uid.
     match /assignments/{id} {
       allow read: if isTeacher() || (signedIn() && request.auth.uid in resource.data.assignedTo);
-      allow create, update, delete: if isTeacher();
+      allow create, update, delete: if active() && isTeacher();
     }
 
     // A student's "done" mark for an articles assignment: one document, id =assignmentId_uid, only for an assignment given to them.
     match /assignmentDone/{docId} {
       // A document that does not exist yet reads as null, so the student gets "not done" instead of an error.
       allow read: if isTeacher() || (signedIn() && (resource == null || resource.data.uid ==request.auth.uid));
-      allow create, update: if signedIn() && notSuspended()
+      allow create, update: if active()
         && request.resource.data.uid == request.auth.uid
         && docId == request.resource.data.assignmentId + '_' + request.auth.uid
         && request.resource.data.keys().hasOnly(['assignmentId', 'uid', 'email', 'doneAt'])
         && request.auth.uid in get(/databases/$(database)/documents/assignments/$(request.resource.data.assignmentId)).data.assignedTo;
-      allow delete: if isTeacher();
+      allow delete: if active() && isTeacher();
     }
 
     // Published corrections to the bundled law text: one public document, written by the admin only.
@@ -216,10 +227,10 @@ service cloud.firestore {
     // Lectures: a teacher publishes and deletes; every signed-in account lists them and reads the audio chunks.
     match /lectures/{lectureId} {
       allow read: if signedIn();
-      allow write: if isTeacher();
+      allow write: if active() && isTeacher();
       match /chunks/{index} {
         allow read: if signedIn();
-        allow write: if isTeacher();
+        allow write: if active() && isTeacher();
       }
     }
 
@@ -232,7 +243,7 @@ service cloud.firestore {
           || (isTeacher() && resource.data.get('toRole', '') == 'teacher'));
       }
       allow read: if side();
-      allow create: if signedIn() && notSuspended()
+      allow create: if active()
         && request.resource.data.fromUid == request.auth.uid
         // البريد والصفة بيجوا من الحساب نفسه: البريد هو بريد الحساب الموثّق، وfromTeacher صح بس لو
         // الحساب معلم فعلًا. من غير الشرطين دول كان طالب يقدر يكتب رسالة باينة إنها من معلم.
@@ -247,7 +258,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(
           ['threadId', 'participants', 'fromUid', 'fromEmail', 'fromName', 'toUid', 'toEmail', 'lessonId', 'body', 'sentAt', 'fromTeacher', 'toRole']
         );
-      allow update: if side() &&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readAt']);
+      allow update: if active() && side() &&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readAt']);
       allow delete: if admin();
     }
 
@@ -258,10 +269,10 @@ service cloud.firestore {
     // needs the directory from their own account. Writing stays with the card's owner.
     match /directory/{uid} {
       allow get, list: if signedIn();
-      allow create, update: if signedIn() && request.auth.uid == uid
+      allow create, update: if active() && request.auth.uid == uid
         && request.resource.data.uid == uid
         && request.resource.data.keys().hasOnly(['uid', 'name', 'faculty', 'university']);
-      allow delete: if admin() || (signedIn() && request.auth.uid == uid);
+      allow delete: if admin() || (active() && request.auth.uid == uid);
     }
     // دليل المعلمين: كل معلم بيكتب كارته بنفسه عند الدخول (الاسم والكلية)، والأدمن بيكتب أي كارته.
     // القراءة لأي حساب مسجّل، لأن الطالب بيدوّر على معلمه من غير ما يبقى بينهم علاقة. والكارت مالوش
@@ -303,7 +314,7 @@ service cloud.firestore {
       // الطلب بيتعمل بحالة pending وبس: مفيش مستند صداقة بيتعمل جاهز من التطبيق.
       // A request is filed as pending and nothing else: no friendship document is created ready-made
       // from the app.
-      allow create: if signedIn() && notSuspended()
+      allow create: if active()
         && request.resource.data.requestedBy == request.auth.uid
         && (request.auth.uid == request.resource.data.a || request.auth.uid ==request.resource.data.b)
         && request.resource.data.status == 'pending'
@@ -313,12 +324,12 @@ service cloud.firestore {
       // Accepting: the side that did not ask is the one that accepts, and the request must still be
       // pending. Without the two, anyone could write friends on themselves and be everybody's
       // friend, and the call permission reads this very document.
-      allow update: if mine()
+      allow update: if active() && mine()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
         && resource.data.status == 'pending'
         && request.resource.data.status == 'friends'
         && request.auth.uid != resource.data.requestedBy;
-      allow delete: if mine() || admin();
+      allow delete: if (active() && mine()) || admin();
     }
 
     // المكالمات: الـWorker هو اللي بيعمل مستند المكالمة بحساب الخدمة، وحساب الخدمة بيتخطى القواعد،
@@ -388,13 +399,13 @@ service cloud.firestore {
 
       // ١) العضو بيعلّم نفسه: دخل، أو خرج، أو نبضة كل ٢٥ ثانية. الحقل بتاعه هو بس.
       // 1) A member marks itself: joined, or left, or a heartbeat every 25 seconds. Its own field only.
-      allow update: if party() && live()
+      allow update: if active() && party() && live()
         && myFieldOnly()
         && myFieldOk();
 
       // ٢) اللي فاضل لوحده بيقفل المكالمة، وبيكتب خروجه في نفس الكتابة.
       // 2) Whoever is left alone ends the call, and writes its own exit in the same write.
-      allow update: if party() && live()
+      allow update: if active() && party() && live()
         && changed().hasOnly(['status', 'endedBy', 'endedAt', myField()])
         && request.resource.data.status == 'ended'
         && request.resource.data.get('endedBy', request.auth.uid) == request.auth.uid
@@ -403,7 +414,7 @@ service cloud.firestore {
 
       // ٣) اللي بيترن عليه بيرفض وهو بترن، والرفض بيتكتب باسمه.
       // 3) The person being rung declines while it rings, and the decline is written under its id.
-      allow update: if party() && resource.data.status == 'ringing'
+      allow update: if active() && party() && resource.data.status == 'ringing'
         && changed().hasOnly(['status', 'endedBy', 'endedAt', myField()])
         && request.resource.data.status == 'declined'
         && request.resource.data.get('endedBy', request.auth.uid) == request.auth.uid
@@ -417,21 +428,21 @@ service cloud.firestore {
       // connection signal with the candidates. They stay for now, until the app moves to the legs and
       // writes m_<uid> in the later stages, so deploying the rules cannot break the build the doctor
       // has. They are removed in the last stage.
-      allow update: if signedIn() && request.auth.uid == resource.data.get('calleeUid', '')
+      allow update: if active() && request.auth.uid == resource.data.get('calleeUid', '')
         && resource.data.status == 'ringing'
         && changed().hasOnly(['status', 'endedBy', 'endedAt'])
         && request.resource.data.status == 'declined'
         && request.resource.data.get('endedBy', request.auth.uid) == request.auth.uid;
-      allow update: if signedIn() && live()
+      allow update: if active() && live()
         && (request.auth.uid == resource.data.get('callerUid', '')
           || request.auth.uid == resource.data.get('calleeUid', ''))
         && changed().hasOnly(['status', 'endedBy', 'endedAt'])
         && request.resource.data.status == 'ended'
         && request.resource.data.get('endedBy', request.auth.uid) == request.auth.uid;
-      allow update: if signedIn() && request.auth.uid == resource.data.get('callerUid', '') && live()
+      allow update: if active() && request.auth.uid == resource.data.get('callerUid', '') && live()
         && signal() && candidates()
         && changed().hasOnly(['offer', 'callerCandidates', 'updatedAt']);
-      allow update: if signedIn() && request.auth.uid == resource.data.get('calleeUid', '')
+      allow update: if active() && request.auth.uid == resource.data.get('calleeUid', '')
         && resource.data.status == 'accepted' && signal() && candidates()
         && changed().hasOnly(['answer', 'calleeCandidates', 'updatedAt']);
 
@@ -459,10 +470,10 @@ service cloud.firestore {
         }
         allow get: if inCall() && request.auth.uid in resource.data.get('uids', []);
         allow list: if false;
-        allow create: if inCall() && shape();
+        allow create: if active() && inCall() && shape();
         // التحديث: الزوج زي ما هو، والمرشحين بيزيدوا بس ومابيتشالش.
         // Update: the pair stays as it is, and candidates are added, never removed.
-        allow update: if inCall()
+        allow update: if active() && inCall()
           && request.auth.uid in resource.data.get('uids', [])
           && shape()
           && request.resource.data.get('uids', []) == resource.data.get('uids', [])
@@ -475,10 +486,10 @@ service cloud.firestore {
     // Following: one row per follow, written by the follower alone, read so counts can show.
     match /follows/{id} {
       allow read: if signedIn();
-      allow create: if signedIn() && notSuspended()
+      allow create: if active()
         && request.resource.data.follower == request.auth.uid
         && request.resource.data.keys().hasOnly(['follower', 'followee', 'createdAt']);
-      allow delete: if signedIn() && resource.data.follower == request.auth.uid;
+      allow delete: if active() && resource.data.follower == request.auth.uid;
       allow update: if false;
     }
 
@@ -489,7 +500,7 @@ service cloud.firestore {
     // The fields are limited by name and length, and a report is no larger than what the app itself
     // sends, so no document can be unbounded in size or carry extra fields.
     match /errorReports/{reportId} {
-      allow create: if signedIn()
+      allow create: if active()
         && request.resource.data.keys().hasOnly(
           ['area', 'message', 'versionCode', 'versionName', 'device', 'android', 'uid', 'createdAt']
         )
