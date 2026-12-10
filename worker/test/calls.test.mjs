@@ -150,6 +150,42 @@ test("a callee already ringing: 409 conflict, and nothing new is created", async
   assert.equal([...store.keys()].filter((key) => key.startsWith("calls/")).length, 1);
 });
 
+test("an accepted call whose members stopped beating does not block a new one", async () => {
+  resetTokenCache();
+  // المستند لسه accepted والـexpiresAt بعيد ساعتين، بس مفيش حد نبض من ١٠ دقايق: المكالمة ميتة.
+  // The document is still accepted with two hours left on expiresAt, but nobody has beaten for ten
+  // minutes: the call is dead.
+  const old = Date.now() - 10 * 60 * 1000;
+  const store = seed({
+    "calls/dead": {
+      status: "accepted",
+      participants: [FRIEND, "x"],
+      expiresAt: Date.now() + 2 * 60 * 60 * 1000,
+      [`m_${FRIEND}`]: { state: "joined", lastSeen: old },
+      "m_x": { state: "joined", lastSeen: old }
+    }
+  });
+  installFetch({ store });
+  assert.equal((await start(await makeEnv(), CALLER, FRIEND)).status, 200);
+});
+
+test("an accepted call that is still beating still blocks", async () => {
+  resetTokenCache();
+  const store = seed({
+    "calls/live": {
+      status: "accepted",
+      participants: [FRIEND, "x"],
+      expiresAt: Date.now() + 2 * 60 * 60 * 1000,
+      [`m_${FRIEND}`]: { state: "joined", lastSeen: Date.now() - 5000 },
+      "m_x": { state: "joined", lastSeen: Date.now() - 5000 }
+    }
+  });
+  installFetch({ store });
+  const res = await start(await makeEnv(), CALLER, FRIEND);
+  assert.equal(res.status, 409);
+  assert.equal((await res.json()).error.code, "conflict");
+});
+
 test("a ringing call that ran past its 90 seconds does not block a new one", async () => {
   resetTokenCache();
   const store = seed({

@@ -24,6 +24,10 @@ const ACTIVE = ["ringing", "accepted"];
 /** المكالمة اللي بترن ومحدش رد بتبطّل بعد ٩٠ ثانية. / A ringing call stops counting after 90 seconds. */
 const RING_TTL_MS = 90 * 1000;
 
+/** مفيش نبضة من حد في المكالمة المدة دي: المكالمة ميتة. نفس حد العميل. */
+/** Nobody in the call has beaten for this long: the call is dead. The same limit the client uses. */
+const DEAD_MS = 90 * 1000;
+
 /** أقصى مدة مكالمة: ساعتين، ونفس مدة توكن TURN. / Longest call: two hours, same as the TURN token. */
 const CALL_TTL_MS = 2 * 60 * 60 * 1000;
 
@@ -103,9 +107,30 @@ async function busyCall(env, uid) {
     const fields = row.fields || {};
     if (!ACTIVE.includes(fields.status)) continue;
     if (typeof fields.expiresAt === "number" && fields.expiresAt < now) continue;
+    // مفيش عضو نبض من ٩٠ ثانية: المكالمة ميتة ولو المستند لسه مفتوح. من غير ده، مستند قفل من غير
+    // ما يكتب ended (الجهاز اتقفل، أو الشبكة قطعت وقت القفل) بيقفل على صاحبه كل مكالمة جديدة لحد
+    // آخر الـexpiresAt، وساعتها المكالمة المقبولة بتقعد ساعتين.
+    // Nobody in the call has beaten for 90 seconds: the call is dead even though the document is
+    // still open. Without this, a document whose end never landed (the device closed, or the network
+    // dropped at the moment of ending) blocks its owner's next call until expiresAt, which for an
+    // accepted call is two hours away.
+    const beat = lastBeat(fields);
+    if (beat > 0 && now - beat > DEAD_MS) continue;
     return row.id;
   }
   return null;
+}
+
+/** آخر نبضة في المستند: أحدث `lastSeen` بين الأعضاء، أو صفر لو مفيش. */
+/** The document's last heartbeat: the newest `lastSeen` among the members, or zero when there is none. */
+function lastBeat(fields) {
+  let latest = 0;
+  for (const [key, value] of Object.entries(fields)) {
+    if (!key.startsWith("m_")) continue;
+    const seen = value && typeof value === "object" ? Number(value.lastSeen) : 0;
+    if (Number.isFinite(seen) && seen > latest) latest = seen;
+  }
+  return latest;
 }
 
 /** توكن الجهاز: من `users/{uid}/devices`، وإلا من حقل `fcmToken` على المستند. / The device token. */

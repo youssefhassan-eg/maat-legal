@@ -619,9 +619,13 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
                     if (isFinishing || isDestroyed) return@main
                     if (result.isFailure) {
                         // القفل مابوصلش: بتتقال بصوت عالي، والشاشة مابتتقفلش والطرف التاني لسه فاكر
-                        // إن المكالمة شغالة.
+                        // إن المكالمة شغالة. والمكالمة بتتحفظ معلّمة إن قفلها ناقص، فلو التطبيق اتقفل
+                        // بالعافية قبل ما الطالب يعيد المحاولة، أول فتحة بعدها بتقفلها.
                         // The end did not arrive: said out loud, and the screen does not close while the
-                        // other side still thinks the call is on.
+                        // other side still thinks the call is on. The call is also kept marked as an end
+                        // that did not land, so if the app is killed before the student retries, the
+                        // next start closes it.
+                        keepCallForEnding()
                         say(getString(R.string.call_end_failed))
                     } else {
                         // القفل مكتوب فوق، فالشاشة مابتكتبش العضو تاني.
@@ -637,10 +641,34 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
             // المتصل اللي بيقفل وهو بترن: القفل مكتوب هنا مرة واحدة، والشاشة مابتكتبهوش تاني.
             // A caller closing while it rings: the end is written here once, and the screen does not
             // write it again.
-            CallDocs.end(callId, currentUid()) { }
+            CallDocs.end(callId, currentUid()) { result ->
+                // القفل مابوصلش والجهاز نسي المكالمة: بتتحفظ تاني معلّمة إن قفلها ناقص، فأول فتحة
+                // بعدها تقفلها بدل ما المستند يفضل مفتوح ويقفل على صاحبها كل مكالمة جديدة.
+                // The end did not arrive and the device forgot the call: it is remembered again,
+                // marked as an end that did not land, so the next start closes it instead of the
+                // document staying open and blocking the owner's next call.
+                if (result.isFailure) keepCallForEnding()
+            }
         }
         stopVoice(false, markLeft = false)
         finish()
+    }
+
+    /**
+     * المكالمة بتتحفظ تاني معلّمة إن قفلها مابوصلش. أول فتحة للتطبيق بعدها بتقفلها، والزرار اللي
+     * بيفتح المكالمة المعلّقة بيبان للطالب لو حاول يتصل وطلع مشغول.
+     *
+     * The call is remembered again, marked as an end that did not land. The next app start closes it,
+     * and the button that opens the stuck call shows up if the student tries to call and is told the
+     * line is busy.
+     */
+    private fun keepCallForEnding() {
+        if (callId.isBlank()) return
+        try {
+            CallLog.remember(this, callId, outgoing, peerName())
+            CallLog.keepPendingEnd(this)
+        } catch (e: Throwable) {
+        }
     }
 
     // ---- الصوت / Voice ----
@@ -686,7 +714,14 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
             uiState.state = CallState.FAILED
             uiState.status = getString(R.string.call_mic_denied_caller)
             uiState.note = ""
-            if (callId.isNotBlank()) CallDocs.end(callId, currentUid()) { }
+            if (callId.isNotBlank()) {
+                CallDocs.end(callId, currentUid()) { result ->
+                    // نفس الحكاية: قفل مابوصلش، فالمكالمة بتتحفظ لحد أول فتحة.
+                    // The same: an end that did not arrive, so the call stays remembered until the
+                    // next start.
+                    if (result.isFailure) keepCallForEnding()
+                }
+            }
             stopVoice(false)
         } else {
             uiState.note = getString(R.string.call_mic_denied)
