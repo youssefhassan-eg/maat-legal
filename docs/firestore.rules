@@ -65,6 +65,14 @@ service cloud.firestore {
     match /users/{uid} {
       // Teachers read the list to choose assignment recipients; only the admin changes or deletes.
       allow read: if signedIn() && (request.auth.uid == uid || isTeacher());
+      // الحقول اللي بتتغيّر معناها تغيير مكان الدراسة. الدالة هنا مش برّه لأن resource مابيتقريش
+      // غير جوّه مستند.
+      // The fields whose change means the study place moved. The function lives here and not above
+      // because resource is only readable inside a document match.
+      function studyPlaceChanged() {
+        return request.resource.data.diff(resource.data).affectedKeys()
+          .hasAny(['governorate', 'university', 'faculty']);
+      }
       allow create: if active() && request.auth.uid == uid
         && request.resource.data.uid == uid
         && request.resource.data.email == request.auth.token.email
@@ -77,7 +85,15 @@ service cloud.firestore {
           // verified address, so no account can write someone else's address on itself. A legacy
           // document with no address at all still passes.
           && request.resource.data.get('email', request.auth.token.email) == request.auth.token.email
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['email', 'name', 'gender', 'birthdate', 'blind', 'governorate', 'university', 'faculty', 'lastSeen']))
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['email', 'name', 'gender', 'birthdate', 'blind', 'governorate', 'university', 'faculty', 'lastSeen', 'lastStudyChange'])
+          // مكان الدراسة بيتغيّر بس ومعاه سطر في سجله، والسطر نفسه بيتفحص في القواعد بتاعته تحت.
+          // The study place changes only together with a line in its log, and that line is checked
+          // by its own rule below.
+          && (studyPlaceChanged()
+                ? (request.resource.data.get('lastStudyChange', '') is string
+                   && request.resource.data.get('lastStudyChange', '') != ''
+                   && existsAfter(/databases/$(database)/documents/users/$(uid)/studyLog/$(request.resource.data.get('lastStudyChange', ''))))
+                : (request.resource.data.get('lastStudyChange', '') == resource.data.get('lastStudyChange', ''))))
         // التوثيق بكود: صاحب الحساب بيقدر يكتب verified ونوعه وكوده في نفس المعاملة اللي بتحجز
         // الكود، والقواعد بتشترط إن الكود ده نفسه بقى used لصاحب الحساب في نفس الكتابة وبنفس النوع.
         // Verifying with a code: the owner may write verified, its type and its code in the same
@@ -138,11 +154,43 @@ service cloud.firestore {
       // The user's settings: only the owner reads or writes them, and only the admin deletes.
       match /settings/{doc} {
         allow read: if signedIn() && request.auth.uid == uid;
+        // مكان الدراسة مش هنا: مكانه مستند الحساب نفسه، وبيتغيّر بس ومعاه سطر في سجله، عشان
+        // مايبقاش فيه طريق تاني يعدّل الجامعة من غير ما يتسجل.
+        // The study place is not here: it lives on the account document, and it changes only with a
+        // line in its log, so there is no second route to change the university unrecorded.
         allow create, update: if active() && request.auth.uid == uid
           && request.resource.data.keys().hasOnly(
-            ['language', 'governorate', 'university', 'faculty', 'theme', 'app_theme', 'font_step', 'font_scale', 'font_family', 'font_weight', 'updatedAt']
+            ['language', 'theme', 'app_theme', 'font_step', 'font_scale', 'font_family', 'font_weight', 'updatedAt']
           );
         allow delete: if admin();
+      }
+
+      // سجل مكان الدراسة: سطر لكل تغيير، بيتكتب مرة واحدة ومابيتعدّلش ومابيتشالش. السطر بيشيل
+      // اللي كان واللي بقى للجامعة والمحافظة والكلية، ووقته وقت السيرفر. القواعد بتقارن اللي كان
+      // باللي في مستند الحساب قبل الكتابة، واللي بقى باللي فيه بعدها، فسطر مش مطابق للكتابة اللي
+      // حصلت مابيدخلش.
+      // The study place log: one line per change, written once, never updated or deleted. A line
+      // carries what the university, the governorate and the faculty were and what they became, at
+      // the server's time. The rules compare the "was" with the account document before the write
+      // and the "became" with it after, so a line that does not match the write cannot land.
+      match /studyLog/{entryId} {
+        allow read: if signedIn() && (request.auth.uid == uid || admin());
+        allow create: if active() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(
+            ['uid', 'governorateFrom', 'governorateTo', 'universityFrom', 'universityTo', 'facultyFrom', 'facultyTo', 'at'])
+          && request.resource.data.uid == uid
+          && request.resource.data.at == request.time
+          && request.resource.data.governorateFrom == get(/databases/$(database)/documents/users/$(uid)).data.get('governorate', '')
+          && request.resource.data.universityFrom == get(/databases/$(database)/documents/users/$(uid)).data.get('university', '')
+          && request.resource.data.facultyFrom == get(/databases/$(database)/documents/users/$(uid)).data.get('faculty', '')
+          && request.resource.data.governorateTo == getAfter(/databases/$(database)/documents/users/$(uid)).data.get('governorate', '')
+          && request.resource.data.universityTo == getAfter(/databases/$(database)/documents/users/$(uid)).data.get('university', '')
+          && request.resource.data.facultyTo == getAfter(/databases/$(database)/documents/users/$(uid)).data.get('faculty', '')
+          // سطر مالوش تغيير مالوش لازمة. / A line with no change is not a line.
+          && (request.resource.data.governorateFrom != request.resource.data.governorateTo
+              || request.resource.data.universityFrom != request.resource.data.universityTo
+              || request.resource.data.facultyFrom != request.resource.data.facultyTo);
+        allow update, delete: if false;
       }
     }
 
