@@ -141,7 +141,20 @@ object Accounts {
         if (user == null || !SubmissionService.isOnline(c)) { done?.invoke(); return }
         backend.registerUser(user) {
             backend.fetchAccount(user) { r ->
-                r.onSuccess { store(c, user, it) }
+                r.onSuccess { state ->
+                    // الكلية بتتقرا قبل التخزين: لو المستند جه من غيرها، آخر كلية معروفة هي اللي
+                    // بتتكتب، فالكارت مايتكتبش فاضي ويمسح اللي قبله.
+                    // The faculty is read before storing: when the document comes without one, the last
+                    // known faculty is what gets written, so a card is never written empty and never
+                    // wipes the one before it.
+                    val known = state.faculty.ifBlank { faculty(c, user.uid) }
+                    store(c, user, state)
+                    // المعلم بيكتب كارته في دليل المعلمين عند الدخول، فقايمة الطالب بتتكمل من غير ما
+                    // المعلم يفتح قسم التواصل.
+                    // A teacher writes their card into the teachers' directory at sign-in, so the
+                    // student's list fills without the teacher opening the contacts section.
+                    if (isTeacher(c, user.email)) backend.publishTeacherCard(user, known) { }
+                }
                 done?.invoke()
             }
         }
