@@ -14,9 +14,20 @@ abstract class BaseFragment : Fragment() {
 
     protected abstract val headingView: View?
 
+    /**
+     * العنوان اللي بيتعلّم كعنوان وبيلفّه التركيز: نص الشريط لو الشريط موجود، وإلا العرض نفسه.
+     * استخراجه في مكان واحد يمنع الاتنين إنهم يختلفوا بعد أي تعديل في الشريط.
+     *
+     * The view that is marked as a heading and gets focus: the bar's own title when the heading is a
+     * [ScreenBar], otherwise the heading view itself. Reading it in one place keeps the two uses from
+     * drifting apart when the bar changes.
+     */
+    private val effectiveHeadingView: View?
+        get() = (headingView as? ScreenBar)?.titleView ?: headingView
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        (headingView as? ScreenBar)?.let { it.titleView.let { t -> AccessibilityHelper.markHeading(t) } } ?: headingView?.let { AccessibilityHelper.markHeading(it) }
+        effectiveHeadingView?.let { AccessibilityHelper.markHeading(it) }
         AccessibilityHelper.setSubtreeVisibleToScreenReader(view, !isHidden)
     }
 
@@ -25,7 +36,7 @@ abstract class BaseFragment : Fragment() {
         AccessibilityHelper.setSubtreeVisibleToScreenReader(view, !hidden)
         if (!hidden) {
             onShown()
-            AccessibilityHelper.focusFor((headingView as? ScreenBar)?.titleView ?:headingView)
+            AccessibilityHelper.focusFor(effectiveHeadingView)
         }
     }
 
