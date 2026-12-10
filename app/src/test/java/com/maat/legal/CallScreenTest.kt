@@ -771,24 +771,38 @@ class CallScreenTest {
     }
 
     @Test
-    fun anAudioFailureEndsTheCallForBothAndSaysTheCode() {
-        val written = ArrayList<Map<String, Any>>()
-        CallDocs.writeOverride = { _, fields, done -> written.add(fields); done(Result.success(Unit)) }
+    fun anAudioFailureKeepsTheCallOnAndRecordsThePeerThatDropped() {
+        val pushes = ArrayList<(CallDoc?) -> Unit>()
+        CallDocs.watchOverride = { _, onChange -> pushes.add(onChange) }
         try {
             val a = answered()
+            pushes.forEach { it(callDoc("me-1" to "joined", "uid-9" to "joined")) }
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            compose.waitForIdle()
+
             engine.listener!!.onFailed("ice_failed")
             org.robolectric.shadows.ShadowLooper.idleMainLooper()
             compose.waitForIdle()
 
-            assertEquals(CallState.FAILED, a.uiState.state)
-            assertEquals(a.getString(R.string.call_audio_failed, "ice_failed"), textOf("call_status"))
-            assertTrue("the status carries the short code", textOf("call_status").contains("ice_failed"))
-            assertTrue("the other side is told the call ended", written.any { it["status"] == "ended" })
-            assertEquals("the audio mode is back", AudioManager.MODE_NORMAL,
-                (a.getSystemService(android.content.Context.AUDIO_SERVICE) as AudioManager).mode)
-            assertTrue("a close control is left", exists("call_close"))
+            // الصوت وقع في طرف واحد: المكالمة مابتتقفلش على الطرفين، واللي وقع بيتقال باسمه، وطريق
+            // الرجوع بيتعرض، والطرف اللي وقع بيتسجل عشان يبقى معروف.
+            // The audio failed on one leg: the call is not ended for both, the one that dropped is
+            // named, the way back is offered, and the peer that dropped is recorded.
+            assertEquals("the call stays on", CallState.ACCEPTED, a.uiState.state)
+            assertEquals(
+                "the drop is said with the peer's name",
+                a.getString(R.string.call_leg_failed, "اسم uid-9"),
+                textOf("call_note")
+            )
+            assertTrue("the way back is on the screen", a.uiState.canRejoin)
+            assertTrue("and it is a control, not just a line", exists("call_rejoin"))
+            assertEquals(
+                "the peer that dropped is the one recorded",
+                listOf("uid-9"),
+                CallRuntime.current?.failedPeerUids
+            )
         } finally {
-            CallDocs.writeOverride = null
+            CallDocs.watchOverride = null
         }
     }
 

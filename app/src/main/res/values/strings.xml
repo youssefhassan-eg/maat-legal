@@ -1237,7 +1237,7 @@
     <string name="call_joined">%1$s انضم للمكالمة</string>
     <string name="call_left">%1$s خرج من المكالمة</string>
     <string name="call_left_alone">%1$s خرج من المكالمة، ومفيش حد تاني، فالمكالمة قفلت</string>
-    <string name="call_leg_failed">الاتصال بـ%1$s وقع، بنحاول نرجّعه</string>
+    <string name="call_leg_failed">الاتصال بـ%1$s وقع. تقدر ترجع للمكالمة.</string>
     <string name="call_rejoin">ارجع للمكالمة</string>
     <string name="call_rejoin_hint">بيحاول يوصّلك تاني بالمكالمة اللي لسه شغالة.</string>
     <string name="call_add_person">إضافة شخص</string>
