@@ -92,17 +92,22 @@ class AccessibilityGateTest {
         return found
     }
 
-    /** الكلمات اللي العنصر بيتقال بيها: نصه، أو وصفه، أو اللي المستخدم كاتبه.
-     *  The words a node is spoken with: its text, its description, or what the user typed. */
+    /** الكلمات اللي العنصر بيتقال بيها: وصفه، أو نصه، أو اللي المستخدم كاتبه.
+     *  The words a node is spoken with: its description, or its text, or what the user typed. */
     private fun SemanticsNode.words(): String {
-        val text = config.getOrNull(SemanticsProperties.Text)
-            ?.joinToString(" ") { it.text }
-            .orEmpty()
+        // قارئ الشاشة بينطق الوصف بدل النص لما الاتنين على نفس العنصر، فبنمشي زي ما بيعمل:
+        // الوصف لو موجود، وإلا النص، وإلا اللي المستخدم كاتبه.
+        // The screen reader speaks the description instead of the text when a node carries both,
+        // so this follows it: the description when there is one, else the text, else what was typed.
         val description = config.getOrNull(SemanticsProperties.ContentDescription)
             ?.joinToString(" ")
             .orEmpty()
+        if (description.isNotBlank()) return description.trim()
+        val text = config.getOrNull(SemanticsProperties.Text)
+            ?.joinToString(" ") { it.text }
+            .orEmpty()
         val typed = config.getOrNull(SemanticsProperties.EditableText)?.text.orEmpty()
-        return listOf(text, description, typed).joinToString(" ").trim()
+        return listOf(text, typed).joinToString(" ").trim()
     }
 
     private fun SemanticsNode.isPressable(): Boolean =
