@@ -1,5 +1,7 @@
 package com.maat.legal.update
 
+import android.os.Build
+import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -60,6 +62,40 @@ object UpdateChecker {
         return if (hex.length == 64 && hex.all { it in "0123456789abcdef" }) hex else ""
     }
 
+    /** Tests replace this; production reads the device's own list. */
+    @Volatile var abisOverride: (() -> List<String>)? = null
+
+    /** المعماريات اللي الجهاز بيدعمها، الأفضل الأول. / The ABIs this device supports, best first. */
+    private fun deviceAbis(): List<String> = abisOverride?.invoke() ?: Build.SUPPORTED_ABIS.toList()
+
+    /**
+     * الأصل اللي يتركّب على الجهاز ده: أول أصل اسمه فيه واحدة من معماريات الجهاز، بالترتيب اللي
+     * الجهاز بيقولها. لو الريلز مفيهاش الأصل ده، بيكمّل للي بعده؛ ولو مفيش أي تطابق خالص بيرجع
+     * لأول .apk زي الأول، عشان التحديث ما يقفش على جهاز مش معروف.
+     *
+     * The asset that installs on this device: the first one whose name carries one of the device's
+     * ABIs, in the order the device lists them. When the release lacks that asset it moves on to the
+     * next one; with no match at all it falls back to the first .apk, so an unknown device is not
+     * left without an update.
+     */
+    internal fun pickAsset(assets: JSONArray, abis: List<String>): JSONObject? {
+        val apks = ArrayList<JSONObject>()
+        for (i in 0 until assets.length()) {
+            val a = assets.optJSONObject(i) ?: continue
+            val name = a.optString("name", "")
+            if (name.endsWith(".apk", true) && a.optString("browser_download_url", "").isNotBlank()) {
+                apks.add(a)
+            }
+        }
+        for (abi in abis) {
+            if (abi.isBlank()) continue
+            for (a in apks) {
+                if (a.optString("name", "").contains(abi, ignoreCase = true)) return a
+            }
+        }
+        return apks.firstOrNull()
+    }
+
     fun parseResult(json: String): Result<ReleaseInfo?> {
         return try {
             val o = JSONObject(json)
@@ -70,21 +106,21 @@ object UpdateChecker {
                 // A tag with no number: a clear failure that is said, not "no update".
                 Result.failure(IllegalArgumentException("tag has no version number: " + tag))
             } else {
-                var found: ReleaseInfo? = null
+                // الأصل اللي بيتنزّل لازم يكون بنفس معمارية الجهاز: الريلز فيها نسخة لكل معمارية،
+                // وأول نسخة في الترتيب كانت بتوصل لكل حد، فالتليفون الـ٣٢ بت كان بياخد نسخة arm64
+                // وأندرويد يرفضها («التطبيق غير متوافق مع هاتفك»).
+                // The asset has to match the device's ABI: the release carries one APK per ABI, and
+                // taking the first one in the list handed the arm64 build to every phone, so a
+                // 32-bit phone refused it as incompatible.
                 val assets = o.optJSONArray("assets")
-                if (assets != null) {
-                    for (i in 0 until assets.length()) {
-                        val a = assets.optJSONObject(i) ?: continue
-                        val name = a.optString("name", "")
-                        val url = a.optString("browser_download_url", "")
-                        if (name.endsWith(".apk", true) && url.isNotBlank()) {
-                            found = ReleaseInfo(
-                                code, tag, url, o.optString("body", ""), a.optLong("size", 0L),
-                                digestOf(a.optString("digest", ""))
-                            )
-                            break
-                        }
-                    }
+                val asset = if (assets == null) null else pickAsset(assets, deviceAbis())
+                val found = if (asset == null) {
+                    null
+                } else {
+                    ReleaseInfo(
+                        code, tag, asset.optString("browser_download_url", ""), o.optString("body", ""),
+                        asset.optLong("size", 0L), digestOf(asset.optString("digest", ""))
+                    )
                 }
                 Result.success(found)
             }
