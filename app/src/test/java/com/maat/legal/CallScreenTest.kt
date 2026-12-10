@@ -725,6 +725,40 @@ class CallScreenTest {
     }
 
     @Test
+    fun anEndThatDidNotArriveKeepsTheCallRemembered() {
+        // القفل مابوصلش: المكالمة بتفضل محفوظة على الجهاز عشان أول فتحة بعدها تقفلها، بدل ما المستند
+        // يفضل مفتوح على السيرفر ويقفل على الطالب كل مكالمة جديدة لحد آخر الـexpiresAt.
+        // The end did not land: the call stays remembered on the device so the next start closes it,
+        // instead of the document staying open on the server and blocking the student's next call
+        // until expiresAt.
+        CallLog.storeOverride = HashMap()
+        try {
+            CallDocs.writeOverride = { _, fields, done ->
+                if (fields["status"] == "ended") {
+                    done(Result.failure(CallFailure("end_failed", "")))
+                } else {
+                    done(Result.success(Unit))
+                }
+            }
+            val a = open()
+            a.uidOverride = "me-1"
+            a.answerOverride = { Result.success(Unit) }
+            a.actions.onAccept()
+            await("the call was accepted") { a.uiState.state == CallState.ACCEPTED }
+
+            a.actions.onClose()
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+
+            val last = CallLog.last(context())
+            assertTrue("the call is still remembered", last != null)
+            assertTrue("and it is marked as an end that did not land", last!!.pendingEnd)
+            assertEquals("it is the same call", "call-1", last.callId)
+        } finally {
+            CallLog.storeOverride = null
+        }
+    }
+
+    @Test
     fun theCounterStopsWhenTheScreenClosesAndTheCallGoesOn() {
         val a = answered()
         engine.listener!!.onConnected()
