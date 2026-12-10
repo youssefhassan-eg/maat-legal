@@ -1,0 +1,5 @@
+HSPLcom/maat/legal/MaatApp;-><init>()V
+HSPLcom/maat/legal/MaatApp;->onCreate()V
+HSPLcom/maat/legal/MainActivity;->onCreate(Landroid/os/Bundle;)V
+HSPLcom/maat/legal/ui/BaseActivity;->onCreate(Landroid/os/Bundle;)V
+HSPLcom/maat/legal/util/ErrorLog;->install(Landroid/content/Context;)V
