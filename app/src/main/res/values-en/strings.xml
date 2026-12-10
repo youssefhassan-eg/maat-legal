@@ -1198,7 +1198,7 @@
     <string name="call_joined">%1$s joined the call</string>
     <string name="call_left">%1$s left the call</string>
     <string name="call_left_alone">%1$s left and nobody is left, so the call ended</string>
-    <string name="call_leg_failed">The link to %1$s dropped; trying to bring it back</string>
+    <string name="call_leg_failed">The link to %1$s dropped. You can rejoin the call.</string>
     <string name="call_rejoin">Return to the call</string>
     <string name="call_rejoin_hint">Tries to connect you to the call that is still running.</string>
     <string name="call_add_person">Add a person</string>
