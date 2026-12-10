@@ -402,11 +402,21 @@ object CallApi {
         return "body=" + shape + " urls=" + (kept?.urls?.size ?: 0) + " prefixes=" + prefixes
     }
 
+    /** الأنواع المسموحة في عنوان TURN، وأي حاجة تانية بتتقري none. / The schemes a TURN address may carry; anything else reads none. */
+    private val TURN_SCHEMES = setOf("turn", "stun", "turns", "stuns")
+
     /** البريفيكس بتاع العنوان وحده (قبل النقطتين)، ومفيش أي جزء من الـhost. / The address prefix alone, with nothing of the host. */
     private fun schemeOf(url: String): String {
         val cut = url.indexOf(':')
         if (cut <= 0) return "none"
-        return url.substring(0, cut).filter { it.isLetterOrDigit() || it == '+' || it == '-' || it == '.' }.take(12).ifBlank { "none" }
+        // اللي قبل النقطتين بيتقري نوع بس لو كان واحد من أنواع TURN، وإلا يبقى none: عنوان من غير
+        // نوع زي relay.example.com:3478 النقطتين اللي فيه بتوع البورت، مش نوع، وممنوع يطلع منه أي
+        // حرف من العنوان نفسه.
+        // What comes before the colon counts as a scheme only when it is one of the TURN schemes,
+        // otherwise none: a scheme-less address like relay.example.com:3478 has a port colon, not a
+        // scheme, and no character of the address itself may leave the line.
+        val head = url.substring(0, cut)
+        return if (head.lowercase() in TURN_SCHEMES) head else "none"
     }
 
     /** بدء المكالمة نفسه: نفس الاتصال، والرد بيتقرا لمعرّف مكالمة. / The start request, read for a call id. */

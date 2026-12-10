@@ -127,7 +127,7 @@ status().startsWith("استنى "))
 
     @Test fun profileLetsAStudentSaveANameAndAskToBeTeacherOnce() {
         compose.onNodeWithTag("profile_name_field").performTextReplacement("منى")
-        compose.onNodeWithTag("profile_name_save").performClick()
+        compose.onNodeWithTag("profile_name_save").performScrollTo().performClick()
         assertEquals("منى", fake.savedName)
         // الشاشة أطول من الشاشة الواحدة بعد ما الخمس قيم وزرار التعديل اتضافوا، فالزرار بيتزحلق له الأول.
         // The page is taller than one screen now that the five values and the edit button are there,

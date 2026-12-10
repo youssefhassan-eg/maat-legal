@@ -135,10 +135,6 @@ fun ProfileScreen(state: ProfileUiState, actions: ProfileActions) {
         ActionButton(state.editLabel, "profile_edit", onClick = actions::onEditProfile)
         Line(state.roleLine, "profile_role")
         Line(state.verifiedLine, "profile_verified")
-        // كود الحساب: سطر لوحده، ومعاه إنه هو اللي الدخول بيحصل بيه، فالقارئ الصوتي يفهمه لوحده.
-        // The account code: a line of its own that says it is what the person signs in with, so the
-        // screen reader understands it alone.
-        if (state.codeLine.isNotBlank()) Line(state.codeLine, "profile_code")
 
         if (state.showResend) {
             ActionButton(state.resendLabel, "profile_resend_verify", enabled =state.resendEnabled) {
@@ -186,6 +182,13 @@ fun ProfileScreen(state: ProfileUiState, actions: ProfileActions) {
         if (state.nameStatus.isNotBlank()) {
             StatusLine(state.nameStatus, "profile_name_status")
         }
+        // كود الحساب: سطر لوحده تحت قسم الاسم، ومعاه إنه هو اللي الدخول بيحصل بيه، فالقارئ الصوتي
+        // يفهمه لوحده. مكانه هنا مش فوق، عشان خانة الاسم وزرار حفظه يفضلوا على الشاشة من غير سكرول
+        // على ٣٦٠×٨٠٠.
+        // The account code: a line of its own below the name section that says it is what the person
+        // signs in with, so the screen reader understands it alone. It sits here and not above so the
+        // name field and its save button stay on screen without scrolling at 360x800.
+        if (state.codeLine.isNotBlank()) Line(state.codeLine, "profile_code")
 
         if (!state.tools.isEmpty() || state.teacherState.isNotEmpty() || state.teacherRequestVisible) {
             SectionTitle(state.teacherHeading)
