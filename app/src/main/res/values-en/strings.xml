@@ -1165,7 +1165,7 @@
     <string name="call_mic_silenced">Android silenced the microphone. The call is still on but the other side cannot hear you. Open the app and give the microphone back.</string>
     <string name="call_audio_connecting">Connecting the audio. Wait a few seconds.</string>
     <string name="call_audio_connected">Audio is connected. You can talk now.</string>
-    <string name="call_audio_weak">The connection is weak. Trying to bring it back.</string>
+    <string name="call_audio_weak">The connection is weak.</string>
     <string name="call_audio_failed">The audio did not connect (%1$s). The call was ended.</string>
     <string name="call_mic_denied">Allow the microphone so you can hear and talk in the call. Without it we cannot answer.</string>
     <string name="call_mic_denied_caller">The call did not start because the microphone is not allowed. Allow it and try again.</string>
@@ -1198,7 +1198,7 @@
     <string name="call_joined">%1$s joined the call</string>
     <string name="call_left">%1$s left the call</string>
     <string name="call_left_alone">%1$s left and nobody is left, so the call ended</string>
-    <string name="call_leg_failed">The link to %1$s dropped; trying to bring it back</string>
+    <string name="call_leg_failed">The link to %1$s dropped. You can rejoin the call.</string>
     <string name="call_rejoin">Return to the call</string>
     <string name="call_rejoin_hint">Tries to connect you to the call that is still running.</string>
     <string name="call_add_person">Add a person</string>

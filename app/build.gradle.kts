@@ -29,7 +29,7 @@ android {
         // versionCode is an internal build number that goes up by one each time; the GitHub tag (vNN) equals
         // it, and the app tells whether there is an update from it. versionName is the name people see:
         // 1.0, then 1.1, then 1.2.
-        versionCode = 39
+        versionCode = 40
         versionName = "1.0"
 
         // إيميلات مالكي التطبيق (مفصولة بفواصل) بتيجي من متغيّر في المستودع، عشان حساباتهم تبان
@@ -75,20 +75,20 @@ android {
         }
     }
 
-    // نسخة لكل معمارية: التطبيق بيطلع APK لوحده لـarm64-v8a ولوحده لـarmeabi-v7a، ومفيش نسخة موحّدة،
-    // عشان كل تليفون ينزّل اللي يخصه بس (المكتبة الأصلية لوحدها ~٢٥ ميجا). القائمة دي هي اللي بتحدد
-    // المعماريات اللي بتتشحن: تليفون في العيلة ٣٢ بت، فـarmeabi-v7a لازم يتشحن، وx86/x86_64 مش محتاجينهم
-    // (كانوا بياخدوا ~٥٧ ميجا). ومفيش `ndk { abiFilters }` جانبها: AGP بيرفض الاتنين مع بعض.
-    // One APK per ABI: arm64-v8a and armeabi-v7a each get their own APK and there is no universal
-    // build, so every phone downloads only what it uses (the native library alone is ~25 MB). This
-    // list is what decides which ABIs ship: a family member's device is 32-bit, so armeabi-v7a must
-    // be there, and x86/x86_64 are dropped. No `ndk { abiFilters }` alongside it: AGP refuses both.
+    // نسخة لكل معمارية، ومعاها نسخة موحّدة: التطبيق بيطلع APK لوحده لـarm64-v8a ولوحده
+    // لـarmeabi-v7a، وAPK موحّد (app-universal-release.apk) بيشتغل على أي جهاز. القائمة دي هي اللي
+    // بتحدد المعماريات اللي بتتشحن: تليفون في العيلة ٣٢ بت، فـarmeabi-v7a لازم يتشحن، وx86/x86_64 مش
+    // محتاجينهم (كانوا بياخدوا ~٥٧ ميجا). ومفيش `ndk { abiFilters }` جانبها: AGP بيرفض الاتنين مع بعض.
+    // One APK per ABI, plus a universal one: arm64-v8a and armeabi-v7a each get their own APK, and a
+    // universal APK (app-universal-release.apk) that installs on any device. This list is what
+    // decides which ABIs ship: a family member's device is 32-bit, so armeabi-v7a must be there, and
+    // x86/x86_64 are dropped. No `ndk { abiFilters }` alongside it: AGP refuses both.
     splits {
         abi {
             isEnable = splitAbi
             reset()
             include("arm64-v8a", "armeabi-v7a")
-            isUniversalApk = false
+            isUniversalApk = true
         }
     }
 
