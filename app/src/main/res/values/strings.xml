@@ -416,6 +416,7 @@
     <string name="profile_email_value">البريد الإلكتروني: %1$s</string>
     <string name="profile_role">نوع الحساب: %1$s.</string>
     <string name="profile_verified_yes">حالة البريد: مُفعّل.</string>
+    <string name="profile_code_line">كود الحساب اللي بتدخل بيه: %1$s.</string>
     <string name="profile_verified_no">حالة البريد: غير مُفعّل بعد.</string>
     <string name="profile_progress_heading">تقدمك في الدروس</string>
     <string name="profile_progress">دروس مكتملة: %1$s من %2$s. المتوسط: %3$s. المستوى: %4$s.</string>
