@@ -1,5 +1,55 @@
+# Baseline Profile: مسار الإقلاع وأهم الشاشات.
+# Startup and the main screens.
+#
+# السطور دي بتتجمّع جوه الـAPK كـassets/dexopt/baseline.prof، وprofileinstaller بيحمّلها على
+# الجهاز. كل ملف كومبوز بينزل كلاس باسمه + Kt، عشان كده الشاشات مكتوبة بالاسم ده.
+# These lines are compiled into the APK as assets/dexopt/baseline.prof and installed by
+# profileinstaller. A Compose file compiles to <fileName>Kt, which is why screens are named
+# that way.
+
+# ---- الإقلاع / startup
 HSPLcom/maat/legal/MaatApp;-><init>()V
 HSPLcom/maat/legal/MaatApp;->onCreate()V
-HSPLcom/maat/legal/MainActivity;->onCreate(Landroid/os/Bundle;)V
-HSPLcom/maat/legal/ui/BaseActivity;->onCreate(Landroid/os/Bundle;)V
 HSPLcom/maat/legal/util/ErrorLog;->install(Landroid/content/Context;)V
+HSPLcom/maat/legal/ui/BaseActivity;->attachBaseContext(Landroid/content/Context;)V
+HSPLcom/maat/legal/ui/BaseActivity;->onCreate(Landroid/os/Bundle;)V
+HSPLcom/maat/legal/ui/BaseActivity;->onResume()V
+HSPLcom/maat/legal/MainActivity;->onCreate(Landroid/os/Bundle;)V
+HSPLcom/maat/legal/MainActivity;->onResume()V
+HSPLcom/maat/legal/ui/ArticleActivity;->onCreate(Landroid/os/Bundle;)V
+HSPLcom/maat/legal/ui/LecturesActivity;->onCreate(Landroid/os/Bundle;)V
+HSPLcom/maat/legal/ui/QbankActivity;->onCreate(Landroid/os/Bundle;)V
+HSPLcom/maat/legal/ui/ProfileActivity;->onCreate(Landroid/os/Bundle;)V
+HSPLcom/maat/legal/ui/MessagesActivity;->onCreate(Landroid/os/Bundle;)V
+HSPLcom/maat/legal/ui/SettingsActivity;->onCreate(Landroid/os/Bundle;)V
+
+# ---- الشاشات / the screens themselves
+Lcom/maat/legal/ui/compose/HomeScreenKt;
+Lcom/maat/legal/ui/compose/MaatPartsKt;
+Lcom/maat/legal/ui/compose/MaatScreenShellKt;
+Lcom/maat/legal/ui/compose/MaatThemeKt;
+Lcom/maat/legal/ui/compose/PageBackdropKt;
+Lcom/maat/legal/ui/compose/ArticleScreenKt;
+Lcom/maat/legal/ui/compose/LecturesScreenKt;
+Lcom/maat/legal/ui/compose/QbankScreenKt;
+Lcom/maat/legal/ui/compose/ProfileScreenKt;
+Lcom/maat/legal/ui/compose/MessagesScreenKt;
+Lcom/maat/legal/ui/compose/SettingsScreenKt;
+Lcom/maat/legal/ui/compose/SettingsRowsKt;
+Lcom/maat/legal/ui/compose/BrowseListKt;
+Lcom/maat/legal/ui/compose/StudentFileScreenKt;
+Lcom/maat/legal/ui/compose/AssistantScreenKt;
+Lcom/maat/legal/ui/compose/NotificationsScreenKt;
+Lcom/maat/legal/ui/compose/FavoritesScreenKt;
+Lcom/maat/legal/ui/compose/ContactsScreenKt;
+Lcom/maat/legal/ui/compose/AccessCodeScreenKt;
+Lcom/maat/legal/ui/compose/CurriculumScreenKt;
+Lcom/maat/legal/ui/compose/CaseCardsKt;
+Lcom/maat/legal/data/ContentStore;
+Lcom/maat/legal/data/AssetJsonLoader;
+Lcom/maat/legal/data/MaatDatabase;
+Lcom/maat/legal/data/PreferencesManager;
+Lcom/maat/legal/util/ArabicTextNormalizer;
+Lcom/maat/legal/util/BidiText;
+Lcom/maat/legal/util/Digits;
+Lcom/maat/legal/util/ThemeManager;

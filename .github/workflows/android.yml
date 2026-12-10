@@ -183,6 +183,14 @@ jobs:
           ROBOLECTRIC_OFFLINE_DIR: ${{ runner.temp }}/robolectric
         run: ./gradlew testDebugUnitTest jacocoTestReport -Pmaat.coverage=true -PMAAT_APP_CHECK_DEBUG_TOKEN="${{ secrets.MAAT_APP_CHECK_DEBUG_TOKEN }}" -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
 
+      # الرقم في ملخص التشغيل: نفس رقم Codecov، بس على صفحة التشغيل نفسها عشان يبان بيتحرك من
+      # غير ما حد يفتح حاجة تانية. مفيش حد أدنى لسه، فالخطوة عمرها ما تفشّل تشغيل.
+      # The number on the run page: the same one Codecov gets, but visible where the run is, so it is
+      # easy to watch move. There is no minimum yet, so the step never fails a run.
+      - name: Coverage number
+        if: always()
+        run: python3 tools/coverage-summary.py
+
       # التغطية بتروح لـCodecov. الريبو public، بس action v5 مش بيقبل رفع من غير توكن إلا بـOIDC
       # (أو لو المؤسسة فعّلت الرفع من غير توكن من إعداداتها)، فبنستخدم use_oidc اللي محتاج id-token: write
       # فوق. والخطوة عمرها ما تكسّر الـCI: لو Codecov وقع أو رجّع خطأ، التشغيل بيكمّل عادي.
@@ -209,6 +217,15 @@ jobs:
 
       - name: Unsigned release bundle
         run: ./gradlew bundleRelease -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
+
+      # البروفايل بيتفحص في الملف المبني اللي بيتوزّع، مش في نسخة الـdebug: AGP مابيحطش
+      # assets/dexopt في الـdebug أصلاً، ففحصه هناك كان بيطلع تحذير دايمًا ومابيثبتش حاجة.
+      # الغياب هنا بوابة: لو الملف مش جوه الحزمة، السطور اللي في الريبو مالهاش أي أثر.
+      # The profile is checked in the artifact that ships, not in the debug build: AGP never puts
+      # assets/dexopt in debug, so checking there always warned and proved nothing. A missing file
+      # here is a gate: without it the lines in the repo have no effect at all.
+      - name: The Baseline Profile is inside the release bundle
+        run: python3 tools/check-baseline-profile.py --strict app/build/outputs/bundle/release/*.aab
 
       # الوسم لازم يساوي versionCode في نفس الكوميت، وإلا التطبيق بيقارن رقم الوسم برقم نسخته
       # والتحديث بيسكت من غير ما يقول.
@@ -262,6 +279,7 @@ jobs:
           # نسخة لكل معمارية: كل APK بيتفحص ويتوقّع ويتحسب لوحده، ومفيش نسخة واحدة بتمثل الكل.
           # One APK per ABI: each one is verified, checked and hashed on its own; no single APK stands
           # for the whole build any more.
+
           APKS=$(find app/build/outputs/apk/release -name '*.apk' | sort)
           test -n "$APKS" || { echo "::error::no release APK was produced"; exit 1; }
           APKSIGNER=$(ls -d "${ANDROID_SDK_ROOT:-$ANDROID_HOME}"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)
@@ -279,6 +297,12 @@ jobs:
             sha256sum "$APK" | tee "$APK.sha256"
           done
           echo "APK_DIR=app/build/outputs/apk/release" >> "$GITHUB_ENV"
+
+      # نفس الفحص على الـAPK اللي المستخدم بينزّله، مش على الحزمة بس.
+      # The same check on the APK the user actually downloads, not only on the bundle.
+      - name: The Baseline Profile is inside the release APK
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        run: python3 tools/check-baseline-profile.py --strict app/build/outputs/apk/release/*.apk
 
       # بوابة: توكن App Check بتاع الديبج ممنوع يتشحن في نسخة إصدار. النسخة ٢٩ طلعت بتوكن شغّال جوه
       # الـdex، وأي حد نزّل الـAPK قدر يطلّعه. الخطوة دي بتفحص الـAPK بعد التوقيع وقبل النشر: كل dex
