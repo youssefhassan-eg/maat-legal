@@ -294,6 +294,34 @@ class CallLegsTest {
     }
 
     @Test
+    fun aSideWithNoWorkingLegStopsBeatingSoTheOtherSideGivesUpOnIt() {
+        val runtime = begin()
+        push(doc(Triple("me-1", "joined", now()), Triple("u2", "joined", now())))
+        writes.clear()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper(26, TimeUnit.SECONDS)
+        assertTrue("a working call beats", writes.any { it.second.containsKey("m_me-1.state") })
+
+        engines[0].listener!!.onFailed("ice_failed")
+        writes.clear()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper(26, TimeUnit.SECONDS)
+        // ساقي الوحيدة وقعت: مفيش نبضة، فالطرف التاني بيعدّي ٩٠ ثانية ويسيبني بدل ما يفضل معلّق.
+        // My only leg is down: there is no beat, so the other side counts ninety seconds and lets go
+        // instead of sitting there hanging.
+        assertFalse(
+            "a side with no working leg does not beat",
+            writes.any { it.second.containsKey("m_me-1.state") }
+        )
+
+        runtime.rejoin()
+        writes.clear()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper(26, TimeUnit.SECONDS)
+        assertTrue(
+            "the beat comes back after a rejoin",
+            writes.any { it.second.containsKey("m_me-1.state") }
+        )
+    }
+
+    @Test
     fun theWayBackReopensTheLegThatDropped() {
         val runtime = begin()
         push(doc(Triple("me-1", "joined", now()), Triple("u2", "joined", now())))
