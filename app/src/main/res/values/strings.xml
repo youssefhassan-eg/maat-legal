@@ -1204,7 +1204,7 @@
     <string name="call_mic_silenced">أندرويد سكّت المايك. المكالمة شغالة بس الطرف التاني مش سامعك. افتح التطبيق ورجّع المايك.</string>
     <string name="call_audio_connecting">بنوصّل الصوت، استنى ثواني.</string>
     <string name="call_audio_connected">الصوت متوصّل. تقدر تتكلم دلوقتي.</string>
-    <string name="call_audio_weak">الاتصال ضعيف. بنحاول نرجّعه.</string>
+    <string name="call_audio_weak">الاتصال ضعيف.</string>
     <string name="call_audio_failed">الصوت ماتوصّلش (%1$s). المكالمة اتقفلت.</string>
     <string name="call_mic_denied">لازم تسمح للمايك عشان تسمع وتتكلم في المكالمة. من غير الإذن ده مش هنقدر نرد.</string>
     <string name="call_mic_denied_caller">المكالمة ماتبدأتش لأن المايك مش مسموح. اسمح للمايك وجرّب تاني.</string>
