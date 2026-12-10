@@ -140,7 +140,7 @@ class ReviewFixesTest {
         assertEquals("", a.marker)
         assertEquals("", a.note)
         assertEquals("", a.amendmentText)
-        assertEquals("", a.verification)
+        assertEquals("", a.lawVerification)
         assertEquals("", a.lastVerifiedAt)
         assertEquals("", a.amendmentHistory)
         assertEquals("", a.lawSourceUrl)
