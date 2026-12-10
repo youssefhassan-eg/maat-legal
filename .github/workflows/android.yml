@@ -215,6 +215,12 @@ jobs:
       - name: Debug APK
         run: ./gradlew assembleDebug -PMAAT_APP_CHECK_DEBUG_TOKEN="${{ secrets.MAAT_APP_CHECK_DEBUG_TOKEN }}" -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
 
+      # البروفايل بيتفحص في الـAPK نفسه: السطور اللي في الريبو مالهاش لازمة لو مادخلتش الملف المبني.
+      # The profile is checked inside the APK itself: lines in the repo do nothing if they never made
+      # it into the built file.
+      - name: The Baseline Profile is inside the APK
+        run: python3 tools/check-baseline-profile.py app/build/outputs/apk/debug/app-debug.apk
+
       - name: Unsigned release bundle
         run: ./gradlew bundleRelease -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
 
