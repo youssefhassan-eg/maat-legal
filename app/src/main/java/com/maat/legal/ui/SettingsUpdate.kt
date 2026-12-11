@@ -1,8 +1,8 @@
 package com.maat.legal.ui
 
+import android.os.Build
 import com.maat.legal.BuildConfig
 import com.maat.legal.R
-import com.maat.legal.lessons.failureCode
 import com.maat.legal.update.UpdateCenter
 import com.maat.legal.util.toArabicDigits
 
@@ -33,8 +33,12 @@ internal fun SettingsActivity.renderUpdate(s: UpdateCenter.Stage) {
         is UpdateCenter.Stage.Downloading ->
             state.updateStatus = getString(R.string.update_downloading, s.percent.toArabicDigits())
         is UpdateCenter.Stage.Downloaded -> {
-            state.updateStatus = getString(R.string.update_downloaded, s.versionCode.toArabicDigits())
-            installOnce(s.file, s.versionCode)
+            if (autoInstallAfterDownload) {
+                autoInstallAfterDownload = false
+                handleDownloadedUpdate(s.file, s.versionCode)
+            } else {
+                renderDownloaded(s.file, s.versionCode)
+            }
         }
         is UpdateCenter.Stage.Failed ->
             // كود NO_DIGEST ليه جملة بتقول السبب للدكتور، مش «تعذّر التحديث» وبس.
@@ -47,14 +51,59 @@ internal fun SettingsActivity.renderUpdate(s: UpdateCenter.Stage) {
     }
 }
 
-/** المثبّت بيتفتح مرة واحدة لكل تنزيل، مش مع كل شاشة بتتعاد. */
-internal fun SettingsActivity.installOnce(file: java.io.File, version: Int) {
-    if (UpdateCenter.installHandled) return
-    UpdateCenter.markInstallHandled()
-    installApk(file, version)
+/** بعد قبول حوار التحديث، يبدأ التنزيل ثم التثبيت؛ ومن شاشة الإعدادات يظهر زر يدوي واضح. */
+private fun SettingsActivity.renderDownloaded(file: java.io.File, version: Int) {
+    when {
+        !file.isFile || !file.canRead() -> {
+            state.updateStatus = getString(R.string.update_file_missing)
+            state.updateInstallLabel = getString(R.string.update_redownload)
+        }
+        Build.VERSION.SDK_INT >= 26 && !packageManager.canRequestPackageInstalls() -> {
+            state.updateStatus = getString(R.string.update_need_permission)
+            state.updateInstallLabel = getString(R.string.update_open_permission)
+        }
+        else -> {
+            state.updateStatus = getString(R.string.update_downloaded, version.toArabicDigits())
+            state.updateInstallLabel = getString(R.string.update_install, version.toArabicDigits())
+        }
+    }
 }
 
+/** ضغطة المستخدم تعيد المحاولة حتى لو فشلت محاولة سابقة. */
+internal fun SettingsActivity.installOnce(file: java.io.File, version: Int) = installApk(file, version)
+
+internal fun SettingsActivity.handleDownloadedUpdate(file: java.io.File, version: Int) {
+    when {
+        !file.isFile || !file.canRead() -> {
+            state.updateStatus = getString(R.string.update_file_missing)
+            state.updateInstallLabel = getString(R.string.update_redownload)
+            autoDownload = true
+            UpdateCenter.check()
+        }
+        Build.VERSION.SDK_INT >= 26 && !packageManager.canRequestPackageInstalls() -> openInstallPermissionSettings()
+        else -> installOnce(file, version)
+    }
+}
+
+internal fun SettingsActivity.openInstallPermissionSettings() {
+    state.updateStatus = getString(R.string.update_need_permission)
+    state.updateInstallLabel = getString(R.string.update_open_permission)
+    try {
+        startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, android.net.Uri.parse("package:$packageName")))
+    } catch (e: Throwable) {
+        state.updateStatus = getString(R.string.update_permission_settings_failed, describeInstallError(e))
+    }
+}
+
+private fun describeInstallError(e: Throwable): String =
+    e.javaClass.simpleName + (e.message?.takeIf { it.isNotBlank() }?.let { ": $it" } ?: "")
+
 private fun SettingsActivity.installApk(file: java.io.File, version: Int) {
+    if (!file.isFile || !file.canRead()) {
+        state.updateStatus = getString(R.string.update_file_missing)
+        state.updateInstallLabel = getString(R.string.update_redownload)
+        return
+    }
     state.updateStatus = getString(R.string.update_downloaded, version.toArabicDigits())
     // البصمة قبل التثبيت: الملف لازم يكون موقّع بنفس توقيع التطبيق المستطّب. توقيع مختلف — أو
     // توقيع مش مقروء — معناه إن الملف مش من عندنا، فالتثبيت بيترفض ويبان السبب.
@@ -65,13 +114,8 @@ private fun SettingsActivity.installApk(file: java.io.File, version: Int) {
         state.updateStatus = getString(R.string.update_signature_failed)
         return
     }
-    if (android.os.Build.VERSION.SDK_INT >= 26 &&!packageManager.canRequestPackageInstalls()) {
-        state.updateStatus = getString(R.string.update_need_permission)
-        try {
-            startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, android.net.Uri.parse("package:$packageName")))
-        } catch (e: Throwable) {
-            state.updateStatus = getString(R.string.update_need_permission)
-        }
+    if (Build.VERSION.SDK_INT >= 26 && !packageManager.canRequestPackageInstalls()) {
+        openInstallPermissionSettings()
         return
     }
     try {
@@ -81,7 +125,8 @@ private fun SettingsActivity.installApk(file: java.io.File, version: Int) {
             .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
         startActivity(i)
     } catch (e: Throwable) {
-        state.updateStatus = getString(R.string.update_install_failed) + " (" + failureCode(e) + ")"
+        state.updateStatus = getString(R.string.update_install_failed, describeInstallError(e))
+        state.updateInstallLabel = getString(R.string.update_install, version.toArabicDigits())
     }
 }
 

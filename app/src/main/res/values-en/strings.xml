@@ -320,12 +320,17 @@
     <string name="update_available">A newer version is available: %1$s</string>
     <string name="update_download">Download version %1$s</string>
     <string name="update_downloading">Downloading, %1$s percent</string>
-    <string name="update_downloaded">Version %1$s is downloaded, start the install</string>
-    <string name="update_need_permission">Maat needs your permission to install apps the first time. The permission page is open: turn it on, come back and press download again.</string>
+    <string name="update_downloaded">Version %1$s is downloaded</string>
+    <string name="update_install">Install version %1$s</string>
+    <string name="update_redownload">Download the update again</string>
+    <string name="update_file_missing">The update file is missing or unreadable. Download it again.</string>
+    <string name="update_open_permission">Open install permission settings</string>
+    <string name="update_permission_settings_failed">Could not open install permission settings: %1$s</string>
+    <string name="update_need_permission">Maat needs permission to install apps. Tap "Open install permission settings", turn it on, then return and tap "Install version".</string>
     <string name="update_failed">Could not check for updates</string>
     <string name="update_download_failed">Could not download the update</string>
     <string name="update_no_digest">Could not verify the update file: the published release carries no fingerprint (SHA-256), so the file was not installed. Try again in a little while.</string>
-    <string name="update_install_failed">Could not open the install file</string>
+    <string name="update_install_failed">Could not open the install file: %1$s</string>
     <string name="update_signature_failed">The downloaded file is not signed with Maat\'s certificate, so it will not be installed. Download the update again.</string>
 
     <string name="teacher_heading">Follow-up board</string>
