@@ -2,6 +2,14 @@
 
 What changed for the person using the app. The same notes are on the [Releases page](https://github.com/youssefhassan-eg/maat-legal/releases), with the APKs and their SHA-256 files.
 
+## v41
+
+- Text size runs from 90% to 150% of the phone's own size, and the size you pick survives a restart and follows you to another device.
+- The main menu on a phone is split: the everyday rows stay visible, and a "rest of the list" row opens the ones below it, so nothing sits past the fold unnoticed.
+- The question bank answers the way a question is asked: the framing words are dropped, a question counts when it matches half the words or more, and the closest ones come first. When nothing matches, the same text opens the article search instead.
+- Screens lay themselves out by the width of the device, from a small phone to a tablet, instead of one fixed size, and the logo on the loading screen no longer takes half the phone screen.
+- Calls: a decline that did not reach the server is retried, and a call ended by its last member is retried and remembered if the write does not land, so nobody is left ringing or stuck in a call with no one else in it. Audio status lines are no longer spoken after the call is over, a caller who hangs up while ringing is told when the end did not land, a voice engine that cannot start no longer crashes the app, returning to a call restores the mute you had, and when your only audio leg drops the presence heartbeat stops so the other side can leave instead of sitting in silence.
+
 ## v40
 
 - Calls keep going when one side drops: the person still on the call hears who left and gets a control to bring them back.
