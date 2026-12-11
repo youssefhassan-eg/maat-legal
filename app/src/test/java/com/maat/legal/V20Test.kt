@@ -142,17 +142,27 @@ class V20Test {
         shot(a, "rec_screen")
     }
 
-    @Test fun aNewerReleaseIsAnnouncedOncePerVersion() {
+    @Test fun theUpdateQuestionComesOnEveryOpenUntilTheAppIsUpdated() {
         val code = BuildConfig.VERSION_CODE + 1
         UpdateChecker.sourceOverride = { Result.success(ReleaseInfo(code, "v" + code, "https://x/a.apk", "", 1L)) }
         com.maat.legal.update.UpdateNotifier.clearForTests(ctx)
-        Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        val first = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        assertTrue("the release must be announced once", com.maat.legal.update.UpdateNotifier.alreadyNotified(ctx, code))
-        // A second launch must not announce it again.
-        Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        val d1 = first.updateDialog
+        org.junit.Assert.assertNotNull("the update question must appear when the app opens on an older version", d1)
+        assertTrue(d1!!.isShowing)
+        // «إلغاء» closes the question and the user keeps using the app.
+        d1.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEGATIVE).performClick()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        assertTrue(com.maat.legal.update.UpdateNotifier.alreadyNotified(ctx, code))
+        assertFalse("the app must keep running after إلغاء", first.isFinishing)
+        assertFalse("opening the app must not mark the version as announced", com.maat.legal.update.UpdateNotifier.alreadyNotified(ctx, code))
+        // The next open asks again: nothing is remembered until the app is actually updated.
+        val second = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        val d2 = second.updateDialog
+        org.junit.Assert.assertNotNull("the update question must appear again on the next open", d2)
+        assertTrue(d2!!.isShowing)
+        assertFalse(com.maat.legal.update.UpdateNotifier.alreadyNotified(ctx, code))
     }
 
     @Test fun theDialogIsTheFallbackWhenNotificationsAreOff() {
