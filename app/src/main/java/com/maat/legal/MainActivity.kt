@@ -256,7 +256,7 @@ class MainActivity : BaseActivity() {
         }
     }
 
-    /** Once per launch: if a newer release is published, ask with two plain buttons. A failed check says nothing. */
+    /** عند وجود إصدار أحدث، يسأل قبل أي تنزيل؛ «لا» يقفل الحوار ويكمل استخدام التطبيق. */
     private fun offerUpdateIfNewer() {
         com.maat.legal.update.UpdateScheduler.schedule(this)
         com.maat.legal.update.UpdateChecker.fetchLatest { r ->
@@ -264,10 +264,6 @@ class MainActivity : BaseActivity() {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 val info = r.getOrNull() ?: return@runOnUiThread
                 if (!com.maat.legal.update.UpdateChecker.isNewer(info, BuildConfig.VERSION_CODE)) return@runOnUiThread
-                // The notification is the normal way to hear about a release: once per version, and
-                // tapping it opens the release page. The dialog is only the fallback when the phone
-                // will not show notifications.
-                if (com.maat.legal.update.UpdateNotifier.notifyIfNew(this, info)) return@runOnUiThread
                 val v = info.versionCode.toArabicDigits()
                 val d = androidx.appcompat.app.AlertDialog.Builder(this)
                     .setTitle(R.string.update_dialog_title)

@@ -338,12 +338,17 @@
     <string name="update_available">توجد نسخة أحدث: %1$s</string>
     <string name="update_download">تنزيل النسخة %1$s</string>
     <string name="update_downloading">جارٍ التنزيل، %1$s بالمئة</string>
-    <string name="update_downloaded">تم تنزيل النسخة %1$s، ابدأ التثبيت</string>
-    <string name="update_need_permission">لازم تسمح لماعت بتثبيت التطبيقات أول مرة. فتحت لك صفحة السماح، فعّلها ثم ارجع واضغط تنزيل النسخة مرة تانية.</string>
+    <string name="update_downloaded">تم تنزيل النسخة %1$s</string>
+    <string name="update_install">تثبيت النسخة %1$s</string>
+    <string name="update_redownload">إعادة تنزيل النسخة</string>
+    <string name="update_file_missing">ملف التحديث مش موجود أو مش مقروء. أعد تنزيله.</string>
+    <string name="update_open_permission">فتح إذن التثبيت</string>
+    <string name="update_permission_settings_failed">تعذر فتح إعداد إذن التثبيت: %1$s</string>
+    <string name="update_need_permission">لازم تسمح لماعت بتثبيت التطبيقات. اضغط «فتح إذن التثبيت»، فعّل الإذن، وبعد الرجوع اضغط «تثبيت النسخة».</string>
     <string name="update_failed">تعذر التحقق من التحديثات</string>
     <string name="update_download_failed">تعذر تنزيل التحديث</string>
     <string name="update_no_digest">تعذر التحقق من ملف التحديث: الإصدار المنشور مش ناشر بصمة (SHA-256)، فالملف ماتثبتش. جرب تاني بعد شوية.</string>
-    <string name="update_install_failed">تعذر فتح ملف التثبيت</string>
+    <string name="update_install_failed">تعذر فتح ملف التثبيت: %1$s</string>
     <string name="update_signature_failed">الملف اللي نزل مش موقّع بتوقيع ماعت، فمش هيتثبّت. جرّب تنزيل التحديث تاني.</string>
 
     <string name="teacher_heading">لوحة المتابعة</string>
