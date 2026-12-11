@@ -169,6 +169,15 @@ android {
     packaging {
         jniLibs {
             useLegacyPackaging = true
+            // مكتبات x86 وx86_64 بتتخزن جوه النسخة الموحّدة بس (النسخ المفصولة أصلاً مش بتشحنهم)،
+            // وكانوا حوالي ٣٣ ميجا من ٧٧، يعني ٤٢٪ من الملف لمعماريات مفيش تليفون بيستخدمها.
+            // الاستثناء هنا بيمنعهم من كل نسخة، وبيعتمد على packaging لأن splits.include مش بتأثر
+            // على الـuniversal APK.
+            // The x86 and x86_64 libraries ship only inside the universal APK (the per-ABI splits
+            // never carried them), and they were about 33 MB of 77: 42% of the file for architectures
+            // no phone uses. Excluding them here covers every variant; splits.include does not reach
+            // the universal APK.
+            excludes += listOf("lib/x86/**", "lib/x86_64/**")
         }
     }
 
