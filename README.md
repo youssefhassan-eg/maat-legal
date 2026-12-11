@@ -85,7 +85,7 @@ Each file has a `.sha256` next to it. Comparing the two is how you know the down
 
 Every version is built and published from the [Releases](https://github.com/youssefhassan-eg/maat-legal/releases) page: one tag per release, `vNN`, sitting on the commit that built it, with the tag number equal to the app's own `versionCode`. Each release carries the APKs, their checksums, and notes that say what changed in that version and nothing that is not in it.
 
-The published version is v42, and the v42 tag sits on the commit that built it.
+The published version is v43, and the v43 tag sits on the commit that built it.
 
 A build that fails a test, a lint check or an accessibility check is never published.
 
