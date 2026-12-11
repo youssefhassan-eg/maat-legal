@@ -281,8 +281,6 @@ dependencies {
     // Coroutines: الشغل في الخلفية بقى بـsuspend بدل Thread وHandler.
     // Coroutines: background work is suspend-based instead of Thread and Handler.
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
-    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
 
     // On-device speech denoising (DPDFNet2 48 kHz HR). Local AAR, see NOTICE.
     implementation(files("libs/sherpa-onnx-2.0.3.aar"))
