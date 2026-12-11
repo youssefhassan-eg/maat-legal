@@ -85,6 +85,9 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
     /** اللي هيتعمل لما المستخدم يرد على نافذة المايك. / What happens once the microphone window is answered. */
     private var afterMic: (() -> Unit)? = null
 
+    /** محاولات كتابة الرفض اللي فشلت لحد دلوقتي. / How many decline writes have failed so far. */
+    private var declineTries = 0
+
     /**
      * الشاشة اختفت من غير ما المكالمة تتقفل: الرجوع. المكالمة بتكمل في [CallRuntime]، والرجوع ليها
      * من إشعار المكالمة الشغالة.
@@ -497,25 +500,46 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
         runtime?.stopRinging()
         CallNotifications.cancel(this)
         if (callId.isNotBlank()) {
-            CallDocs.decline(callId, currentUid()) { result ->
-                if (result.isFailure) {
-                    AppExecutors.main {
-                        if (!isFinishing && !isDestroyed) {
-                            // الرفض مابوصلش: بتتقال بصوت عالي، مش بتتعرض بس، بدل ما نسيب المتصل يرن
-                            // وهو فاكر إنه اتقفل.
-                            // The decline did not arrive: said out loud, not only shown, instead of
-                            // leaving the caller ringing while this side thinks it is over.
-                            say(getString(R.string.call_decline_failed))
-                        }
-                    }
-                }
-            }
+            declineTries = 0
+            writeDecline()
         }
         // الرفض خلّص المكالمة من الناحية دي: مفيش صوت ولا خدمة ولا مكالمة معلّقة بعدها،
         // ومفيش كتابة تانية للعضو لأن الرفض نفسه مكتوب فوق.
         // The decline finished the call on this side: no voice, no service, nothing left pending,
         // and no second member write because the decline itself is written above.
         stopVoice(false, markLeft = false)
+    }
+
+    /**
+     * الرفض بيتكتب، ولو مابوصلش بيتعاد زيه زي قفل المكالمة بالظبط: الرفض الضايع بيسيب المتصل يرن لحد
+     * ما وقت الرنين يخلص (٩٥ ثانية) وهو فاكر إن حد هيرد، ومحاولة واحدة مش كفاية على شبكة وحشة.
+     * والرسالة بتتقال بعد آخر محاولة بس، عشان مايتقالش «مابوصلش» وهو لسه بيحاول.
+     *
+     * The decline is written, and when it does not land it is retried exactly like ending a call: a
+     * lost decline leaves the caller ringing until the ring time runs out (95 seconds) thinking
+     * somebody will answer, and one attempt is not enough on a bad network. The message is said only
+     * after the last attempt, so it never says "did not arrive" while it is still trying.
+     */
+    private fun writeDecline() {
+        CallDocs.decline(callId, currentUid()) { result ->
+            if (result.isSuccess) return@decline
+            AppExecutors.main {
+                if (isFinishing || isDestroyed) return@main
+                if (declineTries < DECLINE_TRIES) {
+                    declineTries++
+                    mainHandler.postDelayed(
+                        { if (!isFinishing && !isDestroyed) writeDecline() },
+                        DECLINE_RETRY_MS * declineTries
+                    )
+                    return@main
+                }
+                // الرفض مابوصلش بعد كل المحاولات: بتتقال بصوت عالي، مش بتتعرض بس، بدل ما نسيب المتصل
+                // يرن وهو فاكر إنه اتقفل.
+                // The decline did not arrive after every attempt: said out loud, not only shown,
+                // instead of leaving the caller ringing while this side thinks it is over.
+                say(getString(R.string.call_decline_failed))
+            }
+        }
     }
 
     /** الرجوع للخيط الرئيسي بالنتيجة، والتنضيف مرة واحدة هنا. / Back to the main thread with the result. */
@@ -642,13 +666,25 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
             // A caller closing while it rings: the end is written here once, and the screen does not
             // write it again.
             CallDocs.end(callId, currentUid()) { result ->
-                // القفل مابوصلش والجهاز نسي المكالمة: بتتحفظ تاني معلّمة إن قفلها ناقص، فأول فتحة
-                // بعدها تقفلها بدل ما المستند يفضل مفتوح ويقفل على صاحبها كل مكالمة جديدة.
-                // The end did not arrive and the device forgot the call: it is remembered again,
-                // marked as an end that did not land, so the next start closes it instead of the
-                // document staying open and blocking the owner's next call.
-                if (result.isFailure) keepCallForEnding()
+                AppExecutors.main {
+                    if (isFinishing || isDestroyed) return@main
+                    if (result.isFailure) {
+                        // القفل مابوصلش: الشاشة مابتتقفلش وبتقولها، والطرف التاني لسه بيرن. والمكالمة
+                        // بتتحفظ معلّمة إن قفلها ناقص، فأول فتحة بعدها تقفلها لو التطبيق اتقفل بالعافية.
+                        // The end did not arrive: the screen does not close and says so, and the other
+                        // side is still ringing. The call is kept marked as an end that did not land, so
+                        // the next start closes it if the app was killed first.
+                        keepCallForEnding()
+                        say(getString(R.string.call_end_failed))
+                    } else {
+                        // القفل مكتوب: الشاشة بتتقفل زي ما كانت، ومافيش كتابة عضو تانية.
+                        // The end is written: the screen closes as before, and no member is written again.
+                        stopVoice(false, markLeft = false)
+                        finish()
+                    }
+                }
             }
+            return
         }
         stopVoice(false, markLeft = false)
         finish()
@@ -919,12 +955,21 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
     }
 
     override fun onVoiceConnected() {
+        // الـleg ممكن توصل متأخرة بعد ما المكالمة خلصت (فشل صوت أو قفل): مفيش «اتوصلت» على مكالمة
+        // خلصت، والعدّاد ما يرجعش يشتغل عليها. كل كولباك تاني في الشاشة بيحمي نفسه كده.
+        // The leg can arrive late after the call is over (an audio failure or a close): no "connected"
+        // on a call that is over, and the counter does not start again on it. Every other callback in
+        // this screen guards itself the same way.
+        if (isFinishing || isDestroyed) return
+        if (CallTransitions.isFinished(uiState.state)) return
         acceptedAt = runtime?.acceptedAt ?: acceptedAt
         startTicker()
         say(getString(R.string.call_audio_connected))
     }
 
     override fun onVoiceWeak() {
+        if (isFinishing || isDestroyed) return
+        if (CallTransitions.isFinished(uiState.state)) return
         say(getString(R.string.call_audio_weak))
     }
 
@@ -1073,6 +1118,10 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
         const val EXTRA_TURN = "turn"
 
         internal const val REQ_MIC = 7201
+
+        /** محاولات الرفض والوقت بينهم، زي محاولات قفل المكالمة. / Decline attempts and the gap between them, the same as ending a call. */
+        private const val DECLINE_TRIES = 3
+        private const val DECLINE_RETRY_MS = 4_000L
 
         /** قد إيه سطر «فلان دخل/خرج» بيفضل معروض قبل ما يختفي. / How long the join/leave line stays on screen. */
         private const val NOTE_VISIBLE_MS = 4_000L

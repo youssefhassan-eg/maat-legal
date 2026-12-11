@@ -104,6 +104,9 @@ class CallRuntime private constructor(
     /** محاولات كتابة القفل اللي فشلت لحد دلوقتي. / How many end writes have failed so far. */
     private var endTries = 0
 
+    /** قفل «آخر واحد» اتبعت مرة واحدة. / The "last one" end has been sent once. */
+    private var endedAlone = false
+
     private val handler = Handler(Looper.getMainLooper())
     private val watchdog = Runnable { fail("audio_timeout") }
 
@@ -281,8 +284,21 @@ class CallRuntime private constructor(
         // فضل واحد بس في المكالمة: هو اللي بيقفلها على الباقيين، عشان مايفضلش حد في مكالمة مالهاش تاني.
         // Only one is left in the call: they end it for the others, so nobody is left in a call with
         // no one else in it.
-        if (doc.status == CallDoc.ACCEPTED && uid.isNotBlank() && nobodyElseInside(doc)) {
-            CallDocs.end(callId, uid) { }
+        // الشرط مقسوم على سطرين عشان Detekt: نفس المعنى بالحرف، أربع شروط في if واحدة كانت بتعدّي
+        // حد التعقيد. القسمة مابتغيّرش السلوك.
+        // The condition is split in two for Detekt: same meaning word for word, four conditions in one
+        // if went over the complexity limit. The split changes nothing about behaviour.
+        val lastOneInside = doc.status == CallDoc.ACCEPTED && uid.isNotBlank() && nobodyElseInside(doc)
+        if (lastOneInside && !endedAlone) {
+            // آخر واحد في المكالمة: القفل بيتبعت مرة واحدة، ولو مابوصلش بيتعاد ويتحفظ معلّم إن قفله
+            // ناقص، زي أي قفل تاني في المكالمة. النداء الفاضي قبل كده كان بيضيّع الفشل، والمستند
+            // يفضل مفتوح من غير حد جواه ويحجز صاحبه ساعتين.
+            // The last one in the call: the end is sent once, and when it does not land it is retried
+            // and kept marked as an end that did not arrive, like any other end in the call. The empty
+            // callback before this lost the failure, and the document stayed open with nobody inside
+            // and held its owner for two hours.
+            endedAlone = true
+            endCall()
         }
         when (doc.status) {
             CallDoc.ACCEPTED -> {
@@ -453,7 +469,30 @@ class CallRuntime private constructor(
         legWatches[peer] = CallDocs.watchLeg(callId, built.pairId) { leg ->
             if (leg != null) com.maat.legal.util.AppExecutors.main { built.onLeg(leg) }
         }
-        built.start(relay)
+        // محرك الصوت اللي مابيبدأش كان بيرمي من جوه start، والرمية دي بتطلع من startCall على الخيط
+        // الرئيسي فالتطبيق بيقع أول ما المكالمة تبدأ. دلوقتي بيتعامل كإن الleg وقعت: الكلام بيتقال
+        // وطريق الرجوع بيتعرض، والمكالمة بتفضل شغالة لو فيه حد تاني معايا.
+        // A voice engine that cannot start used to throw from inside start, and that throw left
+        // startCall on the main thread and crashed the app the moment the call began. It now counts as
+        // a dropped leg: the words are said and the way back is offered, and the call stays up when
+        // somebody else is still with me.
+        try {
+            built.start(relay)
+        } catch (e: Throwable) {
+            onLegFailed(peer, "voice_start")
+            return
+        }
+        // الساق الجديدة بتبدأ مفتوحة: لو المايك كان مكتوم قبل ما الساق تقع، الكتم بيترجع عليها.
+        // من غير كده الواجهة لسه بتقول مكتوم والمايك شغال، واللي بيتكلم فاكر إنه مسكوت.
+        // A new leg starts unmuted: when the microphone was muted before the leg dropped, the mute is
+        // applied to it again. Without that the screen still says muted while the microphone is live,
+        // and whoever is talking thinks they are silenced.
+        if (mutedState) {
+            try {
+                built.setMuted(true)
+            } catch (e: Throwable) {
+            }
+        }
         doc?.let { built.onDoc(it) }
     }
 
@@ -501,7 +540,18 @@ class CallRuntime private constructor(
     private val heartbeat = object : Runnable {
         override fun run() {
             if (stopped) return
-            if (uid.isNotBlank()) CallDocs.mark(callId, uid, CallMember.JOINED) { }
+            // النبضة هي اللي بتقول للطرف التاني إني لسه موجود. لو ساقي الوحيدة وقعت مفيش صوت أصلًا،
+            // ولو فضلت بنبض الطرف التاني بيحسبني موجود على طول ويفضل معلّق من غير صوت ومن غير سطر
+            // ومن غير زرار. فبنبطّل النبض لحد ما الرجوع ينجح، والطرف التاني بعدها بيعدّي ٩٠ ثانية
+            // ويقفل عنده ويقول إن اللي كان معاه خرج.
+            //
+            // The heartbeat is what tells the other side I am still here. When my only leg is down
+            // there is no audio at all, and beating on would have the other side count me present the
+            // whole time and sit there with no sound, no line and no button. So the beat stops until
+            // the rejoin works, and the other side then counts ninety seconds and ends its side,
+            // saying whoever was with them left.
+            val noWorkingLeg = legs.isEmpty() && failedPeers.isNotEmpty()
+            if (uid.isNotBlank() && !noWorkingLeg) CallDocs.mark(callId, uid, CallMember.JOINED) { }
             val doc = lastDoc
             if (doc != null) {
                 val now = System.currentTimeMillis()
