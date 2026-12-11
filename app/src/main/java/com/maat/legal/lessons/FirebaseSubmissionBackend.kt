@@ -2,6 +2,7 @@ package com.maat.legal.lessons
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
+import com.google.android.gms.tasks.Task
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 
@@ -21,6 +22,16 @@ class FirebaseSubmissionBackend : SubmissionBackend {
 
     private fun auth(): FirebaseAuth? = try { FirebaseAuth.getInstance() } catch (e:Throwable) { null }
     private fun db(): FirebaseFirestore? = try { FirebaseFirestore.getInstance() } catch (e:Throwable) { null }
+
+    /**
+     * سبب فشل قراءة الـchunks، أو null لو القراءة نجحت. القراءة اللي فشلت مش معناها إن مفيش chunks،
+     * فحذف المحاضرة بعدها بيسيب الـchunks معلقة ويقول للمستخدم إن المسح نجح.
+     *
+     * Why a chunk read failed, or null when it succeeded. A failed read does not mean there are no
+     * chunks, so deleting the lecture after it leaves the chunks behind and still reports success.
+     */
+    internal fun chunkReadFailure(t: Task<*>): Throwable? =
+        if (t.isSuccessful) null else (t.exception ?: IllegalStateException("failed"))
 
     override fun currentUser(): SignedInUser? = try {
         val u = auth()?.currentUser
@@ -1456,9 +1467,7 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
                 // A failed read of the chunks does not mean there are none: carrying on here would
                 // delete the lecture, leave its chunks behind, and still report success to the user.
                 // The failure comes back as a failure.
-                if (!t.isSuccessful) {
-                    return@addOnCompleteListener done(Result.failure(t.exception ?: IllegalStateException("failed")))
-                }
+                chunkReadFailure(t)?.let { return@addOnCompleteListener done(Result.failure(it)) }
                 val docs = t.result?.documents.orEmpty()
                 if (docs.isEmpty()) {
                     ref.delete().addOnCompleteListener { del -> done(if (del.isSuccessful) Result.success(Unit) else fail(del)) }
