@@ -2,6 +2,14 @@
 
 What changed for the person using the app. The same notes are on the [Releases page](https://github.com/youssefhassan-eg/maat-legal/releases), with the APKs and their SHA-256 files.
 
+## v42
+
+- The update asks before it downloads: when the app opens and a newer version is published, it asks yes or no, and "no" closes the question and leaves the app as it is.
+- A visible install button with a retry: when the download finishes the row says "Install version N" and stays a button; if the file is missing or unreadable it says so and offers to download it again, and a failed attempt can be tried again.
+- The install permission is explained: a line saying what to turn on and a button that opens that settings page, instead of a message that leaves you stuck.
+- A failure says what actually happened instead of a general "could not update".
+- Teacher cards write again, whether or not the card carries an address.
+
 ## v41
 
 - Text size runs from 90% to 150% of the phone's own size, and the size you pick survives a restart and follows you to another device.
