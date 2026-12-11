@@ -1461,25 +1461,62 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
         try {
             val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
             val ref = d.collection(Lecture.COLLECTION).document(id)
-            ref.collection(Lecture.CHUNKS).get().addOnCompleteListener { t ->
-                // قراءة الـchunks اللي فشلت مش معناها إن مفيش chunks: لو كملنا هنا بنمسح المحاضرة
-                // ونسيب الـchunks معلقة، وبنقول للمستخدم إن المسح نجح. الفشل بيرجع زي ما هو.
-                // A failed read of the chunks does not mean there are none: carrying on here would
-                // delete the lecture, leave its chunks behind, and still report success to the user.
-                // The failure comes back as a failure.
-                chunkReadFailure(t)?.let { return@addOnCompleteListener done(Result.failure(it)) }
-                val docs = t.result?.documents.orEmpty()
-                if (docs.isEmpty()) {
-                    ref.delete().addOnCompleteListener { del -> done(if (del.isSuccessful) Result.success(Unit) else fail(del)) }
-                    return@addOnCompleteListener
-                }
-                val batch = d.batch()
-                docs.forEach { batch.delete(it.reference) }
-                batch.commit().addOnCompleteListener { c ->
-                    if (!c.isSuccessful) return@addOnCompleteListener done(Result.failure(c.exception ?: IllegalStateException("failed")))
-                    ref.delete().addOnCompleteListener { del -> done(if (del.isSuccessful) Result.success(Unit) else fail(del)) }
-                }
-            }
+            val chunks = ref.collection(Lecture.CHUNKS)
+            deleteLectureFlow(
+                readChunks = { back ->
+                    chunks.get().addOnCompleteListener { t ->
+                        // قراءة الـchunks اللي فشلت مش معناها إن مفيش chunks: لو كملنا هنا بنمسح
+                        // المحاضرة ونسيب الـchunks معلقة، وبنقول للمستخدم إن المسح نجح.
+                        // A failed read of the chunks does not mean there are none: carrying on here
+                        // would delete the lecture, leave its chunks behind, and still report success.
+                        chunkReadFailure(t)?.let { return@addOnCompleteListener back(Result.failure(it)) }
+                        back(Result.success(t.result?.documents.orEmpty().map { it.id }))
+                    }
+                },
+                deleteChunks = { ids, back ->
+                    if (ids.isEmpty()) {
+                        back(Result.success(Unit))
+                    } else {
+                        val batch = d.batch()
+                        ids.forEach { batch.delete(chunks.document(it)) }
+                        batch.commit().addOnCompleteListener { c -> back(if (c.isSuccessful) Result.success(Unit) else fail(c)) }
+                    }
+                },
+                deleteDoc = { back ->
+                    ref.delete().addOnCompleteListener { del -> back(if (del.isSuccessful) Result.success(Unit) else fail(del)) }
+                },
+                done = done
+            )
         } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    /**
+     * ترتيب الحذف: اقرا الـchunks، وبعدين امسحهم، وبعدين امسح مستند المحاضرة. القراءة اللي فشلت أو
+     * مسح الـchunks اللي فشل بيوقفوا الطريق قبل مسح المستند، عشان مايفضلش حاجة معلقة في فايرستور
+     * والمستخدم بيسمع إن المسح نجح.
+     *
+     * The order of a delete: read the chunks, delete them, then delete the lecture document. A failed
+     * read or a failed chunk delete stops the way before the document goes, so nothing is left behind
+     * in Firestore while the user is told the delete worked.
+     *
+     * It sits outside the Firestore calls so the order itself can be tested without an emulator.
+     */
+    internal fun deleteLectureFlow(
+        readChunks: ((Result<List<String>>) -> Unit) -> Unit,
+        deleteChunks: (List<String>, (Result<Unit>) -> Unit) -> Unit,
+        deleteDoc: ((Result<Unit>) -> Unit) -> Unit,
+        done: (Result<Unit>) -> Unit
+    ) {
+        readChunks { read ->
+            if (read.isFailure) {
+                return@readChunks done(Result.failure(read.exceptionOrNull() ?: IllegalStateException("failed")))
+            }
+            deleteChunks(read.getOrNull().orEmpty()) { chunks ->
+                if (chunks.isFailure) {
+                    return@deleteChunks done(Result.failure(chunks.exceptionOrNull() ?: IllegalStateException("failed")))
+                }
+                deleteDoc { done(it) }
+            }
+        }
     }
 }
