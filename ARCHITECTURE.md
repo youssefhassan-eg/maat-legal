@@ -22,6 +22,19 @@ It says where the layers live, what each one owns, and the rules a new screen fo
 | `worker/` | Cloudflare Worker: المساعد، والمكالمات، والأخطاء<br>The assistant, calls, and errors service | اللي لازم يشتغل على السيرفر<br>What has to run on a server |
 | `tools/` | بوابات بايثون بتشتغل في الـCI<br>Python gates the CI runs | فحص الريبو قبل ما يتبني<br>Checking the repo before it builds |
 
+## App Check والمساعد · App Check and the assistant
+
+نسخة الإصدار مابتثبتش أي مزوّد App Check: توكن الديبج بيتحط في بناء الـdebug بس، ومفيش اعتماد
+Play Integrity في المشروع. المساعد مش بيروح لـFirebase AI Logic؛ بيروح لـCloudflare Worker في
+`worker/`، وعنوانه بييجي من البناء (`MAAT_ASSISTANT_ENDPOINT`). لو المساعد رجع يوم لـAI Logic،
+كل نداء في نسخة الإصدار هيترفض لحد ما يتضاف مزوّد Play Integrity.
+
+The release build installs no App Check provider at all: the debug token is compiled into debug
+builds only, and there is no Play Integrity dependency in the project. The assistant does not go
+through Firebase AI Logic; it calls the Cloudflare Worker in `worker/`, whose address comes from the
+build (`MAAT_ASSISTANT_ENDPOINT`). If the assistant ever moves back to AI Logic, every call in a
+release build will be refused until a Play Integrity provider is added.
+
 ## قواعد أي شاشة جديدة · Rules for a new screen
 
 1. **نشاط في `ui/`** بيورث `BaseActivity`، وبيستخدم `setContent` أو `ComposeView` يعرض شاشة من
