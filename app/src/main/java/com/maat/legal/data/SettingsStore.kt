@@ -22,6 +22,7 @@ object SettingsStore {
     private const val K_THEME = "theme"
     private const val K_APP_THEME = "app_theme"
     private const val K_FONT_STEP = "font_step"
+    private const val K_FONT_SCALE = "font_scale"
     private const val K_FONT_FAMILY = "font_family"
     private const val K_FONT_WEIGHT = "font_weight"
     private const val K_LISTED = "listed_in_directory"
@@ -46,6 +47,11 @@ object SettingsStore {
             themeKey = p.getString(K_THEME, ThemeManager.themeKey(c)) ?:ThemeManager.themeKey(c),
             appTheme = p.getString(K_APP_THEME, ThemeManager.mode(c)) ?: ThemeManager.mode(c),
             fontStep = p.getInt(K_FONT_STEP, ThemeManager.fontStep(c)),
+            // المقياس المستمر اللي الجهاز شغال بيه فعلًا: المحفوظ هنا، وإلا اللي في مخزن الشكل، وإلا
+            // درجة الخط. كده اللقطة دايمًا شايلة الحجم الحقيقي.
+            // The continuous scale the device is really using: the one saved here, otherwise the one
+            // in the look store, otherwise the text step. The snapshot always carries the real size.
+            fontScale = p.getFloat(K_FONT_SCALE, 0f).let { if (it > 0f) it else ThemeManager.fontScaleValue(c) },
             fontFamily = p.getString(K_FONT_FAMILY, UserSettings.FONT_DEFAULT) ?:UserSettings.FONT_DEFAULT,
             fontWeight = p.getString(K_FONT_WEIGHT, UserSettings.WEIGHT_NORMAL) ?:UserSettings.WEIGHT_NORMAL
         )
@@ -97,31 +103,43 @@ object SettingsStore {
      * in Firebase.
      */
     fun saveAppearance(c: Context, s: UserSettings) {
+        // المقياس المستمر هو الحقيقة اللي بتتطبق: الدرجة بتتحسب منه، فحفظ الشاشة مايرجّعش حجمًا
+        // ظبطه المستخدم بالسحب لدرجة ثابتة. ولو اللقطة مش شايلة مقياس، اللي على الجهاز هو اللي بيحكم.
+        // The continuous scale is the truth that applies: the step is derived from it, so saving the
+        // screen never puts a size the user set by dragging back to a fixed step. When the snapshot
+        // carries no scale, what the device holds decides.
+        val scale = if (s.fontScale > 0f) s.fontScale else ThemeManager.fontScaleValue(c)
         prefs(c).edit()
             .putString(K_LANGUAGE, s.language)
             .putString(K_THEME, s.themeKey)
             .putString(K_APP_THEME, s.appTheme)
-            .putInt(K_FONT_STEP, s.fontStep)
+            .putFloat(K_FONT_SCALE, scale)
+            .putInt(K_FONT_STEP, ThemeManager.nearestStep(scale))
             .putString(K_FONT_FAMILY, s.fontFamily)
             .putString(K_FONT_WEIGHT, s.fontWeight)
             .apply()
         // الشكل والخط ليهم مفاتيحهم القديمة، فبيتزامنوا معاهم برضه.
         // The look and the text size have their older keys, so they are mirrored here too.
         ThemeManager.setMode(c, s.appTheme)
-        ThemeManager.setFontStep(c, s.fontStep)
+        ThemeManager.setFontScaleValue(c, scale)
     }
 
     // ---------------------------------------------------------------- cloud
 
     /** إعدادات الشكل واللغة زي ما بتتبعت لمستند المستخدم. */
-    fun toAppearanceMap(s: UserSettings): Map<String, Any> = mapOf(
-        K_LANGUAGE to s.language,
-        K_THEME to s.themeKey,
-        K_APP_THEME to s.appTheme,
-        K_FONT_STEP to s.fontStep,
-        K_FONT_FAMILY to s.fontFamily,
-        K_FONT_WEIGHT to s.fontWeight
-    )
+    fun toAppearanceMap(s: UserSettings, scale: Float = s.fontScale): Map<String, Any> {
+        val m = HashMap<String, Any>()
+        m[K_LANGUAGE] = s.language
+        m[K_THEME] = s.themeKey
+        m[K_APP_THEME] = s.appTheme
+        m[K_FONT_STEP] = s.fontStep
+        m[K_FONT_FAMILY] = s.fontFamily
+        m[K_FONT_WEIGHT] = s.fontWeight
+        // المقياس بيتنشر لو معروف، فالتاني اللي بيدخل بحسابه بياخد نفس الحجم بالظبط.
+        // The scale is published when known, so the other device gets the very same size.
+        if (scale > 0f) m[K_FONT_SCALE] = scale
+        return m
+    }
 
     /**
      * بيقرا مستند المستخدم. الحقل الناقص في السحابة بيفضل ناقص: مكان الدراسة بيرجع فاضي مهما كان
@@ -136,15 +154,37 @@ object SettingsStore {
     )
 
     /** بيقرا خريطة المستند ويحوّلها لإعدادات؛ الحقل الناقص بياخد اللي في الأساس. */
-    private fun fromMap(m: Map<String, Any?>, base: UserSettings): UserSettings = UserSettings(
-        language = (m[K_LANGUAGE] as? String) ?: base.language,
-        governorate = (m[K_GOVERNORATE] as? String) ?: base.governorate,
-        university = (m[K_UNIVERSITY] as? String) ?: base.university,
-        faculty = (m[K_FACULTY] as? String) ?: base.faculty,
-        themeKey = (m[K_THEME] as? String) ?: base.themeKey,
-        appTheme = (m[K_APP_THEME] as? String) ?: base.appTheme,
-        fontStep = (m[K_FONT_STEP] as? Number)?.toInt() ?: base.fontStep,
-        fontFamily = (m[K_FONT_FAMILY] as? String) ?: base.fontFamily,
-        fontWeight = (m[K_FONT_WEIGHT] as? String) ?: base.fontWeight
-    )
+    private fun fromMap(m: Map<String, Any?>, base: UserSettings): UserSettings {
+        // المقياس المستمر: اللي في السحابة الأول، وبعده اللي على الجهاز، وبعده درجة السحابة القديمة.
+        // مستند قديم مالوش مقياس مايمسحش حجمًا ظبطه المستخدم على الجهاز — ده كان بيرجّع الخط
+        // للافتراضي كل ما الشاشة تتفتح.
+        // The continuous scale: the cloud's first, then the device's, then the old cloud step. An old
+        // document with no scale never wipes a size the user set on the device — that is what used to
+        // put the text back to the default every time the screen opened.
+        val cloudScale = (m[K_FONT_SCALE] as? Number)?.toFloat() ?: 0f
+        val indexScale = (m[K_FONT_STEP] as? Number)?.toInt()
+            ?.coerceIn(0, ThemeManager.fontSteps.size - 1)
+            ?.let { ThemeManager.fontSteps[it] } ?: 0f
+        val scale = when {
+            cloudScale > 0f -> cloudScale
+            base.fontScale > 0f -> base.fontScale
+            else -> indexScale
+        }.coerceIn(ThemeManager.MIN_SCALE, ThemeManager.MAX_SCALE)
+        return UserSettings(
+            language = (m[K_LANGUAGE] as? String) ?: base.language,
+            governorate = (m[K_GOVERNORATE] as? String) ?: base.governorate,
+            university = (m[K_UNIVERSITY] as? String) ?: base.university,
+            faculty = (m[K_FACULTY] as? String) ?: base.faculty,
+            themeKey = (m[K_THEME] as? String) ?: base.themeKey,
+            appTheme = (m[K_APP_THEME] as? String) ?: base.appTheme,
+            fontStep = if (scale > 0f) {
+                ThemeManager.nearestStep(scale)
+            } else {
+                (m[K_FONT_STEP] as? Number)?.toInt() ?: base.fontStep
+            },
+            fontScale = scale,
+            fontFamily = (m[K_FONT_FAMILY] as? String) ?: base.fontFamily,
+            fontWeight = (m[K_FONT_WEIGHT] as? String) ?: base.fontWeight
+        )
+    }
 }

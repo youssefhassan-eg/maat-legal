@@ -22,7 +22,7 @@ The second problem is worse. The tools that do exist assume the reader can see a
 - **Audio.** Recording and playback for study, with the recorder cleaned up and kept on the device.
 - **One account, and the reason for it.** The app opens on a sign-in or create-account screen and it cannot be passed without an account: an email address and a password, a name, gender, date of birth, and whether the reader is blind or sighted. It needs a connection once, while the account is created. The reason is usage statistics, how many people use Maat and how many of them are students and how many are lawyers, and the same account keeps progress and grades and lets a lesson resume on another device.
 - **A course section.** Lessons, exams, a question bank, assignments and a student file, plus messages, calls and a teacher's tools. This is the part that goes back to the network.
-- **A theme and a text size that follow the reader.** Light or dark, and text up to twice the phone's own size without clipping.
+- **A theme and a text size that follow the reader.** Light or dark, and text from 90% to 150% of the phone's own size without clipping.
 - **Updates inside the app.** Maat reads its own releases, compares the tag with its own build number and installs the update, choosing the file that matches the device's architecture.
 
 ## Who it is for
@@ -43,7 +43,7 @@ The course section is what returns to the network. Lessons, exams, submissions, 
 
 - Every control has a spoken description and every image a text description. Nothing is conveyed by colour alone.
 - Focus order follows reading order, and each screen has exactly one way back: the top bar's arrow, never two.
-- Touch targets are at least 56dp, and text expands to twice the phone's own size without clipping.
+- Touch targets are at least 56dp, and text expands up to 150% of the phone's own size without clipping.
 - The result of a save, a copy or a failure is announced when it happens, instead of being left to guesswork.
 - No screen depends on an image to be understood.
 
