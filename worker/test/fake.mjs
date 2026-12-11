@@ -51,6 +51,9 @@ export async function makeEnv(overrides = {}) {
     TURN_KEY_ID: "turn-key-id",
     TURN_KEY_API_TOKEN: "turn-key-secret",
     CALL_HOURLY_LIMIT: "30",
+    // عدّاد /turn لوحده، و٣٠ في الاختبار عشان يتجرّب الحد بسرعة.
+    // /turn has its own counter, and 30 in tests so the limit is quick to reach.
+    TURN_HOURLY_LIMIT: "30",
     RATE: {
       get: async (key) => (kv.has(key) ? kv.get(key) : null),
       put: async (key, value, options) => {

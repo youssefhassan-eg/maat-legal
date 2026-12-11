@@ -42,10 +42,16 @@ repo or `wrangler.toml`.
 | `TURN_KEY_API_TOKEN` | سر نفس المفتاح. | بيطلع مرة واحدة وقت الإنشاء (`secret`). |
 | `FIREBASE_SERVICE_ACCOUNT` | JSON حساب خدمة كامل (`client_email` و`private_key` و`project_id`) لـFCM وFirestore. | Firebase → Project settings → Service accounts → Generate new private key. |
 
-المتغيرات (مش أسرار، في `wrangler.toml`): `MODEL`، `HOURLY_LIMIT`، `CALL_HOURLY_LIMIT`، واختياري
-`FIREBASE_PROJECT_ID` (لو مش موجود بيتقرا من `project_id` بتاع حساب الخدمة).
-The vars (not secrets, in `wrangler.toml`): `MODEL`, `HOURLY_LIMIT`, `CALL_HOURLY_LIMIT`, and the
-optional `FIREBASE_PROJECT_ID` (defaults to the service account's `project_id`).
+المتغيرات (مش أسرار، في `wrangler.toml`): `MODEL`، `HOURLY_LIMIT`، `CALL_HOURLY_LIMIT`، `TURN_HOURLY_LIMIT`،
+واختياري `FIREBASE_PROJECT_ID` (لو مش موجود بيتقرا من `project_id` بتاع حساب الخدمة).
+The vars (not secrets, in `wrangler.toml`): `MODEL`, `HOURLY_LIMIT`, `CALL_HOURLY_LIMIT`,
+`TURN_HOURLY_LIMIT`, and the optional `FIREBASE_PROJECT_ID` (defaults to the service account's
+`project_id`).
+
+الحدود في الساعة: `CALL_HOURLY_LIMIT` (١٢٠) لمسارات المكالمات، و`TURN_HOURLY_LIMIT` (٢٤٠) لـ`/turn`
+لوحده، والمحاولة الناجحة بس هي اللي بتتحسب — اللي بترجع ٤٠٣ أو ٤٠٩ أو أي خطأ مابتكلّفش حاجة.
+The hourly limits: `CALL_HOURLY_LIMIT` (120) for the call routes and `TURN_HOURLY_LIMIT` (240) for
+`/turn` on its own, and only a successful attempt is counted — a 403, a 409 or any error costs nothing.
 
 ## العقد / The contract
 
