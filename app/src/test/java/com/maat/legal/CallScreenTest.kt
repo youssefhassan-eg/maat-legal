@@ -396,12 +396,20 @@ class CallScreenTest {
             // The first try failed: nothing is said yet, because the next try may land.
             assertEquals("nothing is said while the retries are still coming", "", textOf("call_note"))
 
-            org.robolectric.shadows.ShadowLooper.idleMainLooper(13, java.util.concurrent.TimeUnit.SECONDS)
+            // الإعادات بفواصل متزايدة: ٤ و٨ و١٢ ثانية، فالمحاولة الرابعة بتحصل عند ٢٤ ثانية. بنعدّ
+            // كتابات الرفض بس، عشان نبضة المكالمة بتقع في نفس النافذة.
+            // The retries are spaced out: 4, 8 and 12 seconds, so the fourth try happens at 24 seconds.
+            // Only the decline writes are counted, since the call's heartbeat lands in the same window.
+            org.robolectric.shadows.ShadowLooper.idleMainLooper(25, java.util.concurrent.TimeUnit.SECONDS)
             compose.waitForIdle()
 
             // محاولة واحدة + تلات إعادات: الرفض الضايع بيسيب المتصل يرن لحد آخر وقت الرنين.
             // One try plus three retries: a lost decline leaves the caller ringing until the ring time ends.
-            assertEquals("a lost decline is retried, not written once", 4, tries.size)
+            assertEquals(
+                "a lost decline is retried, not written once",
+                4,
+                tries.count { it["status"] == "declined" }
+            )
             assertEquals(a.getString(R.string.call_decline_failed), textOf("call_note"))
         } finally {
             CallDocs.writeOverride = null
