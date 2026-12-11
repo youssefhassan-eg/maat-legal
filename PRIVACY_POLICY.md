@@ -1,16 +1,36 @@
 # سياسة الخصوصية · Privacy Policy
 
 **التطبيق · App:** ماعت · Maat — `com.maat.legal`
-**آخر تحديث · Last updated:** ٧ ديسمبر ٢٠٢٦ · 7 December 2026
+**آخر تحديث · Last updated:** ١١ ديسمبر ٢٠٢٦ · 11 December 2026
 **تاريخ السريان · Effective:** ٥ ديسمبر ٢٠٢٦ · 5 December 2026
 
 ---
 
 ## باختصار · In short
 
-ماعت لا يجمع بيانات عنك لأغراض تجارية، ولا يتتبّعك، ولا يعرض إعلانات. الحساب مطلوب لاستخدام التطبيق: وجود الحساب هو ما يُحصى في إحصاء عدد المستخدمين، وهو ما يحفظ تقدّمك ودرجاتك ويسمح باستئناف الدرس من جهاز آخر. بعد تسجيل الدخول تقرأ القوانين وتبحث وتحفظ وتكتب مذكرات حتى بدون إنترنت. الصوت الذي تسجّله أو تنطق به لا يخرج من هاتفك: التعرّف على الكلام والتسجيل يعملان داخل الجهاز.
+ماعت لا يجمع بيانات عنك لأغراض تجارية، ولا يتتبّعك، ولا يعرض إعلانات. الحساب مطلوب لاستخدام التطبيق: وجود الحساب هو ما يُحصى في إحصاء عدد المستخدمين، وهو ما يحفظ تقدّمك ودرجاتك ويسمح باستئناف الدرس من جهاز آخر. بعد تسجيل الدخول تقرأ القوانين وتبحث وتحفظ وتكتب مذكرات حتى بدون إنترنت. التسجيلات اللي بتعملها بتفضل على هاتفك لحد ما تنشرها كمحاضرة بنفسك. صوت المكالمة بيروح للطرف اللي بتكلمه، ولو الاتصال المباشر بين الجهازين مش ممكن، ممكن يعدّي على سيرفر ترحيل. والبحث بالصوت بيستخدم خدمة التعرّف على الكلام اللي في النظام، مش نموذج جوه التطبيق.
 
-Maat does not collect data about you for commercial purposes, does not track you, and shows no ads. An account is required to use the app: having an account is what is counted in the user total, and it keeps your progress and grades and lets you resume a lesson on another device. After signing in you can read the laws, search, save and write memos even with no internet. Audio you record or speak never leaves your phone: recognition and recording run on the device.
+Maat does not collect data about you for commercial purposes, does not track you, and shows no ads. An account is required to use the app: having an account is what is counted in the user total, and it keeps your progress and grades and lets you resume a lesson on another device. After signing in you can read the laws, search, save and write memos even with no internet. Recordings you make stay on your phone until you publish one as a lecture yourself. In a call, your voice goes to the person you are talking to, and when a direct connection between the two phones is not possible it can pass through a relay server. Voice search uses the system's speech recognition service, not a model inside the app.
+
+---
+
+## إيه اللي بيخرج من الموبايل · What leaves your phone
+
+الجدول ده كل حاجة بتطلع من هاتفك، وفين بتروح، وإمتى.
+
+Every thing that leaves your phone, where it goes, and when.
+
+| اللي بيخرج<br>What leaves | فين بيروح<br>Where it goes | إمتى<br>When |
+| --- | --- | --- |
+| سؤال المساعد، ومعاه توكن حسابك<br>Your question to the assistant, with your account token | Cloudflare Worker بتاع المشروع، وبيبعته لـGemini من جوجل<br>the project's Cloudflare Worker, which sends it to Google's Gemini | لما تسأل المساعد<br>when you ask the assistant |
+| صوتك في المكالمة، ومعرّف الطرف التاني<br>Your voice in a call, and the other party's identifier | الطرف التاني مباشرة، أو سيرفر ترحيل TURN من مزوّد خارجي لو الاتصال المباشر فشل<br>the other party directly, or a third-party TURN relay when a direct connection fails | وقت المكالمة<br>during the call |
+| صوتك في البحث الصوتي<br>Your voice in voice search | خدمة التعرّف على الكلام اللي في النظام، وغالبًا جوجل<br>the system's speech recognition service, usually Google | لما تدوس المايك<br>when you tap the microphone |
+| تقرير الخطأ أو تشخيص المكالمة: نوع الغلط ونصه، ومعرّف حسابك، وطراز الجهاز وإصدار أندرويد، ووقت الحدوث<br>An error report or call diagnostic: the error type and text, your account id, the device model and Android version, and when it happened | Firestore في مشروع Firebase بتاع التطبيق<br>Firestore in the app's Firebase project | لما تبعت تقرير خطأ<br>when you send an error report |
+| حسابك، وإجاباتك، ورسائلك، وصوت المحاضرة اللي تنشرها<br>Your account, your answers, your messages, and the audio of a lecture you publish | Firestore في مشروع Firebase بتاع التطبيق<br>Firestore in the app's Firebase project | وقت التسجيل أو الإرسال أو النشر<br>when you record, send or publish |
+
+فحص التحديث وتنزيل نموذج تنقية الصوت بيطلبوا من GitHub، والطلب مابياخدش أي بيانات عنك غير اللي أي طلب شبكة بياخده زي عنوان IP.
+
+The update check and the download of the denoise model ask GitHub, and the request carries nothing about you beyond what any network request carries, such as an IP address.
 
 ---
 
@@ -42,9 +62,9 @@ Maat is a reference app for Egyptian law, developed and run by the project owner
 - لا نقرأ جهات اتصالك ولا صورك ولا ملفاتك ولا رسائلك.
 
   No contacts, photos, files or messages.
-- لا نرسل الصوت إلى أي خادم. والنصوص التي تكتبها تبقى على هاتفك، إلا ما ترسله بنفسك: إجاباتك وواجباتك في قسم الدروس، والرسائل التي ترسلها إلى مدرّس من داخل التطبيق، وبيانات حسابك (الاسم والبريد والنوع وتاريخ الميلاد وكفيف أم مبصر والمحافظة والجامعة).
+- مش بنرفع التسجيلات اللي بتعملها، ومفيش صوت بيوصل خادم من عندنا غير في الحالات اللي في الجدول فوق: مكالمة، أو بحث بالصوت، أو محاضرة تنشرها بنفسك. والنصوص التي تكتبها تبقى على هاتفك، إلا ما ترسله بنفسك: إجاباتك وواجباتك في قسم الدروس، والرسائل التي ترسلها إلى مدرّس من داخل التطبيق، وبيانات حسابك (الاسم والبريد والنوع وتاريخ الميلاد وكفيف أم مبصر والمحافظة والجامعة).
 
-  Audio is never sent to any server. Text you type stays on your phone, except what you send yourself: your answers and assignments in the lessons section, messages you send to a teacher inside the app, and your account details (name, email, gender, birthdate, blind or sighted, governorate and university).
+  Recordings you make are never uploaded, and no audio reaches a server of ours except in the cases in the table above: a call, a voice search, or a lecture you publish yourself. Text you type stays on your phone, except what you send yourself: your answers and assignments in the lessons section, messages you send to a teacher inside the app, and your account details (name, email, gender, birthdate, blind or sighted, governorate and university).
 - لا نبيع بيانات ولا نشاركها مع أطراف ثالثة لأغراض تسويقية.
 
   No selling or sharing of data with third parties for marketing.
@@ -98,11 +118,11 @@ The project owner, as the content's teacher, can read submissions and grades to 
 
 **٤) الميكروفون: التسجيل والبحث الصوتي**
 
-الميكروفون يُستخدم في حالتين فقط: تسجيل محاضرة تحفظها على جهازك، والبحث بالصوت. التسجيل يُخزَّن كملف داخل التطبيق ولا يُرفَع إلى أي خادم. والتعرّف على الكلام يعمل داخل الجهاز بنموذج مضمَّن في التطبيق، دون إنترنت ودون إرسال الصوت إلى أي جهة. الإذن يُطلب من النظام لحظة الاستخدام، ويمكنك رفضه واستخدام التطبيق كله بالكتابة.
+الميكروفون يُستخدم في حالتين فقط: تسجيل محاضرة تحفظها على جهازك، والبحث بالصوت. التسجيل يُخزَّن كملف داخل التطبيق ولا يُرفَع إلى أي خادم. والبحث بالصوت مش بيعمل تعرّف على الكلام جوه التطبيق: بيستخدم خدمة التعرّف على الكلام اللي في النظام (RecognizerIntent)، واللي غالبًا جوجل، فالصوت بيروح للخدمة دي. والتسجيل نفسه مش بيتحول لنص، ومابيترفعش إلا لو نشرته كمحاضرة بنفسك. الإذن يُطلب من النظام لحظة الاستخدام، ويمكنك رفضه واستخدام التطبيق كله بالكتابة.
 
 **4) The microphone: recording and voice search**
 
-The microphone is used in two cases only: recording a lecture that is saved on your device, and voice search. A recording is stored as a file inside the app and is never uploaded. Speech recognition runs on the device with a model shipped inside the app, with no internet and no audio sent anywhere. The system asks for the permission at the moment of use, and you can refuse it and use the whole app by typing.
+The microphone is used in two cases only: recording a lecture that is saved on your device, and voice search. A recording is stored as a file inside the app and is never uploaded. Voice search does not run speech recognition inside the app: it uses the system speech recognition service (RecognizerIntent), usually Google, so the audio goes to that service. A recording is not turned into text, and it is uploaded only when you publish it as a lecture yourself. The system asks for the permission at the moment of use, and you can refuse it and use the whole app by typing.
 
 **٥) الإشعارات**
 
@@ -127,6 +147,14 @@ When the app checks for updates it reads the latest release from GitHub (`api.gi
 **7) Messages**
 
 When you send a message to a teacher inside the app, it is stored in Google Cloud Firestore: the message text, both parties' identifiers, email addresses and names, the time it was sent, and the lesson it belongs to if the message is about one. Nobody but the sender and the recipient can read it.
+
+**٨) المكالمات**
+
+صوت المكالمة بيروح للطرف اللي بتكلمه عن طريق WebRTC. ولو الاتصال المباشر بين الجهازين فشل، الصوت بيعدّي على سيرفر ترحيل (TURN) من مزوّد خارجي: Turnix، أو Metered Open Relay، أو Cloudflare. مزوّد الترحيل بيشوف عنوان IP للطرفين وبيانات الاتصال، ومابيسمعش المحتوى ولا بيخزنه. وإشارات المكالمة (مين بيكلم مين، ومعرّف المكالمة، وحالتها) بتعدي على Cloudflare Worker بتاع المشروع وبتتخزن في Firestore. المكالمات مش بتتسجل من التطبيق.
+
+**8) Calls**
+
+Call audio goes to the person you are talking to over WebRTC. When a direct connection between the two phones fails, the audio passes through a TURN relay from a third-party provider: Turnix, Metered Open Relay, or Cloudflare. The relay provider sees both parties' IP addresses and the connection details, and does not hear or store the content. Call signalling (who is calling whom, the call id and its state) goes through the project's Cloudflare Worker and is stored in Firestore. The app does not record calls.
 
 ---
 
@@ -154,6 +182,10 @@ The app does not request location, camera, contacts or storage permissions.
 يُستخدم Firebase من Google (Authentication وCloud Firestore وCloud Messaging) لتشغيل الحساب والدروس والإشعارات. تُنقل البيانات عبر اتصال مشفّر (HTTPS)، وتُخزَّن على خوادم Google وفق شروطها وسياسة خصوصيتها: <https://firebase.google.com/support/privacy>. Google هنا معالج بيانات يعمل لحساب مشروع التطبيق، وليست جهة نشارك معها البيانات لأغراضها التجارية.
 
 Firebase (Authentication, Cloud Firestore and Cloud Messaging) by Google runs the account, the lessons and the notifications. Data travels over HTTPS and is stored on Google's servers under Google's terms and privacy policy: <https://firebase.google.com/support/privacy>. Google acts as a data processor for the app's project, not as a party we share data with for its own purposes.
+
+مساعد التطبيق بيمر على Cloudflare Worker بتاع المشروع، والـWorker بيبعت السؤال لـGemini من جوجل ويرجّع الجواب. المشروع مابيخزّنش نص السؤال؛ اللي بيتخزن عدّاد استخدام لكل حساب على Cloudflare عشان حد الطلبات. ومزوّد الترحيل بيشوف بيانات الاتصال بس زي ما في القسم ٨.
+
+The assistant goes through the project's Cloudflare Worker, and the worker sends the question to Google's Gemini and returns the answer. The project does not store the question text; what is stored is a per-account usage counter on Cloudflare for the rate limit. The relay provider sees connection details only, as described in section 8.
 
 التطبيق يهيّئ Firebase App Check عند التشغيل للتحقق من أن الطلب صادر من نسخة أصلية من التطبيق، لكن نسخة الإصدار المنشورة لا تثبّت مزوّد App Check، فهو غير فعّال فيها. ولو فُعّل، سيُحدَّث هذا الملف قبل الإصدار الذي يفعّله.
 
