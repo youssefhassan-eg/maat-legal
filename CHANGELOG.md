@@ -4,7 +4,7 @@ What changed for the person using the app. The same notes are on the [Releases p
 
 ## v42
 
-- The update asks before it downloads: when the app opens and a newer version is published, it asks yes or no, and "no" closes the question and leaves the app as it is.
+- The update asks before it downloads: when the app opens and a newer version is published, it asks yes or no, and "no" closes the question and leaves the app as it is. The question comes back on every open until the app is actually updated.
 - A visible install button with a retry: when the download finishes the row says "Install version N" and stays a button; if the file is missing or unreadable it says so and offers to download it again, and a failed attempt can be tried again.
 - The install permission is explained: a line saying what to turn on and a button that opens that settings page, instead of a message that leaves you stuck.
 - A failure says what actually happened instead of a general "could not update".
