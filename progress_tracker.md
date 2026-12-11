@@ -26,9 +26,9 @@ Last updated: 6 December 2026
 
   Being merged: additional legal content, its figure to be announced when it ships.
 
-- بنك الأسئلة: ٧٨٧٤ سؤالًا جاهزًا، والربط بالتطبيق جارٍ، ولا يُعرض في التطبيق بعد.
+- بنك الأسئلة: ٨٣٠٩ سؤالًا، معروض في التطبيق في شاشة بنك الأسئلة وفي فهرس البحث، وكل سؤال مربوط بقانونه ورقم مادته.
 
-  Question bank: 7,874 questions prepared, integration in progress, not live in the app yet.
+  Question bank: 8,309 questions, live in the app in the question-bank screen and the search index, each linked to its law and article number.
 
 ## قرارات تقنية تخصّ من يعمل على الكود · Technical decisions for anyone working on the code
 
