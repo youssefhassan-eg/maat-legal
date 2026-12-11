@@ -1451,6 +1451,14 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
             val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
             val ref = d.collection(Lecture.COLLECTION).document(id)
             ref.collection(Lecture.CHUNKS).get().addOnCompleteListener { t ->
+                // قراءة الـchunks اللي فشلت مش معناها إن مفيش chunks: لو كملنا هنا بنمسح المحاضرة
+                // ونسيب الـchunks معلقة، وبنقول للمستخدم إن المسح نجح. الفشل بيرجع زي ما هو.
+                // A failed read of the chunks does not mean there are none: carrying on here would
+                // delete the lecture, leave its chunks behind, and still report success to the user.
+                // The failure comes back as a failure.
+                if (!t.isSuccessful) {
+                    return@addOnCompleteListener done(Result.failure(t.exception ?: IllegalStateException("failed")))
+                }
                 val docs = t.result?.documents.orEmpty()
                 if (docs.isEmpty()) {
                     ref.delete().addOnCompleteListener { del -> done(if (del.isSuccessful) Result.success(Unit) else fail(del)) }
