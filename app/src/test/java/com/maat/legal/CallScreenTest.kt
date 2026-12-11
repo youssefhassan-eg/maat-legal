@@ -380,15 +380,66 @@ class CallScreenTest {
     }
 
     @Test
-    fun aDeclineThatDidNotArriveIsSaidOutLoud() {
-        CallDocs.writeOverride = { _, _, done -> done(Result.failure(com.maat.legal.calls.CallFailure("decline_failed", ""))) }
+    fun aDeclineThatDidNotArriveIsSaidOutLoudOnlyAfterTheLastTry() {
+        val tries = ArrayList<Map<String, Any>>()
+        CallDocs.writeOverride = { _, fields, done ->
+            tries.add(fields)
+            done(Result.failure(com.maat.legal.calls.CallFailure("decline_failed", "")))
+        }
         try {
             val a = open()
             a.uidOverride = "me-1"
             a.actions.onDecline()
             compose.waitForIdle()
 
+            // أول محاولة فشلت: مفيش كلام لسه، لأن المحاولة اللي بعدها ممكن تنجح.
+            // The first try failed: nothing is said yet, because the next try may land.
+            assertEquals("nothing is said while the retries are still coming", "", textOf("call_note"))
+
+            // الإعادات بفواصل متزايدة: ٤ و٨ و١٢ ثانية، فالمحاولة الرابعة بتحصل عند ٢٤ ثانية. بنعدّ
+            // كتابات الرفض بس، عشان نبضة المكالمة بتقع في نفس النافذة.
+            // The retries are spaced out: 4, 8 and 12 seconds, so the fourth try happens at 24 seconds.
+            // Only the decline writes are counted, since the call's heartbeat lands in the same window.
+            org.robolectric.shadows.ShadowLooper.idleMainLooper(25, java.util.concurrent.TimeUnit.SECONDS)
+            compose.waitForIdle()
+
+            // محاولة واحدة + تلات إعادات: الرفض الضايع بيسيب المتصل يرن لحد آخر وقت الرنين.
+            // One try plus three retries: a lost decline leaves the caller ringing until the ring time ends.
+            assertEquals(
+                "a lost decline is retried, not written once",
+                4,
+                tries.count { it["status"] == "declined" }
+            )
             assertEquals(a.getString(R.string.call_decline_failed), textOf("call_note"))
+        } finally {
+            CallDocs.writeOverride = null
+        }
+    }
+
+    @Test
+    fun aDeclineThatLandsOnTheRetryIsNotSaidAsAFailure() {
+        var calls = 0
+        val landed = ArrayList<Map<String, Any>>()
+        CallDocs.writeOverride = { _, fields, done ->
+            calls++
+            if (calls == 1) {
+                done(Result.failure(com.maat.legal.calls.CallFailure("decline_failed", "")))
+            } else {
+                landed.add(fields)
+                done(Result.success(Unit))
+            }
+        }
+        try {
+            val a = open()
+            a.uidOverride = "me-1"
+            a.actions.onDecline()
+            compose.waitForIdle()
+            org.robolectric.shadows.ShadowLooper.idleMainLooper(5, java.util.concurrent.TimeUnit.SECONDS)
+            compose.waitForIdle()
+
+            assertEquals("the write is tried again", 2, calls)
+            assertEquals("the decline landed on the retry", "declined", landed.firstOrNull()?.get("status"))
+            assertEquals("and no failure is said", "", textOf("call_note"))
         } finally {
             CallDocs.writeOverride = null
         }
@@ -473,6 +524,31 @@ class CallScreenTest {
                 seenFields?.keys
             )
             assertTrue("the screen is gone", a.isFinishing)
+        } finally {
+            CallDocs.writeOverride = null
+        }
+    }
+
+    @Test
+    fun aCallerWhoseEndDidNotArriveWhileRingingIsToldAndStaysOnTheCall() {
+        CallDocs.writeOverride = { _, _, done -> done(Result.failure(CallFailure("end_failed", ""))) }
+        try {
+            val a = screen(callerIntent())
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            a.uidOverride = "caller-me"
+            a.actions.onClose()
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+
+            // القفل مابوصلش والطرف التاني لسه بيرن: الشاشة مابتتقفلش، والكلام بيقولها، والمكالمة
+            // بتتحفظ معلّمة إن قفلها ناقص.
+            // The end did not arrive and the other side is still ringing: the screen does not close,
+            // the words say so, and the call stays remembered as an end that did not land.
+            assertTrue("the screen does not close on an end that did not arrive", !a.isFinishing)
+            assertEquals(a.getString(R.string.call_end_failed), a.uiState.note)
+            assertTrue(
+                "and the call is kept for the next start",
+                CallLog.last(context())?.pendingEnd == true
+            )
         } finally {
             CallDocs.writeOverride = null
         }
@@ -804,6 +880,31 @@ class CallScreenTest {
         } finally {
             CallDocs.watchOverride = null
         }
+    }
+
+    @Test
+    fun aLateConnectedOrWeakLineIsNotSaidAfterTheCallIsOver() {
+        val a = answered()
+        // المكالمة خلصت بقفل من الطرف التاني: فشل الصوت بقى مش نهاية للمكالمة، فالتست بيمشي من
+        // الحالة اللي فعلاً بتقفل الشاشة.
+        // The call is over through the other side's close: an audio failure no longer ends the call,
+        // so the test goes through the state that really finishes the screen.
+        a.onCallEnded()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        assertEquals(CallState.ENDED, a.uiState.state)
+        val status = a.uiState.status
+        val note = a.uiState.note
+
+        // الـleg بتوصل متأخرة بعد ما الصوت فشل: مفيش «اتوصلت» ولا عدّاد بيرجع يشتغل على مكالمة خلصت.
+        // The leg arrives late after the audio failed: no "connected", and no counter starting again on
+        // a call that is over.
+        a.onVoiceConnected()
+        a.onVoiceWeak()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+
+        assertEquals("the failure stays on screen", status, a.uiState.status)
+        assertEquals("and nothing new is said", note, a.uiState.note)
+        assertEquals("and no counter starts on a failed call", "", a.uiState.duration)
     }
 
     @Test

@@ -140,6 +140,42 @@ test('إعدادات المستخدم لنفسه بس', async () => {
   await assertFails(getDoc(doc(as(OTHER), 'users', STUDENT.uid, 'settings', 'app')));
 });
 
+test('الإعدادات بتتكتب بالمفاتيح اللي التطبيق بيبعتها بالحرف، ومعاها font_scale', async () => {
+  // دي نفس المفاتيح اللي SettingsStore.toAppearanceMap بيبعتها لمستند users/{uid}/settings/app،
+  // ومعاها updatedAt اللي saveUserSettings بيحطه. لو القواعد نسيت مفتاح منهم، الحفظ من شاشة
+  // الإعدادات بيترفض، والتست ده هو اللي بيمسكها.
+  // These are the exact keys SettingsStore.toAppearanceMap sends to users/{uid}/settings/app, plus
+  // updatedAt from saveUserSettings. A key missing from the rules rejects the save from the settings
+  // screen, and this test is what catches it.
+  await assertSucceeds(
+    setDoc(doc(as(STUDENT), 'users', STUDENT.uid, 'settings', 'app'), {
+      language: 'ar',
+      theme: 'navy',
+      app_theme: 'dark',
+      font_step: 2,
+      font_scale: 1.2,
+      font_family: 'default',
+      font_weight: 'normal',
+      updatedAt: serverTimestamp()
+    })
+  );
+  // الحفظ من الشاشة بيمشي بـmerge، والقواعد بتحكم على المستند بعد الدمج.
+  // The save from the screen merges, and the rules judge the document after the merge.
+  await assertSucceeds(
+    setDoc(doc(as(STUDENT), 'users', STUDENT.uid, 'settings', 'app'), { font_scale: 1.35 }, { merge: true })
+  );
+});
+
+test('مفتاح مش من مفاتيح الإعدادات بيترفض', async () => {
+  // القايمة نفسها محروسة: أي مفتاح جديد من غير سطر في القواعد بيترفض، فمفيش كتابة عشوائية في
+  // مستند الإعدادات.
+  // The list itself is guarded: a new key with no line in the rules is refused, so nothing arbitrary
+  // lands in the settings document.
+  await assertFails(
+    setDoc(doc(as(STUDENT), 'users', STUDENT.uid, 'settings', 'app'), { font_scale: 1.2, surprise: 1 })
+  );
+});
+
 test('توكن الجهاز بيتسجل بوقت السيرفر، وممنوع بوقت من ساعة الجهاز', async () => {
   const token = 'device-token-1';
   await assertSucceeds(
