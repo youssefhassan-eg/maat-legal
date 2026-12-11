@@ -2,6 +2,16 @@
 
 What changed for the person using the app. The same notes are on the [Releases page](https://github.com/youssefhassan-eg/maat-legal/releases), with the APKs and their SHA-256 files.
 
+## v43
+
+- The نسخ font now ships as the real Noto Naskh Arabic with its licence, instead of the broken file the app was falling back from, and the build refuses any file in the font folder that is not a real font.
+- The install-anywhere package is smaller: it no longer carries the x86 libraries no phone uses.
+- The recorder downloads its denoise model the first time a teacher opens the screen instead of carrying it inside the app, so the app itself is smaller; recording works exactly as before when the download fails, and the model's line never covers the recording state or the microphone permission line.
+- A suspended account can read but cannot write: submissions, messages and settings are refused.
+- A student's study place (governorate, university, faculty) changes only from the account, and only together with a line in its change log.
+- The privacy policy now lists what actually leaves the phone and where it goes, including calls and voice search.
+- The Firestore emulator log is out of the repository.
+
 ## v42
 
 - The update asks before it downloads: when the app opens and a newer version is published, it asks yes or no, and "no" closes the question and leaves the app as it is. The question comes back on every open until the app is actually updated.
