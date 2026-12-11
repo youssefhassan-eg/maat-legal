@@ -58,6 +58,7 @@ class SettingsActivity : BaseActivity(), SettingsActions {
     // التحديث التلقائي بيتنفذ أول ما الفحص يلاقي نسخة أحدث، وبعدها بيتشال.
     // The automatic update runs as soon as the check finds a newer release, then it is cleared.
     internal var autoDownload = false
+    internal var autoInstallAfterDownload = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -102,9 +103,30 @@ class SettingsActivity : BaseActivity(), SettingsActions {
         // The update state is read from where it outlives the screen, so a recreate (font or theme
         // change) keeps the download and keeps its percentage on screen.
         autoDownload = intent.getBooleanExtra(EXTRA_AUTO_UPDATE, false)
+        autoInstallAfterDownload = autoDownload
         UpdateCenter.observe { renderUpdate(it) }
         if (autoDownload && UpdateCenter.stage is UpdateCenter.Stage.Idle) UpdateCenter.check()
         pullCloudSettings()
+    }
+
+    /**
+     * الرجوع للشاشة: التنزيل ممكن يكون خلص وهي متوقفة، فلو الحوار طلب التثبيت التلقائي بنكمّل التثبيت،
+     * وإلا بنعيد رسم حالة الملف عشان الزر يقول اللي بعده: تثبيت، أو إذن، أو إعادة تنزيل.
+     *
+     * Coming back to the screen: the download may have finished while it was paused, so an automatic
+     * install carries on; otherwise the file's state is drawn again so the button says what comes next:
+     * install, permission, or download again.
+     */
+    override fun onResume() {
+        super.onResume()
+        (UpdateCenter.stage as? UpdateCenter.Stage.Downloaded)?.let { downloaded ->
+            if (autoInstallAfterDownload && (Build.VERSION.SDK_INT < 26 || packageManager.canRequestPackageInstalls())) {
+                autoInstallAfterDownload = false
+                handleDownloadedUpdate(downloaded.file, downloaded.versionCode)
+            } else {
+                renderUpdate(downloaded)
+            }
+        }
     }
 
     // ------------------------------------------------------------ SettingsActions
@@ -203,7 +225,11 @@ class SettingsActivity : BaseActivity(), SettingsActions {
     override fun onInstallUpdate() {
         when (val s = UpdateCenter.stage) {
             is UpdateCenter.Stage.Available -> UpdateCenter.download(this, s.info)
-            is UpdateCenter.Stage.Downloaded -> installOnce(s.file, s.versionCode)
+            is UpdateCenter.Stage.Downloaded -> when (state.updateInstallLabel) {
+                getString(R.string.update_redownload) -> { autoDownload = true; UpdateCenter.check() }
+                getString(R.string.update_open_permission) -> openInstallPermissionSettings()
+                else -> handleDownloadedUpdate(s.file, s.versionCode)
+            }
             else -> Unit
         }
     }
