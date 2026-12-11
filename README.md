@@ -1,5 +1,9 @@
 # Maat
 
+[![Android CI](https://github.com/youssefhassan-eg/maat-legal/actions/workflows/android.yml/badge.svg)](https://github.com/youssefhassan-eg/maat-legal/actions/workflows/android.yml)
+[![Firestore rules](https://github.com/youssefhassan-eg/maat-legal/actions/workflows/firestore-rules.yml/badge.svg)](https://github.com/youssefhassan-eg/maat-legal/actions/workflows/firestore-rules.yml)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+
 An Egyptian legal reference for Android, in Arabic, built so that a screen reader can carry the whole app.
 
 One account opens it, once, at first launch. After that the whole reference works with no connection at all: the law, the search, the saved articles, the notes, the memos, the definitions and the precedents.
