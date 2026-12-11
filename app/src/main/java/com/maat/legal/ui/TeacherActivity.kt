@@ -5,7 +5,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.maat.legal.R
 import com.maat.legal.lessons.LessonRepository
+import com.maat.legal.lessons.SubmissionGroup
 import com.maat.legal.lessons.SubmissionRow
+import com.maat.legal.lessons.groupSubmissions
 import com.maat.legal.lessons.SubmissionService
 import com.maat.legal.lessons.failureCode
 import com.maat.legal.ui.compose.TeacherDetail
@@ -19,7 +21,7 @@ import com.maat.legal.util.toArabicDigits
  */
 class TeacherActivity : BaseActivity() {
 
-    private var rows: List<SubmissionRow> = emptyList()
+    private var groups: List<SubmissionGroup> = emptyList()
     private var loading = false
     private var saving = false
     private var announceVerified = false
@@ -108,7 +110,7 @@ class TeacherActivity : BaseActivity() {
                     val others = list.filter {
                         !it.userId.equals(me?.uid) && !it.email.equals(me?.email, true)
                     }
-                    rows = others.sortedByDescending { it.lessonId }
+                    groups = groupSubmissions(others)
                     renderList()
                     if (announceVerified) {
                         announceVerified = false
@@ -131,35 +133,64 @@ class TeacherActivity : BaseActivity() {
         id
     }
 
-    private fun summary(row: SubmissionRow): String {
+    private fun rowSummary(row: SubmissionRow, score: Int?): String {
         val derived = com.maat.legal.lessons.ExamScorer.score(this, row)
         val exam = if (derived != null)
             getString(R.string.teacher_row_desc_exam, derived.first.toArabicDigits(), derived.second.toArabicDigits())
         else getString(R.string.teacher_exam_none_short)
         val essay = when {
-            row.essay.isNullOrBlank() -> getString(R.string.teacher_essay_missing)
-            row.essayScore != null -> getString(R.string.teacher_essay_graded, row.essayScore.toArabicDigits())
+            row.essay.isNullOrBlank() && score == null -> getString(R.string.teacher_essay_missing)
+            score != null -> getString(R.string.teacher_essay_graded, score.toArabicDigits())
             else -> getString(R.string.teacher_essay_ungraded)
         }
         return getString(R.string.teacher_row_desc, row.email, lessonName(row.lessonId), exam, essay)
+    }
+
+    private fun summary(group: SubmissionGroup): String {
+        // الدرجة اللي بتتعرض بتاعة آخر محاولة صححها المعلم، مش المحاولة الجديدة اللي لسه مستنية.
+        // The grade shown is the newest attempt the teacher graded, not the new one still waiting.
+        val line = rowSummary(group.target, group.graded?.essayScore ?: group.target.essayScore)
+        // عدد المحاولات بيتقال لما يبقى فيه أكتر من واحدة، عشان المعلم يعرف إن الطالب سلّم تاني.
+        // The attempt count is said once there is more than one, so the teacher knows the student
+        // handed in again.
+        return if (group.attempts > 1)
+            line + " " + getString(R.string.teacher_row_attempts, group.attempts.toArabicDigits())
+        else line
     }
 
     private fun renderList() {
         detail.value = null
         rendered.clear()
         rowOpen.clear()
-        if (rows.isEmpty()) {
+        if (groups.isEmpty()) {
             say(getString(R.string.teacher_empty))
             listRows.value = emptyList()
             return
         }
-        say(getString(R.string.teacher_count, rows.size.toArabicDigits()))
-        listRows.value = rows.map { row ->
-            val line = summary(row)
+        say(getString(R.string.teacher_count, groups.size.toArabicDigits()))
+        val lines = ArrayList<TeacherRow>()
+        for (group in groups) {
+            val line = summary(group)
+            val row = group.target
             rendered["row_" + row.docId] = line
             rowOpen[row.docId] = { showDetail(row) }
-            TeacherRow(line) { showDetail(row) }
+            lines.add(TeacherRow(line) { showDetail(row) })
+            // المحاولة اللي اتصححت بتفضل مفتوحة من صف تحتها، عشان التجميع مايخبّيش النص اللي
+            // المعلم قرأه ولا ملاحظته.
+            // The graded attempt stays reachable from a row under it, so grouping never hides the text
+            // the teacher read or their note.
+            val graded = group.graded
+            if (graded != null && graded.docId != row.docId) {
+                val earlier = getString(
+                    R.string.teacher_row_previous_attempt,
+                    rowSummary(graded, graded.essayScore)
+                )
+                rendered["row_" + graded.docId] = earlier
+                rowOpen[graded.docId] = { showDetail(graded) }
+                lines.add(TeacherRow(earlier) { showDetail(graded) })
+            }
         }
+        listRows.value = lines
     }
 
     private fun showDetail(row: SubmissionRow) {
