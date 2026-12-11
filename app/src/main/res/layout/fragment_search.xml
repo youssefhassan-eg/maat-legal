@@ -12,9 +12,11 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
 
-    <!-- خانة البحث كبسولة في أعلى القائمة، وبلون الصفحة مش ذهبي (سميرة، الجولة التانية، البند ١٤). -->
+    <!-- خانة البحث كبسولة في أعلى القائمة، وبلون الصفحة مش ذهبي (سميرة، الجولة التانية، البند ١٤).
+         وأيقونة البحث أول عنصر في الخانة، على اليمين في العربي (سميرة، ١١ ديسمبر، البند ٥). -->
     <!-- The search field is a capsule at the top of the list, in the page's own colour rather than
-         gold (Samira, round two, item 14). -->
+         gold (Samira, round two, item 14). The search mark is the first thing inside the field, on
+         the right in Arabic (Samira, 11 December, item 5). -->
     <EditText
         android:id="@+id/searchInput"
         style="@style/Maat.Body"
@@ -25,6 +27,9 @@
         android:layout_marginEnd="@dimen/space_24"
         android:layout_marginBottom="@dimen/space_8"
         android:background="@drawable/bg_search_page"
+        android:drawableStart="@drawable/ic_search"
+        android:drawablePadding="@dimen/space_8"
+        android:drawableTint="?attr/maatAccent2"
         android:hint="@string/search_hint"
         android:imeOptions="actionSearch"
         android:importantForAutofill="no"

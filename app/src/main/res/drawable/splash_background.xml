@@ -1,15 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   شاشة البداية: خلفية بيضاء على كامل الشاشة، واللوجو الذهبي في المنتصف أفقيًا وعموديًا،
-  بعرض 62dp وارتفاع 194dp بنسبة 250:783، من غير لوحة ومن غير ظل.
+  بنسبة 250:783، من غير لوحة ومن غير ظل. الحجم مش رقم ثابت: مورد بيتغيّر مع فئة الشاشة
+  (values / values-sw600dp / values-sw720dp)، فكل جهاز بياخد نسبة من شاشته. كان 62×194 واتصغّر
+  بعد ملاحظة سميرة (١١ ديسمبر) إنه واخد نص الشاشة على الموبايل.
   The launch screen: white across the whole screen, with the gold logo centred horizontally and
-  vertically, 62dp wide and 194dp high at the 250:783 ratio, with no panel and no shadow.
+  vertically at the 250:783 ratio, with no panel and no shadow. The size is not one fixed number: a
+  resource that changes with the screen class (values / values-sw600dp / values-sw720dp), so every
+  device gets a share of its own screen. It was 62x194 and came down after Samira's note
+  (11 December) that it took half the phone screen.
 -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@android:color/white" />
     <item
         android:drawable="@drawable/maat_logo_mark"
         android:gravity="center"
-        android:width="62dp"
-        android:height="194dp" />
+        android:width="@dimen/splash_logo_width"
+        android:height="@dimen/splash_logo_height" />
 </layer-list>

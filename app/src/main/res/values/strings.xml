@@ -920,6 +920,14 @@
     <string name="drawer_record">تسجيل المحاضرات</string>
     <string name="drawer_favorites">المحفوظات</string>
     <string name="drawer_current_line">%1$s، الحالي</string>
+    <!-- باقي القائمة: بند ظاهر بيفتح البنود اللي تحت، وسميرة طلبته (١١ ديسمبر) عشان القائمة بقت طويلة. -->
+    <!-- The rest of the list: a visible row that opens the rows below it, asked for by Samira (11 December). -->
+    <string name="menu_more">باقي القائمة</string>
+    <string name="menu_less">أقل</string>
+    <string name="menu_more_desc">باقي القائمة، %1$s بند</string>
+    <string name="menu_less_desc">أقل، قفل باقي القائمة</string>
+    <string name="menu_expanded">ظهر باقي القائمة</string>
+    <string name="menu_collapsed">اتقفل باقي القائمة</string>
     <string name="drawer_smart">البحث الذكي</string>
     <string name="drawer_records">التسجيلات</string>
     <string name="drawer_assign">المطلوب مني</string>
@@ -1083,6 +1091,9 @@
     <string name="qbank_search_hint">ابحث بكلمة من السؤال أو بموضوعه</string>
     <string name="qbank_search_hint_female">ابحثي بكلمة من السؤال أو بموضوعه</string>
     <string name="qbank_empty">مفيش سؤال مطابق. جرّب كلمة أعم أو كلمة تانية.</string>
+    <!-- الصيغة الطبيعية اللي ملهاش سؤال مطابق: سطر بيفتح البحث في المواد بنفس السؤال. -->
+    <!-- A natural wording with no matching question: a row that opens the article search with it. -->
+    <string name="qbank_search_instead">مفيش سؤال بالصيغة دي في بنك الأسئلة. ابحث عن «%1$s» في المواد.</string>
     <string name="qbank_count">ظهر %1$s من %2$s سؤال</string>
     <string name="qbank_article_missing">المادة مش موجودة في النسخة المحمّلة من القانون</string>
     <string name="qbank_explanation_label">شرح مبسط</string>

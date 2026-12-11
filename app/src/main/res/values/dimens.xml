@@ -22,4 +22,17 @@
     <dimen name="empty_vertical">48dp</dimen>
     <dimen name="search_min">48dp</dimen>
     <dimen name="list_bottom_pad">88dp</dimen>
+    <!--
+      مقاسات بتتغيّر مع فئة الشاشة: الموبايل هنا، والتابلت في values-sw600dp وvalues-sw720dp.
+      شاشة التحميل بترسمها النظرة الأولى قبل أي كود، فمقاسها لازم ييجي من مورد؛ والثلاث فئات
+      بتخلّيه نسبة من الشاشة مش رقم واحد على كل الأجهزة.
+      Sizes that change with the screen class: phones here, tablets in values-sw600dp and
+      values-sw720dp. The launch screen is drawn by the system before any code runs, so its size has
+      to come from a resource; the three classes make it a share of the screen instead of one
+      number for every device.
+    -->
+    <dimen name="splash_logo_width">40dp</dimen>
+    <dimen name="splash_logo_height">125dp</dimen>
+    <dimen name="drawer_width">300dp</dimen>
+    <dimen name="content_max_width">640dp</dimen>
 </resources>
