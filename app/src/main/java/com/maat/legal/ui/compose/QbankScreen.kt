@@ -95,48 +95,7 @@ fun QbankScreen(state: QbankUiState, actions: QbankActions) {
         // والنص النائب جواه، وأيقونة بحث 23 على اليمين.
         // The search field is the first thing under the top bar, a visible box: 46 tall, 30 radius,
         // a 1.3 translucent gold edge, the placeholder inside it, and a 23 search mark on the right.
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 8.dp)
-                .height(46.dp)
-                .clip(RoundedCornerShape(30.dp))
-                .border(1.3.dp, Color(0x61B08A2E), RoundedCornerShape(30.dp))
-                .padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // الأيقونة قبل الحقل، فهي أول عنصر في الصف — يعني على اليمين في العربي (سميرة، الجولة
-            // التانية، البند ١٦). كانت بعد الحقل فطلعت على الشمال.
-            // The mark comes before the field, so it is the first item of the row — the right in
-            // Arabic (Samira, round two, item 16). It used to come after the field, which put it on
-            // the left.
-            Icon(
-                painter = painterResource(R.drawable.ic_search),
-                contentDescription = null,
-                tint = Color(0xFF8E6E1E),
-                modifier = Modifier.size(23.dp)
-            )
-            BasicTextField(
-                value = state.query,
-                onValueChange = actions::onQueryChange,
-                singleLine = true,
-                textStyle = TextStyle(color = c.text, fontSize = 16.sp),
-                cursorBrush = SolidColor(c.accent),
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 10.dp)
-                    .testTag("qbank_search")
-                    .semantics { contentDescription = state.fieldHint },
-                decorationBox = { inner ->
-                    Box(contentAlignment = Alignment.CenterStart) {
-                        if (state.query.isBlank()) {
-                            Text(state.fieldHint, color = c.textSecondary, fontSize = 15.sp)
-                        }
-                        inner()
-                    }
-                }
-            )
-        }
+        QbankSearchField(state, actions)
         Text(
             text = state.intro,
             color = c.textSecondary,
@@ -228,5 +187,59 @@ fun QbankScreen(state: QbankUiState, actions: QbankActions) {
                 }
             }
         }
+    }
+}
+
+
+/**
+ * خانة البحث في بنك الأسئلة: الصندوق والأيقونة والحقل. اتشالت من QbankScreen عشان الدالة
+ * تفضل جوّه حد الطول.
+ * The question bank search box: the field, the mark and the box around them. Split out of
+ * QbankScreen so the function stays inside the length limit.
+ */
+@Composable
+private fun QbankSearchField(state: QbankUiState, actions: QbankActions) {
+    val c = LocalMaatColors.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp)
+            .height(46.dp)
+            .clip(RoundedCornerShape(30.dp))
+            .border(1.3.dp, Color(0x61B08A2E), RoundedCornerShape(30.dp))
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // الأيقونة قبل الحقل، فهي أول عنصر في الصف — يعني على اليمين في العربي (سميرة، الجولة
+        // التانية، البند ١٦). كانت بعد الحقل فطلعت على الشمال.
+        // The mark comes before the field, so it is the first item of the row — the right in
+        // Arabic (Samira, round two, item 16). It used to come after the field, which put it on
+        // the left.
+        Icon(
+            painter = painterResource(R.drawable.ic_search),
+            contentDescription = null,
+            tint = Color(0xFF8E6E1E),
+            modifier = Modifier.size(23.dp)
+        )
+        BasicTextField(
+            value = state.query,
+            onValueChange = actions::onQueryChange,
+            singleLine = true,
+            textStyle = TextStyle(color = c.text, fontSize = 16.sp),
+            cursorBrush = SolidColor(c.accent),
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 10.dp)
+                .testTag("qbank_search")
+                .semantics { contentDescription = state.fieldHint },
+            decorationBox = { inner ->
+                Box(contentAlignment = Alignment.CenterStart) {
+                    if (state.query.isBlank()) {
+                        Text(state.fieldHint, color = c.textSecondary, fontSize = 15.sp)
+                    }
+                    inner()
+                }
+            }
+        )
     }
 }
