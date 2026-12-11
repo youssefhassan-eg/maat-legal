@@ -172,6 +172,33 @@ class CallLegsTest {
     }
 
     @Test
+    fun anEngineThatCannotStartIsADroppedLegAndNotACrash() {
+        CallRuntime.voiceFactory = { FakeVoiceEngine().also { it.throwOnStart = true; engines.add(it) } }
+        val runtime = begin()
+        // المحرك اللي مابيبدأش: مفيش رمية بتطلع من المكالمة، واللي وقع بيتقال وطريق الرجوع بيتعرض.
+        // An engine that cannot start: nothing is thrown out of the call, and the drop is said with
+        // the way back offered.
+        assertTrue("the drop is said", events.any { it.startsWith("peerfailed") })
+        assertTrue("and the way back is offered", events.contains("canrejoin:true"))
+        assertTrue("the call is still the live one", CallRuntime.current === runtime)
+    }
+
+    @Test
+    fun aRejoinKeepsTheMutedMicrophoneTheUserLeftOn() {
+        val runtime = begin()
+        runtime.setMuted(true)
+        engines[0].listener!!.onFailed("ice_failed")
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        runtime.rejoin()
+
+        assertEquals("the rejoin opened a new leg", 2, engines.size)
+        // المايك كان مكتوم قبل ما الساق تقع: الساق الجديدة بتبدأ مكتومة، والواجهة والمايك متفقين.
+        // The microphone was muted before the leg dropped: the new leg starts muted, so the screen and
+        // the microphone agree.
+        assertTrue("the new leg starts muted", engines.last().mutedState)
+    }
+
+    @Test
     fun theFirstLegOpensOnTheOtherSideBeforeAnyDocument() {
         begin()
         assertEquals("one leg, to the other side", 1, engines.size)
@@ -199,6 +226,35 @@ class CallLegsTest {
         assertTrue("their name is said", events.contains("left:اسم u3"))
         assertFalse("somebody is still here, so it is not the last one", events.contains("leftalone:اسم u3"))
         assertTrue("and the call is not ended", writes.none { it.second["status"] == "ended" })
+    }
+
+    @Test
+    fun anEndThatFailsWhenTheLastOneIsLeftIsKeptForTheNextStart() {
+        val store = HashMap<String, CallLog.Entry>()
+        store["last"] = CallLog.Entry("call-1", true, "صديق", now())
+        CallLog.storeOverride = store
+        try {
+            begin()
+            push(doc(Triple("me-1", "joined", now()), Triple("u2", "joined", now())))
+            // القفل بيفشل: الكتابة اللي بيعملها «آخر واحد» مابتوصلش للسيرفر.
+            // The end fails: the write the last one makes never reaches the server.
+            CallDocs.writeOverride = { path, fields, done ->
+                writes.add(path to fields)
+                done(Result.failure(com.maat.legal.calls.CallFailure("end_failed", "")))
+            }
+            push(doc(Triple("me-1", "joined", now()), Triple("u2", "left", now())))
+            org.robolectric.shadows.ShadowLooper.idleMainLooper(30, TimeUnit.SECONDS)
+
+            val ends = writes.count { it.second["status"] == "ended" }
+            assertTrue("the end is tried again instead of written once and dropped", ends > 1)
+            assertTrue(
+                "and the call stays remembered as an end that did not land",
+                CallLog.last(ctx())?.pendingEnd == true
+            )
+        } finally {
+            CallDocs.writeOverride = null
+            CallLog.storeOverride = null
+        }
     }
 
     @Test
@@ -235,6 +291,34 @@ class CallLegsTest {
         assertTrue("the member field went out", beat != null)
         assertEquals("on this call", "call-1", beat?.first)
         assertEquals("saying it is still inside", "joined", beat?.second?.get("m_me-1.state"))
+    }
+
+    @Test
+    fun aSideWithNoWorkingLegStopsBeatingSoTheOtherSideGivesUpOnIt() {
+        val runtime = begin()
+        push(doc(Triple("me-1", "joined", now()), Triple("u2", "joined", now())))
+        writes.clear()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper(26, TimeUnit.SECONDS)
+        assertTrue("a working call beats", writes.any { it.second.containsKey("m_me-1.state") })
+
+        engines[0].listener!!.onFailed("ice_failed")
+        writes.clear()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper(26, TimeUnit.SECONDS)
+        // ساقي الوحيدة وقعت: مفيش نبضة، فالطرف التاني بيعدّي ٩٠ ثانية ويسيبني بدل ما يفضل معلّق.
+        // My only leg is down: there is no beat, so the other side counts ninety seconds and lets go
+        // instead of sitting there hanging.
+        assertFalse(
+            "a side with no working leg does not beat",
+            writes.any { it.second.containsKey("m_me-1.state") }
+        )
+
+        runtime.rejoin()
+        writes.clear()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper(26, TimeUnit.SECONDS)
+        assertTrue(
+            "the beat comes back after a rejoin",
+            writes.any { it.second.containsKey("m_me-1.state") }
+        )
     }
 
     @Test
