@@ -1,8 +1,10 @@
 package com.maat.legal.lessons
 
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.SetOptions
 
 /** Firebase Auth (email and password) and Firestore. Every call is guarded: a failure becomes a Result, never a crash. */
@@ -132,21 +134,48 @@ class FirebaseSubmissionBackend : SubmissionBackend {
     override fun upsert(user: SignedInUser, lessonId: String, fields: Map<String, Any>, done:(Result<Unit>) -> Unit) {
         try {
             val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
-            val ref =d.collection(SubmissionPayload.COLLECTION).document(SubmissionPayload.docId(user.uid, lessonId))
-            ref.get().addOnCompleteListener { g ->
-                try {
-                    val data = HashMap<String, Any>(fields)
-                    if (g.isSuccessful) {
-                        if (g.result?.exists() != true) data["createdAt"] =FieldValue.serverTimestamp()
-                    } else {
-                        // A read the rules deny must not block the write. Try the merge anyway and keep
-                        // createdAt, since in that case the document is almost certainly new.
-                        data["createdAt"] = FieldValue.serverTimestamp()
+            val col = d.collection(SubmissionPayload.COLLECTION)
+            // الكتابة بتروح أحدث محاولة، إلا لو المعلم صححها: ساعتها المحاولة دي مابتتلمسش، والكتابة
+            // بتفتح محاولة جديدة بنصها، والنص القديم وتصحيحه بيفضلوا زي ما هما.
+            //
+            // A write lands on the newest attempt, unless the teacher graded it: then that attempt is
+            // left alone and the write opens a new one with its own text, so the old text and its
+            // grade stay exactly as they were.
+            col.whereEqualTo("userId", user.uid).whereEqualTo("lessonId", lessonId)
+                .orderBy("createdAt", Query.Direction.DESCENDING)
+                .get()
+                .addOnCompleteListener { q ->
+                    if (!q.isSuccessful) {
+                        // الاستعلام نفسه فشل (فهرس مركّب مش موجود مثلًا): بنرجع للمستند الأساسي زي الأول
+                        // بالحرف، فالكتابة مابتقفش بسبب الفهرس.
+                        // The query itself failed (a missing composite index, say): fall back to the
+                        // base document exactly as before, so a missing index never stops a write.
+                        val base = col.document(SubmissionPayload.docId(user.uid, lessonId))
+                        base.get().addOnCompleteListener { g ->
+                            writeAttempt(base, fields, !(g.isSuccessful && g.result?.exists() == true), done)
+                        }
+                        return@addOnCompleteListener
                     }
-                    ref.set(data, SetOptions.merge()).addOnCompleteListener { t ->
-                        if (t.isSuccessful) done(Result.success(Unit)) else done(Result.failure(t.exception ?: IllegalStateException("failed")))
+                    val docs = q.result?.documents.orEmpty()
+                    val newest = SubmissionPayload.newestAttempt(user.uid, lessonId, docs.map { it.id })
+                    val newestDoc = docs.firstOrNull {
+                        SubmissionPayload.attemptOf(user.uid, lessonId, it.id) == newest
                     }
-                } catch (e: Throwable) { done(Result.failure(e)) }
+                    val attempt = SubmissionPayload.targetAttempt(newest, newestDoc?.contains("gradedAt") == true)
+                    val ref = col.document(SubmissionPayload.docId(user.uid, lessonId, attempt))
+                    writeAttempt(ref, fields, newestDoc == null || attempt > newest, done)
+                }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    /** الكتابة نفسها: merge عشان حقول التصحيح مابتتمسحش، وcreatedAt بيتكتب للمستند الجديد بس. */
+    /** The write itself: a merge so the graded fields are never wiped, and createdAt only on a new document. */
+    private fun writeAttempt(ref: DocumentReference, fields: Map<String, Any>, isNew: Boolean, done: (Result<Unit>) -> Unit) {
+        try {
+            val data = HashMap<String, Any>(fields)
+            if (isNew) data["createdAt"] = FieldValue.serverTimestamp()
+            ref.set(data, SetOptions.merge()).addOnCompleteListener { t ->
+                if (t.isSuccessful) done(Result.success(Unit)) else done(Result.failure(t.exception ?: IllegalStateException("failed")))
             }
         } catch (e: Throwable) { done(Result.failure(e)) }
     }
@@ -154,16 +183,53 @@ class FirebaseSubmissionBackend : SubmissionBackend {
     override fun fetch(user: SignedInUser, lessonId: String, done: (Result<RemoteSubmission?>) -> Unit) {
         try {
             val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
-
-d.collection(SubmissionPayload.COLLECTION).document(SubmissionPayload.docId(user.uid, lessonId)).get()
-                .addOnCompleteListener { t ->
+            val col = d.collection(SubmissionPayload.COLLECTION)
+            col.whereEqualTo("userId", user.uid).whereEqualTo("lessonId", lessonId)
+                .orderBy("createdAt", Query.Direction.DESCENDING)
+                .get()
+                .addOnCompleteListener { q ->
                     try {
-                        if (!t.isSuccessful) return@addOnCompleteListener done(Result.failure(t.exception ?: IllegalStateException("failed")))
-                        val doc = t.result
-                        if (doc == null || !doc.exists()) done(Result.success(null))
-                        else done(Result.success(RemoteSubmission(doc.getString("essay"), doc.getString("feedback")?.takeIf { it.isNotBlank() })))
+                        if (!q.isSuccessful) {
+                            return@addOnCompleteListener readOne(
+                                col.document(SubmissionPayload.docId(user.uid, lessonId)), done
+                            )
+                        }
+                        val docs = q.result?.documents.orEmpty()
+                        if (docs.isEmpty()) return@addOnCompleteListener done(Result.success(null))
+                        val newest = SubmissionPayload.newestAttempt(user.uid, lessonId, docs.map { it.id })
+                        val newestDoc = docs.firstOrNull {
+                            SubmissionPayload.attemptOf(user.uid, lessonId, it.id) == newest
+                        }
+                        // التعليق بيجي من آخر محاولة متصححة، حتى لو الطالب سلّم محاولة بعدها.
+                        // The note comes from the newest graded attempt, even when the student has
+                        // sent another one after it.
+                        val graded = docs.filter { it.contains("gradedAt") }
+                            .maxByOrNull { SubmissionPayload.attemptOf(user.uid, lessonId, it.id) }
+                        done(
+                            Result.success(
+                                RemoteSubmission(
+                                    newestDoc?.getString("essay"),
+                                    (graded ?: newestDoc)?.getString("feedback")?.takeIf { it.isNotBlank() }
+                                )
+                            )
+                        )
                     } catch (e: Throwable) { done(Result.failure(e)) }
                 }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    /** قراءة مستند واحد: الطريق اللي بيمشي لما استعلام المحاولات نفسه يفشل. */
+    /** A single document read: the way taken when the attempts query itself fails. */
+    private fun readOne(ref: DocumentReference, done: (Result<RemoteSubmission?>) -> Unit) {
+        try {
+            ref.get().addOnCompleteListener { t ->
+                try {
+                    if (!t.isSuccessful) return@addOnCompleteListener done(Result.failure(t.exception ?: IllegalStateException("failed")))
+                    val doc = t.result
+                    if (doc == null || !doc.exists()) done(Result.success(null))
+                    else done(Result.success(RemoteSubmission(doc.getString("essay"), doc.getString("feedback")?.takeIf { it.isNotBlank() })))
+                } catch (e: Throwable) { done(Result.failure(e)) }
+            }
         } catch (e: Throwable) { done(Result.failure(e)) }
     }
 
