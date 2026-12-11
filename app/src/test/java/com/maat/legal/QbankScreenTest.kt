@@ -45,11 +45,17 @@ class QbankScreenTest {
         }
     }
 
-    @Test fun aQueryThatMatchesNothingLeavesTheScreenEmpty() {
+    @Test fun aQueryWithNoQuestionOffersTheArticleSearch() {
         val a = Robolectric.buildActivity(QbankActivity::class.java).setup().get()
         awaitLoad(a)
         a.actions.onQueryChange("زززززززز")
-        assertEquals(0, a.rows.size)
+        // مفيش سؤال بالكلمة دي، فالشاشة بتعرض سطر واحد بيفتح البحث في المواد بنفس الكلمة
+        // (سميرة، ١١ ديسمبر، البند ٩).
+        // No question holds that word, so the screen shows one row that opens the article search
+        // with the same word (Samira, 11 December, item 9).
+        assertEquals(1, a.rows.size)
+        assertTrue("السطر بيفتح البحث في المواد", a.rows[0].searchInstead)
+        assertTrue("والسطر شايل الكلمة", a.rows[0].question.contains("زززززززز"))
         // والشاشة لسه شغالة، مش واقعة.
         // The screen is still alive, not crashed.
         assertTrue(a.uiState.emptyLine.isNotBlank())

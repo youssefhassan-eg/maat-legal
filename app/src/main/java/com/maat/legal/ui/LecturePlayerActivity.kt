@@ -110,10 +110,18 @@ class LecturePlayerActivity : BaseActivity() {
         // weight does not get distributed inside a ScrollView.
         content.addView(View(this), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (resources.displayMetrics.heightPixels * 0.16f).toInt()))
         // الزراير التلاتة في صف واحد: رجوع وتقديم على الجنبين، والتشغيل الكبير الدائري في النص.
-        // The three controls in one row: back and forward at the sides, the big round play in the middle.
+        // الصف اتجاهه من الشمال لليمين مهما كانت لغة الواجهة، فالرجوع بيقعد على الشمال والتقديم
+        // على اليمين زي أي مشغل — ده اللي سميرة طلبته (١١ ديسمبر، البند ١٠): الشمال بيرجّع واليمين
+        // بيقدّم. قبل كده كانوا متعكسين، لأن أول عنصر في صف عربي بيقعد على اليمين.
+        // The three controls in one row: back and forward at the sides, the big round play in the
+        // middle. The row runs left to right whatever the interface language, so back sits on the
+        // left and forward on the right like any player — Samira's item 10 (11 December): the left
+        // goes back and the right goes forward. They used to be the other way round, because the
+        // first child of an Arabic row sits on the right.
         val row = LinearLayout(this)
         row.orientation = LinearLayout.HORIZONTAL
         row.gravity = Gravity.CENTER
+        row.layoutDirection = View.LAYOUT_DIRECTION_LTR
         val back = circleButton(getString(R.string.player_back10), getString(R.string.player_back10_short), R.drawable.ic_replay10, false) { seekBy(-10_000) }
         back.tag = "player_back10"
         playButton = circleButton(getString(R.string.player_play), getString(R.string.player_play), R.drawable.ic_play, true) { togglePlay() }
@@ -124,7 +132,7 @@ class LecturePlayerActivity : BaseActivity() {
         // Play is 76 in D2B26A; the sides are 58 with a 1.4 gold edge.
         row.addView(back, LinearLayout.LayoutParams(dp(58), dp(58)).apply { marginEnd = dp(18) })
         row.addView(playButton, LinearLayout.LayoutParams(dp(76), dp(76)))
-        row.addView(forward, LinearLayout.LayoutParams(dp(58), dp(58)).apply { marginStart =dp(18) })
+        row.addView(forward, LinearLayout.LayoutParams(dp(58), dp(58)).apply { marginStart = dp(18) })
         content.addView(row, Tiles.lp(this, 14))
 
         speedButton = speedPill(content) { cycleSpeed() }
@@ -165,13 +173,18 @@ class LecturePlayerActivity : BaseActivity() {
         override fun onDraw(c: android.graphics.Canvas) {
             val gap = ((width - bars * barWidth) / (bars - 1)).coerceAtLeast(1f)
             val mid = height / 2f
+            // المسموع بيمشي من اليمين للشمال في العربي، فالتقدم بيبدأ من أول عمود على اليمين
+            // (سميرة، ١١ ديسمبر، البند ١٠). في واجهة إنجليزية بيفضل من الشمال زي الأول.
+            // The listened part runs right to left in Arabic, so progress starts at the rightmost
+            // column (Samira, 11 December, item 10). An English interface keeps it left to right.
+            val rtl = layoutDirection == View.LAYOUT_DIRECTION_RTL
             for (i in 0 until bars) {
                 // قمم حادة: أعمدة مستقيمة من غير زوايا مدورة، وارتفاعها متغير من عمود للتاني.
                 // Sharp peaks: straight columns with no rounded corners, their heights changing from
                 // one column to the next.
                 val t = peaks[i % peaks.size]
                 val h = shortBar + (tallBar - shortBar) * t
-                val left = i * (barWidth + gap)
+                val left = if (rtl) width - (i + 1) * barWidth - i * gap else i * (barWidth + gap)
                 val paint = if ((i + 0.5f) / bars <= progress) on else off
                 c.drawRect(left, mid - h / 2f, left + barWidth, mid + h / 2f, paint)
             }

@@ -505,7 +505,7 @@ class LessonActivity : BaseActivity() {
                 dashes.addView(gap, LinearLayout.LayoutParams(0, 1, DASH_GAP_WEIGHT))
             }
             val dash = View(this)
-            dash.setBackgroundColor(DASH_EMPTY)
+            dash.setBackgroundColor(dashEmptyColor)
             dash.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             dashes.addView(dash, LinearLayout.LayoutParams(0, thick, DASH_WEIGHT))
             examDashViews.add(dash)
@@ -584,10 +584,29 @@ class LessonActivity : BaseActivity() {
         optionButton(getString(R.string.exam_finish), getString(R.string.exam_finish)) { finishExam() }.tag = "exam_finish"
     }
 
+    /**
+     * لون الشرطة الممتلئة: ذهبي الثيم نفسه، فبيبان ذهبي في الكحلي والأبيض والذهبي.
+     * The filled dash takes the theme's own gold, so it reads gold in the navy look and in the
+     * gold-and-white one.
+     */
+    internal val dashFilledColor: Int get() = Tiles.color(this, R.attr.maatAccent2)
+
+    /**
+     * لون الشرطة الفاضية: كان EFE6CB، وهو نفس لون الكارت تقريبًا، فالمؤشر كان بيبان كإنه اتشال
+     * قبل أول إجابة (سميرة سألت عنه، ١١ ديسمبر). بقى ذهبي شفاف بيبان على الكارت في الوضعين،
+     * فالمستخدم بيشوف كل الشرطات من الأول وبيشوف اللي بيتملى.
+     * The empty dash was EFE6CB, almost the card's own colour, so the indicator read as if it had
+     * been removed before the first answer (Samira asked about it, 11 December). It is a translucent
+     * gold that shows on the card in both modes, so every dash is visible from the start and the
+     * filling is visible too.
+     */
+    internal val dashEmptyColor: Int
+        get() = if (com.maat.legal.util.ThemeManager.isDark(this)) 0x59E8C36A else 0x59B08A2E
+
     /** الشرطات وسطره: كل شرطة تتملى لما سؤالها يتحل، بالترتيب، والنسبة بتتحسب من المجاب. */
     private fun setExamProgress(done: Int, n: Int) {
         val d = done.coerceIn(0, n)
-        examDashViews.forEachIndexed { i, dash -> dash.setBackgroundColor(if (i < d) DASH_FILLED else DASH_EMPTY) }
+        examDashViews.forEachIndexed { i, dash -> dash.setBackgroundColor(if (i < d) dashFilledColor else dashEmptyColor) }
         examDashes?.contentDescription = getString(
             R.string.exam_dashes_a11y, d.toArabicDigits(), n.toArabicDigits()
         )
@@ -874,12 +893,10 @@ class LessonActivity : BaseActivity() {
     companion object {
         /**
          * الشرطة والفجوة كأوزان: 26.7 للشرطة و5 للفجوة، بنفس نسبة الملف، فالامتداد الكلي بيتوزع
-         * على أي عدد أسئلة. والممتلئة B08A2E والفاضية EFE6CB.
+         * على أي عدد أسئلة. وألوان الشرطة بتيجي من الثيم نفسه (dashFilledColor وdashEmptyColor).
          */
         private const val DASH_WEIGHT = 17.2f
         private const val DASH_GAP_WEIGHT = 5f
-        private val DASH_FILLED = 0xFFB08A2E.toInt()
-        private val DASH_EMPTY = 0xFFEFE6CB.toInt()
 
         const val EXTRA_LESSON_ID = "lesson_id"
         const val EXTRA_EXAM = "lesson_exam_mode"

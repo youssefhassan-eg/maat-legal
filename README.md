@@ -49,6 +49,15 @@ The course section is what returns to the network. Lessons, exams, submissions, 
 
 Accessibility here is not a claim in a document. The build runs 683 tests across 97 test files on every push, and most of them drive a real screen: a screen that loses its spoken description, or a button that becomes unreachable, fails the build before it reaches anyone.
 
+## Screen sizes
+
+The layout follows the window width class, not one phone's numbers: compact below 600dp, medium
+from 600dp, expanded from 840dp. Nothing is sized in pixels. The launch logo, the menu width and
+the widest the home page may get are dimension resources with a value per class, so a phone, a
+tablet in portrait and a tablet in landscape each get their own share of the screen. On a tablet
+the menu opens with every row showing, because the space is there, and the home page is centred
+inside a readable column instead of stretching edge to edge.
+
 ## Install
 
 Maat is not on Google Play. Builds are downloaded from the [Releases](https://github.com/youssefhassan-eg/maat-legal/releases) page and installed by hand.
