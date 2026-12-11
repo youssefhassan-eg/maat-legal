@@ -29,6 +29,14 @@ The second problem is worse. The tools that do exist assume the reader can see a
 - **A theme and a text size that follow the reader.** Light or dark, and text from 90% to 150% of the phone's own size without clipping.
 - **Updates inside the app.** Maat reads its own releases, compares the tag with its own build number and installs the update, choosing the file that matches the device's architecture.
 
+## What it looks like
+
+Rendered from the app's own layouts by the test suite, at a 360 dp phone width, not mocked up.
+
+| Home, dark | Home, light | An article |
+| --- | --- | --- |
+| <img src="docs/screenshots/home-dark.png" width="240" alt="Home screen in the dark theme: the greeting, suggested searches, a search field with a microphone at the bottom, and the menu at the top."> | <img src="docs/screenshots/home-light.png" width="240" alt="The same home screen in the light theme."> | <img src="docs/screenshots/article.png" width="240" alt="Article 1 of the Labour Code: the law name and article number as the title, a note that a second version of the text differs, the article text, and a button to add the article to favourites."> |
+
 ## Who it is for
 
 Law students who need an article before a lecture or an exam; practising lawyers who need to check a text and its number while working; and, first among them, readers who use a screen reader and have been told for years that a legal reference is not for them.
