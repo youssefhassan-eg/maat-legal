@@ -55,7 +55,7 @@ Maat is not on Google Play. Builds are downloaded from the [Releases](https://gi
 
 - A 64-bit phone: download `app-arm64-v8a-release.apk` (31.0 MB).
 - A 32-bit phone: download `app-armeabi-v7a-release.apk` (28.7 MB).
-- Not sure which one, or any other device: download `app-universal-release.apk`, which installs on every phone and is the largest of the three.
+- Not sure which one, or any other device: download `app-universal-release.apk` (74.0 MB), which installs on every phone and is the largest of the three.
 - Install over the version you already have; your data stays as it is. If Android refuses the install, allow installs from the source you downloaded from.
 
 Each file has a `.sha256` next to it. Comparing the two is how you know the download arrived whole.
