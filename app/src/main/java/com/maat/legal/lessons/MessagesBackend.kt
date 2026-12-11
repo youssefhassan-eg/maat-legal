@@ -22,7 +22,7 @@ interface MessagesBackend : BackendBase {
      * Every message the user sent or received, oldest first. Returns a function that stops listening.
      */
     fun watchMyMessages(user: SignedInUser, teacherInbox: Boolean, onData:(Result<List<TeacherMessage>>) -> Unit): () -> Unit {
-        onData(Result.failure(UnsupportedOperationException(NO_BACKEND)))
+        noBackend(onData)
         return { }
     }
 
@@ -57,7 +57,7 @@ interface MessagesBackend : BackendBase {
 
     /** علاقاتي: صداقات وطلبات في الاتجاهين. بيرجّع دالة بتوقف الاستماع. */
     fun watchMyConnections(uid: String, onData: (Result<List<Connection>>) -> Unit): () -> Unit {
-        onData(Result.failure(UnsupportedOperationException(NO_BACKEND)))
+        noBackend(onData)
         return { }
     }
 
@@ -72,7 +72,7 @@ interface MessagesBackend : BackendBase {
 
     /** اللي بيتابعهم المستخدم. / The students the user follows. */
     fun watchFollowing(uid: String, onData: (Result<Set<String>>) -> Unit): () -> Unit {
-        onData(Result.failure(UnsupportedOperationException(NO_BACKEND)))
+        noBackend(onData)
         return { }
     }
 }
