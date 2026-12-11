@@ -55,7 +55,7 @@ The course section is what returns to the network. Lessons, exams, submissions, 
 
 - Every control has a spoken description and every image a text description. Nothing is conveyed by colour alone.
 - Focus order follows reading order, and each screen has exactly one way back: the top bar's arrow, never two.
-- Touch targets are at least 56dp, and text expands up to 150% of the phone's own size without clipping.
+- Touch targets are never smaller than 48dp (48dp on the Compose screens, 56dp on the XML ones), and text expands up to 150% of the phone's own size without clipping.
 - The result of a save, a copy or a failure is announced when it happens, instead of being left to guesswork.
 - No screen depends on an image to be understood.
 
@@ -105,7 +105,7 @@ Tests run on GitHub Actions on every push to `main`: 726 tests in 97 files, most
 
 `app/google-services.json` is not in the repository because it is Firebase client configuration. To build the course section locally, add your own file for the package `com.maat.legal`. The GitHub Actions build reads it from the `GOOGLE_SERVICES_JSON_BASE64` secret; without it the build fails at `assembleDebug`, because the `com.google.gms.google-services` plugin needs the file, so do not disable that secret in the repository.
 
-The code is a single Android application module, `:app`, in Kotlin: 194 files and 33,727 lines under `app/src/main`.
+The code is a single Android application module, `:app`, in Kotlin: 196 files and 34,288 lines under `app/src/main`.
 
 ## Sources and licenses
 
