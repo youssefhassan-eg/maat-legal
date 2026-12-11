@@ -424,14 +424,49 @@ test("a dead device token from FCM: 404 callee_unreachable, and the call is mark
   assert.equal(store.get(calls[0]).status, "failed");
 });
 
-test("over the hourly limit: 429 rate_limited", async () => {
+test("over the hourly limit: 429 rate_limited, with a line that says to wait", async () => {
   resetTokenCache();
   installFetch({ store: seed() });
   const env = await makeEnv();
   env.__kv.set(`call:${CALLER}:${Math.floor(Date.now() / 3600000)}`, "30");
   const res = await start(env, CALLER, FRIEND);
   assert.equal(res.status, 429);
-  assert.equal((await res.json()).error.code, "rate_limited");
+  const body = await res.json();
+  assert.equal(body.error.code, "rate_limited");
+  assert.match(body.error.message_ar, /الساعة/);
+  assert.match(body.error.message_ar, /استنى/);
+});
+
+test("a refused call (403) never spends the hourly quota", async () => {
+  resetTokenCache();
+  installFetch({ store: seed() });
+  const env = await makeEnv();
+  const res = await start(env, CALLER, STRANGER);
+  assert.equal(res.status, 403);
+  assert.equal(env.__kv.get(`call:${CALLER}:${Math.floor(Date.now() / 3600000)}`), undefined);
+});
+
+test("a call that fails on a dead device (404) never spends the hourly quota either", async () => {
+  resetTokenCache();
+  const store = seed();
+  installFetch({
+    store,
+    fcmError: {
+      status: 404,
+      body: JSON.stringify({ error: { status: "NOT_FOUND", details: [{ errorCode: "UNREGISTERED" }] } })
+    }
+  });
+  const env = await makeEnv();
+  assert.equal((await start(env, CALLER, FRIEND)).status, 404);
+  assert.equal(env.__kv.get(`call:${CALLER}:${Math.floor(Date.now() / 3600000)}`), undefined);
+});
+
+test("a successful call spends exactly one from the hourly quota", async () => {
+  resetTokenCache();
+  installFetch({ store: seed() });
+  const env = await makeEnv();
+  assert.equal((await start(env, CALLER, FRIEND)).status, 200);
+  assert.equal(env.__kv.get(`call:${CALLER}:${Math.floor(Date.now() / 3600000)}`), "1");
 });
 
 test("no TURN keys at all: the call still starts, with STUN alone and the mobile warning", async () => {
@@ -551,15 +586,41 @@ test("/turn for a call that ended: 403", async () => {
   assert.equal(res.status, 403);
 });
 
-test("/turn over the hourly limit: 429", async () => {
+test("/turn over its own hourly limit: 429 turn_rate_limited", async () => {
   resetTokenCache();
   const store = seed();
   const id = ringingCall(store, "call-6", { status: "accepted" });
   installFetch({ store });
   const env = await makeEnv();
-  env.__kv.set(`call:${CALLER}:${Math.floor(Date.now() / 3600000)}`, "30");
+  env.__kv.set(`turn:${CALLER}:${Math.floor(Date.now() / 3600000)}`, "30");
   const res = await handleTurn(request("/turn", { callId: id }), env, claims(CALLER));
   assert.equal(res.status, 429);
+  const body = await res.json();
+  assert.equal(body.error.code, "turn_rate_limited");
+  assert.match(body.error.message_ar, /الترحيل/);
+});
+
+test("/turn keeps its own counter: a person at the call limit still gets a fresh token", async () => {
+  resetTokenCache();
+  const store = seed();
+  const id = ringingCall(store, "call-7", { status: "accepted" });
+  installFetch({ store });
+  const env = await makeEnv();
+  env.__kv.set(`call:${CALLER}:${Math.floor(Date.now() / 3600000)}`, "30");
+  const res = await handleTurn(request("/turn", { callId: id }), env, claims(CALLER));
+  assert.equal(res.status, 200);
+  assert.equal(env.__kv.get(`turn:${CALLER}:${Math.floor(Date.now() / 3600000)}`), "1");
+  assert.equal(env.__kv.get(`call:${CALLER}:${Math.floor(Date.now() / 3600000)}`), "30");
+});
+
+test("/turn for somebody outside the call spends nothing", async () => {
+  resetTokenCache();
+  const store = seed();
+  const id = ringingCall(store, "call-8", { status: "accepted" });
+  installFetch({ store });
+  const env = await makeEnv();
+  assert.equal((await handleTurn(request("/turn", { callId: id }), env, claims(STRANGER))).status, 403);
+  assert.equal(env.__kv.get(`turn:${STRANGER}:${Math.floor(Date.now() / 3600000)}`), undefined);
 });
 
 // ---------- مكالمة جماعية: العضو والحالة ----------
