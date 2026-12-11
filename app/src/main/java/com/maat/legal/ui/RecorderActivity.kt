@@ -117,6 +117,10 @@ class RecorderActivity : BaseActivity() {
         } }
         applyState(false)
         renderList()
+        // النموذج مش جوه الـAPK: بينزّل أول ما الشاشة تتفتح، والتسجيل شغال من غيره.
+        // The model is not inside the APK: it downloads as soon as the screen opens, and recording
+        // works without it.
+        ensureDenoiseModel()
     }
 
     private fun isTeacherAccount(): Boolean = try {
@@ -213,12 +217,53 @@ class RecorderActivity : BaseActivity() {
     }
 
     /**
+     * بينزّل نموذج تنقية الصوت لو مش موجود على الجهاز. السطر بيتقال في شريط الحالة، والتنزيل نفسه
+     * على ثريد [com.maat.legal.update.UpdateDownloader]، فالواجهة مابتستناش.
+     *
+     * Downloads the denoise model when it is not on the device. The line goes to the status bar, and
+     * the download runs on [com.maat.legal.update.UpdateDownloader]'s own thread, so the screen never
+     * waits for it.
+     */
+    private fun ensureDenoiseModel(onReady: (() -> Unit)? = null) {
+        if (DenoiseModel.isReady(this)) { onReady?.invoke(); return }
+        if (DenoiseModel.isDownloading()) return
+        // سطر كل ربع، مش كل نسبة: الشريط بيتقري بصوت عالي، وقارئ الشاشة مش هيقول خمسين سطر.
+        // One line per quarter, not per percent: the bar is read aloud, and the reader will not say
+        // fifty lines.
+        var announced = -1
+        DenoiseModel.ensure(this,
+            { pct ->
+                val step = pct / 25
+                if (step > announced) {
+                    announced = step
+                    runOnUiThread { say(getString(R.string.rec_model_downloading, pct.toArabicDigits())) }
+                }
+            },
+            { ok -> runOnUiThread {
+                if (ok) {
+                    say(getString(R.string.rec_model_ready))
+                    onReady?.invoke()
+                } else {
+                    say(getString(R.string.rec_model_failed))
+                }
+            } })
+    }
+
+    /**
      * The denoise pass runs on its own thread and speaks only twice: when it starts and when it
      * ends, plus one line at the halfway point. The raw file is never touched, so nothing here can
      * lose a recording.
      */
     private fun startDenoise(raw: File) {
         if (denoise.isRunning()) return
+        if (!DenoiseModel.isReady(this)) {
+            // النموذج مش متحمّل: بننزّله الأول، والتنقية بتبدأ لوحدها لما يخلص.
+            // The model is not on the device yet: download it first, and the pass starts by itself
+            // once it is there.
+            say(getString(R.string.rec_model_needed))
+            ensureDenoiseModel { startDenoise(raw) }
+            return
+        }
         say(getString(R.string.rec_denoise_working))
         // الشريط بيبان من غير نسبة لحد ما أول نسبة توصل، عشان يبان إن فيه شغل مش صفر.
         // Until the first real percentage arrives the bar shows that work is happening, not 0%.

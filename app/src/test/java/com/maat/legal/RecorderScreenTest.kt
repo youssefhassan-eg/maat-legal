@@ -50,7 +50,14 @@ class RecorderScreenTest {
 
     @get:org.junit.Rule val compose = createAndroidComposeRule<RecorderActivity>()
 
+    @org.junit.Before fun noModelDownload() {
+        // النموذج بيتنزّل في الشاشة الحقيقية بس؛ التست مابيلمسش الشبكة.
+        // The model downloads on the real screen only; a test never touches the network.
+        com.maat.legal.record.DenoiseModel.downloadOverride = { _, _, done -> done(false) }
+    }
+
     @After fun tearDown() {
+        com.maat.legal.record.DenoiseModel.downloadOverride = null
         RecorderActivity.factory = null
         RecorderActivity.skipPermission = false
         SubmissionService.backend = FirebaseSubmissionBackend()
