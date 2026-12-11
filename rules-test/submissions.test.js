@@ -107,6 +107,65 @@ test('المعلم بيصحح في حقول التصحيح بس', async () => {
   await assertFails(updateDoc(doc(as(TEACHER), 'submissions', DOC), { essay: 'نص مختلف' }));
 });
 
+test('الطالب ممنوع يكتب على محاولة المعلم صححها', async () => {
+  const lesson = 'll-graded-1';
+  const id = `${STUDENT.uid}_${lesson}`;
+  await assertSucceeds(setDoc(doc(as(STUDENT), 'submissions', id), exam(STUDENT.uid, STUDENT.email, lesson)));
+  await assertSucceeds(
+    updateDoc(doc(as(TEACHER), 'submissions', id), {
+      feedback: 'جيد', essayScore: 7, gradedAt: 5, gradedBy: TEACHER.email
+    })
+  );
+  // المحاولة اللي اتصححت مقفولة: النص اللي المعلم قرأه مابيتكتبش فوقه.
+  // The graded attempt is closed: the text the teacher read cannot be written over.
+  await assertFails(
+    updateDoc(doc(as(STUDENT), 'submissions', id), {
+      ...exam(STUDENT.uid, STUDENT.email, lesson), essay: 'نص جديد'
+    })
+  );
+});
+
+test('الطالب بيسلّم محاولة جديدة بعد التصحيح', async () => {
+  const lesson = 'll-graded-2';
+  const first = `${STUDENT.uid}_${lesson}`;
+  await assertSucceeds(setDoc(doc(as(STUDENT), 'submissions', first), exam(STUDENT.uid, STUDENT.email, lesson)));
+  await assertSucceeds(
+    updateDoc(doc(as(TEACHER), 'submissions', first), {
+      feedback: 'راجع', essayScore: 6, gradedAt: 6, gradedBy: TEACHER.email
+    })
+  );
+  // التسليم بعد التصحيح بيروح محاولة جديدة، والمستند المتصحح بيفضل زي ما هو.
+  // A submission after grading goes to a new attempt, and the graded document stays as it is.
+  const second = `${STUDENT.uid}_${lesson}_a2`;
+  await assertSucceeds(
+    setDoc(doc(as(STUDENT), 'submissions', second), {
+      ...exam(STUDENT.uid, STUDENT.email, lesson), essay: 'نص المحاولة التانية'
+    })
+  );
+});
+
+test('المعلم بيصحح المحاولة الجديدة', async () => {
+  const lesson = 'll-graded-3';
+  const first = `${STUDENT.uid}_${lesson}`;
+  await assertSucceeds(setDoc(doc(as(STUDENT), 'submissions', first), exam(STUDENT.uid, STUDENT.email, lesson)));
+  await assertSucceeds(
+    updateDoc(doc(as(TEACHER), 'submissions', first), {
+      feedback: 'راجع', essayScore: 6, gradedAt: 6, gradedBy: TEACHER.email
+    })
+  );
+  const second = `${STUDENT.uid}_${lesson}_a2`;
+  await assertSucceeds(
+    setDoc(doc(as(STUDENT), 'submissions', second), {
+      ...exam(STUDENT.uid, STUDENT.email, lesson), essay: 'نص المحاولة التانية'
+    })
+  );
+  await assertSucceeds(
+    updateDoc(doc(as(TEACHER), 'submissions', second), {
+      feedback: 'أحسن', essayScore: 9, gradedAt: 8, gradedBy: TEACHER.email
+    })
+  );
+});
+
 test('التسليم بيتقرا لصاحبه وللمعلم بس', async () => {
   await assertSucceeds(getDoc(doc(as(STUDENT), 'submissions', DOC)));
   await assertSucceeds(getDoc(doc(as(TEACHER), 'submissions', DOC)));

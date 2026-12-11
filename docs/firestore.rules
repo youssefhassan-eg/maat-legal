@@ -53,6 +53,11 @@ service cloud.firestore {
       allow update: if
         (active() && !isTeacher() && resource.data.userId == request.auth.uid
           && request.resource.data.userId == request.auth.uid
+          // المحاولة اللي المعلم صححها مقفولة على الطالب: نصها اللي قرأه المعلم مابيتغيّرش، والتسليم
+          // بعدها بيروح محاولة جديدة بمستند جديد.
+          // The attempt the teacher graded is closed to the student: the text the teacher read never
+          // changes, and a later submission goes to a new attempt in a new document.
+          && !resource.data.keys().hasAny(['gradedAt'])
           && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['feedback', 'essayScore', 'gradedAt', 'gradedBy']))
         || (isTeacher()
           && request.resource.data.diff(resource.data).affectedKeys()
