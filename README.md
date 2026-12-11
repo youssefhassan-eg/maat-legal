@@ -114,6 +114,12 @@ The content is taken from the published texts of the laws themselves; [CONTENT_S
 - **Court of Cassation rulings** come from the Memory and Knowledge for Studies centre, <https://mksegypt.org>, with thanks for their welcome and their help with the texts.
 - **The eleven constitutional rulings in the app** come from the official Supreme Constitutional Court site, <https://www.sccourt.gov.eg>, and each ruling carries its own link to its page.
 
+The three Arabic font families in `app/src/main/res/font/` are under the SIL Open Font License 1.1, and each licence text is in [`licenses/`](licenses):
+
+- **Tajawal** is the default family (Boutros International), <https://github.com/google/fonts/tree/main/ofl/tajawal>.
+- **Amiri** is the "Amiri" option in settings (the Amiri Project Authors), <https://github.com/google/fonts/tree/main/ofl/amiri>.
+- **Noto Naskh Arabic** is the "Naskh" option in settings (the Noto Project Authors), <https://github.com/notofonts/NotoNaskhArabic>.
+
 The code is under Apache-2.0: see [LICENSE](LICENSE) and [NOTICE](NOTICE). The name "Maat" and the feather logo belong to the project owner and are not covered by the licence.
 
 ## Corrections and a star
