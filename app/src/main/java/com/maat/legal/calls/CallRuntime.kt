@@ -284,7 +284,12 @@ class CallRuntime private constructor(
         // فضل واحد بس في المكالمة: هو اللي بيقفلها على الباقيين، عشان مايفضلش حد في مكالمة مالهاش تاني.
         // Only one is left in the call: they end it for the others, so nobody is left in a call with
         // no one else in it.
-        if (doc.status == CallDoc.ACCEPTED && uid.isNotBlank() && nobodyElseInside(doc) && !endedAlone) {
+        // الشرط مقسوم على سطرين عشان Detekt: نفس المعنى بالحرف، أربع شروط في if واحدة كانت بتعدّي
+        // حد التعقيد. القسمة مابتغيّرش السلوك.
+        // The condition is split in two for Detekt: same meaning word for word, four conditions in one
+        // if went over the complexity limit. The split changes nothing about behaviour.
+        val lastOneInside = doc.status == CallDoc.ACCEPTED && uid.isNotBlank() && nobodyElseInside(doc)
+        if (lastOneInside && !endedAlone) {
             // آخر واحد في المكالمة: القفل بيتبعت مرة واحدة، ولو مابوصلش بيتعاد ويتحفظ معلّم إن قفله
             // ناقص، زي أي قفل تاني في المكالمة. النداء الفاضي قبل كده كان بيضيّع الفشل، والمستند
             // يفضل مفتوح من غير حد جواه ويحجز صاحبه ساعتين.
