@@ -484,6 +484,10 @@
     <string name="rec_denoise_btn">تنقية الصوت: %1$s</string>
     <string name="rec_denoise_undo">استرجاع الصوت الأصلي: %1$s</string>
     <string name="rec_denoise_undone">تم استرجاع الصوت الأصلي، وحُ ذفت النسخة المنقّاة.</string>
+    <string name="rec_model_downloading">بنزّل نموذج تنقية الصوت على الجهاز: %1$s٪.</string>
+    <string name="rec_model_ready">نموذج تنقية الصوت جاهز، والتنقية بقت شغالة على الجهاز.</string>
+    <string name="rec_model_failed">تعذر تنزيل نموذج تنقية الصوت. التسجيل شغال عادي، والتنقية هتتحاول تاني لما تفتح الشاشة.</string>
+    <string name="rec_model_needed">تنقية الصوت محتاجة النموذج، وبينزّله دلوقتي.</string>
     <string name="rec_published">%1$s — منشور بالفعل. الإجراء متاح تاني لو اتحذف من المنشورات.</string>
     <string name="pub_already">التسجيل ده اتنشر قبل كده. مش هينشر تاني إلا لو اتشال من قسم المنشورات.</string>
     <string name="rec_channel_name">التسجيل شغال</string>

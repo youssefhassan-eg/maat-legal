@@ -71,6 +71,14 @@ class RecorderUiState(
     /** سطر الحالة اللي بيتقري لوحده لما يتغير. / The state line, announced when it changes. */
     var status by mutableStateOf("")
 
+    /**
+     * سطر نموذج تنقية الصوت لوحده، ومابيكتبش في [status]: حالة التسجيل وسطر إذن الميكروفون بيفضلوا
+     * ظاهرين مهما حصل في التنزيل.
+     * The denoise model line stands on its own and never writes to [status]: the recording state and
+     * the microphone permission instruction stay visible whatever the download does.
+     */
+    var modelLine by mutableStateOf("")
+
     /** الوقت المكتوب بالكلام، وساعة العداد اللي جنب المقياس. / The spoken time, and the counter by the meter.*/
     var timeLine by mutableStateOf("")
     var counter by mutableStateOf("")
@@ -131,6 +139,19 @@ fun RecorderScreen(state: RecorderUiState, actions: RecorderActions) {
                 .semantics { liveRegion = LiveRegionMode.Polite }
                 .testTag("rec_status")
         )
+        if (state.modelLine.isNotBlank()) {
+            Text(
+                text = state.modelLine,
+                color = LocalMaatColors.current.textSecondary,
+                fontSize = 15.sp,
+                lineHeight = 22.sp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 4.dp)
+                    .semantics { liveRegion = LiveRegionMode.Polite }
+                    .testTag("rec_model")
+            )
+        }
         if (state.denoiseVisible) {
             Box(
                 Modifier
