@@ -877,9 +877,13 @@ class CallScreenTest {
     @Test
     fun aLateConnectedOrWeakLineIsNotSaidAfterTheCallIsOver() {
         val a = answered()
-        engine.listener!!.onFailed("ice_failed")
+        // المكالمة خلصت بقفل من الطرف التاني: فشل الصوت بقى مش نهاية للمكالمة، فالتست بيمشي من
+        // الحالة اللي فعلاً بتقفل الشاشة.
+        // The call is over through the other side's close: an audio failure no longer ends the call,
+        // so the test goes through the state that really finishes the screen.
+        a.onCallEnded()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        assertEquals(CallState.FAILED, a.uiState.state)
+        assertEquals(CallState.ENDED, a.uiState.state)
         val status = a.uiState.status
         val note = a.uiState.note
 
