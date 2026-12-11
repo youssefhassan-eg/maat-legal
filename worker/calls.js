@@ -45,8 +45,29 @@ const MEMBER_RINGING = "ringing";
 const MEMBER_JOINED = "joined";
 const MEMBER_LEFT = "left";
 
-/** حد المكالمات في الساعة للشخص الواحد لو المتغير مش متظبط. / Per-person hourly limit by default. */
-const DEFAULT_CALL_LIMIT = 30;
+/**
+ * حد مسارات المكالمات في الساعة للشخص الواحد لو المتغير مش متظبط. المكالمة الناجحة بتكلّف واحدة،
+ * والفاشلة (٤٠٣ أو ٤٠٩ أو أي خطأ) مابتكلّفش خالص. ١٢٠ = مكالمتين في الدقيقة على طول الساعة، سقف
+ * بيمنع عميل بيلف من إنه يضرب Firestore وFCM من غير ما يضايق طالب بيجرّب.
+ *
+ * The per-person hourly limit for the call routes when the variable is not set. A successful call
+ * costs one; a failed one (403, 409, any error) costs nothing. 120 is two a minute for a whole hour:
+ * a ceiling that keeps a looping client off Firestore and FCM without getting in a tester's way.
+ */
+const DEFAULT_CALL_LIMIT = 120;
+
+/**
+ * حد /turn في الساعة لو المتغير مش متظبط: عدّاد لوحده، لأن تجديد التوكن في نص المكالمة مش مكالمة
+ * جديدة. ٢٤٠ = أربعة في الدقيقة، أكتر من أي تجديد حقيقي وأقل من أي لفة.
+ *
+ * The hourly /turn limit when the variable is not set: its own counter, because refreshing the token
+ * mid-call is not a new call. 240 is four a minute, more than any real refresh and less than a loop.
+ */
+const DEFAULT_TURN_LIMIT = 240;
+
+/** بادئة مفتاح العدّاد: المكالمات و/turn، كل واحد بمفتاحه. / Counter key prefixes: calls and /turn, each its own. */
+const CALL_QUOTA = "call";
+const TURN_QUOTA = "turn";
 
 /** أقصى طول لمعرّف المستخدم اللي بنقبله. / The longest user id we accept. */
 const MAX_UID = 128;
@@ -56,15 +77,54 @@ function pairId(a, b) {
   return [a, b].sort().join("_");
 }
 
-/** حد المكالمات في الساعة، على نفس الـKV بتاع المساعد بمفتاح مختلف. / Hourly limit, same KV, own key. */
-async function callQuota(env, uid) {
-  const limit = parseInt(env.CALL_HOURLY_LIMIT || "", 10) || DEFAULT_CALL_LIMIT;
-  const window = Math.floor(Date.now() / 3600000);
-  const key = `call:${uid}:${window}`;
-  const current = parseInt((await env.RATE.get(key)) || "0", 10) || 0;
-  if (current >= limit) return false;
-  await env.RATE.put(key, String(current + 1), { expirationTtl: 7200 });
-  return true;
+/** حد المكالمات في الساعة من البيئة، وإلا الافتراضي. / The call limit from the env, else the default. */
+function callLimit(env) {
+  return parseInt(env.CALL_HOURLY_LIMIT || "", 10) || DEFAULT_CALL_LIMIT;
+}
+
+/** حد /turn في الساعة من البيئة، وإلا الافتراضي. / The /turn limit from the env, else the default. */
+function turnLimit(env) {
+  return parseInt(env.TURN_HOURLY_LIMIT || "", 10) || DEFAULT_TURN_LIMIT;
+}
+
+/**
+ * مفتاح العدّاد: البادئة، والشخص، والساعة. المكالمات و/turn ليهم مفتاحين مختلفين، فحد واحد مايأثرش
+ * على التاني. / The counter key: prefix, person, hour. Calls and /turn have separate keys, so one
+ * limit never eats into the other.
+ */
+function quotaKey(prefix, uid) {
+  return `${prefix}:${uid}:${Math.floor(Date.now() / 3600000)}`;
+}
+
+/**
+ * فاضي مكان في العدّاد؟ بيتقرا قبل الشغل، ومابيكتبش حاجة. عطل في الـKV مابيمنعش المكالمة: بنسمح.
+ * Room left in the counter? Read before the work, writes nothing. A KV fault never blocks a call.
+ */
+async function quotaLeft(env, prefix, uid, limit) {
+  try {
+    const current = parseInt((await env.RATE.get(quotaKey(prefix, uid))) || "0", 10) || 0;
+    return current < limit;
+  } catch (error) {
+    console.log(`quota: read failed for ${prefix}`);
+    return true;
+  }
+}
+
+/**
+ * بيسجّل العملية الناجحة على العدّاد. بيتنادى بعد ما العملية تنجح فعلًا، فاللي بيرجع ٤٠٣ أو ٤٠٩
+ * مابيتحسبش. عطل في الكتابة مابيوقعش العملية اللي نجحت خلاص.
+ *
+ * Records a successful operation on the counter. Called after the operation really succeeds, so a
+ * reply of 403 or 409 is never charged. A write fault never undoes an operation that already worked.
+ */
+async function chargeQuota(env, prefix, uid) {
+  try {
+    const key = quotaKey(prefix, uid);
+    const current = parseInt((await env.RATE.get(key)) || "0", 10) || 0;
+    await env.RATE.put(key, String(current + 1), { expirationTtl: 7200 });
+  } catch (error) {
+    console.log(`quota: charge failed for ${prefix}`);
+  }
 }
 
 /** حساب من `users/{uid}`: الاسم والإيميل والحالة. / An account from `users/{uid}`. */
@@ -270,7 +330,7 @@ export async function handleCallStart(request, env, claims) {
   const calleeUid = idFrom(body, "calleeUid");
   if (!calleeUid || calleeUid === callerUid) return fail("bad_request", 400);
   if (!callsConfigured(env)) return fail("not_configured", 500);
-  if (!(await callQuota(env, callerUid))) return fail("rate_limited", 429);
+  if (!(await quotaLeft(env, CALL_QUOTA, callerUid, callLimit(env)))) return fail("rate_limited", 429);
 
   const caller = await account(env, callerUid);
   if (!caller) return fail("forbidden", 403);
@@ -349,6 +409,7 @@ export async function handleCallStart(request, env, claims) {
     return fail("callee_unreachable", 404);
   }
 
+  await chargeQuota(env, CALL_QUOTA, callerUid);
   return json({ callId, calleeName: callee.name || callee.email, turn });
 }
 
@@ -386,8 +447,13 @@ export async function handleCallAnswer(request, env, claims) {
 }
 
 /**
- * POST /turn — {callId} → {turn}. توكن جديد في نص المكالمة، والطرفين بس.
- * الأخطاء: 403 مش طرف في مكالمة شغالة، 429 كتير.
+ * POST /turn — {callId} → {turn}. توكن جديد في نص المكالمة، والطرفين بس. عدّاده لوحده (TURN_QUOTA)،
+ * فمكالمة وصلت لحد المكالمات مابتقفلش التجديد، وتجديد كتير مابياكلش من حد المكالمات.
+ * الأخطاء: 403 مش طرف في مكالمة شغالة، 429 turn_rate_limited.
+ *
+ * POST /turn — {callId} → {turn}. A fresh token mid-call, for the parties only. Its own counter
+ * (TURN_QUOTA), so a person at the call limit can still refresh, and a refresh loop never eats the
+ * call allowance. Errors: 403 not part of a live call, 429 turn_rate_limited.
  */
 export async function handleTurn(request, env, claims) {
   const uid = claims.sub;
@@ -403,9 +469,11 @@ export async function handleTurn(request, env, claims) {
   const partOfCall = Boolean(fields)
     && (participantsOf(fields).includes(uid) || fields.callerUid === uid || fields.calleeUid === uid);
   if (!partOfCall || !ACTIVE.includes(fields.status)) return fail("forbidden", 403);
-  if (!(await callQuota(env, uid))) return fail("rate_limited", 429);
+  if (!(await quotaLeft(env, TURN_QUOTA, uid, turnLimit(env)))) return fail("turn_rate_limited", 429);
 
-  return json({ turn: await turnCredentials(env, CALL_TURN_TTL, { clientIp: clientIp(request), room: callId }) });
+  const turn = await turnCredentials(env, CALL_TURN_TTL, { clientIp: clientIp(request), room: callId });
+  await chargeQuota(env, TURN_QUOTA, uid);
+  return json({ turn });
 }
 
 /**
@@ -433,7 +501,7 @@ export async function handleCallJoin(request, env, claims) {
   const fields = call.fields || {};
   if (!participantsOf(fields).includes(uid)) return fail("forbidden", 403);
   if (!ACTIVE.includes(fields.status)) return fail("call_not_active", 409);
-  if (!(await callQuota(env, uid))) return fail("rate_limited", 429);
+  if (!(await quotaLeft(env, CALL_QUOTA, uid, callLimit(env)))) return fail("rate_limited", 429);
 
   const person = await account(env, uid);
   if (!person) return fail("forbidden", 403);
@@ -450,6 +518,7 @@ export async function handleCallJoin(request, env, claims) {
     patch.answeredAt = ts(now);
   }
   await firestorePatch(env, `calls/${callId}`, patch);
+  await chargeQuota(env, CALL_QUOTA, uid);
   return json({ turn });
 }
 
@@ -471,7 +540,7 @@ export async function handleCallAdd(request, env, claims) {
   const calleeUid = idFrom(body, "uid");
   if (!callId || !calleeUid || calleeUid === adder) return fail("bad_request", 400);
   if (!callsConfigured(env)) return fail("not_configured", 500);
-  if (!(await callQuota(env, adder))) return fail("rate_limited", 429);
+  if (!(await quotaLeft(env, CALL_QUOTA, adder, callLimit(env)))) return fail("rate_limited", 429);
 
   const call = await firestoreGet(env, `calls/${callId}`);
   if (!call) return fail("call_not_found", 404);
@@ -557,6 +626,7 @@ export async function handleCallAdd(request, env, claims) {
     return fail("callee_unreachable", 404);
   }
 
+  await chargeQuota(env, CALL_QUOTA, adder);
   return json({
     callId,
     calleeName: person.name || person.email,
