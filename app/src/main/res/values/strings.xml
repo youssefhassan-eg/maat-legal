@@ -359,6 +359,8 @@
     <string name="teacher_empty">لا توجد تسليمات بعد.</string>
     <string name="teacher_load_failed">تعذر تحميل التسليمات</string>
     <string name="teacher_row_desc">الطالب %1$s، الدرس %2$s، الاختبار %3$s، المقال %4$s</string>
+    <string name="teacher_row_attempts">المحاولات: %1$s</string>
+    <string name="teacher_row_previous_attempt">محاولة سابقة: %1$s</string>
     <string name="teacher_row_desc_exam">%1$s من %2$s</string>
     <string name="teacher_exam_none_short">لا توجد نتيجة</string>
     <string name="teacher_essay_graded">مُصحّح بدرجة %1$s</string>

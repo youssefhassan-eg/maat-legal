@@ -514,6 +514,32 @@ com.maat.legal.ui.Row("الدرس ٦١: حياة الدعوى\nقريبًا، غ
         assertEquals("أحسنت", seen?.feedback)
     }
 
+    @Test fun theAttemptsOfOneStudentAndLessonBecomeOneRow() {
+        val first = SubmissionRow(
+            docId = "u1_L", userId = "u1", lessonId = "L", email = "a@x",
+            essay = "المحاولة الأولى", note = "جيد", answers = emptyList(), essayScore = 6, gradedAtMillis = 5
+        )
+        val second = SubmissionRow(
+            docId = "u1_L_a2", userId = "u1", lessonId = "L", email = "a@x",
+            essay = "المحاولة التانية", note = null, answers = emptyList(), essayScore = null
+        )
+        val other = SubmissionRow(
+            docId = "u2_L", userId = "u2", lessonId = "L", email = "b@x",
+            essay = "طالب تاني", note = null, answers = emptyList(), essayScore = null
+        )
+
+        val groups = groupSubmissions(listOf(second, first, other))
+
+        assertEquals("صف لكل طالب ودرس", 2, groups.size)
+        val mine = groups.first { it.userId == "u1" }
+        assertEquals("محاولتين تحت نفس الصف", 2, mine.attempts)
+        assertEquals("الأحدث معروفة", "u1_L_a2", mine.latest.docId)
+        assertEquals("والدرجة من المحاولة اللي اتصححت", "u1_L", mine.graded?.docId)
+        assertEquals("واللي بيتفتح للتصحيح هي اللي لسه ماتصححتش", "u1_L_a2", mine.target.docId)
+        // كلهن متصححين: الصف بيفتح الأحدث عشان المعلم يشوف اللي اتصحح.
+        assertEquals("u1_L", groupSubmissions(listOf(first)).single().target.docId)
+    }
+
     // ---------- gate
 
     @Test fun lessonNeedsSignIn() {
