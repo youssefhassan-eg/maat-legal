@@ -3,8 +3,9 @@ package com.maat.legal.lessons
 import android.content.Context
 
 /**
- * Who this account is, as last read from the cloud: the admin (one fixed email), an approved teacher,
- * and whether the admin suspended it. The answers are cached on the device so the screens do not wait for the network.
+ * Who this account is, as last read from the cloud: the admin (whoever holds the role document in
+ * Firestore), an approved teacher, and whether the admin suspended it. The answers are cached on the
+ * device so the screens do not wait for the network.
  * The Firestore rules are what enforce all of it; this cache only decides what the app shows.
  */
 object Accounts {
