@@ -11,7 +11,7 @@ interface ConnectionBackend : BackendBase {
 
     /** علاقاتي: صداقات وطلبات في الاتجاهين. بيرجّع دالة بتوقف الاستماع. */
     fun watchMyConnections(uid: String, onData: (Result<List<Connection>>) -> Unit): () -> Unit {
-        onData(Result.failure(UnsupportedOperationException(NO_BACKEND)))
+        noBackend(onData)
         return { }
     }
 
@@ -26,7 +26,7 @@ interface ConnectionBackend : BackendBase {
 
     /** اللي بيتابعهم المستخدم. / The students the user follows. */
     fun watchFollowing(uid: String, onData: (Result<Set<String>>) -> Unit): () -> Unit {
-        onData(Result.failure(UnsupportedOperationException(NO_BACKEND)))
+        noBackend(onData)
         return { }
     }
 }
