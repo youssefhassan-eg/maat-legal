@@ -1,12 +1,14 @@
 /**
  * اختبارات قواعد دليل المعلمين: المعلم بيكتب كارته بنفسه، والأدمن بيكتب أي كارته، وأي حساب مسجّل
- * بيقرا الدليل. واللي مابيتسمحش: طالب يكتب كارته، معلم يكتب كارت حد تاني، أو حد يحط بريد على الكارت —
- * التلاتة دول كانوا هيخلوا القايمة تقول حاجة مش حقيقية أو تشيل حاجة مطلوبة.
+ * بيقرا الدليل. واللي مابيتسمحش: طالب يكتب كارته، معلم يكتب كارت حد تاني، أو حد يحط بريد حد تاني على
+ * كارته — التلاتة دول كانوا هيخلوا القايمة تقول حاجة مش حقيقية. والبريد نفسه اختياري: النسخ اللي في إيد
+ * الناس بتكتب الكارت من غيره، والنسخ الأقدم كانت بتكتب بريد صاحبه.
  *
  * Teachers' directory rules tests: a teacher writes their own card, the admin writes any card, and any
  * signed-in account reads the directory. What is refused: a student writing a card, a teacher writing
- * somebody else's card, and any card carrying an address — each of those would make the list say
- * something untrue, or carry something nobody asked for.
+ * somebody else's card, and a card carrying somebody else's address — each of those would make the
+ * list say something untrue. The address itself is optional: the builds people run write the card
+ * without one, and older builds wrote the owner's own.
  *
  * التشغيل: firebase emulators:exec --only firestore --project demo-maat 'npm test'
  */
@@ -79,13 +81,26 @@ test('المعلم مايكتبش كارت معلم تاني', async () => {
   await assertFails(setDoc(doc(as(OTHER_TEACHER), 'teacher_directory', TEACHER.uid), card(OTHER_TEACHER)));
 });
 
-test('الكارت مابيشيلش بريد، ولا بريد صاحبه', async () => {
-  // البريد اتشال من الكارت: الطالب بيوصل للمعلم بمعرّف حسابه، فمفيش سبب يبقى بريده مقروء للكل.
-  // The address is gone from the card: a student reaches a teacher by the account id, so there is no
-  // reason for the address to be readable by everyone.
-  await assertFails(setDoc(doc(as(TEACHER), 'teacher_directory', TEACHER.uid), {
+test('البريد اختياري: من غيره بيعدّي، وببريد صاحبه بيعدّي، وببريد حد تاني بيترفض', async () => {
+  // النسخ اللي في إيد الناس (v39 وv40) بتكتب الكارت بالاسم والكلية بس، والنسخ الأقدم كانت بتكتب
+  // بريد صاحب الكارت. القاعدة بتقبل الشكلين، وبترفض بس إن حد يحط بريد مش بتاعه.
+  // The builds people are running (v39 and v40) write the card with the name and the faculty only,
+  // and older builds wrote the owner's own address. The rule accepts both shapes and refuses only
+  // somebody else's address.
+  await assertSucceeds(setDoc(doc(as(TEACHER), 'teacher_directory', TEACHER.uid), card(TEACHER)));
+  await assertSucceeds(setDoc(doc(as(TEACHER), 'teacher_directory', TEACHER.uid), {
     ...card(TEACHER),
     email: TEACHER.email
+  }));
+  await assertFails(setDoc(doc(as(TEACHER), 'teacher_directory', TEACHER.uid), {
+    ...card(TEACHER),
+    email: OTHER_TEACHER.email
+  }));
+  // الأدمن بيكتب كارت أي معلم ببريده هو، زي ما القاعدة المنشورة كانت بتسمح.
+  // The admin writes any teacher's card with that teacher's own address, as the deployed rule allowed.
+  await assertSucceeds(setDoc(doc(as(ADMIN), 'teacher_directory', OTHER_TEACHER.uid), {
+    ...card(OTHER_TEACHER),
+    email: OTHER_TEACHER.email
   }));
 });
 
