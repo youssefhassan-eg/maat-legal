@@ -13,3 +13,6 @@ app/src/main/assets/denoise/*.onnx
 
 # Rules test dependencies are installed per run
 rules-test/node_modules/
+
+# Firestore emulator output, written on every local run
+firestore-debug.log
