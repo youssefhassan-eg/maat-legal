@@ -2,6 +2,7 @@ package com.maat.legal.lessons
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
+import com.google.android.gms.tasks.Task
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 
@@ -21,6 +22,16 @@ class FirebaseSubmissionBackend : SubmissionBackend {
 
     private fun auth(): FirebaseAuth? = try { FirebaseAuth.getInstance() } catch (e:Throwable) { null }
     private fun db(): FirebaseFirestore? = try { FirebaseFirestore.getInstance() } catch (e:Throwable) { null }
+
+    /**
+     * سبب فشل قراءة الـchunks، أو null لو القراءة نجحت. القراءة اللي فشلت مش معناها إن مفيش chunks،
+     * فحذف المحاضرة بعدها بيسيب الـchunks معلقة ويقول للمستخدم إن المسح نجح.
+     *
+     * Why a chunk read failed, or null when it succeeded. A failed read does not mean there are no
+     * chunks, so deleting the lecture after it leaves the chunks behind and still reports success.
+     */
+    internal fun chunkReadFailure(t: Task<*>): Throwable? =
+        if (t.isSuccessful) null else (t.exception ?: IllegalStateException("failed"))
 
     override fun currentUser(): SignedInUser? = try {
         val u = auth()?.currentUser
@@ -1450,19 +1461,62 @@ d.collection("users").document(user.uid).collection("settings").document(SETTING
         try {
             val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
             val ref = d.collection(Lecture.COLLECTION).document(id)
-            ref.collection(Lecture.CHUNKS).get().addOnCompleteListener { t ->
-                val docs = t.result?.documents.orEmpty()
-                if (docs.isEmpty()) {
-                    ref.delete().addOnCompleteListener { del -> done(if (del.isSuccessful) Result.success(Unit) else fail(del)) }
-                    return@addOnCompleteListener
-                }
-                val batch = d.batch()
-                docs.forEach { batch.delete(it.reference) }
-                batch.commit().addOnCompleteListener { c ->
-                    if (!c.isSuccessful) return@addOnCompleteListener done(Result.failure(c.exception ?: IllegalStateException("failed")))
-                    ref.delete().addOnCompleteListener { del -> done(if (del.isSuccessful) Result.success(Unit) else fail(del)) }
-                }
-            }
+            val chunks = ref.collection(Lecture.CHUNKS)
+            deleteLectureFlow(
+                readChunks = { back ->
+                    chunks.get().addOnCompleteListener { t ->
+                        // قراءة الـchunks اللي فشلت مش معناها إن مفيش chunks: لو كملنا هنا بنمسح
+                        // المحاضرة ونسيب الـchunks معلقة، وبنقول للمستخدم إن المسح نجح.
+                        // A failed read of the chunks does not mean there are none: carrying on here
+                        // would delete the lecture, leave its chunks behind, and still report success.
+                        chunkReadFailure(t)?.let { return@addOnCompleteListener back(Result.failure(it)) }
+                        back(Result.success(t.result?.documents.orEmpty().map { it.id }))
+                    }
+                },
+                deleteChunks = { ids, back ->
+                    if (ids.isEmpty()) {
+                        back(Result.success(Unit))
+                    } else {
+                        val batch = d.batch()
+                        ids.forEach { batch.delete(chunks.document(it)) }
+                        batch.commit().addOnCompleteListener { c -> back(if (c.isSuccessful) Result.success(Unit) else fail(c)) }
+                    }
+                },
+                deleteDoc = { back ->
+                    ref.delete().addOnCompleteListener { del -> back(if (del.isSuccessful) Result.success(Unit) else fail(del)) }
+                },
+                done = done
+            )
         } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    /**
+     * ترتيب الحذف: اقرا الـchunks، وبعدين امسحهم، وبعدين امسح مستند المحاضرة. القراءة اللي فشلت أو
+     * مسح الـchunks اللي فشل بيوقفوا الطريق قبل مسح المستند، عشان مايفضلش حاجة معلقة في فايرستور
+     * والمستخدم بيسمع إن المسح نجح.
+     *
+     * The order of a delete: read the chunks, delete them, then delete the lecture document. A failed
+     * read or a failed chunk delete stops the way before the document goes, so nothing is left behind
+     * in Firestore while the user is told the delete worked.
+     *
+     * It sits outside the Firestore calls so the order itself can be tested without an emulator.
+     */
+    internal fun deleteLectureFlow(
+        readChunks: ((Result<List<String>>) -> Unit) -> Unit,
+        deleteChunks: (List<String>, (Result<Unit>) -> Unit) -> Unit,
+        deleteDoc: ((Result<Unit>) -> Unit) -> Unit,
+        done: (Result<Unit>) -> Unit
+    ) {
+        readChunks { read ->
+            if (read.isFailure) {
+                return@readChunks done(Result.failure(read.exceptionOrNull() ?: IllegalStateException("failed")))
+            }
+            deleteChunks(read.getOrNull().orEmpty()) { chunks ->
+                if (chunks.isFailure) {
+                    return@deleteChunks done(Result.failure(chunks.exceptionOrNull() ?: IllegalStateException("failed")))
+                }
+                deleteDoc { done(it) }
+            }
+        }
     }
 }
