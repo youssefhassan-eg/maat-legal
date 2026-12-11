@@ -616,20 +616,20 @@ assertFalse(t.contains("الإجابة الصحيحة")); assertFalse(t.contains
         )
         fun dash(i: Int) = row.getChildAt(i * 2)
         fun colour(v: android.view.View) = (v.background as android.graphics.drawable.ColorDrawable).color
-        // ولا شرطة ممتلئة قبل أي إجابة.
-        // No dash is filled before any answer.
-        for (i in 0 until n) assertEquals(0xFFEFE6CB.toInt(), colour(dash(i)))
+        // ولا شرطة ممتلئة قبل أي إجابة، وكلها بلون الشرطة الفاضية.
+        // No dash is filled before any answer, and every dash carries the empty colour.
+        for (i in 0 until n) assertEquals(a.dashEmptyColor, colour(dash(i)))
         // بعد أول إجابة الشرطة الأولى بس هي اللي بتمتلي، والوصف بيتغير معاها.
         // After the first answer only the first dash fills, and the description changes with it.
         a.v<View>("exam_o_0_0").performClick()
-        assertEquals(0xFFB08A2E.toInt(), colour(dash(0)))
-        for (i in 1 until n) assertEquals(0xFFEFE6CB.toInt(), colour(dash(i)))
+        assertEquals(a.dashFilledColor, colour(dash(0)))
+        for (i in 1 until n) assertEquals(a.dashEmptyColor, colour(dash(i)))
         assertTrue(row.contentDescription.toString().contains("السؤال ١ من"))
         // وبعد إجابة تانية الشرطة التانية، بالترتيب.
         // After a second answer the second dash fills, in order.
         a.v<View>("exam_o_1_0").performClick()
-        assertEquals(0xFFB08A2E.toInt(), colour(dash(1)))
-        for (i in 2 until n) assertEquals(0xFFEFE6CB.toInt(), colour(dash(i)))
+        assertEquals(a.dashFilledColor, colour(dash(1)))
+        for (i in 2 until n) assertEquals(a.dashEmptyColor, colour(dash(i)))
     }
 
     @Test fun cannotFinishUntilEveryQuestionIsAnswered() {

@@ -43,7 +43,7 @@
     <!-- The menu: the app's sections, then the account and settings screens. -->
     <LinearLayout
         android:id="@+id/drawerPanel"
-        android:layout_width="300dp"
+        android:layout_width="@dimen/drawer_width"
         android:layout_height="match_parent"
         android:layout_gravity="right"
         android:background="?attr/maatBg"
@@ -117,6 +117,7 @@
         </LinearLayout>
 
         <ScrollView
+            android:id="@+id/drawerScroll"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
