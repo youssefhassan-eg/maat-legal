@@ -460,6 +460,10 @@
     <string name="rec_denoise_btn">Clean the sound: %1$s</string>
     <string name="rec_denoise_undo">Restore the original sound: %1$s</string>
     <string name="rec_denoise_undone">The original sound is back and the cleaned copy was deleted.</string>
+    <string name="rec_model_downloading">Downloading the denoise model to the device: %1$s%%.</string>
+    <string name="rec_model_ready">The denoise model is ready, and cleaning now runs on the device.</string>
+    <string name="rec_model_failed">The denoise model could not be downloaded. Recording still works, and cleaning will be tried again when the screen opens.</string>
+    <string name="rec_model_needed">Cleaning needs the model, and it is being downloaded now.</string>
     <string name="rec_published">%1$s — already published. The action is available again if it is removed from the published list.</string>
     <string name="pub_already">This recording was published before. It will not publish again unless it is removed from the published section.</string>
     <string name="rec_channel_name">Recording running</string>
