@@ -135,35 +135,14 @@ object AppCheckSetup {
     }
 
     /**
-     * المساعد مقفول في البناء ده؟ بيحصل لما App Check متوقف في نسخة الإصدار: مفيش توكن، فالسيرفر
-     * هيرفض كل طلب، والشاشة بتقول الكلام ده قبل ما تبعت أي حاجة.
-     */
-    fun assistantBlocked(): Boolean = status == Status.RELEASE_OFF
-
-    /**
-     * سطر «سجل الأخطاء» لما الشاشة تمنع الطلب بنفسها: بيقول إن الطلب ماتبعتش أصلاً وإن السبب إن
-     * App Check متوقف في الإصدار — مختلف عن سطر «الطلب اترفض» اللي بيتكتب لما السيرفر يرد.
-     *
-     * The "سجل الأخطاء" line for when the screen blocks the request itself: it says the request was
-     * never sent and that App Check is off in the release — different from the "request refused" line
-     * written when the server answers.
-     */
-    fun noteAssistantOff(context: android.content.Context) {
-        com.maat.legal.util.ErrorLog.note(
-            context, "appcheck",
-            "المساعد مقفول في النسخة دي: App Check متوقف في نسخة الإصدار (مفيش توكن)، والطلب ماتبعتش. " +
-                "القوانين والبحث والمذكرات شغالين."
-        )
-    }
-
-    /**
      * سطر الرفض حسب الحالة: «متوقف في الإصدار» و«مفيش توكن في البناء» و«توكن مش مسجّل» تلاتة
      * مختلفين، عشان اللي بيقرا السجل يعرف المشكلة من غير تخمين.
      */
     internal fun rejectionLine(s: Status, shown: String): String = when (s) {
         Status.RELEASE_OFF ->
-            "الطلب اترفض وApp Check متوقف في نسخة الإصدار: مفيش توكن في البناء، فالمساعد مش شغال " +
-                "في النسخة دي. القوانين والبحث والمذكرات شغالين."
+            "الطلب اترفض وApp Check متوقف في نسخة الإصدار: مفيش توكن في البناء، فطلبات فايربيس " +
+                "هتترفض. مساعد التطبيق بيمر على Cloudflare Worker مش على فايربيس فشغال عادي، " +
+                "والقوانين والبحث والمذكرات شغالين."
         Status.NO_TOKEN ->
             "مفيش توكن App Check في البناء، فكل طلب للسحابة هيترفض. " +
                 "ابعت البناء بـ-PMAAT_APP_CHECK_DEBUG_TOKEN=<token>."
