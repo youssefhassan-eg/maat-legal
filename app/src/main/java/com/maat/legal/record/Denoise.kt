@@ -68,10 +68,20 @@ class DenoisePass(private val context: Context) {
                     finish(null)
                     return@Thread
                 }
+                // النموذج بيتنزّل عند الطلب (DenoiseModel)، فلو مش موجود التنقية بتقول إنها فشلت
+                // والتسجيل الأصل بيفضل زي ما هو.
+                // The model is downloaded on demand (DenoiseModel), so when it is missing the pass
+                // reports a failure and the raw recording stays exactly as it was.
+                val modelFile = DenoiseModel.file(context)
+                if (!DenoiseModel.isReady(context)) {
+                    lastError = "MODEL_MISSING"
+                    finish(null)
+                    return@Thread
+                }
                 val config = OnlineSpeechDenoiserConfig(
                     model = OfflineSpeechDenoiserModelConfig(
                         dpdfnet = OfflineSpeechDenoiserDpdfNetModelConfig(
-                            model = MODEL_ASSET,
+                            model = modelFile.absolutePath,
                             attenuationLimitDb = attenuationLimitDb
                         ),
                         numThreads = 2,
@@ -79,7 +89,9 @@ class DenoisePass(private val context: Context) {
                         provider = "cpu"
                     )
                 )
-                val d = OnlineSpeechDenoiser(context.assets, config)
+                // assetManager = null: sherpa بيقرا النموذج من المسار اللي في الكونفيج بدل الأصول.
+                // assetManager = null: sherpa reads the model from the path in the config, not assets.
+                val d = OnlineSpeechDenoiser(null, config)
                 denoiser = d
                 val frame = if (d.frameShiftInSamples > 0) d.frameShiftInSamples else 512
                 val source = AudioCodec.openPcm(pcm.file)
@@ -155,9 +167,6 @@ class DenoisePass(private val context: Context) {
     companion object {
         /** No sign of life for this long means stuck. One model step on a slow phone is far shorter. */
         const val STUCK_NS = 60_000_000_000L
-
-        /** The model ships inside the app, under assets. */
-        const val MODEL_ASSET = "denoise/dpdfnet2_48khz_hr.onnx"
 
         /**
          * How much of the removed noise is allowed back in. 0 is the model's own choice; 12 dB keeps
