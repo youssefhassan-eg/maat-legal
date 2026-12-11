@@ -141,7 +141,7 @@ jobs:
           fi
           ./gradlew lintDebug --stacktrace
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
         with:
           name: lint-baseline
@@ -385,7 +385,7 @@ jobs:
       # The signed build is uploaded as an artifact too, so it can be reviewed before publishing.
       # Publishing itself stays tied to the tag only: a manual run builds, signs and uploads, and
       # never creates a release.
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always() && (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch')
         with:
           name: maat-signed-apk
@@ -427,7 +427,7 @@ jobs:
         run: |
           find app/build/outputs -name '*.apk' -o -name '*.aab' | xargs -r sha256sum | tee checksums.txt
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
         with:
           name: maat-build
@@ -437,7 +437,7 @@ jobs:
             checksums.txt
           if-no-files-found: warn
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
         with:
           name: unit-test-report
@@ -446,7 +446,7 @@ jobs:
 
       # صور الشاشات اللي اختبار الرسم بيكتبها في /tmp، عشان الشكل يتراجع بالعين بعد كل بناء.
       # The screens the render test writes to /tmp, so the look can be reviewed by eye after each build.
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
         with:
           name: theme-screenshots
