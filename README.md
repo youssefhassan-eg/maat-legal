@@ -59,7 +59,7 @@ The course section is what returns to the network. Lessons, exams, submissions, 
 - The result of a save, a copy or a failure is announced when it happens, instead of being left to guesswork.
 - No screen depends on an image to be understood.
 
-Accessibility here is not a claim in a document. The build runs 683 tests across 97 test files on every push, and most of them drive a real screen: a screen that loses its spoken description, or a button that becomes unreachable, fails the build before it reaches anyone.
+Accessibility here is not a claim in a document. The build runs 726 tests across 97 test files on every push, and most of them drive a real screen: a screen that loses its spoken description, or a button that becomes unreachable, fails the build before it reaches anyone.
 
 ## Screen sizes
 
@@ -85,7 +85,7 @@ Each file has a `.sha256` next to it. Comparing the two is how you know the down
 
 Every version is built and published from the [Releases](https://github.com/youssefhassan-eg/maat-legal/releases) page: one tag per release, `vNN`, sitting on the commit that built it, with the tag number equal to the app's own `versionCode`. Each release carries the APKs, their checksums, and notes that say what changed in that version and nothing that is not in it.
 
-The published version is v40, and the v40 tag sits on the commit that built it.
+The published version is v41, and the v41 tag sits on the commit that built it.
 
 A build that fails a test, a lint check or an accessibility check is never published.
 
@@ -101,7 +101,7 @@ Requirements: JDK 17, Android SDK 36, and Gradle 8.11.1 or the included `./gradl
 
 The output is `app/build/outputs/apk/debug/app-debug.apk`.
 
-Tests run on GitHub Actions on every push to `main`: 683 tests in 97 files, most of them driving a real screen under Robolectric.
+Tests run on GitHub Actions on every push to `main`: 726 tests in 97 files, most of them driving a real screen under Robolectric.
 
 `app/google-services.json` is not in the repository because it is Firebase client configuration. To build the course section locally, add your own file for the package `com.maat.legal`. The GitHub Actions build reads it from the `GOOGLE_SERVICES_JSON_BASE64` secret; without it the build fails at `assembleDebug`, because the `com.google.gms.google-services` plugin needs the file, so do not disable that secret in the repository.
 
