@@ -1,0 +1,53 @@
+# Changelog
+
+What changed for the person using the app. The same notes are on the [Releases page](https://github.com/youssefhassan-eg/maat-legal/releases), with the APKs and their SHA-256 files.
+
+## v40
+
+- Calls keep going when one side drops: the person still on the call hears who left and gets a control to bring them back.
+- The three call tests that were parked now run in the build instead of being skipped.
+- A failed or weak call line says what actually happened instead of a general message.
+- Lesson text corrections.
+- A universal APK now ships next to the two architecture-specific ones.
+
+## v39
+
+- Students see every approved teacher by name, with the teacher's faculty underneath, and tapping a teacher opens the conversation, with the call button inside it.
+
+## v38
+
+- Calls try the newest device token first, move to the next token when the push service refuses one, and drop a token that comes back unregistered.
+
+## v37
+
+- A call no longer drops after two minutes: the presence writes were being refused, so each side decided the other had left.
+
+## v36
+
+- Group calls for up to three people, each with its own audio path, an entry and exit tone, and a line saying who joined and who left.
+
+## v35
+
+- The account code is fourteen digits followed by the account type in the same text, as written on the screen and as read aloud.
+
+## v34
+
+- Ten review fixes: the rules require a message's sender to match the account's address and stop the address from changing; error reports carry fields, limits, and a server timestamp; the account-code status line is drawn after verification; section headings are marked as headings; lists have stable keys; the heading check no longer passes on the status bar; tests wait for the screen instead of sleeping.
+
+## v33
+
+- The student picker works with TalkBack: the row itself takes the tap, a double tap flips the mark, and each tap says "selected" or "not selected".
+
+## v32
+
+- One entry point for sign-in and account creation, one dialog, clearer sign-in errors with autofill, and a show-password button.
+
+## v31
+
+- One entry point for sign-in and account creation, and the dialog opens once instead of repeating.
+
+## v30
+
+- The app requires an account: after the first sign-in, the laws, search, and notes work without a connection.
+
+Earlier versions are on the Releases page.
