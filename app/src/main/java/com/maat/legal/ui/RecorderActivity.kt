@@ -217,12 +217,12 @@ class RecorderActivity : BaseActivity() {
     }
 
     /**
-     * بينزّل نموذج تنقية الصوت لو مش موجود على الجهاز. السطر بيتقال في شريط الحالة، والتنزيل نفسه
-     * على ثريد [com.maat.legal.update.UpdateDownloader]، فالواجهة مابتستناش.
+     * بينزّل نموذج تنقية الصوت لو مش موجود على الجهاز. سطره بيقف لوحده تحت سطر الحالة ومابيكتبش فيه،
+     * والتنزيل نفسه على ثريد [com.maat.legal.update.UpdateDownloader]، فالواجهة مابتستناش.
      *
-     * Downloads the denoise model when it is not on the device. The line goes to the status bar, and
-     * the download runs on [com.maat.legal.update.UpdateDownloader]'s own thread, so the screen never
-     * waits for it.
+     * Downloads the denoise model when it is not on the device. Its line stands on its own under the
+     * state line and never writes over it, and the download runs on
+     * [com.maat.legal.update.UpdateDownloader]'s own thread, so the screen never waits for it.
      */
     private fun ensureDenoiseModel(onReady: (() -> Unit)? = null) {
         if (DenoiseModel.isReady(this)) { onReady?.invoke(); return }
@@ -236,15 +236,15 @@ class RecorderActivity : BaseActivity() {
                 val step = pct / 25
                 if (step > announced) {
                     announced = step
-                    runOnUiThread { say(getString(R.string.rec_model_downloading, pct.toArabicDigits())) }
+                    runOnUiThread { uiState.modelLine = getString(R.string.rec_model_downloading, pct.toArabicDigits()) }
                 }
             },
             { ok -> runOnUiThread {
                 if (ok) {
-                    say(getString(R.string.rec_model_ready))
+                    uiState.modelLine = getString(R.string.rec_model_ready)
                     onReady?.invoke()
                 } else {
-                    say(getString(R.string.rec_model_failed))
+                    uiState.modelLine = getString(R.string.rec_model_failed)
                 }
             } })
     }
@@ -260,7 +260,7 @@ class RecorderActivity : BaseActivity() {
             // النموذج مش متحمّل: بننزّله الأول، والتنقية بتبدأ لوحدها لما يخلص.
             // The model is not on the device yet: download it first, and the pass starts by itself
             // once it is there.
-            say(getString(R.string.rec_model_needed))
+            uiState.modelLine = getString(R.string.rec_model_needed)
             ensureDenoiseModel { startDenoise(raw) }
             return
         }
