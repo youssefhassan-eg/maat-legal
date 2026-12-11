@@ -1,5 +1,9 @@
 # Maat
 
+[![Android CI](https://github.com/youssefhassan-eg/maat-legal/actions/workflows/android.yml/badge.svg)](https://github.com/youssefhassan-eg/maat-legal/actions/workflows/android.yml)
+[![Firestore rules](https://github.com/youssefhassan-eg/maat-legal/actions/workflows/firestore-rules.yml/badge.svg)](https://github.com/youssefhassan-eg/maat-legal/actions/workflows/firestore-rules.yml)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+
 An Egyptian legal reference for Android, in Arabic, built so that a screen reader can carry the whole app.
 
 One account opens it, once, at first launch. After that the whole reference works with no connection at all: the law, the search, the saved articles, the notes, the memos, the definitions and the precedents.
@@ -24,6 +28,14 @@ The second problem is worse. The tools that do exist assume the reader can see a
 - **A course section.** Lessons, exams, a question bank, assignments and a student file, plus messages, calls and a teacher's tools. This is the part that goes back to the network.
 - **A theme and a text size that follow the reader.** Light or dark, and text from 90% to 150% of the phone's own size without clipping.
 - **Updates inside the app.** Maat reads its own releases, compares the tag with its own build number and installs the update, choosing the file that matches the device's architecture.
+
+## What it looks like
+
+Rendered from the app's own layouts by the test suite, at a 360 dp phone width, not mocked up.
+
+| Home, dark | Home, light | An article |
+| --- | --- | --- |
+| <img src="docs/screenshots/home-dark.png" width="240" alt="Home screen in the dark theme: the greeting, suggested searches, a search field with a microphone at the bottom, and the menu at the top."> | <img src="docs/screenshots/home-light.png" width="240" alt="The same home screen in the light theme."> | <img src="docs/screenshots/article.png" width="240" alt="Article 1 of the Labour Code: the law name and article number as the title, a note that a second version of the text differs, the article text, and a button to add the article to favourites."> |
 
 ## Who it is for
 
