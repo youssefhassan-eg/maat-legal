@@ -42,7 +42,12 @@ object AssistantClient {
      */
     const val SYSTEM = "أنت مساعد دراسي في تطبيق ماعت لكلية الحقوق. جاوب بالعربي المصري المبسط وباختصار، " +
         "ومن غير أي رموز ماركداون (مفيش ### ولا ** ولا شرط ---)، ونقطة في سطر لوحدها. " +
-        "لو السؤال مش في القانون، قول إنك مساعد قانوني بس. الإجابة للاسترشاد الدراسي ومش بديل عن النص الرسمي."
+        "لو السؤال مش في القانون، قول إنك مساعد قانوني بس."
+    // جملة «الإجابة للاسترشاد الدراسي ومش بديل عن النص الرسمي» اتشالت من التعليمة (سميرة، ١١ ديسمبر):
+    // شاشة المساعد بتقول فوق «ممكن يغلط — راجعه في الكتاب»، فالجملة كانت بتتكرر في آخر كل رد.
+    // The "for study guidance, not a substitute for the official text" sentence left the instruction
+    // (Samira, 11 December): the screen already says "it can be wrong, check it in the book", so the
+    // sentence repeated itself at the end of every reply.
 
     /** مهلة الاتصال. / The connect timeout. */
     internal const val CONNECT_TIMEOUT_MS = 10_000

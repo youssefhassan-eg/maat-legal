@@ -879,6 +879,12 @@
     <string name="drawer_record">Lecture recording</string>
     <string name="drawer_favorites">Saved</string>
     <string name="drawer_current_line">%1$s, current</string>
+    <string name="menu_more">Rest of the list</string>
+    <string name="menu_less">Less</string>
+    <string name="menu_more_desc">Rest of the list, %1$s rows</string>
+    <string name="menu_less_desc">Less, close the rest of the list</string>
+    <string name="menu_expanded">The rest of the list is showing</string>
+    <string name="menu_collapsed">The rest of the list is closed</string>
     <string name="drawer_smart">Smart search</string>
     <string name="drawer_records">Recordings</string>
     <string name="drawer_assign">What I have to do</string>
@@ -1031,6 +1037,7 @@
     <string name="qbank_search_hint">Search with a word from the question or its subject</string>
     <string name="qbank_search_hint_female">Search with a word from the question or its subject</string>
     <string name="qbank_empty">No matching question. Try a broader word, or another one.</string>
+    <string name="qbank_search_instead">No question is worded like that in the bank. Search the articles for \"%1$s\".</string>
     <string name="qbank_count">Showing %1$s of %2$s questions</string>
     <string name="qbank_article_missing">That article is not in the copy of the law on this device</string>
     <string name="qbank_explanation_label">In short</string>

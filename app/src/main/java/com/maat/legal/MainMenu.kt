@@ -8,7 +8,11 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.maat.legal.util.AccessibilityHelper
+import com.maat.legal.util.WindowClass
 import com.maat.legal.util.dp
+import com.maat.legal.util.toArabicDigits
+import com.maat.legal.util.windowClass
 
 /**
  * لوحة القائمة الجانبية: بندها، وبنائها، والصف الواحد فيها، وسطر الحساب اللي فوقها.
@@ -21,11 +25,23 @@ private data class MenuRow(
     val icon: Int,
     val tab: Int? = null,
     val muted: Boolean = false,
+    /** بند أساسي بيظهر على طول؛ الباقي بيقعد ورا سطر «باقي القائمة». / Shown at once; the rest sits behind the "more" row. */
+    val primary: Boolean = false,
     val open: (() -> Unit)? = null
 )
 
+/** وسم سطر «باقي القائمة» وأول بند مستخبي، عشان التركيز يرجع لهم بعد كل نقرة. */
+/** The tag of the "more" row and of the first hidden row, so focus can come back to them after a tap. */
+internal const val TAG_MENU_TOGGLE = "menu_toggle"
+internal const val TAG_MENU_FIRST_EXTRA = "menu_first_extra"
+
 internal fun MainActivity.openDrawer() {
+    // كل فتح بيبدأ من أول القائمة: السكرول بيرجع لأوله والقائمة بترجع مختصرة (سميرة، ١١ ديسمبر، البند ٤).
+    // Every open starts at the top: the scroll goes back to the beginning and the list comes back
+    // short (Samira, 11 December, item 4).
+    menuExpanded = false
     buildMenu()
+    binding.drawerScroll.scrollTo(0, 0)
     binding.drawerLayout.openDrawer(binding.drawerPanel, false)
     // The focus lands on the section the person is already in, and TalkBack says it is the current one.
     val active = binding.drawerItems.getChildAt(currentMenuIndex())
@@ -44,6 +60,11 @@ internal fun MainActivity.currentMenuIndex(): Int {
 
 internal fun MainActivity.closeDrawer() {
     if (binding.drawerLayout.isDrawerOpen(binding.drawerPanel)) binding.drawerLayout.closeDrawer(binding.drawerPanel, false)
+    // القائمة بتقفل على أولها: موضع السكرول والتوسيع مايفضلوش من المرة اللي فاتت (سميرة، البند ٤).
+    // The menu closes at its top: neither the scroll position nor the expansion carries over
+    // (Samira, item 4).
+    binding.drawerScroll.scrollTo(0, 0)
+    menuExpanded = false
 }
 
 /**
@@ -58,17 +79,17 @@ internal fun MainActivity.buildMenu() {
     val isTeacher = com.maat.legal.lessons.Accounts.isTeacher(this, user?.email)
     showAccount(user)
     val rows = ArrayList<MenuRow>()
-    rows += MenuRow(getString(R.string.drawer_home), R.drawable.ic_home, tab = MainActivity.HOME)
-    rows += MenuRow(getString(R.string.drawer_sections), R.drawable.ic_grid, tab = 0)
+    rows += MenuRow(getString(R.string.drawer_home), R.drawable.ic_home, tab = MainActivity.HOME, primary = true)
+    rows += MenuRow(getString(R.string.drawer_sections), R.drawable.ic_grid, tab = 0, primary = true)
     // Recording belongs to the teacher account. The screen and the Firestore rules refuse a
     // student as well, so this row is convenience, never the check.
     if (isTeacher) rows += MenuRow(getString(R.string.drawer_record), R.drawable.ic_mic) {
         requireAccount { startActivity(Intent(this, com.maat.legal.ui.RecorderActivity::class.java)) }
     }
-    rows += MenuRow(getString(R.string.drawer_cases), R.drawable.ic_gavel, tab = 2)
-    rows += MenuRow(getString(R.string.drawer_memo), R.drawable.ic_note, tab = 1)
-    rows += MenuRow(getString(R.string.drawer_lessons), R.drawable.ic_lesson, tab = 3)
-    rows += MenuRow(getString(R.string.drawer_defs), R.drawable.ic_book, tab = 5)
+    rows += MenuRow(getString(R.string.drawer_cases), R.drawable.ic_gavel, tab = 2, primary = true)
+    rows += MenuRow(getString(R.string.drawer_memo), R.drawable.ic_note, tab = 1, primary = true)
+    rows += MenuRow(getString(R.string.drawer_lessons), R.drawable.ic_lesson, tab = 3, primary = true)
+    rows += MenuRow(getString(R.string.drawer_defs), R.drawable.ic_book, tab = 5, primary = true)
     // «بحث ذكي» اتشال من القائمة: خانة البحث في الرئيسية هي الباب الوحيد للبحث، وبنك الأسئلة
     // ليه بنده. / "Smart search" is gone from the menu: the home search box is the one way in,
     // and the question bank has a row of its own.
@@ -90,7 +111,7 @@ internal fun MainActivity.buildMenu() {
     rows += MenuRow(getString(R.string.drawer_records), R.drawable.ic_headphones) {
         requireAccount { startActivity(Intent(this, com.maat.legal.ui.LecturesActivity::class.java)) }
     }
-    rows += MenuRow(getString(R.string.drawer_favorites), R.drawable.ic_bookmark, tab = 4)
+    rows += MenuRow(getString(R.string.drawer_favorites), R.drawable.ic_bookmark, tab = 4, primary = true)
     // الرسائل: للطالب «مراسلة المدرس»، وللمعلم صندوق الرسايل اللي جاتله.
     // Messages: "message the teacher" for a student, the inbox that came in for a teacher.
     if (user != null) rows += MenuRow(
@@ -137,9 +158,31 @@ internal fun MainActivity.buildMenu() {
     if (com.maat.legal.lessons.Accounts.isAdmin(this, user?.uid)) rows +=MenuRow(getString(R.string.drawer_admin_panel), R.drawable.ic_check) {
         requireAccount { startActivity(Intent(this, com.maat.legal.ui.AdminActivity::class.java)) }
     }
-    rows.forEach { r ->
+    // البنود الأساسية بتظهر على طول، والباقي بيقعد ورا سطر «باقي القائمة» (سميرة، ١١ ديسمبر،
+    // البند ٣): القائمة بقت طويلة على الموبايل، والمستخدم ما كانش بيلاحظ إن فيه حاجات تحت.
+    // The primary rows show at once and the rest sit behind a "rest of the list" row (Samira,
+    // 11 December, item 3): the menu had grown long on a phone, and people did not notice there
+    // was more below.
+    // على التابلت مفيش سطر «باقي القائمة» خالص: المساحة موجودة وكل البنود بتظهر مرة واحدة. على
+    // الموبايل البنود الأساسية بس، والباقي ورا السطر (سميرة، ١١ ديسمبر، البند ٣).
+    // On a tablet there is no "rest of the list" row at all: the space is there and every row shows
+    // at once. On a phone only the primary rows show, and the rest sit behind the row (Samira,
+    // 11 December, item 3).
+    val wide = windowClass() != WindowClass.COMPACT
+    var toggleAdded = false
+    var firstExtra = true
+    for (r in rows) {
+        if (!wide && !r.primary && !toggleAdded) {
+            toggleAdded = true
+            box.addView(menuToggleView(rows.count { !it.primary }))
+        }
         val active = r.tab != null && r.tab == current
-        box.addView(menuRowView(r, active))
+        val row = menuRowView(r, active)
+        if (!r.primary) {
+            row.visibility = if (wide || menuExpanded) View.VISIBLE else View.GONE
+            if (firstExtra) { firstExtra = false; row.tag = TAG_MENU_FIRST_EXTRA }
+        }
+        box.addView(row)
     }
     // فاصل رفيع، وبعده شاشات الحساب الثلاثة بصوت أهدى، مثبتين تحت القائمة زي الملف.
     // A thin divider, then the three account screens in a quieter voice, pinned under the list
@@ -212,17 +255,20 @@ private fun MainActivity.menuRowView(r: MenuRow, active: Boolean): View {
     content.orientation = LinearLayout.HORIZONTAL
     content.gravity = Gravity.CENTER_VERTICAL
     content.setPadding(dp(14), dp(11), dp(14), dp(11))
-    // Icon first so it sits on the right in Arabic, then the label.
-    val icon = ImageView(this)
-    icon.setImageResource(r.icon)
-    icon.imageTintList = android.content.res.ColorStateList.valueOf(
-        themeColor(if (r.muted) R.attr.maatTextSecondary else R.attr.maatAccent2)
-    )
-    icon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-    // الأيقونة 23 في البنود و20 في اللي تحت، والنص 15 في البنود و12.5 تحت.
-    // The icon is 23dp in the rows and 20dp at the foot, the label 15 in the rows and 12.5 below.
-    val iconSize = if (r.muted) 20 else 23
-    content.addView(icon, LinearLayout.LayoutParams(dp(iconSize), dp(iconSize)).also { it.marginEnd = dp(14) })
+    // Icon first so it sits on the right in Arabic, then the label. A row with no icon — the
+    // "rest of the list" row — skips it and the label takes the whole width.
+    if (r.icon != 0) {
+        val icon = ImageView(this)
+        icon.setImageResource(r.icon)
+        icon.imageTintList = android.content.res.ColorStateList.valueOf(
+            themeColor(if (r.muted) R.attr.maatTextSecondary else R.attr.maatAccent2)
+        )
+        icon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        // الأيقونة 23 في البنود و20 في اللي تحت، والنص 15 في البنود و12.5 تحت.
+        // The icon is 23dp in the rows and 20dp at the foot, the label 15 in the rows and 12.5 below.
+        val iconSize = if (r.muted) 20 else 23
+        content.addView(icon, LinearLayout.LayoutParams(dp(iconSize), dp(iconSize)).also { it.marginEnd = dp(14) })
+    }
     val label = TextView(this)
     label.setTextAppearance(if (r.muted) R.style.Maat_Caption else R.style.Maat_Subtitle)
     label.text = r.label
@@ -257,6 +303,36 @@ private fun MainActivity.menuRowView(r: MenuRow, active: Boolean): View {
     row.setOnClickListener {
         closeDrawer()
         if (r.tab != null) select(r.tab) else r.open?.invoke()
+    }
+    return row
+}
+
+/**
+ * السطر اللي بيفتح ويقفل باقي القائمة. الاسم بيقول الحالة اللي هو عليها، والوصف المسموع بيقول
+ * كام بند مستخبي، فمستخدم قارئ الشاشة بيعرف إن فيه حاجات تحت قبل ما يدوس.
+ * The row that opens and closes the rest of the list. Its name says which state it is in and the
+ * spoken description says how many rows are hidden, so a screen-reader user knows there is more
+ * before tapping.
+ */
+internal fun MainActivity.menuToggleView(hidden: Int): View {
+    val label = if (menuExpanded) getString(R.string.menu_less) else getString(R.string.menu_more)
+    val row = menuRowView(MenuRow(label, 0), false)
+    row.tag = TAG_MENU_TOGGLE
+    row.contentDescription = if (menuExpanded) {
+        getString(R.string.menu_less_desc)
+    } else {
+        getString(R.string.menu_more_desc, hidden.toArabicDigits())
+    }
+    row.setOnClickListener {
+        menuExpanded = !menuExpanded
+        buildMenu()
+        val box = binding.drawerItems
+        val target = if (menuExpanded) box.findViewWithTag<View>(TAG_MENU_FIRST_EXTRA) else box.findViewWithTag<View>(TAG_MENU_TOGGLE)
+        target?.post { target.requestFocus() }
+        AccessibilityHelper.announce(
+            this,
+            getString(if (menuExpanded) R.string.menu_expanded else R.string.menu_collapsed)
+        )
     }
     return row
 }

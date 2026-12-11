@@ -1,5 +1,6 @@
 package com.maat.legal.ui
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import com.maat.legal.R
@@ -80,13 +81,28 @@ class QbankActivity : BaseActivity() {
         QbankIndex.entries(this).filter { it.question.isNotEmpty() && it.lawId.isNotEmpty() }
 
     /**
-     * البحث: كل كلمات الاستعلام لازم تكون في السؤال، وبنفس تطبيع وتجذيع البحث العادي.
-     * Search: every word of the query must appear in the question, using the ordinary search's
-     * normalization and stemming.
+     * البحث: بنفس تطبيع وتجذيع البحث العادي، وبمطابقة نص كلمات الاستعلام (سميرة، ١١ ديسمبر، البند ٩)
+     * — الصيغة الطبيعية للسؤال بقت توصل لسؤالها بدل ما الشاشة ترفضها.
+     * Search: the ordinary search's normalization and stemming, and half the query's words match
+     * (Samira, 11 December, item 9) — a question asked naturally now reaches its question instead of
+     * being turned away.
      */
     private fun render(query: String) {
-        val words = SmartSearch.terms(query).distinct()
-        val found = if (words.isEmpty()) emptyList() else entries.filter { e -> words.all { it in e.terms } }
+        val found = com.maat.legal.util.QbankSearch.rank(entries, query) { it.terms }
+        if (query.isNotBlank() && SmartSearch.terms(query).isNotEmpty() && found.isEmpty()) {
+            // مفيش سؤال بالصيغة دي: الشاشة بتعرض سطر بيفتح البحث في المواد بنفس السؤال، فالسؤال
+            // بياخد إجابة من نفس المحرك اللي في الرئيسية بدل «مفيش سؤال مطابق».
+            // No question in that wording: the screen shows one row that opens the article search
+            // with the same question, so it gets an answer from the engine the home page uses
+            // instead of "no matching question".
+            val line = getString(R.string.qbank_search_instead, query.trim())
+            rows = listOf(
+                QbankRow(question = line, lawId = "", number = "", lawTitle = "", searchInstead = true)
+            )
+            uiState.rows = rows
+            uiState.countLine = ""
+            return
+        }
         rows = found.take(MAX_ROWS).map { e ->
             QbankRow(
                 question = e.question,
@@ -111,6 +127,17 @@ class QbankActivity : BaseActivity() {
         }
 
         override fun onOpen(row: QbankRow) {
+            // سطر «ابحث في المواد»: نفس السؤال بيتفتح على محرك البحث في الرئيسية، والنتايج هي اللي
+            // بتظهر. / The "search the articles" row: the same question opens on the home search
+            // engine, and the results are what shows.
+            if (row.searchInstead) {
+                startActivity(
+                    Intent(this@QbankActivity, com.maat.legal.MainActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                        .putExtra(com.maat.legal.MainActivity.EXTRA_SEARCH_QUERY, uiState.query)
+                )
+                return
+            }
             // المادة بتتقرا من قاعدة البيانات بره الخيط الرئيسي، والشاشة بتفتح لما توصل.
             // The article is read from the database off the main thread, and the screen opens when
             // it arrives.
