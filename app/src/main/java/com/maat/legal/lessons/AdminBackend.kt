@@ -4,10 +4,13 @@ package com.maat.legal.lessons
  * لوحة الإدارة: المستخدمين، وطلبات المعلمين، والأكواد، والتوثيق، وتقارير الأخطاء.
  * The admin dashboard: users, teacher requests, codes, verification and error reports.
  *
+ * وبيورث [SubmissionStore] كمان لأن مستمع التسليمات بيرجّع قراءة التسليمات زي ما هي.
+ * It also inherits [SubmissionStore], because the submissions listener hands back that same read.
+ *
  * التنفيذ الافتراضي اللي بيرجع فشل واضح جاي من [BackendBase]، فالواجهة دي بتتنفذ لوحدها.
  * The default that returns a clear failure comes from [BackendBase], so this interface stands alone.
  */
-interface AdminBackend : BackendBase {
+interface AdminBackend : BackendBase, SubmissionStore {
 
     /** Admin only (enforced by the rules): every registered student. */
     fun adminListUsers(done: (Result<List<UserRow>>) -> Unit) = noBackend(done)
