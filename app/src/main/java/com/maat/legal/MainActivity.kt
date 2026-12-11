@@ -5,9 +5,16 @@ import android.os.Bundle
 import android.speech.RecognizerIntent
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box as ComposeBox
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.fragment.app.Fragment
 import com.maat.legal.data.AssetJsonLoader
 import com.maat.legal.databinding.ActivityMainBinding
@@ -103,6 +110,8 @@ class MainActivity : BaseActivity() {
     internal lateinit var binding: ActivityMainBinding
     private val tags = listOf("search", "memo", "cases", "lessons", "favorites", "defs")
     internal var current = HOME
+    /** هل «باقي القائمة» مفتوح؟ بيتقفل مع كل فتح أو قفل للقائمة. / Is "the rest of the list" open? Reset on every open and close. */
+    internal var menuExpanded = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -122,20 +131,34 @@ class MainActivity : BaseActivity() {
 
         binding.homeContent.setContent {
             MaatTheme {
-                HomeScreen(
-                    state = HomeState(
-                        greeting = homeGreeting(),
-                        query = query,
-                        searching = searching,
-                        status = statusText,
-                        rows = rows,
-                        padTop = padTop,
-                        padBottom = padBottom,
-                        searchFocus = searchFocus,
-                        female = isFemale()
-                    ),
-                    actions = homeActions
-                )
+                // على التابلت الرئيسية ما بتتمدّدش على العرض كله: المحتوى بيتحدّد بأقصى عرض للمقاس
+                // (values / values-sw600dp / values-sw720dp) وبيتوسّط في النص. على الموبايل الحد
+                // أوسع من الشاشة نفسها، فالشكل ما بيتغيّرش ولا نقطة.
+                // On a tablet the home page does not stretch across the whole width: the content is
+                // capped at the size class's max width (values / values-sw600dp / values-sw720dp) and
+                // centred. On a phone the cap is wider than the screen itself, so the look does not
+                // change by a dp.
+                val maxWidth = with(LocalDensity.current) {
+                    this@MainActivity.resources.getDimension(R.dimen.content_max_width).toDp()
+                }
+                ComposeBox(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                    ComposeBox(Modifier.fillMaxHeight().widthIn(max = maxWidth)) {
+                        HomeScreen(
+                            state = HomeState(
+                                greeting = homeGreeting(),
+                                query = query,
+                                searching = searching,
+                                status = statusText,
+                                rows = rows,
+                                padTop = padTop,
+                                padBottom = padBottom,
+                                searchFocus = searchFocus,
+                                female = isFemale()
+                            ),
+                            actions = homeActions
+                        )
+                    }
+                }
             }
         }
 
@@ -211,7 +234,16 @@ class MainActivity : BaseActivity() {
             if (::binding.isInitialized && supportFragmentManager.findFragmentByTag(tags[0]) != null) select(HOME, announce = false, record = false) else current = HOME
         }
         if (intent.getBooleanExtra(EXTRA_OPEN_MENU, false)) binding.root.post { openDrawer() }
-        intent.removeExtra(EXTRA_GO_HOME); intent.removeExtra(EXTRA_OPEN_MENU)
+        // سؤال جاي من شاشة تانية (بنك الأسئلة): الرئيسية بتفتح والسؤال بيتدور عليه على طول.
+        // A question coming from another screen (the question bank): the home page opens and the
+        // question runs at once.
+        val asked = intent.getStringExtra(EXTRA_SEARCH_QUERY).orEmpty().trim()
+        if (asked.isNotEmpty()) {
+            select(HOME, announce = false)
+            query = asked
+            runSearch()
+        }
+        intent.removeExtra(EXTRA_GO_HOME); intent.removeExtra(EXTRA_OPEN_MENU); intent.removeExtra(EXTRA_SEARCH_QUERY)
     }
 
     override fun onStart() {
@@ -307,6 +339,17 @@ com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("
         statusText = null
         buildMenu()
         select(current, announce = false)
+        // شاشة جاية بسؤال جاهز (بنك الأسئلة بيفتح البحث في المواد): الرئيسية بتفتح والسؤال بيتدور
+        // عليه على طول، فالنتيجة هي اللي بتظهر مش صفحة فاضية.
+        // A screen that arrives with a ready question (the question bank opens the article search):
+        // the home page opens and the question runs at once, so the results show instead of a blank page.
+        val asked = intent?.getStringExtra(EXTRA_SEARCH_QUERY).orEmpty().trim()
+        if (asked.isNotEmpty()) {
+            intent.removeExtra(EXTRA_SEARCH_QUERY)
+            select(HOME, announce = false)
+            query = asked
+            runSearch()
+        }
     }
 
     internal fun select(index: Int, announce: Boolean = true, record: Boolean = true) {
@@ -469,6 +512,8 @@ com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("
         internal const val LESSONS = 3
         internal const val OPENING = 150
         const val EXTRA_GO_HOME = "maat_go_home"
+        /** سؤال جاي من شاشة تانية يتدور عليه في المواد. / A question from another screen, searched in the articles. */
+        const val EXTRA_SEARCH_QUERY = "maat_search_query"
         const val EXTRA_OPEN_MENU = "maat_open_menu"
     }
 }

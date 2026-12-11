@@ -48,7 +48,13 @@ data class QbankRow(
     val number: String,
     val lawTitle: String,
     /** الشرح المبسط؛ فاضي يعني مفيش سطر شرح في الكارت. / The short explanation; empty means no line. */
-    val explanation: String = ""
+    val explanation: String = "",
+    /**
+     * سطر «ابحث في المواد» بدل نتيجة: بيتعرض لما مفيش سؤال مطابق، وبيعمل حاجة تانية لما يتفتح.
+     * The "search the articles" row instead of a result: shown when no question matches, and it does
+     * something else when opened.
+     */
+    val searchInstead: Boolean = false
 )
 
 /**
@@ -167,9 +173,15 @@ fun QbankScreen(state: QbankUiState, actions: QbankActions) {
                 // The explanation is part of the same description, so the card reads as one unit: the
                 // question, then the whole explanation, then the law's name. Nothing is cut with
                 // `take`: what the index holds is read to the end.
-                val spoken = row.question + ". " +
-                    (if (row.explanation.isNotBlank()) state.explanationLabel + ". " + row.explanation + ". " else "") +
-                    row.lawTitle + ". " + state.heading
+                val parts = ArrayList<String>()
+                parts.add(row.question)
+                if (row.explanation.isNotBlank()) {
+                    parts.add(state.explanationLabel)
+                    parts.add(row.explanation)
+                }
+                if (row.lawTitle.isNotBlank()) parts.add(row.lawTitle + " " + row.number)
+                parts.add(state.heading)
+                val spoken = parts.filter { it.isNotBlank() }.joinToString(". ")
                 MaatCard(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -201,13 +213,18 @@ fun QbankScreen(state: QbankUiState, actions: QbankActions) {
                             modifier = Modifier.padding(top = 2.dp)
                         )
                     }
-                    Text(
-                        text = row.lawTitle + " · " + row.number,
-                        color = c.heading,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(top = 6.dp)
-                    )
+                    // سطر القانون ورقم المادة بيتكتب لما يكون فيه قانون؛ سطر «ابحث في المواد» مالوش.
+                    // The law and article line is written when there is a law; the "search the
+                    // articles" row has none.
+                    if (row.lawTitle.isNotBlank()) {
+                        Text(
+                            text = row.lawTitle + " · " + row.number,
+                            color = c.heading,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(top = 6.dp)
+                        )
+                    }
                 }
             }
         }
