@@ -42,7 +42,15 @@ open class FakeBackend(var user: SignedInUser? = null) : SubmissionBackend {
     override fun upsert(user: SignedInUser, lessonId: String, fields: Map<String, Any>, done:(Result<Unit>) -> Unit) {
         if (failWrites) return done(Result.failure(RuntimeException("x")))
         writes.add(fields)
-        val d = docs.getOrPut(SubmissionPayload.docId(user.uid, lessonId)) { linkedMapOf<String, Any>("createdAt" to "TS") }
+        // نفس قرار الباك إند الحقيقي: الكتابة بتروح أحدث محاولة، وإلا لو المعلم صححها بتفتح محاولة جديدة.
+        // The same decision as the real backend: a write lands on the newest attempt, and a graded one
+        // opens a new attempt instead of being written again.
+        val newest = SubmissionPayload.newestAttempt(user.uid, lessonId, docs.keys)
+        val graded = docs[SubmissionPayload.docId(user.uid, lessonId, newest)]?.containsKey("gradedAt") == true
+        val attempt = SubmissionPayload.targetAttempt(newest, graded)
+        val d = docs.getOrPut(SubmissionPayload.docId(user.uid, lessonId, attempt)) {
+            linkedMapOf<String, Any>("createdAt" to "TS")
+        }
         d.putAll(fields); done(Result.success(Unit))
     }
     var verified = true
@@ -95,8 +103,24 @@ open class FakeBackend(var user: SignedInUser? = null) : SubmissionBackend {
     }
 
     override fun fetch(user: SignedInUser, lessonId: String, done: (Result<RemoteSubmission?>) -> Unit) {
-        val d = docs[SubmissionPayload.docId(user.uid, lessonId)]
-        done(Result.success(d?.let { RemoteSubmission(it["essay"] as? String, it["feedback"] as? String) }))
+        val newest = SubmissionPayload.newestAttempt(user.uid, lessonId, docs.keys)
+        val newestDoc = docs[SubmissionPayload.docId(user.uid, lessonId, newest)]
+        // التعليق من آخر محاولة متصححة، والنص من أحدث محاولة.
+        // The note from the newest graded attempt, the text from the newest one.
+        val graded = docs.keys
+            .filter {
+                SubmissionPayload.attemptOf(user.uid, lessonId, it) > 0 &&
+                    docs[it]?.containsKey("gradedAt") == true
+            }
+            .maxByOrNull { SubmissionPayload.attemptOf(user.uid, lessonId, it) }
+            ?.let { docs[it] }
+        done(
+            Result.success(
+                (graded ?: newestDoc)?.let {
+                    RemoteSubmission(newestDoc?.get("essay") as? String, it["feedback"] as? String)
+                }
+            )
+        )
     }
 
     // الباك إند بقى صارم: مفيش ميثود كتابة ليها ديفولت، والقراءة اللي مش متعملة بترجع فشل واضح.
@@ -448,6 +472,46 @@ com.maat.legal.ui.Row("الدرس ٦١: حياة الدعوى\nقريبًا، غ
         assertEquals(setOf("questionId", "type", "question", "chosen"), (ex["answers"] as List<*>)[0].let { (it as Map<*, *>).keys })
         assertEquals(setOf("userId", "lessonId", "email", "essay"), SubmissionPayload.essay("uid", "L", "a@b.c", "t").keys)
         assertEquals("uid_L", SubmissionPayload.docId("uid", "L"))
+    }
+
+    @Test fun theFirstAttemptKeepsItsOldIdAndTheRestAreNumbered() {
+        assertEquals("uid_L", SubmissionPayload.docId("uid", "L"))
+        assertEquals("uid_L", SubmissionPayload.docId("uid", "L", 1))
+        assertEquals("uid_L_a2", SubmissionPayload.docId("uid", "L", 2))
+        assertEquals(1, SubmissionPayload.attemptOf("uid", "L", "uid_L"))
+        assertEquals(3, SubmissionPayload.attemptOf("uid", "L", "uid_L_a3"))
+        assertEquals(0, SubmissionPayload.attemptOf("uid", "L", "someone_else_L"))
+        assertEquals(4, SubmissionPayload.newestAttempt("uid", "L", listOf("uid_L", "uid_L_a4", "uid_L_a2", "x_y")))
+        assertEquals(1, SubmissionPayload.newestAttempt("uid", "L", emptyList<String>()))
+        assertEquals(2, SubmissionPayload.targetAttempt(1, true))
+        assertEquals(2, SubmissionPayload.targetAttempt(2, false))
+    }
+
+    @Test fun aWriteAfterTheTeacherGradedItOpensANewAttemptAndKeepsTheGrade() {
+        val u = SignedInUser("u-att", "att@example.com")
+        val base = SubmissionPayload.docId(u.uid, "ll-a")
+        fake.docs[base] = linkedMapOf<String, Any>(
+            "essay" to "النص القديم", "feedback" to "أحسنت", "essayScore" to 9, "gradedAt" to "TS"
+        )
+
+        fake.upsert(u, "ll-a", SubmissionPayload.essay(u.uid, "ll-a", u.email, "النص الجديد")) { }
+
+        // المحاولة اللي المعلم صححها مابتتلمسش: نصها وتعليقها ودرجتها زي ما هما.
+        // The attempt the teacher graded is untouched: its text, note and score stay as they were.
+        assertEquals("النص القديم", fake.docs[base]?.get("essay"))
+        assertEquals("أحسنت", fake.docs[base]?.get("feedback"))
+        assertEquals(9, fake.docs[base]?.get("essayScore"))
+        // والنص الجديد في محاولة تانية من غير أي تصحيح.
+        // The new text is in a second attempt with no grade on it.
+        val second = SubmissionPayload.docId(u.uid, "ll-a", 2)
+        assertEquals("النص الجديد", fake.docs[second]?.get("essay"))
+        assertNull(fake.docs[second]?.get("gradedAt"))
+        // والقراءة بتعرض النص الجديد وتفضل تقول تعليق المحاولة المتصححة.
+        // The read shows the new text and still says the graded attempt's note.
+        var seen: RemoteSubmission? = null
+        fake.fetch(u, "ll-a") { seen = it.getOrNull() }
+        assertEquals("النص الجديد", seen?.essay)
+        assertEquals("أحسنت", seen?.feedback)
     }
 
     // ---------- gate
