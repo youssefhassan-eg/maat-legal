@@ -96,6 +96,12 @@ test('البريد اختياري: من غيره بيعدّي، وببريد ص�
     ...card(TEACHER),
     email: OTHER_TEACHER.email
   }));
+  // الأدمن بيكتب كارت أي معلم ببريده هو، زي ما القاعدة المنشورة كانت بتسمح.
+  // The admin writes any teacher's card with that teacher's own address, as the deployed rule allowed.
+  await assertSucceeds(setDoc(doc(as(ADMIN), 'teacher_directory', OTHER_TEACHER.uid), {
+    ...card(OTHER_TEACHER),
+    email: OTHER_TEACHER.email
+  }));
 });
 
 test('كارت قديم فيه بريد: الكتابة الجديدة بتمسحه وبتعدّي', async () => {
