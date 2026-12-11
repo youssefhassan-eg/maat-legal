@@ -542,10 +542,14 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
         com.maat.legal.lessons.SubmissionService.onlineOverride = false
         com.maat.legal.lessons.SubmissionService.backend =
             com.maat.legal.lessons.SignedInUser("t1", TEST_ADMIN_EMAIL).let { FakeBackend(it) }
+        // النموذج بيتنزّل في الشاشة الحقيقية بس؛ اللقطة مابيلمسش الشبكة.
+        // The model downloads on the real screen only; the shot never touches the network.
+        com.maat.legal.record.DenoiseModel.downloadOverride = { _, _, done -> done(false) }
         val a =org.robolectric.Robolectric.buildActivity(com.maat.legal.ui.RecorderActivity::class.java).setup().get()
         settle(1200)
         assertShot(a, "recorder_screen", true)
         a.finish()
+        com.maat.legal.record.DenoiseModel.downloadOverride = null
     }
     @Test fun profileShot() {
         // الملف الشخصي: طالب مسجل، بريده لسه مش متأكد، فبيبان زرار رابط التفعيل وحالته.

@@ -47,7 +47,14 @@ class MicPermissionTest {
             .putBoolean("admin_email_" + TEST_ADMIN_EMAIL, true).apply()
     }
 
+    @org.junit.Before fun noModelDownload() {
+        // النموذج بيتنزّل في الشاشة الحقيقية بس؛ التست مابيلمسش الشبكة.
+        // The model downloads on the real screen only; a test never touches the network.
+        com.maat.legal.record.DenoiseModel.downloadOverride = { _, _, done -> done(false) }
+    }
+
     @After fun tearDown() {
+        com.maat.legal.record.DenoiseModel.downloadOverride = null
         RecorderActivity.skipPermission = false
         MicPermission.permanentlyDeniedOverride = null
         SubmissionService.backend = FirebaseSubmissionBackend()
