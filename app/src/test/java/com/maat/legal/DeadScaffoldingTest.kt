@@ -8,7 +8,7 @@ import java.io.File
 /**
  * بند ٣ (السقالات الميتة) — شرط القبول بتاع الـissue زي ما هو مكتوب، كاختبار بيمنع الرجوع:
  *
- * - `HiltAndroidApp` و`AndroidEntryPoint` مش موجودين في `app/src` خالص.
+ * - ~~Hilt~~: الاختبار اللي كان بيمنع Hilt اتشال، لأن Hilt بقى المعمارية المعتمدة في التطبيق.
  * - كل تخطيط في `res/layout` له مرجع من الكود: `R.layout.<الاسم>`، أو كلاس الـbinding بتاعه، أو
  *   `@layout/<الاسم>` من تخطيط تاني. التخطيط اللي مالوش مرجع بيتبني في كل بناء ومحدش بيشوفه.
  * - ملفات `assets/dexopt` لو رجعت، لازم يكون `androidx.profileinstaller` معتمد في البناء، وإلا
@@ -21,7 +21,8 @@ import java.io.File
  * Item 3 (dead scaffolding) — the issue's acceptance condition as written, as a test that stops it
  * coming back:
  *
- * - `HiltAndroidApp` and `AndroidEntryPoint` appear nowhere in `app/src`.
+ * - ~~Hilt~~: the test that kept Hilt out was removed, because Hilt is the app's approved
+ *   architecture now.
  * - Every layout in `res/layout` is reached from the code: `R.layout.<name>`, its binding class, or
  *   `@layout/<name>` from another layout. A layout with no reference is built on every build and
  *   seen by nobody.
@@ -52,24 +53,6 @@ class DeadScaffoldingTest {
 
     private fun sourceFiles(dir: File, vararg ext: String): List<File> =
         dir.walkTopDown().filter { it.isFile && ext.any { e -> it.name.endsWith(e) } }.toList()
-
-    @Test
-    fun noHiltIsLeftInTheApp() {
-        val root = repoRoot()
-        val marks = listOf("HiltAndroidApp", "AndroidEntryPoint", "dagger.hilt", "hilt-android")
-        val hits = ArrayList<String>()
-        for (f in sourceFiles(File(root, "app/src"), ".kt", ".java", ".xml", ".kts", ".gradle")) {
-            // الاختبار ده بيكتب أسماء العلامات كنصوص عشان يبحث عنها، فبيتخطى نفسه ومش بيتخطى غيره.
-            // This acceptance test spells the marks out as text to search for them, so it skips
-            // itself and nothing else: a mark in any other file still fails the check.
-            if (f.name == "DeadScaffoldingTest.kt") continue
-            val text = f.readText()
-            for (mark in marks) {
-                if (text.contains(mark)) hits.add(f.relativeTo(root).path + ": " + mark)
-            }
-        }
-        assertEquals("no Hilt is left in the app: " + hits, emptyList<String>(), hits)
-    }
 
     @Test
     fun everyLayoutIsReachedFromTheCode() {

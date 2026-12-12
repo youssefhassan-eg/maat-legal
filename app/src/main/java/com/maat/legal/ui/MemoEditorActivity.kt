@@ -45,6 +45,12 @@ class MemoEditorActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // النص المحفوظ بيتحط على الشاشة من أول لحظة، قبل قراءة القالب: إعادة الشاشة (تغيير ثيم أو
+        // خط أو دوران) أو قراءة قالب اتأخرت أو فشلت مايضيّعوش اللي المستخدم كتبه.
+        // The saved text is on the screen from the first moment, before the template is read: a
+        // rebuilt screen (theme, font or rotation) or a slow or failed template read never loses
+        // what the user wrote.
+        form.value = viewModel.form.value
         val id = intent.getStringExtra(EXTRA_TEMPLATE_ID).orEmpty()
         // القالب بيتقرا من قاعدة البيانات بره الخيط الرئيسي، والشاشة بتتبني لما يوصل.
         // The template is read from the database off the main thread, and the screen is built when
