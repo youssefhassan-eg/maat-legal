@@ -188,9 +188,17 @@ object RecordingStore {
      * [MAX_KEPT_INTERRUPTED] ملفات (والرابع بيمسح الأقدم)، وأي ملف عدّى [KEEP_MS] من وقته بيتمسح حتى
      * لو مااتعرضش على المستخدم — تسجيل من شهر مش هيفيد حد.
      *
+     * والسقف الزمني هنا هو [KEEP_MS] (نفس مدة التسجيلات النهائية) مش مدة التسجيل القصوى: التسجيل
+     * المقطوع محتاج فرصة إن المستخدم يفتح التطبيق ويلاقيه، وربطه بربع ساعة معناه إنه يتمسح قبل ما
+     * حد يشوفه.
+     *
      * Two caps on what still waits for a decision, so audio is not lost silently and space does not
      * leak silently: at most [MAX_KEPT_INTERRUPTED] files (the fourth deletes the oldest), and a file
      * older than [KEEP_MS] goes even when the user never saw it - a month-old recording helps nobody.
+     *
+     * The time cap here is [KEEP_MS] (the same life the finalized recordings get), not the recording
+     * length cap: an interrupted recording needs the chance that the user opens the app and finds it,
+     * and tying it to fifteen minutes would delete it before anyone looked.
      */
     fun pruneOrphans(context: Context, now: Long = System.currentTimeMillis()): Int {
         var removed = 0
