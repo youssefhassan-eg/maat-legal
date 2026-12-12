@@ -3,6 +3,10 @@ package com.maat.legal.ui
 import android.content.Intent
 import android.os.Bundle
 import android.widget.TextView
+import androidx.activity.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.appcompat.app.AlertDialog
 import com.maat.legal.MainActivity
 import com.maat.legal.R
@@ -17,13 +21,21 @@ import com.maat.legal.ui.compose.ProfileButton
 import com.maat.legal.ui.compose.ProfileScreen
 import com.maat.legal.ui.compose.ProfileUiState
 import com.maat.legal.util.toArabicDigits
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 
 /**
  * الملف الشخصي بقى Compose: الاسم والبريد ونوع الحساب وحالة البريد، وتعديل الاسم، وطلب المعلم
  * للطالب أو أدوات المعلم للمعلم، وتسجيل الخروج. النشاط بيجيب النصوص من الموارد ويحدّث الحالة،
  * والشاشة بترسمها.
  */
+@AndroidEntryPoint
 class ProfileActivity : BaseActivity() {
+
+    /** صاحب قراءة مستند الحساب: الاسم والبريد والتفاصيل. */
+    /** The owner of the account document read: the name, the address and the details. */
+    private val viewModel: ProfileDetailsViewModel by viewModels()
+
 
     /** الحالة اللي الشاشة بترسمها، وبتتقرا من الاختبارات كمان. / The state the screen draws, also read by tests. */
     lateinit var uiState: ProfileUiState
@@ -89,6 +101,12 @@ class ProfileActivity : BaseActivity() {
         )
         actions = ProfileActionsImpl(user, backend)
         show()
+        render(viewModel.state.value)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.state.collect { render(it) }
+            }
+        }
         loadDetails(user)
         // «الملف الشخصي» مكتوبة في الشريط فوق، فوسم العنوان على الشريط مش عنوان تاني في الصفحة.
         // The bar above already says "account", so the heading tag sits on the bar, not on a second title.
@@ -151,19 +169,24 @@ class ProfileActivity : BaseActivity() {
      * الخمس قيم من مستند المستخدم في فايرستور، مش من كاش محلي ناقص. القراءة بترجع بعد أول رسم،
      * والحالة بتتحدّث لما توصل.
      */
+    /** قراءة التفاصيل من صاحبها، واللي بيرجع بيترسم. / The details read happens in its owner, and what comes back is drawn. */
     private fun loadDetails(user: com.maat.legal.lessons.SignedInUser) {
-        SubmissionService.backend.fetchAccount(user) { r ->
-            runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                val doc = r.getOrNull() ?: return@runOnUiThread
-                uiState.nameLine = if (doc.name.isNotBlank()) getString(R.string.profile_name, doc.name)
-                else getString(R.string.profile_name_missing)
-                val email = if (doc.email.isNotBlank()) doc.email else user.email
-                uiState.emailValue = getString(R.string.profile_email_value, com.maat.legal.util.BidiText.ltr(email))
-                uiState.details = detailRows(doc)
-                if (doc.name.isNotBlank()) uiState.name = doc.name
-            }
-        }
+        viewModel.load(user)
+    }
+
+    /**
+     * تحويل مستند الحساب للسطور اللي الشاشة بترسمها: الاسم والبريد والتفاصيل، والنصوص كلها هنا.
+     * Turning the account document into the lines the screen draws: the name, the address and the
+     * details, with every string here.
+     */
+    private fun render(state: ProfileDetailsState) {
+        val doc = state.account ?: return
+        uiState.nameLine = if (doc.name.isNotBlank()) getString(R.string.profile_name, doc.name)
+        else getString(R.string.profile_name_missing)
+        val email = if (doc.email.isNotBlank()) doc.email else state.fallbackEmail
+        uiState.emailValue = getString(R.string.profile_email_value, com.maat.legal.util.BidiText.ltr(email))
+        uiState.details = detailRows(doc)
+        if (doc.name.isNotBlank()) uiState.name = doc.name
     }
 
     /** سطر التقدم للطالب بس: دروس مكتملة، والمتوسط، والمستوى. / The student's progress line only. */
