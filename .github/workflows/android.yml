@@ -145,7 +145,7 @@ jobs:
             echo "::warning::app/lint-baseline.xml was generated from today's code. Download the artifact and commit it."
             exit 1
           fi
-          ./gradlew lintDebug --stacktrace
+          ./gradlew lintDebug --stacktrace 2>&1 | tee "$RUNNER_TEMP/lint.log"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         if: always()
@@ -187,7 +187,7 @@ jobs:
       - name: Unit tests
         env:
           ROBOLECTRIC_OFFLINE_DIR: ${{ runner.temp }}/robolectric
-        run: ./gradlew testDebugUnitTest jacocoTestReport -Pmaat.coverage=true -PMAAT_APP_CHECK_DEBUG_TOKEN="${{ secrets.MAAT_APP_CHECK_DEBUG_TOKEN }}" -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
+        run: ./gradlew testDebugUnitTest jacocoTestReport -Pmaat.coverage=true -PMAAT_APP_CHECK_DEBUG_TOKEN="${{ secrets.MAAT_APP_CHECK_DEBUG_TOKEN }}" -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace 2>&1 | tee "$RUNNER_TEMP/tests.log"
 
       # الرقم في ملخص التشغيل: نفس رقم Codecov، بس على صفحة التشغيل نفسها عشان يبان بيتحرك من
       # غير ما حد يفتح حاجة تانية. مفيش حد أدنى لسه، فالخطوة عمرها ما تفشّل تشغيل.
@@ -475,6 +475,14 @@ jobs:
             echo '<!-- ci-failure-report -->'
             echo '### اللي وقع في الـCI'
             echo
+            for f in "$RUNNER_TEMP/lint.log" "$RUNNER_TEMP/tests.log"; do
+              if [ -f "$f" ]; then
+                echo '#### '$(basename "$f")
+                echo '```'
+                tail -c 20000 "$f"
+                echo '```'
+              fi
+            done
             if [ -f app/build/reports/lint-results-debug.txt ]; then
               echo '#### Lint'
               echo '```'
