@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.media.MediaPlayer
 import android.os.Bundle
+import androidx.activity.viewModels
 import android.os.Handler
 import android.os.Looper
 import android.view.View
@@ -43,6 +44,9 @@ class RecorderActivity : BaseActivity() {
     /** Runs the on-device denoise pass over a finished recording, off the audio thread. */
     private lateinit var denoise: DenoisePass
     /** الحالة اللي الشاشة بترسمها. / The state the screen draws. */
+    /** صاحب خبر التسجيل اللي اتقطع بإعادة الشاشة. / Owner of the news that a rebuild interrupted a recording. */
+    private val rebuild: RecorderViewModel by viewModels()
+
     internal lateinit var uiState: RecorderUiState
 
     /** الأفعال اللي الشاشة بتطلبها. / The actions the screen asks for. */
@@ -117,6 +121,14 @@ class RecorderActivity : BaseActivity() {
         } }
         applyState(false)
         renderList()
+        // لو الشاشة اتعادت وهي بتسجل: التسجيل اتحفظ، والشاشة بتقول ده مرة واحدة بدل ما ترجع «جاهز».
+        // If the screen was rebuilt while recording: the recording was saved, and the screen says so
+        // once instead of falling back to "ready".
+        val interrupted = rebuild.interruptedSeconds
+        if (interrupted != null) {
+            uiState.status = getString(R.string.rec_state_saved, timeWords(interrupted))
+            rebuild.clearInterrupted()
+        }
         // النموذج مش جوه الـAPK: بينزّل أول ما الشاشة تتفتح، والتسجيل شغال من غيره.
         // The model is not inside the APK: it downloads as soon as the screen opens, and recording
         // works without it.
@@ -569,7 +581,11 @@ class RecorderActivity : BaseActivity() {
         ) {
             // نفس مسار زر الإيقاف بالظبط: الملف بيتقفل، الخدمة بتوقف، والتنقية بتبدأ.
             // Exactly the stop button's path: the file closes, the service stops, denoise starts.
+            val seconds = controller.elapsedSeconds()
             val saved = controller.finish()
+            // إعادة بناء الشاشة (مش خروج): المدة بتتحفظ عشان الشاشة الجديدة تقول اللي حصل.
+            // A screen rebuild (not leaving): the length is kept so the new screen can say what happened.
+            if (isChangingConfigurations) rebuild.recordInterrupted(seconds, saved?.name)
             RecordingService.stop(this)
             if (saved != null) startDenoise(saved)
         }
