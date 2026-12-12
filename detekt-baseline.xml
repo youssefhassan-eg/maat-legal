@@ -3,7 +3,6 @@
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>ComplexCondition:AppCheckSetup.kt$AppCheckSetup$m.contains("PERMISSION_DENIED") || m.contains("Missing or insufficient permissions") || m.contains("UNAUTHENTICATED") || m.contains("App Check", true) || m.contains("AppCheck", true)</ID>
-    <ID>ComplexCondition:CallRuntime.kt$CallRuntime.Companion$doc != null &amp;&amp; (doc.status == CallDoc.RINGING || doc.status == CallDoc.ACCEPTED) &amp;&amp; (doc.callerUid == uid || doc.calleeUid == uid)</ID>
     <ID>ComplexCondition:CallVoice.kt$CallVoice$!gateOpen || inFlight || queued.isEmpty() || stopped || !canWrite</ID>
     <ID>ComplexCondition:CallVoice.kt$CallVoice$stopped || !started || !legacy || legSeen</ID>
     <ID>ComplexCondition:SearchFragment.kt$SearchFragment$_binding == null || isHidden || searching || level() == 0</ID>
@@ -36,7 +35,12 @@
     <ID>EmptyCatchBlock:ContactsActivity.kt$ContactsActivity${ }</ID>
     <ID>EmptyCatchBlock:Denoise.kt$DenoisePass${ }</ID>
     <ID>EmptyCatchBlock:ErrorLog.kt$ErrorLog${ }</ID>
-    <ID>EmptyCatchBlock:FirebaseSubmissionBackend.kt$FirebaseSubmissionBackend${ }</ID>
+    <ID>EmptyCatchBlock:FirebaseAdminCodesBackend.kt$FirebaseAdminCodesBackend${ }</ID>
+    <ID>EmptyCatchBlock:FirebaseBackendCore.kt${ }</ID>
+    <ID>EmptyCatchBlock:FirebaseConnectionBackend.kt$FirebaseConnectionBackend${ }</ID>
+    <ID>EmptyCatchBlock:FirebaseLessonsBackend.kt$FirebaseLessonsBackend${ }</ID>
+    <ID>EmptyCatchBlock:FirebaseMessageBackend.kt$FirebaseMessageBackend${ }</ID>
+    <ID>EmptyCatchBlock:FirebaseSessionBackend.kt$FirebaseSessionBackend${ }</ID>
     <ID>EmptyCatchBlock:IncomingRing.kt$IncomingRing${ }</ID>
     <ID>EmptyCatchBlock:LecturePlayerActivity.kt$LecturePlayerActivity${ }</ID>
     <ID>EmptyCatchBlock:LessonActivity.kt$LessonActivity${ }</ID>
@@ -60,7 +64,6 @@
     <ID>EmptyFunctionBlock:WebRtcVoice.kt$WebRtcVoice.&lt;no name provided&gt;${}</ID>
     <ID>FunctionOnlyReturningConstant:ThemeManager.kt$ThemeManager$fun themeKey(c: Context): String</ID>
     <ID>LargeClass:CallActivity.kt$CallActivity : BaseActivityListener</ID>
-    <ID>LargeClass:FirebaseSubmissionBackend.kt$FirebaseSubmissionBackend : SubmissionBackend</ID>
     <ID>LargeClass:LessonActivity.kt$LessonActivity : BaseActivity</ID>
     <ID>LongMethod:AdminActivity.kt$AdminActivity$private fun render(requests: List&lt;TeacherRequest&gt;, users: List&lt;UserRow&gt;, allSubs:List&lt;SubmissionRow&gt;, teacherEmails: Set&lt;String&gt;, then: String?)</ID>
     <ID>LongMethod:AssetJsonLoader.kt$AssetJsonLoader$fun seed(): SeedResult</ID>
@@ -91,10 +94,9 @@
     <ID>LoopWithTooManyJumpStatements:CallRuntime.kt$CallRuntime.&lt;no name provided&gt;$for</ID>
     <ID>LoopWithTooManyJumpStatements:DefinitionSearch.kt$DefinitionSearch$for</ID>
     <ID>LoopWithTooManyJumpStatements:ExamModels.kt$ExamBuilder$for</ID>
-    <ID>LoopWithTooManyJumpStatements:FirebaseSubmissionBackend.kt$FirebaseSubmissionBackend$for</ID>
+    <ID>LoopWithTooManyJumpStatements:FirebaseAccessCodeBackend.kt$FirebaseAccessCodeBackend$for</ID>
     <ID>LoopWithTooManyJumpStatements:LawUpdate.kt$LawUpdate$for</ID>
     <ID>LoopWithTooManyJumpStatements:StudentProfile.kt$StudentProfile$for</ID>
-    <ID>LoopWithTooManyJumpStatements:UpdateChecker.kt$UpdateChecker$for</ID>
     <ID>NestedBlockDepth:ArticleSearchStore.kt$ArticleSearchStore$fun searchArticles(query: String?, lawId: String?, limit: Int = 200): List&lt;LawArticle&gt;</ID>
     <ID>NestedBlockDepth:AudioCodec.kt$AudioCodec$fun decodeToPcm(source: File, target: File, beat: () -&gt; Unit = {}): Pcm?</ID>
     <ID>NestedBlockDepth:AudioCodec.kt$AudioCodec$fun encodePcm(pcm: File, frames: Long, sampleRate: Int, target: File, beat: () -&gt; Unit ={}): Boolean</ID>
@@ -102,12 +104,9 @@
     <ID>NestedBlockDepth:ContentUpdateStore.kt$ContentUpdateStore$fun applyLawUpdate(version: Int, items: List&lt;com.maat.legal.data.LawUpdate.Item&gt;): Int</ID>
     <ID>NestedBlockDepth:LegalLanguageFragment.kt$LegalLanguageFragment$private fun buildRows()</ID>
     <ID>NestedBlockDepth:SmartSearch.kt$SmartSearch$fun search(query: String, limit: Int = 20): List&lt;Hit&gt;</ID>
-    <ID>NestedBlockDepth:UpdateChecker.kt$UpdateChecker$fun parseResult(json: String): Result&lt;ReleaseInfo?&gt;</ID>
     <ID>NewLineAtEndOfFile:AdminActivity.kt$com.maat.legal.ui.AdminActivity.kt</ID>
     <ID>NewLineAtEndOfFile:AuthRegisterPrompt.kt$com.maat.legal.ui.AuthRegisterPrompt.kt</ID>
     <ID>NewLineAtEndOfFile:EditProfileActivity.kt$com.maat.legal.ui.EditProfileActivity.kt</ID>
-    <ID>NewLineAtEndOfFile:FirebaseSubmissionBackend.kt$com.maat.legal.lessons.FirebaseSubmissionBackend.kt</ID>
-    <ID>NewLineAtEndOfFile:SubmissionBackend.kt$com.maat.legal.lessons.SubmissionBackend.kt</ID>
     <ID>ReturnCount:AssistantActivity.kt$AssistantActivity$internal fun ask()</ID>
     <ID>ReturnCount:AuthMessages.kt$AuthMessages$internal fun line(t: Throwable, code: String): Int</ID>
     <ID>SpreadOperator:CallDocs.kt$CallDocs$(*encoded.map { uid + LegDoc.SEPARATOR + it }.toTypedArray())</ID>
@@ -123,14 +122,12 @@
     <ID>TooManyFunctions:ContactsScreen.kt$ContactsActions</ID>
     <ID>TooManyFunctions:DeviceTokens.kt$DeviceTokens</ID>
     <ID>TooManyFunctions:ErrorLog.kt$ErrorLog</ID>
-    <ID>TooManyFunctions:FirebaseSubmissionBackend.kt$FirebaseSubmissionBackend : SubmissionBackend</ID>
     <ID>TooManyFunctions:LessonActivity.kt$LessonActivity : BaseActivity</ID>
     <ID>TooManyFunctions:MainActivity.kt$MainActivity : BaseActivity</ID>
     <ID>TooManyFunctions:RecorderActivity.kt$RecorderActivity : BaseActivity</ID>
     <ID>TooManyFunctions:SettingsActivity.kt$SettingsActivity : BaseActivitySettingsActions</ID>
     <ID>TooManyFunctions:SettingsScreen.kt$SettingsActions</ID>
     <ID>TooManyFunctions:SettingsStore.kt$SettingsStore</ID>
-    <ID>TooManyFunctions:SubmissionBackend.kt$SubmissionBackend</ID>
     <ID>TooManyFunctions:ThemeManager.kt$ThemeManager</ID>
     <ID>UnusedParameter:AssignmentsActivity.kt$AssignmentsActivity$articles: Map&lt;String, com.maat.legal.model.LawArticle?&gt;</ID>
     <ID>UnusedParameter:AuthGoogle.kt$AuthGoogle$activity: AppCompatActivity</ID>
