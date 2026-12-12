@@ -4,8 +4,16 @@ import android.app.Activity
 import android.app.Application
 import android.os.Bundle
 import com.maat.legal.ui.SessionGuard
+import dagger.hilt.android.HiltAndroidApp
 
-/** Installs the crash log before any screen exists, so a crash during launch is written down too. */
+/**
+ * نقطة بداية التطبيق، وHilt بيبني منها الرسم اللي كل الشاشات بتاخد منه اعتمادياتها.
+ * Installs the crash log before any screen exists, so a crash during launch is written down too.
+ *
+ * The app's starting point, and the Hilt graph every screen takes its dependencies from is built
+ * from it.
+ */
+@HiltAndroidApp
 class MaatApp : Application() {
     private var started = 0
 
