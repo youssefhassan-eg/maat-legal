@@ -192,11 +192,22 @@ jobs:
           set -euo pipefail
           ./gradlew testDebugUnitTest jacocoTestReport -Pmaat.coverage=true -PMAAT_APP_CHECK_DEBUG_TOKEN="${{ secrets.MAAT_APP_CHECK_DEBUG_TOKEN }}" -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace 2>&1 | tee "$RUNNER_TEMP/tests.log"
 
+      # البوابة كاملة: فشل gradle بيفشّل الخطوة اللي فوق، وغياب الدليل بيفشّل هنا. من غير الخطوة دي،
+      # تشغيل من غير تقرير — أو بتقرير فيه صفر اختبار — بيعدّي أخضر وما بيثبتش حاجة.
+      # The gate in full: a gradle failure fails the step above, and a missing proof fails here.
+      # Without this step, a run with no report - or a report with zero tests - goes green and proves
+      # nothing.
+      - name: The test report is there and it ran tests
+        if: always()
+        run: python3 tools/check-test-report.py app/build/reports/tests/testDebugUnitTest/index.html
+
       # الرقم في ملخص التشغيل: نفس رقم Codecov، بس على صفحة التشغيل نفسها عشان يبان بيتحرك من
-      # غير ما حد يفتح حاجة تانية. مفيش حد أدنى لسه، فالخطوة عمرها ما تفشّل تشغيل.
+      # غير ما حد يفتح حاجة تانية. مفيش حد أدنى لسه، فالخطوة عمرها ما تفشّل تشغيل — دي تقرير مش بوابة،
+      # والبوابة هي الخطوة اللي فوق.
       # The number on the run page: the same one Codecov gets, but visible where the run is, so it is
-      # easy to watch move. There is no minimum yet, so the step never fails a run.
-      - name: Coverage number
+      # easy to watch move. There is no minimum yet, so the step never fails a run - it is a report,
+      # not a gate; the gate is the step above.
+      - name: Coverage number (a report, not a gate)
         if: always()
         run: python3 tools/coverage-summary.py
 
