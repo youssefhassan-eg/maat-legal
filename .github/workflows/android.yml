@@ -187,7 +187,10 @@ jobs:
       - name: Unit tests
         env:
           ROBOLECTRIC_OFFLINE_DIR: ${{ runner.temp }}/robolectric
-        run: ./gradlew testDebugUnitTest jacocoTestReport -Pmaat.coverage=true -PMAAT_APP_CHECK_DEBUG_TOKEN="${{ secrets.MAAT_APP_CHECK_DEBUG_TOKEN }}" -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace 2>&1 | tee "$RUNNER_TEMP/tests.log"
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew testDebugUnitTest jacocoTestReport -Pmaat.coverage=true -PMAAT_APP_CHECK_DEBUG_TOKEN="${{ secrets.MAAT_APP_CHECK_DEBUG_TOKEN }}" -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace 2>&1 | tee "$RUNNER_TEMP/tests.log"
 
       # الرقم في ملخص التشغيل: نفس رقم Codecov، بس على صفحة التشغيل نفسها عشان يبان بيتحرك من
       # غير ما حد يفتح حاجة تانية. مفيش حد أدنى لسه، فالخطوة عمرها ما تفشّل تشغيل.
