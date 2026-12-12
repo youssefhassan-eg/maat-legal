@@ -1,8 +1,12 @@
 package com.maat.legal.ui
 
 import android.os.Bundle
+import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.compose.runtime.mutableStateOf
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.maat.legal.ui.compose.AssignAction
 import com.maat.legal.ui.compose.AssignCard
 import com.maat.legal.ui.compose.AssignmentsScreen
@@ -13,15 +17,22 @@ import com.maat.legal.util.toArabicDigits
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 
 /**
  * Assignments. A teacher sees every assignment with who finished and who did not, and can create or delete one.
  * A student sees the work given to them with the due date and can open it or mark it done.
  */
+@AndroidEntryPoint
 class AssignmentsActivity : BaseActivity() {
 
+    /** صاحب القراءة: التكليفات والعلامات والمستخدمين والتسليمات، والنتيجة أو أجزاء الفشل. */
+    /** The owner of the read: the assignments, marks, users and submissions, and the result or failed parts. */
+    private val viewModel: AssignmentsViewModel by viewModels()
+
+
     private var teacher = false
-    private var busy = false
     /** الشاشة بترسم: سطر الحالة، أزرار فوق، وكروت الواجبات. */
     private val status = mutableStateOf("")
     private val topActions = mutableStateOf<List<AssignAction>>(emptyList())
@@ -71,6 +82,12 @@ class AssignmentsActivity : BaseActivity() {
         val refresh = getString(R.string.admin_refresh)
         actions += AssignAction(refresh, refresh) { load() }
         topActions.value = actions
+        render(viewModel.state.value)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.state.collect { render(it) }
+            }
+        }
     }
 
     override fun onResume() {
@@ -82,69 +99,51 @@ class AssignmentsActivity : BaseActivity() {
     /** سطر الحالة بيتعلن لوحده لما يتغير. */
     private fun say(s: String) { status.value = s }
 
+    /**
+     * قراءة الشاشة: بتبدأ من صاحب الحالة، واللي بيرجع منها بيترسم. فحص الاتصال محتاج Context،
+     * فمكانه هنا قبل النداء.
+     *
+     * The screen's read: it starts in the state's owner, and what comes back is drawn. The connection
+     * check needs a Context, so it sits here before the call.
+     */
     private fun load() {
-        if (busy) return
         val user = SubmissionService.backend.currentUser() ?: return
         if (!SubmissionService.isOnline(this)) { say(getString(R.string.assign_offline)); return }
-        busy = true
         say(getString(R.string.assign_loading))
-        val b = SubmissionService.backend
-        // التكليفات والعلامات والمستخدمين والتسليمات بتتجاب مع بعض، مش واحدة مستنية التانية.
-        // The assignments, the done marks, the users and the submissions are fetched side by side.
+        if (teacher) viewModel.loadTeacher() else viewModel.loadStudent(user)
+    }
+
+    /**
+     * تحويل حالة القراءة للشاشة: أجزاء الفشل بأسمائها، أو البطاقات. أسماء المواد وحالة كل تكليف
+     * والأزرار كلها هنا، والـViewModel مالوش دعوة بيها.
+     *
+     * Turning the read state into the screen: the failed parts by name, or the cards. The articles'
+     * names, each assignment's state and the buttons all live here, and the ViewModel has nothing to
+     * do with them.
+     */
+    private fun render(state: AssignmentsState) {
+        if (state.loading) {
+            say(getString(R.string.assign_loading))
+            return
+        }
+        if (state.failedParts.isNotEmpty()) {
+            val names = state.failedParts.map { part ->
+                when (part) {
+                    AssignPart.ASSIGNMENTS -> getString(R.string.assign_part_assignments)
+                    AssignPart.DONE -> getString(R.string.assign_part_done)
+                    AssignPart.USERS -> getString(R.string.admin_part_users)
+                    AssignPart.SUBMISSIONS -> getString(R.string.admin_part_submissions)
+                }
+            }
+            val code = state.failureCode ?: "UNKNOWN"
+            say(getString(R.string.admin_load_failed_parts, names.joinToString(getString(R.string.admin_parts_sep)), code))
+            return
+        }
+        val user = SubmissionService.backend.currentUser()
         if (teacher) {
-            val ra = com.maat.legal.util.WhenAll.start { b.listAssignments(it) }
-            val rd = com.maat.legal.util.WhenAll.start { b.listAllDone(it) }
-            val ru = com.maat.legal.util.WhenAll.start { b.adminListUsers(it) }
-            val rs = com.maat.legal.util.WhenAll.start { b.listSubmissions(it) }
-            com.maat.legal.util.WhenAll.allOf(ra, rd, ru, rs).thenAccept {
-                val a = com.maat.legal.util.WhenAll.resultOf(ra)
-                val d = com.maat.legal.util.WhenAll.resultOf(rd)
-                val u = com.maat.legal.util.WhenAll.resultOf(ru)
-                val sub = com.maat.legal.util.WhenAll.resultOf(rs)
-                runOnUiThread {
-                    busy = false
-                    if (isFinishing || isDestroyed) return@runOnUiThread
-                    val failed = ArrayList<String>()
-                    if (a.isFailure) failed += getString(R.string.assign_part_assignments)
-                    if (d.isFailure) failed += getString(R.string.assign_part_done)
-                    if (u.isFailure) failed += getString(R.string.admin_part_users)
-                    if (sub.isFailure) failed += getString(R.string.admin_part_submissions)
-                    if (failed.isNotEmpty()) {
-                        val err = a.exceptionOrNull() ?: d.exceptionOrNull() ?:u.exceptionOrNull() ?: sub.exceptionOrNull()
-                        say(getString(
-                            R.string.admin_load_failed_parts,
-                            failed.joinToString(getString(R.string.admin_parts_sep)),
-                            AdminErrors.code(this, err ?: IllegalStateException("UNKNOWN"))
-                        ))
-                        return@runOnUiThread
-                    }
-                    renderTeacher(a.getOrThrow(), d.getOrThrow(), u.getOrThrow(), sub.getOrThrow())
-                }
-            }
-        } else {
-            val ra = com.maat.legal.util.WhenAll.start { b.listMyAssignments(user, it) }
-            val rd = com.maat.legal.util.WhenAll.start { b.listMyDone(user, it) }
-            com.maat.legal.util.WhenAll.allOf(ra, rd).thenAccept {
-                val a = com.maat.legal.util.WhenAll.resultOf(ra)
-                val d = com.maat.legal.util.WhenAll.resultOf(rd)
-                runOnUiThread {
-                    busy = false
-                    if (isFinishing || isDestroyed) return@runOnUiThread
-                    val failed = ArrayList<String>()
-                    if (a.isFailure) failed += getString(R.string.assign_part_assignments)
-                    if (d.isFailure) failed += getString(R.string.assign_part_done)
-                    if (failed.isNotEmpty()) {
-                        val err = a.exceptionOrNull() ?: d.exceptionOrNull()
-                        say(getString(
-                            R.string.admin_load_failed_parts,
-                            failed.joinToString(getString(R.string.admin_parts_sep)),
-                            failureCode(err ?: IllegalStateException("UNKNOWN"))
-                        ))
-                        return@runOnUiThread
-                    }
-                    renderStudent(user, a.getOrThrow(), d.getOrThrow())
-                }
-            }
+            renderTeacher(state.items, state.done, state.users, state.subs)
+        } else if (user != null) {
+            renderStudent(user, state.items, state.done)
         }
     }
 
