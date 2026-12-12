@@ -3,15 +3,19 @@ package com.maat.legal.ui
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import androidx.activity.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.maat.legal.R
-import com.maat.legal.lessons.Accounts
 import com.maat.legal.lessons.TeacherCard
-import com.maat.legal.lessons.SubmissionService
 import com.maat.legal.ui.compose.TeacherRowUi
 import com.maat.legal.ui.compose.TeachersActions
 import com.maat.legal.ui.compose.TeachersScreen
 import com.maat.legal.ui.compose.TeachersUiState
 import com.maat.legal.util.toArabicDigits
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 
 /**
  * قايمة المعلمين عند الطالب: كل حساب معلم، بالاسم، وتحته الكلية اللي هو كتبها على كارته، والضغط على
@@ -24,10 +28,15 @@ import com.maat.legal.util.toArabicDigits
  * is. The list comes from the same teachers' directory a teacher publishes their card into — no second
  * list and no second copy of the names, and no faculty filter: every teacher, as they are.
  */
+@AndroidEntryPoint
 class TeachersActivity : BaseActivity() {
 
     internal lateinit var uiState: TeachersUiState
     internal lateinit var actions: TeachersActions
+
+    /** صاحب الحالة: بيقرا الدليل وبيفلتر وبيحفظ، والشاشة بترسم اللي بيوصله. */
+    /** The owner of the state: it reads the directory, filters and keeps it, and the screen draws it. */
+    private val viewModel: TeachersViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,29 +50,39 @@ class TeachersActivity : BaseActivity() {
         // الشاشة على مضيف كومبوز واحد: الخلفية والشريط والمحتوى في تركيب واحد.
         // The screen is on one Compose host: backdrop, bar and content in a single composition.
         setScreenContent { TeachersScreen(uiState, actions) }
-        val user = SubmissionService.backend.currentUser()
-        if (user == null) {
+        // الحالة اللي الـViewModel وصلها قبل ما الشاشة تبدأ تسمع بتترسم فورًا، وبعدها كل تغيير
+        // بيوصل من الـStateFlow وهو حي.
+        // The state the ViewModel already holds is drawn at once, before the screen starts listening,
+        // and every change after that arrives from the live StateFlow.
+        render(viewModel.state.value)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.state.collect { render(it) }
+            }
+        }
+    }
+
+    /**
+     * تحويل الحالة لنصوص الشاشة: اللغة والحروف والجُمَل اللي قارئ الشاشة بيقولها كلها هنا، والـ
+     * ViewModel مالوش دعوة بيها.
+     *
+     * Turning the state into the screen's text: the language, the digits and the sentences the screen
+     * reader says all live here, and the ViewModel has nothing to do with them.
+     */
+    private fun render(state: TeachersState) {
+        if (state.signedOut) {
             uiState.status = getString(R.string.msg_signed_out)
             return
         }
-        SubmissionService.backend.listTeachers { r ->
-            runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                r.fold({ cards ->
-                    // نفس الحساب مش بيترن عليه من نفسه، واللي مالوش معرّف مايتعرضش.
-                    // The account never lists itself, and a card with no id is not shown.
-                    val rows = cards
-                        .filter { it.uid.isNotBlank() && it.uid != user.uid }
-                        .sortedBy { it.name }
-                        .map { row(it) }
-                    uiState.rows = rows
-                    uiState.status = if (rows.isEmpty()) "" else getString(R.string.teachers_count, rows.size.toArabicDigits())
-                }, { error ->
-                    uiState.rows = emptyList()
-                    uiState.status = getString(R.string.contacts_load_failed, com.maat.legal.lessons.failureCode(error))
-                })
-            }
+        state.failure?.let { code ->
+            uiState.rows = emptyList()
+            uiState.status = getString(R.string.contacts_load_failed, code)
+            return
         }
+        if (state.loading) return
+        val rows = state.cards.map { row(it) }
+        uiState.rows = rows
+        uiState.status = if (rows.isEmpty()) "" else getString(R.string.teachers_count, rows.size.toArabicDigits())
     }
 
     /**

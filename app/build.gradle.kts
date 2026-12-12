@@ -326,6 +326,12 @@ dependencies {
     // hiltViewModel() for the screens that are Compose now.
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
 
+    // ViewModels: الحالة بتعيش أطول من إعادة الرسم، والشاشة بتستقبلها زي ما هي.
+    // ViewModels: the state outlives a redraw, and the screen receives it as it is.
+    implementation("androidx.activity:activity-ktx:1.9.3")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
     testImplementation("androidx.test:core:1.6.1")
