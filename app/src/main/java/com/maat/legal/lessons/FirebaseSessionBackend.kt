@@ -10,10 +10,7 @@ import com.google.android.gms.tasks.Task
  */
 class FirebaseSessionBackend : SessionBackend {
 
-    override fun currentUser(): SignedInUser? = try {
-        val u = auth()?.currentUser
-        if (u == null) null else SignedInUser(u.uid, u.email.orEmpty(), u.displayName.orEmpty())
-    } catch (e: Throwable) { null }
+    override fun currentUser(): SignedInUser? = signedInUser()
 
     override fun signIn(email: String, password: String, done: (Result<SignedInUser>) -> Unit) = sign(true, email, password, done)
 
