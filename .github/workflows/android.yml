@@ -19,6 +19,9 @@ permissions:
   # Codecov بياخد التوكن بتاعه من OIDC بتاع GitHub، فمفيش سرّ جديد في المستودع.
   # Codecov takes its token from GitHub's OIDC, so no new secret is stored in the repository.
   id-token: write
+  # تعليق تقرير الفشل على الـPR محتاج كتابة على تعليقات الـPR.
+  # Posting the failure report on the pull request needs write access to its comments.
+  pull-requests: write
 
 jobs:
   build:
@@ -142,7 +145,7 @@ jobs:
             echo "::warning::app/lint-baseline.xml was generated from today's code. Download the artifact and commit it."
             exit 1
           fi
-          ./gradlew lintDebug --stacktrace
+          ./gradlew lintDebug --stacktrace 2>&1 | tee "$RUNNER_TEMP/lint.log"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         if: always()
@@ -184,7 +187,7 @@ jobs:
       - name: Unit tests
         env:
           ROBOLECTRIC_OFFLINE_DIR: ${{ runner.temp }}/robolectric
-        run: ./gradlew testDebugUnitTest jacocoTestReport -Pmaat.coverage=true -PMAAT_APP_CHECK_DEBUG_TOKEN="${{ secrets.MAAT_APP_CHECK_DEBUG_TOKEN }}" -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
+        run: ./gradlew testDebugUnitTest jacocoTestReport -Pmaat.coverage=true -PMAAT_APP_CHECK_DEBUG_TOKEN="${{ secrets.MAAT_APP_CHECK_DEBUG_TOKEN }}" -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace 2>&1 | tee "$RUNNER_TEMP/tests.log"
 
       # الرقم في ملخص التشغيل: نفس رقم Codecov، بس على صفحة التشغيل نفسها عشان يبان بيتحرك من
       # غير ما حد يفتح حاجة تانية. مفيش حد أدنى لسه، فالخطوة عمرها ما تفشّل تشغيل.
@@ -455,3 +458,47 @@ jobs:
           name: theme-screenshots
           path: /tmp/*.png
           if-no-files-found: warn
+
+      # فشل البوابة بيسيب السبب في السجل، والسجل محتاج حساب يفتحه. الخطوة دي بتحط نفس السبب في
+      # تعليق على الـPR، فاللي بيراجع بيشوف اللي وقع من غير ما يفتح تشغيل كامل.
+      # A failed gate leaves its reason in the log, and the log needs an account to open. This step
+      # puts the same reason in a pull request comment, so a reviewer sees what broke without
+      # opening a whole run.
+      - name: Failure report on the pull request
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          BODY="$RUNNER_TEMP/failure-report.md"
+          {
+            echo '<!-- ci-failure-report -->'
+            echo '### اللي وقع في الـCI'
+            echo
+            for f in "$RUNNER_TEMP/lint.log" "$RUNNER_TEMP/tests.log"; do
+              if [ -f "$f" ]; then
+                echo '#### '$(basename "$f")
+                echo '```'
+                grep -E '^e: |^FAILURE:|^> Task .*FAILED|error:' "$f" | head -c 15000 || true
+                echo '```'
+                echo '```'
+                tail -c 3000 "$f"
+                echo '```'
+              fi
+            done
+            if [ -f app/build/reports/lint-results-debug.txt ]; then
+              echo '#### Lint'
+              echo '```'
+              head -c 30000 app/build/reports/lint-results-debug.txt
+              echo '```'
+            fi
+            if ls app/build/test-results/testDebugUnitTest/*.xml > /dev/null 2>&1; then
+              echo '#### Tests'
+              echo '```'
+              grep -h -B1 -A4 '<failure' app/build/test-results/testDebugUnitTest/*.xml | head -c 30000 || true
+              echo '```'
+            fi
+          } > "$BODY"
+          if [ "$(wc -c < "$BODY")" -gt 200 ]; then
+            gh api -X POST "repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments" -F body=@"$BODY"
+          fi
