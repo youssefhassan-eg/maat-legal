@@ -6,9 +6,13 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.maat.legal.BuildConfig
 import com.maat.legal.R
 import com.maat.legal.lessons.SubmissionService
@@ -19,12 +23,18 @@ import com.maat.legal.update.UpdateCenter
 import com.maat.legal.util.AccessibilityHelper
 import com.maat.legal.util.ThemeManager
 import com.maat.legal.util.toArabicDigits
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 
 /**
  * Settings in Compose. One navy look, so there is no theme picker; text size is a slider;
  * the update check, share, error log and developer contact behave exactly as before.
  */
+@AndroidEntryPoint
 class SettingsActivity : BaseActivity(), SettingsActions {
+
+    /** صاحب قراءة وكتابة إعدادات السحابة. / The owner of the cloud settings read and write. */
+    private val cloud: SettingsCloudViewModel by viewModels()
 
     private var settings = com.maat.legal.data.UserSettings()
     // الحالة الأولى فاضية تمامًا: أي قراءة محتاجة Context هنا بتحصل قبل attachBaseContext
@@ -107,6 +117,15 @@ class SettingsActivity : BaseActivity(), SettingsActions {
         UpdateCenter.observe { renderUpdate(it) }
         if (autoDownload && UpdateCenter.stage is UpdateCenter.Stage.Idle) UpdateCenter.check()
         pullCloudSettings()
+        // الحالة اللي وصلت قبل ما الشاشة تسمع بتتطبق فورًا، وبعدها كل تغيير بيوصل من الـStateFlow.
+        // The state that already arrived is applied at once, before the screen starts listening, and
+        // every change after that arrives from the live StateFlow.
+        render(cloud.state.value)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                cloud.state.collect { render(it) }
+            }
+        }
     }
 
     /**
@@ -259,35 +278,40 @@ class SettingsActivity : BaseActivity(), SettingsActions {
      * something different; otherwise it would keep rebuilding on its own value.
      */
     private fun pullCloudSettings() {
-        val user = SubmissionService.backend.currentUser() ?: return
-        SubmissionService.backend.getUserSettings(user) { r ->
-            runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                val map = r.getOrNull() ?: return@runOnUiThread
-                val merged = com.maat.legal.data.SettingsStore.fromCloud(map, settings)
-                // مكان الدراسة بيتعرض من السحابة على طول من غير إعادة بناء؛ وإعادة البناء بتفضل
-                // للشكل واللغة، لأنهم هما اللي بيتطبقوا من جديد.
-                // The study place shows from the cloud at once with no rebuild; the rebuild stays
-                // for the look and the language, which are what apply again.
-                state.governorate = merged.governorate
-                state.university = merged.university
-                state.faculty = merged.faculty
-                val lookBefore = settings.copy(governorate = "", university = "", faculty = "")
-                val lookAfter = merged.copy(governorate = "", university = "", faculty = "")
-                settings = merged
-                com.maat.legal.data.SettingsStore.saveAppearance(this, merged)
-                if (lookAfter != lookBefore) recreate()
-            }
-        }
+        cloud.pull()
+    }
+
+    /**
+     * دمج إعدادات السحابة في إعدادات الشاشة: مكان الدراسة بيظهر على طول، وإعادة البناء بتفضل للشكل
+     * واللغة، لأنهم هما اللي بيتطبقوا من جديد. الخريطة نصوص وأرقام، فمفيش حاجة هنا محتاجة Context
+     * غير إعادة البناء نفسها.
+     *
+     * Merging the cloud settings into the screen's settings: the study place shows at once, and the
+     * rebuild stays for the look and the language, which are what apply again. The map is text and
+     * numbers, so nothing here needs a Context except the rebuild itself.
+     */
+    private fun render(cloudState: SettingsCloudState) {
+        val map = cloudState.map ?: return
+        applyCloud(map)
+    }
+
+    private fun applyCloud(map: Map<String, Any>) {
+        val merged = com.maat.legal.data.SettingsStore.fromCloud(map, settings)
+        state.governorate = merged.governorate
+        state.university = merged.university
+        state.faculty = merged.faculty
+        val lookBefore = settings.copy(governorate = "", university = "", faculty = "")
+        val lookAfter = merged.copy(governorate = "", university = "", faculty = "")
+        settings = merged
+        com.maat.legal.data.SettingsStore.saveAppearance(this, merged)
+        if (lookAfter != lookBefore) recreate()
     }
 
     /** بيرفع الإعدادات لمستند المستخدم؛ فشل الرفع مش بيمنع الحفظ المحلي. */
     private fun pushCloudSettings() {
-        val user = SubmissionService.backend.currentUser() ?: return
-        SubmissionService.backend.saveUserSettings(
-            user,
+        cloud.push(
             com.maat.legal.data.SettingsStore.toAppearanceMap(settings, ThemeManager.fontScaleValue(this))
-        ) { }
+        )
     }
 
     // ------------------------------------------------------------ sections and general
