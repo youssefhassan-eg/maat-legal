@@ -1,0 +1,91 @@
+package com.maat.legal
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.maat.legal.record.RecordingStore
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+/**
+ * تسجيل اتقطع (التطبيق اتقفل أو العملية اتقتلت وهو بيسجل): الصوت موجود في ملف "_tmp"، ولازم ما يتمسحش
+ * قبل ما يتعرض على المستخدم مرة واحدة، والافتراضي إنه يتحفظ لو محدش اختار.
+ *
+ * An interrupted recording (the app was closed or the process killed while recording): the audio sits
+ * in a "_tmp" file, it must not be deleted before the user is shown it once, and the default is to
+ * keep it when nobody chose.
+ */
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [34])
+class InterruptedRecordingTest {
+
+    private val ctx get() = ApplicationProvider.getApplicationContext<Context>()
+    private val startedAt = 1_700_000_000_000L
+
+    private fun tmpFile(): File {
+        val f = RecordingStore.newFile(ctx, startedAt)
+        f.writeBytes(ByteArray(2048))
+        // عشر ثوانٍ من الصوت: آخر كتابة بعد البدء بعشرة ثوانٍ.
+        // Ten seconds of audio: the last write is ten seconds after the start.
+        f.setLastModified(startedAt + 10_000L)
+        return f
+    }
+
+    @Test fun anInterruptedFileIsShownWithItsLength() {
+        val f = tmpFile()
+        val shown = RecordingStore.interrupted(ctx)
+
+        assertEquals(1, shown.size)
+        assertEquals(10, shown[0].seconds)
+        assertNotNull(RecordingStore.startedAtOf(f))
+    }
+
+    @Test fun anUnofferedFileIsNeverPruned() {
+        tmpFile()
+        val removed = RecordingStore.pruneOrphans(ctx, now = startedAt + 10L * 60L * 60L * 1000L)
+
+        assertEquals(0, removed)
+        assertEquals(1, RecordingStore.interrupted(ctx).size)
+    }
+
+    @Test fun anOfferedFileNobodyChoseIsKeptNotDeleted() {
+        tmpFile()
+        val f = RecordingStore.interrupted(ctx)[0].file
+        RecordingStore.markOffered(f)
+
+        val removed = RecordingStore.pruneOrphans(ctx, now = startedAt + 10L * 60L * 60L * 1000L)
+
+        assertEquals(0, removed)
+        val saved = RecordingStore.list(ctx)
+        assertEquals(1, saved.size)
+        assertEquals(10, saved[0].seconds)
+    }
+
+    @Test fun keepingItPutsItInTheList() {
+        val f = tmpFile()
+        val kept = RecordingStore.keepInterrupted(f, 10)
+
+        assertNotNull(kept)
+        assertFalse(kept!!.name.endsWith("_tmp.m4a"))
+        assertEquals(1, RecordingStore.list(ctx).size)
+        assertTrue(RecordingStore.interrupted(ctx).isEmpty())
+    }
+
+    @Test fun discardingItRemovesItAndItsMarker() {
+        val f = tmpFile()
+        RecordingStore.markOffered(f)
+        RecordingStore.discardInterrupted(f)
+
+        assertFalse(f.exists())
+        assertFalse(File(f.parentFile, f.name + ".offered").exists())
+        assertTrue(RecordingStore.list(ctx).isEmpty())
+        assertNull(RecordingStore.startedAtOf(File(f.parentFile, "not_ours.m4a")))
+    }
+}

@@ -141,7 +141,27 @@ class MicCapture : AudioCapture {
 
 data class SavedRecording(val file: File, val startedAt: Long, val seconds: Int)
 
-/** The recordings folder. A file's name carries its start time and length, so the list needs no database. */
+/**
+ * تسجيل اتقطع: الملف لسه "_tmp" لأن التطبيق اتقفل أو العملية اتقتلت وهو بيسجل، فمفيش حد نادا الإنهاء.
+ * الصوت موجود على الجهاز، والشاشة هي اللي بتقرر مصيره.
+ *
+ * An interrupted recording: the file is still "_tmp" because the app was closed or the process was
+ * killed while recording, so nothing ever finalized it. The audio is on the device, and the screen
+ * decides what happens to it.
+ */
+data class InterruptedRecording(val file: File, val startedAt: Long, val seconds: Int)
+
+/**
+ * The recordings folder. A file's name carries its start time and length, so the list needs no database.
+ *
+ * الدوال كترت لأن الملف بقى مسؤول عن دورة حياة التسجيل كلها: إنشاء، إنهاء، قايمة، وتنضيف، والتسجيل
+ * اللي اتقطع. السبب واحد ومتماسك، فالتقسيم لمجرد العد مش هيفيد.
+ *
+ * The functions grew because this file now owns a recording's whole life: create, finalize, list,
+ * prune, and the interrupted ones. It is one cohesive reason, so splitting only to hit a count would
+ * not help.
+ */
+@Suppress("TooManyFunctions")
 object RecordingStore {
     fun dir(context: Context): File = File(context.filesDir, "recordings").also { it.mkdirs() }
 
@@ -168,9 +188,64 @@ object RecordingStore {
         var removed = 0
         (dir(context).listFiles() ?: emptyArray()).forEach { f ->
             if (!f.name.endsWith("_tmp.m4a")) return@forEach
-            if (now - f.lastModified() > ORPHAN_AGE_MS && f.delete()) removed++
+            if (now - f.lastModified() <= ORPHAN_AGE_MS) return@forEach
+            // اللي لسه ما اتعرضش على المستخدم مايتلمسش: ممكن يكون آخر محاضرة ليه.
+            // A file the user has never been shown is left alone: it may be the last lecture.
+            if (!wasOffered(f)) return@forEach
+            // اللي اتعرض ومحدش اختار بيتحفظ، مش بيتمسح: الصوت أهم من المساحة.
+            // A file that was shown and never decided on is kept, not deleted: the audio matters more.
+            if (keepInterrupted(f, interruptedSeconds(f, now)) == null && f.delete()) removed++
         }
         return removed
+    }
+
+    /**
+     * الملفات اللي اتقطعت ولسه محتاجة قرار، الأحدث الأول. المدة من فرق وقت آخر كتابة عن وقت البدء
+     * اللي في الاسم، ومحدودة بحد التسجيل الأقصى.
+     *
+     * The interrupted files that still need a decision, newest first. The length comes from the gap
+     * between the last write and the start time carried in the name, capped at the recording limit.
+     */
+    fun interrupted(context: Context, now: Long = System.currentTimeMillis()): List<InterruptedRecording> =
+        (dir(context).listFiles() ?: emptyArray()).mapNotNull { f ->
+            val startedAt = startedAtOf(f) ?: return@mapNotNull null
+            InterruptedRecording(f, startedAt, interruptedSeconds(f, now))
+        }.sortedByDescending { it.startedAt }
+
+    /** وقت البدء من اسم "_tmp"، أو null لو الملف مش من عندنا. / The start time from a "_tmp" name, or null. */
+    fun startedAtOf(file: File): Long? {
+        val m = Regex("rec_(\\d+)_tmp\\.m4a").matchEntire(file.name) ?: return null
+        return m.groupValues[1].toLongOrNull()
+    }
+
+    private fun interruptedSeconds(file: File, now: Long): Int {
+        val startedAt = startedAtOf(file) ?: return 0
+        val ended = if (file.lastModified() > 0) file.lastModified() else now
+        return (((ended - startedAt) / 1000L).toInt()).coerceIn(1, MAX_RECORDING_SECONDS)
+    }
+
+    /** علامة «اتعرض على المستخدم»: ملف جانبي جنب التسجيل، بيتمسح معاه. */
+    /** The "shown to the user" marker: a side file next to the recording, deleted along with it. */
+    private fun offeredMarker(file: File): File = File(file.parentFile, file.name + ".offered")
+
+    fun wasOffered(file: File): Boolean = offeredMarker(file).exists()
+
+    fun markOffered(file: File) {
+        runCatching { offeredMarker(file).createNewFile() }
+    }
+
+    /** حفظ التسجيل اللي اتقطع: بيرجع في القايمة بالمدة، والعلامة بتتمسح. / Keeps it: it shows in the list, marker gone. */
+    fun keepInterrupted(file: File, seconds: Int): File? {
+        val startedAt = startedAtOf(file) ?: return null
+        val done = finalize(file, startedAt, seconds.coerceIn(1, MAX_RECORDING_SECONDS))
+        offeredMarker(file).delete()
+        return if (done.name.endsWith("_tmp.m4a")) null else done
+    }
+
+    /** مسح التسجيل اللي اتقطع بطلب المستخدم. / Deletes the interrupted recording because the user asked. */
+    fun discardInterrupted(file: File) {
+        file.delete()
+        offeredMarker(file).delete()
     }
 
     /**
@@ -193,6 +268,10 @@ object RecordingStore {
 
     /** Two hours: four times the cap, so a live recording is never touched. */
     private const val ORPHAN_AGE_MS = 2L * 60L * 60L * 1000L
+
+    /** نفس حد التسجيل في المتحكم (١٥ دقيقة): أطول مدة ممكنة لملف لسه بيتسجل. */
+    /** The controller's own recording cap (15 minutes): the longest a still-recording file can be. */
+    private const val MAX_RECORDING_SECONDS = 15 * 60
 }
 
 enum class RecState { IDLE, RECORDING, PAUSED, STOPPED }
