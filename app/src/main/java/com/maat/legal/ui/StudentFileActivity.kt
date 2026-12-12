@@ -2,7 +2,11 @@ package com.maat.legal.ui
 
 import android.content.Intent
 import android.os.Bundle
+import androidx.activity.viewModels
 import androidx.compose.runtime.mutableStateOf
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.maat.legal.ui.compose.ReportLine
 import com.maat.legal.ui.compose.StudentFileScreen
@@ -11,12 +15,13 @@ import com.maat.legal.lessons.Accounts
 import com.maat.legal.lessons.StudentReport
 import com.maat.legal.lessons.StudentReportBuilder
 import com.maat.legal.lessons.SubmissionService
-import com.maat.legal.lessons.failureCode
 import com.maat.legal.util.dp
 import com.maat.legal.util.toArabicDigits
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 
 /**
  * One student's file for the teacher: the lessons he handed in, the exam result worked out from
@@ -24,7 +29,13 @@ import java.util.Locale
  * Every number is spoken as a full sentence and says what it was computed from.
  * The teacher-only read is enforced by the Firestore rules, not by this screen.
  */
+@AndroidEntryPoint
 class StudentFileActivity : BaseActivity() {
+
+    /** صاحب القراءة: الثلاث قراءات ونتيجتها، فلفّ الشاشة مش بيعيد القراءة. */
+    /** The owner of the read: the three reads and their result, so a rotation does not read again. */
+    private val viewModel: StudentFileViewModel by viewModels()
+
 
     companion object {
         const val EXTRA_UID = "student_uid"
@@ -32,7 +43,6 @@ class StudentFileActivity : BaseActivity() {
         const val EXTRA_EMAIL = "student_email"
     }
 
-    private var busy = false
     /** مكان دراسة الطالب زي ما هو على مستنده. */
     private var place = com.maat.legal.lessons.UserPlace()
     /** سطر الكود: موثّق بكود طالب أو خريج، أو حساب قديم، أو لسه محتاج كود. */
@@ -89,8 +99,16 @@ class StudentFileActivity : BaseActivity() {
             messageLabel.value = getString(R.string.contacts_message)
             messageHint.value = getString(R.string.student_file_message_hint, name)
         }
-        say(getString(R.string.student_file_loading))
-        load()
+        // القراءة مرة واحدة من صاحبها، والحالة اللي وصلها بتترسم فورًا قبل ما الشاشة تسمع.
+        // The read happens once in its owner, and the state it already holds is drawn at once before
+        // the screen starts listening.
+        viewModel.load(uid)
+        render(viewModel.state.value)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.state.collect { render(it) }
+            }
+        }
     }
 
     /** السطر بيتحفظ بالاسم اللي الاختبار بيدور عليه، وبيظهر في الشاشة في نفس الوقت. */
@@ -99,54 +117,51 @@ class StudentFileActivity : BaseActivity() {
         lines.value = lines.value + ReportLine(text)
     }
 
-    private fun load() {
-        if (busy) return
-        busy = true
-        say(getString(R.string.student_file_loading))
-        val uid = intent.getStringExtra(EXTRA_UID).orEmpty()
-        val b = SubmissionService.backend
-        b.listSubmissions { sb ->
-            b.listAllDone { dn ->
-                b.adminListUsers { us ->
-                    runOnUiThread {
-                        busy = false
-                        if (isFinishing || isDestroyed) return@runOnUiThread
-                        val err = sb.exceptionOrNull()
-                        if (err != null) {
-                            say(getString(R.string.student_file_failed, failureCode(err)))
-                            return@runOnUiThread
-                        }
-                        val row = us.getOrNull()?.firstOrNull { it.uid == uid }
-                        val lastSeen = row?.lastSeenMillis
-                        // الكود ونوعه من مستند الحساب، والحساب اللي مالوش حقل بيتقري قديم مش موقوف.
-                        // The code and its type come from the account document; an account with no
-                        // field reads as old, never as blocked.
-                        verifyLine = when {
-                            row == null -> ""
-                            !row.verified -> getString(R.string.student_file_code_missing)
-                            row.codeType == com.maat.legal.lessons.AccessCode.TYPE_TEACHER ->
-                                getString(R.string.student_file_code_teacher, row.code)
-                            row.codeType == com.maat.legal.lessons.AccessCode.TYPE_GRADUATE ->
-                                getString(R.string.student_file_code_graduate, row.code)
-                            row.codeType == com.maat.legal.lessons.AccessCode.TYPE_STUDENT ->
-                                getString(R.string.student_file_code_student, row.code)
-                            else -> getString(R.string.student_file_code_legacy)
-                        }
-                        place = com.maat.legal.lessons.UserPlace(
-                            row?.governorate.orEmpty(), row?.university.orEmpty(), row?.faculty.orEmpty()
-                        )
-                        val report = StudentReportBuilder.build(
-                            this@StudentFileActivity,
-                            uid,
-                            sb.getOrDefault(emptyList()),
-                            dn.getOrDefault(emptySet()),
-                            lastSeen
-                        )
-                        render(report)
-                    }
-                }
-            }
+    /**
+     * تحويل حالة القراءة لسطور الشاشة: فشل بكوده، أو تقرير مبني من التسليمات والتكليفات وسطر الحساب.
+     * بناء التقرير بيحتاج Context (أسماء الدروس)، فمكانه هنا مش في الـViewModel.
+     *
+     * Turning the read state into the screen's lines: a failure with its code, or a report built from
+     * the submissions, the done marks and the account row. Building the report needs a Context (the
+     * lessons' names), so it belongs here rather than in the ViewModel.
+     */
+    private fun render(state: StudentFileState) {
+        if (state.loading) {
+            say(getString(R.string.student_file_loading))
+            return
         }
+        val code = state.failure
+        if (code != null) {
+            say(getString(R.string.student_file_failed, code))
+            return
+        }
+        val uid = intent.getStringExtra(EXTRA_UID).orEmpty()
+        val row = state.row
+        // الكود ونوعه من مستند الحساب، والحساب اللي مالوش حقل بيتقري قديم مش موقوف.
+        // The code and its type come from the account document; an account with no field reads as
+        // old, never as blocked.
+        verifyLine = when {
+            row == null -> ""
+            !row.verified -> getString(R.string.student_file_code_missing)
+            row.codeType == com.maat.legal.lessons.AccessCode.TYPE_TEACHER ->
+                getString(R.string.student_file_code_teacher, row.code)
+            row.codeType == com.maat.legal.lessons.AccessCode.TYPE_GRADUATE ->
+                getString(R.string.student_file_code_graduate, row.code)
+            row.codeType == com.maat.legal.lessons.AccessCode.TYPE_STUDENT ->
+                getString(R.string.student_file_code_student, row.code)
+            else -> getString(R.string.student_file_code_legacy)
+        }
+        place = com.maat.legal.lessons.UserPlace(
+            row?.governorate.orEmpty(), row?.university.orEmpty(), row?.faculty.orEmpty()
+        )
+        val report = StudentReportBuilder.build(
+            this,
+            uid,
+            state.submissions,
+            state.done,
+            row?.lastSeenMillis
+        )
+        render(report)
     }
 
     private fun render(r: StudentReport) {
