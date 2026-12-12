@@ -278,7 +278,7 @@ class SettingsActivity : BaseActivity(), SettingsActions {
      * something different; otherwise it would keep rebuilding on its own value.
      */
     private fun pullCloudSettings() {
-        cloud.pull()
+        cloud.pull(com.maat.legal.lessons.SubmissionService.backend)
     }
 
     /**
@@ -310,7 +310,8 @@ class SettingsActivity : BaseActivity(), SettingsActions {
     /** بيرفع الإعدادات لمستند المستخدم؛ فشل الرفع مش بيمنع الحفظ المحلي. */
     private fun pushCloudSettings() {
         cloud.push(
-            com.maat.legal.data.SettingsStore.toAppearanceMap(settings, ThemeManager.fontScaleValue(this))
+            com.maat.legal.data.SettingsStore.toAppearanceMap(settings, ThemeManager.fontScaleValue(this)),
+            com.maat.legal.lessons.SubmissionService.backend
         )
     }
 

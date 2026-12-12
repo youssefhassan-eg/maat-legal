@@ -50,6 +50,12 @@ class TeachersActivity : BaseActivity() {
         // الشاشة على مضيف كومبوز واحد: الخلفية والشريط والمحتوى في تركيب واحد.
         // The screen is on one Compose host: backdrop, bar and content in a single composition.
         setScreenContent { TeachersScreen(uiState, actions) }
+        // القايمة بتتقرا تاني كل مرة الشاشة تتبني، وإلا الشاشة اللي اتعادت (تغيير خط أو ثيم أو
+        // رجوع من الخلفية) بتفضل شايلة حالة أول قراءة حتى لو القايمة اتغيرت.
+        // The list is read again every time the screen is built; otherwise a recreated screen
+        // (font or theme change, coming back from the background) keeps the first read's state
+        // even when the list changed.
+        viewModel.load()
         // الحالة اللي الـViewModel وصلها قبل ما الشاشة تبدأ تسمع بتترسم فورًا، وبعدها كل تغيير
         // بيوصل من الـStateFlow وهو حي.
         // The state the ViewModel already holds is drawn at once, before the screen starts listening,

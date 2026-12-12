@@ -364,7 +364,9 @@ class LessonTest {
     @Test fun lessonContentMatchesTheSource() {
         val l = LessonRepository.lesson(ctx, "ll-09-parties")!!
         assertEquals("الدرس الخامس عشر: أطراف الدعوى، من يخاصم من؟", l.title)
-        assertEquals(8, l.sections.size); assertEquals(5, l.essay.rubric.size)
+        // التسعة مقصودة: الدرس زاد قسم تنبيه قانون ١٧٤/٢٠٢٥ في آخره مع إعادة بناء المحتوى.
+        // The nine are intentional: the lesson gained a closing warning section for law 174/2025.
+        assertEquals(9, l.sections.size); assertEquals(5, l.essay.rubric.size)
         assertEquals(150, l.bank.size)
         assertEquals(150, l.bank.map { it.id }.toSet().size)
         assertEquals(90, l.bank.count { !it.isTrueFalse }); assertEquals(60, l.bank.count { it.isTrueFalse })

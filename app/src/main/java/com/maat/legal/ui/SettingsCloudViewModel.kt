@@ -38,8 +38,17 @@ class SettingsCloudViewModel @Inject constructor(
     private val _state = MutableStateFlow(SettingsCloudState())
     val state: StateFlow<SettingsCloudState> = _state.asStateFlow()
 
-    /** بيسحب إعدادات المستخدم من السحابة. / Pulls the user's settings from the cloud. */
-    fun pull() {
+    /**
+     * بيسحب إعدادات المستخدم من السحابة. الشاشة بتسلّم الباك إند اللي التطبيق شغال عليه دلوقتي، لأن
+     * اللي اتقدم للـViewModel وقت إنشائه بيفضل هو هو طول عمر الشاشة حتى لو التطبيق بدّل الباك إند
+     * بعد كده، وساعتها القراءة بتروح لمكان تاني.
+     *
+     * Pulls the user's settings from the cloud. The screen hands in the backend the app is running on
+     * right now, because the one injected when the ViewModel was created stays the same for the
+     * screen's whole life even if the app swaps the backend afterwards, and the read then goes
+     * somewhere else.
+     */
+    fun pull(backend: SubmissionBackend = this.backend) {
         val user = backend.currentUser() ?: return
         backend.getUserSettings(user) { result ->
             _state.value = SettingsCloudState(loaded = true, map = result.getOrNull())
@@ -53,7 +62,7 @@ class SettingsCloudViewModel @Inject constructor(
      * Pushes the settings to the user's document. A failed push does not reach the user: the local
      * save already happened, and the line on the screen says the changes were saved.
      */
-    fun push(values: Map<String, Any>) {
+    fun push(values: Map<String, Any>, backend: SubmissionBackend = this.backend) {
         val user = backend.currentUser() ?: return
         backend.saveUserSettings(user, values) { }
     }
