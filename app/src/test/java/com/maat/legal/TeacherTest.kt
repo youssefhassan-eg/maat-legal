@@ -170,6 +170,56 @@ class TeacherTest {
         assertNull(second["feedback"])
     }
 
+    @Test fun theAttemptsOfOneStudentAreOneRowOnThePanel() {
+        fake.docs[docId] = linkedMapOf(
+            "userId" to "uid-1",
+            "lessonId" to "ll-09-parties",
+            "email" to "maryam@example.com",
+            "answers" to eightRightTwoWrong(),
+            "essay" to "المحاولة الأولى",
+            "feedback" to "ملاحظة على الأولى",
+            "essayScore" to 7,
+            "gradedAt" to "TS",
+            "createdAt" to "TS"
+        )
+        val second = docId + "_a2"
+        fake.docs[second] = linkedMapOf(
+            "userId" to "uid-1",
+            "lessonId" to "ll-09-parties",
+            "email" to "maryam@example.com",
+            "answers" to eightRightTwoWrong(),
+            "essay" to "المحاولة التانية",
+            "createdAt" to "TS2"
+        )
+        val a = open()
+
+        // صف واحد للطالب والدرس، ومكتوب فيه عدد المحاولات، واللي بيتفتح هو اللي لسه ماتصححتش.
+        // One row for the student and the lesson, the attempt count is written on it, and it opens
+        // the attempt that is not graded yet.
+        val line = a.rendered["row_$second"].orEmpty()
+        assertTrue("عدد المحاولات مكتوب", line.contains(a.getString(R.string.teacher_row_attempts, "٢")))
+        assertEquals(a.getString(R.string.teacher_count, "١"), a.statusText)
+        // المحاولة اللي اتصححت بتفضل مفتوحة من صف تحتها، ومكتوب إنها سابقة.
+        // The graded attempt stays reachable from a row under it, labelled as an earlier one.
+        val earlier = a.rendered["row_$docId"].orEmpty()
+        assertTrue(
+            "المحاولة السابقة ليها صف",
+            earlier.contains(a.getString(R.string.teacher_row_previous_attempt, "").trim())
+        )
+        a.openRow(docId)
+        assertTrue(
+            "والنص اللي المعلم قرأه بيفتح زي ما هو",
+            a.rendered["detail_essay"].orEmpty().contains("المحاولة الأولى")
+        )
+        a.openRow(second)
+
+        a.openRow(second)
+        assertTrue(
+            "اللي بيتفتح هو النص الجديد",
+            a.rendered["detail_essay"].orEmpty().contains("المحاولة التانية")
+        )
+    }
+
     @Test fun anOutOfRangeGradeIsRefused() {
         val a = open()
         a.openRow(docId)
