@@ -6,20 +6,36 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
+import androidx.activity.viewModels
 import androidx.compose.runtime.mutableStateOf
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.maat.legal.R
 import com.maat.legal.model.MemoTemplate
 import com.maat.legal.model.SavedMemo
 import com.maat.legal.ui.compose.MemoEditorScreen
 import com.maat.legal.ui.compose.MemoForm
 import com.maat.legal.util.MemoText
+import dagger.hilt.android.AndroidEntryPoint
 import java.util.Calendar
+import kotlinx.coroutines.launch
 
 /**
  * محرر المذكرة بقى Compose: الخانات والقيم بتتكتب في نفس الشاشة، والمعاينة بتتحدث مع كل حرف،
  * والحفظ والنسخ زي ما كانوا. النص القانوني والتمبلتات ما اتلمسوش، الشكل بس اللي اتغير.
  */
+@AndroidEntryPoint
 class MemoEditorActivity : BaseActivity() {
+
+    /**
+     * صاحب النص: بيكتب كل خانة في الحالة المحفوظة مع كل تعديل، فإعادة الشاشة أو موت العملية مش
+     * بيضيّعوا اللي المستخدم كتبه.
+     *
+     * The owner of the text: it writes every field into the saved state on every edit, so a rebuilt
+     * screen or a killed process does not lose what the user wrote.
+     */
+    private val viewModel: MemoEditorViewModel by viewModels()
 
     private var template: MemoTemplate? = null
 
@@ -44,20 +60,21 @@ class MemoEditorActivity : BaseActivity() {
                 template = tpl
                 title = tpl.title
 
-                if (savedInstanceState == null) {
-                    val c = Calendar.getInstance()
-                    var f = MemoForm(
-                        recipient = tpl.defaultRecipientHint,
-                        datePrefix = getString(R.string.default_date_prefix),
-                        date = "${c.get(Calendar.DAY_OF_MONTH)}/${c.get(Calendar.MONTH) +1}/${c.get(Calendar.YEAR)}"
-                    )
-                    val article = intent.getStringExtra(EXTRA_ARTICLE_TEXT).orEmpty()
-                    if (article.isNotEmpty()) {
-                        f = if (intent.getStringExtra(EXTRA_SLOT) == SLOT_FACTS) f.copy(facts =article)
-                        else f.copy(articles = article)
-                    }
-                    form.value = f
+                // القيم الافتراضية بتتحط مرة واحدة في عمر المذكرة، ولو فيه نص محفوظ هو اللي بيفضل.
+                // The defaults are set once in the memo's life, and any saved text is what stays.
+                val c = Calendar.getInstance()
+                var f = MemoForm(
+                    recipient = tpl.defaultRecipientHint,
+                    datePrefix = getString(R.string.default_date_prefix),
+                    date = "${c.get(Calendar.DAY_OF_MONTH)}/${c.get(Calendar.MONTH) +1}/${c.get(Calendar.YEAR)}"
+                )
+                val article = intent.getStringExtra(EXTRA_ARTICLE_TEXT).orEmpty()
+                if (article.isNotEmpty()) {
+                    f = if (intent.getStringExtra(EXTRA_SLOT) == SLOT_FACTS) f.copy(facts =article)
+                    else f.copy(articles = article)
                 }
+                viewModel.startWith(f)
+                form.value = viewModel.form.value
                 preview.value = render()
 
                 // الشاشة على مضيف كومبوز واحد: الخلفية والشريط والمحتوى في تركيب واحد.
@@ -67,17 +84,37 @@ class MemoEditorActivity : BaseActivity() {
                         heading = getString(R.string.editor_heading) + ": " + tpl.title,
                         form = form.value,
                         preview = preview.value,
-                        onFormChange = {
-                            form.value = it
-                            preview.value = render()
-                        },
+                        onFormChange = { viewModel.setForm(it) },
                         onSave = { save() },
                         onCopy = { copy() }
                     )
                 }
                 loaded = true
+                lifecycleScope.launch {
+                    repeatOnLifecycle(Lifecycle.State.STARTED) {
+                        viewModel.form.collect { showForm(it) }
+                    }
+                }
             }
         }
+    }
+
+    /**
+     * نفس الطريق اللي الشاشة بتمشيه لما خانة تتغير: النص بيتحفظ في الحالة الأولى، وبعدها المعاينة
+     * بتتبني من جديد. الاختبار بيدخل من هنا عشان يفحص إعادة الشاشة وموت العملية.
+     *
+     * The same path the screen takes when a field changes: the text is saved into the state first,
+     * then the preview is built again. The test enters here to check a rebuild and a process death.
+     */
+    internal fun editForTest(form: MemoForm) = viewModel.setForm(form)
+
+    /** الخانات زي ما الشاشة شايفاها دلوقتي. / The fields as the screen sees them right now. */
+    internal val formNow: MemoForm get() = form.value
+
+    /** الخانات والمعاينة اللي الشاشة بترسمهم دلوقتي. / The fields and preview the screen draws now. */
+    private fun showForm(f: MemoForm) {
+        form.value = f
+        preview.value = render()
     }
 
     /** صح لما القالب يوصل والشاشة تتبني. / True once the template is in and the screen is built. */
