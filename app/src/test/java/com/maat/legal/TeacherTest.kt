@@ -146,7 +146,7 @@ class TeacherTest {
         assertEquals(a.getString(R.string.teacher_saved), a.saveStatusText)
     }
 
-    @Test fun aStudentResubmitKeepsTheTeacherNote() {
+    @Test fun aStudentResubmitAfterGradingOpensANewAttemptAndKeepsTheNote() {
         val a = open()
         a.openRow(docId)
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
@@ -154,14 +154,20 @@ class TeacherTest {
         a.typeGrade("٧٠")
         a.pressSave()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        // the student writes again with merge
+        // الطالب بيسلّم تاني بعد التصحيح: المحاولة اللي المعلم صححها مابتتلمسش، ونصها وتعليقها
+        // ودرجتها بيفضلوا زي ما هما، والنص الجديد بيروح محاولة جديدة.
+        // The student sends again after grading: the graded attempt is untouched, its text, note and
+        // score stay as they were, and the new text opens a new attempt.
         fake.upsert(SignedInUser("uid-1", "maryam@example.com"), "ll-09-parties",
             com.maat.legal.lessons.SubmissionPayload.essay("uid-1", "ll-09-parties",
 "maryam@example.com", "إجابة محدّ ثة")) { }
         val doc = fake.docs[docId]!!
         assertEquals("ملاحظة المعلّم", doc["feedback"])
         assertEquals(70, doc["essayScore"])
-        assertEquals("إجابة محدّ ثة", doc["essay"])
+        assertEquals("إجابة الطالبة في الاختبار المقالي", doc["essay"])
+        val second = fake.docs[com.maat.legal.lessons.SubmissionPayload.docId("uid-1", "ll-09-parties", 2)]!!
+        assertEquals("إجابة محدّ ثة", second["essay"])
+        assertNull(second["feedback"])
     }
 
     @Test fun anOutOfRangeGradeIsRefused() {
