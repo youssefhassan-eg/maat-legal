@@ -31,5 +31,5 @@ class FirebaseBackendParts {
 
     val adminCodes = FirebaseAdminCodesBackend()
 
-    val adminMonitor = FirebaseAdminMonitorBackend()
+    val adminMonitor = FirebaseAdminMonitorBackend(submissions)
 }
