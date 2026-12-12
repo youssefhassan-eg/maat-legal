@@ -68,6 +68,37 @@ class InterruptedRecordingTest {
         assertEquals(10, saved[0].seconds)
     }
 
+    @Test fun theFourthInterruptedFileDeletesTheOldest() {
+        val files = (0 until 4).map { i ->
+            val f = RecordingStore.newFile(ctx, startedAt + i * 1000L)
+            f.writeBytes(ByteArray(2048))
+            f.setLastModified(startedAt + i * 1000L + 10_000L)
+            f
+        }
+
+        val removed = RecordingStore.pruneOrphans(ctx, now = startedAt + 10L * 60L * 60L * 1000L)
+
+        assertEquals(1, removed)
+        assertFalse("الأقدم اتمسح / the oldest is gone", files[0].exists())
+        assertTrue(
+            "التلاتة الأحدث فضلوا / the newest three stay",
+            files.drop(1).all { it.exists() }
+        )
+        assertEquals(3, RecordingStore.interrupted(ctx).size)
+    }
+
+    @Test fun anInterruptedFileOlderThanTheRetentionIsDeleted() {
+        val f = tmpFile()
+
+        val removed = RecordingStore.pruneOrphans(ctx, now = startedAt + RecordingStore.KEEP_MS + 60_000L)
+
+        assertEquals(1, removed)
+        assertFalse(
+            "تسجيل من شهر مش هيفيد حد / a month-old recording helps nobody",
+            f.exists()
+        )
+    }
+
     @Test fun keepingItPutsItInTheList() {
         val f = tmpFile()
         val kept = RecordingStore.keepInterrupted(f, 10)

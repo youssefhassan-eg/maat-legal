@@ -183,20 +183,48 @@ object RecordingStore {
      * system killing the app left its "_tmp" file behind forever: the list only shows finalized
      * names, so nothing ever removed them. No recording can be in progress for more than the
      * 15-minute cap, so anything older than [ORPHAN_AGE_MS] is certainly abandoned.
+     *
+     * سقفين على اللي لسه مستني قرار، عشان الصوت مايتضيّعش بصمت والمساحة ما تتسربش بصمت: أقصى
+     * [MAX_KEPT_INTERRUPTED] ملفات (والرابع بيمسح الأقدم)، وأي ملف عدّى [KEEP_MS] من وقته بيتمسح حتى
+     * لو مااتعرضش على المستخدم — تسجيل من شهر مش هيفيد حد.
+     *
+     * Two caps on what still waits for a decision, so audio is not lost silently and space does not
+     * leak silently: at most [MAX_KEPT_INTERRUPTED] files (the fourth deletes the oldest), and a file
+     * older than [KEEP_MS] goes even when the user never saw it - a month-old recording helps nobody.
      */
     fun pruneOrphans(context: Context, now: Long = System.currentTimeMillis()): Int {
         var removed = 0
-        (dir(context).listFiles() ?: emptyArray()).forEach { f ->
-            if (!f.name.endsWith("_tmp.m4a")) return@forEach
+        var kept = 0
+        val waiting = (dir(context).listFiles() ?: emptyArray())
+            .filter { it.name.endsWith("_tmp.m4a") }
+            .sortedByDescending { it.lastModified() }
+        waiting.forEach { f ->
             if (now - f.lastModified() <= ORPHAN_AGE_MS) return@forEach
-            // اللي لسه ما اتعرضش على المستخدم مايتلمسش: ممكن يكون آخر محاضرة ليه.
-            // A file the user has never been shown is left alone: it may be the last lecture.
-            if (!wasOffered(f)) return@forEach
+            val startedAt = startedAtOf(f)
+            // سقف العمر أولًا: أقدم من مدة الاحتفاظ يعنى مش هيفيد حد، حتى لو المستخدم ما شافهوش.
+            // The age cap first: older than the retention means it helps nobody, even unseen.
+            if (startedAt != null && now - startedAt >= KEEP_MS) {
+                if (delete(f)) removed++
+                return@forEach
+            }
             // اللي اتعرض ومحدش اختار بيتحفظ، مش بيتمسح: الصوت أهم من المساحة.
             // A file that was shown and never decided on is kept, not deleted: the audio matters more.
-            if (keepInterrupted(f, interruptedSeconds(f, now)) == null && f.delete()) removed++
+            if (wasOffered(f) && keepInterrupted(f, interruptedSeconds(f, now)) != null) return@forEach
+            // سقف العدد: الأحدث [MAX_KEPT_INTERRUPTED] بيفضلوا، واللي بعدهم بيمسح الأقدم.
+            // The count cap: the newest [MAX_KEPT_INTERRUPTED] stay, and the oldest goes past them.
+            if (kept < MAX_KEPT_INTERRUPTED) {
+                kept++
+                return@forEach
+            }
+            if (delete(f)) removed++
         }
         return removed
+    }
+
+    /** مسح ملف "_tmp" وعلامته. / Deletes a "_tmp" file and its marker. */
+    private fun delete(file: File): Boolean {
+        offeredMarker(file).delete()
+        return file.delete()
     }
 
     /**
@@ -268,6 +296,10 @@ object RecordingStore {
 
     /** Two hours: four times the cap, so a live recording is never touched. */
     private const val ORPHAN_AGE_MS = 2L * 60L * 60L * 1000L
+
+    /** تلات تسجيلات مقطوعة محتاجة قرار كتير كفاية؛ الرابع بيمسح الأقدم. */
+    /** Three interrupted recordings waiting for a decision is plenty; the fourth deletes the oldest. */
+    private const val MAX_KEPT_INTERRUPTED = 3
 
     /** نفس حد التسجيل في المتحكم (١٥ دقيقة): أطول مدة ممكنة لملف لسه بيتسجل. */
     /** The controller's own recording cap (15 minutes): the longest a still-recording file can be. */
