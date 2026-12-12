@@ -21,13 +21,13 @@ class SettingsCloudViewModelTest {
     private class CloudFake(user: SignedInUser?) : FakeBackend(user) {
         var cloud: Result<Map<String, Any>?> = Result.success(null)
         var reads = 0
-        var writes = 0
+        var cloudWrites = 0
         override fun getUserSettings(user: SignedInUser, done: (Result<Map<String, Any>?>) -> Unit) {
             reads++
             done(cloud)
         }
         override fun saveUserSettings(user: SignedInUser, values: Map<String, Any>, done: (Result<Unit>) -> Unit) {
-            writes++
+            cloudWrites++
             done(Result.success(Unit))
         }
     }
@@ -62,6 +62,6 @@ class SettingsCloudViewModelTest {
         vm.push(mapOf("fontScale" to 1f))
 
         assertEquals(0, fake.reads)
-        assertEquals(0, fake.writes)
+        assertEquals(0, fake.cloudWrites)
     }
 }
