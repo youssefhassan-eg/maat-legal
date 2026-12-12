@@ -1,6 +1,7 @@
 package com.maat.legal.ui
 
 import android.os.Bundle
+import androidx.activity.viewModels
 import com.maat.legal.R
 import com.maat.legal.ai.AnswerText
 import com.maat.legal.ai.AssistantClient
@@ -26,6 +27,9 @@ import com.maat.legal.util.AppExecutors
  * battery while it is open.
  */
 class AssistantActivity : BaseActivity() {
+
+    /** صاحب السؤال اللي لسه ما اتبعتش، عشان يفضل موجود لو الشاشة اتعادت. / Owner of the unsent question so it survives a rebuild. */
+    private val draft: AssistantDraftViewModel by viewModels()
 
     internal lateinit var uiState: AssistantUiState
     internal lateinit var actions: AssistantActions
@@ -53,6 +57,9 @@ class AssistantActivity : BaseActivity() {
             answerLabel = getString(R.string.assistant_answer_label),
             errorCodeLabel = getString(R.string.assistant_error_code)
         )
+        // السؤال اللي اتكتب قبل إعادة الشاشة بيرجع زي ما كان.
+        // The question typed before the screen was rebuilt comes back as it was.
+        uiState.question = draft.question
         actions = Actions()
         // الشاشة على مضيف كومبوز واحد: الشريط والمحتوى في تركيب واحد.
         // The screen is on one Compose host: the bar and the content in a single composition.
@@ -66,6 +73,7 @@ class AssistantActivity : BaseActivity() {
 
     private inner class Actions : AssistantActions {
         override fun onQuestionChange(text: String) {
+            draft.setQuestion(text)
             uiState.question = text
         }
 
