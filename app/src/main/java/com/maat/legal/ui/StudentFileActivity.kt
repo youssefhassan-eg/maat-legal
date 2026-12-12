@@ -99,7 +99,9 @@ class StudentFileActivity : BaseActivity() {
             messageLabel.value = getString(R.string.contacts_message)
             messageHint.value = getString(R.string.student_file_message_hint, name)
         }
-        val uid = intent.getStringExtra(EXTRA_UID).orEmpty()
+        // القراءة مرة واحدة من صاحبها، والحالة اللي وصلها بتترسم فورًا قبل ما الشاشة تسمع.
+        // The read happens once in its owner, and the state it already holds is drawn at once before
+        // the screen starts listening.
         viewModel.load(uid)
         render(viewModel.state.value)
         lifecycleScope.launch {
