@@ -2,6 +2,7 @@ package com.maat.legal.ui
 
 import android.content.Intent
 import android.os.Bundle
+import androidx.activity.viewModels
 import android.widget.Toast
 import com.maat.legal.R
 import com.maat.legal.ui.compose.QbankRow
@@ -17,6 +18,9 @@ import com.maat.legal.util.QbankIndex
  * الفهرس نفسه مش محتوى قانوني، فالشاشة دي مش بتضيف نص ولا اختيارات — بتوصل للي موجود.
  */
 class QbankActivity : BaseActivity() {
+
+    /** صاحب نص البحث، عشان يفضل موجود لو الشاشة اتعادت. / Owner of the search text so it survives a rebuild. */
+    private val search: QbankSearchViewModel by viewModels()
 
     /**
      * كل سؤال في الفهرس، من نفس النسخة اللي بحث المواد بيستخدمها: مفيش قراية ولا تفكيك تاني للملف.
@@ -51,11 +55,14 @@ class QbankActivity : BaseActivity() {
             emptyLine = getString(R.string.qbank_empty),
             explanationLabel = getString(R.string.qbank_explanation_label)
         )
+        // نص البحث اللي اتكتب قبل إعادة الشاشة بيرجع زي ما كان.
+        // The search text typed before the screen was rebuilt comes back as it was.
+        uiState.query = search.query
         actions = Actions()
         // الشاشة على مضيف كومبوز واحد: الخلفية والشريط والمحتوى في تركيب واحد.
         // The screen is on one Compose host: backdrop, bar and content in a single composition.
         setScreenContent { QbankScreen(uiState, actions) }
-        render("")
+        render(uiState.query)
         // الفهرس وأسماء القوانين بيتقروا بره الخيط الرئيسي، والشاشة بتترسم فاضية وبعدين تتملى.
         // The index and the law titles are read off the main thread; the screen draws empty first
         // and fills in when the work is back.
@@ -122,6 +129,7 @@ class QbankActivity : BaseActivity() {
 
     private inner class Actions : com.maat.legal.ui.compose.QbankActions {
         override fun onQueryChange(text: String) {
+            search.setQuery(text)
             uiState.query = text
             render(text)
         }
