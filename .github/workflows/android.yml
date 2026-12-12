@@ -479,7 +479,10 @@ jobs:
               if [ -f "$f" ]; then
                 echo '#### '$(basename "$f")
                 echo '```'
-                tail -c 20000 "$f"
+                grep -E '^e: |^FAILURE:|^> Task .*FAILED|error:' "$f" | head -c 15000 || true
+                echo '```'
+                echo '```'
+                tail -c 3000 "$f"
                 echo '```'
               fi
             done
