@@ -16,12 +16,18 @@ import androidx.core.view.WindowInsetsCompat
 import com.maat.legal.R
 import com.maat.legal.util.ThemeManager
 import com.maat.legal.util.dp
+import dagger.hilt.android.AndroidEntryPoint
 
 /**
  * Every screen applies the chosen theme and text size, and rebuilds itself when they change.
  * Every screen except the home screen also gets the same top bar: a back arrow that is always
  * there, and the screen's name as a large title. The arrow does what the phone's back button does.
+ *
+ * كل الشاشات بتورث من هنا، فالربط بـHilt بيتم مرة واحدة في المكان ده بدل ما يتكرر في ٢٨ شاشة.
+ * Every screen inherits from here, so the Hilt hook-up happens once in this place instead of
+ * repeating in 28 screens.
  */
+@AndroidEntryPoint
 open class BaseActivity : AppCompatActivity() {
     private var appliedSignature = ""
     private var topTitle: TextView? = null

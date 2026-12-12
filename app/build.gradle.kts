@@ -4,6 +4,8 @@ plugins {
     id("com.google.gms.google-services")
     id("org.jetbrains.kotlin.plugin.compose")
     id("jacoco")
+    id("com.google.devtools.ksp")
+    id("com.google.dagger.hilt.android")
 }
 
 // هل نبني نسخة لكل معمارية؟ الـCI بيمرر -PMAAT_SPLIT_ABI=true وقت بناء الـAPK بس.
@@ -315,6 +317,14 @@ dependencies {
     // Baseline Profile: الملف اللي بيوصف مسار الإقلاع، وprofileinstaller هو اللي بيتركبه على الجهاز.
     // Baseline Profile: the file that describes the startup path, installed on the device by profileinstaller.
     implementation("androidx.profileinstaller:profileinstaller:1.4.1")
+
+    // Hilt: كل اعتمادية بتتعرّف في مكان واحد، والشاشة بتاخد اللي بتستخدمه بس.
+    // Hilt: every dependency is declared once, and a screen takes only what it uses.
+    implementation("com.google.dagger:hilt-android:2.52")
+    ksp("com.google.dagger:hilt-android-compiler:2.52")
+    // hiltViewModel() للشاشات اللي بقت Compose.
+    // hiltViewModel() for the screens that are Compose now.
+    implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
