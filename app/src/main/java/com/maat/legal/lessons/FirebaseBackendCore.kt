@@ -28,6 +28,18 @@ internal fun auth(): FirebaseAuth? = try { FirebaseAuth.getInstance() } catch (e
 
 internal fun db(): FirebaseFirestore? = try { FirebaseFirestore.getInstance() } catch (e:Throwable) { null }
 
+/**
+ * المستخدم اللي داخل دلوقتي، أو null لو مفيش حد. الجلسة بتستخدمها في واجهتها، والمحاضرات بتستخدمها
+ * عشان تعرف مين بينشر، فالنسخة واحدة في المكانين.
+ *
+ * The user signed in now, or null when nobody is. The session uses it behind its own member and the
+ * lectures use it to know who is publishing, so the one copy serves both.
+ */
+internal fun signedInUser(): SignedInUser? = try {
+    val u = auth()?.currentUser
+    if (u == null) null else SignedInUser(u.uid, u.email.orEmpty(), u.displayName.orEmpty())
+} catch (e: Throwable) { null }
+
 internal fun logFailure(area: String, e: Throwable) {
     try {
         com.maat.legal.util.ErrorLog.record(com.google.firebase.FirebaseApp.getInstance().applicationContext, area, e)

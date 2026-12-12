@@ -8,7 +8,9 @@ import com.google.firebase.firestore.FieldValue
  * The admin dashboard, monitoring: watching submissions and requests, and the error log
  * the app sends.
  */
-class FirebaseAdminMonitorBackend : AdminMonitorBackend {
+class FirebaseAdminMonitorBackend(
+    store: SubmissionStore = FirebaseSubmissionStoreBackend()
+) : AdminMonitorBackend, SubmissionStore by store {
 
     override fun watchAdminRequests(onData: (Result<List<TeacherRequest>>) -> Unit): () -> Unit = watch(
         "teacherRequests", "pending", onData

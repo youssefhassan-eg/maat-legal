@@ -43,6 +43,33 @@ class FirebaseSubmissionBackend(
     override fun <T> noBackend(done: (Result<T>) -> Unit) = parts.session.noBackend(done)
 
     // ---------------------------------------------------------------------------------------------
+    // AdminMonitorBackend بيورث SubmissionStore (التسليمات اللي بيلاقيها في المراقبة هي نفسها)،
+    // فالتسليمات بتيجي من تنفيذين. الاتنين نفس الكائن، والتفويض تحت بيقول كده صريح.
+    // AdminMonitorBackend extends SubmissionStore (the submissions it watches are the same ones), so
+    // the submission calls arrive from two implementations. Both are the same object, and the
+    // delegation below says so out loud.
+    // ---------------------------------------------------------------------------------------------
+
+    override fun upsert(user: SignedInUser, lessonId: String, fields: Map<String, Any>, done: (Result<Unit>) -> Unit) =
+        parts.submissions.upsert(user, lessonId, fields, done)
+
+    override fun fetch(user: SignedInUser, lessonId: String, done: (Result<RemoteSubmission?>) -> Unit) =
+        parts.submissions.fetch(user, lessonId, done)
+
+    override fun listMySubmissions(user: SignedInUser, done: (Result<List<SubmissionRow>>) -> Unit) =
+        parts.submissions.listMySubmissions(user, done)
+
+    override fun listSubmissions(done: (Result<List<SubmissionRow>>) -> Unit) = parts.submissions.listSubmissions(done)
+
+    override fun saveGrade(
+        row: SubmissionRow,
+        note: String,
+        essayScore: Int?,
+        teacherEmail: String,
+        done: (Result<Unit>) -> Unit
+    ) = parts.submissions.saveGrade(row, note, essayScore, teacherEmail, done)
+
+    // ---------------------------------------------------------------------------------------------
     // اللي تحت ده للاختبارات: بيفوّض لنفس الأماكن اللي التطبيق بيستدعيها، مش نسخة تانية من المنطق.
     // What follows is for the tests: it delegates to the same places the app calls, not a second
     // copy of the logic.

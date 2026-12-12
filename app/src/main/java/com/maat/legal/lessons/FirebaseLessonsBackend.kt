@@ -31,7 +31,7 @@ class FirebaseLessonsBackend : LessonsBackend {
     ) {
         try {
             val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
-            val user = currentUser() ?: return done(Result.failure(IllegalStateException("no user")))
+            val user = signedInUser() ?: return done(Result.failure(IllegalStateException("no user")))
             if (audio.isEmpty()) return done(Result.failure(IllegalStateException("EMPTY_AUDIO")))
             val total = (audio.size + Lecture.CHUNK_BYTES - 1) / Lecture.CHUNK_BYTES
             val ref = d.collection(Lecture.COLLECTION).document()
@@ -103,7 +103,7 @@ class FirebaseLessonsBackend : LessonsBackend {
     ) {
         try {
             val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
-            val user = currentUser() ?: return done(Result.failure(IllegalStateException("no user")))
+            val user = signedInUser() ?: return done(Result.failure(IllegalStateException("no user")))
             if (sizeBytes <= 0L) return done(Result.failure(IllegalStateException("EMPTY_AUDIO")))
             val chunk = Lecture.CHUNK_BYTES
             val total = ((sizeBytes + chunk - 1) / chunk).toInt()
