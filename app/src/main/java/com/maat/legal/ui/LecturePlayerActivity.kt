@@ -159,7 +159,8 @@ class LecturePlayerActivity : BaseActivity() {
         private val bars = 44
         private val barWidth = Tiles.dp(ctx, 3).toFloat()
         private val shortBar = Tiles.dp(ctx, 9).toFloat()
-        private val tallBar = Tiles.dp(ctx, 34).toFloat()        private val gold = Tiles.color(ctx, R.attr.maatAccent2)
+        private val tallBar = Tiles.dp(ctx, 34).toFloat()
+        private val gold = Tiles.color(ctx, R.attr.maatAccent2)
         // الوضع الكحلي مالوش لون في الملف للموجة، فالباقي بيبقى ذهبي شفاف خفيف.
         // The navy mode has no wave colour in the file, so the rest is a faint gold there.
         private val dark = android.graphics.Color.luminance(Tiles.color(ctx, R.attr.maatBg)) < 0.5f
