@@ -13,45 +13,23 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.ComposeView
 
 /**
- * أعلى نقطة في الشاشة بيوصلها الذهبي: نفس نقطة توقف التدرّج، فالتوهج والدرجات بيسيبوا الشاشة
- * العليا كحلي صافي (سميرة، الجولة التالتة، البند ١).
+ * خلفية الصفحة: تدرّج ملف التصميم نفسه، مرة واحدة لكل شاشة.
  *
- * The highest point on the screen the gold reaches: the gradient's own stop, so the wash and the
- * stops leave the upper part of the page plain navy (Samira, round three, item 1).
- */
-fun goldWashTop(heightPx: Float): Float = heightPx * PAGE_GOLD_TOP
-
-/**
- * خلفية الصفحة: نفس تدرّج ملف التصميم مرسوم في Compose مرة واحدة، وكل شاشة بتقعد فوقه.
- * الرسم في Compose مقصود: التدرّج المكتوب في drawable مش بيترسم في لقطات الاختبار،
- * فالشاشة كانت بتطلع سودة في المراجعة.
+ * التوهج الذهبي الشفاف اللي كان فوق التدرج اتشال: شفافيته كانت بتخلط الذهبي بالكحلي فيطلع بني عند
+ * الحد السفلي، والدرجات بقت معتمة بنفس ذهب النسخة الفاتحة. فالتدرج لوحده هو اللي بيرسم الذهبي،
+ * والرسمة واحدة في كل الشاشات.
+ *
+ * The page background: the design file's own gradient, once per screen.
+ *
+ * The translucent gold wash that sat on top of the gradient is gone: its translucency mixed the gold
+ * into the navy and came out brown at the bottom edge, and the stops are now opaque with the same
+ * gold as the light version. The gradient alone draws the gold, and there is one drawing of it on
+ * every screen.
  */
 @Composable
 fun PageBackdrop() {
     val c = LocalMaatColors.current
-    Box(Modifier.fillMaxSize().background(maatPageBrush(c.isDark))) {
-        // في الكحلي بس: ذهبي بيطلع من الحد السفلي ويقف عند نقطة التوقف نفسها، أقوى عند الحافة
-        // وبيخف كل ما يطلع، وفوق النقطة دي مفيش ذهبي خالص.
-        // In the navy mode only: gold rising from the bottom edge and stopping at the same stop
-        // point, strongest at the edge and thinning as it climbs, with no gold at all above it.
-        if (c.isDark) {
-            androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
-                val w = size.width
-                val h = size.height
-                val top = goldWashTop(h)
-                if (top < h) {
-                    val shader = android.graphics.LinearGradient(
-                        0f, top, 0f, h,
-                        intArrayOf(0x00D6B05C, 0x26D6B05C, 0x66D6B05C),
-                        floatArrayOf(0f, 0.5f, 1f),
-                        android.graphics.Shader.TileMode.CLAMP
-                    )
-                    val paint = android.graphics.Paint().apply { this.shader = shader }
-                    drawContext.canvas.nativeCanvas.drawRect(0f, top, w, h, paint)
-                }
-            }
-        }
-    }
+    Box(Modifier.fillMaxSize().background(maatPageBrush(c.isDark)))
 }
 
 /**

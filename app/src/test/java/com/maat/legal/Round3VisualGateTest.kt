@@ -15,7 +15,6 @@ import com.maat.legal.ui.ChoiceCard
 import com.maat.legal.ui.LecturePlayerActivity
 import com.maat.legal.ui.Tiles
 import com.maat.legal.ui.compose.PAGE_GOLD_TOP
-import com.maat.legal.ui.compose.goldWashTop
 import com.maat.legal.ui.compose.maatPageStops
 import com.maat.legal.util.ThemeManager
 import java.io.File
@@ -76,7 +75,6 @@ class Round3VisualGateTest {
         }
         assertEquals("نقطة توقف الذهبي", 0.62f, PAGE_GOLD_TOP, 0.0001f)
         assertTrue("الذهب بيبدأ بعد نص الشاشة", PAGE_GOLD_TOP > 0.5f)
-        assertEquals("التوهج بيبدأ من نفس النقطة", 800f * PAGE_GOLD_TOP, goldWashTop(800f), 0.01f)
         // الدرجة اللي عند نقطة التوقف هي أول درجة دافئة، واللي فوقها كحلي بارد.
         val atStop = navy.first { it.first == PAGE_GOLD_TOP }.second
         val above = navy.first { it.first == 0.42f }.second
@@ -222,6 +220,53 @@ class Round3VisualGateTest {
         ThemeManager.setFontScaleValue(ctx, 1.15f)
         assertTrue("وقت التغيير اتسجل", ThemeManager.fontScaleChangedAt(ctx) > 0L)
         assertEquals(1.15f, ThemeManager.fontScaleValue(ctx), 0.001f)
+    }
+
+    /**
+     * ١) البكسلات: آخر الشاشة في الكحلي ذهبي زي آخر الشاشة في الأبيض والذهبي، مش بني ولا رمادي
+     * موحّل، والجزء اللي فوق نقطة التوقف كحلي بارد.
+     *
+     * 1) The pixels: the bottom of the navy screen is gold like the bottom of the gold-and-white one,
+     * not brown or muddy grey, and everything above the stop point is cool navy.
+     */
+    @Test fun theNavyGoldAtTheBottomIsTheSameGoldAsTheLightOne() {
+        ThemeManager.setMode(ctx, ThemeManager.MODE_DARK)
+        ThemeManager.setColour(ctx, ThemeManager.COLOUR_NAVY)
+        com.maat.legal.data.AssetJsonLoader(ctx).seedIfNeeded()
+        com.maat.legal.lessons.SubmissionService.backend =
+            LectureFake(com.maat.legal.lessons.SignedInUser("s1", "maryam@example.com", "مريم"))
+        val a = Robolectric.buildActivity(MainActivity::class.java, android.content.Intent(ctx, MainActivity::class.java)).setup().get()
+        val end = System.currentTimeMillis() + 1200
+        while (System.currentTimeMillis() < end) {
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            Thread.sleep(20)
+        }
+        val view = a.window.decorView
+        val w = 788
+        val h = 1459
+        view.measure(
+            android.view.View.MeasureSpec.makeMeasureSpec(w, android.view.View.MeasureSpec.EXACTLY),
+            android.view.View.MeasureSpec.makeMeasureSpec(h, android.view.View.MeasureSpec.EXACTLY)
+        )
+        view.layout(0, 0, w, h)
+        val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+        view.draw(android.graphics.Canvas(bmp))
+        com.maat.legal.lessons.SubmissionService.backend =
+            com.maat.legal.lessons.FirebaseSubmissionBackend()
+
+        // العيّنة على حافة الشاشة الشمال، بعيد عن خانة البحث اللي بتقعد في نص القاع.
+        // The sample sits on the left edge, away from the search box in the middle of the bottom.
+        fun at(share: Float): Int = bmp.getPixel(6, ((h - 1) * share).toInt())
+        val bottom = at(1f)
+        // نفس ذهب آخر درجة في الأبيض والذهبي (٢٣١، ٢٠١، ١٣٥) بهامش بسيط للتدرّج.
+        assertEquals("أحمر آخر بكسل", 231, Color.red(bottom), 16)
+        assertEquals("أخضر آخر بكسل", 201, Color.green(bottom), 16)
+        assertEquals("أزرق آخر بكسل", 135, Color.blue(bottom), 16)
+        val low = at(0.90f)
+        assertTrue("عند ٩٠٪ دافئ مش رمادي: " + Integer.toHexString(low), Color.red(low) > Color.blue(low))
+        val upper = at(0.30f)
+        assertTrue("فوق نقطة التوقف كحلي بارد", Color.blue(upper) > Color.red(upper))
+        assertFalse("آخر الشاشة مش بني", isBrown(bottom))
     }
 
     /**

@@ -123,8 +123,13 @@ fun maatPageStops(isDark: Boolean): List<Pair<Float, Int>> = if (isDark) listOf(
     // ويقف عند PAGE_GOLD_TOP زي الفاتح بالظبط (سميرة، الجولة التالتة، البند ١).
     // Samira's navy gradient: 132A4C at the top, then 16304F and 1A3757, with the gold rising from
     // the bottom edge and stopping at PAGE_GOLD_TOP exactly like the light version.
+    // الذهبي بيتكتب معتم زي النسخة الفاتحة، مش شفاف فوق الكحلي: الشفافية كانت بتخلط الذهبي بالكحلي
+    // فيطلع بني عند الحد السفلي. آخر درجة هي نفس ذهب آخر درجة في الأبيض والذهبي بالظبط.
+    // The gold is written opaque like the light version, not translucent over the navy: the
+    // translucency mixed the gold into the navy and came out brown at the bottom edge. The last stop
+    // is the very same gold as the light version's last stop.
     0f to 0xFF132A4C.toInt(), 0.42f to 0xFF16304F.toInt(), PAGE_GOLD_TOP to 0xFF1A3757.toInt(),
-    0.78f to 0xFF243450.toInt(), 0.90f to 0xFF34354A.toInt(), 1f to 0xFF4A3A2A.toInt()
+    0.78f to 0xFF6E5F42.toInt(), 0.90f to 0xFFC9A961.toInt(), 1f to 0xFFE7C987.toInt()
 ) else listOf(
     0f to 0xFFFFFFFF.toInt(), 0.42f to 0xFFFFFFFF.toInt(), PAGE_GOLD_TOP to 0xFFFCF8ED.toInt(),
     0.78f to 0xFFF7EDCF.toInt(), 0.90f to 0xFFF0DEAB.toInt(), 1f to 0xFFE7C987.toInt()
