@@ -152,6 +152,17 @@ class Round3VisualGateTest {
         assertEquals("أيقونات النافذة", Tiles.color(navy, R.attr.maatAccent), controlColor)
         assertFalse("نص النافذة مش رمادي", isGrey(textColor))
         assertFalse("أيقونات النافذة مش رمادية", isGrey(controlColor))
+
+        // أزرار النافذة بتاخد ذهب السمة: الزر بيتعمل بنفس ستايل أزرار التطبيق (Maat.Button)، والستايل
+        // ده بيقرا ?attr/maatAccent من سمة النافذة، فلازم تكون معرّفة فيها.
+        // The window's buttons take the theme's gold: a button is built with the app's own button style
+        // (Maat.Button), and that style reads ?attr/maatAccent from the window's theme, so it has to be
+        // defined there.
+        assertEquals("ذهب الأزرار في سمة النافذة", Tiles.color(navy, R.attr.maatAccent), Tiles.color(dialog, R.attr.maatAccent))
+        val button = com.google.android.material.button.MaterialButton(dialog, null, android.R.attr.buttonStyle)
+        val tint = button.backgroundTintList?.defaultColor ?: 0
+        assertEquals("تعبئة الزر ذهب السمة", Tiles.color(dialog, R.attr.maatAccent), tint)
+        assertFalse("تعبئة الزر مش رمادية", isGrey(tint))
     }
 
     /**

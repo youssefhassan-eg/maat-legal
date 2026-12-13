@@ -321,6 +321,20 @@
     </style>
 
     <style name="Theme.Maat.Dialog.Dark" parent="Theme.MaterialComponents.Dialog.Alert">
+        <item name="maatBg">@color/t_dark_bg</item>
+        <item name="maatCard">@color/t_dark_card</item>
+        <item name="maatStroke">@color/t_dark_stroke</item>
+        <item name="maatText">@color/t_dark_text</item>
+        <item name="maatTextSecondary">@color/t_dark_text2</item>
+        <item name="maatHeading">@color/t_dark_heading</item>
+        <item name="maatAccent">@color/t_dark_accent</item>
+        <item name="maatOnAccent">@color/t_dark_onaccent</item>
+        <item name="maatAccent2">@color/t_dark_accent2</item>
+        <item name="maatOnAccent2">@color/t_dark_onaccent2</item>
+        <item name="maatSelected">@color/t_dark_selected</item>
+        <item name="maatDivider">@color/t_dark_divider</item>
+        <item name="maatSurface">@color/t_dark_surface</item>
+        <item name="maatCardLine">@color/t_dark_cardline</item>
         <item name="colorPrimary">@color/t_dark_accent</item>
         <item name="colorPrimaryVariant">@color/t_dark_accent</item>
         <item name="colorSecondary">@color/t_dark_accent</item>
@@ -347,6 +361,11 @@
     </style>
 
     <style name="Theme.Maat.Dialog.Dark.Gold" parent="Theme.Maat.Dialog.Dark">
+        <item name="maatAccent">@color/t_gold_dark_accent</item>
+        <item name="maatOnAccent">@color/t_gold_dark_onaccent</item>
+        <item name="maatAccent2">@color/t_gold_dark_accent2</item>
+        <item name="maatOnAccent2">@color/t_gold_dark_onaccent2</item>
+        <item name="maatSelected">@color/t_gold_dark_selected</item>
         <item name="colorPrimary">@color/t_gold_dark_accent</item>
         <item name="colorPrimaryVariant">@color/t_gold_dark_accent</item>
         <item name="colorSecondary">@color/t_gold_dark_accent</item>
@@ -364,6 +383,20 @@
     </style>
 
     <style name="Theme.Maat.Dialog.Light" parent="Theme.MaterialComponents.Light.Dialog.Alert">
+        <item name="maatBg">@color/t_light_bg</item>
+        <item name="maatCard">@color/t_light_card</item>
+        <item name="maatStroke">@color/t_light_stroke</item>
+        <item name="maatText">@color/t_light_text</item>
+        <item name="maatTextSecondary">@color/t_light_text2</item>
+        <item name="maatHeading">@color/t_light_heading</item>
+        <item name="maatAccent">@color/t_light_accent</item>
+        <item name="maatOnAccent">@color/t_light_onaccent</item>
+        <item name="maatAccent2">@color/t_light_accent2</item>
+        <item name="maatOnAccent2">@color/t_light_onaccent2</item>
+        <item name="maatSelected">@color/t_light_selected</item>
+        <item name="maatDivider">@color/t_light_divider</item>
+        <item name="maatSurface">@color/t_light_surface</item>
+        <item name="maatCardLine">@color/t_light_cardline</item>
         <item name="colorPrimary">@color/t_light_accent</item>
         <item name="colorPrimaryVariant">@color/t_light_accent</item>
         <item name="colorSecondary">@color/t_light_accent</item>
