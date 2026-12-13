@@ -25,6 +25,26 @@ COUNTER = re.compile(r'id="tests".*?<div class="counter">(\d+)</div>', re.S)
 
 DEFAULT_REPORT = "app/build/reports/tests/testDebugUnitTest/index.html"
 
+# أرقام وقت شاشة السوابق اللي اختبار CassationTimingTest بيطبعها. Gradle بيحفظ الـstdout في ملف
+# الـXML لكل كلاس، والخطوة دي بتطلعه في اللوج عشان الرقم يبقى مقروء من غير ما نفتح artifact.
+# The case-law screen's timings, printed by CassationTimingTest. Gradle keeps each class's stdout in
+# its XML result file, and this step lifts the line into the log so the number is readable without
+# opening an artifact.
+RESULTS = Path("app/build/test-results/testDebugUnitTest")
+TIMING = re.compile(r"CASES_TIMING[^\n<]*")
+
+
+def print_timings():
+    """بيطبع سطور CASES_TIMING لو موجودة، ومابيفشلش لو مش موجودة."""
+    """Prints any CASES_TIMING lines, and never fails when there are none."""
+    for result in sorted(RESULTS.glob("*.xml")):
+        try:
+            text = result.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        for line in TIMING.findall(text):
+            print(line)
+
 
 def main(argv):
     report = Path(argv[1] if len(argv) > 1 else DEFAULT_REPORT)
@@ -37,6 +57,7 @@ def main(argv):
         return 1
     tests = int(found.group(1))
     print("tests executed: %d" % tests)
+    print_timings()
     if tests == 0:
         print("::error::the report says 0 tests ran, so a green run would prove nothing")
         return 1
