@@ -104,6 +104,57 @@ class AccessibilityGateTest {
         }
     }
 
+    /**
+     * قايمة البحث في الموسوعة (نفس اللي شاشة البحث بترسمها): عنوان قسم، وقانون بسطرين، ومادة بسطرين.
+     * The encyclopedia's search list, the same one the search screen draws: a section title, a
+     * two-line law row and a two-line article row.
+     */
+    private fun openSearchList() {
+        val rows = listOf(
+            com.maat.legal.ui.Row("القانون المدني", kind = com.maat.legal.ui.RowKind.HEADER),
+            com.maat.legal.ui.Row(
+                text = "القانون المدني، القانون 131/1948\n1,095 مادة كاملة",
+                kind = com.maat.legal.ui.RowKind.NAV,
+                onClick = {}
+            ),
+            com.maat.legal.ui.Row(
+                text = "المادة 1\nيُعمل بأحكام هذا القانون في المعاملات المدنية",
+                kind = com.maat.legal.ui.RowKind.NAV,
+                onClick = {}
+            ),
+            com.maat.legal.ui.Row("مفيش نتيجة مطابقة", kind = com.maat.legal.ui.RowKind.SECONDARY)
+        )
+        rule.setContent {
+            MaatTheme { com.maat.legal.ui.compose.BrowseList(rows) }
+        }
+    }
+
+    /** صفحة المصادر زي ما الشاشة بترسمها: سطران مصدر ورابط الأحكام. */
+    /** The sources page as the screen draws it: two source rows and the rulings link. */
+    private fun openSources() {
+        val rows = listOf(
+            com.maat.legal.ui.compose.SourceRow(
+                title = "القانون المدني",
+                tool = "القانون 131/1948",
+                articles = "1,095",
+                sourceUrl = "https://alhasswalawfirm.com/law-library/law-131-1948",
+                official = false,
+                checked = "2026-12-05"
+            ),
+            com.maat.legal.ui.compose.SourceRow(
+                title = "قانون الإجراءات الجنائية الجديد",
+                tool = "القانون 174/2025",
+                articles = "546",
+                sourceUrl = "https://manshurat.org/content/qnwn-ljrt-ljnyy-rqm-174-lsn-2025-0",
+                official = false,
+                checked = "2026-12-05"
+            )
+        )
+        rule.setContent {
+            MaatTheme { com.maat.legal.ui.compose.SourcesScreen(rows) {} }
+        }
+    }
+
     // ---------------------------------------------------------------- قراءة الشجرة / reading the tree
 
     /** كل عنصر في الشجرة اللي قارئ الشاشة بيقراها، من الجذر لتحت.
@@ -232,6 +283,70 @@ class AccessibilityGateTest {
         openCases()
         val tops = pressable().map { it.boundsInRoot.top }
         assertTrue("ترتيب الأحكام اتعكس / the ruling order is not top to bottom: $tops", tops == tops.sorted())
+    }
+
+    @Test fun everyRowOnTheSearchScreenSaysWhatItOpens() {
+        openSearchList()
+        val all = pressable()
+        assertTrue("عدد الصفوف اللي بتتضغط / pressable row count: ${all.size}", all.size >= 2)
+        val silent = silentPressables()
+        assertTrue(
+            "صفوف بحث بتتضغط ومابتنطقش / search rows with no words: " +
+                silent.joinToString(" | ") { it.boundsInRoot.toString() },
+            silent.isEmpty()
+        )
+    }
+
+    @Test fun aTwoLineSearchRowIsOneStopForTheReader() {
+        openSearchList()
+        // القانون بسطرين بيتقري مرة واحدة: العنصر اللي بيتضغط واحد، مش سطرين ورا بعض.
+        // A two-line law row is read once: one pressable node, not two lines in a row.
+        val lawStops = pressable().filter { it.words().contains("1,095") }
+        assertTrue("سطر القانون اتقري في أكتر من وقفة / the law row is more than one stop: ${lawStops.size}", lawStops.size == 1)
+    }
+
+    @Test fun theSearchSectionTitleIsAHeading() {
+        openSearchList()
+        val headings = everyNode().filter { it.config.contains(SemanticsProperties.Heading) }
+        assertTrue(
+            "عنوان قسم البحث مش عنوان / the search section title is not a heading: " +
+                headings.joinToString(" | ") { it.words() },
+            headings.any { it.words() == "القانون المدني" }
+        )
+    }
+
+    @Test fun everyRowOnTheSourcesPageSaysWhatItOpens() {
+        openSources()
+        val all = pressable()
+        // سطرين قانون + رابط الأحكام = ٣ عناصر بتتضغط على الأقل.
+        // Two law rows plus the rulings link = at least three pressable nodes.
+        assertTrue("عدد عناصر صفحة المصادر / pressable count on the sources page: ${all.size}", all.size >= 3)
+        val silent = silentPressables()
+        assertTrue(
+            "عناصر صفحة المصادر الصامتة / silent nodes on the sources page: " +
+                silent.joinToString(" | ") { it.boundsInRoot.toString() },
+            silent.isEmpty()
+        )
+        assertTrue(
+            "رابط الأحكام مش مسمّى / the rulings link is not named",
+            all.any { it.words().contains("مركز الذاكرة والمعرفة") }
+        )
+    }
+
+    @Test fun theSourcesPageTitlesAreHeadings() {
+        openSources()
+        val headings = everyNode().filter { it.config.contains(SemanticsProperties.Heading) }
+        assertTrue("عدد عناوين صفحة المصادر / heading count on the sources page: ${headings.size}", headings.size >= 2)
+        assertTrue(
+            "عنوان من غير كلمة في صفحة المصادر / a heading with no words",
+            headings.all { it.words().isNotBlank() }
+        )
+    }
+
+    @Test fun theSourcesPageReadsTopToBottom() {
+        openSources()
+        val tops = pressable().map { it.boundsInRoot.top }
+        assertTrue("ترتيب صفحة المصادر اتعكس / the sources order is not top to bottom: $tops", tops == tops.sorted())
     }
 
     @Test fun theReadingOrderGoesDownTheScreen() {
