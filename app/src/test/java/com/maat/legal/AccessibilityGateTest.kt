@@ -5,7 +5,10 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.maat.legal.ui.compose.AboutScreen
 import com.maat.legal.ui.compose.LectureItem
@@ -36,6 +39,9 @@ import org.robolectric.annotation.GraphicsMode
 class AccessibilityGateTest {
 
     @get:Rule val rule = createComposeRule()
+
+    /** آخر رابط اتفتح من صفحة المصادر. / The last link opened from the sources page. */
+    private var openedUrl: String? = null
 
     // ---------------------------------------------------------------- الشاشات / the screens
 
@@ -150,8 +156,9 @@ class AccessibilityGateTest {
                 checked = "2026-12-05"
             )
         )
+        openedUrl = null
         rule.setContent {
-            MaatTheme { com.maat.legal.ui.compose.SourcesScreen(rows) {} }
+            MaatTheme { com.maat.legal.ui.compose.SourcesScreen(rows) { openedUrl = it } }
         }
     }
 
@@ -327,19 +334,52 @@ class AccessibilityGateTest {
                 silent.joinToString(" | ") { it.boundsInRoot.toString() },
             silent.isEmpty()
         )
+        // كل صف بيعرّف نفسه باسم القانون اللي بيفتحه.
+        // Every row names the law it opens.
         assertTrue(
-            "رابط الأحكام مش مسمّى / the rulings link is not named",
-            all.any { it.words().contains("مركز الذاكرة والمعرفة") }
+            "صف المصدر مش مسمّى باسم القانون / a source row does not name its law",
+            all.any { it.words().contains("القانون المدني") }
         )
     }
 
     @Test fun theSourcesPageTitlesAreHeadings() {
         openSources()
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val intro = ctx.getString(R.string.sources_intro)
         val headings = everyNode().filter { it.config.contains(SemanticsProperties.Heading) }
-        assertTrue("عدد عناوين صفحة المصادر / heading count on the sources page: ${headings.size}", headings.size >= 2)
+        assertTrue("عدد عناوين صفحة المصادر / heading count on the sources page: ${headings.size}", headings.isNotEmpty())
         assertTrue(
             "عنوان من غير كلمة في صفحة المصادر / a heading with no words",
             headings.all { it.words().isNotBlank() }
+        )
+        // مقدمة الصفحة بتتقري عنوان، فهي أول حاجة قارئ الشاشة بيقف عليها.
+        // The page's introduction reads as a heading, so it is the first thing the reader stops on.
+        assertTrue(
+            "مقدمة صفحة المصادر مش عنوان / the sources introduction is not a heading: " +
+                headings.joinToString(" | ") { it.words().take(30) },
+            headings.any { it.words() == intro.trim() }
+        )
+    }
+
+    @Test fun theRulingsLinkOnTheSourcesPageIsNamedAndOpensTheSourceSite() {
+        openSources()
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val description = ctx.getString(R.string.rulings_site_desc)
+        // الرابط تحت المقدمة، فبنتمرر له زي ما المستخدم بيعمل، وبنضغطه.
+        // The link sits under the introduction, so the list scrolls to it the way a person would,
+        // and then it is pressed.
+        rule.onNode(androidx.compose.ui.test.hasScrollAction())
+            .performScrollToNode(androidx.compose.ui.test.hasTestTag("sources_rulings_link"))
+        val link = rule.onNodeWithTag("sources_rulings_link")
+        // الاسم اللي قارئ الشاشة بيقوله للرابط هو وصفه، ولازم يبقى فيه اسم الجهة.
+        // The name the screen reader says for the link is its description, and it has to name the site.
+        val spoken = everyNode().firstOrNull { it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag) == "sources_rulings_link" }?.words().orEmpty()
+        org.junit.Assert.assertTrue("رابط الأحكام من غير اسم / the rulings link has no name: '$spoken'", spoken.contains("مركز الذاكرة والمعرفة"))
+        link.performClick()
+        org.junit.Assert.assertEquals(
+            "الرابط بيفتح مكان تاني / the link opens somewhere else",
+            "https://www.mksegypt.org",
+            openedUrl
         )
     }
 
