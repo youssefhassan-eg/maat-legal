@@ -46,7 +46,15 @@ object DialogButtons {
             // The fill is a gold drawable whose colour comes from the theme, with 16dp corners: a plain
             // Button is not a MaterialButton, so the style's tinting never reaches it, and once the
             // style applied, its background became empty and the fill disappeared.
-            background = ContextCompat.getDrawable(ctx, R.drawable.bg_gold_button)
+            // الدروابل بيتلف في InsetDrawable بحشو 6dp فوق وتحت: ده كان بييجي من خلفية الزر
+            // الافتراضية، ولما الخلفية بقت شكل عادي الأزرار لزقت في بعضها وبقت أطول.
+            // The drawable is wrapped in an InsetDrawable with a 6dp inset top and bottom: the default
+            // button background used to carry that, and with a plain shape the buttons touched each
+            // other and grew taller.
+            val inset = (6 * ctx.resources.displayMetrics.density).toInt()
+            background = android.graphics.drawable.InsetDrawable(
+                ContextCompat.getDrawable(ctx, R.drawable.bg_gold_button)!!, 0, inset, 0, inset
+            )
             backgroundTintList = null
         }
     }
