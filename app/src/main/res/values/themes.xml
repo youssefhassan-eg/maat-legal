@@ -41,6 +41,7 @@
         <item name="maatSurface">@color/t_light_surface</item>
         <item name="maatCardLine">@color/t_light_cardline</item>
         <item name="maatAppBg">@drawable/bg_app_light</item>
+        <item name="alertDialogTheme">@style/Theme.Maat.Dialog.Light</item>
     </style>
 
     <style name="Theme.Maat.Dark" parent="Theme.MaterialComponents.NoActionBar">
@@ -79,6 +80,7 @@
         <item name="maatSurface">@color/t_dark_surface</item>
         <item name="maatCardLine">@color/t_dark_cardline</item>
         <item name="maatAppBg">@drawable/bg_app_dark</item>
+        <item name="alertDialogTheme">@style/Theme.Maat.Dialog.Dark</item>
     </style>
 
     <!-- لون التطبيق × السمة: أربع تركيبات من نفس الأساس. -->
@@ -99,6 +101,7 @@
     </style>
 
     <style name="Theme.Maat.GoldDark" parent="Theme.Maat.Dark">
+        <item name="alertDialogTheme">@style/Theme.Maat.Dialog.Dark.Gold</item>
         <item name="colorPrimary">@color/t_gold_dark_accent</item>
         <item name="colorOnPrimary">@color/t_gold_dark_onaccent</item>
         <item name="colorPrimaryVariant">@color/t_gold_dark_accent</item>
@@ -262,6 +265,173 @@
     </style>
 
     <style name="Theme.Maat" parent="Theme.Maat.Dark" />
+
+    <!--
+      نوافذ الدخول والتسجيل: نفس ألوان الشاشة اللي فتحتها، فمفيش رمادي على كحلي. من غير الستايلات
+      دي كانت النافذة بتاخد ستايل ماتيريال الافتراضي: خلفية فاتحة ونصوص وأيقونات رمادية.
+      الألوان مكتوبة صريحة مش ?attr/maat*، لأن سلسلة سمة النافذة مش جوه سمة الشاشة.
+
+      The sign-in and registration windows: the same colours as the screen that opened them, so no
+      grey on navy. Without these styles the window took Material's default alert style: a light
+      surface with grey text and grey icons. The colours are spelled out rather than ?attr/maat*,
+      because the window's theme chain is not inside the screen's theme.
+    -->
+    <style name="Maat.Dialog.Button" parent="Widget.MaterialComponents.Button">
+        <!-- نص الزر على ذهبه: من السمة، فبيتغيّر مع كل لون وسمة. اللون الثابت كان بيدي نص فاتح على
+             الذهب في الكحلي، ونص غامق على الكحلي في الفاتح.
+             The button's text on its gold: from the theme, so it follows every colour and theme. A
+             fixed colour gave light text on gold in navy, and dark text on navy in the light version. -->
+        <item name="android:textColor">?attr/maatOnAccent</item>
+        <!-- حشو أفقي زي زر التطبيق العادي: الخلفية الافتراضية كانت شايلاه، والنص بقى يلمس حرف
+             الكارت من غير الحشو ده.
+             Horizontal padding like the app's normal button: the default background carried it, and
+             without it the text touches the card's edge. -->
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:minHeight">@dimen/touch_min</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:fontFamily">@font/maat_text</item>
+        <item name="cornerRadius">16dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+
+    <style name="Maat.Dialog.Button.Dark" parent="Maat.Dialog.Button">
+        <item name="backgroundTint">@color/t_dark_accent</item>
+        <item name="android:backgroundTint">@color/t_dark_accent</item>
+    </style>
+
+    <style name="Maat.Dialog.Button.Light" parent="Maat.Dialog.Button">
+        <item name="backgroundTint">@color/t_light_accent</item>
+        <item name="android:backgroundTint">@color/t_light_accent</item>
+    </style>
+
+    <style name="Maat.Dialog.Button.Dark.Gold" parent="Maat.Dialog.Button">
+        <item name="backgroundTint">@color/t_gold_dark_accent</item>
+        <item name="android:backgroundTint">@color/t_gold_dark_accent</item>
+    </style>
+
+    <style name="Maat.Dialog.ButtonBar" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:fontFamily">@font/maat_text</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+
+    <style name="Maat.Dialog.ButtonBar.Dark" parent="Maat.Dialog.ButtonBar">
+        <item name="android:textColor">@color/t_dark_accent</item>
+    </style>
+
+    <style name="Maat.Dialog.ButtonBar.Light" parent="Maat.Dialog.ButtonBar">
+        <item name="android:textColor">@color/t_light_heading</item>
+    </style>
+
+    <style name="Maat.Dialog.ButtonBar.Dark.Gold" parent="Maat.Dialog.ButtonBar">
+        <item name="android:textColor">@color/t_gold_dark_accent</item>
+    </style>
+
+    <style name="Theme.Maat.Dialog.Dark" parent="Theme.MaterialComponents.Dialog.Alert">
+        <item name="maatBg">@color/t_dark_bg</item>
+        <item name="maatCard">@color/t_dark_card</item>
+        <item name="maatStroke">@color/t_dark_stroke</item>
+        <item name="maatText">@color/t_dark_text</item>
+        <item name="maatTextSecondary">@color/t_dark_text2</item>
+        <item name="maatHeading">@color/t_dark_heading</item>
+        <item name="maatAccent">@color/t_dark_accent</item>
+        <item name="maatOnAccent">@color/t_dark_onaccent</item>
+        <item name="maatAccent2">@color/t_dark_accent2</item>
+        <item name="maatOnAccent2">@color/t_dark_onaccent2</item>
+        <item name="maatSelected">@color/t_dark_selected</item>
+        <item name="maatDivider">@color/t_dark_divider</item>
+        <item name="maatSurface">@color/t_dark_surface</item>
+        <item name="maatCardLine">@color/t_dark_cardline</item>
+        <item name="colorPrimary">@color/t_dark_accent</item>
+        <item name="colorPrimaryVariant">@color/t_dark_accent</item>
+        <item name="colorSecondary">@color/t_dark_accent</item>
+        <item name="colorOnSecondary">@color/t_dark_onaccent</item>
+        <item name="colorSurface">@color/t_dark_card</item>
+        <item name="colorOnSurface">@color/t_dark_text</item>
+        <item name="colorAccent">@color/t_dark_accent</item>
+        <item name="colorControlNormal">@color/t_dark_accent</item>
+        <item name="colorControlActivated">@color/t_dark_accent</item>
+        <item name="android:colorControlNormal">@color/t_dark_accent</item>
+        <item name="android:colorControlActivated">@color/t_dark_accent</item>
+        <item name="android:textColorPrimary">@color/t_dark_text</item>
+        <item name="android:textColorSecondary">@color/t_dark_text2</item>
+        <item name="android:textColorHint">@color/t_dark_text2</item>
+        <item name="android:windowBackground">@color/t_dark_card</item>
+        <item name="android:colorBackground">@color/t_dark_card</item>
+        <item name="buttonStyle">@style/Maat.Dialog.Button.Dark</item>
+        <item name="materialButtonStyle">@style/Maat.Dialog.Button.Dark</item>
+        <item name="materialButtonOutlinedStyle">@style/Maat.Button.Outlined</item>
+        <item name="textInputStyle">@style/Maat.TextInput</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Maat.Dialog.ButtonBar.Dark</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Maat.Dialog.ButtonBar.Dark</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Maat.Dialog.ButtonBar.Dark</item>
+    </style>
+
+    <style name="Theme.Maat.Dialog.Dark.Gold" parent="Theme.Maat.Dialog.Dark">
+        <item name="maatAccent">@color/t_gold_dark_accent</item>
+        <item name="maatOnAccent">@color/t_gold_dark_onaccent</item>
+        <item name="maatAccent2">@color/t_gold_dark_accent2</item>
+        <item name="maatOnAccent2">@color/t_gold_dark_onaccent2</item>
+        <item name="maatSelected">@color/t_gold_dark_selected</item>
+        <item name="colorPrimary">@color/t_gold_dark_accent</item>
+        <item name="colorPrimaryVariant">@color/t_gold_dark_accent</item>
+        <item name="colorSecondary">@color/t_gold_dark_accent</item>
+        <item name="colorOnSecondary">@color/t_gold_dark_onaccent</item>
+        <item name="colorAccent">@color/t_gold_dark_accent</item>
+        <item name="colorControlNormal">@color/t_gold_dark_accent</item>
+        <item name="colorControlActivated">@color/t_gold_dark_accent</item>
+        <item name="android:colorControlNormal">@color/t_gold_dark_accent</item>
+        <item name="android:colorControlActivated">@color/t_gold_dark_accent</item>
+        <item name="buttonStyle">@style/Maat.Dialog.Button.Dark.Gold</item>
+        <item name="materialButtonStyle">@style/Maat.Dialog.Button.Dark.Gold</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Maat.Dialog.ButtonBar.Dark.Gold</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Maat.Dialog.ButtonBar.Dark.Gold</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Maat.Dialog.ButtonBar.Dark.Gold</item>
+    </style>
+
+    <style name="Theme.Maat.Dialog.Light" parent="Theme.MaterialComponents.Light.Dialog.Alert">
+        <item name="maatBg">@color/t_light_bg</item>
+        <item name="maatCard">@color/t_light_card</item>
+        <item name="maatStroke">@color/t_light_stroke</item>
+        <item name="maatText">@color/t_light_text</item>
+        <item name="maatTextSecondary">@color/t_light_text2</item>
+        <item name="maatHeading">@color/t_light_heading</item>
+        <item name="maatAccent">@color/t_light_accent</item>
+        <item name="maatOnAccent">@color/t_light_onaccent</item>
+        <item name="maatAccent2">@color/t_light_accent2</item>
+        <item name="maatOnAccent2">@color/t_light_onaccent2</item>
+        <item name="maatSelected">@color/t_light_selected</item>
+        <item name="maatDivider">@color/t_light_divider</item>
+        <item name="maatSurface">@color/t_light_surface</item>
+        <item name="maatCardLine">@color/t_light_cardline</item>
+        <item name="colorPrimary">@color/t_light_accent</item>
+        <item name="colorPrimaryVariant">@color/t_light_accent</item>
+        <item name="colorSecondary">@color/t_light_accent</item>
+        <item name="colorOnSecondary">@color/t_light_onaccent</item>
+        <item name="colorSurface">@color/t_light_card</item>
+        <item name="colorOnSurface">@color/t_light_text</item>
+        <item name="colorAccent">@color/t_light_accent</item>
+        <item name="colorControlNormal">@color/t_light_accent</item>
+        <item name="colorControlActivated">@color/t_light_accent</item>
+        <item name="android:colorControlNormal">@color/t_light_accent</item>
+        <item name="android:colorControlActivated">@color/t_light_accent</item>
+        <item name="android:textColorPrimary">@color/t_light_text</item>
+        <item name="android:textColorSecondary">@color/t_light_text2</item>
+        <item name="android:textColorHint">@color/t_light_text2</item>
+        <item name="android:windowBackground">@color/t_light_card</item>
+        <item name="android:colorBackground">@color/t_light_card</item>
+        <item name="buttonStyle">@style/Maat.Dialog.Button.Light</item>
+        <item name="materialButtonStyle">@style/Maat.Dialog.Button.Light</item>
+        <item name="materialButtonOutlinedStyle">@style/Maat.Button.Outlined</item>
+        <item name="textInputStyle">@style/Maat.TextInput</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Maat.Dialog.ButtonBar.Light</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Maat.Dialog.ButtonBar.Light</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Maat.Dialog.ButtonBar.Light</item>
+    </style>
 
     <!-- Calm surfaces: no elevation, soft corners, one accent used sparingly. -->
     <style name="Maat.Button" parent="Widget.MaterialComponents.Button">

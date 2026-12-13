@@ -37,7 +37,11 @@ class LecturePlayerActivity : BaseActivity() {
     private val ticker = object : Runnable {
         override fun run() {
             updatePosition()
-            if (player?.isPlaying == true) main.postDelayed(this, 1000)
+            // الموجة بتتحرك كل ٢٠٠ مللي بدل ثانية كاملة: سميرة شافتها بطيئة وطلبت تتحرك أسرع
+            // وتلقط الصوت بسرعة (الجولة التالتة، البند ٦).
+            // The wave moves every 200 ms instead of a whole second: Samira saw it as slow and asked
+            // for it to move faster and pick the sound up quickly (round three, item 6).
+            if (player?.isPlaying == true) main.postDelayed(this, WAVE_TICK_MS)
         }
     }
 
@@ -142,14 +146,14 @@ class LecturePlayerActivity : BaseActivity() {
 
     private var durationSeconds: Int = 0
     /** شريط التقدم والجزء الممتد منه. / The progress track and its filled part. */
-    private lateinit var wave: WaveView
+    internal lateinit var wave: WaveView
 
     /**
      * الموجة: أعمدة حقيقية بدل خط بيتعبى. ٤٤ عمودًا بعرض ٣ بكسل، وارتفاع كل عمود من نمط ثابت
      * غير متساوي (قمم حادة ومتغيرة تعكس كلامًا سريعًا، مش تمويج ناعم متساوي)، والمسموع بلون
      * B08A2E والباقي EFE6CB في الفاتح، والحاوية ٤٠ بكسل.
      */
-    private class WaveView(ctx: android.content.Context) : View(ctx) {
+    internal class WaveView(ctx: android.content.Context) : View(ctx) {
         var progress = 0f
             set(v) { field = v; invalidate() }
         private val bars = 44
@@ -173,31 +177,31 @@ class LecturePlayerActivity : BaseActivity() {
         override fun onDraw(c: android.graphics.Canvas) {
             val gap = ((width - bars * barWidth) / (bars - 1)).coerceAtLeast(1f)
             val mid = height / 2f
-            // المسموع بيمشي من اليمين للشمال في العربي، فالتقدم بيبدأ من أول عمود على اليمين
-            // (سميرة، ١١ ديسمبر، البند ١٠). في واجهة إنجليزية بيفضل من الشمال زي الأول.
-            // The listened part runs right to left in Arabic, so progress starts at the rightmost
-            // column (Samira, 11 December, item 10). An English interface keeps it left to right.
-            val rtl = layoutDirection == View.LAYOUT_DIRECTION_RTL
+            // الصوت بيمشي من الشمال لليمين زي أي مشغل، مهما كانت لغة الواجهة (سميرة، الجولة
+            // التالتة، البند ٦). قبل كده كان بيمشي من اليمين للشمال في العربي.
+            // The sound runs left to right like any player, whatever the interface language (Samira,
+            // round three, item 6). It used to run right to left in Arabic.
             for (i in 0 until bars) {
                 // قمم حادة: أعمدة مستقيمة من غير زوايا مدورة، وارتفاعها متغير من عمود للتاني.
                 // Sharp peaks: straight columns with no rounded corners, their heights changing from
                 // one column to the next.
                 val t = peaks[i % peaks.size]
                 val h = shortBar + (tallBar - shortBar) * t
-                val left = if (rtl) width - (i + 1) * barWidth - i * gap else i * (barWidth + gap)
+                val left = barLeft(i, width, gap)
                 val paint = if ((i + 0.5f) / bars <= progress) on else off
                 c.drawRect(left, mid - h / 2f, left + barWidth, mid + h / 2f, paint)
             }
         }
-    }
 
-    /**
-     * الثيم الكحلي (كحلي وداكن): زرار التشغيل بيتقلب أزرق 7FA6DA برمز 152B4E. الفاتح والذهبي
-     * بيفضلوا زي ما هما: D2B26A ورمز FFFDF8.
-     */
-    private val navyPlay: Boolean by lazy {
-        com.maat.legal.util.ThemeManager.isDark(this) &&
-            com.maat.legal.util.ThemeManager.colourKey(this) == com.maat.legal.util.ThemeManager.COLOUR_NAVY
+        /**
+         * أول عمود على الشمال وآخر عمود على اليمين: الترتيب ثابت مهما كان اتجاه الواجهة.
+         * The first column sits on the left and the last on the right, whatever the interface direction.
+         */
+        internal fun barLeft(index: Int, widthPx: Int = width, gapPx: Float = barGap(widthPx)): Float =
+            index * (barWidth + gapPx)
+
+        internal fun barGap(widthPx: Int): Float =
+            ((widthPx - bars * barWidth) / (bars - 1)).coerceAtLeast(1f)
     }
 
     /**
@@ -213,22 +217,21 @@ class LecturePlayerActivity : BaseActivity() {
         b.textSize = 12f
         b.gravity = Gravity.CENTER
         b.setPadding(0, dp(4), 0, dp(4))
-        val navy = gold && navyPlay
-        b.background = androidx.core.content.ContextCompat.getDrawable(this, when {
-            navy -> R.drawable.bg_circle_play_navy
-            gold -> R.drawable.bg_circle_play
-            else -> R.drawable.bg_circle_side
-        })
+        // زرار التشغيل بياخد ذهب السمة زي باقي العناصر في النسختين: الأزرق الفاتح اللي كان في
+        // الكحلي كان بره بالِت التطبيق (سميرة، الجولة التالتة، البند ٦).
+        // The play button takes the theme's gold like every other element in both versions: the light
+        // blue it had in navy was outside the app's palette (Samira, round three, item 6).
+        b.background = androidx.core.content.ContextCompat.getDrawable(
+            this, if (gold) R.drawable.bg_circle_play else R.drawable.bg_circle_side
+        )
         // في الكحلي الرمز والنص بنفس اللون الغامق 152B4E عشان يبانوا على الأزرق الفاتح.
         // In the navy look the mark and the label share the dark 152B4E so both read on the light blue.
-        b.setTextColor(if (navy) 0xFF152B4E.toInt() else Tiles.color(this, if (gold) R.attr.maatOnAccent else R.attr.maatText))
+        b.setTextColor(Tiles.color(this, if (gold) R.attr.maatOnAccent else R.attr.maatText))
         val mark = androidx.core.content.ContextCompat.getDrawable(this, icon)?.mutate()
+        // الرمز على الذهب غامق زي النص: الأبيض على الذهب تباينه ١.٦:١ ومش بيتشاف.
+        // The mark on the gold is dark like the text: white on the gold is 1.6:1.
         mark?.setTint(
-            when {
-                navy -> 0xFF152B4E.toInt()
-                gold -> 0xFFFFFDF8.toInt()
-                else -> Tiles.color(this, R.attr.maatAccent2)
-            }
+            if (gold) Tiles.color(this, R.attr.maatOnAccent) else Tiles.color(this, R.attr.maatAccent2)
         )
         mark?.setBounds(0, 0, dp(24), dp(24))
         b.setCompoundDrawables(null, mark, null, null)
@@ -401,6 +404,8 @@ class LecturePlayerActivity : BaseActivity() {
     }
 
     companion object {
+        /** كل قد إيه الموجة بتتحرك. / How often the wave moves. */
+        internal const val WAVE_TICK_MS = 200L
         const val EXTRA_FILE = "lecture_file"
         const val EXTRA_TITLE = "lecture_title"
         const val EXTRA_DURATION = "lecture_duration"

@@ -1047,10 +1047,6 @@
     <string name="theme_maat_desc">كحلي وذهبي في الوضع الداكن، وذهبي وأبيض في الفاتح</string>
     <string name="home_greeting">مرحبا %1$s</string>
     <string name="home_logo_desc">شعار ماعت</string>
-    <string name="home_suggestions_heading">اقتراحات للبحث</string>
-    <string name="home_suggestion_1">مدة الطعن في الحكم</string>
-    <string name="home_suggestion_2">شروط صحة عقد الإيجار</string>
-    <string name="home_suggestion_3">إجراءات رفع الدعوى</string>
     <string name="home_card_guided">تعلم موجه</string>
     <string name="home_card_guided_desc">دروس مرتبة من أول مبدأ لحد آخر درس</string>
     <string name="home_card_smart">المحفوظات</string>

@@ -22,15 +22,8 @@ class ChoiceCard(ctx: Context) : LinearLayout(ctx) {
     private var chosen = false
 
     private companion object {
-        /** التعبئة الكريمية للخيار المختار في الوضع الفاتح. / The cream fill of the chosen option in the light mode. */
-        const val CREAM = 0xFFFBF3DE.toInt()
-        /** تعبئة داكنة دافئة للخيار المختار في الكحلي، بدل الكريمي اللي بيضرب العين. */
-        /** A dark warm fill for the chosen option in navy, instead of the cream that glares. */
-        const val CHOSEN_DARK = 0xFF3A2F14.toInt()
-        /** حبر غامق على الكريمي، في الوضعين. / Dark ink on the cream. */
-        const val INK_ON_CREAM = 0xFF241F16.toInt()
-        /** حبر غامق على الذهبي في الكحلي. / Dark ink on the gold in navy. */
-        const val INK_ON_GOLD = 0xFF1A1400.toInt()
+        /** حبر غامق على الذهبي، لو السمة مالهاش onaccent. / Dark ink on the gold, when the theme has no onaccent. */
+        const val INK_ON_GOLD = 0xFF2B2410.toInt()
     }
 
     init {
@@ -72,27 +65,24 @@ class ChoiceCard(ctx: Context) : LinearLayout(ctx) {
     }
 
     private fun paint() {
-        val gold = Tiles.color(context, R.attr.maatHeading)
+        // الذهبي هو ذهب التطبيق نفسه في النسختين، فالخيار المحدد بيبقى ذهبي في الكحلي وفي الأبيض
+        // والذهبي، ومفيش بني في الاختيار (سميرة، الجولة التالتة، البند ٤).
+        // The gold is the app's own gold in both versions, so the chosen option is gold in navy and in
+        // gold-and-white, and nothing brown is left in the choice (Samira, round three, item 4).
+        val gold = Tiles.color(context, R.attr.maatAccent)
+        val onGold = Tiles.color(context, R.attr.maatOnAccent).let { if (it == 0) INK_ON_GOLD else it }
         val edge = Tiles.color(context, R.attr.maatStroke)
         val ink = Tiles.color(context, R.attr.maatText)
         val accent = Tiles.color(context, R.attr.maatAccent2)
         val card = Tiles.color(context, R.attr.maatCard)
 
-        // الكحلي مالوش كريمي: الخيار المختار بياخد تعبئة داكنة دافئة والنص بيفضل فاتح، عشان يبقى
-        // أريح للعين من الكريمي الساطع (سميرة، الجولة التانية، البند ٧). التباين في الكحلي: النص
-        // ٩.٩٨:١ والنص الثانوي ٦.١:١ والحرف الغامق على الذهبي ١٠.٨٨:١.
-        // Navy has no cream: the chosen option takes a dark warm fill and the text stays light, which
-        // is easier on the eye than the bright cream (Samira, round two, item 7). Contrast in navy:
-        // the text 9.98:1, the secondary text 6.1:1, and the dark letter on the gold 10.88:1.
-        val dark = com.maat.legal.util.ThemeManager.isDark(context)
-        val fill = if (!chosen) card else if (dark) CHOSEN_DARK else CREAM
-        val onFill = if (dark) ink else INK_ON_CREAM
-        val letterInk = if (dark) INK_ON_GOLD else android.graphics.Color.WHITE
+        val fill = if (!chosen) card else gold
+        val onFill = if (chosen) onGold else ink
+        val letterInk = if (chosen) onGold else accent
 
-        // بطاقة الاختيار: المختار إطار ذهبي ٢ وتعبئة كريمي في الفاتح وداكنة في الكحلي، وغيره حد
-        // رفيع بلون الفواصل.
-        // The option card: the chosen one takes a 2dp gold edge and a fill that is cream in the light
-        // mode and dark in navy; the others keep a thin divider-coloured edge.
+        // بطاقة الاختيار: المختار ذهبي بتعبئة ذهبية وإطار ذهبي ٢، وغيره حد رفيع بلون الفواصل.
+        // The option card: the chosen one is gold, with a gold fill and a 2dp gold edge; the others
+        // keep a thin divider-coloured edge.
         background = GradientDrawable().apply {
             cornerRadius = context.dp(16).toFloat()
             setColor(fill)
@@ -110,7 +100,7 @@ class ChoiceCard(ctx: Context) : LinearLayout(ctx) {
                 setStroke(context.dp(1), accent)
             }
         }
-        letterView.setTextColor(if (chosen) letterInk else accent)
-        textView.setTextColor(if (chosen) onFill else ink)
+        letterView.setTextColor(letterInk)
+        textView.setTextColor(onFill)
     }
 }

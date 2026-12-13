@@ -71,9 +71,6 @@ class MainActivity : BaseActivity() {
             onSearch = { runSearch() },
             onMic = { startVoice() },
             onMenu = { openDrawer() },
-            // الاقتراح بيتكتب في الخانة ويتدور عليه بنفس المسار.
-            // A suggestion fills the box and goes through the same search path.
-            onSuggestion = { q -> query = q; runSearch() },
             onGuided = { select(3) },
             onSmart = { openSmartSearch() },
             // كرة «المحفوظات» بتفتح تاب المحفوظات، والصورة الرمزية بتفتح الملف الشخصي.

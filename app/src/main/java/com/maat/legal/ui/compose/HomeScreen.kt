@@ -87,8 +87,6 @@ class HomeActions(
     val onSearch: () -> Unit,
     val onMic: () -> Unit,
     val onMenu: () -> Unit,
-    /** اقتراح بيتكتب في الخانة ويتدور عليه. / A suggestion that fills the box and is searched. */
-    val onSuggestion: (String) -> Unit = {},
     val onGuided: () -> Unit = {},
     val onSmart: () -> Unit = {},
     /** المحفوظات: الكرة التانية فوق حقل البحث. / Saved: the second chip above the search box. */
@@ -107,11 +105,11 @@ fun HomeScreen(state: HomeState, actions: HomeActions) {
     val colors = LocalMaatColors.current
     val density = LocalDensity.current
     Box(Modifier.fillMaxSize()) {
-        // خلفية الصفحة زي كل الشاشات التانية: نفس التدرّج، ونفس التوهج الذهبي اللي بيصعد من
-        // الحد السفلي — قبل كده الرئيسية كانت بترسم التدرّج لوحدها من غير التوهج.
-        // The page backdrop every other screen has: the same gradient and the same gold rising
-        // from the bottom edge. Before this the home page drew the gradient alone, without the glow.
-        PageBackdrop()
+        // خلفية الصفحة بتيجي من المضيف اللي بيلف الشاشة (maatPage)، مرة واحدة. الرئيسية كانت
+        // بترسمها كمان، فالتوهج الذهبي كان بيتكرر عليها لوحدها وذهبها كان بيطلع غير باقي الشاشات.
+        // The page backdrop comes from the host that wraps the screen (maatPage), once. The home page
+        // used to draw it a second time, so the gold wash doubled on it alone and its gold came out
+        // unlike every other screen.
         Column(
             Modifier
                 .fillMaxSize()
@@ -133,7 +131,6 @@ fun HomeScreen(state: HomeState, actions: HomeActions) {
                 ) {
                     Column(Modifier.fillMaxWidth()) {
                         HomeGreeting(state, colors)
-                        Suggestions(actions, colors)
                     }
                 }
             } else {
@@ -201,51 +198,6 @@ private fun HomeGreeting(state: HomeState, colors: MaatColors) {
             // The page's one heading: a screen reader can jump straight to it.
             .semantics { heading(); contentDescription = headline }
     )
-}
-
-/** ثلاثة اقتراحات بحث كأسطر، بينها خط رفيع. / Three search suggestions as lines, a hairline between them. */
-@Composable
-private fun Suggestions(actions: HomeActions, colors: MaatColors) {
-    val items = listOf(
-        stringResource(R.string.home_suggestion_1),
-        stringResource(R.string.home_suggestion_2),
-        stringResource(R.string.home_suggestion_3)
-    )
-    Column(Modifier.fillMaxWidth().padding(top = 6.dp)) {
-        Text(
-            text = stringResource(R.string.home_suggestions_heading),
-            color = colors.heading,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 4.dp)
-        )
-        items.forEachIndexed { i, text ->
-            // سطر الاقتراح: أيقونة 15 ذهبية، ونص 13.5، وحشوة رأسية 6، وبداية 30 من الحافتين.
-            // A suggestion line: a 15dp gold icon, 13.5 text, 6dp vertical padding, 30dp from both edges.
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { actions.onSuggestion(text) }
-                    .padding(start = 30.dp, end = 30.dp, top = 6.dp, bottom = 6.dp)
-                    .testTag("home_suggestion_${i + 1}"),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_search),
-                    contentDescription = null,
-                    tint = colors.accent2,
-                    modifier = Modifier.size(15.dp)
-                )
-                Text(
-                    text = text,
-                    color = colors.textSecondary,
-                    fontSize = 13.5.sp,
-                    modifier = Modifier.padding(start = 8.dp)
-                )
-            }
-            if (i < items.lastIndex) MaatDivider(Modifier.padding(start = 30.dp, end = 30.dp))
-        }
-    }
 }
 
 /**

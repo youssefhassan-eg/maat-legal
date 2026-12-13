@@ -13,37 +13,23 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.ComposeView
 
 /**
- * خلفية الصفحة: نفس تدرّج ملف التصميم مرسوم في Compose مرة واحدة، وكل شاشة بتقعد فوقه.
- * الرسم في Compose مقصود: التدرّج المكتوب في drawable مش بيترسم في لقطات الاختبار،
- * فالشاشة كانت بتطلع سودة في المراجعة.
+ * خلفية الصفحة: تدرّج ملف التصميم نفسه، مرة واحدة لكل شاشة.
+ *
+ * التوهج الذهبي الشفاف اللي كان فوق التدرج اتشال: شفافيته كانت بتخلط الذهبي بالكحلي فيطلع بني عند
+ * الحد السفلي، والدرجات بقت معتمة بنفس ذهب النسخة الفاتحة. فالتدرج لوحده هو اللي بيرسم الذهبي،
+ * والرسمة واحدة في كل الشاشات.
+ *
+ * The page background: the design file's own gradient, once per screen.
+ *
+ * The translucent gold wash that sat on top of the gradient is gone: its translucency mixed the gold
+ * into the navy and came out brown at the bottom edge, and the stops are now opaque with the same
+ * gold as the light version. The gradient alone draws the gold, and there is one drawing of it on
+ * every screen.
  */
 @Composable
 fun PageBackdrop() {
     val c = LocalMaatColors.current
-    Box(Modifier.fillMaxSize().background(maatPageBrush(c.isDark))) {
-        // في الكحلي بس: تدرّج ذهبي بيطلع من الحد السفلي لفوق ويمتد لأعلى الشاشة، أقوى عند الحافة
-        // وبيخف كل ما يطلع. القطع أعرض من الشاشة وأطول منها، فالتدرّج بيغطي الارتفاع كله.
-        // In the navy mode only: a gold gradient rising from the bottom edge up the whole screen,
-        // strongest at the edge and thinning as it climbs. The ellipse is wider than the screen and
-        // taller than it, so the gradient covers the full height.
-        if (c.isDark) {
-            androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
-                val w = size.width
-                val h = size.height
-                val shader = android.graphics.RadialGradient(
-                    w * 0.5f, h * 1.04f, 1f,
-                    intArrayOf(0x66D6B05C.toInt(), 0x26D6B05C, 0x00D6B05C),
-                    floatArrayOf(0f, 0.5f, 1f),
-                    android.graphics.Shader.TileMode.CLAMP
-                )
-                val m = android.graphics.Matrix()
-                m.setScale(w * 1.5f, h * 1.15f)
-                shader.setLocalMatrix(m)
-                val paint = android.graphics.Paint().apply { this.shader = shader }
-                drawContext.canvas.nativeCanvas.drawRect(0f, 0f, w, h, paint)
-            }
-        }
-    }
+    Box(Modifier.fillMaxSize().background(maatPageBrush(c.isDark)))
 }
 
 /**

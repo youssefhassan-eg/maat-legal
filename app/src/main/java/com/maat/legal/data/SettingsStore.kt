@@ -23,6 +23,9 @@ object SettingsStore {
     private const val K_APP_THEME = "app_theme"
     private const val K_FONT_STEP = "font_step"
     private const val K_FONT_SCALE = "font_scale"
+    /** وقت آخر تغيير لحجم الخط، بيتنشر مع المقياس عشان الجهازين يتفقوا مين الأحدث. */
+    /** When the text size last changed, published with the scale so the two devices agree who is newer. */
+    private const val K_FONT_SCALE_AT = "font_scale_at"
     private const val K_FONT_FAMILY = "font_family"
     private const val K_FONT_WEIGHT = "font_weight"
     private const val K_LISTED = "listed_in_directory"
@@ -137,7 +140,13 @@ object SettingsStore {
         m[K_FONT_WEIGHT] = s.fontWeight
         // المقياس بيتنشر لو معروف، فالتاني اللي بيدخل بحسابه بياخد نفس الحجم بالظبط.
         // The scale is published when known, so the other device gets the very same size.
-        if (scale > 0f) m[K_FONT_SCALE] = scale
+        if (scale > 0f) {
+            m[K_FONT_SCALE] = scale
+            // الوقت بيمشي مع المقياس: من غيره الجهاز التاني مش عارف مين أحدث فيرجّع حجمه القديم.
+            // The time rides with the scale: without it the other device cannot tell which is newer
+            // and puts its old size back.
+            m[K_FONT_SCALE_AT] = System.currentTimeMillis()
+        }
         return m
     }
 
@@ -148,13 +157,15 @@ object SettingsStore {
      * back empty whatever the device holds, while the look and the language fall back to the device
      * copy, which is what applies before any network call.
      */
-    fun fromCloud(m: Map<String, Any?>, fallback: UserSettings): UserSettings = fromMap(
-        m,
-        fallback.copy(governorate = "", university = "", faculty = "")
-    )
+    fun fromCloud(m: Map<String, Any?>, fallback: UserSettings, deviceChangedAt: Long = 0L): UserSettings =
+        fromMap(
+            m,
+            fallback.copy(governorate = "", university = "", faculty = ""),
+            deviceChangedAt
+        )
 
     /** بيقرا خريطة المستند ويحوّلها لإعدادات؛ الحقل الناقص بياخد اللي في الأساس. */
-    private fun fromMap(m: Map<String, Any?>, base: UserSettings): UserSettings {
+    private fun fromMap(m: Map<String, Any?>, base: UserSettings, deviceChangedAt: Long = 0L): UserSettings {
         // المقياس المستمر: اللي في السحابة الأول، وبعده اللي على الجهاز، وبعده درجة السحابة القديمة.
         // مستند قديم مالوش مقياس مايمسحش حجمًا ظبطه المستخدم على الجهاز — ده كان بيرجّع الخط
         // للافتراضي كل ما الشاشة تتفتح.
@@ -162,10 +173,18 @@ object SettingsStore {
         // document with no scale never wipes a size the user set on the device — that is what used to
         // put the text back to the default every time the screen opened.
         val cloudScale = (m[K_FONT_SCALE] as? Number)?.toFloat() ?: 0f
+        val cloudChangedAt = (m[K_FONT_SCALE_AT] as? Number)?.toLong() ?: 0L
         val indexScale = (m[K_FONT_STEP] as? Number)?.toInt()
             ?.coerceIn(0, ThemeManager.fontSteps.size - 1)
             ?.let { ThemeManager.fontSteps[it] } ?: 0f
+        // الأحدث هو اللي بيحكم: تغيير المستخدم على الجهاز ده بعد آخر تغيير على التاني بيفضل،
+        // ومستند قديم مالوش وقت مايمسحش حجمًا ظبطه المستخدم هنا (سميرة، الجولة التالتة، البند ٧).
+        // The newer change wins: what the user set on this device after the other device's last change
+        // stays, and an older document with no time never wipes a size set here (Samira, round three,
+        // item 7).
+        val deviceWins = base.fontScale > 0f && deviceChangedAt > cloudChangedAt
         val scale = when {
+            deviceWins -> base.fontScale
             cloudScale > 0f -> cloudScale
             base.fontScale > 0f -> base.fontScale
             else -> indexScale

@@ -296,7 +296,12 @@ class SettingsActivity : BaseActivity(), SettingsActions {
     }
 
     private fun applyCloud(map: Map<String, Any>) {
-        val merged = com.maat.legal.data.SettingsStore.fromCloud(map, settings)
+        // وقت آخر تغيير للحجم على الجهاز ده بيتسلّم للدمج، فالأحدث بين الجهاز والسحابة هو اللي يطبق.
+        // This device's last text-size change goes into the merge, so the newer of the device and the
+        // cloud is what applies.
+        val merged = com.maat.legal.data.SettingsStore.fromCloud(
+            map, settings, com.maat.legal.util.ThemeManager.fontScaleChangedAt(this)
+        )
         state.governorate = merged.governorate
         state.university = merged.university
         state.faculty = merged.faculty
