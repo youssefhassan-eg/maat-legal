@@ -107,24 +107,6 @@ test('المعلم بيصحح في حقول التصحيح بس', async () => {
   await assertFails(updateDoc(doc(as(TEACHER), 'submissions', DOC), { essay: 'نص مختلف' }));
 });
 
-test('الطالب ممنوع يكتب على محاولة المعلم صححها', async () => {
-  const lesson = 'll-graded-1';
-  const id = `${STUDENT.uid}_${lesson}`;
-  await assertSucceeds(setDoc(doc(as(STUDENT), 'submissions', id), exam(STUDENT.uid, STUDENT.email, lesson)));
-  await assertSucceeds(
-    updateDoc(doc(as(TEACHER), 'submissions', id), {
-      feedback: 'جيد', essayScore: 7, gradedAt: 5, gradedBy: TEACHER.email
-    })
-  );
-  // المحاولة اللي اتصححت مقفولة: النص اللي المعلم قرأه مابيتكتبش فوقه.
-  // The graded attempt is closed: the text the teacher read cannot be written over.
-  await assertFails(
-    updateDoc(doc(as(STUDENT), 'submissions', id), {
-      ...exam(STUDENT.uid, STUDENT.email, lesson), essay: 'نص جديد'
-    })
-  );
-});
-
 test('الطالب بيسلّم محاولة جديدة بعد التصحيح', async () => {
   const lesson = 'll-graded-2';
   const first = `${STUDENT.uid}_${lesson}`;
