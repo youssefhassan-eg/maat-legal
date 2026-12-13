@@ -13,6 +13,7 @@ import com.maat.legal.data.Db
 import com.maat.legal.databinding.FragmentCasesBinding
 import com.maat.legal.model.CassationRuling
 import com.maat.legal.model.CassationSummary
+import com.maat.legal.util.AppExecutors
 import com.maat.legal.util.toArabicDigits
 import org.json.JSONObject
 import java.util.concurrent.Executors
@@ -96,8 +97,9 @@ class CasesFragment : BaseFragment() {
 
         val ctx = requireContext().applicationContext
         val store = Db.rulings(ctx)
-        // تقدّم الاستيراد بيوصل من الاستيراد اللي شغال في بداية التطبيق، لو كان لسه ماخلصش.
-        // Import progress arrives from the import the app starts at launch, if it has not finished.
+        // تقدّم الاستيراد بيوصل من الاستيراد اللي الشاشة دي بتبدأه تحت، ومن أي استيراد شغال بالفعل.
+        // Import progress arrives from the import this screen starts below, and from any import
+        // already running.
         store.progressListener = { done, total ->
             main.post {
                 if (_binding == null) return@post
@@ -113,9 +115,23 @@ class CasesFragment : BaseFragment() {
             val ready = store.isImported()
             main.post { if (_binding != null) onLandmarksLoaded(ready) }
         }
-        // الاستيراد بيتعمل مرة واحدة من بداية التطبيق؛ الشاشة بتعرض تقدّمه بس لو كان شغال.
-        // The import runs once at app start; the screen only shows its progress when it is running.
-        if (store.importRunning) showProgress(0, 0)
+        // الاستيراد بيبدأ أول ما الشاشة تتفتح، مش مع بداية التطبيق: ١١٣٥ حكم مش شغل البداية،
+        // وباقي الشاشات مش بتستناه. لو المستخدم قفل الشاشة في النص، الشغل بيكمل على diskIO
+        // والفتحة الجاية بتلاقيه خلص.
+        // The import starts the first time this screen opens, not at app start: 1135 rulings are not
+        // startup work, and no other screen waits for them. Closing the screen mid-import leaves the
+        // work running on diskIO, and the next open finds it done.
+        if (!store.isImported() && !store.importRunning) {
+            showProgress(0, 0)
+            AppExecutors.diskIO.execute {
+                try {
+                    store.importIfNeeded()
+                } catch (e: Exception) {
+                    com.maat.legal.util.ErrorLog.record(ctx, "rulings-import", e)
+                    main.post { if (_binding != null) onImportFailed() }
+                }
+            }
+        }
     }
 
     /**
@@ -127,6 +143,16 @@ class CasesFragment : BaseFragment() {
         binding.rulingsProgress.visibility =
             if (ready || !Db.rulings(requireContext().applicationContext).importRunning) View.GONE else View.VISIBLE
         runSearch(binding.rulingsSearch.text.toString())
+    }
+
+    /** لو الأصل نفسه مش مقروء: الشاشة بتقول كده، وأحكام الدستورية تفضل معروضة. */
+    /** When the asset itself cannot be read: the screen says so, and the constitutional rulings stay. */
+    private fun onImportFailed() {
+        if (_binding == null) return
+        binding.rulingsProgress.visibility = View.VISIBLE
+        binding.rulingsProgressText.setText(R.string.rulings_import_failed)
+        binding.rulingsBar.isIndeterminate = false
+        binding.rulingsBar.progress = 0
     }
 
     /** شريط التقدّم: النسبة، ونص بيتقري بلغة مفهومة، ومش بيتكلم مع كل حكم. */
