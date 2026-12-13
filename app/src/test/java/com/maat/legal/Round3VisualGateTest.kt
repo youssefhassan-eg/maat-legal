@@ -278,15 +278,6 @@ class Round3VisualGateTest {
             Thread.sleep(20)
         }
         val root = dlg.window!!.decorView
-        val w = 1080
-        val h = 2200
-        root.measure(
-            android.view.View.MeasureSpec.makeMeasureSpec(w, android.view.View.MeasureSpec.EXACTLY),
-            android.view.View.MeasureSpec.makeMeasureSpec(h, android.view.View.MeasureSpec.EXACTLY)
-        )
-        root.layout(0, 0, w, h)
-        val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
-        root.draw(android.graphics.Canvas(bmp))
 
         // مكان الزر جوه الشاشة، بجمع إزاحات الآباء.
         // The button's place on the screen, by adding up its parents' offsets.
@@ -307,83 +298,145 @@ class Round3VisualGateTest {
                 Math.abs(Color.green(a) - Color.green(b)) +
                 Math.abs(Color.blue(a) - Color.blue(b))
 
-        // لون خلفية النافذة: أكثر لون في الشاشة كلها. زوايا الزر المدورة بتوريه جوه مساحته، فلازم
-        // يتشال من حساب النص.
-        // The window's background colour: the most common colour in the whole screen. A button's
-        // rounded corners show it inside the button's area, so it has to be excluded from the text.
-        val whole = HashMap<Int, Int>()
-        var sy = 0
-        while (sy < h) {
-            var sx = 0
-            while (sx < w) {
-                val c = bmp.getPixel(sx, sy) and 0xFFFFFF
-                whole[c] = (whole[c] ?: 0) + 1
-                sx += 2
-            }
-            sy += 2
-        }
-        val surface = whole.maxByOrNull { it.value }?.key ?: 0
+        val gold = Tiles.color(dlg.context, com.maat.legal.R.attr.maatAccent) and 0xFFFFFF
 
-        val low = ArrayList<String>()
-        var buttons = 0
-        fun walk(v: View) {
-            // أزرار النوافذ بس: الـ RadioButton وCheckBox بيورثوا Button وتعبئتهم مش ذهب أصلاً.
-            // Only the dialog buttons: RadioButton and CheckBox extend Button and their fill is not gold.
-            if (v is android.widget.Button && v.javaClass == android.widget.Button::class.java &&
-                v.visibility == View.VISIBLE && v.width > 40 && v.height > 20
-            ) {
-                buttons++
-                val r = rectOf(v)
-                val x0 = r[0].coerceAtLeast(0)
-                val y0 = r[1].coerceAtLeast(0)
-                val x1 = r[2].coerceAtMost(w)
-                val y1 = r[3].coerceAtMost(h)
-                if (x1 - x0 > 10 && y1 - y0 > 10) {
-                    val counts = HashMap<Int, Int>()
-                    for (yy in y0 until y1) {
-                        for (xx in x0 until x1) {
-                            val c = bmp.getPixel(xx, yy) and 0xFFFFFF
-                            counts[c] = (counts[c] ?: 0) + 1
+        /** يقيس كل أزرار النافذة على عرض معيّن، ويرجّع عددها واللي فشل. / Measures every button at one width. */
+        fun measureAt(w: Int, h: Int): Pair<Int, List<String>> {
+            root.measure(
+                android.view.View.MeasureSpec.makeMeasureSpec(w, android.view.View.MeasureSpec.EXACTLY),
+                android.view.View.MeasureSpec.makeMeasureSpec(h, android.view.View.MeasureSpec.EXACTLY)
+            )
+            root.layout(0, 0, w, h)
+            val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+            root.draw(android.graphics.Canvas(bmp))
+            // لون خلفية النافذة: أكثر لون في الشاشة كلها. زوايا الزر المدورة بتوريه جوه مساحته، فلازم
+            // يتشال من حساب النص.
+            // The window's background colour: the most common colour in the whole screen. A button's
+            // rounded corners show it inside the button's area, so it has to be excluded from the text.
+            val whole = HashMap<Int, Int>()
+            var sy = 0
+            while (sy < h) {
+                var sx = 0
+                while (sx < w) {
+                    val c = bmp.getPixel(sx, sy) and 0xFFFFFF
+                    whole[c] = (whole[c] ?: 0) + 1
+                    sx += 2
+                }
+                sy += 2
+            }
+            val surface = whole.maxByOrNull { it.value }?.key ?: 0
+            val low = ArrayList<String>()
+            var buttons = 0
+            fun walk(v: View) {
+                // أزرار النوافذ بس: الـ RadioButton وCheckBox بيورثوا Button وتعبئتهم مش ذهب أصلاً.
+                // Only the dialog buttons: RadioButton and CheckBox extend Button and their fill is not gold.
+                if (v is android.widget.Button && v.javaClass == android.widget.Button::class.java &&
+                    v.visibility == View.VISIBLE && v.width > 40 && v.height > 20
+                ) {
+                    buttons++
+                    val r = rectOf(v)
+                    val x0 = r[0].coerceAtLeast(0)
+                    val y0 = r[1].coerceAtLeast(0)
+                    val x1 = r[2].coerceAtMost(w)
+                    val y1 = r[3].coerceAtMost(h)
+                    if (x1 - x0 > 10 && y1 - y0 > 10) {
+                        val counts = HashMap<Int, Int>()
+                        for (yy in y0 until y1) {
+                            for (xx in x0 until x1) {
+                                val c = bmp.getPixel(xx, yy) and 0xFFFFFF
+                                counts[c] = (counts[c] ?: 0) + 1
+                            }
                         }
-                    }
-                    val fill = counts.maxByOrNull { it.value }?.key ?: 0
-                    // النص: أكتر لون متكرر غير التعبئة وغير خلفية النافذة.
-                    // The text: the most frequent colour that is neither the fill nor the window background.
-                    var ink = 0
-                    var inkCount = 0
-                    for ((c, n) in counts) {
-                        if (n < 5) continue
-                        if (diff(c, fill) <= 60) continue
-                        if (diff(c, surface) <= 60) continue
-                        if (n > inkCount) {
-                            inkCount = n
-                            ink = c
+                        val fill = counts.maxByOrNull { it.value }?.key ?: 0
+                        // النص: أكتر لون متكرر غير التعبئة وغير خلفية النافذة.
+                        // The text: the most frequent colour that is neither the fill nor the window background.
+                        var ink = 0
+                        var inkCount = 0
+                        for ((c, n) in counts) {
+                            if (n < 5) continue
+                            if (diff(c, fill) <= 60) continue
+                            if (diff(c, surface) <= 60) continue
+                            if (n > inkCount) {
+                                inkCount = n
+                                ink = c
+                            }
                         }
-                    }
-                    val name = v.text.toString().take(24)
-                    // التعبئة نفسها لازم تكون ذهب التطبيق: تباين عالي على تعبئة رمادية مش صحة.
-                    // The fill itself has to be the app's gold: high contrast on a grey fill is not a pass.
-                    val gold = Tiles.color(dlg.context, com.maat.legal.R.attr.maatAccent) and 0xFFFFFF
-                    if (diff(fill, gold) > 60) {
-                        low.add(String.format("%s: تعبئة #%06X مش ذهب #%06X", name, fill, gold))
-                    }
-                    if (ink == 0) {
-                        low.add(String.format("%s: مفيش نص متقري على التعبئة #%06X", name, fill))
-                    } else {
-                        val ratio = contrast(ink, fill)
-                        if (ratio < 4.5) {
-                            low.add(
-                                String.format(
-                                    "%s: %.1f:1 (نص #%06X على تعبئة #%06X)", name, ratio, ink, fill
+                        // حدود التعبئة وحدود قلب النص: النص مابيخرجش بره تعبئة زره.
+                        // The fill's edges and the text core's edges: the text does not go outside its
+                        // own button's fill.
+                        var fx0 = Int.MAX_VALUE
+                        var fx1 = -1
+                        var fy0 = Int.MAX_VALUE
+                        var fy1 = -1
+                        var tx0 = Int.MAX_VALUE
+                        var tx1 = -1
+                        var ty0 = Int.MAX_VALUE
+                        var ty1 = -1
+                        if (ink != 0) {
+                            for (yy in y0 until y1) {
+                                for (xx in x0 until x1) {
+                                    val c = bmp.getPixel(xx, yy) and 0xFFFFFF
+                                    if (diff(c, fill) <= 20) {
+                                        if (xx < fx0) fx0 = xx
+                                        if (xx > fx1) fx1 = xx
+                                        if (yy < fy0) fy0 = yy
+                                        if (yy > fy1) fy1 = yy
+                                    } else if (diff(c, ink) <= 30) {
+                                        if (xx < tx0) tx0 = xx
+                                        if (xx > tx1) tx1 = xx
+                                        if (yy < ty0) ty0 = yy
+                                        if (yy > ty1) ty1 = yy
+                                    }
+                                }
+                            }
+                        }
+                        val name = v.text.toString().take(24)
+                        if (tx1 >= 0 && fx1 >= 0) {
+                            val outside = tx0 < fx0 || tx1 > fx1 || ty0 < fy0 || ty1 > fy1
+                            val touching = tx0 - fx0 < 2 || fx1 - tx1 < 2
+                            if (outside || touching) {
+                                low.add(
+                                    String.format(
+                                        "%s: النص خارج تعبئته (نص %d-%d، تعبئة %d-%d)",
+                                        name, tx0, tx1, fx0, fx1
+                                    )
                                 )
-                            )
+                            }
+                        }
+                        // التعبئة نفسها لازم تكون ذهب التطبيق: تباين عالي على تعبئة رمادية مش صحة.
+                        // The fill itself has to be the app's gold: high contrast on a grey fill is not a pass.
+                        if (diff(fill, gold) > 60) {
+                            low.add(String.format("%s: تعبئة #%06X مش ذهب #%06X", name, fill, gold))
+                        }
+                        if (ink == 0) {
+                            low.add(String.format("%s: مفيش نص متقري على التعبئة #%06X", name, fill))
+                        } else {
+                            val ratio = contrast(ink, fill)
+                            if (ratio < 4.5) {
+                                low.add(
+                                    String.format(
+                                        "%s: %.1f:1 (نص #%06X على تعبئة #%06X)", name, ratio, ink, fill
+                                    )
+                                )
+                            }
                         }
                     }
                 }
+                if (v is ViewGroup) for (k in 0 until v.childCount) walk(v.getChildAt(k))
             }
-            if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+            walk(root)
+            return buttons to low
         }
-        walk(root)
+
+        // ٣٦٠ و٣٢٠ نقطة: أضيق شاشة بتتقاس كمان، لأن الزرار اللي جنب الخانة هو اللي كان بيضيق.
+        // 360 and 320 dp: the narrowest screen is measured too, because the button beside the field is
+        // the one that was too tight.
+        val results = listOf(1080 to 2200, 960 to 2200).map { (w, h) ->
+            val (n, l) = measureAt(w, h)
+            Triple(w, n, l)
+        }
+        val buttons = results.maxOf { it.second }
+        val low = results.flatMap { (w, _, l) -> l.map { "$w: $it" } }
         assertTrue("مفيش أزرار في النافذة", buttons > 0)
         assertTrue("أزرار تباينها أقل من ٤.٥:١ " + low.toString(), low.isEmpty())
     }
