@@ -172,7 +172,7 @@ private fun SectionsMenu(state: SettingsUiState, actions: SettingsActions) {
     // آخر الشاشة: رقم الإصدار لوحده.
     // At the bottom of the screen: the version number alone.
     Text(
-        text = stringResource(R.string.settings_version_only, com.maat.legal.BuildConfig.VERSION_CODE.toArabicDigits()),
+        text = stringResource(R.string.settings_version_only, com.maat.legal.BuildConfig.VERSION_NAME),
         color = LocalMaatColors.current.textSecondary,
         fontSize = 14.sp,
         textAlign = TextAlign.Center,

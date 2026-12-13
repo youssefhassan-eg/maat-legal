@@ -16,11 +16,11 @@ internal fun SettingsActivity.renderUpdate(s: UpdateCenter.Stage) {
     state.updateInstallLabel = null
     when (s) {
         UpdateCenter.Stage.Idle ->
-            state.updateStatus = getString(R.string.update_current, BuildConfig.VERSION_CODE.toArabicDigits())
+            state.updateStatus = getString(R.string.update_current, BuildConfig.VERSION_NAME)
         UpdateCenter.Stage.Checking ->
             state.updateStatus = getString(R.string.update_checking)
         UpdateCenter.Stage.NoUpdate ->
-            state.updateStatus = getString(R.string.update_none, BuildConfig.VERSION_CODE.toArabicDigits())
+            state.updateStatus = getString(R.string.update_none, BuildConfig.VERSION_NAME)
         is UpdateCenter.Stage.Available -> {
             val v = s.info.versionCode.toArabicDigits()
             state.updateStatus = getString(R.string.update_available, v)

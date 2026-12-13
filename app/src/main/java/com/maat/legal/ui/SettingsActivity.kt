@@ -95,7 +95,7 @@ class SettingsActivity : BaseActivity(), SettingsActions {
             fontFamilyLabel = fontFamilyLine(settings.fontFamily),
             fontWeightLabel = fontWeightLine(settings.fontWeight),
             savedMessage = "",
-            updateStatus = getString(R.string.update_current, BuildConfig.VERSION_CODE.toArabicDigits()),
+            updateStatus = getString(R.string.update_current, BuildConfig.VERSION_NAME),
             updateInstallLabel = null,
             leaveText = leaveText(),
             ringtoneName = com.maat.legal.calls.CallRingtones.label(this),

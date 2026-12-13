@@ -109,7 +109,7 @@
     <string name="article_missing_with_results">Article %1$s is not in the current content, and the content is incomplete. These are %2$s other results that hold the number.</string>
     <string name="favorites_hidden">Notice: %1$s saved articles are hidden because they are not in the current content. They were not deleted.</string>
     <string name="footnotes_heading">Footnotes to the article, %1$s of them, and they are not part of the article\'s text</string>
-    <string name="about_version_b">Version: %1$s. Build: %2$s.</string>
+    <string name="about_version_b">Version: %1$s</string>
     <string name="about_button">About the app</string>
 
     <string name="about_screen_title">About the app</string>

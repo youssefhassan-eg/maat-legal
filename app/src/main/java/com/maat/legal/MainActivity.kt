@@ -267,7 +267,7 @@ class MainActivity : BaseActivity() {
                 val v = info.versionCode.toArabicDigits()
                 val d = androidx.appcompat.app.AlertDialog.Builder(this)
                     .setTitle(R.string.update_dialog_title)
-                    .setMessage(getString(R.string.update_dialog_message, v, BuildConfig.VERSION_CODE.toArabicDigits()))
+                    .setMessage(getString(R.string.update_dialog_message, v, BuildConfig.VERSION_NAME))
                     .setPositiveButton(R.string.update_dialog_yes) { _, _ ->
                         startActivity(Intent(this, com.maat.legal.ui.SettingsActivity::class.java)
                             .putExtra(com.maat.legal.ui.SettingsActivity.EXTRA_AUTO_UPDATE, true))

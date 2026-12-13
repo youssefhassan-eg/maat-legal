@@ -109,7 +109,7 @@
     <string name="article_missing_with_results">المادة %1$s غير موجودة في المحتوى الحالي، والمحتوى غير كامل. هذه %2$s نتيجة أخرى تحتوي على الرقم.</string>
     <string name="favorites_hidden">تنبيه: %1$s من المواد المفضلة مخفية لأنها غير موجودة في المحتوى الحالي. لم تُحذف.</string>
     <string name="footnotes_heading">هوامش المادة، عددها %1$s، وهي ليست من نص المادة</string>
-    <string name="about_version_b">رقم النسخة: %1$s. رقم البناء: %2$s.</string>
+    <string name="about_version_b">الإصدار: %1$s</string>
     <string name="about_button">حول التطبيق</string>
 
     <string name="about_screen_title">حول التطبيق</string>
