@@ -51,6 +51,18 @@ android {
         // shipped with the app.
         buildConfigField("String", "MAAT_APP_CHECK_DEBUG_TOKEN", "\"\"")
 
+        // DSN بتاع مشروع Sentry (maat-legal / maat-android). ده مش سر: كل تطبيق أندرويد بيشيل الـDSN
+        // جواه، وهو مجرد عنوان بيوجّه الكراشات للمشروع. اللي بيسيب التطبيق هو تقارير الكراش نفسها،
+        // ومن غير بيانات شخصية. القيمة الفاضية بتقفل الإرسال خالص.
+        // The DSN of the Sentry project (maat-legal / maat-android). It is not a secret: every Android
+        // app carries its DSN, and it only routes crashes to the project. What leaves the app is the
+        // crash report itself, with no personal data. An empty value turns sending off completely.
+        buildConfigField(
+            "String",
+            "SENTRY_DSN",
+            "\"https://1992b29a0c6020c83878ebaea1ee5aa0@o4512567668965376.ingest.de.sentry.io/4512594958942288\""
+        )
+
         // عنوان خدمة المساعد: بيتقرا من خاصية بناء (-PMAAT_ASSISTANT_ENDPOINT) أو من متغير بيئة بنفس
         // الاسم وقت البناء، ومفيش عنوان مكتوب في الكود. العنوان مش سر، فبيتشحن في نسخة الإصدار كمان؛
         // والبناء اللي مابيمررش القيمة بيطلع من غير عنوان، والشاشة بتقول كده بدل ما تبعت لمكان غلط.
@@ -271,6 +283,10 @@ tasks.register<org.gradle.testing.jacoco.tasks.JacocoReport>("jacocoTestReport")
 }
 
 dependencies {
+    // تقارير الكراش بس. sentry-android-core من غير الـNDK ومن غير حارس الـANR، فمفيش مكتبات أصلية
+    // ولا خيط زيادة على الجهاز. / Crash reports only. sentry-android-core carries no NDK and no ANR
+    // watchdog, so no native libraries and no extra thread on the device.
+    implementation("io.sentry:sentry-android-core:8.68.0")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.recyclerview:recyclerview:1.3.2")

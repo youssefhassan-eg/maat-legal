@@ -29,6 +29,15 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Maat">
 
+        <!-- Sentry مابيبدأش لوحده: التهيئة في MaatApp.onCreate بإعدادات ماعت المقفولة، وDSN فاضي
+             معناه مفيش تهيئة خالص. الـauto-init الافتراضي كان بيبدأ بإعدادات كاملة قبل كودنا.
+             Sentry does not start on its own: initialisation happens in MaatApp.onCreate with Maat's
+             closed-down options, and an empty DSN means no initialisation at all. The default
+             auto-init started with full options before our code ran. -->
+        <meta-data
+            android:name="io.sentry.auto-init"
+            android:value="false" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

@@ -33,6 +33,9 @@ class MaatApp : Application() {
         com.maat.legal.ai.AppCheckSetup.bind(this)
         SessionGuard.enabled = SessionGuard.goesHome(this)
         super.onCreate()
+        // تقارير الكراش: كراشات بس، ومن غير أي بيانات شخصية. DSN فاضي معناه مفيش أي إرسال خالص.
+        // Crash reports: crashes only, with no personal data. An empty DSN means nothing is sent at all.
+        com.maat.legal.crash.CrashReports.start(this)
         com.maat.legal.util.ErrorLog.install(this)
         // سطر تشخيص App Check بيتكتب في «سجل الأخطاء» مرة واحدة عند كل بدء، عشان اللي بيستخدم
         // قارئ الشاشة يقرا حالة التثبيت وأول أربع حروف وآخر أربع من التوكن من غير كمبيوتر ولا logcat.
