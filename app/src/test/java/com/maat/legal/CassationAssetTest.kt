@@ -27,7 +27,7 @@ class CassationAssetTest {
     private fun asset(path: String): File =
         listOf(File(path), File("app/$path")).firstOrNull { it.exists() } ?: error("missing $path")
 
-    private val gz: File get() = asset("src/main/assets/cases/cassation_rulings.json.gz")
+    private val gz: File get() = asset("src/main/assets/cases/cassation_rulings.json.gz.bin")
 
     /** سقف الحجم: الأصل لازم يفضل مضغوط ومش بيتعدى ٣ ميجا. / The cap: the asset stays compressed and under 3 MB. */
     @Test fun theAssetStaysCompressedAndSmall() {
@@ -39,6 +39,9 @@ class CassationAssetTest {
             "the uncompressed JSON must not sit in assets",
             !asset("src/main/assets/cases").resolve("cassation_rulings.json").exists()
         )
+        // الاسم مش بينتهي بـ.gz: أداة الدمج بتفك الضغط عن أي أصل كده وقت البناء.
+        // The name does not end in .gz: the merge step unpacks any such asset at build time.
+        assertTrue("the asset name must not end in .gz", !gz.name.endsWith(".gz"))
     }
 
     /**

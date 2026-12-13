@@ -13,7 +13,6 @@ import com.maat.legal.data.Db
 import com.maat.legal.databinding.FragmentCasesBinding
 import com.maat.legal.model.CassationRuling
 import com.maat.legal.model.CassationSummary
-import com.maat.legal.util.AppExecutors
 import com.maat.legal.util.toArabicDigits
 import org.json.JSONObject
 import java.util.concurrent.Executors
@@ -99,42 +98,35 @@ class CasesFragment : BaseFragment() {
         val store = Db.rulings(ctx)
         // تقدّم الاستيراد بيوصل من الاستيراد اللي شغال في بداية التطبيق، لو كان لسه ماخلصش.
         // Import progress arrives from the import the app starts at launch, if it has not finished.
-        store.progressListener = { done, total -> main.post { showProgress(done, total) } }
+        store.progressListener = { done, total ->
+            main.post {
+                if (_binding == null) return@post
+                showProgress(done, total)
+                // آخر حكم: القائمة بتتحدّث لوحدها بدل ما المستخدم يقفل الشاشة ويفتحها.
+                // The last ruling: the list refreshes itself instead of the person closing and reopening.
+                if (total > 0 && done >= total) runSearch(binding.rulingsSearch.text.toString())
+            }
+        }
 
         io.execute {
             landmarks = try { load(ctx) } catch (e: Exception) { emptyList() }
             val ready = store.isImported()
             main.post { if (_binding != null) onLandmarksLoaded(ready) }
         }
-        if (!store.isImported()) {
-            showProgress(0, 0)
-            AppExecutors.diskIO.execute {
-                try {
-                    store.importIfNeeded()
-                } catch (e: Exception) {
-                    com.maat.legal.util.ErrorLog.record(ctx, "rulings-import", e)
-                    main.post { if (_binding != null) onImportFailed() }
-                }
-            }
-        }
+        // الاستيراد بيتعمل مرة واحدة من بداية التطبيق؛ الشاشة بتعرض تقدّمه بس لو كان شغال.
+        // The import runs once at app start; the screen only shows its progress when it is running.
+        if (store.importRunning) showProgress(0, 0)
     }
 
+    /**
+     * الشاشة بترسم اللي عندها على طول: أحكام الدستورية بتظهر حتى لو استيراد النقض لسه ماخلصش.
+     * The screen draws what it has at once: the constitutional rulings show even while the Cassation
+     * import has not finished.
+     */
     private fun onLandmarksLoaded(ready: Boolean) {
-        if (!ready) {
-            showProgress(0, 0)
-            return
-        }
-        binding.rulingsProgress.visibility = View.GONE
+        binding.rulingsProgress.visibility =
+            if (ready || !Db.rulings(requireContext().applicationContext).importRunning) View.GONE else View.VISIBLE
         runSearch(binding.rulingsSearch.text.toString())
-    }
-
-    private fun onImportFailed() {
-        if (_binding == null) return
-        binding.rulingsProgress.visibility = View.VISIBLE
-        binding.rulingsProgressText.setText(R.string.rulings_import_failed)
-        binding.rulingsBar.isIndeterminate = false
-        binding.rulingsBar.progress = 0
-        binding.resultCount.text = ""
     }
 
     /** شريط التقدّم: النسبة، ونص بيتقري بلغة مفهومة، ومش بيتكلم مع كل حكم. */
@@ -167,21 +159,28 @@ class CasesFragment : BaseFragment() {
             main.post {
                 if (_binding == null || lastQuery != query) return@post
                 binding.rulingsProgress.visibility =
-                    if (store.isImported()) View.GONE else View.VISIBLE
+                    if (store.isImported() || !store.importRunning) View.GONE else View.VISIBLE
                 rows.value = buildRows(results, localLandmarks, query.isBlank())
                 binding.resultCount.text = getString(R.string.rulings_count, results.size.toArabicDigits())
             }
         }
     }
 
+    /**
+     * صفوف الشاشة: نتائج البحث الأول، وتحتها قسم أحكام الدستورية. مفيش عنوان فوق النتائج، لأن سطر
+     * العدد بيقول كام حكم؛ وسطر «مفيش نتيجة» بيظهر لما يكون فيه سؤال متكتب ومفيش رد.
+     *
+     * The screen rows: the search results first, then the constitutional section. No title above the
+     * results, because the count line already says how many; the "nothing matched" line shows only
+     * when a question was typed and nothing answered it.
+     */
     private fun buildRows(
         results: List<CassationSummary>,
         landmarks: List<Case>,
         showLandmarks: Boolean
     ): List<Row> {
-        val out = ArrayList<Row>(results.size + landmarks.size + 3)
-        out.add(Row(getString(R.string.rulings_section_h), kind = RowKind.HEADER))
-        if (results.isEmpty()) {
+        val out = ArrayList<Row>(results.size + landmarks.size + 2)
+        if (results.isEmpty() && !showLandmarks) {
             out.add(Row(getString(R.string.rulings_empty), kind = RowKind.SECONDARY))
         }
         results.forEach { r ->
@@ -235,7 +234,9 @@ class CasesFragment : BaseFragment() {
     /** يضغط أول صف يحتوي على النص المطلوب. يستخدمه اختبار الرسم. */
     /** Clicks the first row whose text contains [text]. Used by the render test. */
     fun clickRowForTest(text: String): Boolean {
-        val row = rows.value.firstOrNull { it.text.contains(text) } ?: return false
+        // أول صف بيتضغط فعلًا: عنوان القسم مش زرار، فالنقر بيتخطاه للصف اللي بعده.
+        // The first row that actually opens: a section title is not a button, so a click skips it.
+        val row = rows.value.firstOrNull { it.text.contains(text) && it.onClick != null } ?: return false
         row.onClick?.invoke() ?: return false
         return true
     }

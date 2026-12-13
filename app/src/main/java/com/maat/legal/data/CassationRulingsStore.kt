@@ -34,6 +34,11 @@ class CassationRulingsStore(base: Context) {
      */
     @Volatile var progressListener: ((done: Int, total: Int) -> Unit)? = null
 
+    /** استيراد شغال دلوقتي؛ الشاشة بتعرض التقدّم بناءً عليه مش على «مستورد ولا لأ» بس. */
+    /** An import is running now; the screen shows progress from this, not from "imported or not". */
+    @Volatile var importRunning: Boolean = false
+        private set
+
     /** هل الأحكام مستوردة وكاملة؟ العدد بيتقرا من الجدول، مش من العلم لوحده. */
     /** Are the rulings imported and complete? The count comes from the table, not the flag alone. */
     fun isImported(): Boolean = prefs.cassationImported && count() >= EXPECTED_COUNT
@@ -53,9 +58,14 @@ class CassationRulingsStore(base: Context) {
     fun importIfNeeded(): Int = synchronized(LOCK) {
         val database = db.writableDatabase
         if (prefs.cassationImported && countIn(database) >= EXPECTED_COUNT) return 0
-        val imported = importFromAsset(database)
-        prefs.cassationImported = imported >= EXPECTED_COUNT
-        imported
+        importRunning = true
+        try {
+            val imported = importFromAsset(database)
+            prefs.cassationImported = imported >= EXPECTED_COUNT
+            return imported
+        } finally {
+            importRunning = false
+        }
     }
 
     private fun countIn(database: SQLiteDatabase): Int =
@@ -324,7 +334,13 @@ class CassationRulingsStore(base: Context) {
         (raw ?: "").split(" · ").map { it.trim() }.filter { it.isNotEmpty() }
 
     companion object {
-        const val ASSET = "cases/cassation_rulings.json.gz"
+        // الاسم بينتهي بـ.bin مش .gz: أداة دمج الأصول في أندرويد بتفك أي أصل اسمه بينتهي بـ.gz
+        // وقت البناء، فكان الملف الخام (١٧ ميجا) هو اللي بيتشحن في الـAPK والاستيراد مابيلاقيش
+        // الأصل المضغوط أصلاً. المحتوى نفسه gzip، والتطبيق بيفتحه بـGZIPInputStream.
+        // The name ends in .bin, not .gz: Android's asset merge step unpacks any asset whose name
+        // ends in .gz at build time, so the raw 17 MB file shipped instead and the import could not
+        // find the compressed asset at all. The content is gzip, opened with GZIPInputStream.
+        const val ASSET = "cases/cassation_rulings.json.gz.bin"
         const val EXPECTED_COUNT = 1135
         const val BROWSE_LIMIT = 2000
         /** كل قد إيه بيتبعت تقدّم للشاشة. / How often progress reaches the screen. */
