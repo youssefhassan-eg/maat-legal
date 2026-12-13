@@ -197,6 +197,17 @@ jobs:
       # The gate in full: a gradle failure fails the step above, and a missing proof fails here.
       # Without this step, a run with no report - or a report with zero tests - goes green and proves
       # nothing.
+      # أسماء التستات الواقعة في اللوج نفسه: اسم الكلاس والميثود ورسالة الفشل من ملفات نتيجة JUnit،
+      # وسطر ::error لكل واحدة عشان تبان تعليق على التشغيل والـPR. بتشتغل حتى لو الاختبارات فشلت،
+      # وعمرها ما تفشّل التشغيل — دي تقرير، والبوابة هي خطوة الاختبارات.
+      # The failing tests by name in the log itself: class, method and failure message from the JUnit
+      # result files, plus one ::error line each so they show up as annotations on the run and the
+      # pull request. It runs even when the tests failed and never fails the run: it is a report, and
+      # the gate is the test step.
+      - name: Failing tests, by name
+        if: always()
+        run: python3 tools/list-failing-tests.py | tee "$RUNNER_TEMP/failing-tests.log"
+
       - name: The test report is there and it ran tests
         if: always()
         run: python3 tools/check-test-report.py app/build/reports/tests/testDebugUnitTest/index.html
@@ -523,6 +534,12 @@ jobs:
               echo '#### Lint'
               echo '```'
               head -c 30000 app/build/reports/lint-results-debug.txt
+              echo '```'
+            fi
+            if [ -f "$RUNNER_TEMP/failing-tests.log" ]; then
+              echo '#### الاختبارات اللي وقعت'
+              echo '```'
+              head -c 20000 "$RUNNER_TEMP/failing-tests.log"
               echo '```'
             fi
             if ls app/build/test-results/testDebugUnitTest/*.xml > /dev/null 2>&1; then
