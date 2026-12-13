@@ -77,12 +77,12 @@ class CassationRulingsStore(base: Context) {
         database.beginTransaction()
         try {
             database.delete("cassation_rulings", null, null)
-            val declared = context.assets.open(ASSET).use { raw ->
-                GZIPInputStream(raw, BUFFER).use { gz -> streamRulings(database, gz) }
-            }
-            // الفهرس إما يتبني هنا مرة واحدة، أو البحث بيرجع للمقارنة النصية لو الجهاز مش داعمه.
-            // The index is built here once, or search falls back to a plain text comparison.
+            // الفهرس بيتعمل فاضي قبل الاستيراد، والأحكام بتتكتب فيه وهي بتتستورد.
+            // The index is created empty before the import, and each ruling goes into it as it lands.
             val fts = createIndex(database)
+            val declared = context.assets.open(ASSET).use { raw ->
+                GZIPInputStream(raw, BUFFER).use { gz -> streamRulings(database, gz, fts) }
+            }
             database.setTransactionSuccessful()
             prefs.cassationFts = fts
             val imported = countIn(database)
@@ -97,7 +97,7 @@ class CassationRulingsStore(base: Context) {
      * بيقرا جسم الملف وهو مضغوط ويدخل كل حكم؛ بيرجع العدد اللي الملف بيعلنه في `count`.
      * Reads the gzipped body and stores every ruling; returns the count the file declares.
      */
-    private fun streamRulings(database: SQLiteDatabase, input: java.io.InputStream): Int {
+    private fun streamRulings(database: SQLiteDatabase, input: java.io.InputStream, fts: Boolean): Int {
         var declared = EXPECTED_COUNT
         InputStreamReader(input, Charsets.UTF_8).use { reader ->
             val json = JsonReader(reader)
@@ -105,7 +105,7 @@ class CassationRulingsStore(base: Context) {
             while (json.hasNext()) {
                 when (json.nextName()) {
                     "count" -> declared = json.nextInt()
-                    "rulings" -> readAllRulings(database, json, declared)
+                    "rulings" -> readAllRulings(database, json, declared, fts)
                     else -> json.skipValue()
                 }
             }
@@ -116,11 +116,13 @@ class CassationRulingsStore(base: Context) {
 
     /** مصفوفة الأحكام: إدخال حكم حكم، وتقدّم كل خمسين عشان الشاشة ماتفضلش واقفة على صفر. */
     /** The rulings array: one insert per ruling, with progress every fifty so the screen never sits at zero. */
-    private fun readAllRulings(database: SQLiteDatabase, json: JsonReader, declared: Int) {
+    private fun readAllRulings(database: SQLiteDatabase, json: JsonReader, declared: Int, fts: Boolean) {
         var done = 0
         json.beginArray()
         while (json.hasNext()) {
-            insert(database, readRuling(json))
+            val ruling = readRuling(json)
+            val id = insert(database, ruling)
+            if (fts) index(database, id, ruling.text)
             done++
             if (done % PROGRESS_EVERY == 0) report(done, declared)
         }
@@ -135,34 +137,38 @@ class CassationRulingsStore(base: Context) {
      * has no FTS5 (AOSP external/sqlite/dist/Android.bp). FTS5 would need a bundled SQLite, which
      * is megabytes in the APK for no gain.
      *
-     * المحتوى للقراءة بس بعد الاستيراد، فمفيش triggers بتزامن الفهرس مع الجدول.
-     * The content is read-only after the import, so no triggers keep the index in step.
+     * الفهرس من غير محتوى (`content=''`): بيخزّن الكلمات بس، والنص الحرفي متخزن مرة واحدة في
+     * الجدول. والنص اللي بيتفهرس مطبَّع (ة/ه، الهمزات، التشكيل) عشان البحث يلاقي الكلمة زي ما
+     * المستخدم بيكتبها، والنص المعروض يفضل حرفي زي المصدر.
+     * The index holds no content (`content=''`): words only, with the verbatim text stored once in
+     * the table. What is indexed is the normalised text (ة/ه, hamzas, diacritics) so a search finds
+     * the word as the person writes it, while the text on screen stays exactly as the source has it.
      */
     private fun createIndex(database: SQLiteDatabase): Boolean = try {
+        database.execSQL("DROP TABLE IF EXISTS cassation_fts")
         database.execSQL(
-            "CREATE VIRTUAL TABLE IF NOT EXISTS cassation_fts USING fts4(" +
-                "text, appeal_number, classification, " +
-                "content='cassation_rulings', tokenize=unicode61 \"remove_diacritics=2\")"
+            "CREATE VIRTUAL TABLE cassation_fts USING fts4(" +
+                "search_text, content='', tokenize=unicode61 \"remove_diacritics=2\")"
         )
-        database.execSQL("INSERT INTO cassation_fts(cassation_fts) VALUES('rebuild')")
         true
     } catch (e: Exception) {
         Log.w(TAG, "FTS4 is not available on this device; search falls back to text matching", e)
-        try {
-            database.execSQL("DROP TABLE IF EXISTS cassation_fts")
-        } catch (drop: Exception) {
-            // الجدول مكنش اتعمل أصلاً، فمفيش حاجة تتنضف.
-            // The table was never created, so there is nothing to clean up.
-            Log.w(TAG, "cassation_fts was not there to drop", drop)
-        }
         false
+    }
+
+    /** بيكتب كلمات حكم في الفهرس، والنص مطبَّع بنفس دالة البحث. / Indexes one ruling's words. */
+    private fun index(database: SQLiteDatabase, id: Long, text: String) {
+        database.execSQL(
+            "INSERT INTO cassation_fts(docid, search_text) VALUES(?, ?)",
+            arrayOf<Any>(id, ArabicTextNormalizer.normalize(text))
+        )
     }
 
     private fun report(done: Int, total: Int) {
         progressListener?.invoke(done, total)
     }
 
-    private fun insert(database: SQLiteDatabase, r: CassationRuling) {
+    private fun insert(database: SQLiteDatabase, r: CassationRuling): Long {
         val values = ContentValues()
         values.put("source_id", r.sourceId)
         values.put("appeal_number", r.appealNumber)
@@ -173,7 +179,7 @@ class CassationRulingsStore(base: Context) {
         values.put("text", r.text)
         values.put("source_url", r.sourceUrl)
         if (r.jointGroup == null) values.putNull("joint_group") else values.put("joint_group", r.jointGroup)
-        database.insertWithOnConflict("cassation_rulings", null, values, SQLiteDatabase.CONFLICT_REPLACE)
+        return database.insertWithOnConflict("cassation_rulings", null, values, SQLiteDatabase.CONFLICT_REPLACE)
     }
 
     /** بيقرا حكم واحد من الـJSON؛ النصوص زي ما هي، ومفيش أي تعديل. / One ruling, verbatim. */
@@ -225,7 +231,12 @@ class CassationRulingsStore(base: Context) {
         }
         val digits = ArabicTextNormalizer.digitsOnly(text)
         val words = TOKEN.findAll(ArabicTextNormalizer.normalize(text)).map { it.value }.toList()
-        val like = "%" + ArabicTextNormalizer.normalize(text) + "%"
+        // الأعمدة المخزّنة حرفية (تصنيف وعنوان)، فالمقارنة بتتم بنص المستخدم زي ما كتبه. النص نفسه
+        // بيتقارن في الفهرس المطبَّع، والفهرس هو اللي بيغطي اختلاف ة/ه والهمزات.
+        // The stored columns are verbatim (classification and title), so they are compared with the
+        // person's own text. The ruling text is compared through the normalised index, which is what
+        // covers ة/ه and hamza differences.
+        val like = "%" + text + "%"
         val where = StringBuilder("(")
         val args = ArrayList<String>()
         var first = true
@@ -243,9 +254,10 @@ class CassationRulingsStore(base: Context) {
         add("r.title LIKE ?", like)
         if (words.isNotEmpty()) {
             if (prefs.cassationFts && ftsReady(database)) {
-                add("r.id IN (SELECT rowid FROM cassation_fts WHERE cassation_fts MATCH ?)", matchQuery(words))
+                add("r.id IN (SELECT docid FROM cassation_fts WHERE cassation_fts MATCH ?)", matchQuery(words))
+            } else {
+                add("r.text LIKE ?", like)
             }
-            add("r.text LIKE ?", like)
         }
         where.append(")")
         // الحد بيتضاف مرة واحدة جوه select؛ لما اتضاف هنا كمان بقى فيه باراميتر زيادة عن عدد
