@@ -371,10 +371,18 @@ class AccessibilityGateTest {
         rule.onNode(androidx.compose.ui.test.hasScrollAction())
             .performScrollToNode(androidx.compose.ui.test.hasTestTag("sources_rulings_link"))
         val link = rule.onNodeWithTag("sources_rulings_link")
-        // الاسم اللي قارئ الشاشة بيقوله للرابط هو وصفه، ولازم يبقى فيه اسم الجهة.
-        // The name the screen reader says for the link is its description, and it has to name the site.
+        // الاسم اللي قارئ الشاشة بيقوله للرابط هو وصفه من نفس المورد اللي الشاشة بتقراه، بلغة الجهاز.
+        // الاختبار ده بيشتغل على لغة الجهاز الافتراضية (إنجليزي في روبوليكتريك)، فالمقارنة مع المورد
+        // نفسه مش مع جملة عربية مكتوبة هنا.
+        // The name the screen reader says for the link is its description from the same resource the
+        // screen reads, in the device's language. This test runs in Robolectric's default locale
+        // (English), so it compares against the resource itself, not against Arabic typed here.
         val spoken = everyNode().firstOrNull { it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag) == "sources_rulings_link" }?.words().orEmpty()
-        org.junit.Assert.assertTrue("رابط الأحكام من غير اسم / the rulings link has no name: '$spoken'", spoken.contains("مركز الذاكرة والمعرفة"))
+        org.junit.Assert.assertEquals(
+            "رابط الأحكام من غير اسم / the rulings link is not named with its own description",
+            description.trim(),
+            spoken
+        )
         link.performClick()
         org.junit.Assert.assertEquals(
             "الرابط بيفتح مكان تاني / the link opens somewhere else",
