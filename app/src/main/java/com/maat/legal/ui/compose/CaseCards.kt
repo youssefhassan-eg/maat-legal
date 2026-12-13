@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -25,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.maat.legal.R
 import com.maat.legal.ui.Row as RowModel
+import com.maat.legal.ui.RowKind
 
 /**
  * السوابق القضائية زي الملف: بطاقات رأسية، كل بطاقة سابقة واحدة، فيها أيقونة الميزان في اليمين،
@@ -43,11 +45,15 @@ fun CaseCards(rows: List<RowModel>, modifier: Modifier = Modifier) {
             val title = if (cut < 0) row.text else row.text.substring(0, cut)
             val rest = if (cut < 0) "" else row.text.substring(cut + 1)
             if (row.onClick == null) {
+                // عنوان القسم بيتقري عنوان، فقارئ الشاشة يقدر ينط له بدل ما يعدّي عليه كنص عادي.
+                // A section title is a real heading, so the screen reader can jump to it instead of
+                // passing over it as ordinary text.
+                val headingModifier = if (row.kind == RowKind.HEADER) Modifier.semantics { heading() } else Modifier
                 Text(
                     text = row.text,
                     color = c.textSecondary,
                     fontSize = 16.sp,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical =10.dp)
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical =10.dp).then(headingModifier)
                 )
             } else {
                 MaatCard(

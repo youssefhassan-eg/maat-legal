@@ -78,6 +78,32 @@ class AccessibilityGateTest {
         }
     }
 
+    /**
+     * شاشة السوابق: صف عنوان قسم، وصفّين حكم بيتفتحوا. الصفوف بترسم بـCaseCards زي الشاشة نفسها.
+     * The case-law screen: a section title row and two ruling rows that open, drawn with CaseCards
+     * exactly as the screen draws them.
+     */
+    private fun openCases() {
+        val rows = listOf(
+            com.maat.legal.ui.Row("أحكام المحكمة الدستورية العليا", kind = com.maat.legal.ui.RowKind.HEADER),
+            com.maat.legal.ui.Row(
+                text = "الطعن رقم ٣٠٩ لسنة ٦٠\nحقوق اجتماعية وثقافية · تاريخ الإصدار: ١٩٩١-٠٥-٠٨",
+                description = "الطعن رقم ٣٠٩ لسنة ٦٠، حقوق اجتماعية وثقافية · تاريخ الإصدار: ١٩٩١-٠٥-٠٨. اضغط لقراءة الحكم كامل",
+                kind = com.maat.legal.ui.RowKind.NAV,
+                onClick = {}
+            ),
+            com.maat.legal.ui.Row(
+                text = "الطعن رقم ٨٥٣٥ لسنة ٩٤\nمن غير تصنيف في المصدر · ضمن حكم مشترك",
+                description = "الطعن رقم ٨٥٣٥ لسنة ٩٤، من غير تصنيف في المصدر · ضمن حكم مشترك. اضغط لقراءة الحكم كامل",
+                kind = com.maat.legal.ui.RowKind.NAV,
+                onClick = {}
+            )
+        )
+        rule.setContent {
+            MaatTheme { com.maat.legal.ui.compose.CaseCards(rows) }
+        }
+    }
+
     // ---------------------------------------------------------------- قراءة الشجرة / reading the tree
 
     /** كل عنصر في الشجرة اللي قارئ الشاشة بيقراها، من الجذر لتحت.
@@ -171,6 +197,41 @@ class AccessibilityGateTest {
             "سطر التسجيل مش متقري كوحدة / the lecture line is not read as one piece",
             spoken.any { it == "البيع والشراء، ١٢ دقيقة، ٣ ميجا" }
         )
+    }
+
+    @Test fun everyRulingRowOnTheCasesScreenSaysWhatItOpens() {
+        openCases()
+        val all = pressable()
+        assertTrue("عدد الأحكام اللي بتتضغط / pressable ruling count: ${all.size}", all.size >= 2)
+        val silent = silentPressables()
+        assertTrue(
+            "صفوف أحكام بتتضغط ومابتنطقش / ruling rows with no words: " +
+                silent.joinToString(" | ") { it.boundsInRoot.toString() },
+            silent.isEmpty()
+        )
+        // رقم الطعن بيتقال في وصف الصف، فالطالب بيسمع الحكم قبل ما يفتحه.
+        // The appeal number is spoken in the row's description, so the student hears the ruling
+        // before opening it.
+        assertTrue(
+            "رقم الطعن مش في الكلام / the appeal number is not spoken",
+            all.any { it.words().contains("٣٠٩") } && all.any { it.words().contains("٨٥٣٥") }
+        )
+    }
+
+    @Test fun theCasesSectionTitleIsAHeading() {
+        openCases()
+        val headings = everyNode().filter { it.config.contains(SemanticsProperties.Heading) }
+        assertTrue(
+            "عنوان قسم السوابق مش عنوان / the cases section title is not a heading: " +
+                headings.joinToString(" | ") { it.words() },
+            headings.any { it.words() == "أحكام المحكمة الدستورية العليا" }
+        )
+    }
+
+    @Test fun theCasesReadingOrderGoesDownTheScreen() {
+        openCases()
+        val tops = pressable().map { it.boundsInRoot.top }
+        assertTrue("ترتيب الأحكام اتعكس / the ruling order is not top to bottom: $tops", tops == tops.sorted())
     }
 
     @Test fun theReadingOrderGoesDownTheScreen() {
