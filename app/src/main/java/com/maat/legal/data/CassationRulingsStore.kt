@@ -1,0 +1,317 @@
+package com.maat.legal.data
+
+import android.content.ContentValues
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import android.util.JsonReader
+import android.util.Log
+import com.maat.legal.model.CassationRuling
+import com.maat.legal.model.CassationSummary
+import com.maat.legal.util.ArabicTextNormalizer
+import java.io.InputStreamReader
+import java.util.zip.GZIPInputStream
+
+/**
+ * أحكام محكمة النقض: استيراد مرة واحدة من الأصل المضغوط، وبحث في النص ورقم الطعن والتصنيف.
+ *
+ * الاستيراد بيقرا الـJSON وهو مضغوط ويستورد حكم حكم بـ[JsonReader]، مش بيفك الملف كله في الذاكرة:
+ * ١٧ ميجا JSONObject معناها عشرات الميجا من الـheap على تليفون ضعيف.
+ *
+ * The Cassation rulings: a one-time import from the gzipped asset, and search over the text, the
+ * appeal number and the classification. The import streams the gzipped JSON one ruling at a time
+ * with [JsonReader] instead of loading it whole: a 17 MB JSONObject is tens of MB of heap on a
+ * low-end phone.
+ */
+class CassationRulingsStore(base: Context) {
+
+    private val context: Context = base.applicationContext
+    private val prefs = PreferencesManager(context)
+    private val db: MaatDatabase get() = MaatDatabase.getInstance(context)
+
+    /**
+     * تقدّم الاستيراد لشاشة السوابق، لو كانت مفتوحة وقت الاستيراد. البث من الاستيراد نفسه.
+     * Import progress for the case-law screen when it is open during the import. Fed by the import.
+     */
+    @Volatile var progressListener: ((done: Int, total: Int) -> Unit)? = null
+
+    /** هل الأحكام مستوردة وكاملة؟ العدد بيتقرا من الجدول، مش من العلم لوحده. */
+    /** Are the rulings imported and complete? The count comes from the table, not the flag alone. */
+    fun isImported(): Boolean = prefs.cassationImported && count() >= EXPECTED_COUNT
+
+    fun count(): Int = try {
+        db.readableDatabase.rawQuery("SELECT COUNT(*) FROM cassation_rulings", null).use { c ->
+            if (c.moveToFirst()) c.getInt(0) else 0
+        }
+    } catch (e: Exception) {
+        0
+    }
+
+    /**
+     * بيستورد لو الجدول مش كامل. بيرجع عدد الأحكام اللي اتستوردت في الاستدعاء ده (صفر لو كان جاهز).
+     * Imports when the table is not complete. Returns how many were imported now (0 when it was ready).
+     */
+    fun importIfNeeded(): Int = synchronized(LOCK) {
+        val database = db.writableDatabase
+        if (prefs.cassationImported && countIn(database) >= EXPECTED_COUNT) return 0
+        val imported = importFromAsset(database)
+        prefs.cassationImported = imported >= EXPECTED_COUNT
+        imported
+    }
+
+    private fun countIn(database: SQLiteDatabase): Int =
+        database.rawQuery("SELECT COUNT(*) FROM cassation_rulings", null).use { c ->
+            if (c.moveToFirst()) c.getInt(0) else 0
+        }
+
+    private fun importFromAsset(database: SQLiteDatabase): Int {
+        var total = EXPECTED_COUNT
+        var done = 0
+        database.beginTransaction()
+        try {
+            database.delete("cassation_rulings", null, null)
+            context.assets.open(ASSET).use { raw ->
+                GZIPInputStream(raw, BUFFER).use { gz ->
+                    InputStreamReader(gz, Charsets.UTF_8).use { reader ->
+                        val json = JsonReader(reader)
+                        json.beginObject()
+                        while (json.hasNext()) {
+                            when (json.nextName()) {
+                                "count" -> total = json.nextInt()
+                                "rulings" -> {
+                                    json.beginArray()
+                                    while (json.hasNext()) {
+                                        insert(database, readRuling(json))
+                                        done++
+                                        if (done % 50 == 0) report(done, total)
+                                    }
+                                    json.endArray()
+                                }
+                                else -> json.skipValue()
+                            }
+                        }
+                        json.endObject()
+                    }
+                }
+            }
+            // الفهرس إما يتبني هنا مرة واحدة، أو البحث بيرجع للمقارنة النصية لو الجهاز مش داعمه.
+            // The index is built here once, or search falls back to a plain text comparison.
+            val fts = createIndex(database)
+            database.setTransactionSuccessful()
+            prefs.cassationFts = fts
+        } finally {
+            database.endTransaction()
+        }
+        report(done, total)
+        return done
+    }
+
+    /**
+     * FTS4، مش FTS5: نسخة SQLite اللي جوه أندرويد بتتبني بـSQLITE_ENABLE_FTS3 وFTS4 بس،
+     * ومفيش FTS5 فيها (external/sqlite/dist/Android.bp في AOSP). الـFTS5 محتاج مكتبة SQLite
+     * خاصة بتيجي مع التطبيق، وده ميجابايتات زيادة في الـAPK مالهاش لازمة.
+     * FTS4, not FTS5: the SQLite inside Android is built with SQLITE_ENABLE_FTS3 and FTS4 only and
+     * has no FTS5 (AOSP external/sqlite/dist/Android.bp). FTS5 would need a bundled SQLite, which
+     * is megabytes in the APK for no gain.
+     *
+     * المحتوى للقراءة بس بعد الاستيراد، فمفيش triggers بتزامن الفهرس مع الجدول.
+     * The content is read-only after the import, so no triggers keep the index in step.
+     */
+    private fun createIndex(database: SQLiteDatabase): Boolean = try {
+        database.execSQL(
+            "CREATE VIRTUAL TABLE IF NOT EXISTS cassation_fts USING fts4(" +
+                "text, appeal_number, classification, " +
+                "content='cassation_rulings', tokenize=unicode61 \"remove_diacritics=2\")"
+        )
+        database.execSQL("INSERT INTO cassation_fts(cassation_fts) VALUES('rebuild')")
+        true
+    } catch (e: Exception) {
+        Log.w(TAG, "FTS4 is not available on this device; search falls back to text matching", e)
+        try { database.execSQL("DROP TABLE IF EXISTS cassation_fts") } catch (t: Throwable) { }
+        false
+    }
+
+    private fun report(done: Int, total: Int) {
+        progressListener?.invoke(done, total)
+    }
+
+    private fun insert(database: SQLiteDatabase, r: CassationRuling) {
+        val values = ContentValues()
+        values.put("source_id", r.sourceId)
+        values.put("appeal_number", r.appealNumber)
+        values.put("judicial_year", r.judicialYear)
+        values.put("issue_date", r.issueDate)
+        values.put("classification", r.classifications.joinToString(" · "))
+        values.put("title", r.title)
+        values.put("text", r.text)
+        values.put("source_url", r.sourceUrl)
+        if (r.jointGroup == null) values.putNull("joint_group") else values.put("joint_group", r.jointGroup)
+        database.insertWithOnConflict("cassation_rulings", null, values, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    /** بيقرا حكم واحد من الـJSON؛ النصوص زي ما هي، ومفيش أي تعديل. / One ruling, verbatim. */
+    private fun readRuling(json: JsonReader): CassationRuling {
+        var sourceId = ""
+        var appealNumber = ""
+        var judicialYear = ""
+        var issueDate = ""
+        val classifications = ArrayList<String>()
+        var title = ""
+        var text = ""
+        var sourceUrl = ""
+        var jointGroup: String? = null
+        json.beginObject()
+        while (json.hasNext()) {
+            when (json.nextName()) {
+                "source_id" -> sourceId = json.nextString()
+                "appeal_number" -> appealNumber = json.nextString()
+                "judicial_year" -> judicialYear = json.nextString()
+                "issue_date" -> issueDate = json.nextString()
+                "classification" -> {
+                    json.beginArray()
+                    while (json.hasNext()) classifications.add(json.nextString())
+                    json.endArray()
+                }
+                "title" -> title = json.nextString()
+                "text" -> text = json.nextString()
+                "source_url" -> sourceUrl = json.nextString()
+                "joint_judgment_group" -> jointGroup = if (json.peek() == android.util.JsonToken.NULL) { json.nextNull(); null } else json.nextString()
+                else -> json.skipValue()
+            }
+        }
+        json.endObject()
+        return CassationRuling(0, sourceId, appealNumber, judicialYear, issueDate, classifications, title, text, sourceUrl, jointGroup)
+    }
+
+    // ------------------------------------------------------------------ البحث / search
+
+    /**
+     * البحث: رقم الطعن، السنة، التصنيف، وكلمة في النص، كلهم في خانة واحدة. الفاضي بيرجع الأحدث.
+     * Search: appeal number, year, classification and a word in the text, all in one box. A blank
+     * query returns the newest first.
+     */
+    fun search(query: String, limit: Int = BROWSE_LIMIT): List<CassationSummary> {
+        val text = query.trim()
+        val database = db.readableDatabase
+        if (text.isEmpty()) {
+            return select(database, "", emptyList(), limit)
+        }
+        val digits = ArabicTextNormalizer.digitsOnly(text)
+        val words = TOKEN.findAll(ArabicTextNormalizer.normalize(text)).map { it.value }.toList()
+        val like = "%" + ArabicTextNormalizer.normalize(text) + "%"
+        val where = StringBuilder("(")
+        val args = ArrayList<String>()
+        var first = true
+        fun add(clause: String, vararg values: String) {
+            if (!first) where.append(" OR ")
+            where.append(clause)
+            values.forEach { args.add(it) }
+            first = false
+        }
+        if (digits.isNotEmpty()) {
+            add("r.appeal_number = ?", digits)
+            add("r.judicial_year = ?", digits)
+        }
+        add("r.classification LIKE ?", like)
+        add("r.title LIKE ?", like)
+        if (words.isNotEmpty()) {
+            if (prefs.cassationFts && ftsReady(database)) {
+                add("r.id IN (SELECT rowid FROM cassation_fts WHERE cassation_fts MATCH ?)", matchQuery(words))
+            }
+            add("r.text LIKE ?", like)
+        }
+        where.append(")")
+        args.add(limit.toString())
+        return select(database, where.toString(), args, limit)
+    }
+
+    /** كل الأحكام الأحدث الأول، من غير نص. / Every ruling, newest first, without the text. */
+    fun newest(limit: Int = BROWSE_LIMIT): List<CassationSummary> =
+        select(db.readableDatabase, "", emptyList(), limit)
+
+    private fun select(database: SQLiteDatabase, where: String, args: List<String>, limit: Int): List<CassationSummary> {
+        val sql = StringBuilder("SELECT r.id, r.appeal_number, r.judicial_year, r.issue_date, " +
+            "r.classification, r.title, r.source_url, r.joint_group FROM cassation_rulings r")
+        if (where.isNotEmpty()) sql.append(" WHERE ").append(where)
+        // الأحدث الأول: السنة القضائية، وبعدها رقم الطعن، وبعدها التاريخ.
+        // Newest first: the judicial year, then the appeal number, then the date.
+        sql.append(" ORDER BY CAST(r.judicial_year AS INTEGER) DESC, CAST(r.appeal_number AS INTEGER) DESC, r.issue_date DESC")
+        sql.append(" LIMIT ?")
+        val out = ArrayList<CassationSummary>()
+        database.rawQuery(sql.toString(), (args + limit.toString()).toTypedArray()).use { c ->
+            while (c.moveToNext()) {
+                out.add(
+                    CassationSummary(
+                        id = c.getLong(0),
+                        appealNumber = c.getString(1),
+                        judicialYear = c.getString(2),
+                        issueDate = c.getString(3),
+                        classifications = splitClassifications(c.getString(4)),
+                        title = c.getString(5),
+                        sourceUrl = c.getString(6),
+                        jointGroup = if (c.isNull(7)) null else c.getString(7)
+                    )
+                )
+            }
+        }
+        return out
+    }
+
+    /** الحكم بنصه الكامل. / One ruling with its full text. */
+    fun byId(id: Long): CassationRuling? {
+        db.readableDatabase.rawQuery(
+            "SELECT id, source_id, appeal_number, judicial_year, issue_date, classification, title, text, source_url, joint_group " +
+                "FROM cassation_rulings WHERE id = ?", arrayOf(id.toString())
+        ).use { c ->
+            if (!c.moveToFirst()) return null
+            return CassationRuling(
+                id = c.getLong(0),
+                sourceId = c.getString(1),
+                appealNumber = c.getString(2),
+                judicialYear = c.getString(3),
+                issueDate = c.getString(4),
+                classifications = splitClassifications(c.getString(5)),
+                title = c.getString(6),
+                text = c.getString(7),
+                sourceUrl = c.getString(8),
+                jointGroup = if (c.isNull(9)) null else c.getString(9)
+            )
+        }
+    }
+
+    /**
+     * الأحكام التانية اللي اتنشرت بنفس النص (حكم مشترك)، عشان الشاشة تقولها بدل ما تدّعي إنها أحكام
+     * مختلفة.
+     * The other records published with the same text (a joint ruling), so the screen says so instead
+     * of presenting them as separate judgments.
+     */
+    fun siblingsOf(id: Long, group: String): List<CassationSummary> {
+        val all = select(db.readableDatabase, "r.joint_group = ?", listOf(group), 50)
+        return all.filter { it.id != id }
+    }
+
+    private fun ftsReady(database: SQLiteDatabase): Boolean = try {
+        database.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='cassation_fts'", null).use { it.moveToFirst() }
+    } catch (e: Exception) {
+        false
+    }
+
+    /**
+     * استعلام المطابقة: كل كلمة بين علامتي تنصيص عشان رموز المستخدم ماتتكسرش كصيغة FTS.
+     * The match query: every word in quotes so the user's punctuation never breaks the FTS syntax.
+     */
+    private fun matchQuery(words: List<String>): String =
+        words.joinToString(" AND ") { "\"" + it.replace("\"", "") + "\"" }
+
+    private fun splitClassifications(raw: String?): List<String> =
+        (raw ?: "").split(" · ").map { it.trim() }.filter { it.isNotEmpty() }
+
+    companion object {
+        const val ASSET = "cases/cassation_rulings.json.gz"
+        const val EXPECTED_COUNT = 1135
+        const val BROWSE_LIMIT = 2000
+        private const val BUFFER = 1 shl 16
+        private const val TAG = "MaatCassation"
+        private val TOKEN = Regex("[\\p{L}\\p{N}]+")
+        private val LOCK = Any()
+    }
+}

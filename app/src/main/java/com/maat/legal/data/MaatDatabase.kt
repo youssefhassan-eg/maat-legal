@@ -58,6 +58,10 @@ class MaatDatabase private constructor(context: Context) :
         db.execSQL("DROP TABLE IF EXISTS laws")
         db.execSQL("DROP TABLE IF EXISTS memo_templates")
         db.execSQL("DROP TABLE IF EXISTS legal_cases")
+        // أحكام النقض بتتعاد من الأصل بعد الترقية: الاستيراد بيتأكد من العدد بنفسه.
+        // The Cassation rulings are imported again after an upgrade: the import checks the count itself.
+        db.execSQL("DROP TABLE IF EXISTS cassation_fts")
+        db.execSQL("DROP TABLE IF EXISTS cassation_rulings")
         createSchema(db)
     }
 
@@ -158,14 +162,33 @@ class MaatDatabase private constructor(context: Context) :
                 "normalized_search TEXT NOT NULL)"
         )
 
+        // أحكام محكمة النقض: النص حرفي زي المصدر، والتصنيف نص واحد مفصول بـ«·» زي ما المصدر سجّله.
+        // Court of Cassation rulings: the text verbatim as the source has it, and the classification
+        // as one string joined with "·" the way the source recorded it.
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS cassation_rulings (" +
+                "id INTEGER PRIMARY KEY, " +
+                "source_id TEXT NOT NULL UNIQUE, " +
+                "appeal_number TEXT NOT NULL, " +
+                "judicial_year TEXT NOT NULL, " +
+                "issue_date TEXT NOT NULL, " +
+                "classification TEXT NOT NULL DEFAULT '', " +
+                "title TEXT NOT NULL, " +
+                "text TEXT NOT NULL, " +
+                "source_url TEXT NOT NULL, " +
+                "joint_group TEXT)"
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_rulings_year ON cassation_rulings(judicial_year)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_rulings_number ON cassation_rulings(appeal_number)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_rulings_group ON cassation_rulings(joint_group)")
     }
 
 
     companion object {
         const val DB_NAME = "maat_legal.db"
 
-        /** 2: saved_memos.sender_capacity added. */
-        const val DB_VERSION = 6
+        /** 2: saved_memos.sender_capacity added. 7: cassation_rulings added. */
+        const val DB_VERSION = 7
 
         @Volatile
         private var instance: MaatDatabase? = null

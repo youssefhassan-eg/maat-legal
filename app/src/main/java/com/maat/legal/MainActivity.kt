@@ -322,6 +322,17 @@ com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("
                 }
                 tx.commitNow()
                 showShell()
+                // أحكام النقض بتتستورد بعد ما التطبيق يفتح، مش قبله: الشاشة الرئيسية بتظهر على طول،
+                // وشاشة السوابق بتعرض التقدّم لو اتفتحت والاستيراد لسه شغال.
+                // The Cassation rulings are imported after the app opens, not before: the home screen
+                // shows at once, and the case-law screen shows the progress if it opens mid-import.
+                com.maat.legal.util.AppExecutors.diskIO.execute {
+                    try {
+                        com.maat.legal.data.CassationRulingsStore(appContext).importIfNeeded()
+                    } catch (e: Exception) {
+                        com.maat.legal.util.ErrorLog.record(appContext, "rulings-import", e)
+                    }
+                }
                 if (!ok) {
                     // Seeding is one transaction, so on failure the previous content is
                     // still there. Keep the app usable and say what happened.
