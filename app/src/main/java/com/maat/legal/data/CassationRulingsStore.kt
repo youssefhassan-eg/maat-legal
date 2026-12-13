@@ -248,7 +248,10 @@ class CassationRulingsStore(base: Context) {
             add("r.text LIKE ?", like)
         }
         where.append(")")
-        args.add(limit.toString())
+        // الحد بيتضاف مرة واحدة جوه select؛ لما اتضاف هنا كمان بقى فيه باراميتر زيادة عن عدد
+        // علامات الاستفهام وSQLite رفض الاستعلام.
+        // The limit is added once, inside select; adding it here too left one argument more than
+        // there were placeholders, and SQLite refused the statement.
         return select(database, where.toString(), args, limit)
     }
 
