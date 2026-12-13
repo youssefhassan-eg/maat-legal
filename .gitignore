@@ -16,3 +16,8 @@ rules-test/node_modules/
 
 # Firestore emulator output, written on every local run
 firestore-debug.log
+
+# كاش بايثون: بيتولد مع كل تشغيل وبيتغير، فمكانه مش في الشجرة.
+# Python cache: it is written on every run and changes, so it does not belong in the tree.
+__pycache__/
+*.pyc
