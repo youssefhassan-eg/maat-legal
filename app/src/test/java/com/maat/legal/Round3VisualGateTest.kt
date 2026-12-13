@@ -209,22 +209,33 @@ class Round3VisualGateTest {
         view.layout(0, 0, w, h)
         val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
         view.draw(android.graphics.Canvas(bmp))
+        // البكسل بيتحسب رمادي لو هو وجيرانه على ٤ بكسل في الاتجاهات الأربعة رماديين: كده حواف
+        // التنعيم والظلال الرفيعة بتتشال، والتعبئة الرمادية الحقيقية بس هي اللي بتتحسب.
+        // A pixel counts as grey when it and its neighbours four pixels away in all four directions are
+        // grey too: that drops antialiasing edges and thin shadows, and only a real grey fill counts.
+        fun isGreyAt(x: Int, y: Int): Boolean {
+            if (x < 0 || y < 0 || x >= w || y >= h) return false
+            val c = bmp.getPixel(x, y)
+            val r = Color.red(c)
+            val g = Color.green(c)
+            val b = Color.blue(c)
+            return Math.max(r, Math.max(g, b)) - Math.min(r, Math.min(g, b)) <= 6
+        }
         var grey = 0
-        var y = 0
-        while (y < h) {
-            var x = 0
-            while (x < w) {
-                val c = bmp.getPixel(x, y)
-                val r = Color.red(c)
-                val g = Color.green(c)
-                val b = Color.blue(c)
-                val spread = Math.max(r, Math.max(g, b)) - Math.min(r, Math.min(g, b))
-                if (spread <= 6) grey++
+        var y = 4
+        while (y < h - 4) {
+            var x = 4
+            while (x < w - 4) {
+                if (isGreyAt(x, y) && isGreyAt(x - 4, y) && isGreyAt(x + 4, y) &&
+                    isGreyAt(x, y - 4) && isGreyAt(x, y + 4)
+                ) {
+                    grey++
+                }
                 x += 2
             }
             y += 2
         }
-        assertTrue(String.format("بكسلات رمادية في نافذة إنشاء الحساب: %d", grey), grey == 0)
+        assertTrue(String.format("تعبئة رمادية في نافذة إنشاء الحساب: %d", grey), grey == 0)
     }
 
     /**
