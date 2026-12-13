@@ -260,9 +260,9 @@ class Round3VisualGateTest {
      * بيقول نص غامق والرسم بيطلع فاتح.
      *
      * 3) Contrast from the pixels: inside each button's area in the registration window the fill is the
-     * most common colour, the text is the darkest colour that differs from it, and the ratio between
-     * them is 4.5:1 or more. Reading the property is not enough: the button said dark text while the
-     * drawing came out light.
+     * most common colour and the text is the most common colour that is neither the fill nor the
+     * window's background, and the ratio between them is 4.5:1 or more. Reading the property is not
+     * enough: the button said dark text while the drawing came out light.
      */
     @Test fun everyButtonInTheRegisterWindowHasReadableText() {
         ThemeManager.setMode(ctx, ThemeManager.MODE_DARK)
@@ -302,10 +302,36 @@ class Round3VisualGateTest {
             return intArrayOf(x, y, x + v.width, y + v.height)
         }
 
+        fun diff(a: Int, b: Int): Int =
+            Math.abs(Color.red(a) - Color.red(b)) +
+                Math.abs(Color.green(a) - Color.green(b)) +
+                Math.abs(Color.blue(a) - Color.blue(b))
+
+        // لون خلفية النافذة: أكثر لون في الشاشة كلها. زوايا الزر المدورة بتوريه جوه مساحته، فلازم
+        // يتشال من حساب النص.
+        // The window's background colour: the most common colour in the whole screen. A button's
+        // rounded corners show it inside the button's area, so it has to be excluded from the text.
+        val whole = HashMap<Int, Int>()
+        var sy = 0
+        while (sy < h) {
+            var sx = 0
+            while (sx < w) {
+                val c = bmp.getPixel(sx, sy) and 0xFFFFFF
+                whole[c] = (whole[c] ?: 0) + 1
+                sx += 2
+            }
+            sy += 2
+        }
+        val surface = whole.maxByOrNull { it.value }?.key ?: 0
+
         val low = ArrayList<String>()
         var buttons = 0
         fun walk(v: View) {
-            if (v is android.widget.Button && v.visibility == View.VISIBLE && v.width > 40 && v.height > 20) {
+            // أزرار النوافذ بس: الـ RadioButton وCheckBox بيورثوا Button وتعبئتهم مش ذهب أصلاً.
+            // Only the dialog buttons: RadioButton and CheckBox extend Button and their fill is not gold.
+            if (v is android.widget.Button && v.javaClass == android.widget.Button::class.java &&
+                v.visibility == View.VISIBLE && v.width > 40 && v.height > 20
+            ) {
                 buttons++
                 val r = rectOf(v)
                 val x0 = r[0].coerceAtLeast(0)
@@ -314,8 +340,6 @@ class Round3VisualGateTest {
                 val y1 = r[3].coerceAtMost(h)
                 if (x1 - x0 > 10 && y1 - y0 > 10) {
                     val counts = HashMap<Int, Int>()
-                    var darkest = 0
-                    var darkestLum = 2.0
                     for (yy in y0 until y1) {
                         for (xx in x0 until x1) {
                             val c = bmp.getPixel(xx, yy) and 0xFFFFFF
@@ -323,38 +347,34 @@ class Round3VisualGateTest {
                         }
                     }
                     val fill = counts.maxByOrNull { it.value }?.key ?: 0
+                    // النص: أكتر لون متكرر غير التعبئة وغير خلفية النافذة.
+                    // The text: the most frequent colour that is neither the fill nor the window background.
+                    var ink = 0
+                    var inkCount = 0
                     for ((c, n) in counts) {
                         if (n < 5) continue
-                        val differs = Math.abs(Color.red(c) - Color.red(fill)) +
-                            Math.abs(Color.green(c) - Color.green(fill)) +
-                            Math.abs(Color.blue(c) - Color.blue(fill)) > 60
-                        if (!differs) continue
-                        val l = luminance(c)
-                        if (l < darkestLum) {
-                            darkestLum = l
-                            darkest = c
+                        if (diff(c, fill) <= 60) continue
+                        if (diff(c, surface) <= 60) continue
+                        if (n > inkCount) {
+                            inkCount = n
+                            ink = c
                         }
                     }
+                    val name = v.text.toString().take(24)
                     // التعبئة نفسها لازم تكون ذهب التطبيق: تباين عالي على تعبئة رمادية مش صحة.
                     // The fill itself has to be the app's gold: high contrast on a grey fill is not a pass.
-                    val gold = Tiles.color(ctx, com.maat.legal.R.attr.maatAccent) and 0xFFFFFF
-                    val off = Math.abs(Color.red(fill) - Color.red(gold)) +
-                        Math.abs(Color.green(fill) - Color.green(gold)) +
-                        Math.abs(Color.blue(fill) - Color.blue(gold))
-                    if (off > 60) {
-                        low.add(
-                            String.format(
-                                "%s: تعبئة #%06X مش ذهب #%06X", v.text.toString().take(24), fill, gold
-                            )
-                        )
+                    val gold = Tiles.color(dlg.context, com.maat.legal.R.attr.maatAccent) and 0xFFFFFF
+                    if (diff(fill, gold) > 60) {
+                        low.add(String.format("%s: تعبئة #%06X مش ذهب #%06X", name, fill, gold))
                     }
-                    if (darkest != 0) {
-                        val ratio = contrast(darkest, fill)
+                    if (ink == 0) {
+                        low.add(String.format("%s: مفيش نص متقري على التعبئة #%06X", name, fill))
+                    } else {
+                        val ratio = contrast(ink, fill)
                         if (ratio < 4.5) {
                             low.add(
                                 String.format(
-                                    "%s: %.1f:1 (نص #%06X على تعبئة #%06X)",
-                                    v.text.toString().take(24), ratio, darkest, fill
+                                    "%s: %.1f:1 (نص #%06X على تعبئة #%06X)", name, ratio, ink, fill
                                 )
                             )
                         }
