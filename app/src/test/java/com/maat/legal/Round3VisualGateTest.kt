@@ -159,8 +159,22 @@ class Round3VisualGateTest {
         // (Maat.Button), and that style reads ?attr/maatAccent from the window's theme, so it has to be
         // defined there.
         assertEquals("ذهب الأزرار في سمة النافذة", Tiles.color(navy, R.attr.maatAccent), Tiles.color(dialog, R.attr.maatAccent))
-        val button = com.google.android.material.button.MaterialButton(dialog, null, android.R.attr.buttonStyle)
-        val tint = button.backgroundTintList?.defaultColor ?: 0
+        // التعبئة بتتقرا من ستايل أزرار النافذة نفسه: ده اللي بيحدد شكل الزر فعلًا، مش طريقة بناء
+        // زر جوه التست.
+        // The fill is read from the window's own button style: that is what decides how the button
+        // looks, not the way a test builds one.
+        val styleAttr = dialog.theme.obtainStyledAttributes(
+            intArrayOf(com.google.android.material.R.attr.materialButtonStyle)
+        )
+        val buttonStyle = styleAttr.getResourceId(0, 0)
+        styleAttr.recycle()
+        assertTrue("ستايل أزرار النافذة معرّف", buttonStyle != 0)
+        val tintAttrs = dialog.theme.obtainStyledAttributes(
+            buttonStyle, intArrayOf(com.google.android.material.R.attr.backgroundTint)
+        )
+        val tintList = tintAttrs.getColorStateList(0)
+        val tint = tintList?.defaultColor ?: tintAttrs.getColor(0, 0)
+        tintAttrs.recycle()
         assertEquals("تعبئة الزر ذهب السمة", Tiles.color(dialog, R.attr.maatAccent), tint)
         assertFalse("تعبئة الزر مش رمادية", isGrey(tint))
     }
