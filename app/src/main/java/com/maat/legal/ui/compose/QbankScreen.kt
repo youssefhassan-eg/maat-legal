@@ -50,12 +50,48 @@ data class QbankRow(
     /** الشرح المبسط؛ فاضي يعني مفيش سطر شرح في الكارت. / The short explanation; empty means no line. */
     val explanation: String = "",
     /**
+     * القانون اللي السؤال عليه لسه ما بدأش سريانه: سطر القانون بيبتدي ببادئة التحذير، والصف بيطلع
+     * بعد أسئلة القوانين النافذة.
+     * The question's law has not started yet: the law line carries the warning prefix, and the row
+     * comes after the questions on laws in force.
+     */
+    val lawWarn: Boolean = false,
+    /**
      * سطر «ابحث في المواد» بدل نتيجة: بيتعرض لما مفيش سؤال مطابق، وبيعمل حاجة تانية لما يتفتح.
      * The "search the articles" row instead of a result: shown when no question matches, and it does
      * something else when opened.
      */
     val searchInstead: Boolean = false
 )
+
+/**
+ * بادئة سطر القانون اللي لسه ما بدأش سريانه، بنفس النص اللي شاشة البحث بتكتبه قبل اسم القانون
+ * (`SearchFragment`، قايمة القوانين).
+ *
+ * The prefix for a law that has not started yet, the same text the search screen writes before the
+ * law's name (`SearchFragment`, the law list).
+ */
+internal const val LAW_NOT_IN_FORCE_PREFIX = "[لم يبدأ سريانه] "
+
+/** سطر القانون في الكارت: بادئة التحذير لو القانون لسه ما بدأش سريانه، وبعده الاسم ورقم المادة. */
+/** The card's law line: the warning prefix when the law has not started yet, then name and number. */
+internal fun lawLine(row: QbankRow): String =
+    (if (row.lawWarn) LAW_NOT_IN_FORCE_PREFIX else "") + row.lawTitle + " · " + row.number
+
+/** سطر القانون زي ما بيتقري بصوت: بادئة التحذير لو لازمة، وبعده الاسم ورقم المادة من غير فاصل. */
+/** The law line as it is read aloud: the warning prefix when needed, then the name and the number. */
+internal fun lawLineSpoken(row: QbankRow): String =
+    (if (row.lawWarn) LAW_NOT_IN_FORCE_PREFIX else "") + row.lawTitle + " " + row.number
+
+/**
+ * ترتيب النتايج: أسئلة القوانين النافذة الأول، واللي لسه ما بدأش سريانه بعدها، وترتيب الصلة زي ما
+ * هو جوه كل مجموعة (الفرز مستقر).
+ *
+ * Result order: questions on laws in force first, the ones not yet in force after them, with the
+ * relevance order kept as it is inside each group (the sort is stable).
+ */
+internal fun inForceFirst(rows: List<QbankRow>): List<QbankRow> =
+    rows.sortedBy { if (it.lawWarn) 1 else 0 }
 
 /**
  * كل اللي شاشة بنك الأسئلة بتعرضه: سطر البحث، والنتايج، وعددها.
@@ -138,7 +174,7 @@ fun QbankScreen(state: QbankUiState, actions: QbankActions) {
                     parts.add(state.explanationLabel)
                     parts.add(row.explanation)
                 }
-                if (row.lawTitle.isNotBlank()) parts.add(row.lawTitle + " " + row.number)
+                if (row.lawTitle.isNotBlank()) parts.add(lawLineSpoken(row))
                 parts.add(state.heading)
                 val spoken = parts.filter { it.isNotBlank() }.joinToString(". ")
                 MaatCard(
@@ -177,7 +213,7 @@ fun QbankScreen(state: QbankUiState, actions: QbankActions) {
                     // articles" row has none.
                     if (row.lawTitle.isNotBlank()) {
                         Text(
-                            text = row.lawTitle + " · " + row.number,
+                            text = lawLine(row),
                             color = c.heading,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
