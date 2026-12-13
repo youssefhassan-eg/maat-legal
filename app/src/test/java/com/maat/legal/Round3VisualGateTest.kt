@@ -238,6 +238,58 @@ class Round3VisualGateTest {
         assertTrue(String.format("تعبئة رمادية في نافذة إنشاء الحساب: %d", grey), grey == 0)
     }
 
+    /** نسبة التباين بين لونين حسب WCAG. / The contrast ratio between two colours, per WCAG. */
+    private fun contrast(a: Int, b: Int): Double {
+        fun channel(v: Int): Double {
+            val c = v / 255.0
+            return if (c <= 0.03928) c / 12.92 else Math.pow((c + 0.055) / 1.055, 2.4)
+        }
+        fun luminance(c: Int): Double =
+            0.2126 * channel(Color.red(c)) + 0.7152 * channel(Color.green(c)) + 0.0722 * channel(Color.blue(c))
+        val la = luminance(a)
+        val lb = luminance(b)
+        return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)
+    }
+
+    /**
+     * ٣) التباين: كل زر في نافذة إنشاء الحساب نصه بيتقري على تعبئته — النسبة ٤.٥:١ أو أكتر.
+     *
+     * 3) Contrast: every button in the registration window has text that reads on its fill, 4.5:1+.
+     */
+    @Test fun everyButtonInTheRegisterWindowHasReadableText() {
+        ThemeManager.setMode(ctx, ThemeManager.MODE_DARK)
+        ThemeManager.setColour(ctx, ThemeManager.COLOUR_NAVY)
+        val a = Robolectric.buildActivity(com.maat.legal.ui.AboutActivity::class.java).setup().get()
+        com.maat.legal.ui.AuthRegisterPrompt.showRegister(a) {}
+        val dlg = org.robolectric.shadows.ShadowDialog.getLatestDialog()
+        if (dlg == null || dlg.window == null) return
+        dlg.show()
+        val low = ArrayList<String>()
+        var buttons = 0
+        fun walk(v: View) {
+            if (v is android.widget.Button && v.visibility == View.VISIBLE) {
+                buttons++
+                val fill = v.backgroundTintList?.defaultColor ?: 0
+                if (fill != 0) {
+                    val ratio = contrast(v.currentTextColor, fill)
+                    if (ratio < 4.5) {
+                        low.add(
+                            String.format(
+                                "%s: %.1f:1 (نص #%06X على تعبئة #%06X)",
+                                v.text.toString().take(24), ratio,
+                                v.currentTextColor and 0xFFFFFF, fill and 0xFFFFFF
+                            )
+                        )
+                    }
+                }
+            }
+            if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+        }
+        walk(dlg.window!!.decorView)
+        assertTrue("مفيش أزرار في النافذة", buttons > 0)
+        assertTrue("أزرار تباينها أقل من ٤.٥:١ " + low.toString(), low.isEmpty())
+    }
+
     /**
      * ٤) الخيار المحدد في الأسئلة ذهبي في النسختين، ومفيش بني.
      * 4) The chosen option in the questions is gold in both versions, with nothing brown.

@@ -228,8 +228,10 @@ class LecturePlayerActivity : BaseActivity() {
         // In the navy look the mark and the label share the dark 152B4E so both read on the light blue.
         b.setTextColor(Tiles.color(this, if (gold) R.attr.maatOnAccent else R.attr.maatText))
         val mark = androidx.core.content.ContextCompat.getDrawable(this, icon)?.mutate()
+        // الرمز على الذهب غامق زي النص: الأبيض على الذهب تباينه ١.٦:١ ومش بيتشاف.
+        // The mark on the gold is dark like the text: white on the gold is 1.6:1.
         mark?.setTint(
-            if (gold) 0xFFFFFDF8.toInt() else Tiles.color(this, R.attr.maatAccent2)
+            if (gold) Tiles.color(this, R.attr.maatOnAccent) else Tiles.color(this, R.attr.maatAccent2)
         )
         mark?.setBounds(0, 0, dp(24), dp(24))
         b.setCompoundDrawables(null, mark, null, null)

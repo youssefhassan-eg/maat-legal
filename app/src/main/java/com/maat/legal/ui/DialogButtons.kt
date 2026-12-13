@@ -26,7 +26,12 @@ object DialogButtons {
     fun gold(ctx: Context): ColorStateList = ColorStateList.valueOf(Tiles.color(ctx, R.attr.maatAccent))
 
     /** زر نافذة بتعبئة ذهب التطبيق. / A dialog button filled with the app's gold. */
-    fun button(ctx: Context): Button = Button(ctx).apply { backgroundTintList = gold(ctx) }
+    fun button(ctx: Context): Button = Button(ctx).apply {
+        backgroundTintList = gold(ctx)
+        // النص الغامق على الذهب ٦.٧:١، والنص الفاتح عليه ١.٦:١ ومش بيتقري.
+        // Dark ink on the gold is 6.7:1; light text on it is 1.6:1 and cannot be read.
+        setTextColor(Tiles.color(ctx, R.attr.maatOnAccent))
+    }
 
     /**
      * أزرار النافذة اللي جاية من AlertDialog نفسها (موافق، إلغاء، محايد) بتاخد نفس الذهب.
