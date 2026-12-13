@@ -101,7 +101,11 @@ class TeachersListTest {
         try {
             ThemeManager.setMode(ctx, ThemeManager.MODE_LIGHT)
             ThemeManager.setColour(ctx, ThemeManager.COLOUR_GOLD)
-            val light = maatColors(ThemeManager.wrap(ctx))
+            // سياق بسمة النسخة الفاتحة نفسها، زي ما الشاشة بتاخدها في BaseActivity.
+            // A context on the light version's own theme, the way a screen takes it in BaseActivity.
+            val light = maatColors(
+                androidx.appcompat.view.ContextThemeWrapper(ctx, ThemeManager.theme(ctx).style)
+            )
             assertFalse("النسخة الفاتحة / the light version", light.isDark)
             val fill = teacherCardFill(light)
             val gap = Math.abs(fill.red - light.bg.red) +
@@ -114,7 +118,9 @@ class TeachersListTest {
             // الكحلي زي ما هو: الكارت لسه لون السمة.
             // Navy stays as it was: the card is still the theme's card colour.
             ThemeManager.setMode(ctx, ThemeManager.MODE_DARK)
-            val dark = maatColors(ThemeManager.wrap(ctx))
+            val dark = maatColors(
+                androidx.appcompat.view.ContextThemeWrapper(ctx, ThemeManager.theme(ctx).style)
+            )
             assertEquals(dark.card, teacherCardFill(dark))
         } finally {
             ThemeManager.setMode(ctx, wasMode)
