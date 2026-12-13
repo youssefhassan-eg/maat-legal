@@ -25,6 +25,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * بوابات دفعة سميرة الجولة التالتة (١٣ ديسمبر): نقطة توقف التدرج الذهبي، وألوان نوافذ الدخول،
@@ -38,6 +39,7 @@ import org.robolectric.annotation.Config
  * these visual items cannot come back.
  */
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "ar-rEG-w360dp-h800dp-xxhdpi")
 class Round3VisualGateTest {
 

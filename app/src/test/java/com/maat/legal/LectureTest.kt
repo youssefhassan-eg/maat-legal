@@ -165,7 +165,7 @@ class LectureTest {
         assertTrue(act.renderedLines["lec_detail_${first.id}"].orEmpty().contains("ميجابايت"))
     }
 
-    @Test fun thePlayCircleIsBlueInTheNavyLookAndGoldInTheLight() {
+    @Test fun thePlayCircleIsGoldInBothLooks() {
         val f = java.io.File(ctx.filesDir, "lecture_navy.m4a").apply { writeBytes(bytes(1000)) }
         fun openPlayer(): Button {
             val act = Robolectric.buildActivity(
@@ -180,14 +180,14 @@ class LectureTest {
         fun circle(b: Button): Int =
             ((b.background as? android.graphics.drawable.GradientDrawable)?.color?.defaultColor) ?: 0
 
-        // الثيم الكحلي: أزرق 7FA6DA، والزرارين الجانبيين 58 بحد 1.4.
-        // The navy look: 7FA6DA blue, and the two side buttons are 58 with a 1.4 edge.
+        // زرار التشغيل بياخد ذهب السمة في النسختين (D2B26A): الأزرق الفاتح اللي كان في الكحلي
+        // كان بره بالِت التطبيق، وملف تصميم سميرة مابيحددش لون أزرق لزرار التشغيل.
+        // The play circle takes the theme's gold in both looks (D2B26A): the light blue it had in navy
+        // was outside the app's palette, and Samira's design file names no blue for it.
         com.maat.legal.util.ThemeManager.setColour(ctx, com.maat.legal.util.ThemeManager.COLOUR_NAVY)
         com.maat.legal.util.ThemeManager.setMode(ctx, com.maat.legal.util.ThemeManager.MODE_DARK)
-        assertEquals(0xFF7FA6DA.toInt(), circle(openPlayer()))
+        assertEquals(0xFFD2B26A.toInt(), circle(openPlayer()))
 
-        // الفاتح: زي ما هو، D2B26A.
-        // The light look: unchanged, D2B26A.
         com.maat.legal.util.ThemeManager.setMode(ctx, com.maat.legal.util.ThemeManager.MODE_LIGHT)
         assertEquals(0xFFD2B26A.toInt(), circle(openPlayer()))
 
