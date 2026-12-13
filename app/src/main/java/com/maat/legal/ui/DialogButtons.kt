@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.widget.Button
 import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
 import com.maat.legal.R
 
 /**
@@ -40,11 +41,13 @@ object DialogButtons {
         // defStyleAttr = 0 so the style we pass is the one applied: with buttonStyle the theme
         // resolves it to the screen's style and ours is ignored.
         return Button(ctx, null, 0, style).apply {
-            // التعبئة لسه بتتحط على الزر نفسه: الزر العادي مش MaterialButton، فستايل
-            // Widget.MaterialComponents.Button مش بيوصله تلوينه.
-            // The fill is still set on the button itself: a plain Button is not a MaterialButton, so
-            // Widget.MaterialComponents.Button's tinting never reaches it.
-            backgroundTintList = gold(ctx)
+            // التعبئة من دروابل ذهبي لونه من السمة وزواياه ١٦: الزر العادي مش MaterialButton،
+            // فتلوين الستايل مش بيوصله، ولما الستايل بقى يتطبق خلفيته بقت فاضية والتعبئة اختفت.
+            // The fill is a gold drawable whose colour comes from the theme, with 16dp corners: a plain
+            // Button is not a MaterialButton, so the style's tinting never reaches it, and once the
+            // style applied, its background became empty and the fill disappeared.
+            background = ContextCompat.getDrawable(ctx, R.drawable.bg_gold_button)
+            backgroundTintList = null
         }
     }
 
