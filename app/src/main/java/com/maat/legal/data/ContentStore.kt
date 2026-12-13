@@ -81,7 +81,8 @@ class ContentStore(base: Context) {
             "SELECT l.law_id, l.law_title, l.hierarchy_level, l.hierarchy_label, l.last_updated, " +
                 "l.instrument, l.section, l.section_order, l.total_articles, " +
                 "(SELECT COUNT(*) FROM articles a WHERE a.law_id = l.law_id), l.source_note, " +
-                "l.source_url, l.source_official, l.last_verified_at, l.status_line, l.status_warn, l.notices, l.verification " +
+                "l.source_url, l.source_official, l.last_verified_at, l.status_line, l.status_warn, l.notices, l.verification, " +
+                "l.in_force " +
                 "FROM laws l ORDER BY l.section_order ASC, l.law_title ASC",
             null
         ).use { c ->

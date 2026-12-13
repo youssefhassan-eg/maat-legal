@@ -113,20 +113,21 @@ class ReviewFixesTest {
             "CREATE TABLE t (id INTEGER, law_id TEXT, law_title TEXT, article_number TEXT, " +
                 "chapter TEXT, text TEXT, sort_order INTEGER, marker TEXT, note TEXT, " +
                 "amendment_text TEXT, status_line TEXT, status_warn INTEGER, source_official INTEGER, " +
-                "verification TEXT, last_verified_at TEXT, amend_history TEXT, source_url TEXT)"
+                "verification TEXT, last_verified_at TEXT, amend_history TEXT, source_url TEXT, " +
+                "in_force INTEGER)"
         )
         // الصف فيه أعمدة فاضية بالقصد: قيم NULL في SQL مكانش ليها حق ترمي NullPointerException.
         // The row leaves columns NULL on purpose: a NULL in SQL must not throw a NullPointerException.
         db.execSQL(
             "INSERT INTO t VALUES (7, 'civil', NULL, '53', NULL, 'نص المادة', 0, NULL, NULL, NULL, " +
-                "'ساري', 1, 1, NULL, NULL, NULL, NULL)"
+                "'ساري', 1, 1, NULL, NULL, NULL, NULL, 1)"
         )
         return db
     }
 
     private val selectAll = "SELECT id, law_id, law_title, article_number, chapter, text, sort_order, " +
         "marker, note, amendment_text, status_line, status_warn, source_official, verification, " +
-        "last_verified_at, amend_history, source_url FROM t"
+        "last_verified_at, amend_history, source_url, in_force FROM t"
 
     @Test fun aNullColumnReadsAsEmptyInsteadOfCrashing() {
         val rows = ArticleRows.map(articleTable().rawQuery(selectAll, null))
@@ -146,6 +147,8 @@ class ReviewFixesTest {
         assertEquals("", a.lawSourceUrl)
         // status_warn = 1، فالنص بيتعرض؛ ولو كان صفر كان بيرجع نص فاضي.
         assertEquals("ساري", a.lawWarning)
+        // in_force = 1 في الصف، فالقانون ساري.
+        assertTrue(a.lawInForce)
     }
 
     @Test fun theSameRowReadInADifferentColumnOrderIsStillTheSameArticle() {
@@ -155,7 +158,7 @@ class ReviewFixesTest {
             articleTable().rawQuery(
                 "SELECT text, id, law_id, law_title, article_number, chapter, sort_order, marker, note, " +
                     "amendment_text, status_line, status_warn, source_official, verification, " +
-                    "last_verified_at, amend_history, source_url FROM t",
+                    "last_verified_at, amend_history, source_url, in_force FROM t",
                 null
             )
         )
