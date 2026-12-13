@@ -5,6 +5,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.messaging.FirebaseMessaging
+import com.maat.legal.BuildConfig
 
 /**
  * توكن الجهاز: الـWorker بيدوّر عليه في `users/{uid}/devices` عشان يبعت المكالمة الجاية للجهاز ده
@@ -38,10 +39,19 @@ object DeviceTokens {
     /** The document id: the token itself, so a repeat updates one document instead of adding another. */
     fun docPath(uid: String, token: String): String = "users/$uid/devices/$token"
 
-    /** الحقول اللي الـWorker بيقراها. / The fields the Worker reads. */
+    /**
+     * الحقول اللي الـWorker بيقراها، ومعاها نسخة التطبيق اللي على الجهاز. النسخة بتتكتب في نفس
+     * الكتابة، ومش بتغير حاجة في المكالمات: لو القواعد رفضت الكتابة، السلوك زي الأول بالظبط.
+     *
+     * The fields the Worker reads, plus the app version installed on this phone. The version goes in
+     * the same write and changes nothing about calls: when the rules reject the write, the behaviour
+     * is exactly as before.
+     */
     fun fields(token: String): Map<String, Any> = mapOf(
         "token" to token,
         "platform" to PLATFORM,
+        "versionCode" to BuildConfig.VERSION_CODE,
+        "versionName" to BuildConfig.VERSION_NAME,
         "updatedAt" to FieldValue.serverTimestamp()
     )
 
