@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -89,8 +90,13 @@ fun SourcesScreen(rows: List<SourceRow>, onOpen: (String) -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 6.dp, bottom = 6.dp)
+                    .testTag("sources_rulings_link")
                     .clickable { onOpen(rulingsUrl) }
-                    .semantics {
+                    // وصف الرابط على نفس العنصر اللي بيتضغط، مش على عنصر جواه: قارئ الشاشة لازم
+                    // يلاقي الاسم والزرار في وقفة واحدة.
+                    // The link's description sits on the pressable node itself, not on a node inside
+                    // it: the screen reader has to find the name and the button in one stop.
+                    .semantics(mergeDescendants = true) {
                         contentDescription = rulingsDesc
                         role = Role.Button
                     }

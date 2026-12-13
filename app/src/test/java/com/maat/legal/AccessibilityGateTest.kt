@@ -5,7 +5,10 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.maat.legal.ui.compose.AboutScreen
 import com.maat.legal.ui.compose.LectureItem
@@ -36,6 +39,9 @@ import org.robolectric.annotation.GraphicsMode
 class AccessibilityGateTest {
 
     @get:Rule val rule = createComposeRule()
+
+    /** آخر رابط اتفتح من صفحة المصادر. / The last link opened from the sources page. */
+    private var openedUrl: String? = null
 
     // ---------------------------------------------------------------- الشاشات / the screens
 
@@ -101,6 +107,58 @@ class AccessibilityGateTest {
         )
         rule.setContent {
             MaatTheme { com.maat.legal.ui.compose.CaseCards(rows) }
+        }
+    }
+
+    /**
+     * قايمة البحث في الموسوعة (نفس اللي شاشة البحث بترسمها): عنوان قسم، وقانون بسطرين، ومادة بسطرين.
+     * The encyclopedia's search list, the same one the search screen draws: a section title, a
+     * two-line law row and a two-line article row.
+     */
+    private fun openSearchList() {
+        val rows = listOf(
+            com.maat.legal.ui.Row("القانون المدني", kind = com.maat.legal.ui.RowKind.HEADER),
+            com.maat.legal.ui.Row(
+                text = "القانون المدني، القانون 131/1948\n1,095 مادة كاملة",
+                kind = com.maat.legal.ui.RowKind.NAV,
+                onClick = {}
+            ),
+            com.maat.legal.ui.Row(
+                text = "المادة 1\nيُعمل بأحكام هذا القانون في المعاملات المدنية",
+                kind = com.maat.legal.ui.RowKind.NAV,
+                onClick = {}
+            ),
+            com.maat.legal.ui.Row("مفيش نتيجة مطابقة", kind = com.maat.legal.ui.RowKind.SECONDARY)
+        )
+        rule.setContent {
+            MaatTheme { com.maat.legal.ui.compose.BrowseList(rows) }
+        }
+    }
+
+    /** صفحة المصادر زي ما الشاشة بترسمها: سطران مصدر ورابط الأحكام. */
+    /** The sources page as the screen draws it: two source rows and the rulings link. */
+    private fun openSources() {
+        val rows = listOf(
+            com.maat.legal.ui.compose.SourceRow(
+                title = "القانون المدني",
+                tool = "القانون 131/1948",
+                articles = "1,095",
+                sourceUrl = "https://alhasswalawfirm.com/law-library/law-131-1948",
+                official = false,
+                checked = "2026-12-05"
+            ),
+            com.maat.legal.ui.compose.SourceRow(
+                title = "قانون الإجراءات الجنائية الجديد",
+                tool = "القانون 174/2025",
+                articles = "546",
+                sourceUrl = "https://manshurat.org/content/qnwn-ljrt-ljnyy-rqm-174-lsn-2025-0",
+                official = false,
+                checked = "2026-12-05"
+            )
+        )
+        openedUrl = null
+        rule.setContent {
+            MaatTheme { com.maat.legal.ui.compose.SourcesScreen(rows) { openedUrl = it } }
         }
     }
 
@@ -232,6 +290,111 @@ class AccessibilityGateTest {
         openCases()
         val tops = pressable().map { it.boundsInRoot.top }
         assertTrue("ترتيب الأحكام اتعكس / the ruling order is not top to bottom: $tops", tops == tops.sorted())
+    }
+
+    @Test fun everyRowOnTheSearchScreenSaysWhatItOpens() {
+        openSearchList()
+        val all = pressable()
+        assertTrue("عدد الصفوف اللي بتتضغط / pressable row count: ${all.size}", all.size >= 2)
+        val silent = silentPressables()
+        assertTrue(
+            "صفوف بحث بتتضغط ومابتنطقش / search rows with no words: " +
+                silent.joinToString(" | ") { it.boundsInRoot.toString() },
+            silent.isEmpty()
+        )
+    }
+
+    @Test fun aTwoLineSearchRowIsOneStopForTheReader() {
+        openSearchList()
+        // القانون بسطرين بيتقري مرة واحدة: العنصر اللي بيتضغط واحد، مش سطرين ورا بعض.
+        // A two-line law row is read once: one pressable node, not two lines in a row.
+        val lawStops = pressable().filter { it.words().contains("1,095") }
+        assertTrue("سطر القانون اتقري في أكتر من وقفة / the law row is more than one stop: ${lawStops.size}", lawStops.size == 1)
+    }
+
+    @Test fun theSearchSectionTitleIsAHeading() {
+        openSearchList()
+        val headings = everyNode().filter { it.config.contains(SemanticsProperties.Heading) }
+        assertTrue(
+            "عنوان قسم البحث مش عنوان / the search section title is not a heading: " +
+                headings.joinToString(" | ") { it.words() },
+            headings.any { it.words() == "القانون المدني" }
+        )
+    }
+
+    @Test fun everyRowOnTheSourcesPageSaysWhatItOpens() {
+        openSources()
+        val all = pressable()
+        // سطرين قانون + رابط الأحكام = ٣ عناصر بتتضغط على الأقل.
+        // Two law rows plus the rulings link = at least three pressable nodes.
+        assertTrue("عدد عناصر صفحة المصادر / pressable count on the sources page: ${all.size}", all.size >= 3)
+        val silent = silentPressables()
+        assertTrue(
+            "عناصر صفحة المصادر الصامتة / silent nodes on the sources page: " +
+                silent.joinToString(" | ") { it.boundsInRoot.toString() },
+            silent.isEmpty()
+        )
+        // كل صف بيعرّف نفسه باسم القانون اللي بيفتحه.
+        // Every row names the law it opens.
+        assertTrue(
+            "صف المصدر مش مسمّى باسم القانون / a source row does not name its law",
+            all.any { it.words().contains("القانون المدني") }
+        )
+    }
+
+    @Test fun theSourcesPageTitlesAreHeadings() {
+        openSources()
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val intro = ctx.getString(R.string.sources_intro)
+        val headings = everyNode().filter { it.config.contains(SemanticsProperties.Heading) }
+        assertTrue("عدد عناوين صفحة المصادر / heading count on the sources page: ${headings.size}", headings.isNotEmpty())
+        assertTrue(
+            "عنوان من غير كلمة في صفحة المصادر / a heading with no words",
+            headings.all { it.words().isNotBlank() }
+        )
+        // مقدمة الصفحة بتتقري عنوان، فهي أول حاجة قارئ الشاشة بيقف عليها.
+        // The page's introduction reads as a heading, so it is the first thing the reader stops on.
+        assertTrue(
+            "مقدمة صفحة المصادر مش عنوان / the sources introduction is not a heading: " +
+                headings.joinToString(" | ") { it.words().take(30) },
+            headings.any { it.words() == intro.trim() }
+        )
+    }
+
+    @Test fun theRulingsLinkOnTheSourcesPageIsNamedAndOpensTheSourceSite() {
+        openSources()
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val description = ctx.getString(R.string.rulings_site_desc)
+        // الرابط تحت المقدمة، فبنتمرر له زي ما المستخدم بيعمل، وبنضغطه.
+        // The link sits under the introduction, so the list scrolls to it the way a person would,
+        // and then it is pressed.
+        rule.onNode(androidx.compose.ui.test.hasScrollAction())
+            .performScrollToNode(androidx.compose.ui.test.hasTestTag("sources_rulings_link"))
+        val link = rule.onNodeWithTag("sources_rulings_link")
+        // الاسم اللي قارئ الشاشة بيقوله للرابط هو وصفه من نفس المورد اللي الشاشة بتقراه، بلغة الجهاز.
+        // الاختبار ده بيشتغل على لغة الجهاز الافتراضية (إنجليزي في روبوليكتريك)، فالمقارنة مع المورد
+        // نفسه مش مع جملة عربية مكتوبة هنا.
+        // The name the screen reader says for the link is its description from the same resource the
+        // screen reads, in the device's language. This test runs in Robolectric's default locale
+        // (English), so it compares against the resource itself, not against Arabic typed here.
+        val spoken = everyNode().firstOrNull { it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag) == "sources_rulings_link" }?.words().orEmpty()
+        org.junit.Assert.assertEquals(
+            "رابط الأحكام من غير اسم / the rulings link is not named with its own description",
+            description.trim(),
+            spoken
+        )
+        link.performClick()
+        org.junit.Assert.assertEquals(
+            "الرابط بيفتح مكان تاني / the link opens somewhere else",
+            "https://www.mksegypt.org",
+            openedUrl
+        )
+    }
+
+    @Test fun theSourcesPageReadsTopToBottom() {
+        openSources()
+        val tops = pressable().map { it.boundsInRoot.top }
+        assertTrue("ترتيب صفحة المصادر اتعكس / the sources order is not top to bottom: $tops", tops == tops.sorted())
     }
 
     @Test fun theReadingOrderGoesDownTheScreen() {
