@@ -290,16 +290,19 @@
 
     <style name="Maat.Dialog.Button.Dark" parent="Maat.Dialog.Button">
         <item name="backgroundTint">@color/t_dark_accent</item>
+        <item name="android:backgroundTint">@color/t_dark_accent</item>
         <item name="android:textColor">@color/t_dark_onaccent</item>
     </style>
 
     <style name="Maat.Dialog.Button.Light" parent="Maat.Dialog.Button">
         <item name="backgroundTint">@color/t_light_accent</item>
+        <item name="android:backgroundTint">@color/t_light_accent</item>
         <item name="android:textColor">@color/t_light_onaccent</item>
     </style>
 
     <style name="Maat.Dialog.Button.Dark.Gold" parent="Maat.Dialog.Button">
         <item name="backgroundTint">@color/t_gold_dark_accent</item>
+        <item name="android:backgroundTint">@color/t_gold_dark_accent</item>
         <item name="android:textColor">@color/t_gold_dark_onaccent</item>
     </style>
 

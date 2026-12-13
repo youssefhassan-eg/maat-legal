@@ -7,18 +7,19 @@ import androidx.appcompat.app.AlertDialog
 import com.maat.legal.R
 
 /**
- * أزرار النوافذ: تعبئتها ذهب التطبيق صريح، مش متروكة لستايل الزر.
+ * أزرار النوافذ: تعبئتها ونصها من ستايل الزر اللي بيتطبق وقت الإنشاء، فييجوا ذهب التطبيق ونص
+ * غامق مقروء.
  *
- * أزرار النوافذ كانت بتطلع رمادية: الزر بيتعمل بسياق الشاشة، فتعبئته بتيجي من ستايل Material
- * الافتراضي مش من ستايل أزرار التطبيق. التلوين هنا بيتحط على الزر نفسه، فما بيعتمدش على أي ستايل
- * ولا على سياق، وبيشتغل في كل نوافذ التطبيق بنفس الشكل.
+ * أزرار النوافذ كانت بتطلع رمادية بنص فاتح: الزر بيتعمل بسياق الشاشة، فتعبئته بتيجي من ستايل
+ * Material الافتراضي، واللون اللي بيتحط في الكود بيتمسح لما الستايل بيتطبق بعد الإنشاء. الستايل
+ * بيتطبق آخر حاجة، فمحدش بيلغيه.
  *
- * The dialog buttons: their fill is the app's gold, set explicitly rather than left to the button
- * style.
+ * The dialog buttons: their fill and text come from the button style applied at construction, so they
+ * come out in the app's gold with dark, readable text.
  *
- * The dialog buttons came out grey: a button built with the screen's context took its fill from
- * Material's default style instead of the app's button style. Tinting here is set on the button
- * itself, so it depends on no style and no context, and every dialog in the app comes out the same.
+ * The dialog buttons came out grey with light text: a button built with the screen's context took its
+ * fill from Material's default style, and a colour set in code was overwritten when the style was
+ * applied after construction. The style is applied last, so nothing overrides it.
  */
 object DialogButtons {
 
@@ -26,11 +27,15 @@ object DialogButtons {
     fun gold(ctx: Context): ColorStateList = ColorStateList.valueOf(Tiles.color(ctx, R.attr.maatAccent))
 
     /** زر نافذة بتعبئة ذهب التطبيق. / A dialog button filled with the app's gold. */
-    fun button(ctx: Context): Button = Button(ctx).apply {
-        backgroundTintList = gold(ctx)
-        // النص الغامق على الذهب ٦.٧:١، والنص الفاتح عليه ١.٦:١ ومش بيتقري.
-        // Dark ink on the gold is 6.7:1; light text on it is 1.6:1 and cannot be read.
-        setTextColor(Tiles.color(ctx, R.attr.maatOnAccent))
+    fun button(ctx: Context): Button {
+        // اللون بييجي من ستايل الزر نفسه (defStyleRes)، مش من setTextColor: الستايل بيتطبق بعد
+        // الإنشاء، فالكود اللي بيحط اللون كان بيتمسح والزر بيرجع لنص الشاشة الفاتح على الذهب.
+        // The colour comes from the button's own style (defStyleRes), not setTextColor: the style is
+        // applied after construction, so setting the colour in code was overwritten and the button fell
+        // back to the screen's light text on gold.
+        val style = if (com.maat.legal.util.ThemeManager.isDark(ctx)) R.style.Maat_Dialog_Button_Dark
+        else R.style.Maat_Dialog_Button_Light
+        return Button(ctx, null, android.R.attr.buttonStyle, style)
     }
 
     /**

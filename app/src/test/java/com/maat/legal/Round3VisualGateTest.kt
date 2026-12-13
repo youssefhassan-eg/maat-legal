@@ -238,23 +238,31 @@ class Round3VisualGateTest {
         assertTrue(String.format("تعبئة رمادية في نافذة إنشاء الحساب: %d", grey), grey == 0)
     }
 
+    /** إضاءة لون حسب WCAG. / A colour's luminance, per WCAG. */
+    private fun luminance(c: Int): Double {
+        fun channel(v: Int): Double {
+            val x = v / 255.0
+            return if (x <= 0.03928) x / 12.92 else Math.pow((x + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * channel(Color.red(c)) + 0.7152 * channel(Color.green(c)) + 0.0722 * channel(Color.blue(c))
+    }
+
     /** نسبة التباين بين لونين حسب WCAG. / The contrast ratio between two colours, per WCAG. */
     private fun contrast(a: Int, b: Int): Double {
-        fun channel(v: Int): Double {
-            val c = v / 255.0
-            return if (c <= 0.03928) c / 12.92 else Math.pow((c + 0.055) / 1.055, 2.4)
-        }
-        fun luminance(c: Int): Double =
-            0.2126 * channel(Color.red(c)) + 0.7152 * channel(Color.green(c)) + 0.0722 * channel(Color.blue(c))
         val la = luminance(a)
         val lb = luminance(b)
         return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)
     }
 
     /**
-     * ٣) التباين: كل زر في نافذة إنشاء الحساب نصه بيتقري على تعبئته — النسبة ٤.٥:١ أو أكتر.
+     * ٣) التباين من البكسلات: جوه مساحة كل زر في نافذة إنشاء الحساب، التعبئة هي اللون الأكثر تكرارًا،
+     * والنص هو أغمق لون مختلف عنها، والنسبة بينهم ٤.٥:١ أو أكتر. قراءة الخاصية مش كفاية: الزر كان
+     * بيقول نص غامق والرسم بيطلع فاتح.
      *
-     * 3) Contrast: every button in the registration window has text that reads on its fill, 4.5:1+.
+     * 3) Contrast from the pixels: inside each button's area in the registration window the fill is the
+     * most common colour, the text is the darkest colour that differs from it, and the ratio between
+     * them is 4.5:1 or more. Reading the property is not enough: the button said dark text while the
+     * drawing came out light.
      */
     @Test fun everyButtonInTheRegisterWindowHasReadableText() {
         ThemeManager.setMode(ctx, ThemeManager.MODE_DARK)
@@ -264,28 +272,98 @@ class Round3VisualGateTest {
         val dlg = org.robolectric.shadows.ShadowDialog.getLatestDialog()
         if (dlg == null || dlg.window == null) return
         dlg.show()
+        val end = System.currentTimeMillis() + 300
+        while (System.currentTimeMillis() < end) {
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            Thread.sleep(20)
+        }
+        val root = dlg.window!!.decorView
+        val w = 1080
+        val h = 2200
+        root.measure(
+            android.view.View.MeasureSpec.makeMeasureSpec(w, android.view.View.MeasureSpec.EXACTLY),
+            android.view.View.MeasureSpec.makeMeasureSpec(h, android.view.View.MeasureSpec.EXACTLY)
+        )
+        root.layout(0, 0, w, h)
+        val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+        root.draw(android.graphics.Canvas(bmp))
+
+        // مكان الزر جوه الشاشة، بجمع إزاحات الآباء.
+        // The button's place on the screen, by adding up its parents' offsets.
+        fun rectOf(v: View): IntArray {
+            var x = v.left
+            var y = v.top
+            var p = v.parent
+            while (p is View) {
+                x += p.left
+                y += p.top
+                p = p.parent
+            }
+            return intArrayOf(x, y, x + v.width, y + v.height)
+        }
+
         val low = ArrayList<String>()
         var buttons = 0
         fun walk(v: View) {
-            if (v is android.widget.Button && v.visibility == View.VISIBLE) {
+            if (v is android.widget.Button && v.visibility == View.VISIBLE && v.width > 40 && v.height > 20) {
                 buttons++
-                val fill = v.backgroundTintList?.defaultColor ?: 0
-                if (fill != 0) {
-                    val ratio = contrast(v.currentTextColor, fill)
-                    if (ratio < 4.5) {
+                val r = rectOf(v)
+                val x0 = r[0].coerceAtLeast(0)
+                val y0 = r[1].coerceAtLeast(0)
+                val x1 = r[2].coerceAtMost(w)
+                val y1 = r[3].coerceAtMost(h)
+                if (x1 - x0 > 10 && y1 - y0 > 10) {
+                    val counts = HashMap<Int, Int>()
+                    var darkest = 0
+                    var darkestLum = 2.0
+                    for (yy in y0 until y1) {
+                        for (xx in x0 until x1) {
+                            val c = bmp.getPixel(xx, yy) and 0xFFFFFF
+                            counts[c] = (counts[c] ?: 0) + 1
+                        }
+                    }
+                    val fill = counts.maxByOrNull { it.value }?.key ?: 0
+                    for ((c, n) in counts) {
+                        if (n < 5) continue
+                        val differs = Math.abs(Color.red(c) - Color.red(fill)) +
+                            Math.abs(Color.green(c) - Color.green(fill)) +
+                            Math.abs(Color.blue(c) - Color.blue(fill)) > 60
+                        if (!differs) continue
+                        val l = luminance(c)
+                        if (l < darkestLum) {
+                            darkestLum = l
+                            darkest = c
+                        }
+                    }
+                    // التعبئة نفسها لازم تكون ذهب التطبيق: تباين عالي على تعبئة رمادية مش صحة.
+                    // The fill itself has to be the app's gold: high contrast on a grey fill is not a pass.
+                    val gold = Tiles.color(ctx, com.maat.legal.R.attr.maatAccent) and 0xFFFFFF
+                    val off = Math.abs(Color.red(fill) - Color.red(gold)) +
+                        Math.abs(Color.green(fill) - Color.green(gold)) +
+                        Math.abs(Color.blue(fill) - Color.blue(gold))
+                    if (off > 60) {
                         low.add(
                             String.format(
-                                "%s: %.1f:1 (نص #%06X على تعبئة #%06X)",
-                                v.text.toString().take(24), ratio,
-                                v.currentTextColor and 0xFFFFFF, fill and 0xFFFFFF
+                                "%s: تعبئة #%06X مش ذهب #%06X", v.text.toString().take(24), fill, gold
                             )
                         )
+                    }
+                    if (darkest != 0) {
+                        val ratio = contrast(darkest, fill)
+                        if (ratio < 4.5) {
+                            low.add(
+                                String.format(
+                                    "%s: %.1f:1 (نص #%06X على تعبئة #%06X)",
+                                    v.text.toString().take(24), ratio, darkest, fill
+                                )
+                            )
+                        }
                     }
                 }
             }
             if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
         }
-        walk(dlg.window!!.decorView)
+        walk(root)
         assertTrue("مفيش أزرار في النافذة", buttons > 0)
         assertTrue("أزرار تباينها أقل من ٤.٥:١ " + low.toString(), low.isEmpty())
     }
