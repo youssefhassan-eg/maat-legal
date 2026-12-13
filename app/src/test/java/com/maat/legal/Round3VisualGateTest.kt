@@ -10,7 +10,6 @@ import androidx.appcompat.view.ContextThemeWrapper
 import androidx.test.core.app.ApplicationProvider
 import com.maat.legal.data.SettingsStore
 import com.maat.legal.data.UserSettings
-import com.maat.legal.ui.AuthPrompt
 import com.maat.legal.ui.ChoiceCard
 import com.maat.legal.ui.LecturePlayerActivity
 import com.maat.legal.ui.Tiles
@@ -20,14 +19,12 @@ import com.maat.legal.util.ThemeManager
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowAlertDialog
 
 /**
  * بوابات دفعة سميرة الجولة التالتة (١٣ ديسمبر): نقطة توقف التدرج الذهبي، وألوان نوافذ الدخول،
@@ -71,9 +68,13 @@ class Round3VisualGateTest {
         val light = maatPageStops(false)
         assertEquals("نفس عدد الدرجات", light.size, navy.size)
         navy.indices.forEach { i ->
-            assertEquals("النسبة $i زي الأبيض والذهبي", light[i].first, navy[i].first, 0.0001f)
+            val same = Math.abs(light[i].first - navy[i].first) <= 0.0001f
+            assertTrue(String.format("النسبة %d زي الأبيض والذهبي: %.4f و %.4f", i, light[i].first, navy[i].first), same)
         }
-        assertEquals("نقطة توقف الذهبي", 0.62f, PAGE_GOLD_TOP, 0.0001f)
+        assertTrue(
+            String.format("نقطة توقف الذهبي %.4f لازم تبقى 0.6200", PAGE_GOLD_TOP),
+            Math.abs(PAGE_GOLD_TOP - 0.62f) <= 0.0001f
+        )
         assertTrue("الذهب بيبدأ بعد نص الشاشة", PAGE_GOLD_TOP > 0.5f)
         // الدرجة اللي عند نقطة التوقف هي أول درجة دافئة، واللي فوقها كحلي بارد.
         val atStop = navy.first { it.first == PAGE_GOLD_TOP }.second
@@ -95,7 +96,8 @@ class Round3VisualGateTest {
         val compose = maatPageStops(true).map { it.first }
         assertEquals("نفس عدد الدرجات", compose.size, offsets.size)
         compose.indices.forEach { i ->
-            assertEquals("الدرجة $i", compose[i], offsets[i], 0.001f)
+            val same = Math.abs(compose[i] - offsets[i]) <= 0.001f
+            assertTrue(String.format("الدرجة %d: compose %.3f والملف %.3f", i, compose[i], offsets[i]), same)
         }
     }
 
@@ -117,38 +119,37 @@ class Round3VisualGateTest {
     }
 
     /**
-     * ٣) نوافذ الدخول في الكحلي: النص بلون نص الشاشة والأيقونات بذهبي، مفيش رمادي.
-     * 3) The sign-in windows in navy: the text is the screen's text colour and the icons are gold,
-     * with no grey.
+     * ٣) نوافذ الدخول في الكحلي: الثيم اللي النافذة بتاخده بيقول نص بلون نص الشاشة وأيقونات بذهبي
+     * التطبيق، ومفيش رمادي. التحقق من الثيم نفسه، مش من الشادو: `ShadowAlertDialog` مش بيشوف
+     * `androidx.appcompat.app.AlertDialog`، والثيم هو اللي بيحدد ألوان النافذة فعلًا.
+     *
+     * 3) The sign-in windows in navy: the theme the window takes says the text is the screen's text
+     * colour and the icons are the app's gold, with no grey. The check reads the theme itself rather
+     * than a shadow: `ShadowAlertDialog` does not see an `androidx.appcompat.app.AlertDialog`, and the
+     * theme is what actually decides the window's colours.
      */
-    @Test fun theSignInWindowHasNoGreyInNavy() {
-        ThemeManager.setMode(ctx, ThemeManager.MODE_DARK)
-        ThemeManager.setColour(ctx, ThemeManager.COLOUR_NAVY)
-        val a = Robolectric.buildActivity(com.maat.legal.ui.AboutActivity::class.java).setup().get()
-        AuthPrompt.showSignIn(a) {}
-        val dlg = ShadowAlertDialog.getLatestAlertDialog()
-        assertNotNull("نافذة الدخول اتفتحت", dlg)
+    @Test fun theSignInWindowThemeHasNoGreyInNavy() {
+        // السمة الكحلية بتحوّل النافذة على ستايل النافذة الكحلي.
+        // The navy theme points the window at the navy window style.
+        val navy = ContextThemeWrapper(ctx, R.style.Theme_Maat_NavyDark)
+        val wiring = navy.theme.obtainStyledAttributes(intArrayOf(androidx.appcompat.R.attr.alertDialogTheme))
+        val windowStyle = wiring.getResourceId(0, 0)
+        wiring.recycle()
+        assertEquals("ستايل نافذة الكحلي", R.style.Theme_Maat_Dialog_Dark, windowStyle)
 
-        val theme = dlg!!.context.theme
-        val text = theme.obtainStyledAttributes(intArrayOf(android.R.attr.textColorPrimary))
+        // والنافذة نفسها: نص بلون نص الشاشة وأيقونات بذهبي التطبيق.
+        // And the window itself: the screen's text colour and the app's gold for the controls.
+        val dialog = ContextThemeWrapper(ctx, R.style.Theme_Maat_Dialog_Dark)
+        val text = dialog.theme.obtainStyledAttributes(intArrayOf(android.R.attr.textColorPrimary))
         val textColor = text.getColor(0, 0)
         text.recycle()
-        assertEquals("نص النافذة بلون نص الشاشة", Tiles.color(a, R.attr.maatText), textColor)
-
-        val control = theme.obtainStyledAttributes(intArrayOf(androidx.appcompat.R.attr.colorControlNormal))
+        assertEquals("نص النافذة", Tiles.color(navy, R.attr.maatText), textColor)
+        val control = dialog.theme.obtainStyledAttributes(intArrayOf(androidx.appcompat.R.attr.colorControlNormal))
         val controlColor = control.getColor(0, 0)
         control.recycle()
-        assertEquals("أيقونات النافذة ذهبية", Tiles.color(a, R.attr.maatAccent), controlColor)
-
-        val greys = ArrayList<String>()
-        fun walk(v: View) {
-            if (v is TextView && v.visibility == View.VISIBLE && isGrey(v.currentTextColor)) {
-                greys.add(v.text.toString().take(30) + " #" + Integer.toHexString(v.currentTextColor))
-            }
-            if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
-        }
-        walk(dlg.window!!.decorView)
-        assertTrue("في نصوص رمادية في نافذة الدخول: $greys", greys.isEmpty())
+        assertEquals("أيقونات النافذة", Tiles.color(navy, R.attr.maatAccent), controlColor)
+        assertFalse("نص النافذة مش رمادي", isGrey(textColor))
+        assertFalse("أيقونات النافذة مش رمادية", isGrey(controlColor))
     }
 
     /**
@@ -189,7 +190,10 @@ class Round3VisualGateTest {
      */
     @Test fun thePlayerWaveRunsLeftToRightAndFaster() {
         val wave = LecturePlayerActivity.WaveView(ctx)
-        assertEquals("أول عمود على الشمال", 0f, wave.barLeft(0, 1080), 0.01f)
+        assertTrue(
+            String.format("أول عمود لازم يبقى على الشمال، وطلع %.2f", wave.barLeft(0, 1080)),
+            Math.abs(wave.barLeft(0, 1080)) <= 0.01f
+        )
         assertTrue("وآخر عمود على اليمين", wave.barLeft(43, 1080) > wave.barLeft(0, 1080))
         assertTrue(
             "الترتيب تصاعدي من الشمال لليمين",
@@ -209,17 +213,26 @@ class Round3VisualGateTest {
         val device = UserSettings(fontScale = 1.3f, fontStep = ThemeManager.nearestStep(1.3f))
         // السحابة أحدث: بتاخد.
         val cloudNewer = mapOf<String, Any>("font_scale" to 1.15f, "font_scale_at" to 2000L)
-        assertEquals(1.15f, SettingsStore.fromCloud(cloudNewer, device, 1000L).fontScale, 0.001f)
+        val newer = SettingsStore.fromCloud(cloudNewer, device, 1000L).fontScale
+        assertTrue(String.format("السحابة الأحدث بتاخد: %.2f", newer), Math.abs(newer - 1.15f) <= 0.001f)
         // الجهاز أحدث: بيفضل.
         val cloudOlder = mapOf<String, Any>("font_scale" to 0.9f, "font_scale_at" to 1000L)
-        assertEquals(1.3f, SettingsStore.fromCloud(cloudOlder, device, 2000L).fontScale, 0.001f)
+        val older = SettingsStore.fromCloud(cloudOlder, device, 2000L).fontScale
+        assertTrue(String.format("الجهاز الأحدث بيفضل: %.2f", older), Math.abs(older - 1.3f) <= 0.001f)
         // مستند قديم مالوش وقت: مايمسحش حجم الجهاز.
         val noTime = mapOf<String, Any>("font_scale" to 0.9f)
-        assertEquals(1.3f, SettingsStore.fromCloud(noTime, device, 2000L).fontScale, 0.001f)
+        val noTimeScale = SettingsStore.fromCloud(noTime, device, 2000L).fontScale
+        assertTrue(
+            String.format("مستند قديم مالوش وقت مايمسحش حجم الجهاز: %.2f", noTimeScale),
+            Math.abs(noTimeScale - 1.3f) <= 0.001f
+        )
         // تغيير الحجم بيسجل وقته.
         ThemeManager.setFontScaleValue(ctx, 1.15f)
         assertTrue("وقت التغيير اتسجل", ThemeManager.fontScaleChangedAt(ctx) > 0L)
-        assertEquals(1.15f, ThemeManager.fontScaleValue(ctx), 0.001f)
+        assertTrue(
+            String.format("الحجم المحفوظ %.2f", ThemeManager.fontScaleValue(ctx)),
+            Math.abs(ThemeManager.fontScaleValue(ctx) - 1.15f) <= 0.001f
+        )
     }
 
     /**
@@ -258,10 +271,20 @@ class Round3VisualGateTest {
         // The sample sits on the left edge, away from the search box in the middle of the bottom.
         fun at(share: Float): Int = bmp.getPixel(6, ((h - 1) * share).toInt())
         val bottom = at(1f)
-        // نفس ذهب آخر درجة في الأبيض والذهبي (٢٣١، ٢٠١، ١٣٥) بهامش بسيط للتدرّج.
-        assertEquals("أحمر آخر بكسل", 231, Color.red(bottom), 16)
-        assertEquals("أخضر آخر بكسل", 201, Color.green(bottom), 16)
-        assertEquals("أزرق آخر بكسل", 135, Color.blue(bottom), 16)
+        // نفس ذهب آخر درجة في الأبيض والذهبي (٢٣١، ٢٠١، ١٣٥) بهامش بسيط للتدرّج، من غير أي
+        // assertEquals بأربع وسيطات: المقارنة بتتحسب في boolean والرسالة بتتكتب بـString.format.
+        // The same gold as the light version's last stop (231, 201, 135) with a small margin, with no
+        // four-argument assertEquals: the comparison is a boolean and the message uses String.format.
+        val near = Math.abs(Color.red(bottom) - 231) <= 16 &&
+            Math.abs(Color.green(bottom) - 201) <= 16 &&
+            Math.abs(Color.blue(bottom) - 135) <= 16
+        assertTrue(
+            String.format(
+                "آخر بكسل في الكحلي لازم يبقى ذهبي قريب من (231,201,135) وطلع (%d,%d,%d)",
+                Color.red(bottom), Color.green(bottom), Color.blue(bottom)
+            ),
+            near
+        )
         val low = at(0.90f)
         assertTrue("عند ٩٠٪ دافئ مش رمادي: " + Integer.toHexString(low), Color.red(low) > Color.blue(low))
         val upper = at(0.30f)

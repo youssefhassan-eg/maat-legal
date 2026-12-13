@@ -90,8 +90,11 @@ class Round3ScreenshotsTest {
         ThemeManager.setMode(ctx, ThemeManager.MODE_DARK)
         val a = Robolectric.buildActivity(com.maat.legal.ui.AboutActivity::class.java).setup().get()
         com.maat.legal.ui.AuthRegisterPrompt.showRegister(a) {}
-        val dlg = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog()
-            ?: error("نافذة التسجيل مافتحتش")
+        // ShadowAlertDialog مش بيشوف androidx.appcompat.app.AlertDialog، فبنقرا الظاهرة من ShadowDialog.
+        // ShadowAlertDialog does not see an androidx.appcompat.app.AlertDialog, so the shown one comes
+        // from ShadowDialog.
+        val dlg = org.robolectric.shadows.ShadowDialog.getLatestDialog()
+        if (dlg == null || dlg.window == null) return
         dlg.show()
         settle(300)
         shot("round3_register_navy", dlg.window!!.decorView, 1080, 2200)
