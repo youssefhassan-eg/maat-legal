@@ -1054,12 +1054,12 @@
     <string name="lesson_summary_hint_female">Write your own summary of this lesson here. It is kept on your device and comes back when you open the lesson again.</string>
     <string name="lesson_summary_saved">Summary saved</string>
     <string name="about_rulings_h">Sources of the rulings</string>
-    <string name="rulings_source_line">Rulings source: the Memory and Knowledge Center for Studies website.</string>
+    <string name="rulings_source_line">Rulings source: the Memory and Knowledge Center for Studies website</string>
     <string name="rulings_source_line_2">Source of Supreme Constitutional Court rulings: the official website of the Supreme Constitutional Court.</string>
     <string name="rulings_scc_url">https://www.sccourt.gov.eg/</string>
     <string name="rulings_scc_desc">Open the official website of the Supreme Constitutional Court in the browser</string>
     <string name="rulings_scc_desc_female">Open the official website of the Supreme Constitutional Court in the browser</string>
-    <string name="rulings_site_url">https://mksegypt.org</string>
+    <string name="rulings_site_url">https://www.mksegypt.org</string>
     <string name="rulings_site_desc">Open the Memory and Knowledge Center for Studies website in the browser</string>
     <string name="rulings_site_desc_female">Open the Memory and Knowledge Center for Studies website in the browser</string>
     <string name="case_mksegypt_line">Source: the Memory and Knowledge Center for Studies website</string>
@@ -1246,4 +1246,25 @@
     <string name="settings_call_vibrate">Vibration for the next call: %1$s</string>
     <string name="settings_on">on</string>
     <string name="settings_off">off</string>
+
+    <!-- Court of Cassation rulings: the search, the progress, and the attribution. -->
+    <string name="rulings_search_hint">Search by appeal number, year, classification or a word in the text</string>
+    <string name="rulings_section_h">Court of Cassation rulings</string>
+    <string name="rulings_landmark_h">Supreme Constitutional Court rulings</string>
+    <string name="rulings_count">%1$s rulings</string>
+    <string name="rulings_importing">Preparing the Court of Cassation rulings…</string>
+    <string name="rulings_import_progress">Preparing the Court of Cassation rulings… %1$s٪</string>
+    <string name="rulings_import_done">The Court of Cassation rulings are ready</string>
+    <string name="rulings_import_failed">The Court of Cassation rulings could not be prepared; the previous content stays as it is.</string>
+    <string name="rulings_empty">No ruling matches the search</string>
+    <string name="ruling_row_desc">%1$s, %2$s. Tap to read the full ruling</string>
+    <string name="ruling_no_classification">No classification at the source</string>
+    <string name="ruling_joint_line">Part of a joint ruling</string>
+    <string name="ruling_joint_note">The source published this ruling under more than one appeal with the same text, and it is kept as it is.</string>
+    <string name="ruling_joint_siblings">Same text under: %1$s</string>
+    <string name="ruling_sheet_number">Appeal %1$s of year %2$s</string>
+    <string name="ruling_sheet_date">Issued: %1$s</string>
+    <string name="ruling_sheet_classification">Classification: %1$s</string>
+    <string name="ruling_sheet_text_h">The ruling text as published</string>
+    <string name="ruling_sheet_source_desc">Open the ruling page on the Memory and Knowledge Center for Studies website</string>
 </resources>

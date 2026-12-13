@@ -57,6 +57,18 @@ class PreferencesManager(context: Context) {
         get() = prefs.getString(KEY_SEED_MANIFEST, "") ?: ""
         set(value) = prefs.edit().putString(KEY_SEED_MANIFEST, value).apply()
 
+    /** الأحكام استوردت بالكامل. العدد بيتأكد من الجدول كمان قبل الاعتماد عليه. */
+    /** The rulings were imported completely. The row count is checked too before trusting it. */
+    var cassationImported: Boolean
+        get() = prefs.getBoolean(KEY_CASSATION_IMPORTED, false)
+        set(value) = prefs.edit().putBoolean(KEY_CASSATION_IMPORTED, value).apply()
+
+    /** الجهاز ده فيه FTS4، فالبحث في النص بيمشي على الفهرس بدل مسح النص كله. */
+    /** This device has FTS4, so text search runs on the index instead of scanning the whole text. */
+    var cassationFts: Boolean
+        get() = prefs.getBoolean(KEY_CASSATION_FTS, false)
+        set(value) = prefs.edit().putBoolean(KEY_CASSATION_FTS, value).apply()
+
     private companion object {
         const val PREF_NAME = "maat_prefs"
         const val KEY_CONTENT_VERSION = "content_data_version"
@@ -65,6 +77,8 @@ class PreferencesManager(context: Context) {
         const val KEY_SEEDED = "has_seeded"
         const val KEY_SEED_MANIFEST = "seed_manifest"
         const val KEY_LAW_UPDATE_VERSION = "law_update_version"
+        const val KEY_CASSATION_IMPORTED = "cassation_imported"
+        const val KEY_CASSATION_FTS = "cassation_fts"
 
         const val FONT_NORMAL = "normal"
         const val FONT_LARGE = "large"

@@ -41,6 +41,11 @@ class V23ShotsTest {
     private val student = SignedInUser("s1", "maryam@example.com", "مريم")
     private val teacher = SignedInUser("t1", TEST_ADMIN_EMAIL, "يوسف")
 
+    /** شاشة السوابق مابتبدأش استيراد جوه اختبار لقطات. / No import inside a screenshot test. */
+    @org.junit.Before fun noRulingsImport() {
+        com.maat.legal.data.Db.rulings(ctx).autoImportOnOpen = false
+    }
+
     @org.junit.Before fun noModelDownload() {
         // النموذج بيتنزّل في الشاشة الحقيقية بس؛ التست مابيلمسش الشبكة.
         // The model downloads on the real screen only; a test never touches the network.
@@ -48,6 +53,7 @@ class V23ShotsTest {
     }
 
     @After fun tearDown() {
+        com.maat.legal.data.Db.rulings(ctx).autoImportOnOpen = true
         com.maat.legal.record.DenoiseModel.downloadOverride = null
         SubmissionService.backend = com.maat.legal.lessons.FirebaseSubmissionBackend()
         RecorderActivity.factory = null

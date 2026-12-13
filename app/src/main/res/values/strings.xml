@@ -133,12 +133,12 @@
     <string name="about_content_h">المحتوى والمصادر</string>
     <string name="about_content_b">تُجمَّع نصوص القوانين من مصادر رسمية ومنشورة، ويُرفَق بكل قانون مصدره وتاريخ آخر تحقق منه، ويظهر بعلامة واضحة أي نص لم يجتز المراجعة البشرية الكاملة بعد.</string>
     <string name="about_rulings_h">مصادر الأحكام</string>
-    <string name="rulings_source_line">مصدر الأحكام: موقع مركز الذاكرة والمعرفة للدراسات.</string>
+    <string name="rulings_source_line">مصدر الأحكام: موقع مركز الذاكرة والمعرفة للدراسات</string>
     <string name="rulings_source_line_2">مصدر أحكام المحكمة الدستورية العليا: الموقع الرسمي للمحكمة الدستورية العليا.</string>
     <string name="rulings_scc_url">https://www.sccourt.gov.eg/</string>
     <string name="rulings_scc_desc">افتح الموقع الرسمي للمحكمة الدستورية العليا في المتصفح</string>
     <string name="rulings_scc_desc_female">افتحي الموقع الرسمي للمحكمة الدستورية العليا في المتصفح</string>
-    <string name="rulings_site_url">https://mksegypt.org</string>
+    <string name="rulings_site_url">https://www.mksegypt.org</string>
     <string name="rulings_site_desc">افتح موقع مركز الذاكرة والمعرفة للدراسات في المتصفح</string>
     <string name="rulings_site_desc_female">افتحي موقع مركز الذاكرة والمعرفة للدراسات في المتصفح</string>
     <string name="case_mksegypt_line">المصدر: موقع مركز الذاكرة والمعرفة للدراسات</string>
@@ -1281,4 +1281,26 @@
     <string name="contacts_call_starting">بنبدأ مكالمة مع %1$s</string>
     <string name="call_start_offline">مفيش اتصال بالإنترنت (%1$s). جرّب تاني لما الشبكة ترجع.</string>
     <string name="call_start_failed">المكالمة مابدأتش (%1$s). جرّب تاني.</string>
+
+    <!-- أحكام محكمة النقض: البحث، والتقدّم، والإسناد. -->
+    <!-- Court of Cassation rulings: the search, the progress, and the attribution. -->
+    <string name="rulings_search_hint">ابحث برقم الطعن أو السنة أو التصنيف أو كلمة في النص</string>
+    <string name="rulings_section_h">أحكام محكمة النقض</string>
+    <string name="rulings_landmark_h">أحكام المحكمة الدستورية العليا</string>
+    <string name="rulings_count">%1$s حكم</string>
+    <string name="rulings_importing">جاري تجهيز أحكام محكمة النقض…</string>
+    <string name="rulings_import_progress">جاري تجهيز أحكام محكمة النقض… %1$s٪</string>
+    <string name="rulings_import_done">أحكام محكمة النقض جاهزة</string>
+    <string name="rulings_import_failed">تعذّر تجهيز أحكام محكمة النقض، والمحتوى القديم زي ما هو.</string>
+    <string name="rulings_empty">مفيش حكم مطابق للبحث</string>
+    <string name="ruling_row_desc">%1$s، %2$s. اضغط لقراءة الحكم كامل</string>
+    <string name="ruling_no_classification">من غير تصنيف في المصدر</string>
+    <string name="ruling_joint_line">ضمن حكم مشترك</string>
+    <string name="ruling_joint_note">الحكم ده اتنشر في المصدر تحت أكتر من طعن بنفس النص، ومحفوظ زي ما هو.</string>
+    <string name="ruling_joint_siblings">نفس النص تحت: %1$s</string>
+    <string name="ruling_sheet_number">الطعن رقم %1$s لسنة %2$s</string>
+    <string name="ruling_sheet_date">تاريخ الإصدار: %1$s</string>
+    <string name="ruling_sheet_classification">التصنيف: %1$s</string>
+    <string name="ruling_sheet_text_h">نص الحكم كما هو منشور</string>
+    <string name="ruling_sheet_source_desc">افتح صفحة الحكم على موقع مركز الذاكرة والمعرفة للدراسات</string>
 </resources>

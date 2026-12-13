@@ -12,13 +12,74 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
 
+    <!-- خانة البحث كبسولة زي شاشة البحث، وقارئ الشاشة بيسمع اللي بيتكتب والنتيجة اللي بتتغير. -->
+    <!-- The search field is the same capsule as the search screen, and the screen reader hears what
+         is typed and the result count as it changes. -->
+    <EditText
+        android:id="@+id/rulingsSearch"
+        style="@style/Maat.Body"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginStart="@dimen/space_24"
+        android:layout_marginTop="@dimen/space_8"
+        android:layout_marginEnd="@dimen/space_24"
+        android:layout_marginBottom="@dimen/space_8"
+        android:background="@drawable/bg_search_page"
+        android:drawableStart="@drawable/ic_search"
+        android:drawablePadding="@dimen/space_8"
+        android:drawableTint="?attr/maatAccent2"
+        android:hint="@string/rulings_search_hint"
+        android:imeOptions="actionSearch"
+        android:importantForAutofill="no"
+        android:inputType="text"
+        android:maxLines="1"
+        android:singleLine="true"
+        android:paddingStart="@dimen/space_16"
+        android:paddingEnd="@dimen/space_16"
+        android:textAlignment="viewStart"
+        android:textColor="?attr/maatText"
+        android:textColorHint="?attr/maatTextSecondary"
+        android:textSize="16sp" />
+
+    <!-- شاشة تقدّم الاستيراد: شريط بيمتلئ ونص بيتقري، مش دوّارة فاضية. -->
+    <!-- The import progress: a bar that fills and a line the screen reader speaks, not an empty spinner. -->
+    <LinearLayout
+        android:id="@+id/rulingsProgress"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/screen_padding"
+        android:paddingTop="@dimen/space_8"
+        android:paddingEnd="@dimen/screen_padding"
+        android:paddingBottom="@dimen/space_8"
+        android:visibility="gone">
+
+        <ProgressBar
+            android:id="@+id/rulingsBar"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="100"
+            android:progress="0" />
+
+        <TextView
+            android:id="@+id/rulingsProgressText"
+            style="@style/Maat.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:paddingTop="@dimen/space_8"
+            android:text="@string/rulings_importing" />
+    </LinearLayout>
+
     <TextView
-        android:id="@+id/hint"
+        android:id="@+id/resultCount"
         style="@style/Maat.Secondary"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="@dimen/screen_padding"
-        android:text="@string/cases_hint" />
+        android:accessibilityLiveRegion="polite"
+        android:paddingStart="@dimen/screen_padding"
+        android:paddingEnd="@dimen/screen_padding" />
 
     <androidx.compose.ui.platform.ComposeView
         android:id="@+id/list"
