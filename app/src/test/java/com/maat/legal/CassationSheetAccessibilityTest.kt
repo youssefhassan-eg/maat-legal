@@ -106,9 +106,45 @@ class CassationSheetAccessibilityTest {
         )
     }
 
+    /**
+     * العناصر اللي التطبيق نفسه قال إن قارئ الشاشة مايقفش عليها (زي الستارة اللي بتقفل الورقة
+     * بالضغط برّا): مش جزء من محتوى الورقة ومابتتقريش أصلًا.
+     * The views the app itself told the screen reader to skip, such as the scrim that closes the
+     * sheet on an outside tap: not part of the sheet's content, and not read at all.
+     */
+    private fun hiddenFromTalkBack(v: View): Boolean =
+        v.importantForAccessibility == View.IMPORTANT_FOR_ACCESSIBILITY_NO ||
+            v.importantForAccessibility == View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+
+    @Test fun theDismissScrimIsHiddenFromTalkBack() {
+        val root = open()
+        // الستارة اللي جوه BottomSheetDialog عنصر View فاضي ومابيتكلمش، والمكتبة نفسها بتخفيه عن
+        // قارئ الشاشة (importantForAccessibility="no" في design_bottom_sheet_dialog.xml).
+        // The scrim inside BottomSheetDialog is a bare View with no words, and the library itself
+        // hides it from the screen reader (importantForAccessibility="no" in its own layout).
+        val scrim = root.findViewById<View>(com.google.android.material.R.id.touch_outside)
+        assertNotNull("the sheet has no dismiss scrim to check", scrim)
+        // الشرطين كافيين: مخفي عن القارئ، أو مش قابل للتركيز أصلًا (المكتبة بتحط الاتنين).
+        // Either is enough: hidden from the reader, or not focusable at all (the library sets both).
+        assertTrue(
+            "the dismiss scrim is reachable by the screen reader",
+            hiddenFromTalkBack(scrim!!) || !scrim.isFocusable
+        )
+    }
+
+    @Test fun theSheetHasANamedCloseButton() {
+        val root = open()
+        val close = root.findViewWithTag<View>("ruling_close")
+        assertNotNull("the sheet has no close button", close)
+        assertTrue("the close button has no words", words(close!!).isNotBlank())
+        assertTrue("the close button does not close anything", close.hasOnClickListeners())
+    }
+
     @Test fun nothingPressableInTheSheetIsSilent() {
         val root = open()
-        val silent = everyView(root).filter { it.hasOnClickListeners() && it.isShown && words(it).isBlank() }
+        val silent = everyView(root).filter {
+            it.hasOnClickListeners() && it.isShown && !hiddenFromTalkBack(it) && words(it).isBlank()
+        }
         assertTrue(
             "عناصر بتتضغط ومابتنطقش في ورقة الحكم / pressable views with no words: " +
                 silent.joinToString(" | ") { it.javaClass.simpleName + "@" + it.tag },

@@ -34,6 +34,21 @@ object CassationSheet {
         val scroll = ScrollView(ctx)
         scroll.isFillViewport = true
 
+        // زرار قفل مسمّى فوق الورقة، زي ورقة السوابق الدستورية: المستخدم مش محتاج يعرف إن الضغط
+        // برّه بيقفلها، وقارئ الشاشة بيلاقي زرار اسمه «إغلاق».
+        // A named close button at the top of the sheet, as the constitutional-case sheet has: the
+        // person need not know that tapping outside closes it, and the screen reader finds a button
+        // called "close".
+        val close = android.widget.ImageButton(ctx).apply {
+            setImageResource(R.drawable.ic_close)
+            imageTintList = android.content.res.ColorStateList.valueOf(Tiles.color(ctx, R.attr.maatAccent2))
+            background = androidx.core.content.ContextCompat.getDrawable(ctx, R.drawable.bg_person_circle)
+            contentDescription = ctx.getString(R.string.sheet_close_desc)
+            tag = "ruling_close"
+            setOnClickListener { dialog.dismiss() }
+        }
+        root.addView(close, Tiles.lp(ctx, 4))
+
         val number = ctx.getString(
             R.string.ruling_sheet_number,
             ruling.appealNumber.toArabicDigits(),
