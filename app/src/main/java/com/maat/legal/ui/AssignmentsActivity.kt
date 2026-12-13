@@ -277,7 +277,12 @@ class AssignmentsActivity : BaseActivity() {
             } else {
                 a.articles.forEachIndexed { i, key ->
                     val art = articles[key]
-                    val label = if (art != null) "${art.lawTitle} - ${art.displayNumber}" else getString(R.string.assign_article_missing)
+                    val label = if (art != null) {
+                        com.maat.legal.model.LawBadge.prefix(art.lawInForce, art.lawWarning.isNotBlank()) +
+                            "${art.lawTitle} - ${art.displayNumber}"
+                    } else {
+                        getString(R.string.assign_article_missing)
+                    }
                     val open = AssignAction(label, getString(R.string.assign_open_article_desc, label)) { art?.let { ArticleActions.showArticle(this, it) } }
                     renderedActions["assign_art_${a.id}_$i"] = open
                     actions += open

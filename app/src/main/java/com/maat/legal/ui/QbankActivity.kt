@@ -39,6 +39,10 @@ class QbankActivity : BaseActivity() {
      */
     private var notInForce: Set<String> = emptySet()
 
+    /** معرّفات القوانين اللي عليها تنبيه (حالة أو نص مش مقابَل)، عشان اللافتة تطلع على الصف. */
+    /** Ids of the laws carrying a warning, so their rows carry the badge. */
+    private var warned: Set<String> = emptySet()
+
     /** الصفوف اللي الشاشة بترسمها الآن. / The rows the screen is drawing now. */
     internal var rows: List<QbankRow> = emptyList()
         private set
@@ -85,7 +89,8 @@ class QbankActivity : BaseActivity() {
             com.maat.legal.util.AppExecutors.main {
                 entries = loadedEntries
                 titles = loadedLaws.associate { it.lawId to it.lawTitle }
-                notInForce = loadedLaws.filter { it.statusWarn }.map { it.lawId }.toSet()
+                notInForce = loadedLaws.filter { !it.inForce }.map { it.lawId }.toSet()
+                warned = loadedLaws.filter { it.statusWarn }.map { it.lawId }.toSet()
                 render(uiState.query)
                 loaded = true
             }
@@ -130,7 +135,8 @@ class QbankActivity : BaseActivity() {
                     number = e.number,
                     lawTitle = titles[e.lawId].orEmpty().ifBlank { e.lawId },
                     explanation = e.explanation,
-                    lawWarn = e.lawId in notInForce
+                    lawInForce = e.lawId !in notInForce,
+                    lawWarn = e.lawId in warned
                 )
             }
         ).take(MAX_ROWS)

@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 import com.maat.legal.R
+import com.maat.legal.model.LawBadge
 
 /** سؤال من الفهرس: صيغته، والمادة اللي بيشير لها، وعنوان قانونها، وشرحه المبسط. */
 data class QbankRow(
@@ -50,10 +51,14 @@ data class QbankRow(
     /** الشرح المبسط؛ فاضي يعني مفيش سطر شرح في الكارت. / The short explanation; empty means no line. */
     val explanation: String = "",
     /**
-     * القانون اللي السؤال عليه لسه ما بدأش سريانه: سطر القانون بيبتدي ببادئة التحذير، والصف بيطلع
-     * بعد أسئلة القوانين النافذة.
-     * The question's law has not started yet: the law line carries the warning prefix, and the row
-     * comes after the questions on laws in force.
+     * القانون اللي السؤال عليه ساري؟ الصف اللي على قانون لسه ما بدأش بيطلع بعد أسئلة النافذ.
+     * Whether the question's law is in force; rows on a law that has not started come after them.
+     */
+    val lawInForce: Boolean = true,
+    /**
+     * فيه حاجة تتعلّم على القانون (حالة، أو نص مش مقابَل)؟ اللافتة نفسها بتيجي من [LawBadge].
+     * Whether the law carries something worth marking (a state, or an unchecked text). The badge
+     * itself comes from [LawBadge].
      */
     val lawWarn: Boolean = false,
     /**
@@ -64,24 +69,15 @@ data class QbankRow(
     val searchInstead: Boolean = false
 )
 
-/**
- * بادئة سطر القانون اللي لسه ما بدأش سريانه، بنفس النص اللي شاشة البحث بتكتبه قبل اسم القانون
- * (`SearchFragment`، قايمة القوانين).
- *
- * The prefix for a law that has not started yet, the same text the search screen writes before the
- * law's name (`SearchFragment`, the law list).
- */
-internal const val LAW_NOT_IN_FORCE_PREFIX = "[لم يبدأ سريانه] "
-
-/** سطر القانون في الكارت: بادئة التحذير لو القانون لسه ما بدأش سريانه، وبعده الاسم ورقم المادة. */
-/** The card's law line: the warning prefix when the law has not started yet, then name and number. */
+/** سطر القانون في الكارت: لافتة الحالة لو فيه لافتة، وبعدها الاسم ورقم المادة. */
+/** The card's law line: the state badge when there is one, then the name and the number. */
 internal fun lawLine(row: QbankRow): String =
-    (if (row.lawWarn) LAW_NOT_IN_FORCE_PREFIX else "") + row.lawTitle + " · " + row.number
+    LawBadge.prefix(row.lawInForce, row.lawWarn) + row.lawTitle + " · " + row.number
 
-/** سطر القانون زي ما بيتقري بصوت: بادئة التحذير لو لازمة، وبعده الاسم ورقم المادة من غير فاصل. */
-/** The law line as it is read aloud: the warning prefix when needed, then the name and the number. */
+/** سطر القانون زي ما بيتقري بصوت: اللافتة لو لازمة، وبعدها الاسم ورقم المادة من غير فاصل. */
+/** The law line as it is read aloud: the badge when needed, then the name and the number. */
 internal fun lawLineSpoken(row: QbankRow): String =
-    (if (row.lawWarn) LAW_NOT_IN_FORCE_PREFIX else "") + row.lawTitle + " " + row.number
+    LawBadge.prefix(row.lawInForce, row.lawWarn) + row.lawTitle + " " + row.number
 
 /**
  * ترتيب النتايج: أسئلة القوانين النافذة الأول، واللي لسه ما بدأش سريانه بعدها، وترتيب الصلة زي ما
@@ -91,7 +87,7 @@ internal fun lawLineSpoken(row: QbankRow): String =
  * relevance order kept as it is inside each group (the sort is stable).
  */
 internal fun inForceFirst(rows: List<QbankRow>): List<QbankRow> =
-    rows.sortedBy { if (it.lawWarn) 1 else 0 }
+    rows.sortedBy { if (it.lawInForce) 0 else 1 }
 
 /**
  * كل اللي شاشة بنك الأسئلة بتعرضه: سطر البحث، والنتايج، وعددها.

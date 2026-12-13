@@ -17,6 +17,7 @@ import com.maat.legal.model.LawDocument
 import com.maat.legal.util.AccessibilityHelper
 import com.maat.legal.util.ArabicTextNormalizer
 import com.maat.legal.util.toArabicDigits
+import com.maat.legal.model.LawBadge
 
 /**
  * Encyclopedia: browse section -> law -> article, or type in the box to search
@@ -221,7 +222,11 @@ class SearchFragment : BaseFragment(), Resettable {
         val rows = ArrayList<Row>()
         laws.forEach { l ->
             val name = if (l.instrument.isNotBlank()) "${l.lawTitle}، ${l.instrument}" else l.lawTitle
-            val head = if (l.statusWarn) "[لم يبدأ سريانه] $name" else name
+            // اللافتة من حالة القانون نفسه: «لم يبدأ سريانه» للقانون اللي لسه ما بدأش، و«نص غير
+            // مقابَل» للساري اللي نصه ما اتقابلش. الاتنين مش حاجة واحدة.
+            // The badge comes from the law's own state: "not yet in force" for a law that has not
+            // started, "text not compared" for an in-force law whose text was never checked.
+            val head = LawBadge.prefix(l.inForce, l.statusWarn) + name
             // The list carries only the count; the law's verification line (what was actually
             // compared, and the advice to check the gazette) appears once, on the law screen, so no
             // flat "not reviewed" claim can contradict a law whose text really was compared.
@@ -251,7 +256,8 @@ class SearchFragment : BaseFragment(), Resettable {
 
     private fun articleRow(a: LawArticle, withLaw: Boolean): Row {
         val preview = a.text.take(140) + if (a.text.length > 140) "…" else ""
-        val title = (if (withLaw) "${a.lawTitle} - ${a.displayNumber}" else a.displayNumber) +
+        val title = LawBadge.prefix(a.lawInForce, a.lawWarning.isNotBlank()) +
+            (if (withLaw) "${a.lawTitle} - ${a.displayNumber}" else a.displayNumber) +
             (if (a.marker.isNotBlank()) " [${a.marker}]" else "")
         val shown = if (a.text.isBlank()) a.bodyText.take(140) else preview
         return Row(text = "$title\n$shown", onClick = { ArticleActions.showArticle(requireContext(), a) })

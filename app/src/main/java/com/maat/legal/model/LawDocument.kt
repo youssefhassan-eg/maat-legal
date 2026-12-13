@@ -22,6 +22,13 @@ data class LawDocument(
     val lastVerifiedAt: String = "",
     val statusLine: String = "",
     val statusWarn: Boolean = false,
+    /**
+     * القانون ساري فعلًا؟ الحقل ده هو اللي بيحدد لافتة «لم يبدأ سريانه»، مش [statusWarn]، لأن
+     * [statusWarn] بيتشال كمان لما يكون النص نفسه مش مقابَل والقانون ساري.
+     * Is the law actually in force? This field, not [statusWarn], decides the "not yet in force"
+     * badge: [statusWarn] is also set when the law is in force but its text was never compared.
+     */
+    val inForce: Boolean = true,
     /** Provenance lines separated by newlines. */
     val notices: String = "",
     val verification: String = ""

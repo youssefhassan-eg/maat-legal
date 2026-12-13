@@ -40,7 +40,7 @@ class MainThreadDbTest {
     @Test
     fun theGuardCatchesAMainThreadRead() {
         try {
-            com.maat.legal.data.Db.content(ctx).getLaws()
+            com.maat.legal.data.Db.content(ctx).hasAnyLaw()
             fail("a main-thread read was not caught")
         } catch (e: IllegalStateException) {
             assertTrue("the guard said why", e.message.orEmpty().contains("الخيط الرئيسي"))

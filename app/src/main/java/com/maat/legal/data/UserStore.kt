@@ -57,7 +57,7 @@ class UserStore(base: Context) {
         // Joined on (law_id, article_number), not on the article id, so favorites
         // survive a content re-seed that renumbers every article row.
         val sql = "SELECT a.id, a.law_id, l.law_title, a.article_number, a.chapter, a.text, a.sort_order, " +
-            "a.marker, a.note, a.amendment_text, l.status_line, l.status_warn, l.source_official, l.verification, l.last_verified_at, a.amend_history, l.source_url " +
+            "a.marker, a.note, a.amendment_text, l.status_line, l.status_warn, l.source_official, l.verification, l.last_verified_at, a.amend_history, l.source_url, l.in_force " +
             "FROM favorites f " +
             "JOIN articles a ON a.law_id = f.law_id AND a.article_number = f.article_number " +
             "JOIN laws l ON l.law_id = a.law_id " +
@@ -97,7 +97,7 @@ class UserStore(base: Context) {
     fun getNotedArticles(): List<LawArticle> {
         ensureNotes()
         val sql = "SELECT a.id, a.law_id, l.law_title, a.article_number, a.chapter, a.text, a.sort_order, " +
-            "a.marker, a.note, a.amendment_text, l.status_line, l.status_warn, l.source_official, l.verification, l.last_verified_at, a.amend_history, l.source_url " +
+            "a.marker, a.note, a.amendment_text, l.status_line, l.status_warn, l.source_official, l.verification, l.last_verified_at, a.amend_history, l.source_url, l.in_force " +
             "FROM article_notes n " +
             "JOIN articles a ON a.law_id = n.law_id AND a.article_number = n.article_number " +
             "JOIN laws l ON l.law_id = a.law_id ORDER BY n.updated_at DESC"

@@ -20,27 +20,15 @@ class ContentStore(base: Context) {
     // stale handle behind.
     private val db: MaatDatabase get() = MaatDatabase.getInstance(context)
 
-    fun getLaws(): List<LawDocument> {
-        val out = ArrayList<LawDocument>()
-        db.readableDatabase.rawQuery(
-            "SELECT law_id, law_title, hierarchy_level, hierarchy_label, last_updated " +
-                "FROM laws ORDER BY hierarchy_level ASC, law_title ASC",
-            null
-        ).use { c ->
-            while (c.moveToNext()) {
-                out.add(
-                    LawDocument(
-                        lawId = c.getString(0),
-                        lawTitle = c.getString(1),
-                        hierarchyLevel = c.getInt(2),
-                        hierarchyLabel = c.getString(3),
-                        lastUpdated = c.getString(4)
-                    )
-                )
-            }
-        }
-        return out
-    }
+    /**
+     * فيه أي قانون متزرع أصلًا؟ النداء الوحيد اللي محتاج يعرف ده هو فحص الزرع، ومحتاجش أي بيانات
+     * تانية من صف القانون، فمش بيرجّع كائن قانون ناقص الحقول.
+     *
+     * Is any law seeded at all? The only caller is the seed check, which needs no other field of the
+     * law row, so it never gets a law object with half its fields defaulted.
+     */
+    fun hasAnyLaw(): Boolean =
+        db.readableDatabase.rawQuery("SELECT 1 FROM laws LIMIT 1", null).use { c -> c.moveToFirst() }
 
     /** Sections come from the law files, ordered by section_order then title. */
     fun getSections(): List<LawSection> {
@@ -60,7 +48,8 @@ class ContentStore(base: Context) {
             "SELECT l.law_id, l.law_title, l.hierarchy_level, l.hierarchy_label, l.last_updated, " +
                 "l.instrument, l.section, l.section_order, l.total_articles, " +
                 "(SELECT COUNT(*) FROM articles a WHERE a.law_id = l.law_id), l.source_note, " +
-                "l.source_url, l.source_official, l.last_verified_at, l.status_line, l.status_warn, l.notices, l.verification " +
+                "l.source_url, l.source_official, l.last_verified_at, l.status_line, l.status_warn, l.notices, l.verification, " +
+                "l.in_force " +
                 "FROM laws l WHERE COALESCE(NULLIF(l.section, ''), ?) = ? " +
                 "ORDER BY l.hierarchy_level ASC, l.law_title ASC",
             arrayOf(UNCLASSIFIED_SECTION, section)
@@ -77,7 +66,7 @@ class ContentStore(base: Context) {
                         sourceUrl = c.getString(11), sourceOfficial = c.getInt(12),
                         lastVerifiedAt = c.getString(13), statusLine = c.getString(14),
                         statusWarn = c.getInt(15) == 1, notices = c.getString(16),
-                        verification = c.getString(17)
+                        verification = c.getString(17), inForce = c.getInt(18) == 1
                     )
                 )
             }
@@ -108,7 +97,7 @@ class ContentStore(base: Context) {
                         sourceUrl = c.getString(11), sourceOfficial = c.getInt(12),
                         lastVerifiedAt = c.getString(13), statusLine = c.getString(14),
                         statusWarn = c.getInt(15) == 1, notices = c.getString(16),
-                        verification = c.getString(17)
+                        verification = c.getString(17), inForce = c.getInt(18) == 1
                     )
                 )
             }
@@ -145,7 +134,7 @@ class ContentStore(base: Context) {
     /** One article by its law and number, or null when the content no longer has it. */
     fun getArticleByNumber(lawId: String, articleNumber: String): LawArticle? {
         val sql = "SELECT a.id, a.law_id, l.law_title, a.article_number, a.chapter, a.text, a.sort_order, " +
-            "a.marker, a.note, a.amendment_text, l.status_line, l.status_warn, l.source_official, l.verification, l.last_verified_at, a.amend_history, l.source_url " +
+            "a.marker, a.note, a.amendment_text, l.status_line, l.status_warn, l.source_official, l.verification, l.last_verified_at, a.amend_history, l.source_url, l.in_force " +
             "FROM articles a JOIN laws l ON l.law_id = a.law_id WHERE a.law_id = ? AND a.article_number = ? LIMIT 1"
         return ArticleRows.map(db.readableDatabase.rawQuery(sql, arrayOf(lawId, articleNumber))).firstOrNull()
     }
@@ -261,6 +250,6 @@ class ContentStore(base: Context) {
         const val UNCLASSIFIED_SECTION = "غير مصنّف"
 
         /** بترتفع مع الملفات المرفقة عشان الزرع يحصل مرة واحدة. / Bump with the bundled assets to re-seed once. */
-        const val CONTENT_VERSION = 11
+        const val CONTENT_VERSION = 12
     }
 }

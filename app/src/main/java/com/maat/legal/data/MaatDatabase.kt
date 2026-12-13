@@ -83,6 +83,7 @@ class MaatDatabase private constructor(context: Context) :
                 "last_verified_at TEXT NOT NULL DEFAULT '', " +
                 "status_line TEXT NOT NULL DEFAULT '', " +
                 "status_warn INTEGER NOT NULL DEFAULT 0, " +
+                "in_force INTEGER NOT NULL DEFAULT 1, " +
                 "notices TEXT NOT NULL DEFAULT '', " +
                 "verification TEXT NOT NULL DEFAULT '')"
         )
@@ -188,7 +189,7 @@ class MaatDatabase private constructor(context: Context) :
         const val DB_NAME = "maat_legal.db"
 
         /** 2: saved_memos.sender_capacity added. 7: cassation_rulings added. */
-        const val DB_VERSION = 7
+        const val DB_VERSION = 8
 
         @Volatile
         private var instance: MaatDatabase? = null
