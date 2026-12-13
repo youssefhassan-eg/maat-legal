@@ -149,16 +149,20 @@ class HomeSearchTest {
             // العالمة اتشالت من الرئيسية وبقت في الشاشة الافتتاحية وفي «حول التطبيق» بس.
             // The logo left the home page; it lives on the splash screen and in "About" only.
             rule.onNodeWithContentDescription("شعار ماعت").assertDoesNotExist()
-            rule.onNodeWithTag("home_suggestion_1").assertExists()
+            // اقتراحات البحث اتشالت من الشاشة بقرار الدكتور (١٣ ديسمبر).
+            // The search suggestions are gone from the screen by the doctor's decision (13 December).
+            rule.onNodeWithTag("home_suggestion_1").assertDoesNotExist()
+            rule.onNodeWithTag("home_suggestion_2").assertDoesNotExist()
+            rule.onNodeWithTag("home_suggestion_3").assertDoesNotExist()
             // الكرتان اتشالوا من الرئيسية نهائيًا، ومن غير بديل.
             // The two cards are gone from the home page for good, with no replacement.
             rule.onNodeWithTag("home_card_guided").assertDoesNotExist()
             rule.onNodeWithTag("home_card_smart").assertDoesNotExist()
-            // وكتلة التحية والجمل الثلاث في منتصف الشاشة، مش ملزوقة فوق.
-            // And the greeting block with the three lines sits in the middle of the screen, not stuck
-            // at the top. The band allows for the top bar and the search block not being equal heights.
+            // وكتلة التحية والسؤال في منتصف الشاشة، مش ملزوقة فوق.
+            // And the greeting block with the question sits in the middle of the screen, not stuck at
+            // the top. The band allows for the top bar and the search block not being equal heights.
             val greetingBox = rule.onNodeWithText("مرحبا مريم").fetchSemanticsNode().boundsInRoot
-            val lastLine = rule.onNodeWithTag("home_suggestion_3").fetchSemanticsNode().boundsInRoot
+            val lastLine = rule.onNodeWithText("كيف أساعدك؟").fetchSemanticsNode().boundsInRoot
             val centre = (greetingBox.top + lastLine.bottom) / 2f
             val screenHeight = rule.activity.window.decorView.height.toFloat()
             assertTrue(
@@ -186,12 +190,24 @@ class HomeSearchTest {
         }
     }
 
-    @Test fun aSuggestionFillsTheBoxAndSearchesIt() {
+    /**
+     * ٨) اقتراحات البحث اتشالت بالكامل: مفيش سطر اقتراح على الرئيسية، ومفيش نص من نصوصها ظاهر،
+     * والخانة لسه شغالة زي ما هي.
+     *
+     * 8) The search suggestions are gone completely: no suggestion line on the home page, none of
+     * their texts showing, and the box still works as it did.
+     */
+    @Test fun theSearchSuggestionsAreGoneFromTheSearchScreen() {
         withHome { rule ->
-            rule.onNodeWithTag("home_suggestion_1").performClick()
-            // الاقتراح بقى هو نص الخانة نفسها، مش مجرد سطر تاني على الشاشة.
-            // The suggestion became the box's own text, not just another line on the screen.
-            rule.onNodeWithTag("home_search_field").assert(hasText("مدة الطعن في الحكم"))
+            rule.onNodeWithTag("home_suggestion_1").assertDoesNotExist()
+            rule.onNodeWithTag("home_suggestion_2").assertDoesNotExist()
+            rule.onNodeWithTag("home_suggestion_3").assertDoesNotExist()
+            rule.onNodeWithText("مدة الطعن في الحكم").assertDoesNotExist()
+            rule.onNodeWithText("شروط صحة عقد الإيجار").assertDoesNotExist()
+            rule.onNodeWithText("إجراءات رفع الدعوى").assertDoesNotExist()
+            rule.onNodeWithTag("home_search_field").assertExists()
+            rule.onNodeWithTag("home_search_field").performTextInput("الطلاق")
+            rule.onNodeWithTag("home_search_field").assert(hasText("الطلاق"))
         }
     }
 

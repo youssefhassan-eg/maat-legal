@@ -37,7 +37,11 @@ class LecturePlayerActivity : BaseActivity() {
     private val ticker = object : Runnable {
         override fun run() {
             updatePosition()
-            if (player?.isPlaying == true) main.postDelayed(this, 1000)
+            // الموجة بتتحرك كل ٢٠٠ مللي بدل ثانية كاملة: سميرة شافتها بطيئة وطلبت تتحرك أسرع
+            // وتلقط الصوت بسرعة (الجولة التالتة، البند ٦).
+            // The wave moves every 200 ms instead of a whole second: Samira saw it as slow and asked
+            // for it to move faster and pick the sound up quickly (round three, item 6).
+            if (player?.isPlaying == true) main.postDelayed(this, WAVE_TICK_MS)
         }
     }
 
@@ -142,21 +146,20 @@ class LecturePlayerActivity : BaseActivity() {
 
     private var durationSeconds: Int = 0
     /** شريط التقدم والجزء الممتد منه. / The progress track and its filled part. */
-    private lateinit var wave: WaveView
+    internal lateinit var wave: WaveView
 
     /**
      * الموجة: أعمدة حقيقية بدل خط بيتعبى. ٤٤ عمودًا بعرض ٣ بكسل، وارتفاع كل عمود من نمط ثابت
      * غير متساوي (قمم حادة ومتغيرة تعكس كلامًا سريعًا، مش تمويج ناعم متساوي)، والمسموع بلون
      * B08A2E والباقي EFE6CB في الفاتح، والحاوية ٤٠ بكسل.
      */
-    private class WaveView(ctx: android.content.Context) : View(ctx) {
+    internal class WaveView(ctx: android.content.Context) : View(ctx) {
         var progress = 0f
             set(v) { field = v; invalidate() }
         private val bars = 44
         private val barWidth = Tiles.dp(ctx, 3).toFloat()
         private val shortBar = Tiles.dp(ctx, 9).toFloat()
-        private val tallBar = Tiles.dp(ctx, 34).toFloat()
-        private val gold = Tiles.color(ctx, R.attr.maatAccent2)
+        private val tallBar = Tiles.dp(ctx, 34).toFloat()        private val gold = Tiles.color(ctx, R.attr.maatAccent2)
         // الوضع الكحلي مالوش لون في الملف للموجة، فالباقي بيبقى ذهبي شفاف خفيف.
         // The navy mode has no wave colour in the file, so the rest is a faint gold there.
         private val dark = android.graphics.Color.luminance(Tiles.color(ctx, R.attr.maatBg)) < 0.5f
@@ -173,22 +176,31 @@ class LecturePlayerActivity : BaseActivity() {
         override fun onDraw(c: android.graphics.Canvas) {
             val gap = ((width - bars * barWidth) / (bars - 1)).coerceAtLeast(1f)
             val mid = height / 2f
-            // المسموع بيمشي من اليمين للشمال في العربي، فالتقدم بيبدأ من أول عمود على اليمين
-            // (سميرة، ١١ ديسمبر، البند ١٠). في واجهة إنجليزية بيفضل من الشمال زي الأول.
-            // The listened part runs right to left in Arabic, so progress starts at the rightmost
-            // column (Samira, 11 December, item 10). An English interface keeps it left to right.
-            val rtl = layoutDirection == View.LAYOUT_DIRECTION_RTL
+            // الصوت بيمشي من الشمال لليمين زي أي مشغل، مهما كانت لغة الواجهة (سميرة، الجولة
+            // التالتة، البند ٦). قبل كده كان بيمشي من اليمين للشمال في العربي.
+            // The sound runs left to right like any player, whatever the interface language (Samira,
+            // round three, item 6). It used to run right to left in Arabic.
             for (i in 0 until bars) {
                 // قمم حادة: أعمدة مستقيمة من غير زوايا مدورة، وارتفاعها متغير من عمود للتاني.
                 // Sharp peaks: straight columns with no rounded corners, their heights changing from
                 // one column to the next.
                 val t = peaks[i % peaks.size]
                 val h = shortBar + (tallBar - shortBar) * t
-                val left = if (rtl) width - (i + 1) * barWidth - i * gap else i * (barWidth + gap)
+                val left = barLeft(i, width, gap)
                 val paint = if ((i + 0.5f) / bars <= progress) on else off
                 c.drawRect(left, mid - h / 2f, left + barWidth, mid + h / 2f, paint)
             }
         }
+
+        /**
+         * أول عمود على الشمال وآخر عمود على اليمين: الترتيب ثابت مهما كان اتجاه الواجهة.
+         * The first column sits on the left and the last on the right, whatever the interface direction.
+         */
+        internal fun barLeft(index: Int, widthPx: Int = width, gapPx: Float = barGap(widthPx)): Float =
+            index * (barWidth + gapPx)
+
+        internal fun barGap(widthPx: Int): Float =
+            ((widthPx - bars * barWidth) / (bars - 1)).coerceAtLeast(1f)
     }
 
     /**
@@ -401,6 +413,8 @@ class LecturePlayerActivity : BaseActivity() {
     }
 
     companion object {
+        /** كل قد إيه الموجة بتتحرك. / How often the wave moves. */
+        internal const val WAVE_TICK_MS = 200L
         const val EXTRA_FILE = "lecture_file"
         const val EXTRA_TITLE = "lecture_title"
         const val EXTRA_DURATION = "lecture_duration"

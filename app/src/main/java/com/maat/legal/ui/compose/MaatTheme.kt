@@ -102,22 +102,38 @@ fun maatColors(context: Context): MaatColors {
 }
 
 /**
- * تدرّج الصفحة نفسه، بنفس درجات ملف التصميم، بيتُرسم في Compose مباشرة بدل ما يعتمد على
- * drawable ممكن ما يرسمش. كحلي فوق والذهب بيطلع من تحت، وفي الفاتح أبيض فوق والذهبي الفاتح تحت.
+ * نقطة توقف الذهبي: نسبة ارتفاع الشاشة اللي عندها يبدأ الذهبي، وهي واحدة في النسختين بالظبط.
+ * الذهبي بيصعد من الحد السفلي ويقف عند النقطة دي، فمايوصلش لنص الشاشة (سميرة، الجولة التالتة، البند ١).
+ *
+ * The gold's stop point: the share of the screen height where the gold begins, exactly the same in
+ * both versions. The gold rises from the bottom edge and stops at this point, so it never reaches
+ * the middle of the screen (Samira, round three, item 1).
  */
+const val PAGE_GOLD_TOP = 0.62f
+
+/**
+ * درجات تدرّج الصفحة. النسب واحدة في النسختين، فالتدرّج بيقف عند نفس النقطة في الكحلي والأبيض
+ * والذهبي؛ اللي بيتغيّر الألوان بس.
+ *
+ * The page gradient's stops. The fractions are the same in both versions, so the gradient stops at
+ * the same point in navy and in gold-and-white; only the colours change.
+ */
+fun maatPageStops(isDark: Boolean): List<Pair<Float, Int>> = if (isDark) listOf(
+    // تدرّج ملف سميرة للكحلي: 132A4C فوق، وبعده 16304F و1A3757، والذهب بيصعد من الحد السفلي
+    // ويقف عند PAGE_GOLD_TOP زي الفاتح بالظبط (سميرة، الجولة التالتة، البند ١).
+    // Samira's navy gradient: 132A4C at the top, then 16304F and 1A3757, with the gold rising from
+    // the bottom edge and stopping at PAGE_GOLD_TOP exactly like the light version.
+    0f to 0xFF132A4C.toInt(), 0.42f to 0xFF16304F.toInt(), PAGE_GOLD_TOP to 0xFF1A3757.toInt(),
+    0.78f to 0xFF243450.toInt(), 0.90f to 0xFF34354A.toInt(), 1f to 0xFF4A3A2A.toInt()
+) else listOf(
+    0f to 0xFFFFFFFF.toInt(), 0.42f to 0xFFFFFFFF.toInt(), PAGE_GOLD_TOP to 0xFFFCF8ED.toInt(),
+    0.78f to 0xFFF7EDCF.toInt(), 0.90f to 0xFFF0DEAB.toInt(), 1f to 0xFFE7C987.toInt()
+)
+
+/** تدرّج الصفحة كفرشاة Compose. / The page gradient as a Compose brush. */
 fun maatPageBrush(isDark: Boolean): androidx.compose.ui.graphics.Brush {
-    val stops = if (isDark) listOf(
-        // تدرّج ملف سميرة للكحلي: 132A4C فوق، وبعده 16304F و1A3757، والذهب بيصعد من الحد السفلي
-        // بنفس فكرة النسخة الفاتحة (سميرة، الجولة التانية، البند ١٥)، وفي PageBackdrop توهج ذهبي فوقه.
-        // Samira's navy gradient with the gold rising from the bottom edge, the way the light version
-        // has it (Samira, round two, item 15); PageBackdrop adds the gold glow on top.
-        0f to Color(0xFF132A4C), 0.40f to Color(0xFF16304F), 0.62f to Color(0xFF1A3757),
-        0.80f to Color(0xFF243450), 0.90f to Color(0xFF34354A), 1f to Color(0xFF4A3A2A)
-    ) else listOf(
-        0f to Color(0xFFFFFFFF), 0.42f to Color(0xFFFFFFFF), 0.62f to Color(0xFFFCF8ED),
-        0.78f to Color(0xFFF7EDCF), 0.90f to Color(0xFFF0DEAB), 1f to Color(0xFFE7C987)
-    )
-    return androidx.compose.ui.graphics.Brush.verticalGradient(colorStops =stops.toTypedArray())
+    val stops = maatPageStops(isDark).map { it.first to Color(it.second) }
+    return androidx.compose.ui.graphics.Brush.verticalGradient(colorStops = stops.toTypedArray())
 }
 
 /**

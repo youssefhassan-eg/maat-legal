@@ -14,6 +14,7 @@ object ThemeManager {
     private const val KEY_MODE = "mode"
     private const val KEY_STEP = "font_step"
     private const val KEY_SCALE = "font_scale"
+    private const val KEY_SCALE_AT = "font_scale_at"
     private const val KEY_FONT_FAMILY = "font_family"
     private const val KEY_FONT_WEIGHT = "font_weight"
 
@@ -129,10 +130,23 @@ object ThemeManager {
         return value.coerceIn(MIN_SCALE, MAX_SCALE)
     }
 
-    /** المقياس بيتحفظ، ودرجته الأقرب بتتحفظ معاه للتسميات والقوايم. */
+    /**
+     * وقت آخر تغيير لحجم الخط على الجهاز ده. بيتحفظ مع المقياس، وبيتحاكم مع وقت آخر تغيير على
+     * الجهاز التاني، فالأحدث هو اللي بيتطبق (سميرة، الجولة التالتة، البند ٧).
+     * The time of the last text-size change on this device. It is stored with the scale and compared
+     * with the other device's last change, so the newer one is what applies (Samira, round three,
+     * item 7).
+     */
+    fun fontScaleChangedAt(c: Context): Long = prefs(c).getLong(KEY_SCALE_AT, 0L)
+
+    /** المقياس بيتحفظ، ودرجته الأقرب بتتحفظ معاه للتسميات والقوايم، ووقت التغيير بيتسجل. */
     fun setFontScaleValue(c: Context, scale: Float) {
         val v = scale.coerceIn(MIN_SCALE, MAX_SCALE)
-        prefs(c).edit().putFloat(KEY_SCALE, v).putInt(KEY_STEP, nearestStep(v)).apply()
+        prefs(c).edit()
+            .putFloat(KEY_SCALE, v)
+            .putInt(KEY_STEP, nearestStep(v))
+            .putLong(KEY_SCALE_AT, System.currentTimeMillis())
+            .apply()
     }
 
     /** الدرجة كفهرس، والأقرب للمقياس المحفوظ. / The step as an index: the one nearest the saved scale. */

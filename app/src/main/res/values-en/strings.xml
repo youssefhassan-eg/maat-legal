@@ -994,10 +994,6 @@
     <string name="theme_maat_desc">Navy and gold in dark mode, and gold and white in light</string>
     <string name="home_greeting">Hello %1$s</string>
     <string name="home_logo_desc">The Maat logo</string>
-    <string name="home_suggestions_heading">Search suggestions</string>
-    <string name="home_suggestion_1">The time limit for appealing a judgment</string>
-    <string name="home_suggestion_2">The conditions for a valid lease</string>
-    <string name="home_suggestion_3">The steps for filing a case</string>
     <string name="home_card_guided">Guided learning</string>
     <string name="home_card_guided_desc">Lessons in order from the first principle to the last lesson</string>
     <string name="home_card_smart">Saved</string>

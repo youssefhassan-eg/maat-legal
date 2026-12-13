@@ -61,7 +61,55 @@ object AnswerText {
             }
             lines.add(cleaned)
         }
-        return lines.joinToString("\n").trim()
+        return stripClarificationAsk(stripSelfIntro(lines.joinToString("\n").trim()))
+    }
+
+    /**
+     * جملة تعريف المساعد بنفسه في أول الرد. سميرة طلبت رد مباشر من غير «أنا مساعد قانوني...»
+     * (الجولة التالتة، البند ٥)، والتعليمة بتطلب نفس الحاجة؛ التنضيف ده بيمسك الحالة لو الموديل
+     * كتبها برضه، فالرد مايوصلش للطالب بتعريف عن المساعد.
+     *
+     * The assistant introducing itself at the start of a reply. Samira asked for a direct answer with
+     * no "I am a legal assistant..." (round three, item 5), and the instruction asks for the same;
+     * this catches the case where the model writes it anyway, so no self-introduction reaches the student.
+     */
+    private val SELF_INTRO = Regex(
+        "^\\s*(?:أنا|انا|بصفتي|بصفتى|كوني|كمساعد)\\s[^.!؟\\n]{0,160}?(?:مساعد|مساعدك)[^.!؟\\n]{0,160}[.!؟]?",
+        RegexOption.IGNORE_CASE
+    )
+
+    /**
+     * طلب إعادة صياغة السؤال في آخر الرد. لما السؤال مفهوم مفيش طلب زي ده (البندين ٥ و٩)، ولو
+     * الموديل كتبه بيتشال، والرد بيفضل هو الإجابة.
+     *
+     * A request to rephrase the question at the end of a reply. When the question is clear there is no
+     * such ask (items 5 and 9); if the model writes one it is dropped and the answer stays.
+     */
+    private val CLARIFY_ASK = Regex(
+        "^(?:هل\\s+)?(?:يمكنك|ممكن|تقدر|ينفع|ممكن توضح|هل ممكن|أعد|اعد|أعيد|تعيد)\\b[^\\n]{0,120}" +
+            "(?:توضيح|توضح|إعادة صياغة|اعادة صياغة|تعيد صياغة|تحدد سؤالك|سؤالك|تكتب سؤالك)[^\\n]{0,80}[.!؟]?\\s*$",
+        RegexOption.IGNORE_CASE
+    )
+
+    /** بيشيل تعريف المساعد من أول الرد لو موجود. / Drops the assistant's self-introduction from the top. */
+    fun stripSelfIntro(text: String): String {
+        val m = SELF_INTRO.find(text) ?: return text
+        if (m.range.first != 0) return text
+        val rest = text.substring(m.range.last + 1).trimStart(' ', '\n', '،', ',')
+        // الرد اللي ما بقاش فيه كلام مايتشالش كله: لو مفيش غير التعريف بنرجّع النص زي ما هو.
+        // A reply with nothing left is not emptied: when the introduction is all there is, it stays.
+        return if (rest.isBlank()) text else rest
+    }
+
+    /** بيشيل طلب إعادة الصياغة من آخر الرد لو موجود. / Drops a rephrase request from the end. */
+    fun stripClarificationAsk(text: String): String {
+        val parts = text.split("\n")
+        val last = parts.lastOrNull()?.trim().orEmpty()
+        if (last.isEmpty() || !CLARIFY_ASK.containsMatchIn(last)) return text
+        val kept = parts.dropLast(1).joinToString("\n").trim()
+        // لو ده كان الرد كله، مفيش إجابة تتساب، فالنص بيرجع زي ما هو.
+        // If that was the whole reply there is no answer to keep, so the text comes back as it is.
+        return if (kept.isBlank()) text else kept
     }
 
     /** سطر واحد من غير رموزه. السطر اللي ملوش كلام بعد التنضيف بيرجع فاضي. */
