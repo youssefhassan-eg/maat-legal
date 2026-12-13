@@ -28,12 +28,15 @@ class DeviceTokensTest {
     }
 
     @Test
-    fun theFieldsAreTheThreeTheWorkerReads() {
+    fun theFieldsAreTheOnesTheWorkerReadsPlusTheAppVersion() {
         val fields = DeviceTokens.fields("tok-1")
-        assertEquals(setOf("token", "platform", "updatedAt"), fields.keys)
+        assertEquals(setOf("token", "platform", "versionCode", "versionName", "updatedAt"), fields.keys)
         assertEquals("tok-1", fields["token"])
         assertEquals("android", fields["platform"])
         assertEquals(DeviceTokens.PLATFORM, fields["platform"])
+        // النسخة جاية من البناء نفسه، مش مكتوبة بإيد. / The version comes from the build, not typed by hand.
+        assertEquals(com.maat.legal.BuildConfig.VERSION_CODE, fields["versionCode"])
+        assertEquals(com.maat.legal.BuildConfig.VERSION_NAME, fields["versionName"])
     }
 
     @Test
