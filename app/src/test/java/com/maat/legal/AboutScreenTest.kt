@@ -40,7 +40,7 @@ class AboutScreenTest {
         // The title in the top bar, once — not in the bar and again in the content.
         rule.onAllNodesWithText(rule.activity.getString(R.string.about_screen_title)).assertCountEquals(1)
         val version = rule.activity.getString(
-            R.string.about_version_b, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toString()
+            R.string.about_version_b, BuildConfig.VERSION_NAME
         )
         // سطر الإصدار بيظهر مرة واحدة بس، تحت العالمة زي ما في الملف. قبل كده كان بيظهر مرتين:
         // مرة تحت العالمة ومرة تحت عنوان «النسخة» اللي فضل من الشاشة القديمة.

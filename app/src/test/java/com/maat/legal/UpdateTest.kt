@@ -123,7 +123,7 @@ class UpdateTest {
     @Test fun settingsSaysYouAreOnTheLatestVersion() {
         UpdateChecker.sourceOverride = { Result.success(ReleaseInfo(BuildConfig.VERSION_CODE, "v", "https://example.invalid/maat.apk", "", 1)) }
         check()
-        rule.onNodeWithText(s(R.string.update_none, BuildConfig.VERSION_CODE.toArabicDigits())).assertExists()
+        rule.onNodeWithText(s(R.string.update_none, BuildConfig.VERSION_NAME)).assertExists()
         // مفيش صف تنزيل لما مفيش نسخة أحدث.
         // There is no download row when there is no newer version.
         rule.onNodeWithText(s(R.string.update_download, (BuildConfig.VERSION_CODE + 1).toArabicDigits())).assertDoesNotExist()

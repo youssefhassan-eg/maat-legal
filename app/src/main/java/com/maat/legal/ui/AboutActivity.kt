@@ -10,7 +10,7 @@ class AboutActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         title = getString(R.string.about_screen_title)
         // Version text comes from the build, never typed by hand.
-        val version = getString(R.string.about_version_b, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toString())
+        val version = getString(R.string.about_version_b, BuildConfig.VERSION_NAME)
         // The content is Compose; the top bar stays the shared ScreenBar so back, title
         // and menu behave exactly as on every other screen.
         // الشاشة على مضيف كومبوز واحد: الخلفية والشريط والمحتوى في تركيب واحد.
