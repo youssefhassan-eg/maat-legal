@@ -277,6 +277,11 @@
       because the window's theme chain is not inside the screen's theme.
     -->
     <style name="Maat.Dialog.Button" parent="Widget.MaterialComponents.Button">
+        <!-- نص الزر على ذهبه: من السمة، فبيتغيّر مع كل لون وسمة. اللون الثابت كان بيدي نص فاتح على
+             الذهب في الكحلي، ونص غامق على الكحلي في الفاتح.
+             The button's text on its gold: from the theme, so it follows every colour and theme. A
+             fixed colour gave light text on gold in navy, and dark text on navy in the light version. -->
+        <item name="android:textColor">?attr/maatOnAccent</item>
         <item name="android:minHeight">@dimen/touch_min</item>
         <item name="android:textSize">17sp</item>
         <item name="android:fontFamily">@font/maat_text</item>
@@ -291,19 +296,16 @@
     <style name="Maat.Dialog.Button.Dark" parent="Maat.Dialog.Button">
         <item name="backgroundTint">@color/t_dark_accent</item>
         <item name="android:backgroundTint">@color/t_dark_accent</item>
-        <item name="android:textColor">@color/t_dark_onaccent</item>
     </style>
 
     <style name="Maat.Dialog.Button.Light" parent="Maat.Dialog.Button">
         <item name="backgroundTint">@color/t_light_accent</item>
         <item name="android:backgroundTint">@color/t_light_accent</item>
-        <item name="android:textColor">@color/t_light_onaccent</item>
     </style>
 
     <style name="Maat.Dialog.Button.Dark.Gold" parent="Maat.Dialog.Button">
         <item name="backgroundTint">@color/t_gold_dark_accent</item>
         <item name="android:backgroundTint">@color/t_gold_dark_accent</item>
-        <item name="android:textColor">@color/t_gold_dark_onaccent</item>
     </style>
 
     <style name="Maat.Dialog.ButtonBar" parent="Widget.MaterialComponents.Button.TextButton.Dialog">

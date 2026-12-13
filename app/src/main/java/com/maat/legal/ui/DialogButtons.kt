@@ -35,7 +35,11 @@ object DialogButtons {
         // back to the screen's light text on gold.
         val style = if (com.maat.legal.util.ThemeManager.isDark(ctx)) R.style.Maat_Dialog_Button_Dark
         else R.style.Maat_Dialog_Button_Light
-        return Button(ctx, null, android.R.attr.buttonStyle, style).apply {
+        // defStyleAttr = 0 عشان الستايل اللي بنمرّره هو اللي يتطبق: لو مرّرنا buttonStyle، السمة
+        // بتحلّه لستايل الشاشة والستايل بتاعنا بيتجاهل.
+        // defStyleAttr = 0 so the style we pass is the one applied: with buttonStyle the theme
+        // resolves it to the screen's style and ours is ignored.
+        return Button(ctx, null, 0, style).apply {
             // التعبئة لسه بتتحط على الزر نفسه: الزر العادي مش MaterialButton، فستايل
             // Widget.MaterialComponents.Button مش بيوصله تلوينه.
             // The fill is still set on the button itself: a plain Button is not a MaterialButton, so
