@@ -78,7 +78,8 @@ class FavoritesFragment : BaseFragment() {
                         empty = getString(R.string.favorites_empty),
                         items = favs.map { a ->
                             com.maat.legal.ui.compose.FavItem(
-                                title = "${a.lawTitle} - ${a.displayNumber}",
+                                title = com.maat.legal.model.LawBadge.prefix(a.lawInForce, a.lawWarning.isNotBlank()) +
+                                    "${a.lawTitle} - ${a.displayNumber}",
                                 subtitle = a.text.take(90),
                                 onClick = { open(a) }
                             )
@@ -100,7 +101,8 @@ class FavoritesFragment : BaseFragment() {
                         tiles = true,
                         items = notes.map { a ->
                             com.maat.legal.ui.compose.FavItem(
-                                title = "${a.lawTitle} - ${a.displayNumber}",
+                                title = com.maat.legal.model.LawBadge.prefix(a.lawInForce, a.lawWarning.isNotBlank()) +
+                                    "${a.lawTitle} - ${a.displayNumber}",
                                 subtitle = (noteTexts[a.lawId + "|" + a.articleNumber] ?:"").take(90),
                                 onClick = { open(a) }
                             )

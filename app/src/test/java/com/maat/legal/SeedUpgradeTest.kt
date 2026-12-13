@@ -135,7 +135,7 @@ class SeedUpgradeTest {
         val db = Db.content(ctx)
         val search = Db.search(ctx)
         val user = Db.user(ctx)
-        val laws = db.getLaws()
+        val laws = db.getAllLaws()
         // العدد بيتقري من الملفات نفسها، مش رقم ثابت: كل قانون متحطّ في assets لازم يكون موجود بعد الزرع.
         // The count is read from the assets themselves, not a fixed number: every bundled law must be seeded.
         val bundledLaws = ctx.assets.list("laws")!!.filter { it.endsWith(".json") &&!it.contains("index") }.size

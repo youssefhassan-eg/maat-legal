@@ -8,6 +8,7 @@ import com.maat.legal.R
 import com.maat.legal.ui.compose.QbankRow
 import com.maat.legal.ui.compose.QbankScreen
 import com.maat.legal.ui.compose.QbankUiState
+import com.maat.legal.ui.compose.inForceFirst
 import com.maat.legal.util.toArabicDigits
 import com.maat.legal.util.SmartSearch
 import com.maat.legal.util.QbankIndex
@@ -31,6 +32,16 @@ class QbankActivity : BaseActivity() {
 
     /** عنوان كل قانون بالمعرّف، من قاعدة البيانات، عشان النتيجة تقول اسم القانون. */
     private var titles: Map<String, String> = emptyMap()
+
+    /**
+     * معرّفات القوانين اللي لسه ما بدأش سريانها، عشان صف السؤال يقول كده ويجي بعد أسئلة النافذ.
+     * Ids of the laws that have not started yet, so the row says so and comes after the live laws.
+     */
+    private var notInForce: Set<String> = emptySet()
+
+    /** معرّفات القوانين اللي عليها تنبيه (حالة أو نص مش مقابَل)، عشان اللافتة تطلع على الصف. */
+    /** Ids of the laws carrying a warning, so their rows carry the badge. */
+    private var warned: Set<String> = emptySet()
 
     /** الصفوف اللي الشاشة بترسمها الآن. / The rows the screen is drawing now. */
     internal var rows: List<QbankRow> = emptyList()
@@ -68,12 +79,18 @@ class QbankActivity : BaseActivity() {
         // and fills in when the work is back.
         com.maat.legal.util.AppExecutors.diskIO.execute {
             val loadedEntries = loadEntries()
-            val loadedTitles = runCatching {
-                com.maat.legal.data.Db.content(this).getLaws().associate { it.lawId to it.lawTitle }
-            }.getOrDefault(emptyMap())
+            // getAllLaws بيقرا status_warn مع كل قانون؛ getLaws بيرجّع الأسماء بس من غير حالة القانون،
+            // فمينفعش نستنتج منها إن القانون نافذ ولا لأ.
+            // getAllLaws reads status_warn with each law; getLaws returns names only and carries no
+            // state, so it cannot say whether a law is in force.
+            val loadedLaws = runCatching {
+                com.maat.legal.data.Db.content(this).getAllLaws()
+            }.getOrDefault(emptyList())
             com.maat.legal.util.AppExecutors.main {
                 entries = loadedEntries
-                titles = loadedTitles
+                titles = loadedLaws.associate { it.lawId to it.lawTitle }
+                notInForce = loadedLaws.filter { !it.inForce }.map { it.lawId }.toSet()
+                warned = loadedLaws.filter { it.statusWarn }.map { it.lawId }.toSet()
                 render(uiState.query)
                 loaded = true
             }
@@ -110,15 +127,19 @@ class QbankActivity : BaseActivity() {
             uiState.countLine = ""
             return
         }
-        rows = found.take(MAX_ROWS).map { e ->
-            QbankRow(
-                question = e.question,
-                lawId = e.lawId,
-                number = e.number,
-                lawTitle = titles[e.lawId].orEmpty().ifBlank { e.lawId },
-                explanation = e.explanation
-            )
-        }
+        rows = inForceFirst(
+            found.map { e ->
+                QbankRow(
+                    question = e.question,
+                    lawId = e.lawId,
+                    number = e.number,
+                    lawTitle = titles[e.lawId].orEmpty().ifBlank { e.lawId },
+                    explanation = e.explanation,
+                    lawInForce = e.lawId !in notInForce,
+                    lawWarn = e.lawId in warned
+                )
+            }
+        ).take(MAX_ROWS)
         uiState.rows = rows
         uiState.countLine = getString(
             R.string.qbank_count,

@@ -37,6 +37,7 @@ internal object ArticleRows {
     private const val C_LAST_VERIFIED_AT = "last_verified_at"
     private const val C_AMEND_HISTORY = "amend_history"
     private const val C_SOURCE_URL = "source_url"
+    private const val C_IN_FORCE = "in_force"
 
     /** نص العمود، أو نص فاضي لو قيمته NULL. / The column's text, or an empty string when it is NULL. */
     private fun Cursor.textAt(index: Int): String = if (isNull(index)) "" else getString(index)
@@ -63,6 +64,7 @@ internal object ArticleRows {
             val iLastVerifiedAt = c.getColumnIndexOrThrow(C_LAST_VERIFIED_AT)
             val iAmendHistory = c.getColumnIndexOrThrow(C_AMEND_HISTORY)
             val iSourceUrl = c.getColumnIndexOrThrow(C_SOURCE_URL)
+            val iInForce = c.getColumnIndexOrThrow(C_IN_FORCE)
             while (c.moveToNext()) {
                 out.add(
                     LawArticle(
@@ -83,7 +85,8 @@ internal object ArticleRows {
                         lawVerification = c.textAt(iVerification),
                         lastVerifiedAt = c.textAt(iLastVerifiedAt),
                         amendmentHistory = c.textAt(iAmendHistory),
-                        lawSourceUrl = c.textAt(iSourceUrl)
+                        lawSourceUrl = c.textAt(iSourceUrl),
+                        lawInForce = c.getInt(iInForce) == 1
                     )
                 )
             }

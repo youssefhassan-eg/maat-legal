@@ -34,7 +34,7 @@ class AssetJsonLoader(private val context: Context) {
         // A version bump on the database side wipes the static tables. Check the
         // tables themselves as well, so a forgotten CONTENT_VERSION bump cannot
         // leave the app running on an empty encyclopedia.
-        val contentPresent = com.maat.legal.data.Db.content(context).getLaws().isNotEmpty()
+        val contentPresent = com.maat.legal.data.Db.content(context).hasAnyLaw()
         // Cheap path, taken on every launch after the first: the tables must match the
         // fingerprint recorded by the last seed of THIS build. One small query, no JSON.
         if (versionMatches && contentPresent && storedMatchesManifest()) return null
@@ -134,6 +134,7 @@ class AssetJsonLoader(private val context: Context) {
                         put("last_verified_at", law.optString("last_verified_at", ""))
                         put("status_line", law.optString("status_line", ""))
                         put("status_warn", law.optInt("status_warn", 0))
+                        put("in_force", if (law.optBoolean("in_force", true)) 1 else 0)
                         put("verification", law.optString("verification", ""))
                         val nt = law.optJSONArray("notices")
                         put("notices", if (nt == null) "" else (0 until nt.length()).joinToString("\n") { nt.getString(it) })

@@ -1,6 +1,12 @@
 package com.maat.legal
 
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
 import com.maat.legal.ui.QbankActivity
+import com.maat.legal.ui.compose.QbankRow
+import com.maat.legal.ui.compose.inForceFirst
+import com.maat.legal.ui.compose.lawLine
+import com.maat.legal.ui.compose.lawLineSpoken
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -59,5 +65,53 @@ class QbankScreenTest {
         // والشاشة لسه شغالة، مش واقعة.
         // The screen is still alive, not crashed.
         assertTrue(a.uiState.emptyLine.isNotBlank())
+    }
+
+    @Test fun aLawThatHasNotStartedIsMarkedOnTheLawLine() {
+        val warned = QbankRow(
+            question = "سؤال", lawId = "eg_crimproc_174_2025", number = "1",
+            lawTitle = "قانون الإجراءات الجنائية الجديد", lawInForce = false, lawWarn = true
+        )
+        val unverified = warned.copy(
+            lawId = "eg_admission_disabled_guide_2026", lawTitle = "دليل القبول", lawInForce = true
+        )
+        val live = warned.copy(
+            lawId = "eg_crimproc_150_1950", lawTitle = "قانون الإجراءات الجنائية",
+            lawInForce = true, lawWarn = false
+        )
+        assertEquals("[لم يبدأ سريانه] قانون الإجراءات الجنائية الجديد · 1", lawLine(warned))
+        assertEquals("[نص غير مقابَل] دليل القبول · 1", lawLine(unverified))
+        assertEquals("قانون الإجراءات الجنائية · 1", lawLine(live))
+        assertTrue("اللافتة بتتقري كمان", lawLineSpoken(warned).startsWith("[لم يبدأ سريانه] "))
+    }
+
+    @Test fun questionsOnLawsInForceComeFirstAndKeepTheirOrderInsideEachGroup() {
+        val rows = listOf(
+            QbankRow(question = "س١", lawId = "a", number = "1", lawTitle = "قانون أ", lawInForce = false),
+            QbankRow(question = "س٢", lawId = "b", number = "1", lawTitle = "قانون ب"),
+            QbankRow(question = "س٣", lawId = "a", number = "2", lawTitle = "قانون أ", lawInForce = false),
+            QbankRow(question = "س٤", lawId = "b", number = "2", lawTitle = "قانون ب")
+        )
+        assertEquals(listOf("س٢", "س٤", "س١", "س٣"), inForceFirst(rows).map { it.question })
+    }
+
+    @Test fun aSearchOverBothCriminalProcedureLawsPutsTheLiveLawFirst() {
+        // حالات القوانين بتتقرا من قاعدة البيانات، فبنزرعها الأول زي شاشة البداية ما بتعمل.
+        // The laws' states come from the database, so seed it the way the launch screen does.
+        com.maat.legal.data.AssetJsonLoader(ApplicationProvider.getApplicationContext<Context>()).seedIfNeeded()
+        val a = Robolectric.buildActivity(QbankActivity::class.java).setup().get()
+        awaitLoad(a)
+        a.actions.onQueryChange("الاستئناف")
+        val rows = a.rows
+        assertTrue("البحث رجّع نتايج", rows.isNotEmpty())
+        assertTrue(
+            "البحث رجّع من القانونين",
+            rows.any { it.lawId == "eg_crimproc_174_2025" } && rows.any { it.lawId == "eg_crimproc_150_1950" }
+        )
+        val firstNotInForce = rows.indexOfFirst { !it.lawInForce }
+        assertTrue("أسئلة القانون النافذ جاية الأول", firstNotInForce > 0)
+        assertTrue("مفيش سؤال على قانون لسه ما بدأش قبل النافذ", rows.drop(firstNotInForce).none { it.lawInForce })
+        assertTrue("سؤال ١٧٤/٢٠٢٥ معلّم", rows.any { it.lawId == "eg_crimproc_174_2025" && !it.lawInForce })
+        assertTrue("وسؤال ١٥٠/١٩٥٠ من غير علامة", rows.any { it.lawId == "eg_crimproc_150_1950" && it.lawInForce && !it.lawWarn })
     }
 }

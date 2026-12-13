@@ -165,6 +165,7 @@ internal fun MainActivity.orderHits(hits: List<SmartSearch.Hit>, q: String): Lis
 internal fun MainActivity.articleRow(a: LawArticle): HomeRow {
     val flat = (if (a.marker.isNotBlank()) "(${a.marker}) " else "").plus(a.bodyText).replace(Regex("\\s+"), " ").trim()
     val opening = if (flat.length > MainActivity.OPENING) flat.substring(0, flat.lastIndexOf(' ', MainActivity.OPENING).let { if (it < 40) MainActivity.OPENING else it }) + "…" else flat
-    val sentence = getString(R.string.smart_row, a.lawTitle, a.displayNumber, opening)
+    val lawName = com.maat.legal.model.LawBadge.prefix(a.lawInForce, a.lawWarning.isNotBlank()) + a.lawTitle
+    val sentence = getString(R.string.smart_row, lawName, a.displayNumber, opening)
     return HomeRow(text = sentence, description = sentence, onClick = { ArticleActions.showArticle(this, a) })
 }

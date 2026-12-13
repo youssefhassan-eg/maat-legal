@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 import com.maat.legal.R
+import com.maat.legal.model.LawBadge
 
 /** سؤال من الفهرس: صيغته، والمادة اللي بيشير لها، وعنوان قانونها، وشرحه المبسط. */
 data class QbankRow(
@@ -50,12 +51,43 @@ data class QbankRow(
     /** الشرح المبسط؛ فاضي يعني مفيش سطر شرح في الكارت. / The short explanation; empty means no line. */
     val explanation: String = "",
     /**
+     * القانون اللي السؤال عليه ساري؟ الصف اللي على قانون لسه ما بدأش بيطلع بعد أسئلة النافذ.
+     * Whether the question's law is in force; rows on a law that has not started come after them.
+     */
+    val lawInForce: Boolean = true,
+    /**
+     * فيه حاجة تتعلّم على القانون (حالة، أو نص مش مقابَل)؟ اللافتة نفسها بتيجي من [LawBadge].
+     * Whether the law carries something worth marking (a state, or an unchecked text). The badge
+     * itself comes from [LawBadge].
+     */
+    val lawWarn: Boolean = false,
+    /**
      * سطر «ابحث في المواد» بدل نتيجة: بيتعرض لما مفيش سؤال مطابق، وبيعمل حاجة تانية لما يتفتح.
      * The "search the articles" row instead of a result: shown when no question matches, and it does
      * something else when opened.
      */
     val searchInstead: Boolean = false
 )
+
+/** سطر القانون في الكارت: لافتة الحالة لو فيه لافتة، وبعدها الاسم ورقم المادة. */
+/** The card's law line: the state badge when there is one, then the name and the number. */
+internal fun lawLine(row: QbankRow): String =
+    LawBadge.prefix(row.lawInForce, row.lawWarn) + row.lawTitle + " · " + row.number
+
+/** سطر القانون زي ما بيتقري بصوت: اللافتة لو لازمة، وبعدها الاسم ورقم المادة من غير فاصل. */
+/** The law line as it is read aloud: the badge when needed, then the name and the number. */
+internal fun lawLineSpoken(row: QbankRow): String =
+    LawBadge.prefix(row.lawInForce, row.lawWarn) + row.lawTitle + " " + row.number
+
+/**
+ * ترتيب النتايج: أسئلة القوانين النافذة الأول، واللي لسه ما بدأش سريانه بعدها، وترتيب الصلة زي ما
+ * هو جوه كل مجموعة (الفرز مستقر).
+ *
+ * Result order: questions on laws in force first, the ones not yet in force after them, with the
+ * relevance order kept as it is inside each group (the sort is stable).
+ */
+internal fun inForceFirst(rows: List<QbankRow>): List<QbankRow> =
+    rows.sortedBy { if (it.lawInForce) 0 else 1 }
 
 /**
  * كل اللي شاشة بنك الأسئلة بتعرضه: سطر البحث، والنتايج، وعددها.
@@ -138,7 +170,7 @@ fun QbankScreen(state: QbankUiState, actions: QbankActions) {
                     parts.add(state.explanationLabel)
                     parts.add(row.explanation)
                 }
-                if (row.lawTitle.isNotBlank()) parts.add(row.lawTitle + " " + row.number)
+                if (row.lawTitle.isNotBlank()) parts.add(lawLineSpoken(row))
                 parts.add(state.heading)
                 val spoken = parts.filter { it.isNotBlank() }.joinToString(". ")
                 MaatCard(
@@ -177,7 +209,7 @@ fun QbankScreen(state: QbankUiState, actions: QbankActions) {
                     // articles" row has none.
                     if (row.lawTitle.isNotBlank()) {
                         Text(
-                            text = row.lawTitle + " · " + row.number,
+                            text = lawLine(row),
                             color = c.heading,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,

@@ -14,6 +14,8 @@ package com.maat.legal.model
     val amendmentText: String = "",
     /** Set only for a law that is not current law (for example issued but not yet in force).*/
     val lawWarning: String = "",
+    /** The law is in force; false for a law issued but not yet applicable. */
+    val lawInForce: Boolean = true,
     val lawSourceOfficial: Int = -1,
     val lawVerification: String = "",
     val lastVerifiedAt: String = "",
