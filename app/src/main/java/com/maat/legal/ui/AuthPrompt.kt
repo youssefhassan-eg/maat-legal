@@ -67,6 +67,7 @@ object AuthPrompt {
         openIn = java.lang.ref.WeakReference(activity)
         openDlg = java.lang.ref.WeakReference(dlg)
         dlg.show()
+        DialogButtons.tint(dlg, activity)
     }
 
     /** رسالة على الشاشة، ومقروءة بالصوت: الفشل لازم يقول سببه، مش يتسجل في اللوج بس. */
@@ -124,7 +125,7 @@ object AuthPrompt {
         Autofill.password(pass)
         // زرار إظهار وإخفاء الكلمة جنب الخانة، ووصفه بيتغير مع الحالة.
         // The show/hide button sits beside the field, and its description follows the state.
-        val passToggle = Button(activity).apply {
+        val passToggle = DialogButtons.button(activity).apply {
             tag = "auth_password_toggle"; minHeight = dp(56); minWidth = dp(56)
         }
         PasswordToggle.attach(activity, pass, passToggle)
@@ -139,7 +140,7 @@ object AuthPrompt {
             tag = "auth_message"; setTextAppearance(R.style.Maat_Body)
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE; isFocusable = true
         }
-        val login = Button(activity).apply {
+        val login = DialogButtons.button(activity).apply {
             tag = "auth_login_button"; text = activity.getString(R.string.auth_login)
             contentDescription = text; minHeight = dp(56)
         }
@@ -150,15 +151,15 @@ object AuthPrompt {
             setTextAppearance(R.style.Maat_Body); isFocusable = true
             gravity = Gravity.CENTER; contentDescription = text
         }
-        val forgot = Button(activity).apply {
+        val forgot = DialogButtons.button(activity).apply {
             tag = "auth_forgot"; text = activity.getString(R.string.auth_forgot)
             contentDescription = text; minHeight = dp(56)
         }
-        val google = Button(activity).apply {
+        val google = DialogButtons.button(activity).apply {
             tag = "auth_google"; text = activity.getString(R.string.auth_google)
             contentDescription = text; minHeight = dp(56)
         }
-        val register = Button(activity).apply {
+        val register = DialogButtons.button(activity).apply {
             tag = "auth_register_open"; text = activity.getString(R.string.auth_register)
             contentDescription = text; minHeight = dp(56)
         }
@@ -169,6 +170,7 @@ object AuthPrompt {
             .setView(ScrollView(activity).apply { addView(col) })
             .create()
         shown(activity, dlg)
+        DialogButtons.tint(dlg, activity)
         // التركيز على أول خانة: قارئ الشاشة بيبدأ من البريد مش من أول الصفحة.
         // Focus on the first field: the screen reader starts at the address, not at the top of the page.
         email.requestFocus()
@@ -285,6 +287,7 @@ object AuthPrompt {
         // and then close the window without sending anything. Here the window stays open when the
         // address is missing, and closes once the link is sent.
         dlg.show()
+        DialogButtons.tint(dlg, activity)
         dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
             val to = box.text.toString().trim()
             if (to.isEmpty() || !to.contains("@")) {

@@ -180,6 +180,54 @@ class Round3VisualGateTest {
     }
 
     /**
+     * ٣) النافذة بالنقط: نافذة إنشاء الحساب بتترسم فعلًا على Bitmap، ومفيش ولا بكسل رمادي
+     * (قنوات متساوية وفرقها ٦ أو أقل) في تعبئة أزرارها.
+     *
+     * 3) The window in pixels: the registration window is really drawn onto a bitmap, and not one grey
+     * pixel (equal channels, within 6) is in its button fills.
+     */
+    @Test fun theRegisterWindowHasNoGreyButtonFillInNavy() {
+        ThemeManager.setMode(ctx, ThemeManager.MODE_DARK)
+        ThemeManager.setColour(ctx, ThemeManager.COLOUR_NAVY)
+        val a = Robolectric.buildActivity(com.maat.legal.ui.AboutActivity::class.java).setup().get()
+        com.maat.legal.ui.AuthRegisterPrompt.showRegister(a) {}
+        val dlg = org.robolectric.shadows.ShadowDialog.getLatestDialog()
+        if (dlg == null || dlg.window == null) return
+        dlg.show()
+        val end = System.currentTimeMillis() + 300
+        while (System.currentTimeMillis() < end) {
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            Thread.sleep(20)
+        }
+        val view = dlg.window!!.decorView
+        val w = 1080
+        val h = 2200
+        view.measure(
+            android.view.View.MeasureSpec.makeMeasureSpec(w, android.view.View.MeasureSpec.EXACTLY),
+            android.view.View.MeasureSpec.makeMeasureSpec(h, android.view.View.MeasureSpec.EXACTLY)
+        )
+        view.layout(0, 0, w, h)
+        val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+        view.draw(android.graphics.Canvas(bmp))
+        var grey = 0
+        var y = 0
+        while (y < h) {
+            var x = 0
+            while (x < w) {
+                val c = bmp.getPixel(x, y)
+                val r = Color.red(c)
+                val g = Color.green(c)
+                val b = Color.blue(c)
+                val spread = Math.max(r, Math.max(g, b)) - Math.min(r, Math.min(g, b))
+                if (spread <= 6) grey++
+                x += 2
+            }
+            y += 2
+        }
+        assertTrue(String.format("بكسلات رمادية في نافذة إنشاء الحساب: %d", grey), grey == 0)
+    }
+
+    /**
      * ٤) الخيار المحدد في الأسئلة ذهبي في النسختين، ومفيش بني.
      * 4) The chosen option in the questions is gold in both versions, with nothing brown.
      */

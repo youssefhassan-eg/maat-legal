@@ -61,7 +61,7 @@ object AuthRegisterPrompt {
         }
         /** تاريخ الميلاد بصيغة yyyy-mm-dd، وفاضي لحد ما يتختار. / The birthdate as yyyy-mm-dd, empty until it is picked. */
         var birth = ""
-        val birthButton = Button(activity).apply {
+        val birthButton = DialogButtons.button(activity).apply {
             tag = "auth_birthdate"; text = activity.getString(R.string.auth_pick_date)
             contentDescription = text; minHeight = dp(56)
         }
@@ -151,6 +151,7 @@ object AuthRegisterPrompt {
                 }
                 .create()
             dlg.show()
+        DialogButtons.tint(dlg, activity)
         } catch (e: Throwable) { /* قايمة فاضية مش بتوقف التسجيل. / An empty list does not stop registration. */ }
     }
 
@@ -181,7 +182,7 @@ object AuthRegisterPrompt {
         Autofill.password(pass)
         // زرار إظهار وإخفاء الكلمة جنب الخانة، ووصفه بيتغير مع الحالة.
         // The show/hide button sits beside the field, and its description follows the state.
-        val passToggle = Button(activity).apply {
+        val passToggle = DialogButtons.button(activity).apply {
             tag = "auth_password_toggle"; minHeight = dp(56); minWidth = dp(56)
         }
         PasswordToggle.attach(activity, pass, passToggle)
@@ -203,11 +204,11 @@ object AuthRegisterPrompt {
         var governorate = ""
         var university = ""
         val facultyFixed = activity.getString(R.string.faculty_fixed)
-        val govButton = Button(activity).apply {
+        val govButton = DialogButtons.button(activity).apply {
             tag = "auth_governorate"; text = activity.getString(R.string.auth_pick_governorate)
             contentDescription = text; minHeight = dp(56)
         }
-        val uniButton = Button(activity).apply {
+        val uniButton = DialogButtons.button(activity).apply {
             tag = "auth_university"; text = activity.getString(R.string.auth_pick_university)
             contentDescription = text; minHeight = dp(56)
         }
@@ -233,11 +234,11 @@ object AuthRegisterPrompt {
                 uniButton.contentDescription = chosen
             }
         }
-        val create = Button(activity).apply {
+        val create = DialogButtons.button(activity).apply {
             tag = "auth_create_account"; text = activity.getString(R.string.auth_create_account)
             contentDescription = text; minHeight = dp(56)
         }
-        val back = Button(activity).apply {
+        val back = DialogButtons.button(activity).apply {
             tag = "auth_back_to_login"; text = activity.getString(R.string.auth_back_to_login)
             contentDescription = text; minHeight = dp(56)
         }
@@ -341,7 +342,7 @@ object AuthRegisterPrompt {
             tag = "auth_message"; setTextAppearance(R.style.Maat_Body)
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE; isFocusable = true
         }
-        val save = Button(activity).apply {
+        val save = DialogButtons.button(activity).apply {
             tag = "auth_profile_save"; text = activity.getString(R.string.auth_profile_save)
             contentDescription = text; minHeight = dp(56)
         }
@@ -351,11 +352,11 @@ object AuthRegisterPrompt {
         var governorate = ""
         var university = ""
         val facultyFixed = activity.getString(R.string.faculty_fixed)
-        val govButton = Button(activity).apply {
+        val govButton = DialogButtons.button(activity).apply {
             tag = "auth_profile_governorate"; text = activity.getString(R.string.auth_pick_governorate)
             contentDescription = text; minHeight = dp(56)
         }
-        val uniButton = Button(activity).apply {
+        val uniButton = DialogButtons.button(activity).apply {
             tag = "auth_profile_university"; text = activity.getString(R.string.auth_pick_university)
             contentDescription = text; minHeight = dp(56)
         }
