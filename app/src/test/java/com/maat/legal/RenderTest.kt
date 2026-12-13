@@ -24,6 +24,15 @@ class RenderTest {
         val c =androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
         c.getSharedPreferences("maat_account", android.content.Context.MODE_PRIVATE).edit()
             .putBoolean("admin_email_" + TEST_ADMIN_EMAIL, true).apply()
+        // شاشة السوابق مابتبدأش استيراد ١١٣٥ حكم جوه اختبار رسم: الاختبار بيزرع اللي محتاجه.
+        // The case-law screen starts no 1135-ruling import inside a render test: the test seeds
+        // what it needs.
+        com.maat.legal.data.Db.rulings(c).autoImportOnOpen = false
+    }
+
+    @org.junit.After fun restoreAutoImport() {
+        val c = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        com.maat.legal.data.Db.rulings(c).autoImportOnOpen = true
     }
     private fun assertShot(a: Activity, name: String, fullScroll: Boolean) {
         val decor = a.window.decorView
@@ -679,6 +688,11 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
     }
 
     @Test fun cases() {
+        // الزرع هنا صريح: استيراد واحد قبل الشاشة، فالصفوف موجودة قبل الرسم.
+        // Seeded here on purpose: one import before the screen, so the rows are there before drawing.
+        com.maat.legal.data.Db.rulings(
+            androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        ).importIfNeeded()
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         settle(2500)
         openMenuTab(a, "السوابق القضائية")
@@ -687,6 +701,10 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
         val frag = a.supportFragmentManager.fragments
             .filterIsInstance<com.maat.legal.ui.CasesFragment>().first()
         // The list is drawn in Compose; rows are opened through the same action the drawn row runs.
+        org.junit.Assert.assertTrue(
+            "a Court of Cassation ruling is on screen",
+            frag.rowTextsForTest().any { it.contains("الطعن رقم") }
+        )
         val firstRow = frag.rowTextsForTest().firstOrNull().orEmpty()
         println("CASE_ROW0=" + firstRow)
         org.junit.Assert.assertTrue("no case row on screen", frag.clickRowForTest(firstRow.take(20)))

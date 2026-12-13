@@ -121,7 +121,7 @@ class CasesFragment : BaseFragment() {
         // The import starts the first time this screen opens, not at app start: 1135 rulings are not
         // startup work, and no other screen waits for them. Closing the screen mid-import leaves the
         // work running on diskIO, and the next open finds it done.
-        if (!store.isImported() && !store.importRunning) {
+        if (store.autoImportOnOpen && !store.isImported() && !store.importRunning) {
             showProgress(0, 0)
             AppExecutors.diskIO.execute {
                 try {

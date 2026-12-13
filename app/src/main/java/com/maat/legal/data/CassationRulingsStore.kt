@@ -39,6 +39,14 @@ class CassationRulingsStore(base: Context) {
     @Volatile var importRunning: Boolean = false
         private set
 
+    /**
+     * هل الشاشة تبدأ الاستيراد أول ما تتفتح؟ في التطبيق أيوه. الاختبارات اللي بتصوّر الشاشة
+     * بتقفله وتزرع اللي محتاجاه في القاعدة بنفسها، فاختبار رسم مايفشلش عشان الداتا.
+     * Whether the screen starts the import the first time it opens: yes in the app. Screenshot tests
+     * turn it off and seed the rows they need themselves, so a render test never fails over data.
+     */
+    @Volatile var autoImportOnOpen: Boolean = true
+
     /** هل الأحكام مستوردة وكاملة؟ العدد بيتقرا من الجدول، مش من العلم لوحده. */
     /** Are the rulings imported and complete? The count comes from the table, not the flag alone. */
     fun isImported(): Boolean = prefs.cassationImported && count() >= EXPECTED_COUNT
