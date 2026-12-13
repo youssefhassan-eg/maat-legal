@@ -162,14 +162,13 @@ class CasesFragment : BaseFragment() {
         val ctx = requireContext().applicationContext
         val store = Db.rulings(ctx)
         val localLandmarks = landmarks
-        val digits = query.toArabicDigits()
         io.execute {
             val results = try { store.search(query) } catch (e: Exception) { emptyList<CassationSummary>() }
             main.post {
                 if (_binding == null || lastQuery != query) return@post
                 binding.rulingsProgress.visibility =
                     if (store.isImported()) View.GONE else View.VISIBLE
-                rows.value = buildRows(results, localLandmarks, query.isBlank(), digits)
+                rows.value = buildRows(results, localLandmarks, query.isBlank())
                 binding.resultCount.text = getString(R.string.rulings_count, results.size.toArabicDigits())
             }
         }
@@ -178,8 +177,7 @@ class CasesFragment : BaseFragment() {
     private fun buildRows(
         results: List<CassationSummary>,
         landmarks: List<Case>,
-        showLandmarks: Boolean,
-        digits: String
+        showLandmarks: Boolean
     ): List<Row> {
         val out = ArrayList<Row>(results.size + landmarks.size + 3)
         out.add(Row(getString(R.string.rulings_section_h), kind = RowKind.HEADER))

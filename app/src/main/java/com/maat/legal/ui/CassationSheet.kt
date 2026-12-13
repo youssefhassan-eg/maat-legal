@@ -84,7 +84,13 @@ object CassationSheet {
         val source = Tiles.tile(ctx, ruling.sourceUrl, Tiles.Tone.PLAIN, 15f, gold = true, tag = "ruling_source")
         source.contentDescription = ctx.getString(R.string.ruling_sheet_source_desc)
         source.setOnClickListener {
-            try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ruling.sourceUrl))) } catch (e: Exception) { }
+            try {
+                ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ruling.sourceUrl)))
+            } catch (e: Exception) {
+                // مفيش متصفح على الجهاز: الرابط ظاهر ومقروء، والمستخدم يقدر يفتحه من مكان تاني.
+                // No browser on the device: the link is on screen and readable, and can be opened elsewhere.
+                android.util.Log.w("MaatCassationSheet", "no browser for " + ruling.sourceUrl, e)
+            }
         }
         root.addView(source, Tiles.lp(ctx, 10))
 

@@ -64,45 +64,57 @@ class CassationRulingsStore(base: Context) {
         }
 
     private fun importFromAsset(database: SQLiteDatabase): Int {
-        var total = EXPECTED_COUNT
-        var done = 0
         database.beginTransaction()
         try {
             database.delete("cassation_rulings", null, null)
-            context.assets.open(ASSET).use { raw ->
-                GZIPInputStream(raw, BUFFER).use { gz ->
-                    InputStreamReader(gz, Charsets.UTF_8).use { reader ->
-                        val json = JsonReader(reader)
-                        json.beginObject()
-                        while (json.hasNext()) {
-                            when (json.nextName()) {
-                                "count" -> total = json.nextInt()
-                                "rulings" -> {
-                                    json.beginArray()
-                                    while (json.hasNext()) {
-                                        insert(database, readRuling(json))
-                                        done++
-                                        if (done % 50 == 0) report(done, total)
-                                    }
-                                    json.endArray()
-                                }
-                                else -> json.skipValue()
-                            }
-                        }
-                        json.endObject()
-                    }
-                }
+            val declared = context.assets.open(ASSET).use { raw ->
+                GZIPInputStream(raw, BUFFER).use { gz -> streamRulings(database, gz) }
             }
             // الفهرس إما يتبني هنا مرة واحدة، أو البحث بيرجع للمقارنة النصية لو الجهاز مش داعمه.
             // The index is built here once, or search falls back to a plain text comparison.
             val fts = createIndex(database)
             database.setTransactionSuccessful()
             prefs.cassationFts = fts
+            val imported = countIn(database)
+            report(imported, maxOf(declared, imported))
+            return imported
         } finally {
             database.endTransaction()
         }
-        report(done, total)
-        return done
+    }
+
+    /**
+     * بيقرا جسم الملف وهو مضغوط ويدخل كل حكم؛ بيرجع العدد اللي الملف بيعلنه في `count`.
+     * Reads the gzipped body and stores every ruling; returns the count the file declares.
+     */
+    private fun streamRulings(database: SQLiteDatabase, input: java.io.InputStream): Int {
+        var declared = EXPECTED_COUNT
+        InputStreamReader(input, Charsets.UTF_8).use { reader ->
+            val json = JsonReader(reader)
+            json.beginObject()
+            while (json.hasNext()) {
+                when (json.nextName()) {
+                    "count" -> declared = json.nextInt()
+                    "rulings" -> readAllRulings(database, json, declared)
+                    else -> json.skipValue()
+                }
+            }
+            json.endObject()
+        }
+        return declared
+    }
+
+    /** مصفوفة الأحكام: إدخال حكم حكم، وتقدّم كل خمسين عشان الشاشة ماتفضلش واقفة على صفر. */
+    /** The rulings array: one insert per ruling, with progress every fifty so the screen never sits at zero. */
+    private fun readAllRulings(database: SQLiteDatabase, json: JsonReader, declared: Int) {
+        var done = 0
+        json.beginArray()
+        while (json.hasNext()) {
+            insert(database, readRuling(json))
+            done++
+            if (done % PROGRESS_EVERY == 0) report(done, declared)
+        }
+        json.endArray()
     }
 
     /**
@@ -126,7 +138,13 @@ class CassationRulingsStore(base: Context) {
         true
     } catch (e: Exception) {
         Log.w(TAG, "FTS4 is not available on this device; search falls back to text matching", e)
-        try { database.execSQL("DROP TABLE IF EXISTS cassation_fts") } catch (t: Throwable) { }
+        try {
+            database.execSQL("DROP TABLE IF EXISTS cassation_fts")
+        } catch (drop: Exception) {
+            // الجدول مكنش اتعمل أصلاً، فمفيش حاجة تتنضف.
+            // The table was never created, so there is nothing to clean up.
+            Log.w(TAG, "cassation_fts was not there to drop", drop)
+        }
         false
     }
 
@@ -309,6 +327,8 @@ class CassationRulingsStore(base: Context) {
         const val ASSET = "cases/cassation_rulings.json.gz"
         const val EXPECTED_COUNT = 1135
         const val BROWSE_LIMIT = 2000
+        /** كل قد إيه بيتبعت تقدّم للشاشة. / How often progress reaches the screen. */
+        private const val PROGRESS_EVERY = 50
         private const val BUFFER = 1 shl 16
         private const val TAG = "MaatCassation"
         private val TOKEN = Regex("[\\p{L}\\p{N}]+")
