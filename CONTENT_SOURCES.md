@@ -434,13 +434,27 @@ The "precedents" section carries **11 rulings**, all from the **Supreme Constitu
 | 10 | 53 لسنة 34 قضائية دستورية | 1 فبراير 2020 | [الموقع الرسمي](https://www.sccourt.gov.eg/SCC/faces/Rules_Html/11143_34_53_1_2.html) |
 | 11 | 89 لسنة 42 قضائية دستورية | 4 يونيو 2022 | [الموقع الرسمي](https://www.sccourt.gov.eg/SCC/faces/Rules_Html/12406_42_89_1_2.html) |
 
-**الفجوة:** لا يوجد في القسم أي حكم من **محكمة النقض** حتى الآن، فالقسم كله دستوري. هذا نقص حقيقي في تغطية السوابق، مكتوب هنا صراحةً لا مخفيًا.
+### أحكام محكمة النقض · Court of Cassation rulings
 
-**The gap:** the section holds no **Court of Cassation** ruling yet; all of it is constitutional. That is a real gap in precedents coverage, stated here rather than hidden.
+القسم بقى فيه **١١٣٥ حكمًا** من محكمة النقض، مسحوبة من موقع مركز الذاكرة والمعرفة للدراسات بعد إذن مكتوب منه (ديسمبر ٢٠٢٦) بشرط الإسناد. النص متخزّن **حرفيًا** زي ما هو على صفحة المصدر: التحويل الوحيد اللي اتعمل هو من HTML لنص مع توحيد المسافات وحذف الأسطر الفارغة الزائدة، وكل حكم اتقابل آليًا بصفحته حرف بحرف بعد تجاهل المسافات.
 
-**ما يفيدنا من المركز:** أحكام النقض بصيغة يمكن الاعتماد عليها (رقم الطعن، السنة، تاريخ الجلسة، النص الكامل)، ومراجعة شرح منطوق كل حكم قبل نشره.
+- **١١٣٥** حكمًا، **صفر** ناقص، **٩٬١٧٦٬٦٥٤** حرفًا من النصوص.
+- المدى الزمني: **١٩٩٠-٠٤-١٢** إلى **٢٠٢٥-١٠-٢٦**.
+- التصنيفات كما سجّلها المصدر: حقوق اجتماعية وثقافية **٦٠٩**، حقوق اقتصادية **٣٤٦**، حقوق مدنية وسياسية **١١٤**، الدولة ونظام الحكم **٦٥**، و**واحد** من غير تصنيف في المصدر نفسه (`source_id` ٢٢٤٦٧، طعن ٨٥٣٥ لسنة ٩٤). التطبيق بيعرضه «من غير تصنيف في المصدر» ولا يخترع له تصنيفًا.
+- **١٢ مجموعة أحكام مشتركة** (**٢٥** سجلًا): المصدر نشر نفس الحكم تحت أكثر من رقم طعن. السجلات محفوظة كلها زي ما هي، ومعلَّمة بمجموعتها، والشاشة بتقول «ضمن حكم مشترك» وتعرض أرقام الطعون التانية بدل ما تدّعي إنها أحكام مختلفة.
+- كل حكم معاه **رابط صفحته على المصدر**، وبيظهر في تفاصيله.
+- الإسناد في التطبيق بالنص الحرفي: «مصدر الأحكام: موقع مركز الذاكرة والمعرفة للدراسات» + https://www.mksegypt.org، في شاشة السوابق وصفحة المصادر والصفحة التعريفية.
+- التخزين: ملف **مضغوط (gzip، ٢٫٧ ميجابايت)** في أصول التطبيق، بيتقرأ بالبث ويتحول لجداول محلية أول ما تُفتح شاشة السوابق أول مرة، فالتطبيق ما بيشيلش ١٧ ميجابايت خام.
 
-**What would help from the centre:** Court of Cassation rulings in a reliable form (appeal number, year, session date, full text), and a review of each ruling's explanation before publication.
+The section now holds **1,135 Court of Cassation rulings**, taken from the Memory and Knowledge Center for Studies website after its written permission (December 2026), on condition of attribution. The text is stored **verbatim** as it stands on the source page: the only transformation was HTML to text with whitespace unified and surplus blank lines removed, and every ruling was machine-compared with its page character by character ignoring whitespace.
+
+- **1,135** rulings, **none** missing, **9,176,654** characters of text.
+- Date range: **1990-04-12** to **2025-10-26**.
+- Classifications as the source recorded them: social and cultural rights **609**, economic rights **346**, civil and political rights **114**, the state and governance **65**, and **one** with no classification at the source (`source_id` 22467, appeal 8535 of year 94). The app shows it as "no classification at the source" and invents none.
+- **12 joint-ruling groups** (**25** records): the source published the same ruling under more than one appeal number. Every record is kept as it is and tagged with its group; the screen says "part of a joint ruling" and lists the other appeal numbers instead of presenting them as separate judgments.
+- Every ruling carries **its page link at the source**, shown in its details.
+- The attribution in the app is the exact text: "مصدر الأحكام: موقع مركز الذاكرة والمعرفة للدراسات" with https://www.mksegypt.org, on the case-law screen, the sources page and the about page.
+- Storage: a **gzipped asset (2.7 MB)** read as a stream into local tables the first time the case-law screen opens, so the app never carries the 17 MB raw file.
 
 ## التعريفات · Definitions
 
