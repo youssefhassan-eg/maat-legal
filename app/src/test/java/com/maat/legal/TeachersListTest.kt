@@ -13,6 +13,9 @@ import com.maat.legal.lessons.SubmissionService
 import com.maat.legal.lessons.failureCode
 import com.maat.legal.ui.MessagesActivity
 import com.maat.legal.ui.TeachersActivity
+import com.maat.legal.ui.compose.maatColors
+import com.maat.legal.ui.compose.teacherCardFill
+import com.maat.legal.util.ThemeManager
 import com.maat.legal.util.toArabicDigits
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -82,6 +85,44 @@ class TeachersListTest {
             first.spoken.contains(ctx.getString(R.string.teachers_open_hint))
         )
         compose.onNodeWithTag("teacher_row_0").assertExists()
+    }
+
+    /**
+     * البند العاشر: في الفاتح كان الاسم على الخلفية على طول، مفيش كارت. الكارت لازم يتشوف على الصفحة
+     * الفاتحة، وعدد الكروت قد عدد المعلمين، والحشو والزوايا والمسافة زي الكحلي لأنهم نفس الكود.
+     *
+     * Item ten: in the light version the name sat straight on the background with no card. The card has
+     * to be visible on the light page, one per teacher, with the navy version's padding, corners and
+     * spacing because they are the same code.
+     */
+    @Test fun everyTeacherSitsInACardYouCanSeeOnTheLightPage() {
+        val wasMode = ThemeManager.mode(ctx)
+        val wasColour = ThemeManager.colourKey(ctx)
+        try {
+            ThemeManager.setMode(ctx, ThemeManager.MODE_LIGHT)
+            ThemeManager.setColour(ctx, ThemeManager.COLOUR_GOLD)
+            val light = maatColors(ThemeManager.wrap(ctx))
+            assertFalse("النسخة الفاتحة / the light version", light.isDark)
+            val fill = teacherCardFill(light)
+            val gap = Math.abs(fill.red - light.bg.red) +
+                Math.abs(fill.green - light.bg.green) +
+                Math.abs(fill.blue - light.bg.blue)
+            assertTrue(
+                String.format("كارت بلون الصفحة نفسه، مش بيتشوف / the card is the page colour: %.2f", gap),
+                gap > 0.12f
+            )
+            // الكحلي زي ما هو: الكارت لسه لون السمة.
+            // Navy stays as it was: the card is still the theme's card colour.
+            ThemeManager.setMode(ctx, ThemeManager.MODE_DARK)
+            val dark = maatColors(ThemeManager.wrap(ctx))
+            assertEquals(dark.card, teacherCardFill(dark))
+        } finally {
+            ThemeManager.setMode(ctx, wasMode)
+            ThemeManager.setColour(ctx, wasColour)
+        }
+        val rows = compose.activity.uiState.rows
+        assertEquals(2, rows.size)
+        for (i in rows.indices) compose.onNodeWithTag("teacher_row_$i").assertExists()
     }
 
     @Test fun theStatusLineSaysHowManyTeachersThereAre() {

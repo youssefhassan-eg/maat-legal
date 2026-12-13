@@ -19,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -56,6 +57,21 @@ class TeachersUiState(
     /** المعلمين، بالاسم. / The teachers, by name. */
     var rows by mutableStateOf<List<TeacherRowUi>>(emptyList())
 }
+
+/**
+ * لون كارت المعلم. في الكحلي هو لون الكارت بتاع السمة. في الفاتح الكارت الأبيض على صفحة بيضا مش
+ * كارت خالص — الطالب مش شايف غير الاسم على الخلفية — فالكارت بياخد الكريمي اللي الصفحة الفاتحة نفسها
+ * بتتدرّج ليه، وده لون من لوحة الصفحة الفاتح نفسها مش لون جديد.
+ *
+ * The teacher card's colour. In navy it is the theme's card colour. In the light version a white card
+ * on a white page is no card at all — the student sees a bare name on the background — so the card
+ * takes the cream the light page itself fades into, a colour from the light page's own palette rather
+ * than a new one.
+ */
+val LightTeacherCard = Color(0xFFF4E8CE)
+
+/** كارت المعلم في السمة الحالية. / The teacher card in the current theme. */
+fun teacherCardFill(c: MaatColors): Color = if (c.isDark) c.card else LightTeacherCard
 
 /** اللي الشاشة بتطلبه من صاحبها. / What the screen asks of its owner. */
 interface TeachersActions {
@@ -105,14 +121,15 @@ fun TeachersScreen(state: TeachersUiState, actions: TeachersActions) {
             )
             return@Column
         }
+        val cardFill = teacherCardFill(c)
         state.rows.forEachIndexed { i, row ->
             Column(
                 Modifier
                     .fillMaxWidth()
                     .padding(top = 10.dp)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(c.card)
-                    .border(BorderStroke(1.dp, c.card), RoundedCornerShape(16.dp))
+                    .background(cardFill)
+                    .border(BorderStroke(1.dp, cardFill), RoundedCornerShape(16.dp))
                     .semantics { contentDescription = row.spoken }
                     .clickable(onClickLabel = state.openHint, role = Role.Button) { actions.onOpen(row.uid, row.name) }
                     .padding(horizontal = 14.dp, vertical = 12.dp)
