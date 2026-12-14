@@ -166,14 +166,17 @@ class LessonViewModel @Inject constructor(
      */
     private fun stageFor(lesson: Lesson, user: SignedInUser?, teacher: Boolean, examMode: Boolean): LessonStage {
         if (user == null) return LessonStage.GATE
-        if (Accounts.isSuspended(context, user.uid)) return LessonStage.SUSPENDED
-        if (examMode && teacher) return LessonStage.TEACHER_ONLY
         val graduate = StudentProfile.isGraduate(context, user.uid, user.email)
-        if (examMode && !graduate && !Accounts.verified(context, user.uid)) return LessonStage.NEEDS_CODE
-        if (blockerFor(lesson, user, teacher) != null) return LessonStage.LOCKED
-        if (graduate) return LessonStage.GRADUATE
-        if (!examMode) return LessonStage.READING
-        return if (ExamStore(context, user.uid, lesson.lessonId).finished) LessonStage.RESULT else LessonStage.EXAM
+        return when {
+            Accounts.isSuspended(context, user.uid) -> LessonStage.SUSPENDED
+            examMode && teacher -> LessonStage.TEACHER_ONLY
+            examMode && !graduate && !Accounts.verified(context, user.uid) -> LessonStage.NEEDS_CODE
+            blockerFor(lesson, user, teacher) != null -> LessonStage.LOCKED
+            graduate -> LessonStage.GRADUATE
+            !examMode -> LessonStage.READING
+            ExamStore(context, user.uid, lesson.lessonId).finished -> LessonStage.RESULT
+            else -> LessonStage.EXAM
+        }
     }
 
     private fun blockerFor(lesson: Lesson, user: SignedInUser?, teacher: Boolean): LessonGate.Blocker? {

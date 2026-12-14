@@ -98,8 +98,11 @@ class LessonActivity : BaseActivity() {
             lessonId = state.lessonId,
             title = newTitle,
             notice = noticeFor(state),
-            sectionsHeading = getString(R.string.lesson_sections_heading),
-            sections = sections(lesson),
+            // الشرح بيتبني في وضع القراءة بس: الحالة اللي الشاشة بترسمها هي اللي بتتحمل، مش أكتر.
+            // The explanation is built in reading mode only: the state carries what the screen draws,
+            // and nothing more.
+            sectionsHeading = if (stage == LessonStage.READING) getString(R.string.lesson_sections_heading) else "",
+            sections = if (stage == LessonStage.READING) sections(lesson) else emptyList(),
             summary = summaryFor(state, lesson),
             exercise = exerciseFor(state, lesson),
             teacherNote = if (stage == LessonStage.READING && state.isTeacher) getString(R.string.exam_teacher_only) else null,

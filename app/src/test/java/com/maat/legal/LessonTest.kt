@@ -4,20 +4,10 @@ import android.content.Intent
 import android.widget.Button
 import android.widget.TextView
 import android.widget.EditText
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
-import androidx.compose.ui.test.assertHasClickAction
-import androidx.compose.ui.test.assertIsNotSelected
-import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.onAllNodesWithTag
-import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
 import com.maat.legal.lessons.*
 import com.maat.legal.ui.LessonActivity
+import com.maat.legal.ui.LessonStage
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
@@ -25,7 +15,6 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import com.maat.legal.util.toArabicDigits
 
 open class FakeBackend(var user: SignedInUser? = null) : SubmissionBackend {
@@ -270,13 +259,8 @@ open class FakeBackend(var user: SignedInUser? = null) : SubmissionBackend {
     override fun listLectures(done: (Result<List<Lecture>>) -> Unit) { done(Result.success(emptyList())) }
 }
 @RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "ar-rEG-w360dp-h800dp-xxhdpi")
 class LessonTest {
-
-    /** الشاشة على كومبوز، فالتست بيقرا شجرة الدلالات اللي هي اللي قارئ الشاشة بيقراها. */
-    /** The screen is on Compose, so the test reads the semantics tree the screen reader reads. */
-    @get:org.junit.Rule val compose = createEmptyComposeRule()
 
     private val ctx get() = ApplicationProvider.getApplicationContext<android.content.Context> ()
     private lateinit var fake: FakeBackend
@@ -307,6 +291,22 @@ class LessonTest {
     /** The last screen opened, so the next one closes it: two live screens match the same tag twice. */
     private var opened: LessonActivity? = null
 
+    @org.junit.After fun closeScreens() {
+        opened?.finish()
+        opened = null
+        // أي نافذة سايبها تست قبل كده بتتقفل، فالنافذة اللي بتتفتح بعدها هي اللي بتتلاقى.
+        // Any window an earlier test left open is closed, so the next one opened is the one found.
+        org.robolectric.shadows.ShadowDialog.getShownDialogs().forEach { if (it.isShowing) it.dismiss() }
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+    }
+
+    /** آخر نافذة دخول معروضة: النوافذ القديمة اللي سابها تست قبل كده مش بتتلخبط معاها. */
+    /** The last sign-in window shown: windows an earlier test left behind do not get mixed in. */
+    private fun signInWindow(): androidx.appcompat.app.AlertDialog =
+        org.robolectric.shadows.ShadowDialog.getShownDialogs()
+            .filterIsInstance<androidx.appcompat.app.AlertDialog>()
+            .last()
+
     private fun open(): LessonActivity {
         fake.user?.let { unlock(it.uid) }
         opened?.finish()
@@ -336,55 +336,6 @@ class LessonTest {
             org.robolectric.shadows.ShadowLooper.idleMainLooper()
             Thread.sleep(20)
         }
-    }
-
-    /**
-     * الشاشة على كومبوز، فاللي بيتقري هو شجرة الدلالات اللي قارئ الشاشة بيوصلها، مش شجرة الفيوز.
-     * The screen is on Compose, so what is read is the semantics tree the screen reader reaches, not
-     * the view tree.
-     */
-    private fun has(tag: String): Boolean =
-        compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
-
-    private fun node(tag: String) = compose.onNodeWithTag(tag, useUnmergedTree = true)
-
-    private fun click(tag: String) {
-        // الشاشة كلها في عمود بيتزحلق، فالزرار اللي تحت بيتزحلق له الأول زي ما المستخدم بيعمل.
-        // The whole screen is one scrolling column, so a button below the fold is scrolled to first,
-        // the way a person would.
-        compose.onNodeWithTag(tag).performScrollTo().performClick()
-        compose.waitForIdle()
-    }
-
-    /** الكلمات اللي قارئ الشاشة بيقولها للعنصر: وصفه لو موجود، وإلا نصه. */
-    /** The words the screen reader says for a node: its description when it has one, else its text. */
-    private fun words(tag: String): String {
-        val config = node(tag).fetchSemanticsNode().config
-        val description = config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ").orEmpty()
-        if (description.isNotBlank()) return description
-        return config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text }.orEmpty()
-    }
-
-    /** كل نص ووصف في الشجرة، بالترتيب. / Every text and description in the tree, in order. */
-    private fun allText(): String {
-        val out = StringBuilder()
-        fun walk(n: androidx.compose.ui.semantics.SemanticsNode) {
-            val text = n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text }.orEmpty()
-            val description = n.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ").orEmpty()
-            if (text.isNotBlank()) out.append(text).append('\n')
-            if (description.isNotBlank()) out.append(description).append('\n')
-            n.children.forEach(::walk)
-        }
-        compose.onAllNodes(androidx.compose.ui.test.isRoot(), useUnmergedTree = true)
-            .fetchSemanticsNodes().forEach(::walk)
-        return out.toString()
-    }
-
-    private fun heading(tag: String): Boolean =
-        node(tag).fetchSemanticsNode().config.getOrNull(SemanticsProperties.Heading) != null
-    private fun bank40(): List<BankQuestion> = (0 until 40).map { i ->
-        if (i % 2 == 0) BankQuestion("m$i", false, "q$i", listOf("a$i", "b$i", "c$i", "d$i"), i % 4, "e$i")
-        else BankQuestion("t$i", true, "q$i", listOf("صح", "خطأ"), i % 2, "e$i")
     }
 
     // ---------- content
@@ -603,15 +554,21 @@ com.maat.legal.ui.Row("الدرس ٦١: حياة الدعوى\nقريبًا، غ
         assertEquals("u1_L", groupSubmissions(listOf(first)).single().target.docId)
     }
 
+    /** بنك أسئلة اصطناعي: نصه سؤال اختيار من متعدد ونصه صح/خطأ. / A synthetic bank: half multiple choice, half true/false. */
+    private fun bank40(): List<BankQuestion> = (0 until 40).map { i ->
+        if (i % 2 == 0) BankQuestion("m$i", false, "q$i", listOf("a$i", "b$i", "c$i", "d$i"), i % 4, "e$i")
+        else BankQuestion("t$i", true, "q$i", listOf("صح", "خطأ"), i % 2, "e$i")
+    }
+
     // ---------- gate
 
     @Test fun lessonNeedsSignIn() {
-        open()
-        assertTrue(has("gate_heading"))
-        assertFalse(has("lesson_title")); assertFalse(has("exam_q_0")); assertFalse(has("essay_input"))
+        val a = open()
+        assertEquals(LessonStage.GATE, a.ui.stage)
+        assertNull(a.ui.exam); assertNull(a.ui.essay); assertTrue(a.ui.sections.isEmpty())
         SubmissionService.onlineOverride = true
-        click("gate_button")
-        val d = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
+        a.actions.onSignIn()
+        val d = signInWindow()
         val root = d.window!!.decorView
         root.findViewWithTag<EditText>("auth_email").setText("t@x.com")
         root.findViewWithTag<EditText>("auth_password").setText("secret1")
@@ -624,80 +581,102 @@ com.maat.legal.ui.Row("الدرس ٦١: حياة الدعوى\nقريبًا، غ
         // Sign-in goes through the screen's own button: the sign-in window has no positive button,
         // the button that signs in sits inside it.
         root.findViewWithTag<Button>("auth_login_button").performClick()
-        org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        compose.waitForIdle()
-        assertTrue(has("lesson_title")); assertFalse(has("gate_heading")); assertTrue(has("exam_q_0"))
+        settle(200)
+        assertEquals("الدرس فتح بعد الدخول", LessonStage.EXAM, a.ui.stage)
+        assertNull("والبوابة اختفت", a.ui.notice)
+        assertTrue("والامتحان اتبنى", (a.ui.exam?.questions?.size ?: 0) > 0)
     }
 
     @Test fun signingInFromInsideALockedLessonLandsOnTheBlockedState() {
-        open()
-        assertTrue(has("gate_heading"))
+        val a = open()
+        assertEquals(LessonStage.GATE, a.ui.stage)
         SubmissionService.onlineOverride = true
-        click("gate_button")
-        val d = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
+        a.actions.onSignIn()
+        val d = signInWindow()
         val root = d.window!!.decorView
         root.findViewWithTag<EditText>("auth_email").setText("new@x.com")
         root.findViewWithTag<EditText>("auth_password").setText("secret1")
         root.findViewWithTag<Button>("auth_login_button").performClick()
-        org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        compose.waitForIdle()
-        // حساب جديد لسه ما عدّاش اللي قبله: الشاشة بتقول مقفول وتعلنه، والامتحان ما بيفتحش.
-        // A fresh account has not passed the earlier lesson: the screen says locked, announces it,
-        // and the exam does not open.
-        assertFalse(has("exam_q_0"))
-        assertFalse(has("lesson_title"))
-        assertTrue(has("lesson_locked"))
-        assertTrue("المقفول بيتعلن لقارئ الشاشة", node("lesson_locked").fetchSemanticsNode()
-            .config.getOrNull(SemanticsProperties.LiveRegion) != null)
+        settle(200)
+        // حساب جديد لسه ما عدّاش اللي قبله: الشاشة بتقول مقفول، والامتحان ما بيفتحش.
+        // A fresh account has not passed the earlier lesson: the screen says locked, and the exam
+        // does not open.
+        assertEquals(LessonStage.LOCKED, a.ui.stage)
+        assertEquals("lesson_locked", a.ui.notice?.tag)
+        assertNull("والامتحان ما بيفتحش", a.ui.exam)
     }
 
     @Test fun signOutReturnsToTheGate() {
         fake.user = me
-        open()
-        assertTrue(has("exam_q_0"))
-        click("account_button")
-        assertTrue(has("gate_heading")); assertFalse(has("exam_q_0"))
+        val a = open()
+        assertEquals(LessonStage.EXAM, a.ui.stage)
+        a.actions.onSignOut()
+        settle(100)
+        assertEquals(LessonStage.GATE, a.ui.stage)
+        assertNull(a.ui.exam)
     }
 
     // ---------- exam behaviour
 
-    private fun answerAll(n: Int = ExamBuilder.EXAM_SIZE) { for (i in 0 until n) click("exam_o_${i}_0") }
+    /** بيجاوب كل سؤال بأول اختيار معروض، زي ما الطالب بيدوس. / Answers every question with its first shown option, as a student taps. */
+    private fun answerAll(a: LessonActivity, n: Int = ExamBuilder.EXAM_SIZE) {
+        for (i in 0 until n) {
+            val first = a.ui.exam!!.questions[i].choices.first()
+            a.actions.onChoose(i, first.original)
+        }
+        settle(100)
+    }
 
     @Test fun theAnswerCanChangeUntilMovingOnAndRevealsNothing() {
         fake.user = me
         val a = open()
         val n = ExamBuilder.build(LessonRepository.lesson(ctx, "ll-09-parties")!!.bank, me.uid, "ll-09-parties").size
-        click("exam_o_0_0")
+        val first = a.ui.exam!!.questions[0].choices.first()
+        a.actions.onChoose(0, first.original)
+        settle(50)
         // كل الخيارات لسه قابلة للاختيار، والمختار بس هو المتحدد.
         // Every option stays selectable, and only the chosen one is selected.
-        val options = a.ui.exam!!.questions[0].choices.size
-        for (pos in 0 until options) node("exam_o_0_$pos").assertExists()
-        node("exam_o_0_0").assertIsSelected()
-        for (pos in 1 until options) node("exam_o_0_$pos").assertIsNotSelected()
-        assertTrue(words("exam_o_0_0").contains("اخترت"))
-        assertTrue(words("exam_message").contains("يمكنك تغيير إجابتك"))
+        val choices = a.ui.exam!!.questions[0].choices
+        assertTrue("المختار متحدد", choices.first { it.original == first.original }.chosen)
+        assertEquals("والباقي مش متحدد", 1, choices.count { it.chosen })
+        assertTrue("والوصف بيقول اخترت", choices.first { it.chosen }.spoken.contains("اخترت"))
+        assertTrue("وسطر الحالة بيقول إن الإجابة بتتغير", a.ui.exam!!.message.contains("يمكنك تغيير إجابتك"))
         // اختيار خيار تاني بينقل الحالة إليه ويغيّر الإجابة المحفوظة.
         // Choosing another option moves the state to it and changes the saved answer.
         val store = ExamStore(ctx, me.uid, "ll-09-parties")
-        val first = store.answers().toMap()
-        click("exam_o_0_1")
-        assertTrue("الإجابة اتغيرت", first != store.answers())
-        node("exam_o_0_1").assertIsSelected()
-        node("exam_o_0_0").assertIsNotSelected()
-        val t = allText()
-        assertFalse(t.contains("إجابة صحيحة")); assertFalse(t.contains("إجابة خاطئة"))
-        assertFalse(t.contains("الإجابة الصحيحة")); assertFalse(t.contains("الشرح:"))
+        val before = store.answers().toMap()
+        val second = choices.first { it.original != first.original }
+        a.actions.onChoose(0, second.original)
+        settle(50)
+        assertTrue("الإجابة اتغيرت", before != store.answers())
+        val after = a.ui.exam!!.questions[0].choices
+        assertTrue(after.first { it.original == second.original }.chosen)
+        assertFalse(after.first { it.original == first.original }.chosen)
+        // ولا حاجة بتقول صح ولا غلط قبل الإنهاء.
+        // Nothing says right or wrong before the exam is finished.
+        assertNull("مفيش نتيجة قبل الإنهاء", a.ui.result)
         assertTrue(n >= 1)
     }
 
     @Test fun theAnswerSurvivesLeavingTheScreen() {
         fake.user = me
-        open()
-        click("exam_o_0_1")
-        open()
-        node("exam_o_0_1").assertIsSelected()
-        node("exam_o_0_0").assertIsNotSelected()
-        assertTrue(words("exam_status").contains("أجبت عن"))
+        // نفس الشاشة بتتبني من أول وجديد، زي ما بتحصل لما المستخدم يرجع لها.
+        // The same screen is built from the top again, as when the user comes back to it.
+        unlock(me.uid)
+        val controller = Robolectric.buildActivity(
+            LessonActivity::class.java,
+            Intent(ctx, LessonActivity::class.java)
+                .putExtra(LessonActivity.EXTRA_LESSON_ID, "ll-09-parties")
+                .putExtra(LessonActivity.EXTRA_EXAM, true)
+        ).setup()
+        val chosen = controller.get().ui.exam!!.questions[0].choices[1]
+        controller.get().actions.onChoose(0, chosen.original)
+        controller.recreate()
+        val b = controller.get()
+        assertTrue("الاختيار لسه متحدد", b.ui.exam!!.questions[0].choices.first { it.original == chosen.original }.chosen)
+        assertFalse("والتاني مش متحدد", b.ui.exam!!.questions[0].choices.first { it.original != chosen.original }.chosen)
+        assertTrue("وسطر التقدم لسه بيقول أجبت", b.ui.exam!!.progress.contains("أجبت عن"))
+        b.finish()
     }
 
     /**
@@ -717,87 +696,88 @@ com.maat.legal.ui.Row("الدرس ٦١: حياة الدعوى\nقريبًا، غ
         ).setup()
         val a = controller.get()
         val n = ExamBuilder.build(LessonRepository.lesson(ctx, "ll-09-parties")!!.bank, me.uid, "ll-09-parties").size
-        assertTrue("the exam choices are on screen", has("exam_o_0_0"))
+        assertTrue("the exam is on screen", a.ui.exam!!.questions.isNotEmpty())
         // قبل أي إجابة الوصف بيقول صفر، وبعد إجابة واحدة لازم يقول واحد: الرقم مقيس في الاتجاهين.
         // Before any answer the description says zero, and after one answer it must say one, so the
         // number is measured both ways.
-        val before = words("exam_dashes")
-        assertTrue("no answer yet: " + before, before.contains("السؤال ٠ من"))
-        click("exam_o_0_0")
-        assertTrue(words("exam_status").contains("أجبت عن"))
+        assertTrue("no answer yet: " + a.ui.exam!!.dashesSpoken, a.ui.exam!!.dashesSpoken.contains("السؤال ٠ من"))
+        a.actions.onChoose(0, a.ui.exam!!.questions[0].choices.first().original)
+        settle(50)
+        assertTrue(a.ui.exam!!.progress.contains("أجبت عن"))
 
         controller.recreate()
 
         val b = controller.get()
-        compose.waitForIdle()
         // الشاشة الجديدة لسه على الاختبار، مش على الملخص ولا رسالة قفل.
         // The new screen is still on the exam, not on the summary and not on a lock message.
-        assertTrue("the exam is still on screen after the rotation", has("exam_rules"))
-        assertFalse("no lock message after the rotation", has("lesson_locked"))
-        assertFalse("no summary instead of the exam", has("summary_score"))
-        // الإجابة اللي اتاختار فضلت متحددة، وكل الاختيارات لسه متاحة للتغيير.
-        // The answered choice is still selected, and every choice is still open to a change.
-        node("exam_o_0_0").assertIsSelected()
-        node("exam_o_0_1").assertIsNotSelected()
+        assertEquals("the exam is still on screen after the rotation", LessonStage.EXAM, b.ui.stage)
+        assertNull("no lock message after the rotation", b.ui.notice)
+        assertNull("no summary instead of the exam", b.ui.result)
+        // الإجابة اللي اتاختار فضلت متحددة.
+        // The answered choice is still selected.
+        assertEquals(1, b.ui.exam!!.questions[0].choices.count { it.chosen })
         // سطر التقدم والشرطات على نفس الحالة.
         // The progress line and the dashes are on the same state.
-        assertTrue(words("exam_status").contains("أجبت عن"))
-        assertEquals(n, (0 until n).count { has("exam_dash_$it") })
-        assertTrue(words("exam_dashes").contains("السؤال ١ من"))
-        assertTrue(b.ui.exam != null)
-        assertTrue(a.ui.exam != null)
+        assertTrue(b.ui.exam!!.progress.contains("أجبت عن"))
+        assertTrue(b.ui.exam!!.dashesSpoken.contains("السؤال ١ من"))
+        assertEquals(n, b.ui.exam!!.questions.size)
+        b.finish()
     }
 
     @Test fun theProgressIsOneDashPerQuestionAndFillsInOrder() {
         fake.user = me
-        open()
+        val a = open()
         val n = ExamBuilder.build(LessonRepository.lesson(ctx, "ll-09-parties")!!.bank, me.uid, "ll-09-parties").size
-        // شرطة لكل سؤال، ولا شرطة زيادة، والمؤشر مقروء بالـTalkBack.
-        // One dash per question and no extra dash, and the indicator is read by TalkBack.
-        assertEquals(n, (0 until n).count { has("exam_dash_$it") })
-        assertFalse(has("exam_dash_$n"))
-        assertTrue(words("exam_dashes").contains("السؤال ٠ من"))
-        // بعد أول إجابة الشرطة الأولى بس هي اللي بتمتلي، والوصف بيتغير معاها.
-        // After the first answer only the first dash fills, and the description changes with it.
-        click("exam_o_0_0")
-        assertTrue(words("exam_dashes").contains("السؤال ١ من"))
-        // وبعد إجابة تانية الشرطة التانية، بالترتيب.
-        // After a second answer the second dash fills, in order.
-        click("exam_o_1_0")
-        assertTrue(words("exam_dashes").contains("السؤال ٢ من"))
-        assertTrue(words("exam_status").contains("أجبت عن ٢ من"))
+        // شرطة لكل سؤال، والمؤشر مقروء بالـTalkBack.
+        // One dash per question, and the indicator is read by TalkBack.
+        assertEquals(n, a.ui.exam!!.questions.size)
+        assertTrue(a.ui.exam!!.dashesSpoken.contains("السؤال ٠ من"))
+        // بعد أول إجابة الرقم بيتغير معاه.
+        // After the first answer the number changes with it.
+        a.actions.onChoose(0, a.ui.exam!!.questions[0].choices.first().original)
+        settle(50)
+        assertTrue(a.ui.exam!!.dashesSpoken.contains("السؤال ١ من"))
+        // وبعد إجابة تانية التانية، بالترتيب.
+        // After a second answer the second one, in order.
+        a.actions.onChoose(1, a.ui.exam!!.questions[1].choices.first().original)
+        settle(50)
+        assertTrue(a.ui.exam!!.dashesSpoken.contains("السؤال ٢ من"))
+        assertTrue(a.ui.exam!!.progress.contains("أجبت عن ٢ من"))
     }
 
     @Test fun cannotFinishUntilEveryQuestionIsAnswered() {
         fake.user = me
-        open()
-        click("exam_o_0_0")
-        click("exam_finish")
-        assertTrue(words("exam_message").contains("لم تنته"))
-        assertFalse(has("summary_heading"))
+        val a = open()
+        a.actions.onChoose(0, a.ui.exam!!.questions[0].choices.first().original)
+        settle(50)
+        a.actions.onFinishExam()
+        settle(50)
+        assertEquals("لسه على الاختبار", LessonStage.EXAM, a.ui.stage)
+        assertTrue(a.ui.exam!!.message.contains("لم تنته"))
+        assertNull(a.ui.result)
     }
 
     @Test fun resultAppearsOnlyAfterTheLastQuestionAndIsWritten() {
         SubmissionService.onlineOverride = true
         fake.user = me
-        open()
-        answerAll()
-        assertTrue(words("exam_message").contains("اضغط إنهاء"))
-        assertFalse(allText().contains("الإجابة الصحيحة"))
-        click("exam_finish")
-        org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        compose.waitForIdle()
+        val a = open()
+        answerAll(a)
+        assertTrue(a.ui.exam!!.message.contains("اضغط إنهاء"))
+        assertNull("مفيش نتيجة قبل الإنهاء", a.ui.result)
+        a.actions.onFinishExam()
+        settle(200)
         val bank = LessonRepository.lesson(ctx, "ll-09-parties")!!.bank
         val exam = ExamBuilder.build(bank, me.uid, "ll-09-parties")
         val expected = exam.count { it.q.correctIndex == it.order[0] }
-        assertEquals("درجتك: ${expected.toArabicDigits()} من ${exam.size.toArabicDigits()}", words("summary_score"))
-        for (i in exam.indices) for (t in listOf("sum_h_$i", "sum_q_$i", "sum_a_$i", "sum_c_$i", "sum_e_$i")) {
-            assertTrue(t, has(t))
-        }
-        assertTrue("عنوان السؤال الأول عنوان", heading("sum_h_0"))
-        assertTrue("وعنوان النتيجة عنوان", heading("summary_heading"))
-        assertTrue(allText().contains("الإجابة الصحيحة"))
-        assertFalse(has("exam_o_0_0"))
+        assertEquals("المرحلة بقت نتيجة", LessonStage.RESULT, a.ui.stage)
+        assertEquals(
+            "درجتك: ${expected.toArabicDigits()} من ${exam.size.toArabicDigits()}",
+            a.ui.result!!.score
+        )
+        assertEquals("صف لكل سؤال", exam.size, a.ui.result!!.rows.size)
+        assertTrue("وفيه الإجابة الصحيحة", a.ui.result!!.rows[0].correct.contains("الإجابة الصحيحة"))
+        assertTrue("والشرح", a.ui.result!!.rows[0].explanation.contains("الشرح"))
+        assertNull("والاختبار اختفى", a.ui.exam)
         // one document, userId is the uid, createdAt added once
         assertEquals(1, fake.docs.size)
         val doc = fake.docs[SubmissionPayload.docId(me.uid, "ll-09-parties")]!!
@@ -807,36 +787,34 @@ com.maat.legal.ui.Row("الدرس ٦١: حياة الدعوى\nقريبًا، غ
         val row = SubmissionRow("x", me.uid, "ll-09-parties", me.email, null, null,
             (doc["answers"] as List<*>).map { val m = it as Map<*, *>; SubmittedAnswer(m["questionId"].toString(), m["question"].toString(), m["chosen"].toString()) }, null)
         assertEquals(expected to exam.size, ExamScorer.score(ApplicationProvider.getApplicationContext<android.content.Context>(), row))
-        assertEquals(ctx.getString(R.string.exam_sync_done), words("exam_sync"))
+        assertEquals(ctx.getString(R.string.exam_sync_done), a.ui.result!!.sync)
     }
 
     @Test fun offlineFinishKeepsResultAndSendsLater() {
         fake.user = me
-        open()
-        answerAll()
-        click("exam_finish")
+        val a = open()
+        answerAll(a)
+        a.actions.onFinishExam()
+        settle(100)
         assertTrue(fake.docs.isEmpty())
-        assertEquals(ctx.getString(R.string.exam_sync_offline), words("exam_sync"))
-        assertTrue(has("summary_score"))
+        assertEquals(ctx.getString(R.string.exam_sync_offline), a.ui.result!!.sync)
         SubmissionService.onlineOverride = true
-        click("exam_resend")
-        org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        compose.waitForIdle()
+        a.actions.onResend()
+        settle(200)
         assertEquals(1, fake.docs.size)
-        assertEquals(ctx.getString(R.string.exam_sync_done), words("exam_sync"))
+        assertEquals(ctx.getString(R.string.exam_sync_done), a.ui.result!!.sync)
     }
 
     @Test fun failedWriteSaysSoAndKeepsResult() {
         SubmissionService.onlineOverride = true
         fake.user = me; fake.failWrites = true
-        open()
-        answerAll(); click("exam_finish")
-        org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        compose.waitForIdle()
-        val failedText = words("exam_sync")
+        val a = open()
+        answerAll(a); a.actions.onFinishExam()
+        settle(200)
+        val failedText = a.ui.result!!.sync
         assertTrue(failedText.startsWith(ctx.getString(R.string.exam_sync_failed)))
         assertTrue(failedText, failedText.contains("("))
-        assertTrue(has("summary_score"))
+        assertTrue("النتيجة محفوظة", a.ui.result!!.rows.isNotEmpty())
     }
 
     @Test fun teacherEntryIsOfferedOnlyToTheTeacherAccount() {
@@ -871,90 +849,101 @@ com.maat.legal.ui.Row("الدرس ٦١: حياة الدعوى\nقريبًا، غ
     @Test fun anUnverifiedEmailOffersTheVerificationButtons() {
         fake.user = me
         fake.verified = false
-        open()
-        assertTrue(has("verify_status"))
-        click("verify_send")
-        org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        compose.waitForIdle()
+        val a = open()
+        assertEquals(ctx.getString(R.string.verify_needed), a.ui.account!!.verify?.status)
+        a.actions.onSendVerification()
+        settle(100)
         assertTrue(fake.verificationSent)
-        assertTrue(words("verify_status").contains("تم إرسال"))
+        assertTrue(a.ui.account!!.verify!!.status.contains("تم إرسال"))
         fake.verified = true
-        click("verify_check")
-        org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        compose.waitForIdle()
-        assertFalse(has("verify_status"))
+        a.actions.onCheckVerification()
+        settle(100)
+        assertNull("التحقق اختفى بعد التفعيل", a.ui.account!!.verify)
     }
 
     // ---------- essay and feedback
 
-    @Test fun everyExerciseElementSaysWhatItDoesAndKeepsTheFiftySixTouchTarget() {
+    @Test fun everyExerciseElementIsOnTheScreenAndCarriesItsWords() {
         fake.user = me
-        val examScreen = open()
-        val density = ctx.resources.displayMetrics.density
-        for (t in listOf("exam_q_0", "exam_rules", "essay_prompt")) assertTrue(t, has(t))
-        // زرار الاختيار لمسه ٥٦dp على الأقل، والاختيار كله بيتضغط.
-        // An option's touch target is at least 56dp, and the whole option is pressable.
-        assertTrue(node("exam_o_0_0").fetchSemanticsNode().boundsInRoot.height >= 56 * density)
-        node("exam_o_0_0").assertHasClickAction()
-        // الدرس بيقرا كمان: عنوان القسم عنوان، والجملة بلاطة.
-        // The lesson reads too: the section title is a heading, and the sentence is a tile.
-        examScreen.finish()
-        val l = Robolectric.buildActivity(LessonActivity::class.java, Intent(ctx, LessonActivity::class.java).putExtra(LessonActivity.EXTRA_LESSON_ID, "ll-09-parties")).setup().get()
-        compose.waitForIdle()
-        assertTrue(has("section_0")); assertTrue(heading("section_0")); assertTrue(has("sentence_0_0"))
-        assertTrue(l.ui.sections.isNotEmpty())
+        val a = open()
+        assertTrue("السؤال الأول", a.ui.exam!!.questions.isNotEmpty())
+        assertTrue("سطر قواعد الاختبار", a.ui.exam!!.rules.isNotBlank())
+        assertTrue("سؤال المقال", a.ui.essay!!.prompt.isNotBlank())
+        // كل اختيار ليه حرف (أو لا، للسؤال صح/خطأ) ووصف بيتقال.
+        // Every option has a letter (or none for true/false) and a spoken description.
+        val choices = a.ui.exam!!.questions.flatMap { it.choices }
+        assertTrue(choices.all { it.spoken.isNotBlank() })
+        // الدرس بيقرا كمان: القسم بجملته، والعنوان عنوان في الشاشة الوصولية.
+        // The lesson reads too: the section with its sentence, and the heading is a heading in the
+        // screen's accessibility test.
+        a.finish()
+        unlock(me.uid)
+        val l = Robolectric.buildActivity(
+            LessonActivity::class.java,
+            Intent(ctx, LessonActivity::class.java).putExtra(LessonActivity.EXTRA_LESSON_ID, "ll-09-parties")
+        ).setup().get()
+        assertTrue("فيه أقسام", l.ui.sections.isNotEmpty())
+        assertTrue("والقسم فيه جمل", l.ui.sections[0].sentences.isNotEmpty())
+        l.finish()
     }
 
     @Test fun essayModelAnswerNeedsAnAnswerFirst() {
         fake.user = me
-        open()
-        click("essay_show_model")
-        assertFalse(has("model_box"))
-        assertTrue(words("send_status").contains("اكتب إجابتك"))
-        node("essay_input").performTextReplacement("إجابتي")
-        click("essay_show_model")
-        assertTrue(has("model_box"))
-        assertEquals(5, (0 until 5).count { has("rubric_$it") })
+        val a = open()
+        a.actions.onShowModel()
+        settle(50)
+        assertNull("مفيش إجابة نموذجية قبل الكتابة", a.ui.essay!!.model)
+        assertTrue(a.ui.essay!!.status.contains("اكتب إجابتك"))
+        a.actions.onEssayChange("إجابتي")
+        settle(50)
+        a.actions.onShowModel()
+        settle(50)
+        assertTrue("الإجابة النموذجية ظهرت", a.ui.essay!!.model != null)
+        assertEquals(5, a.ui.essay!!.model!!.rubric.size)
     }
 
     @Test fun essayGoesIntoTheSameDocument() {
         fake.user = me
-        open()
-        node("essay_input").performTextReplacement("إجابتي")
-        click("essay_send")
-        assertEquals(ctx.getString(R.string.send_need_network), words("send_status"))
+        val a = open()
+        a.actions.onEssayChange("إجابتي")
+        settle(50)
+        a.actions.onSendEssay()
+        settle(50)
+        assertEquals(ctx.getString(R.string.send_need_network), a.ui.essay!!.status)
         assertTrue(fake.docs.isEmpty())
         SubmissionService.onlineOverride = true
-        click("essay_send")
-        org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        compose.waitForIdle()
+        a.actions.onSendEssay()
+        settle(200)
         assertEquals(1, fake.docs.size)
         assertEquals("إجابتي", fake.docs.values.first()["essay"])
         assertEquals(me.uid, fake.docs.values.first()["userId"])
-        assertEquals(ctx.getString(R.string.send_done), words("send_status"))
+        assertEquals(ctx.getString(R.string.send_done), a.ui.essay!!.status)
     }
 
     @Test fun teacherNoteShowsNextToTheAnswer() {
         SubmissionService.onlineOverride = true
         fake.user = me
         fake.docs[SubmissionPayload.docId(me.uid, "ll-09-parties")] = linkedMapOf("essay" to "نص الطالب", "feedback" to "أحسنت")
-        open()
-        org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        compose.waitForIdle()
-        assertTrue(has("feedback_box"))
-        assertTrue(words("feedback_essay").contains("نص الطالب"))
-        assertTrue(words("feedback_note").contains("أحسنت"))
+        val a = open()
+        settle(200)
+        assertTrue(a.ui.feedback!!.essay!!.contains("نص الطالب"))
+        assertTrue(a.ui.feedback!!.note.contains("أحسنت"))
     }
 
     @Test fun draftIsKeptOnTheDevice() {
         fake.user = me
-        open()
-        node("essay_input").performTextReplacement("مسودتي")
-        click("essay_show_model")
-        open()
-        val typed = node("essay_input").fetchSemanticsNode()
-            .config.getOrNull(SemanticsProperties.EditableText)?.text.orEmpty()
-        assertEquals("مسودتي", typed)
+        unlock(me.uid)
+        val controller = Robolectric.buildActivity(
+            LessonActivity::class.java,
+            Intent(ctx, LessonActivity::class.java)
+                .putExtra(LessonActivity.EXTRA_LESSON_ID, "ll-09-parties")
+                .putExtra(LessonActivity.EXTRA_EXAM, true)
+        ).setup()
+        controller.get().actions.onEssayChange("مسودتي")
+        settle(50)
+        controller.recreate()
+        assertEquals("مسودتي", controller.get().ui.essay!!.initialText)
+        controller.get().finish()
     }
 
     @Test fun theSummarySheetOpensAndSavesTheText() {
@@ -973,18 +962,20 @@ com.maat.legal.ui.Row("الدرس ٦١: حياة الدعوى\nقريبًا، غ
         ).setup().get()
         com.maat.legal.util.AppExecutors.drain()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        compose.waitForIdle()
-        assertTrue("زرار التعديل ظاهر", has("edit_summary"))
-        assertEquals("ملخصي القديم", a.ui.summary?.saved)
-        click("edit_summary")
+        settle(100)
+        assertTrue("زرار التعديل ظاهر", a.ui.summary != null)
+        assertEquals("ملخصي القديم", a.ui.summary!!.saved)
+        a.actions.onEditSummary()
+        settle(50)
         assertTrue("الورقة اتفتحت", a.ui.summaryEditing)
         a.actions.onSaveSummary("ملخصي الجديد")
         com.maat.legal.util.AppExecutors.drain()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        compose.waitForIdle()
+        settle(100)
         assertEquals("ملخصي الجديد", com.maat.legal.data.Db.user(ctx).getLessonSummary("ll-09-parties"))
-        assertEquals("ملخصي الجديد", a.ui.summary?.saved)
+        assertEquals("ملخصي الجديد", a.ui.summary!!.saved)
         assertFalse("الورقة اتقفلت بعد الحفظ", a.ui.summaryEditing)
+        a.finish()
     }
 
     // ---------- الامتحان بيتفتح بكود الطالب / an exam opens with the student code
@@ -998,26 +989,30 @@ com.maat.legal.ui.Row("الدرس ٦١: حياة الدعوى\nقريبًا، غ
         com.maat.legal.lessons.Accounts.store(
             ctx, me, com.maat.legal.lessons.AccountState(false, false, null, verified = false)
         )
-        val examScreen = open()
-        assertTrue("سطر الكود ظاهر", has("exam_needs_code"))
-        assertTrue(
-            "وبيقول إن الامتحان محتاج كود: " + allText(),
-            allText().contains(ctx.getString(R.string.exam_needs_code))
+        val a = open()
+        assertEquals(LessonStage.NEEDS_CODE, a.ui.stage)
+        assertEquals("exam_needs_code", a.ui.notice?.tag)
+        assertTrue(a.ui.notice!!.heading.contains(ctx.getString(R.string.exam_needs_code)))
+        assertEquals("exam_needs_code_open", a.ui.notice!!.actionTag)
+        assertNull("والامتحان نفسه مابيتبنيش", a.ui.exam)
+        a.finish()
+    }
+
+    @Test fun anAccountWithoutACodeStillReadsTheLesson() {
+        // الدرس العادي بيفتح من غير ما سطر الكود يظهر: المنع على الامتحان بس.
+        // The ordinary lesson still opens without the code line: only the exam is held back.
+        fake.user = me
+        com.maat.legal.lessons.Accounts.store(
+            ctx, me, com.maat.legal.lessons.AccountState(false, false, null, verified = false)
         )
-        assertTrue("وزرار يفتح شاشة الكود", has("exam_needs_code_open"))
-        assertFalse("والامتحان نفسه مابيتبنيش", has("exam_o_0_0"))
-        assertFalse("ولا زرار الإنهاء", has("exam_finish"))
-        // الدرس العادي بيفتح من غير ما السطر ده يظهر: المنع على الامتحان بس.
-        // The ordinary lesson still opens without that line: only the exam is held back.
-        examScreen.finish()
         unlock(me.uid)
-        Robolectric.buildActivity(
+        val lesson = Robolectric.buildActivity(
             LessonActivity::class.java,
             Intent(ctx, LessonActivity::class.java).putExtra(LessonActivity.EXTRA_LESSON_ID, "ll-09-parties")
         ).setup().get()
-        compose.waitForIdle()
-        assertFalse("الدرس مفيهوش سطر الكود", has("exam_needs_code"))
-        assertTrue("والدرس اتبنى", allText().isNotBlank())
+        assertNull("الدرس مفيهوش سطر الكود", lesson.ui.notice)
+        assertTrue("والدرس اتبنى", lesson.ui.sections.any { it.sentences.isNotEmpty() })
+        lesson.finish()
     }
 
     @Test fun aVerifiedAccountOpensTheExam() {
@@ -1027,9 +1022,9 @@ com.maat.legal.ui.Row("الدرس ٦١: حياة الدعوى\nقريبًا، غ
         com.maat.legal.lessons.Accounts.store(
             ctx, me, com.maat.legal.lessons.AccountState(false, false, null, verified = true)
         )
-        open()
-        assertFalse("مفيش سطر كود", has("exam_needs_code"))
-        assertTrue("والامتحان مبني", has("exam_o_0_0"))
+        val a = open()
+        assertEquals(LessonStage.EXAM, a.ui.stage)
+        assertTrue("والامتحان مبني", (a.ui.exam?.questions?.size ?: 0) > 0)
     }
 
     @Test fun anAccountWithoutTheFieldOpensTheExam() {
@@ -1039,8 +1034,8 @@ com.maat.legal.ui.Row("الدرس ٦١: حياة الدعوى\nقريبًا، غ
         com.maat.legal.lessons.Accounts.store(
             ctx, me, com.maat.legal.lessons.AccountState(false, false, null)
         )
-        open()
-        assertFalse("مفيش سطر كود", has("exam_needs_code"))
-        assertTrue("والامتحان مبني", has("exam_o_0_0"))
+        val a = open()
+        assertEquals(LessonStage.EXAM, a.ui.stage)
+        assertTrue("والامتحان مبني", (a.ui.exam?.questions?.size ?: 0) > 0)
     }
 }

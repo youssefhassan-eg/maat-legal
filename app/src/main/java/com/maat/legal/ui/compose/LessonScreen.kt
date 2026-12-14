@@ -184,7 +184,14 @@ data class LessonAccountUi(
 
 data class LessonFeedbackUi(val heading: String, val essay: String?, val note: String)
 
-/** اللي الشاشة بتطلبه من صاحبها. / What the screen asks of its owner. */
+/**
+ * اللي الشاشة بتطلبه من صاحبها: شاشة واحدة كبيرة (قراءة، تمارين، مقال، ملخص، حساب)، فالسطح كله
+ * في واجهة واحدة بدل ما يتقسم وكل جزء يحتاج نفس الحالة.
+ * What the screen asks of its owner: one large screen (reading, exercises, essay, summary, account),
+ * so the whole surface is one interface instead of splitting it and having every part need the same
+ * state.
+ */
+@Suppress("TooManyFunctions")
 interface LessonActions {
     fun onSignIn()
     fun onBack()
