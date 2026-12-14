@@ -166,14 +166,13 @@ fun LecturePlayerScreen(state: PlayerUiState, actions: PlayerActions) {
         // الصف من الشمال لليمين مهما كانت لغة الواجهة: الشمال بيرجّع واليمين بيقدّم زي أي مشغل.
         // The row runs left to right whatever the interface language: left goes back and right goes
         // forward, like any player.
-        Row(
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth()
+        androidx.compose.runtime.CompositionLocalProvider(
+            LocalLayoutDirection provides LayoutDirection.Ltr
         ) {
-            val ltr = LocalLayoutDirection.current
-            androidx.compose.runtime.CompositionLocalProvider(
-                LocalLayoutDirection provides LayoutDirection.Ltr
+            Row(
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
             ) {
                 CircleControl(
                     size = 58.dp,
@@ -204,10 +203,6 @@ fun LecturePlayerScreen(state: PlayerUiState, actions: PlayerActions) {
                     tag = "player_forward10",
                     onClick = actions::onForward10
                 )
-                // الاتجاه بيرجع زي ما كان بعد الصف: المحتوى اللي بعده عربي.
-                // The direction goes back to what it was after the row: what follows is Arabic.
-                Box(Modifier.size(0.dp).semantics { contentDescription = "" })
-                ltr.hashCode()
             }
         }
         Text(
