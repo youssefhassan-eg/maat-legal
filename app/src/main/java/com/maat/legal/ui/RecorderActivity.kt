@@ -43,6 +43,8 @@ class RecorderActivity : BaseActivity() {
     private var lastSpokenSeconds = 0
     /** Runs the on-device denoise pass over a finished recording, off the audio thread. */
     private lateinit var denoise: DenoisePass
+    /** تسجيل مستني ملف التنقية عشان يتنقّى بعد ما المستخدم ينزّله. / A recording waiting on the file. */
+    private var pendingDenoise: File? = null
     /** الحالة اللي الشاشة بترسمها. / The state the screen draws. */
     /** صاحب خبر التسجيل اللي اتقطع بإعادة الشاشة. / Owner of the news that a rebuild interrupted a recording. */
     private val rebuild: RecorderViewModel by viewModels()
@@ -133,10 +135,10 @@ class RecorderActivity : BaseActivity() {
             uiState.status = getString(R.string.rec_state_saved, timeWords(interrupted))
             rebuild.clearInterrupted()
         }
-        // النموذج مش جوه الـAPK: بينزّل أول ما الشاشة تتفتح، والتسجيل شغال من غيره.
-        // The model is not inside the APK: it downloads as soon as the screen opens, and recording
-        // works without it.
-        ensureDenoiseModel()
+        // الملف مش جوه الـAPK ومابيتنزّلش لوحده: الشاشة بتعرض حجمه وزر تنزيل، والضغط هو الموافقة.
+        // The file is not inside the APK and never downloads on its own: the screen shows its size
+        // and a download button, and pressing it is the consent.
+        if (!DenoiseModel.isReady(this)) offerModel()
     }
 
     private fun isTeacherAccount(): Boolean = try {
@@ -296,36 +298,73 @@ class RecorderActivity : BaseActivity() {
     }
 
     /**
-     * بينزّل نموذج تنقية الصوت لو مش موجود على الجهاز. سطره بيقف لوحده تحت سطر الحالة ومابيكتبش فيه،
-     * والتنزيل نفسه على ثريد [com.maat.legal.update.UpdateDownloader]، فالواجهة مابتستناش.
+     * بيعرض ملف تنقية الصوت: حجمه، وإن التنزيل على أي شبكة، وزر تنزيله. مفيش تنزيل قبل ما المستخدم
+     * يضغط، والضغط نفسه هو الموافقة: مفيش تأكيد تاني لبيانات الموبايل ولا شرط واي فاي.
      *
-     * Downloads the denoise model when it is not on the device. Its line stands on its own under the
-     * state line and never writes over it, and the download runs on
-     * [com.maat.legal.update.UpdateDownloader]'s own thread, so the screen never waits for it.
+     * Offers the denoise file: its size, that it downloads on any network, and the button that does
+     * it. Nothing downloads before the user presses it, and the press itself is the consent: there is
+     * no second confirmation for mobile data and no Wi-Fi condition.
      */
-    private fun ensureDenoiseModel(onReady: (() -> Unit)? = null) {
-        if (DenoiseModel.isReady(this)) { onReady?.invoke(); return }
+    private fun offerModel() {
+        uiState.modelOfferLine = getString(R.string.rec_model_offer, modelSizeWords())
+        uiState.modelDownloadLabel = getString(R.string.rec_model_download_btn)
+    }
+
+    /**
+     * بينزّل ملف تنقية الصوت بعد ما المستخدم يضغط الزر. الإعلان مرة واحدة في الأول ومرة في الآخر،
+     * والنسبة بتتكتب في سطر لوحدها من غير إعلان: التسجيل مابيتقطعش، والتركيز مابيتسحبش من المكان اللي
+     * المستخدم فيه.
+     *
+     * Downloads the denoise file once the user presses the button. One announcement at the start and
+     * one at the end, with the percentage on a quiet line of its own: a recording is never cut, and
+     * focus is never pulled away from where the user is.
+     */
+    private fun downloadDenoiseModel() {
+        if (DenoiseModel.isReady(this)) {
+            uiState.modelLine = getString(R.string.rec_model_ready)
+            uiState.modelOfferLine = ""
+            uiState.modelDownloadLabel = null
+            return
+        }
+        // تنزيل واحد بس في نفس الوقت؛ والزر بيتشال وهو شغال فمفيش ضغط تاني.
+        // One download at a time; the button goes away while it runs, so it cannot be pressed twice.
         if (DenoiseModel.isDownloading()) return
-        // سطر كل ربع، مش كل نسبة: الشريط بيتقري بصوت عالي، وقارئ الشاشة مش هيقول خمسين سطر.
-        // One line per quarter, not per percent: the bar is read aloud, and the reader will not say
-        // fifty lines.
-        var announced = -1
+        uiState.modelOfferLine = ""
+        uiState.modelDownloadLabel = null
+        uiState.modelLine = getString(R.string.rec_model_download_started, modelSizeWords())
+        uiState.modelProgressLine = getString(R.string.rec_model_downloading, (0).toArabicDigits())
         DenoiseModel.ensure(this,
-            { pct ->
-                val step = pct / 25
-                if (step > announced) {
-                    announced = step
-                    runOnUiThread { uiState.modelLine = getString(R.string.rec_model_downloading, pct.toArabicDigits()) }
+            { pct -> runOnUiThread {
+                if (!isFinishing && !isDestroyed) {
+                    uiState.modelProgressLine = getString(R.string.rec_model_downloading, pct.toArabicDigits())
                 }
-            },
+            } },
             { ok -> runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                uiState.modelProgressLine = ""
                 if (ok) {
                     uiState.modelLine = getString(R.string.rec_model_ready)
-                    onReady?.invoke()
+                    // تسجيل كان مستني الملف بيتنقّى دلوقتي، من غير ما المستخدم يطلب تاني.
+                    // A recording that was waiting on the file is cleaned now, without asking again.
+                    val next = pendingDenoise
+                    pendingDenoise = null
+                    if (next != null) startDenoise(next)
                 } else {
                     uiState.modelLine = getString(R.string.rec_model_failed)
+                    // الزر بيرجع، فهو اللي بيحاول تاني.
+                    // The button comes back, and it is what retries.
+                    offerModel()
                 }
             } })
+    }
+
+    /** «١٠٫٦» — حجم الملف بالميجابايت العادية، من البايت اللي في [DenoiseModel.BYTES].
+     *  The file's size in plain megabytes, from the byte count in [DenoiseModel.BYTES]. */
+    private fun modelSizeWords(): String {
+        val mb = DenoiseModel.BYTES / 1_000_000.0
+        val whole = Math.floor(mb).toInt()
+        val tenth = Math.round((mb - whole) * 10).toInt()
+        return whole.toArabicDigits() + "٫" + tenth.toArabicDigits()
     }
 
     /**
@@ -336,11 +375,12 @@ class RecorderActivity : BaseActivity() {
     private fun startDenoise(raw: File) {
         if (denoise.isRunning()) return
         if (!DenoiseModel.isReady(this)) {
-            // النموذج مش متحمّل: بننزّله الأول، والتنقية بتبدأ لوحدها لما يخلص.
-            // The model is not on the device yet: download it first, and the pass starts by itself
-            // once it is there.
+            // الملف مش على الجهاز: بنعرضه بالحجم والزر، والتنقية بتبدأ لوحدها لما المستخدم ينزّله.
+            // The file is not on the device: it is offered with its size and button, and the pass
+            // starts by itself once the user downloads it.
+            pendingDenoise = raw
             uiState.modelLine = getString(R.string.rec_model_needed)
-            ensureDenoiseModel { startDenoise(raw) }
+            offerModel()
             return
         }
         say(getString(R.string.rec_denoise_working))
@@ -634,6 +674,7 @@ class RecorderActivity : BaseActivity() {
         override fun onUndo(index: Int) = undoClean(index)
         override fun onPublish(index: Int) = publishDialog(index)
         override fun onDelete(index: Int) = confirmDelete(index)
+        override fun onDownloadModel() = downloadDenoiseModel()
     }
 
     override fun onStop() {
