@@ -286,20 +286,36 @@ class LawyerStore(base: Context) {
      * read and how many were skipped.
      */
     fun importHolidays(lines: List<String>): Pair<Int, Int> {
-        var added = 0
-        var skipped = 0
         val db = connection.writableDatabase
+        var counts = 0 to 0
         db.beginTransaction()
         try {
-            for (raw in lines) {
-                val line = raw.trim()
-                if (line.isEmpty() || line.startsWith("#")) continue
-                val parts = line.split(",", limit = 2)
-                val day = CivilDates.parseIso(parts[0])
-                if (day == null) {
-                    skipped += 1
-                    continue
-                }
+            counts = importHolidayLines(db, lines)
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        return counts
+    }
+
+    /**
+     * السطر الواحد: تعليق أو فاضي بيتجاهل، وتاريخ مش مفهوم بيتعد ويتحسب في اللي اتساب، وتاريخ
+     * مفهوم بيتكتب أو بيستبدل اللي قبله في نفس اليوم.
+     *
+     * One line: a comment or an empty line is ignored, a date that cannot be read is counted as
+     * skipped, and a readable date is written or replaces an earlier one on the same day.
+     */
+    private fun importHolidayLines(db: SQLiteDatabase, lines: List<String>): Pair<Int, Int> {
+        var added = 0
+        var skipped = 0
+        for (raw in lines) {
+            val line = raw.trim()
+            if (line.isEmpty() || line.startsWith("#")) continue
+            val parts = line.split(",", limit = 2)
+            val day = CivilDates.parseIso(parts[0])
+            if (day == null) {
+                skipped += 1
+            } else {
                 val values = ContentValues().apply {
                     put("day", CivilDates.iso(day))
                     put("name", parts.getOrNull(1)?.trim().orEmpty())
@@ -307,9 +323,6 @@ class LawyerStore(base: Context) {
                 db.insertWithOnConflict("lawyer_holidays", null, values, SQLiteDatabase.CONFLICT_REPLACE)
                 added += 1
             }
-            db.setTransactionSuccessful()
-        } finally {
-            db.endTransaction()
         }
         return added to skipped
     }
