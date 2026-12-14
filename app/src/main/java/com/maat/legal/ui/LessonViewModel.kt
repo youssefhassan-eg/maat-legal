@@ -21,6 +21,7 @@ import com.maat.legal.lessons.failureCode
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -211,7 +212,7 @@ class LessonViewModel @Inject constructor(
     private fun readSummary() {
         val id = _state.value.lessonId
         viewModelScope.launch {
-            val saved = withContext(Dispatchers.IO) {
+            val saved = withContext(io) {
                 try {
                     Db.user(context).getLessonSummary(id)
                 } catch (e: Exception) {
@@ -234,7 +235,7 @@ class LessonViewModel @Inject constructor(
     fun saveSummary(text: String) {
         val id = _state.value.lessonId
         viewModelScope.launch {
-            withContext(Dispatchers.IO) {
+            withContext(io) {
                 try {
                     Db.user(context).setLessonSummary(id, text)
                 } catch (e: Exception) {
@@ -499,7 +500,25 @@ class LessonViewModel @Inject constructor(
 
     private fun cacheKey(uid: String, lessonId: String) = "fb_${uid}_$lessonId"
 
-    private companion object {
+    internal companion object {
+        /**
+         * الخيط اللي قراءة وكتابة الجهاز بتشتغل عليه. التستات بتحط عليه `Dispatchers.Unconfined`
+         * فالشغل يبقى فوري، والسباق بين التست والقراءة اللي على خيط خلفي بيختفي.
+         * الحقل على الـcompanion مش على النسخة، لأن الشاشة بتعمل الـViewModel جوه onCreate، ومفيش
+         * طريقة تحط القيمة على النسخة قبل ما الشاشة تتفتح.
+         * The dispatcher the device reads and writes run on. Tests put `Dispatchers.Unconfined` on it
+         * so the work is immediate, and the race between the test and a background read is gone. It
+         * sits on the companion, not the instance, because the screen builds its ViewModel inside
+         * onCreate, so there is no way to set it on the instance before the screen opens.
+         *
+         * seam للتستات بس: الإنتاج بيسيبه `Dispatchers.IO` ومايلمسوش. أي كود إنتاج بيقراه هو
+         * readSummary/saveSummary، والتستات بتحط `Dispatchers.Unconfined` وبترجّعه في @After.
+         * A seam for the tests only: production leaves it on `Dispatchers.IO` and never touches it.
+         * The only production readers are readSummary/saveSummary; tests put
+         * `Dispatchers.Unconfined` on it and put it back in @After.
+         */
+        internal var io: CoroutineDispatcher = Dispatchers.IO
+
         /** بعد عشرين ثانية من غير رد، الإرسال بيتقال إنه لسه معلق. / After twenty seconds without an answer, the send is said to be pending. */
         const val PENDING_MS = 20_000L
     }
