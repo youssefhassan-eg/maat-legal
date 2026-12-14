@@ -12,5 +12,4 @@
     <string name="rec_interrupted_delete">امسح</string>
     <string name="rec_interrupted_cancel">سيبها</string>
     <string name="rec_interrupted_discarded">التسجيل اللي اتقطع اتمسح.</string>
-    <string name="rec_interrupted_kept">التسجيل اللي اتقطع اتحفظ في القايمة.</string>
 </resources>

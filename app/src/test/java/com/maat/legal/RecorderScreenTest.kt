@@ -126,6 +126,23 @@ class RecorderScreenTest {
         val said = spokenText(line)
         assertTrue("السطر بيقول المدة: " + said, said.contains("دقيقة") || said.contains("ثانية"))
 
+        // التاريخ بالكلام مش رقم خام: اسم الشهر بالعربي موجود، ومفيش طابع زمني في السطر. صياغة
+        // التاريخ في النشاط (`DateFormat.getDateInstance(LONG, ar-EG)`) مالهاش أي تغطية غير السطر ده.
+        // The date is said in words, not as a raw number: the Arabic month name is there and no
+        // epoch stamp leaks in. The activity's own date formatting has no other coverage than this line.
+        val month = java.text.SimpleDateFormat("MMMM", java.util.Locale("ar", "EG"))
+            .format(java.util.Date(interruptedStart))
+        assertTrue("السطر بيقول التاريخ بالكلام: " + said, said.contains(month))
+        assertFalse("السطر فيه رقم خام: " + said, said.contains(interruptedStart.toString()))
+
+        // كل زرار ليه اسم، والأسماء مختلفة، عشان قارئ الشاشة مايقولش نفس الكلمة للزرارين.
+        // Each button has a name and the names differ, so a screen reader never says the same word twice.
+        val play = spokenText(compose.onNodeWithTag("rec_interrupted_play").fetchSemanticsNode())
+        val discard = spokenText(compose.onNodeWithTag("rec_interrupted_discard").fetchSemanticsNode())
+        assertTrue("زرار التشغيل ليه اسم: '$play'", play.isNotBlank())
+        assertTrue("زرار المسح ليه اسم: '$discard'", discard.isNotBlank())
+        assertTrue("الزرارين أسماؤهم مختلفة: '$play' / '$discard'", play != discard)
+
         // مساحة اللمس والإتاحة بتتأكد في `AccessibilityGateTest`؛ هنا السلوك بس.
         // Touch size and accessibility are asserted in AccessibilityGateTest; this is behaviour only.
         compose.onNodeWithTag("rec_interrupted_discard").performClick()
@@ -135,6 +152,39 @@ class RecorderScreenTest {
         dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).performClick()
         compose.waitForIdle()
         assertFalse("الملف اتمسح بعد التأكيد", tmp.exists())
+    }
+
+    /**
+     * زرار التشغيل بيعرض الصوت، ومابيمسحش ومابيشيلش الكارت: التسجيل مايضيعش من ضغطة فضول.
+     * Play plays the audio; it never deletes it and never takes the card away, so a curious press
+     * cannot lose the recording.
+     */
+    @Test fun playingTheInterruptedRecordingNeverDeletesIt() {
+        val tmp = interruptedFile
+        compose.onNodeWithTag("rec_interrupted_play").performClick()
+        compose.waitForIdle()
+        assertTrue("الملف لسه موجود بعد التشغيل", tmp.exists())
+        compose.onNodeWithTag("rec_interrupted_line").fetchSemanticsNode()
+        assertFalse(
+            "التسجيل اتحوّل لمحفوظ من غير قرار المستخدم",
+            Store.list(ctx).any { it.startedAt == interruptedStart }
+        )
+    }
+
+    /**
+     * قفل الشاشة من غير اختيار = حفظ: الصوت بيرجع في القايمة، والملف المؤقت بيمشي.
+     * Closing the screen without a choice keeps the recording: it comes back in the list and the
+     * "_tmp" file is gone.
+     */
+    @Test fun closingTheScreenWithoutAChoiceKeepsTheInterruptedRecording() {
+        val tmp = interruptedFile
+        compose.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
+        shadowOf(android.os.Looper.getMainLooper()).idle()
+        assertFalse("الملف المؤقت لسه مكانه بعد الحفظ", tmp.exists())
+        assertTrue(
+            "التسجيل مالاقاش طريقه للقايمة",
+            Store.list(ctx).any { it.startedAt == interruptedStart }
+        )
     }
 
     @Test fun theStatusLineIsAnnouncedWhenItChanges() {

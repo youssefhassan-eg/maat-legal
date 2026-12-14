@@ -9,5 +9,4 @@
     <string name="rec_interrupted_delete">Delete</string>
     <string name="rec_interrupted_cancel">Keep it</string>
     <string name="rec_interrupted_discarded">The interrupted recording was deleted.</string>
-    <string name="rec_interrupted_kept">The interrupted recording was kept and is in the list.</string>
 </resources>
