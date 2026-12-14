@@ -182,9 +182,11 @@ class LecturePlayerViewModel @Inject constructor() : ViewModel() {
         stopTicker()
         try {
             player?.release()
-        } catch (e: Exception) {
-            // مشغل متحرر خلاص: مفيش حاجة تتحرر تاني.
-            // The player is already released: nothing left to release.
+        } catch (e: Throwable) {
+            // مشغل متحرر خلاص: مفيش حاجة تتحرر تاني. بنمسك Throwable زي باقي الباك إند في التطبيق،
+            // عشان لو release() رمت Error برضه ما تطلعش من onCleared.
+            // The player is already released: nothing left to release. Throwable is caught like the
+            // rest of the app's backends, so an Error out of release() does not escape onCleared either.
         }
         player = null
         super.onCleared()
