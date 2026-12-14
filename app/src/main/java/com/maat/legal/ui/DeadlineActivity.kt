@@ -10,6 +10,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.maat.legal.R
+import com.maat.legal.ui.compose.DeadlineActions
 import com.maat.legal.ui.compose.DeadlineScreen
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -39,14 +40,16 @@ class DeadlineActivity : BaseActivity() {
         setScreenContent(titleTag = "deadline_title") {
             DeadlineScreen(
                 state = ui.value,
-                onSelect = { viewModel.select(it) },
-                onStartChange = { viewModel.setStart(it) },
-                onDistanceChange = { viewModel.setDistance(it) },
-                onToggleAbroad = { viewModel.toggleAbroad() },
-                onToggleBorder = { viewModel.toggleBorder() },
-                onImportBundledHolidays = { viewModel.importBundledHolidays() },
-                onImportHolidays = { openHolidays.launch(arrayOf("text/plain")) },
-                onClearHolidays = { viewModel.clearHolidays() }
+                actions = object : DeadlineActions {
+                    override fun onSelect(id: String) = viewModel.select(id)
+                    override fun onStartChange(text: String) = viewModel.setStart(text)
+                    override fun onDistanceChange(text: String) = viewModel.setDistance(text)
+                    override fun onToggleAbroad() = viewModel.toggleAbroad()
+                    override fun onToggleBorder() = viewModel.toggleBorder()
+                    override fun onImportBundledHolidays() = viewModel.importBundledHolidays()
+                    override fun onImportHolidays() { openHolidays.launch(arrayOf("text/plain")) }
+                    override fun onClearHolidays() = viewModel.clearHolidays()
+                }
             )
         }
         lifecycleScope.launch {
