@@ -497,8 +497,8 @@ jobs:
           if [ -z "$(ls -A "$RUNNER_TEMP/shots")" ]; then echo "no screenshots"; exit 0; fi
           cd "$RUNNER_TEMP/shots"
           git init -q .
-          git -c user.email=ci@maat.invalid -c user.name="maat ci" add -A
-          git -c user.email=ci@maat.invalid -c user.name="maat ci" commit -qm "screenshots: ${GITHUB_SHA:0:7}"
+          git -c user.email=yousefjooa70@gmail.com -c user.name="يوسف حسن · Yousef Hassan" add -A
+          git -c user.email=yousefjooa70@gmail.com -c user.name="يوسف حسن · Yousef Hassan" commit -qm "screenshots: ${GITHUB_SHA:0:7}"
           git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/ci-screenshots
         env:
           GITHUB_TOKEN: ${{ github.token }}
