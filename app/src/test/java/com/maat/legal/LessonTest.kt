@@ -305,7 +305,12 @@ class LessonTest {
         // أي نافذة سايبها تست قبل كده بتتقفل، فالنافذة اللي بتتفتح بعدها هي اللي بتتلاقى.
         // Any window an earlier test left open is closed, so the next one opened is the one found.
         org.robolectric.shadows.ShadowDialog.getShownDialogs().forEach { if (it.isShowing) it.dismiss() }
-        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        // الشغل المجدول على الخيط الرئيسي بيتنفذ كله، المتأخر كمان: `idleMainLooper` بينفّذ اللي وقته جه
+        // بس، وأي شغل مؤجل سايبه تست (زي `delay`) كان بيعدّي للتست اللي بعده ويقعد على الخيط الرئيسي.
+        // Everything scheduled on the main thread is run, delayed work included: `idleMainLooper` runs
+        // only what is due, and delayed work left by one test (a `delay`, say) carried over into the
+        // next test and sat on the main thread there.
+        org.robolectric.shadows.ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
     }
 
     /** آخر نافذة دخول معروضة: النوافذ القديمة اللي سابها تست قبل كده مش بتتلخبط معاها. */
