@@ -47,14 +47,12 @@ class CallAddTest {
     fun setUp() {
         asked.clear()
         PeopleDirectory.clear()
-        PeopleDirectory.loadOverride = { _, done ->
-            done(
-                Result.success(
-                    listOf(
-                        PeopleDirectory.Person("u3", "أحمد", "a@example.com"),
-                        PeopleDirectory.Person("u2", "منى", "m@example.com"),
-                        PeopleDirectory.Person("me-1", "أنا", "me@example.com")
-                    )
+        PeopleDirectory.loadOverride = { _ ->
+            Result.success(
+                listOf(
+                    PeopleDirectory.Person("u3", "أحمد", "a@example.com"),
+                    PeopleDirectory.Person("u2", "منى", "m@example.com"),
+                    PeopleDirectory.Person("me-1", "أنا", "me@example.com")
                 )
             )
         }

@@ -10,6 +10,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import com.maat.legal.lessons.*
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import com.maat.legal.ui.LessonActivity
 import com.maat.legal.ui.LessonStage
 import org.junit.Assert.*
@@ -155,8 +158,8 @@ open class FakeBackend(var user: SignedInUser? = null) : SubmissionBackend {
         savedPlace = listOf(governorate, university, faculty)
         done(Result.success(Unit))
     }
-    override fun requestTeacher(user: SignedInUser, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
-    override fun sendMessage(m: TeacherMessage, done: (Result<String>) -> Unit) { done(Result.success(m.threadId.ifEmpty { m.id })) }
+    override suspend fun requestTeacher(user: SignedInUser): Result<Unit> = Result.success(Unit)
+    override suspend fun sendMessage(m: TeacherMessage): Result<String> = Result.success(m.threadId.ifEmpty { m.id })
     override fun publishDirectoryCard(user: SignedInUser, faculty: String, university: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
     /** كروت المعلمين اللي اتبعتت: (المعرّف، البريد، الكلية). / The teacher cards sent: (id, address, faculty). */
     val teacherCards = mutableListOf<List<String>>()
@@ -168,7 +171,7 @@ open class FakeBackend(var user: SignedInUser? = null) : SubmissionBackend {
     override fun sendFriendRequest(fromUid: String, toUid: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
     override fun respondToConnection(id: String, accept: Boolean, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
     override fun setFollowing(followerUid: String, followeeUid: String, following: Boolean, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
-    override fun markMessageRead(id: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    override suspend fun markMessageRead(id: String): Result<Unit> = Result.success(Unit)
     override fun adminDecide(req: TeacherRequest, approve: Boolean, adminEmail: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
     override fun adminSetSuspended(uid: String, suspended: Boolean, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
     override fun adminDeleteStudent(uid: String, email: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
@@ -178,8 +181,8 @@ open class FakeBackend(var user: SignedInUser? = null) : SubmissionBackend {
         AccessCode("MAAT-BBBB-3333", AccessCode.TYPE_GRADUATE),
         AccessCode("MAAT-CCCC-4444", AccessCode.TYPE_STUDENT, "جامعة عين شمس", AccessCode.STATUS_USED, "u-old")
     )
-    val codeWatchers = mutableListOf<() -> Unit>()
-    override fun adminGenerateCodesFor(targets: List<CodeTarget>, adminEmail: String, done: (Result<List<AccessCode>>) -> Unit) {
+    val codeWatchers = MutableStateFlow(codes.filter { it.status == AccessCode.STATUS_UNUSED })
+    override suspend fun adminGenerateCodesFor(targets: List<CodeTarget>, adminEmail: String): Result<List<AccessCode>> {
         val made = targets.map { t ->
             val code = "MAAT-TEST-" + (codes.size + 1).toString().padStart(4, '0')
             val one = AccessCode(
@@ -194,31 +197,28 @@ open class FakeBackend(var user: SignedInUser? = null) : SubmissionBackend {
             codes += one
             one
         }
-        codeWatchers.toList().forEach { it() }
-        done(Result.success(made))
+        codeWatchers.value = codes.filter { it.status == AccessCode.STATUS_UNUSED }
+        return Result.success(made)
     }
-    override fun adminFindByCode(code: String, done: (Result<UserRow>) -> Unit) {
+    override suspend fun adminFindByCode(code: String): Result<UserRow> {
         val email = codeIndex[code.trim().uppercase().replace(" ", "")]
-        if (email == null) done(Result.failure(IllegalStateException(AccessCode.NOT_FOUND)))
-        else done(Result.success(UserRow("u-" + email, email, "", false, null)))
+        return if (email == null) Result.failure(IllegalStateException(AccessCode.NOT_FOUND))
+        else Result.success(UserRow("u-" + email, email, "", false, null))
     }
-    override fun watchAdminCodes(onData: (Result<List<AccessCode>>) -> Unit): () -> Unit {
-        val f = { onData(Result.success(codes.filter { it.status == AccessCode.STATUS_UNUSED })) }
-        f(); codeWatchers += f
-        return { codeWatchers -= f }
-    }
+    override fun watchAdminCodes(): Flow<Result<List<AccessCode>>> =
+        codeWatchers.map { Result.success(it) }
     /** فهرس الأكواد: الكود → الإيميل، زي المستند العام اللي التطبيق بيقراه قبل الدخول. */
     val codeIndex = mutableMapOf(
         "MAAT-AAAA-2222" to "s@example.com",
         "MAAT-BBBB-3333" to "g@example.com"
     )
-    override fun resolveStudentCode(code: String, done: (Result<String>) -> Unit) {
+    override suspend fun resolveStudentCode(code: String): Result<String> {
         val clean = code.trim().uppercase().replace(" ", "")
         // زي الإنتاج: الشكل بالشُرَط ومن غيرها بيوصلوا لنفس الإيميل.
         // As in production: the form with the dashes and the one without reach the same address.
         val email = codeIndex[clean] ?: codeIndex[clean.replace("-", "")]
-        if (email == null) done(Result.failure(IllegalStateException(AccessCode.NOT_FOUND)))
-        else done(Result.success(email))
+        if (email == null) return Result.failure(IllegalStateException(AccessCode.NOT_FOUND))
+        return Result.success(email)
     }
     /** آخر بريد اتبعتله رابط إعادة التعيين. / The last address a reset link was sent to. */
     var resetSent: String? = null
@@ -228,14 +228,14 @@ open class FakeBackend(var user: SignedInUser? = null) : SubmissionBackend {
     }
     /** آخر كود اتحقق، عشان الاختبار يتأكد إن الشاشة بعتت الكود الصح. */
     var redeemed: String? = null
-    override fun redeemCode(code: String, done: (Result<AccessCode>) -> Unit) {
+    override suspend fun redeemCode(code: String): Result<AccessCode> {
         val i = codes.indexOfFirst { it.code == code }
-        if (i < 0) return done(Result.failure(IllegalStateException(AccessCode.NOT_FOUND)))
-        if (codes[i].status != AccessCode.STATUS_UNUSED) return done(Result.failure(IllegalStateException(AccessCode.USED)))
+        if (i < 0) return Result.failure(IllegalStateException(AccessCode.NOT_FOUND))
+        if (codes[i].status != AccessCode.STATUS_UNUSED) return Result.failure(IllegalStateException(AccessCode.USED))
         redeemed = code
         val used = codes[i].copy(status = AccessCode.STATUS_USED, usedBy = user?.uid.orEmpty())
         codes[i] = used
-        done(Result.success(used))
+        return Result.success(used)
     }
     /** العدد اللي رجع من الترحيل. / The count the backfill returned. */
     var backfilled = 0
@@ -252,7 +252,7 @@ open class FakeBackend(var user: SignedInUser? = null) : SubmissionBackend {
     var accountState: AccountState = AccountState(false, false, null)
     override fun fetchAccount(user: SignedInUser, done: (Result<AccountState>) -> Unit) { done(Result.success(accountState)) }
     override fun adminListUsers(done: (Result<List<UserRow>>) -> Unit) { done(Result.success(emptyList())) }
-    override fun adminListTeacherEmails(done: (Result<Set<String>>) -> Unit) { done(Result.success(emptySet())) }
+    override suspend fun adminListTeacherEmails(): Result<Set<String>> = Result.success(emptySet())
     override fun adminListRequests(done: (Result<List<TeacherRequest>>) -> Unit) { done(Result.success(emptyList())) }
     override fun listDirectory(done: (Result<List<StudentCard>>) -> Unit) { done(Result.success(emptyList())) }
     override fun listAssignments(done: (Result<List<Assignment>>) -> Unit) { done(Result.success(emptyList())) }
@@ -305,7 +305,12 @@ class LessonTest {
         // أي نافذة سايبها تست قبل كده بتتقفل، فالنافذة اللي بتتفتح بعدها هي اللي بتتلاقى.
         // Any window an earlier test left open is closed, so the next one opened is the one found.
         org.robolectric.shadows.ShadowDialog.getShownDialogs().forEach { if (it.isShowing) it.dismiss() }
-        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        // الشغل المجدول على الخيط الرئيسي بيتنفذ كله، المتأخر كمان: `idleMainLooper` بينفّذ اللي وقته جه
+        // بس، وأي شغل مؤجل سايبه تست (زي `delay`) كان بيعدّي للتست اللي بعده ويقعد على الخيط الرئيسي.
+        // Everything scheduled on the main thread is run, delayed work included: `idleMainLooper` runs
+        // only what is due, and delayed work left by one test (a `delay`, say) carried over into the
+        // next test and sat on the main thread there.
+        org.robolectric.shadows.ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
     }
 
     /** آخر نافذة دخول معروضة: النوافذ القديمة اللي سابها تست قبل كده مش بتتلخبط معاها. */
@@ -337,13 +342,19 @@ class LessonTest {
         return false
     }
 
-    /** بينطر الشغل اللي بيرجع من الشبكة على الخيط الرئيسي. / Waits for the work that comes back off the network on the main thread. */
+    /**
+     * بينطر الشغل اللي بيرجع على الخيط الرئيسي: الساعة الوهمية بتتقدم بالمدة دي، فكل اللي مستحق فيها
+     * بيتنفذ على طول وبنفس النتيجة كل مرة. النوم على الوقت الحقيقي كان بيخلّي النتيجة تتغير مع سرعة
+     * الجهاز، والتست اللي بيبني على الوقت الحقيقي بيبقى رهان.
+     *
+     * Waits for the work that comes back on the main thread: the virtual clock advances by this
+     * interval, so everything due in it runs at once and with the same result every time. Sleeping on
+     * real time made the result depend on how fast the machine is, and a test built on real time is a
+     * gamble.
+     */
     private fun settle(ms: Long) {
-        val end = System.currentTimeMillis() + ms
-        while (System.currentTimeMillis() < end) {
-            org.robolectric.shadows.ShadowLooper.idleMainLooper()
-            Thread.sleep(20)
-        }
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+            .idleFor(java.time.Duration.ofMillis(ms))
     }
 
     // ---------- content
@@ -970,7 +981,10 @@ com.maat.legal.ui.Row("الدرس ٦١: حياة الدعوى\nقريبًا، غ
         ).setup().get()
         com.maat.legal.util.AppExecutors.drain()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        settle(100)
+        // الملخص بيتقرا على خيط تاني، فبنستنى الشرط بمهلة بدل نوم بمدة ثابتة.
+        // The summary is read on another thread, so the condition is waited for with a deadline
+        // instead of sleeping for a fixed time.
+        compose.waitUntil(2_000) { a.ui.summary != null }
         assertTrue("زرار التعديل ظاهر", a.ui.summary != null)
         assertEquals("ملخصي القديم", a.ui.summary!!.saved)
         a.actions.onEditSummary()
@@ -979,7 +993,7 @@ com.maat.legal.ui.Row("الدرس ٦١: حياة الدعوى\nقريبًا، غ
         a.actions.onSaveSummary("ملخصي الجديد")
         com.maat.legal.util.AppExecutors.drain()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        settle(100)
+        compose.waitUntil(2_000) { !a.ui.summaryEditing && a.ui.summary?.saved == "ملخصي الجديد" }
         assertEquals("ملخصي الجديد", com.maat.legal.data.Db.user(ctx).getLessonSummary("ll-09-parties"))
         assertEquals("ملخصي الجديد", a.ui.summary!!.saved)
         assertFalse("الورقة اتقفلت بعد الحفظ", a.ui.summaryEditing)

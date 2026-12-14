@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import androidx.lifecycle.lifecycleScope
 import com.maat.legal.R
 import com.maat.legal.calls.CallAdded
 import com.maat.legal.calls.CallApi
@@ -16,6 +17,7 @@ import com.maat.legal.ui.compose.CallAddActions
 import com.maat.legal.ui.compose.CallAddScreen
 import com.maat.legal.ui.compose.CallAddUiState
 import com.maat.legal.util.AppExecutors
+import kotlinx.coroutines.launch
 
 /**
  * شاشة «إضافة شخص»: قايمة الحسابات اللي ممكن تتضاف للمكالمة الشغالة، بالبحث بالاسم، واللي في
@@ -79,14 +81,13 @@ class CallAddActivity : BaseActivity() {
         if (user == null) return
         // نفس دليل قسم التواصل، ومن غير اللي في المكالمة أصلًا.
         // The same directory the contact section uses, minus whoever is already in the call.
-        PeopleDirectory.load(user) { result ->
-            runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                all = result.getOrDefault(emptyList())
-                    .filter { it.uid != user.uid && it.uid !in skip }
-                    .map { AddPersonUi(it.uid, it.name.ifBlank { it.email }) }
-                show(uiState.search)
-            }
+        lifecycleScope.launch {
+            val result = PeopleDirectory.load(user)
+            if (isFinishing || isDestroyed) return@launch
+            all = result.getOrDefault(emptyList())
+                .filter { it.uid != user.uid && it.uid !in skip }
+                .map { AddPersonUi(it.uid, it.name.ifBlank { it.email }) }
+            show(uiState.search)
         }
     }
 

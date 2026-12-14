@@ -6,8 +6,10 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import androidx.activity.viewModels
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.lifecycle.lifecycleScope
 import com.maat.legal.ui.compose.AdminScreen
 import com.maat.legal.ui.compose.AdminSection
 import com.maat.legal.ui.compose.AssignAction
@@ -22,6 +24,7 @@ import com.maat.legal.lessons.TeacherRequest
 import com.maat.legal.lessons.UserRow
 import com.maat.legal.util.dp
 import com.maat.legal.util.toArabicDigits
+import kotlinx.coroutines.launch
 
 /**
  * The admin dashboard: pending teacher requests (approve or reject) and every registered student with
@@ -43,6 +46,10 @@ class AdminActivity : BaseActivity() {
     /** سطور وأزرار الشاشة بالاسم، عشان الاختبارات تقرا اللي قارئ الشاشة بيقراه. */
     val renderedLines = LinkedHashMap<String, String>()
     val renderedActions = LinkedHashMap<String, AssignAction>()
+
+    /** صاحب استماع الأكواد وإيميلات المعلمين: بيجمع الـFlowين ويحفظ الحالة. */
+    /** The owner of the codes and teacher-emails watch: it collects the two Flows and keeps the state. */
+    private val codesViewModel: AdminCodesViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -97,6 +104,26 @@ class AdminActivity : BaseActivity() {
         renderedLines["admin_note"] = adminNote
         note.value = adminNote
         say(getString(R.string.admin_loading))
+        // الاستماع بيتجمع من onCreate مش من onStart: المستمعين زمان كانوا بيتسجلوا في onCreate ويفضلوا
+        // شغالين لحد onDestroy، والرسم لازم يشوف الأكواد قبل الأربع أجزاء زي ما كان.
+        // The watch is collected from onCreate, not onStart: the listeners used to be registered in
+        // onCreate and stay until onDestroy, and the draw has to see the codes before the four parts as
+        // it did.
+        lifecycleScope.launch {
+            codesViewModel.state.collect { state ->
+                if (isFinishing || isDestroyed) return@collect
+                // الأكواد وإيميلات المعلمين: كل واحد بيوصل لوحده، والرسم بيحاول بعد كل واحد زي ما كان.
+                // The codes and the teacher emails arrive one at a time, and the draw is attempted after
+                // each of them the way it was.
+                state.codes?.let { r ->
+                    if (loadGen != 0) {
+                        r.fold({ snapCodes = it; codesError = null }, { codesError = AdminErrors.code(this@AdminActivity, it) })
+                    }
+                }
+                state.teacherEmails?.let { r -> onPart(loadGen, r, R.string.admin_part_teachers) { snapTeachers = it } }
+                maybeRender()
+            }
+        }
         val refresh = getString(R.string.admin_refresh)
         topActions.value = listOf(AssignAction(refresh, refresh) { load() })
         load()
@@ -166,26 +193,17 @@ class AdminActivity : BaseActivity() {
         reported = 0
         val gen = ++loadGen
         val b = SubmissionService.backend
+        // الأكواد وإيميلات المعلمين بقوا من الـViewModel، وبيبدأوا الأول زي ما كانوا عشان ردهم يوصل
+        // قبل الأربع أجزاء: لو وصل بعدهم كان بيرسم الشاشة مرة تانية بعد الرسم اللي حط سطر «تم حذف ...»
+        // فيمسحه ويرجع سطر الأعداد.
+        // The codes and the teacher emails come from the ViewModel now, and they start first as they
+        // did so their answer lands before the four parts: arriving after them made the screen draw a
+        // second time, after the draw that put "deleted ..." up, and wiped it back to the counts line.
+        codesViewModel.start()
         detach = listOf(
-            // الأكواد أول مستمع، ومش بيمنع الرسم: القواعد ممكن ترفضه دلوقتي، فبيتحول لسطر واحد.
-            // وبيتسجل الأول عشان ردّه يوصل قبل الأربع أجزاء: لو وصل بعدهم كان بيرسم الشاشة مرة
-            // تانية بعد الرسم اللي حط سطر «تم حذف ...» فيمسحه ويرجع سطر الأعداد.
-            // The codes are the first listener and never block drawing: the rules may refuse them now,
-            // so they become one line on the screen. It is registered first so its answer arrives
-            // before the four parts: arriving after them made the screen draw a second time, after the
-            // draw that put "deleted ..." up, and wiped it back to the counts line.
-            b.watchAdminCodes { r ->
-                runOnUiThread {
-                    if (gen != loadGen) return@runOnUiThread
-                    if (isFinishing || isDestroyed) return@runOnUiThread
-                    r.fold({ snapCodes = it; codesError = null }, { codesError = AdminErrors.code(this, it) })
-                    maybeRender()
-                }
-            },
             b.watchAdminRequests { r -> onPart(gen, r, R.string.admin_part_requests) { snapRequests = it } },
             b.watchAdminUsers { r -> onPart(gen, r, R.string.admin_part_users) { snapUsers = it } },
-            b.watchAdminSubmissions { r -> onPart(gen, r, R.string.admin_part_submissions) { snapSubs = it } },
-            b.watchAdminTeacherEmails { r -> onPart(gen, r, R.string.admin_part_teachers) { snapTeachers = it } }
+            b.watchAdminSubmissions { r -> onPart(gen, r, R.string.admin_part_submissions) { snapSubs = it } }
         )
     }
 
@@ -677,17 +695,16 @@ class AdminActivity : BaseActivity() {
             )
         }
         say(getString(R.string.admin_gen_working))
-        SubmissionService.backend.adminGenerateCodesFor(targets, adminEmail) { r ->
-            runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                r.fold(
-                    { made ->
-                        generated = made
-                        load(getString(R.string.admin_gen_done, made.size.toArabicDigits()), keepGenerated = true)
-                    },
-                    { e -> say(getString(R.string.admin_gen_failed, AdminErrors.code(this, e))) }
-                )
-            }
+        lifecycleScope.launch {
+            val r = SubmissionService.backend.adminGenerateCodesFor(targets, adminEmail)
+            if (isFinishing || isDestroyed) return@launch
+            r.fold(
+                { made ->
+                    generated = made
+                    load(getString(R.string.admin_gen_done, made.size.toArabicDigits()), keepGenerated = true)
+                },
+                { e -> say(getString(R.string.admin_gen_failed, AdminErrors.code(this@AdminActivity, e))) }
+            )
         }
     }
 
@@ -724,24 +741,24 @@ class AdminActivity : BaseActivity() {
         dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
             val typed = box.text.toString().trim()
             if (typed.isEmpty()) { answer(msg, getString(R.string.admin_find_code_empty)); return@setOnClickListener }
-            SubmissionService.backend.adminFindByCode(typed) { r ->
-                runOnUiThread {
-                    r.fold(
-                        { u ->
-                            val who = u.name.ifBlank { getString(R.string.admin_no_name) }
-                            answer(msg, getString(R.string.admin_find_code_found, typed, who, u.email))
-                        },
-                        { e ->
-                            val code = AdminErrors.code(this, e)
-                            answer(
-                                msg,
-                                if (code == AccessCode.NOT_FOUND) getString(R.string.admin_find_code_none, typed)
-                                else if (code == AccessCode.BAD_CODE) getString(R.string.admin_find_code_shape, typed)
-                                else getString(R.string.admin_action_failed, code)
-                            )
-                        }
-                    )
-                }
+            lifecycleScope.launch {
+                val r = SubmissionService.backend.adminFindByCode(typed)
+                if (isFinishing || isDestroyed) return@launch
+                r.fold(
+                    { u ->
+                        val who = u.name.ifBlank { getString(R.string.admin_no_name) }
+                        answer(msg, getString(R.string.admin_find_code_found, typed, who, u.email))
+                    },
+                    { e ->
+                        val code = AdminErrors.code(this@AdminActivity, e)
+                        answer(
+                            msg,
+                            if (code == AccessCode.NOT_FOUND) getString(R.string.admin_find_code_none, typed)
+                            else if (code == AccessCode.BAD_CODE) getString(R.string.admin_find_code_shape, typed)
+                            else getString(R.string.admin_action_failed, code)
+                        )
+                    }
+                )
             }
         }
         box.requestFocus()

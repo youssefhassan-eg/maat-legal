@@ -1,6 +1,8 @@
 package com.maat.legal.ui
 
 import android.os.Bundle
+import androidx.activity.viewModels
+import androidx.lifecycle.lifecycleScope
 import com.maat.legal.R
 import com.maat.legal.calls.CallApi
 import com.maat.legal.calls.CallLog
@@ -20,6 +22,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 /**
  * الرسائل بين الطالب والمعلم. الطالب بيكتب للمعلم، والمعلم بيرد على صاحب الرسالة بس، وكل واحد
@@ -40,7 +43,10 @@ class MessagesActivity : BaseActivity() {
     private val targetName: String get() = intent.getStringExtra(EXTRA_TO_NAME).orEmpty()
     private val targetEmail: String get() = intent.getStringExtra(EXTRA_TO_EMAIL).orEmpty()
     private var amTeacher = false
-    private var stop: (() -> Unit)? = null
+
+    /** صاحب استماع الرسايل: بيجمع الـFlow ويحفظ الحالة، والشاشة بترسم اللي بيوصلها. */
+    /** The owner of the messages watch: it collects the Flow and keeps the state, and the screen draws it. */
+    private val viewModel: MessagesViewModel by viewModels()
 
     /**
      * كل الحسابات للمعلم، من الدليل اللي بيتقرا مرة كل عشر دقايق. فاضي للطالب.
@@ -113,15 +119,28 @@ class MessagesActivity : BaseActivity() {
         // A teacher's list holds every account, students and graduates, not only the conversations,
         // so anyone can be written to.
         if (amTeacher) loadStudents(user)
-        stop = SubmissionService.backend.watchMyMessages(user, amTeacher) { r ->
-            runOnUiThread {
-                r.fold({ list ->
-                    all = list
-                    renderList()
-                    if (uiState.openThreadId?.isNotEmpty() == true) renderThread(uiState.openThreadId!!)
-                }, { uiState.status = getString(R.string.msg_load_failed, com.maat.legal.lessons.failureCode(it)) })
-            }
-        }
+        // الحالة اللي الـViewModel وصلها قبل ما الشاشة تبدأ تسمع بتترسم فورًا، وبعدها كل تغيير بيوصل
+        // من الـStateFlow وهو حي. الاستماع نفسه بيقف لما الـViewModel بيتشال.
+        // The state the ViewModel already holds is drawn at once, before the screen starts listening,
+        // and every change after that arrives from the live StateFlow. The watch itself stops when the
+        // ViewModel is cleared.
+        // الحالة بتتجمع من onCreate مش من onStart: المستمع زمان كان بيتسجل في onCreate ويفضل شغال لحد
+        // onDestroy، والـscope بيتلغي في onDestroy. الجمع بيبدأ قبل الاستماع، فأول حالة بتوصل بتترسم.
+        // The state is collected from onCreate, not onStart: the listener used to be registered in
+        // onCreate and stay until onDestroy, and the scope is cancelled in onDestroy. Collection starts
+        // before the watch does, so the first state that lands is drawn.
+        lifecycleScope.launch { viewModel.state.collect { renderWatch(it) } }
+        viewModel.watch(user, amTeacher)
+    }
+
+    /** رسم اللي وصل من الاستماع: الرسايل، وسطر الفشل بكوده لو الاستماع فشل. */
+    /** Drawing what the watch brought: the messages, and the failure line with its code when it failed. */
+    private fun renderWatch(state: MessagesWatchState) {
+        all = state.messages
+        state.failure?.let { uiState.status = getString(R.string.msg_load_failed, it) }
+        renderList()
+        val open = uiState.openThreadId
+        if (open?.isNotEmpty() == true) renderThread(open)
     }
 
     /** القائمة: محادثة لكل رقم، وآخر رسالة فيها هي اللي بتظهر. / The list: one row per conversation. */
@@ -205,7 +224,7 @@ class MessagesActivity : BaseActivity() {
         list.filter {
             it.readAt == null && (it.toUid == myUid || (amTeacher && it.toRole == "teacher"))
         }.forEach { m ->
-            SubmissionService.backend.markMessageRead(m.id) { }
+            lifecycleScope.launch { SubmissionService.backend.markMessageRead(m.id) }
         }
     }
 
@@ -255,15 +274,14 @@ class MessagesActivity : BaseActivity() {
     private fun loadStudents(user: SignedInUser) {
         if (loadingStudents) return
         loadingStudents = true
-        PeopleDirectory.load(user) { r ->
-            runOnUiThread {
-                loadingStudents = false
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                r.fold({ people ->
-                    students = people
-                    renderList()
-                }, { })
-            }
+        lifecycleScope.launch {
+            val r = PeopleDirectory.load(user)
+            loadingStudents = false
+            if (isFinishing || isDestroyed) return@launch
+            r.fold({ people ->
+                students = people
+                renderList()
+            }, { })
         }
     }
 
@@ -298,15 +316,15 @@ class MessagesActivity : BaseActivity() {
             toRole = if (toUid.isEmpty() && !amTeacher) "teacher" else ""
         )
         uiState.status = getString(R.string.msg_sending)
-        SubmissionService.backend.sendMessage(message) { r ->
-            runOnUiThread {
-                r.fold({ sentThread ->
-                    uiState.reply = ""
-                    uiState.openThreadId = sentThread
-                    uiState.status = getString(R.string.msg_sent)
-                    renderThread(sentThread)
-                }, { uiState.status = getString(R.string.msg_send_failed, com.maat.legal.lessons.failureCode(it)) })
-            }
+        lifecycleScope.launch {
+            val r = SubmissionService.backend.sendMessage(message)
+            if (isFinishing || isDestroyed) return@launch
+            r.fold({ sentThread ->
+                uiState.reply = ""
+                uiState.openThreadId = sentThread
+                uiState.status = getString(R.string.msg_sent)
+                renderThread(sentThread)
+            }, { uiState.status = getString(R.string.msg_send_failed, com.maat.legal.lessons.failureCode(it)) })
         }
     }
 
@@ -415,8 +433,6 @@ class MessagesActivity : BaseActivity() {
     }
 
     override fun onDestroy() {
-        try { stop?.invoke() } catch (e: Throwable) { }
-        stop = null
         super.onDestroy()
     }
 

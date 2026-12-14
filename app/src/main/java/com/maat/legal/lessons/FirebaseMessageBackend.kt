@@ -104,21 +104,4 @@ class FirebaseMessageBackend : MessageBackend {
             .set(mapOf("readAt" to System.currentTimeMillis()), SetOptions.merge())
             .awaitDone()
     }
-
-    // ---------------------------------------------------------------------------------------------
-    // الشكل القديم اللي الشاشات لسه بتنادي بيه: جسر بس، والمنطق كله فوق في الشكل الجديد.
-    // The old shape the screens still call: a bridge only, with all the logic above in the new shape.
-    // ---------------------------------------------------------------------------------------------
-
-    override fun sendMessage(m: TeacherMessage, done: (Result<String>) -> Unit) =
-        BackendBridge.call(done) { sendMessage(m) }
-
-    override fun watchMyMessages(
-        user: SignedInUser,
-        teacherInbox: Boolean,
-        onData: (Result<List<TeacherMessage>>) -> Unit
-    ): () -> Unit = BackendBridge.watch(onData, watchMyMessages(user, teacherInbox))
-
-    override fun markMessageRead(id: String, done: (Result<Unit>) -> Unit) =
-        BackendBridge.call(done) { markMessageRead(id) }
 }

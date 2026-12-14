@@ -135,24 +135,4 @@ class FirebaseAdminCodesBackend : AdminCodesBackend {
         }
         awaitClose { reg.remove() }
     }
-
-    // ---------------------------------------------------------------------------------------------
-    // الشكل القديم اللي الشاشات لسه بتنادي بيه: جسر بس، والمنطق كله فوق في الشكل الجديد.
-    // The old shape the screens still call: a bridge only, with all the logic above in the new shape.
-    // ---------------------------------------------------------------------------------------------
-
-    override fun adminGenerateCodesFor(targets: List<CodeTarget>, adminEmail: String, done: (Result<List<AccessCode>>) -> Unit) =
-        BackendBridge.call(done) { adminGenerateCodesFor(targets, adminEmail) }
-
-    override fun adminFindByCode(code: String, done: (Result<UserRow>) -> Unit) =
-        BackendBridge.call(done) { adminFindByCode(code) }
-
-    override fun watchAdminCodes(onData: (Result<List<AccessCode>>) -> Unit): () -> Unit =
-        BackendBridge.watch(onData, watchAdminCodes())
-
-    override fun adminListTeacherEmails(done: (Result<Set<String>>) -> Unit) =
-        BackendBridge.call(done) { adminListTeacherEmails() }
-
-    override fun watchAdminTeacherEmails(onData: (Result<Set<String>>) -> Unit): () -> Unit =
-        BackendBridge.watch(onData, watchAdminTeacherEmails())
 }
