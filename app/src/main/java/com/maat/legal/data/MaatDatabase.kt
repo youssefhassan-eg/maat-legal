@@ -149,6 +149,39 @@ class MaatDatabase private constructor(context: Context) :
                 "updated_at INTEGER NOT NULL)"
         )
 
+        // أرشيف المحامي: بيانات موكلين حقيقية، فمكانها على الجهاز بس ومابتتزامنش مع أي حساب.
+        // الكود ليبل بحث مش مفتاح وصول، والفهرس الفريد هو شبكة الأمان ضد التكرار.
+        // The lawyer's archive: real client data, so it lives on the device only and is never synced
+        // to an account. The code is a search label, not an access key, and the unique index is the
+        // safety net against a duplicate.
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS lawyer_clients (" +
+                "id TEXT PRIMARY KEY, " +
+                "name TEXT NOT NULL, " +
+                "name_search TEXT NOT NULL DEFAULT '', " +
+                "code TEXT NOT NULL, " +
+                "code_search TEXT NOT NULL DEFAULT '', " +
+                "phone TEXT NOT NULL DEFAULT '', " +
+                "note TEXT NOT NULL DEFAULT '', " +
+                "created_at INTEGER NOT NULL, " +
+                "updated_at INTEGER NOT NULL)"
+        )
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS idx_lawyer_clients_code ON lawyer_clients(code_search)")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS lawyer_cases (" +
+                "id TEXT PRIMARY KEY, " +
+                "client_id TEXT NOT NULL, " +
+                "title TEXT NOT NULL, " +
+                "court TEXT NOT NULL DEFAULT '', " +
+                "case_number TEXT NOT NULL DEFAULT '', " +
+                "description TEXT NOT NULL DEFAULT '', " +
+                "note TEXT NOT NULL DEFAULT '', " +
+                "created_at INTEGER NOT NULL, " +
+                "updated_at INTEGER NOT NULL, " +
+                "FOREIGN KEY(client_id) REFERENCES lawyer_clients(id) ON DELETE CASCADE)"
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_lawyer_cases_client ON lawyer_cases(client_id)")
+
         db.execSQL(
             "CREATE TABLE IF NOT EXISTS legal_cases (" +
                 "case_id TEXT PRIMARY KEY, " +
@@ -188,8 +221,8 @@ class MaatDatabase private constructor(context: Context) :
     companion object {
         const val DB_NAME = "maat_legal.db"
 
-        /** 2: saved_memos.sender_capacity added. 7: cassation_rulings added. */
-        const val DB_VERSION = 8
+        /** 2: saved_memos.sender_capacity added. 7: cassation_rulings added. 9: the lawyer's archive. */
+        const val DB_VERSION = 9
 
         @Volatile
         private var instance: MaatDatabase? = null

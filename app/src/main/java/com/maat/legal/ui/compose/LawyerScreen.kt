@@ -1,0 +1,152 @@
+package com.maat.legal.ui.compose
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.maat.legal.R
+import com.maat.legal.ui.LawyerViewModel
+import com.maat.legal.util.toArabicDigits
+
+/**
+ * شاشة الموكلين: بحث فوق، وخانات موكل جديد، وقايمة الموكلين. كل صف بيقول اسم الموكل وكوده وعدد
+ * قضاياه، والضغط عليه بيفتح ملفه.
+ *
+ * The clients screen: search on top, the new-client fields, then the clients list. Every row says the
+ * client's name, code and how many cases, and tapping it opens the file.
+ */
+@Composable
+fun LawyerScreen(
+    state: LawyerViewModel.UiState,
+    onQueryChange: (String) -> Unit,
+    onAddClient: (name: String, fatherName: String, phone: String) -> Unit,
+    onOpenClient: (String) -> Unit
+) {
+    val c = LocalMaatColors.current
+    var name by remember { mutableStateOf("") }
+    var father by remember { mutableStateOf("") }
+    var phone by remember { mutableStateOf("") }
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp)
+    ) {
+        LawyerField(
+            label = stringResource(R.string.lawyer_search_hint),
+            value = state.query,
+            onChange = onQueryChange,
+            tag = "lawyer_search"
+        )
+
+        MaatSectionTitle(stringResource(R.string.lawyer_add_h))
+        LawyerField(
+            label = stringResource(R.string.lawyer_field_name),
+            value = name,
+            onChange = { name = it },
+            tag = "lawyer_new_name"
+        )
+        LawyerField(
+            label = stringResource(R.string.lawyer_field_father),
+            value = father,
+            onChange = { father = it },
+            tag = "lawyer_new_father"
+        )
+        LawyerField(
+            label = stringResource(R.string.lawyer_field_phone),
+            value = phone,
+            onChange = { phone = it },
+            tag = "lawyer_new_phone"
+        )
+        LawyerAction(
+            text = stringResource(R.string.lawyer_add),
+            primary = true,
+            onClick = { onAddClient(name, father, phone) },
+            tag = "lawyer_add"
+        )
+
+        // سطور الحالة: الكود اللي اتولد، أو الاسم الناقص، أو التكرار (شبكة أمان).
+        // The status lines: the code that was generated, the missing name, or the duplicate (safety net).
+        if (state.addedCode.isNotEmpty()) {
+            Text(
+                text = stringResource(R.string.lawyer_added_code, state.addedCode),
+                color = c.accent2,
+                fontSize = 16.sp,
+                lineHeight = 24.sp,
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp).testTag("lawyer_added")
+            )
+        }
+        if (state.needsName) {
+            Text(
+                text = stringResource(R.string.lawyer_name_required),
+                color = c.accent2,
+                fontSize = 16.sp,
+                lineHeight = 24.sp,
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp).testTag("lawyer_needs_name")
+            )
+        }
+        if (state.duplicate) {
+            Text(
+                text = stringResource(R.string.lawyer_duplicate),
+                color = c.accent2,
+                fontSize = 16.sp,
+                lineHeight = 24.sp,
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp).testTag("lawyer_duplicate")
+            )
+        }
+
+        MaatSectionTitle(stringResource(R.string.lawyer_clients_h))
+
+        val empty = stringResource(
+            if (state.query.isBlank()) R.string.lawyer_empty else R.string.lawyer_no_match
+        )
+        if (state.clients.isEmpty() && !state.loading) {
+            Text(
+                text = empty,
+                color = c.textSecondary,
+                fontSize = 16.sp,
+                lineHeight = 26.sp,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("lawyer_empty")
+            )
+        }
+
+        for (row in state.clients) {
+            val cases = when (row.caseCount) {
+                0 -> stringResource(R.string.lawyer_case_none)
+                1 -> stringResource(R.string.lawyer_case_one)
+                else -> stringResource(R.string.lawyer_case_count, row.caseCount.toArabicDigits())
+            }
+            val line = stringResource(R.string.lawyer_client_row, row.name, row.code, cases)
+            LawyerRow(
+                text = row.name + "\n" + row.code + " · " + cases,
+                description = line,
+                tag = "lawyer_client_" + row.id,
+                onClick = { onOpenClient(row.id) }
+            )
+        }
+
+        Text(
+            text = stringResource(R.string.lawyer_local_note),
+            color = c.textSecondary,
+            fontSize = 14.sp,
+            lineHeight = 22.sp,
+            fontWeight = FontWeight.Normal,
+            modifier = Modifier.fillMaxWidth().padding(top = 16.dp).testTag("lawyer_local_note")
+        )
+    }
+}

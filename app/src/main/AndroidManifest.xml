@@ -108,6 +108,26 @@
             android:label="@string/tab_lessons"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- مساحة المحامي: الموكلين وقضاياهم، محلي على الجهاز بس (قرار ١٣ ديسمبر ٢٠٢٦). -->
+        <!-- The lawyer's space: clients and their cases, on the device only (13 December 2026). -->
+        <activity
+            android:name=".ui.LawyerActivity"
+            android:exported="false"
+            android:label="@string/lawyer_title"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.ClientFileActivity"
+            android:exported="false"
+            android:label="@string/client_file_title"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.CaseActivity"
+            android:exported="false"
+            android:label="@string/case_title"
+            android:windowSoftInputMode="adjustResize" />
+
         <activity
             android:name=".ui.MemoEditorActivity"
             android:exported="false"

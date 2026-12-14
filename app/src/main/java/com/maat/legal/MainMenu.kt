@@ -195,6 +195,11 @@ private fun MainActivity.addAccountRows(
             )
         }
     }
+    // مساحة المحامي: أرشيف الموكلين والقضايا. محلي على الجهاز، ومتاح لأي حساب مسجّل.
+    // The lawyer's space: the client and case archive. Local to the device, open to any signed-in account.
+    if (user != null) rows += MenuRow(getString(R.string.lawyer_title), R.drawable.ic_note) {
+        startActivity(Intent(this, com.maat.legal.ui.LawyerActivity::class.java))
+    }
     // Assignments belong to a student account; a teacher sets them, so the row is not theirs.
     if (user != null && !isTeacher) rows += MenuRow(getString(R.string.drawer_assign), R.drawable.ic_list) {
         requireAccount { startActivity(Intent(this, com.maat.legal.ui.AssignmentsActivity::class.java)) }
