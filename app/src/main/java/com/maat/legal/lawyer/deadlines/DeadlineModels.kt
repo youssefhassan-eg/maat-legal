@@ -35,9 +35,15 @@ enum class ReviewReason {
     /** المصادر مختلفة على القاعدة. / The sources disagree on the rule. */
     DISAGREEMENT,
 
-    /** اليوم الأخير وقع يوم جمعة، والجمعة معتبرة عطلة كافتراض عمل لحد ما قائمة العطلات تتأكد. */
-    /** The last day fell on a Friday, which is treated as a holiday as a working assumption. */
-    FRIDAY_ASSUMED,
+    /**
+     * اليوم الأخير وقع يوم جمعة أو سبت. القانون مابيسميهمش عطلة رسمية، فالحاسبة مابتعتبرهمش عطلة
+     * ومابتعديهمش كأنهم يوم عمل عادي: بتقول للمحامي يراجع يوم العمل في المحكمة المختصة.
+     *
+     * The last day fell on a Friday or a Saturday. The law does not name them as official holidays, so
+     * the calculator neither treats them as holidays nor passes them as ordinary working days: it
+     * tells the lawyer to check the working day of the court in question.
+     */
+    WEEKEND_CHECK,
 
     /** قائمة العطلات فاضية، فالحاسبة ماعندهاش إيه اللي تمدد بيه. / No holiday list is loaded. */
     NO_HOLIDAY_LIST

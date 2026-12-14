@@ -85,7 +85,12 @@ object DeadlineCalculator {
         val periodEnd = start + procedure.days + distance
         var last = periodEnd
         var steps = 0
-        while (isNonWorking(last, holidays) && steps < GUARD_DAYS) {
+        // الامتداد بس لو آخر يوم نفسه عطلة رسمية من القائمة المستوردة (م ١٨). الجمعة والسبت مش في
+        // القائمة، فمابيمدوش المدة، وبيتنبه عليهم تحت بدل ما يعدوا كأنهم يوم عمل عادي.
+        // The extension only when the last day itself is an official holiday from the imported list
+        // (art. 18). Friday and Saturday are not in that list, so they do not extend the period; they
+        // are warned about below instead of being passed as ordinary working days.
+        while (last in holidays && steps < GUARD_DAYS) {
             last += 1
             steps += 1
         }
@@ -94,29 +99,20 @@ object DeadlineCalculator {
         if (procedure.review) reasons += ReviewReason.PROCEDURE_FLAGGED
         if (procedure.disagreement.isNotBlank()) reasons += ReviewReason.DISAGREEMENT
         if (!holidayListLoaded) reasons += ReviewReason.NO_HOLIDAY_LIST
-        // الجمعة معتبرة عطلة كافتراض عمل، فلو هي اللي مدّدت المدة، الشاشة لازم تقول كده.
-        // Friday is treated as a holiday as a working assumption, so when it is what moved the day,
-        // the screen has to say so.
-        if (last > periodEnd) {
-            var day = periodEnd
-            while (day <= last) {
-                if (CivilDates.isFriday(day)) {
-                    reasons += ReviewReason.FRIDAY_ASSUMED
-                    break
-                }
-                day += 1
-            }
-        }
+        // آخر يوم وقع جمعة أو سبت: مفيش نص بيخليهم عطلة رسمية، ومفيش نص بيضمن إن المحكمة شغالة
+        // فيهم، فالحاسبة بتوقف عند التنبيه.
+        // The last day fell on a Friday or a Saturday: no text makes them official holidays, and none
+        // guarantees the court sits then, so the calculator stops at the warning.
+        if (CivilDates.isWeekend(last)) reasons += ReviewReason.WEEKEND_CHECK
         return DeadlineResult(lastDay = last, periodEnd = periodEnd, distanceDays = distance, review = reasons)
     }
 
     /**
-     * يوم مش يوم عمل: في قائمة العطلات، أو يوم جمعة (الافتراض اللي في الجدول لحد ما القائمة السنوية
-     * تتأكد). السبت مش عطلة في الجدول، فمش بيتعامل كعطلة.
+     * عطلة رسمية: اليوم في القائمة المستوردة وبس. مفيش يوم أسبوعي بيتعامل كعطلة في الكود، لأن
+     * القانون مابيسميش أي يوم.
      *
-     * A non-working day: in the holiday list, or a Friday (the table's working assumption until the
-     * yearly list is confirmed). Saturday is not a holiday in the table and is not treated as one.
+     * An official holiday: the day is in the imported list and nothing else. No weekday is treated as
+     * a holiday in code, because the law names none.
      */
-    fun isNonWorking(day: Long, holidays: Set<Long>): Boolean =
-        day in holidays || CivilDates.isFriday(day)
+    fun isHoliday(day: Long, holidays: Set<Long>): Boolean = day in holidays
 }

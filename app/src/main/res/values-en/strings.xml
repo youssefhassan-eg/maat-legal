@@ -1325,7 +1325,6 @@
     <string name="deadline_review_h">Needs a review</string>
     <string name="deadline_review_flagged">The table itself flags this procedure as needing a review.</string>
     <string name="deadline_review_disagreement">The sources disagree on the rule, and the result follows the likelier view.</string>
-    <string name="deadline_review_friday">The last day fell on a Friday, which is treated as a holiday as a working assumption until the holiday list is confirmed.</string>
     <string name="deadline_review_no_list">The holiday list is empty, so the calculator has no holidays to extend by. Import the list.</string>
     <string name="deadline_article_h">The legal text, %1$s</string>
     <string name="deadline_source_line">Source: %1$s</string>
@@ -1338,4 +1337,6 @@
     <string name="deadline_holidays_clear">Clear the holiday list</string>
     <string name="deadline_rules_h">How it is counted</string>
     <string name="deadline_unverified_h">Not verified, outside the calculator</string>
+    <string name="deadline_review_weekend">The last day fell on a Friday or a Saturday. The law does not name them as official holidays, and the calculator does not pass them as ordinary working days. Check the working day of the court in question.</string>
+    <string name="deadline_holidays_bundled">Import the ready 2026 holidays</string>
 </resources>
