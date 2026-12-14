@@ -182,6 +182,15 @@ class MaatDatabase private constructor(context: Context) :
         )
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_lawyer_cases_client ON lawyer_cases(client_id)")
 
+        // قائمة العطلات الرسمية: مش في القانون، وبتصدر بقرارات تتحدث كل سنة، فبتتستورد ومابتتثبتش.
+        // The official holiday list: not in the law, issued by decisions that change every year, so
+        // it is imported and never hard-coded.
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS lawyer_holidays (" +
+                "day TEXT PRIMARY KEY, " +
+                "name TEXT NOT NULL DEFAULT '')"
+        )
+
         db.execSQL(
             "CREATE TABLE IF NOT EXISTS legal_cases (" +
                 "case_id TEXT PRIMARY KEY, " +
@@ -221,8 +230,8 @@ class MaatDatabase private constructor(context: Context) :
     companion object {
         const val DB_NAME = "maat_legal.db"
 
-        /** 2: saved_memos.sender_capacity added. 7: cassation_rulings added. 9: the lawyer's archive. */
-        const val DB_VERSION = 9
+        /** 2: saved_memos.sender_capacity added. 7: cassation_rulings added. 9: the lawyer's archive. 10: holidays. */
+        const val DB_VERSION = 10
 
         @Volatile
         private var instance: MaatDatabase? = null
