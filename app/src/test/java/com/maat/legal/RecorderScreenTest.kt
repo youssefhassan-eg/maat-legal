@@ -48,6 +48,23 @@ class RecorderScreenTest {
         SubmissionService.backend = fake
     }
 
+    /**
+     * الملف المقطوع بيتعمل قبل ما الـrule تفتح النشاط: الشاشة بتقراه في `onCreate`، فلو اتأخر
+     * الكارت مش هيظهر خالص.
+     *
+     * The interrupted file is created before the rule launches the activity: the screen reads it in
+     * `onCreate`, so created later the card never shows at all.
+     */
+    private val interruptedStart = System.currentTimeMillis() - 90_000L
+    private val interruptedFile: java.io.File by lazy {
+        Store.newFile(ctx, interruptedStart).apply {
+            writeBytes(ByteArray(4096))
+            setLastModified(interruptedStart + 90_000L)
+        }
+    }
+
+    init { interruptedFile }
+
     @get:org.junit.Rule val compose = createAndroidComposeRule<RecorderActivity>()
 
     @org.junit.Before fun noModelDownload() {
@@ -89,10 +106,7 @@ class RecorderScreenTest {
      * at least 48dp of touch, and deleting asks for confirmation first.
      */
     @Test fun anInterruptedRecordingIsShownAndDeletingItAsksFirst() {
-        val started = System.currentTimeMillis() - 90_000L
-        val tmp = Store.newFile(ctx, started)
-        tmp.writeBytes(ByteArray(4096))
-        tmp.setLastModified(started + 90_000L)
+        val tmp = interruptedFile
 
         val line = compose.onNodeWithTag("rec_interrupted_line").fetchSemanticsNode()
         val said = (line.config[SemanticsProperties.ContentDescription] + line.config[SemanticsProperties.Text]).joinToString(" ")
