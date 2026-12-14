@@ -175,21 +175,42 @@ class LectureTest {
                 .putExtra(LecturePlayerActivity.EXTRA_DURATION, 600)
         ).setup().get()
 
-        // زرار التشغيل بياخد ذهب التصميم (D2B26A) في النسختين: الأزرق الفاتح اللي كان في الكحلي
-        // كان بره بالِت التطبيق، وملف تصميم سميرة مابيحددش لون أزرق لزرار التشغيل. اللون واحد
-        // في الكود (`PlayCircleGold`) ومش متغيّر مع السمة، والتست بيثبت القيمة والزر في الوضعين.
-        // The play circle takes the design's gold (D2B26A) in both looks: the light blue it had in
-        // navy was outside the app's palette, and Samira's design file names no blue for it. The
-        // colour is one value in the code (`PlayCircleGold`), not a theme value, and the test pins
-        // both the value and the button in both modes.
-        assertEquals(androidx.compose.ui.graphics.Color(0xFFD2B26A), com.maat.legal.ui.compose.PlayCircleGold)
+        // اللون بيتقاس من البيكسلات اللي اترسمت فعلًا، مش من ثابت في الكود: الشاشة بتترسم في الوضع
+        // المطلوب، وبنعدّ بيكسلات الذهب D2B26A في الصورة. لو `CircleControl` خدت `c.accent2`
+        // (الأزرق الفاتح 9CC3EE) بدل الذهب، العدّاد بيبقى صفر والتست بيفشل.
+        // The colour is measured from the pixels actually drawn, not from a constant in the code: the
+        // screen is drawn in the wanted mode and the D2B26A gold pixels are counted in the image. If
+        // `CircleControl` took `c.accent2` (the light blue 9CC3EE) instead of the gold, the count is
+        // zero and the test fails.
+        fun goldPixels(mode: String): Int {
+            com.maat.legal.util.ThemeManager.setColour(ctx, com.maat.legal.util.ThemeManager.COLOUR_NAVY)
+            com.maat.legal.util.ThemeManager.setMode(ctx, mode)
+            val act = openPlayer()
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            val decor = act.window.decorView
+            val w = 1080
+            val h = 2000
+            decor.measure(
+                View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY)
+            )
+            decor.layout(0, 0, w, h)
+            val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+            decor.draw(android.graphics.Canvas(bmp))
+            var n = 0
+            for (y in 0 until h) {
+                for (x in 0 until w) {
+                    if (bmp.getPixel(x, y) == 0xFFD2B26A.toInt()) n++
+                }
+            }
+            act.finish()
+            return n
+        }
 
-        com.maat.legal.util.ThemeManager.setColour(ctx, com.maat.legal.util.ThemeManager.COLOUR_NAVY)
-        com.maat.legal.util.ThemeManager.setMode(ctx, com.maat.legal.util.ThemeManager.MODE_DARK)
-        assertTrue("زر التشغيل في الكحلي", openPlayer().ui.playSpoken.isNotBlank())
-
-        com.maat.legal.util.ThemeManager.setMode(ctx, com.maat.legal.util.ThemeManager.MODE_LIGHT)
-        assertTrue("وزر التشغيل في الفاتح", openPlayer().ui.playSpoken.isNotBlank())
+        val navy = goldPixels(com.maat.legal.util.ThemeManager.MODE_DARK)
+        val light = goldPixels(com.maat.legal.util.ThemeManager.MODE_LIGHT)
+        assertTrue("دايرة التشغيل مش ذهبية في الكحلي (بيكسلات ذهب: $navy)", navy > 5000)
+        assertTrue("دايرة التشغيل مش ذهبية في الفاتح (بيكسلات ذهب: $light)", light > 5000)
 
         // ونرجع الافتراضي (كحلي داكن) عشان التيستات اللي بعده.
         // Back to the default (navy, dark) so the tests after this one see it.
