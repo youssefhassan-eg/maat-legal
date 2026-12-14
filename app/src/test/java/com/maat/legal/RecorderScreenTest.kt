@@ -1,7 +1,9 @@
 package com.maat.legal
 
 import android.content.Context
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -65,6 +67,19 @@ class RecorderScreenTest {
 
     init { interruptedFile }
 
+    /**
+     * كل الكلام اللي العنصر بيقوله لقارئ الشاشة: النص والوصف الصوتي، اللي موجود منهم.
+     * الكارت مش لازم يكون فيه وصف صوتي، فمابنفترضش إنه موجود.
+     *
+     * All the words a node says to a screen reader: its text and its content description, whichever
+     * of them exists. A card need not carry a content description, so nothing here assumes one.
+     */
+    private fun spokenText(node: SemanticsNode): String =
+        listOfNotNull(
+            node.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" "),
+            node.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ")
+        ).filter { it.isNotBlank() }.joinToString(" ")
+
     @get:org.junit.Rule val compose = createAndroidComposeRule<RecorderActivity>()
 
     @org.junit.Before fun noModelDownload() {
@@ -84,8 +99,7 @@ class RecorderScreenTest {
     @Test fun theExpiryIsSaidAloudOnTheRecorderBeforeTheStartButton() {
         assertFalse("a teacher opens the recorder", compose.activity.isFinishing)
         val notice = compose.onNodeWithTag("rec_retention").fetchSemanticsNode()
-        val said = (notice.config[SemanticsProperties.ContentDescription] +notice.config[SemanticsProperties.Text])
-            .joinToString(" ")
+        val said = spokenText(notice)
         assertTrue(said, said.contains("ثلاثين يومًا"))
 
         // الترتيب معناه إنه بيتقري قبل زر التسجيل، مش بعده.
@@ -109,7 +123,7 @@ class RecorderScreenTest {
         val tmp = interruptedFile
 
         val line = compose.onNodeWithTag("rec_interrupted_line").fetchSemanticsNode()
-        val said = (line.config[SemanticsProperties.ContentDescription] + line.config[SemanticsProperties.Text]).joinToString(" ")
+        val said = spokenText(line)
         assertTrue("السطر بيقول المدة: " + said, said.contains("دقيقة") || said.contains("ثانية"))
 
         // مساحة اللمس والإتاحة بتتأكد في `AccessibilityGateTest`؛ هنا السلوك بس.
