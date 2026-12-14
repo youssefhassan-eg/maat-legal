@@ -808,4 +808,99 @@ class AccessibilityGateTest {
         rule.onNodeWithTag("open_exercises").performScrollTo().performClick()
         org.junit.Assert.assertEquals(listOf("exercises"), lessonAsked)
     }
+
+    // ---------------------------------------------------------------- المحامي / the lawyer
+
+    /** شاشة الموكلين بحالتها: موكلين بس، عشان الصفوف تتقرا زي ما الشاشة بتقراها. */
+    /** The clients screen with its state: two clients, so the rows are read as the screen reads them. */
+    private fun lawyerState() = com.maat.legal.ui.LawyerViewModel.UiState(
+        clients = listOf(
+            com.maat.legal.lawyer.ClientRow("c1", "أحمد محمود", "482913ام", "", 2, 0L),
+            com.maat.legal.lawyer.ClientRow("c2", "منى حسن", "174522مح", "", 0, 0L)
+        ),
+        loading = false
+    )
+
+    private fun openLawyer() {
+        rule.setContent {
+            MaatTheme {
+                com.maat.legal.ui.compose.LawyerScreen(
+                    state = lawyerState(),
+                    onQueryChange = {},
+                    onAddClient = { _, _, _ -> },
+                    onOpenClient = {}
+                )
+            }
+        }
+    }
+
+    private fun openClientFile() {
+        rule.setContent {
+            MaatTheme {
+                com.maat.legal.ui.compose.ClientFileScreen(
+                    state = com.maat.legal.ui.ClientFileViewModel.UiState(
+                        client = com.maat.legal.lawyer.ClientFile("c1", "أحمد محمود", "482913ام", "", "نوتة", 0L),
+                        cases = listOf(com.maat.legal.lawyer.CaseRow("k1", "c1", "نزاع ملكية", "محكمة الجيزة", "١٢٣", 0L)),
+                        note = "نوتة",
+                        loading = false
+                    ),
+                    onNoteChange = {},
+                    onAddCase = { _, _, _ -> },
+                    onOpenCase = {}
+                )
+            }
+        }
+    }
+
+    private fun openCase() {
+        rule.setContent {
+            MaatTheme {
+                com.maat.legal.ui.compose.CaseScreen(
+                    state = com.maat.legal.ui.CaseViewModel.UiState(
+                        caseId = "k1",
+                        title = "نزاع ملكية",
+                        court = "محكمة الجيزة",
+                        number = "١٢٣",
+                        description = "شرح القضية",
+                        note = "ملاحظة",
+                        loading = false
+                    ),
+                    onTitleChange = {},
+                    onCourtChange = {},
+                    onNumberChange = {},
+                    onDescriptionChange = {},
+                    onNoteChange = {}
+                )
+            }
+        }
+    }
+
+    @Test fun everyPressableOnTheLawyerScreensSaysWhatItDoes() {
+        for (open in listOf<() -> Unit>(::openLawyer, ::openClientFile, ::openCase)) {
+            open()
+            val silent = silentPressables()
+            assertTrue(
+                "عناصر بتتضغط ومابتنطقش / pressable nodes with no words: " +
+                    silent.joinToString(" | ") { it.boundsInRoot.toString() },
+                silent.isEmpty()
+            )
+        }
+    }
+
+    @Test fun theLawyerScreensCarryTheirSectionTitlesAsHeadings() {
+        openClientFile()
+        val headings = everyNode().filter { it.config.contains(SemanticsProperties.Heading) }
+        // اسم الموكل فوق، وعنوانين أقسام: نوتة الموكل وقضاياه وقضية جديدة.
+        // The client's name on top and the section titles: the note, the cases, a new case.
+        assertTrue("عدد العناوين في ملف الموكل / heading count: ${headings.size}", headings.size >= 3)
+        assertTrue("عنوان من غير كلمة / a heading with no words", headings.all { it.words().isNotBlank() })
+    }
+
+    @Test fun theClientRowSaysTheNameTheCodeAndThatItOpens() {
+        openLawyer()
+        val row = everyNode().first { it.config.getOrNull(SemanticsProperties.TestTag) == "lawyer_client_c1" }
+        val words = row.words()
+        assertTrue("الصف مش بيقول الاسم والكود / the row does not say the name and code: $words", words.contains("أحمد محمود") && words.contains("482913ام"))
+        assertTrue("الصف مش بيقول إنه بيفتح / the row does not say it opens: $words", words.contains("اضغط لفتح الملف"))
+    }
 }
