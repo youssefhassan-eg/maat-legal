@@ -44,6 +44,7 @@ class DeadlineActivity : BaseActivity() {
                 onDistanceChange = { viewModel.setDistance(it) },
                 onToggleAbroad = { viewModel.toggleAbroad() },
                 onToggleBorder = { viewModel.toggleBorder() },
+                onImportBundledHolidays = { viewModel.importBundledHolidays() },
                 onImportHolidays = { openHolidays.launch(arrayOf("text/plain")) },
                 onClearHolidays = { viewModel.clearHolidays() }
             )

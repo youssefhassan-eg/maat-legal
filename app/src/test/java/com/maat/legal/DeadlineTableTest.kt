@@ -62,9 +62,23 @@ class DeadlineTableTest {
     }
 
     @Test fun theRulesAndTheUnverifiedListAreBothThere() {
-        assertEquals(5, table.rules.size)
+        assertEquals(6, table.rules.size)
         assertTrue(table.rules.containsKey("extension_article"))
+        assertTrue(table.rules.containsKey("weekend_article"))
         assertEquals(4, table.unverified.size)
+    }
+
+    @Test fun theBundled2026ListCarriesItsTwentyOneDatesAndItsSources() {
+        // القائمة الجاهزة بيانات مش كود: ٢١ تاريخ، وسطر سند لكل واحد، ومفيش تاريخ بيتثبت في الكود.
+        // The ready list is data, not code: 21 dates, a source line for each, and no date hard-coded.
+        val lines = ctx.assets.open("deadlines/holidays-2026.txt").bufferedReader().use { it.readLines() }
+        val dates = lines.map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }
+        assertEquals(21, dates.size)
+        assertTrue("تاريخ مش بالشكل / a date not in shape: " + dates.first(), dates.all { it.substringBefore(",").trim().startsWith("2026-") })
+        assertTrue("مفيش سند لقرار / no decision source line", lines.any { it.startsWith("# 2026-01-07") })
+        // الجمعة والسبت مش في القائمة: القانون مابيسميهمش عطلة رسمية.
+        // Friday and Saturday are not in the list: the law does not name them as official holidays.
+        assertFalse(dates.any { it.startsWith("2026-03-06") || it.startsWith("2026-03-07") })
     }
 
     @Test fun theProceduresThatStartAtServiceSaySo() {

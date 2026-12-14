@@ -41,6 +41,15 @@ object CivilDates {
 
     fun isFriday(epochDay: Long): Boolean = dayOfWeek(epochDay) == Calendar.FRIDAY
 
+    /**
+     * يوم جمعة أو سبت. الحاسبة مابتعاملهمش كعطلة رسمية، لأن القانون مابيسميهمش؛ بتنبّه عليهم بس.
+     *
+     * A Friday or a Saturday. The calculator does not treat them as official holidays, because the
+     * law does not name them; it only warns about them.
+     */
+    fun isWeekend(epochDay: Long): Boolean =
+        dayOfWeek(epochDay) == Calendar.FRIDAY || dayOfWeek(epochDay) == Calendar.SATURDAY
+
     /** «٢٠٢٦-٠٢-١٠» لتخزين العطلات ومقارنتها. / "2026-02-10", for storing and comparing holidays. */
     fun iso(epochDay: Long): String {
         val (y, m, d) = yearMonthDay(epochDay)

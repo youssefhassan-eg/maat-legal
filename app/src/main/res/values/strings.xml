@@ -1361,7 +1361,6 @@
     <string name="deadline_review_h">يحتاج مراجعة</string>
     <string name="deadline_review_flagged">الإجراء نفسه معلَّم في الجدول إنه محتاج مراجعة.</string>
     <string name="deadline_review_disagreement">المصادر مختلفة على القاعدة، والنتيجة على الرأي الأرجح.</string>
-    <string name="deadline_review_friday">اليوم الأخير وقع يوم جمعة، والجمعة معتبرة عطلة كافتراض عمل لحد ما قائمة العطلات تتأكد.</string>
     <string name="deadline_review_no_list">قائمة العطلات فاضية، فالحاسبة ماعندهاش عطلات تمدد بيها. استورد القائمة.</string>
     <string name="deadline_article_h">النص القانوني، %1$s</string>
     <string name="deadline_source_line">المصدر: %1$s</string>
@@ -1374,4 +1373,6 @@
     <string name="deadline_holidays_clear">امسح قائمة العطلات</string>
     <string name="deadline_rules_h">قواعد الحساب</string>
     <string name="deadline_unverified_h">غير متحقق وبره الحاسبة</string>
+    <string name="deadline_review_weekend">اليوم الأخير وقع يوم جمعة أو سبت. القانون مابيسميهمش عطلة رسمية، والحاسبة مابتعديهمش كأنهم يوم عمل عادي. راجع يوم العمل في المحكمة المختصة.</string>
+    <string name="deadline_holidays_bundled">استورد عطلات ٢٠٢٦ الجاهزة</string>
 </resources>

@@ -38,6 +38,7 @@ fun DeadlineScreen(
     onDistanceChange: (String) -> Unit,
     onToggleAbroad: () -> Unit,
     onToggleBorder: () -> Unit,
+    onImportBundledHolidays: () -> Unit,
     onImportHolidays: () -> Unit,
     onClearHolidays: () -> Unit
 ) {
@@ -231,6 +232,12 @@ fun DeadlineScreen(
             )
         }
         LawyerAction(
+            text = stringResource(R.string.deadline_holidays_bundled),
+            primary = false,
+            onClick = onImportBundledHolidays,
+            tag = "deadline_holidays_bundled"
+        )
+        LawyerAction(
             text = stringResource(R.string.deadline_holidays_import),
             primary = false,
             onClick = onImportHolidays,
@@ -277,6 +284,6 @@ fun DeadlineScreen(
 private fun reviewLine(reason: ReviewReason): String = when (reason) {
     ReviewReason.PROCEDURE_FLAGGED -> stringResource(R.string.deadline_review_flagged)
     ReviewReason.DISAGREEMENT -> stringResource(R.string.deadline_review_disagreement)
-    ReviewReason.FRIDAY_ASSUMED -> stringResource(R.string.deadline_review_friday)
+    ReviewReason.WEEKEND_CHECK -> stringResource(R.string.deadline_review_weekend)
     ReviewReason.NO_HOLIDAY_LIST -> stringResource(R.string.deadline_review_no_list)
 }

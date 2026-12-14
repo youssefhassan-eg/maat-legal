@@ -50,21 +50,70 @@ class DeadlineCalculatorTest {
         assertFalse(result.extended)
     }
 
-    @Test fun aFridayAsTheLastDayMovesToSaturdayAndSaysItAssumed() {
-        // ٢٠٢٦-٠٣-٠١ + ٤٠ يوم = الجمعة ٢٠٢٦-٠٤-١٠.
-        // 2026-03-01 + 40 days = Friday 2026-04-10.
+    @Test fun aFridayAsTheLastDayIsNotAHolidayButItIsFlagged() {
+        // ٢٠٢٦-٠٣-٠١ + ٤٠ يوم = الجمعة ٢٠٢٦-٠٤-١٠. الجمعة مش عطلة رسمية بنص، فالميعاد مايمتدش،
+        // والنتيجة بتقول للمحامي يراجع يوم العمل في المحكمة.
+        // 2026-03-01 + 40 days = Friday 2026-04-10. Friday is not an official holiday by any text, so
+        // the period does not extend, and the result tells the lawyer to check the court's working day.
         val result = DeadlineCalculator.compute(
             start = day(2026, 3, 1),
             procedure = procedure(40),
             holidays = emptySet(),
             holidayListLoaded = true
         )
+        assertEquals("2026-04-10", CivilDates.iso(result.lastDay))
+        assertFalse(result.extended)
+        assertTrue(
+            "الجمعة لازم تظهر كتنبيه / a Friday must show as a warning",
+            result.review.contains(ReviewReason.WEEKEND_CHECK)
+        )
+    }
+
+    @Test fun aSaturdayAsTheLastDayIsFlaggedTheSameWay() {
+        // ٢٠٢٦-٠٦-١٠ + ١٠ أيام = السبت ٢٠٢٦-٠٦-٢٠.
+        // 2026-06-10 + 10 days = Saturday 2026-06-20.
+        val result = DeadlineCalculator.compute(
+            start = day(2026, 6, 10),
+            procedure = procedure(10),
+            holidays = emptySet(),
+            holidayListLoaded = true
+        )
+        assertEquals("2026-06-20", CivilDates.iso(result.lastDay))
+        assertFalse(result.extended)
+        assertTrue(result.review.contains(ReviewReason.WEEKEND_CHECK))
+    }
+
+    @Test fun anOfficialHolidayOnTheLastDayExtendsToTheNextDay() {
+        // آخر يوم ٢٠٢٦-٠٤-١٠، ولو المحامي ضاف الجمعة نفسها للقائمة، الميعاد يمتد للسبت، والسبت
+        // بيتنبه عليه لأنه مش يوم عمل مضمون.
+        // The last day is 2026-04-10; when the lawyer adds that Friday to the list itself, the period
+        // moves to Saturday, and Saturday is flagged because it is not a guaranteed working day.
+        val result = DeadlineCalculator.compute(
+            start = day(2026, 3, 1),
+            procedure = procedure(40),
+            holidays = setOf(day(2026, 4, 10)),
+            holidayListLoaded = true
+        )
         assertEquals("2026-04-11", CivilDates.iso(result.lastDay))
         assertTrue(result.extended)
-        assertTrue(
-            "الجمعة لازم تظهر كافتراض / a Friday must show as an assumption",
-            result.review.contains(ReviewReason.FRIDAY_ASSUMED)
+        assertTrue(result.review.contains(ReviewReason.WEEKEND_CHECK))
+    }
+
+    @Test fun aRunOfOfficialHolidaysAtTheEndIsPassedAsAWhole() {
+        // إجازة عيد الأضحى ٢٠٢٦: ٢٦ إلى ٣١ مايو. آخر يوم ٢٩ مايو، فالنتيجة ١ يونيو الاثنين.
+        // Eid al-Adha 2026 runs 26 to 31 May. The last day is 29 May, so the result is Monday 1 June.
+        val result = DeadlineCalculator.compute(
+            start = day(2026, 5, 1),
+            procedure = procedure(28),
+            holidays = setOf(
+                day(2026, 5, 26), day(2026, 5, 27), day(2026, 5, 28),
+                day(2026, 5, 29), day(2026, 5, 30), day(2026, 5, 31)
+            ),
+            holidayListLoaded = true
         )
+        assertEquals("2026-06-01", CivilDates.iso(result.lastDay))
+        assertTrue(result.extended)
+        assertFalse(result.review.contains(ReviewReason.WEEKEND_CHECK))
     }
 
     @Test fun aHolidayInTheMiddleOfThePeriodChangesNothing() {
@@ -147,8 +196,9 @@ class DeadlineCalculatorTest {
             holidays = emptySet(),
             holidayListLoaded = true
         )
-        // ١٠ يونيو + ١٠ أيام = ٢٠ يونيو (السبت، ومش عطلة في الجدول).
-        // 10 June + 10 days = 20 June, a Saturday, which is not a holiday in the table.
+        // ١٠ يونيو + ١٠ أيام = ٢٠ يونيو (السبت). يوم الصدور نفسه مش محسوب، والسبت مش عطلة رسمية.
+        // 10 June + 10 days = 20 June, a Saturday. The start day itself is not counted, and Saturday
+        // is not an official holiday.
         assertEquals("2026-06-20", CivilDates.iso(result.lastDay))
     }
 }

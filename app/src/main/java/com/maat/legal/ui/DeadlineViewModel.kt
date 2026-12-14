@@ -63,6 +63,11 @@ class DeadlineViewModel @Inject constructor(
     val state: StateFlow<UiState> = _state.asStateFlow()
 
     private var holidays: Set<Long> = emptySet()
+
+    private companion object {
+        /** قائمة ٢٠٢٦ الجاهزة في الـassets. / The ready 2026 list in the assets. */
+        const val BUNDLED_HOLIDAYS = "deadlines/holidays-2026.txt"
+    }
     private var holidaysLoaded: Boolean = false
 
     init {
@@ -118,16 +123,38 @@ class DeadlineViewModel @Inject constructor(
                     context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readLines() }
                 }.getOrNull().orEmpty()
             }
-            val counts = withContext(Dispatchers.IO) { Db.lawyer(context).importHolidays(lines) }
-            holidays = withContext(Dispatchers.IO) { Db.lawyer(context).holidays() }
-            holidaysLoaded = holidays.isNotEmpty()
-            _state.value = _state.value.copy(
-                holidaysCount = holidays.size,
-                imported = counts.first,
-                skipped = counts.second
-            )
-            recompute()
+            applyImport(lines)
         }
+    }
+
+    /**
+     * استيراد قائمة ٢٠٢٦ الجاهزة اللي في الـassets بضغطة. القائمة بيانات مش كود، وكل تاريخ فيها
+     * مسنود بقرار، ومابتتنسخش لسنة تانية.
+     *
+     * Importing the ready 2026 list that sits in the assets in one tap. The list is data, not code,
+     * every date in it rests on a decision, and it is never copied to another year.
+     */
+    fun importBundledHolidays() {
+        viewModelScope.launch {
+            val lines = withContext(Dispatchers.IO) {
+                runCatching {
+                    context.assets.open(BUNDLED_HOLIDAYS).bufferedReader().use { it.readLines() }
+                }.getOrNull().orEmpty()
+            }
+            applyImport(lines)
+        }
+    }
+
+    private suspend fun applyImport(lines: List<String>) {
+        val counts = withContext(Dispatchers.IO) { Db.lawyer(context).importHolidays(lines) }
+        holidays = withContext(Dispatchers.IO) { Db.lawyer(context).holidays() }
+        holidaysLoaded = holidays.isNotEmpty()
+        _state.value = _state.value.copy(
+            holidaysCount = holidays.size,
+            imported = counts.first,
+            skipped = counts.second
+        )
+        recompute()
     }
 
     fun clearHolidays() {
