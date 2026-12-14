@@ -10,7 +10,9 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.maat.legal.data.SettingsStore
 import com.maat.legal.lessons.AccountState
@@ -155,6 +157,24 @@ class EditProfileScreenTest {
         val genderHeading = rule.onNodeWithText(rule.activity.getString(R.string.auth_gender))
             .fetchSemanticsNode()
         assertTrue("«النوع» عنوان", genderHeading.config.contains(SemanticsProperties.Heading))
+    }
+
+    /**
+     * مساحة اللمس الحقيقية: بنقيس `touchBoundsInRoot` بعد التمرير للعنصر، مش بنثق في الشجرة.
+     * الحد ٤٨dp على الأقل، ودي مساحة اللمس مش حدود الشجرة.
+     *
+     * The real touch area: `touchBoundsInRoot` is measured after scrolling the element into view, not
+     * trusted from the tree. The bar is at least 48dp, and that is the touch area, not the semantics
+     * bounds.
+     */
+    @Test fun everyControlIsAtLeast48DpTallForTouch() {
+        theScreenIsOn()
+        val min = with(rule.density) { 48.dp.toPx() }
+        for (tag in listOf("choice_gender_male", "edit_birth", "edit_governorate", "edit_university", "edit_save")) {
+            val node = rule.onNodeWithTag(tag).performScrollTo().fetchSemanticsNode()
+            val height = node.touchBoundsInRoot.height
+            assertTrue("$tag مساحة اللمس $height أقل من $min", height >= min)
+        }
     }
 
     @Test fun theBirthdateButtonOpensTheSamePickerAsRegistration() {
