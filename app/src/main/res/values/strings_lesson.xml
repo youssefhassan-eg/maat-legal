@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  نصوص شاشة الدرس وحدها. الملف ده ملك شاشة الدرس بس، فأي شغل عليها بيضيف هنا ومش بيلمس strings.xml.
+  The lesson screen's own strings. This file belongs to the lesson screen alone, so work on it adds
+  here and never touches strings.xml.
+-->
+<resources>
+</resources>

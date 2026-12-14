@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  نصوص شاشة تعديل الملف الشخصي وحدها، عشان كل شاشة تبقى ليها ملفها ومحدش يتعارض مع حد.
+  The edit-profile screen's own strings, so each screen owns its file and nobody collides.
+-->
+<resources>
+    <string name="auth_pick_birthdate">اختَر تاريخ الميلاد</string>
+</resources>
