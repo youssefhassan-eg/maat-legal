@@ -142,6 +142,19 @@ fun maatPageBrush(isDark: Boolean): androidx.compose.ui.graphics.Brush {
 }
 
 /**
+ * الكثافة اللي كومبوز بيرسم بيها: الـdp زي ما هو، وحجم النص هو حجم الهاتف × المقياس المختار،
+ * محسوب مرة واحدة. الشاشة بتحط مقياس التطبيق على سياقها (ThemeManager.wrap)، فلو كومبوز ضربه
+ * تاني الحجم كان بيطلع مربّع المقياس: ١٥٠٪ بتترسم ٢٢٥٪، والتخطيط بيتكسر على أكبر درجة.
+ *
+ * The density Compose draws with: dp stays where it is, and the text size is the phone's own size
+ * times the chosen scale, worked out once. The screen already puts the app's scale on its context
+ * (ThemeManager.wrap), so multiplying by it again in Compose squared the scale: 150% was drawn at
+ * 225%, and the layout broke at the top step.
+ */
+fun maatDensity(base: Density, context: Context): Density =
+    Density(base.density, ThemeManager.textScaleFor(context))
+
+/**
  * Wraps a Compose screen in the app's look: the same palette as the XML screens, the chosen
  * reading size, and a dark or light Material scheme that matches the page it sits on.
  */
@@ -186,11 +199,10 @@ fun MaatTheme(colors: MaatColors = maatColors(LocalContext.current), content: @C
     }
     // The reading size the person picked in settings, continuously: sp grows, dp stays where it is.
     val context = LocalContext.current
-    val scale = ThemeManager.fontScaleValue(context)
     val density = LocalDensity.current
     CompositionLocalProvider(
         LocalMaatColors provides colors,
-        LocalDensity provides Density(density.density, density.fontScale * scale)
+        LocalDensity provides maatDensity(density, context)
     ) {
         MaterialTheme(colorScheme = scheme, content = content)
     }

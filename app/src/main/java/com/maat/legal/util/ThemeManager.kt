@@ -131,6 +131,17 @@ object ThemeManager {
     }
 
     /**
+     * الحجم النهائي اللي الشاشات بترسم بيه: حجم خط الهاتف × الحجم اللي المستخدم اختاره، مرة واحدة.
+     * حجم الهاتف بيتقرا من سياق التطبيق، مش من سياق الشاشة، لأن الشاشة بتحمل مقياس التطبيق أصلاً.
+     *
+     * The final size the screens draw with: the phone's own font size times the size the user
+     * picked, applied once. The phone's size is read from the application context, not the screen's,
+     * because the screen already carries the app's scale.
+     */
+    fun textScaleFor(c: Context): Float =
+        c.applicationContext.resources.configuration.fontScale * fontScaleValue(c)
+
+    /**
      * وقت آخر تغيير لحجم الخط على الجهاز ده. بيتحفظ مع المقياس، وبيتحاكم مع وقت آخر تغيير على
      * الجهاز التاني، فالأحدث هو اللي بيتطبق (سميرة، الجولة التالتة، البند ٧).
      * The time of the last text-size change on this device. It is stored with the scale and compared
