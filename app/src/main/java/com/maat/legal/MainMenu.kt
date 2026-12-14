@@ -195,6 +195,11 @@ private fun MainActivity.addAccountRows(
             )
         }
     }
+    // حاسبة المواعيد: على الجدول المتحقق، ومحتاجة قائمة العطلات المستوردة.
+    // The deadline calculator: on the verified table, and it needs the imported holiday list.
+    if (user != null) rows += MenuRow(getString(R.string.deadline_title), R.drawable.ic_note) {
+        startActivity(Intent(this, com.maat.legal.ui.DeadlineActivity::class.java))
+    }
     // مساحة المحامي: أرشيف الموكلين والقضايا. محلي على الجهاز، ومتاح لأي حساب مسجّل.
     // The lawyer's space: the client and case archive. Local to the device, open to any signed-in account.
     if (user != null) rows += MenuRow(getString(R.string.lawyer_title), R.drawable.ic_note) {

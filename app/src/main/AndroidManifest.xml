@@ -117,6 +117,12 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".ui.DeadlineActivity"
+            android:exported="false"
+            android:label="@string/deadline_title"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".ui.ClientFileActivity"
             android:exported="false"
             android:label="@string/client_file_title"

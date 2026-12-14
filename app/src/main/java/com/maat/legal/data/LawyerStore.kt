@@ -8,6 +8,7 @@ import com.maat.legal.lawyer.CaseRow
 import com.maat.legal.lawyer.ClientCodes
 import com.maat.legal.lawyer.ClientFile
 import com.maat.legal.lawyer.ClientRow
+import com.maat.legal.lawyer.deadlines.CivilDates
 import com.maat.legal.util.ArabicTextNormalizer
 import java.util.UUID
 
@@ -257,6 +258,64 @@ class LawyerStore(base: Context) {
 
     fun deleteCase(id: String) {
         connection.writableDatabase.delete("lawyer_cases", "id = ?", arrayOf(id))
+    }
+
+    // ---------------------------------------------------------------- العطلات / holidays
+
+    /**
+     * العطلات المستوردة، أرقام أيام. الشاشة بتقارن بيها آخر يوم بس، والعطلة في وسط المدة مابتغيرش
+     * حاجة.
+     *
+     * The imported holidays as day numbers. The screen compares the last day only; a holiday in the
+     * middle of a period changes nothing.
+     */
+    fun holidays(): Set<Long> {
+        val days = HashSet<Long>()
+        connection.readableDatabase.rawQuery("SELECT day FROM lawyer_holidays", null).use { c ->
+            while (c.moveToNext()) CivilDates.parseIso(c.getString(0))?.let { days += it }
+        }
+        return days
+    }
+
+    /**
+     * استيراد قائمة عطلات: كل سطر تاريخ «٢٠٢٦-٠١-٠٧» واسم اختياري بعده بفاصلة. السطور اللي مش
+     * مفهومة بتترجع في العدد التاني عشان الشاشة تقول للمحامي كام سطر اتقرا وكام اتساب.
+     *
+     * Importing a holiday list: every line is a "2026-01-07" date and an optional name after a comma.
+     * Lines that cannot be read come back in the second count, so the screen can say how many were
+     * read and how many were skipped.
+     */
+    fun importHolidays(lines: List<String>): Pair<Int, Int> {
+        var added = 0
+        var skipped = 0
+        val db = connection.writableDatabase
+        db.beginTransaction()
+        try {
+            for (raw in lines) {
+                val line = raw.trim()
+                if (line.isEmpty() || line.startsWith("#")) continue
+                val parts = line.split(",", limit = 2)
+                val day = CivilDates.parseIso(parts[0])
+                if (day == null) {
+                    skipped += 1
+                    continue
+                }
+                val values = ContentValues().apply {
+                    put("day", CivilDates.iso(day))
+                    put("name", parts.getOrNull(1)?.trim().orEmpty())
+                }
+                db.insertWithOnConflict("lawyer_holidays", null, values, SQLiteDatabase.CONFLICT_REPLACE)
+                added += 1
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        return added to skipped
+    }
+
+    fun clearHolidays() {
+        connection.writableDatabase.delete("lawyer_holidays", null, null)
     }
 
     /** مفتاح البحث: تطبيع عربي وبلا مسافات، زي ما البحث بيقارن. / The search key: Arabic normalisation, no spaces, as the search compares. */
