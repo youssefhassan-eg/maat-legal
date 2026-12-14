@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  نصوص تسجيل اتقطع (التطبيق اتقفل أو العملية اتقتلت وهو بيسجل). الملف ده ملك شاشة المسجل بس.
+  The interrupted-recording strings. This file belongs to the recorder screen alone.
+-->
+<resources>
+    <string name="rec_interrupted_title">تسجيل اتقطع</string>
+    <string name="rec_interrupted_line">مدة التسجيل %1$s، وابتدى %2$s. الصوت موجود على الجهاز ولسه مش في القايمة.</string>
+    <string name="rec_interrupted_play">تشغيل</string>
+    <string name="rec_interrupted_discard">مسحه</string>
+    <string name="rec_interrupted_ask">تمسح التسجيل اللي اتقطع؟ الصوت هيروح خلاص.</string>
+    <string name="rec_interrupted_delete">امسح</string>
+    <string name="rec_interrupted_cancel">سيبها</string>
+    <string name="rec_interrupted_discarded">التسجيل اللي اتقطع اتمسح.</string>
+    <string name="rec_interrupted_kept">التسجيل اللي اتقطع اتحفظ في القايمة.</string>
+</resources>

@@ -59,9 +59,21 @@ data class RecItem(
 /**
  * كل اللي شاشة التسجيل بتحتاجه جاهز كنصوص، والنشاط هو اللي بيجيبها من الموارد ويحدّ ثها.
  */
+/**
+ * الحالة اللي الشاشة بترسمها. الوسائط كترت لأن الشاشة كلها نصوص جاهزة من النشاط — نفس سبب
+ * [EditProfileUiState]، والتقسيم لمجرد العد مش هيفيد.
+ *
+ * The state the screen draws. The parameters grew because the whole screen is ready-made text from
+ * the activity — the same reason as [EditProfileUiState], and splitting just to hit a count would not
+ * help.
+ */
+@Suppress("LongParameterList")
 class RecorderUiState(
     val retentionLine: String,
     val savedHeading: String,
+    val interruptedTitle: String,
+    val interruptedPlayLabel: String,
+    val interruptedDiscardLabel: String,
     val noneLine: String,
     val startLabel: String,
     val pauseLabel: String,
@@ -89,6 +101,12 @@ class RecorderUiState(
     /** مستوى الصوت اللي المقياس بيرسمه. / The peak level the meter draws. */
     var level by mutableStateOf(0)
 
+    /**
+     * سطر التسجيل اللي اتقطع، وفاضي لما مفيش حاجة. الكارت بيظهر لما السطر يبقى فيه نص.
+     * The interrupted-recording line, empty when there is none. The card shows when it has text.
+     */
+    var interruptedLine by mutableStateOf("")
+
     /** الأزرار اللي بتبان في كل حالة. / The buttons each state shows. */
     var showStart by mutableStateOf(true)
     var showPause by mutableStateOf(false)
@@ -105,7 +123,10 @@ class RecorderUiState(
 }
 
 /** اللي الشاشة بتطلبه من النشاط. / What the screen asks the activity to do. */
+@Suppress("TooManyFunctions")
 interface RecorderActions {
+    fun onPlayInterrupted()
+    fun onDiscardInterrupted()
     fun onStart()
     fun onPause()
     fun onResume()
@@ -222,6 +243,35 @@ fun RecorderScreen(state: RecorderUiState, actions: RecorderActions) {
                     .semantics { if (state.counterTalkback.isNotBlank()) contentDescription =state.counterTalkback }
                     .testTag("rec_counter")
             )
+        }
+
+        // تسجيل اتقطع: المدة والتاريخ بالكلام، وزرارين واضحين — تشغيل ومسح.
+        // An interrupted recording: the length and the date in words, and two clear buttons — play
+        // and delete.
+        if (state.interruptedLine.isNotBlank()) {
+            Text(
+                text = state.interruptedTitle,
+                color = LocalMaatColors.current.accent2,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp, bottom = 4.dp)
+                    .semantics { heading() }
+                    .testTag("rec_interrupted_title")
+            )
+            Text(
+                text = state.interruptedLine,
+                color = LocalMaatColors.current.textSecondary,
+                fontSize = 14.sp,
+                lineHeight = 20.sp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { liveRegion = LiveRegionMode.Polite }
+                    .testTag("rec_interrupted_line")
+            )
+            PrimaryButton(state.interruptedPlayLabel, "rec_interrupted_play") { actions.onPlayInterrupted() }
+            OutlineButton(state.interruptedDiscardLabel, "rec_interrupted_discard") { actions.onDiscardInterrupted() }
         }
 
         Text(

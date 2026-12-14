@@ -81,6 +81,38 @@ class RecorderScreenTest {
     }
 
     /** سطر الحالة بيتقري لوحده كل ما يتغير، وده اللي بيخلي قارئ الشاشة ينطق الحالة الجديدة. */
+    /**
+     * تسجيل اتقطع: الكارت بيظهر بمدة وتاريخ بالكلام، وزرارين واضحين، ومساحة لمس ٤٨dp على الأقل،
+     * والمسح بيسأل تأكيد قبل ما يمسح.
+     *
+     * An interrupted recording: the card shows the length and the date in words, two clear buttons,
+     * at least 48dp of touch, and deleting asks for confirmation first.
+     */
+    @Test fun anInterruptedRecordingIsShownAndDeletingItAsksFirst() {
+        val started = System.currentTimeMillis() - 90_000L
+        val tmp = Store.newFile(ctx, started)
+        tmp.writeBytes(ByteArray(4096))
+        tmp.setLastModified(started + 90_000L)
+
+        val line = compose.onNodeWithTag("rec_interrupted_line").fetchSemanticsNode()
+        val said = (line.config[SemanticsProperties.ContentDescription] + line.config[SemanticsProperties.Text]).joinToString(" ")
+        assertTrue("السطر بيقول المدة: " + said, said.contains("دقيقة") || said.contains("ثانية"))
+
+        val min = with(compose.density) { 48.dp.toPx() }
+        for (tag in listOf("rec_interrupted_play", "rec_interrupted_discard")) {
+            val h = compose.onNodeWithTag(tag).performScrollTo().fetchSemanticsNode().touchBoundsInRoot.height
+            assertTrue("$tag مساحة اللمس $h أقل من $min", h >= min)
+        }
+
+        compose.onNodeWithTag("rec_interrupted_discard").performClick()
+        compose.waitForIdle()
+        val dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
+        assertTrue("الملف لسه موجود قبل التأكيد", tmp.exists())
+        dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).performClick()
+        compose.waitForIdle()
+        assertFalse("الملف اتمسح بعد التأكيد", tmp.exists())
+    }
+
     @Test fun theStatusLineIsAnnouncedWhenItChanges() {
         val node = compose.onNodeWithTag("rec_status").fetchSemanticsNode()
         assertEquals(

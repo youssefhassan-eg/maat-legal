@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The interrupted-recording strings. -->
+<resources>
+    <string name="rec_interrupted_title">Interrupted recording</string>
+    <string name="rec_interrupted_line">The recording is %1$s long and started on %2$s. The audio is on the device and not in the list yet.</string>
+    <string name="rec_interrupted_play">Play</string>
+    <string name="rec_interrupted_discard">Delete it</string>
+    <string name="rec_interrupted_ask">Delete the interrupted recording? The audio will be gone.</string>
+    <string name="rec_interrupted_delete">Delete</string>
+    <string name="rec_interrupted_cancel">Keep it</string>
+    <string name="rec_interrupted_discarded">The interrupted recording was deleted.</string>
+    <string name="rec_interrupted_kept">The interrupted recording was kept and is in the list.</string>
+</resources>
