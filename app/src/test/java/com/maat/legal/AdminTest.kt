@@ -414,7 +414,7 @@ class AdminTest {
         val first = LessonGate.curriculumLessons(ctx).first { it.available }.lessonId!!
         val i = android.content.Intent(ctx, com.maat.legal.ui.LessonActivity::class.java).putExtra(com.maat.legal.ui.LessonActivity.EXTRA_LESSON_ID, first)
         val a = Robolectric.buildActivity(com.maat.legal.ui.LessonActivity::class.java, i).setup().get()
-        assertNotNull(a.window.decorView.findViewWithTag<View>("account_suspended"))
+        assertEquals("account_suspended", a.ui.notice?.tag)
     }
 
     @Test fun verifyingPickedStudentsTouchesOnlyThem() {

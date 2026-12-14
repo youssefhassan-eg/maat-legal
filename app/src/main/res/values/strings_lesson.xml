@@ -5,4 +5,12 @@
   here and never touches strings.xml.
 -->
 <resources>
+    <!-- سطر القسم: رقم القسم واسمه. / The section line: the section's number and its name. -->
+    <string name="lesson_section_line">القسم %1$s: %2$s</string>
+    <!-- الخلاصة قبل ما الطالب يكتب ملخصه: بتقول إنها فاضية بدل عنصر فاضي ما بيتقريش. -->
+    <!-- The summary before the student writes one: it says it is empty instead of a silent empty element. -->
+    <string name="lesson_summary_empty">مفيش ملخص محفوظ لسه. اضغط «عدّل الملخص» واكتب ملخصك.</string>
+    <!-- اللي قارئ الشاشة بيقوله على بلاطة التمارين: إن الضغط بيفتح الاختبار. -->
+    <!-- What the screen reader says on the exercises tile: that pressing opens the exam. -->
+    <string name="lesson_exercises_open_hint">اضغط لفتح اختبار الدرس.</string>
 </resources>

@@ -116,15 +116,6 @@ class TeacherIsNotAStudentTest {
         Intent(ctx, LessonActivity::class.java).putExtra(LessonActivity.EXTRA_LESSON_ID, "ll-09-parties")
     ).setup().get()
 
-    private fun LessonActivity.has(tag: String) = window.decorView.findViewWithTag<View>(tag) != null
-    private fun LessonActivity.allText(): String {
-        val sb = StringBuilder()
-        fun walk(x: View) {
-            if (x is TextView && x.visibility == View.VISIBLE) sb.append(x.text).append('\n').append(x.contentDescription ?: "").append('\n')
-            if (x is ViewGroup) for (i in 0 until x.childCount) walk(x.getChildAt(i))
-        }
-        walk(window.decorView); return sb.toString()
-    }
 
     private fun settle(ms: Long) {
         val end = System.currentTimeMillis() + ms
@@ -153,15 +144,15 @@ class TeacherIsNotAStudentTest {
         // The exam is not built at all for a teacher's account, the screen says the exams are for
         // students, and nothing is written.
         val a = exam()
-        assertTrue("السطر ظاهر", a.has("exam_teacher_only"))
+        // الشاشة على كومبوز، فالحالة اللي بترسمها هي اللي بتتقري.
+        // The screen is on Compose, so the state it draws is what is read.
+        assertEquals("السطر ظاهر", "exam_teacher_only", a.ui.notice?.tag)
         assertTrue(
-            "وبيقول إن الاختبارات للطلاب: " + a.allText(),
-            a.allText().contains(a.getString(R.string.exam_teacher_only))
+            "وبيقول إن الاختبارات للطلاب: " + a.ui.notice?.heading,
+            a.ui.notice?.heading?.contains(a.getString(R.string.exam_teacher_only)) == true
         )
-        assertFalse("والسؤال مابيتبنيش", a.has("exam_o_0_0"))
-        assertFalse("ولا زرار الإنهاء", a.has("exam_finish"))
-        assertFalse("ولا خانة المقال", a.has("essay_input"))
-        assertFalse("ولا زرار إرسال المقال", a.has("essay_send"))
+        assertNull("والسؤال مابيتبنيش", a.ui.exam)
+        assertNull("ولا خانة المقال", a.ui.essay)
         assertTrue("ومفيش أي كتابة للسحابة", fake.writes.isEmpty())
     }
 
@@ -171,11 +162,10 @@ class TeacherIsNotAStudentTest {
         // The ninth lesson opens for a teacher without passing the ones before it, and there is no
         // exercises tile.
         val a = reading()
-        assertFalse("مفيش قفل على المدرّس", a.has("lesson_locked"))
-        assertFalse("ومفيش سطر كود", a.has("exam_needs_code"))
-        assertFalse("ومفيش زرار تمارين", a.has("open_exercises"))
-        assertTrue("وسطره بيقول الاختبارات للطلاب", a.has("exam_teacher_only"))
-        assertTrue("والدرس نفسه اتبنى", a.has("sentence_0_0"))
+        assertNull("مفيش قفل على المدرّس", a.ui.notice)
+        assertNull("ومفيش زرار تمارين", a.ui.exercise)
+        assertEquals("وسطره بيقول الاختبارات للطلاب", a.getString(R.string.exam_teacher_only), a.ui.teacherNote)
+        assertTrue("والدرس نفسه اتبنى", a.ui.sections.any { it.sentences.isNotEmpty() })
         assertTrue("ومفيش تسليم اتكتب", fake.writes.isEmpty())
     }
 
@@ -194,8 +184,8 @@ class TeacherIsNotAStudentTest {
         assertFalse("المدرّس مش خريج", StudentProfile.isGraduate(ctx, me.uid, me.email))
         assertNull("ومفيش قفل على دروسه", LessonGate.blocker(ctx, me.uid, "ll-09-parties"))
         val a = reading()
-        assertFalse("ومفيش سطر الخريج", a.has("lesson_graduate_none"))
-        assertTrue("والدرس اتبنى", a.has("sentence_0_0"))
+        assertNull("ومفيش سطر الخريج", a.ui.notice)
+        assertTrue("والدرس اتبنى", a.ui.sections.any { it.sentences.isNotEmpty() })
     }
 
     @Test

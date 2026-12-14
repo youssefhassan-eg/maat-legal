@@ -446,13 +446,15 @@ com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.g
         assertShot(g, "lesson_gate", false)
         fb.user = com.maat.legal.lessons.SignedInUser("render-uid", "student@example.com")
         val a = lesson()
-        fun find(t: String) = a.window.decorView.findViewWithTag<View>(t)
-        find("exam_o_0_1").performClick()
-        find("exam_o_1_0").performClick()
+        // الشاشة على كومبوز: الإجابة بتتسجل من الأفعال اللي الشاشة بتطلبها، زي ما الزرار بيعمل.
+        // The screen is on Compose: an answer is recorded through the actions the screen asks for,
+        // the way the button does.
+        a.actions.onChoose(0, 1)
+        a.actions.onChoose(1, 0)
         settle(200)
         assertShot(a, "exam_mid_full", true)
-        for (i in 2 until 10) find("exam_o_${i}_0").performClick()
-        find("exam_finish").performClick()
+        for (i in 2 until 10) a.actions.onChoose(i, 0)
+        a.actions.onFinishExam()
         settle(300)
         assertShot(a, "exam_summary_full", true)
     }

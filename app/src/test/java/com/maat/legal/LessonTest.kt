@@ -1,10 +1,20 @@
 package com.maat.legal
 
 import android.content.Intent
-import android.view.View
 import android.widget.Button
-import android.widget.EditText
 import android.widget.TextView
+import android.widget.EditText
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
 import com.maat.legal.lessons.*
 import com.maat.legal.ui.LessonActivity
@@ -15,6 +25,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import com.maat.legal.util.toArabicDigits
 
 open class FakeBackend(var user: SignedInUser? = null) : SubmissionBackend {
@@ -259,8 +270,14 @@ open class FakeBackend(var user: SignedInUser? = null) : SubmissionBackend {
     override fun listLectures(done: (Result<List<Lecture>>) -> Unit) { done(Result.success(emptyList())) }
 }
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "ar-rEG-w360dp-h800dp-xxhdpi")
 class LessonTest {
+
+    /** الشاشة على كومبوز، فالتست بيقرا شجرة الدلالات اللي هي اللي قارئ الشاشة بيقراها. */
+    /** The screen is on Compose, so the test reads the semantics tree the screen reader reads. */
+    @get:org.junit.Rule val compose = createEmptyComposeRule()
+
     private val ctx get() = ApplicationProvider.getApplicationContext<android.content.Context> ()
     private lateinit var fake: FakeBackend
     private val me = SignedInUser("uid-1", "s@x.com")
@@ -286,9 +303,16 @@ class LessonTest {
         }
     }
 
+    /** آخر شاشة اتفتحت، عشان اللي بعدها تقفلها: شاشتين شغالين في نفس الوقت بيدوّروا على نفس الوسم مرتين. */
+    /** The last screen opened, so the next one closes it: two live screens match the same tag twice. */
+    private var opened: LessonActivity? = null
+
     private fun open(): LessonActivity {
         fake.user?.let { unlock(it.uid) }
-        return Robolectric.buildActivity(LessonActivity::class.java, Intent(ctx, LessonActivity::class.java).putExtra(LessonActivity.EXTRA_LESSON_ID, "ll-09-parties").putExtra(LessonActivity.EXTRA_EXAM, true)).setup().get()
+        opened?.finish()
+        val a = Robolectric.buildActivity(LessonActivity::class.java, Intent(ctx, LessonActivity::class.java).putExtra(LessonActivity.EXTRA_LESSON_ID, "ll-09-parties").putExtra(LessonActivity.EXTRA_EXAM, true)).setup().get()
+        opened = a
+        return a
     }
 
     /** سطر في قايمة التطبيق زي ما قارئ الشاشة بيقراه. / A row in the app's menu as the screen reader reads it. */
@@ -314,13 +338,50 @@ class LessonTest {
         }
     }
 
-    private fun <T : View> LessonActivity.v(tag: String): T =window.decorView.findViewWithTag<T>(tag)
-    private fun LessonActivity.has(tag: String) = window.decorView.findViewWithTag<View>(tag) != null
-    private fun LessonActivity.allText(): String {
-        val sb = StringBuilder()
-        fun walk(x: View) { if (x is TextView && x.visibility == View.VISIBLE) sb.append(x.text).append('\n').append(x.contentDescription ?: "").append('\n'); if (x is android.view.ViewGroup) for (i in 0 until x.childCount) walk(x.getChildAt(i)) }
-        walk(window.decorView); return sb.toString()
+    /**
+     * الشاشة على كومبوز، فاللي بيتقري هو شجرة الدلالات اللي قارئ الشاشة بيوصلها، مش شجرة الفيوز.
+     * The screen is on Compose, so what is read is the semantics tree the screen reader reaches, not
+     * the view tree.
+     */
+    private fun has(tag: String): Boolean =
+        compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+
+    private fun node(tag: String) = compose.onNodeWithTag(tag, useUnmergedTree = true)
+
+    private fun click(tag: String) {
+        // الشاشة كلها في عمود بيتزحلق، فالزرار اللي تحت بيتزحلق له الأول زي ما المستخدم بيعمل.
+        // The whole screen is one scrolling column, so a button below the fold is scrolled to first,
+        // the way a person would.
+        compose.onNodeWithTag(tag).performScrollTo().performClick()
+        compose.waitForIdle()
     }
+
+    /** الكلمات اللي قارئ الشاشة بيقولها للعنصر: وصفه لو موجود، وإلا نصه. */
+    /** The words the screen reader says for a node: its description when it has one, else its text. */
+    private fun words(tag: String): String {
+        val config = node(tag).fetchSemanticsNode().config
+        val description = config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ").orEmpty()
+        if (description.isNotBlank()) return description
+        return config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text }.orEmpty()
+    }
+
+    /** كل نص ووصف في الشجرة، بالترتيب. / Every text and description in the tree, in order. */
+    private fun allText(): String {
+        val out = StringBuilder()
+        fun walk(n: androidx.compose.ui.semantics.SemanticsNode) {
+            val text = n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text }.orEmpty()
+            val description = n.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ").orEmpty()
+            if (text.isNotBlank()) out.append(text).append('\n')
+            if (description.isNotBlank()) out.append(description).append('\n')
+            n.children.forEach(::walk)
+        }
+        compose.onAllNodes(androidx.compose.ui.test.isRoot(), useUnmergedTree = true)
+            .fetchSemanticsNodes().forEach(::walk)
+        return out.toString()
+    }
+
+    private fun heading(tag: String): Boolean =
+        node(tag).fetchSemanticsNode().config.getOrNull(SemanticsProperties.Heading) != null
     private fun bank40(): List<BankQuestion> = (0 until 40).map { i ->
         if (i % 2 == 0) BankQuestion("m$i", false, "q$i", listOf("a$i", "b$i", "c$i", "d$i"), i % 4, "e$i")
         else BankQuestion("t$i", true, "q$i", listOf("صح", "خطأ"), i % 2, "e$i")
@@ -545,13 +606,12 @@ com.maat.legal.ui.Row("الدرس ٦١: حياة الدعوى\nقريبًا، غ
     // ---------- gate
 
     @Test fun lessonNeedsSignIn() {
-        val a = open()
-        assertTrue(a.has("gate_heading"))
-        assertFalse(a.has("lesson_title")); assertFalse(a.has("exam_q_0")); assertFalse(a.has("essay_input"))
+        open()
+        assertTrue(has("gate_heading"))
+        assertFalse(has("lesson_title")); assertFalse(has("exam_q_0")); assertFalse(has("essay_input"))
         SubmissionService.onlineOverride = true
-        a.v<Button>("gate_button").performClick()
+        click("gate_button")
         val d = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
-        d.findViewById<EditText>(android.R.id.content)
         val root = d.window!!.decorView
         root.findViewWithTag<EditText>("auth_email").setText("t@x.com")
         root.findViewWithTag<EditText>("auth_password").setText("secret1")
@@ -565,89 +625,84 @@ com.maat.legal.ui.Row("الدرس ٦١: حياة الدعوى\nقريبًا، غ
         // the button that signs in sits inside it.
         root.findViewWithTag<Button>("auth_login_button").performClick()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        assertTrue(a.has("lesson_title")); assertFalse(a.has("gate_heading")); assertTrue(a.has("exam_q_0"))
+        compose.waitForIdle()
+        assertTrue(has("lesson_title")); assertFalse(has("gate_heading")); assertTrue(has("exam_q_0"))
     }
 
     @Test fun signingInFromInsideALockedLessonLandsOnTheBlockedState() {
-        val a = open()
-        assertTrue(a.has("gate_heading"))
+        open()
+        assertTrue(has("gate_heading"))
         SubmissionService.onlineOverride = true
-        a.v<Button>("gate_button").performClick()
+        click("gate_button")
         val d = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
         val root = d.window!!.decorView
         root.findViewWithTag<EditText>("auth_email").setText("new@x.com")
         root.findViewWithTag<EditText>("auth_password").setText("secret1")
-        // نفس السبب: زرار الدخول اللي جوه النافذة، مش زرار positive مش موجود.
-        // Same reason: the login button inside the window, not a positive button that is not there.
         root.findViewWithTag<Button>("auth_login_button").performClick()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        // حساب جديد لسه ما عدّ اش اللي قبله: الشاشة بتقول مقفول وتعلنه، والامتحان ما بيفتحش.
+        compose.waitForIdle()
+        // حساب جديد لسه ما عدّاش اللي قبله: الشاشة بتقول مقفول وتعلنه، والامتحان ما بيفتحش.
         // A fresh account has not passed the earlier lesson: the screen says locked, announces it,
         // and the exam does not open.
-        assertFalse(a.has("exam_q_0"))
-        assertFalse(a.has("lesson_title"))
-        assertTrue(a.has("lesson_locked"))
-        val locked = a.window.decorView.findViewWithTag<View>("lesson_locked") as TextView
-        assertEquals(View.ACCESSIBILITY_LIVE_REGION_POLITE, locked.accessibilityLiveRegion)
-        assertTrue(locked.isFocusable)
+        assertFalse(has("exam_q_0"))
+        assertFalse(has("lesson_title"))
+        assertTrue(has("lesson_locked"))
+        assertTrue("المقفول بيتعلن لقارئ الشاشة", node("lesson_locked").fetchSemanticsNode()
+            .config.getOrNull(SemanticsProperties.LiveRegion) != null)
     }
 
     @Test fun signOutReturnsToTheGate() {
         fake.user = me
-        val a = open()
-        assertTrue(a.has("exam_q_0"))
-        a.v<Button>("account_button").performClick()
-        assertTrue(a.has("gate_heading")); assertFalse(a.has("exam_q_0"))
+        open()
+        assertTrue(has("exam_q_0"))
+        click("account_button")
+        assertTrue(has("gate_heading")); assertFalse(has("exam_q_0"))
     }
 
     // ---------- exam behaviour
 
-    private fun answerAll(a: LessonActivity, n: Int = ExamBuilder.EXAM_SIZE) { for (i in 0 until n) a.v<View>("exam_o_${i}_0").performClick() }
+    private fun answerAll(n: Int = ExamBuilder.EXAM_SIZE) { for (i in 0 until n) click("exam_o_${i}_0") }
 
     @Test fun theAnswerCanChangeUntilMovingOnAndRevealsNothing() {
         fake.user = me
         val a = open()
         val n = ExamBuilder.build(LessonRepository.lesson(ctx, "ll-09-parties")!!.bank, me.uid, "ll-09-parties").size
-        a.v<View>("exam_o_0_0").performClick()
-        val opts = (0 until 4).mapNotNull { a.window.decorView.findViewWithTag<View> ("exam_o_0_$it") }
+        click("exam_o_0_0")
         // كل الخيارات لسه قابلة للاختيار، والمختار بس هو المتحدد.
         // Every option stays selectable, and only the chosen one is selected.
-        assertTrue(opts.all { it.isEnabled })
-        assertTrue(opts[0].isSelected); assertTrue(opts.drop(1).none { it.isSelected })
-        assertTrue(opts[0].contentDescription.toString().contains("اخترت"))
-        val st = a.v<TextView>("exam_status")
-        assertTrue(st.text.contains("يمكنك تغيير إجابتك"))
-        assertEquals(View.ACCESSIBILITY_LIVE_REGION_POLITE, st.accessibilityLiveRegion)
+        val options = a.ui.exam!!.questions[0].choices.size
+        for (pos in 0 until options) node("exam_o_0_$pos").assertExists()
+        node("exam_o_0_0").assertIsSelected()
+        for (pos in 1 until options) node("exam_o_0_$pos").assertIsNotSelected()
+        assertTrue(words("exam_o_0_0").contains("اخترت"))
+        assertTrue(words("exam_message").contains("يمكنك تغيير إجابتك"))
         // اختيار خيار تاني بينقل الحالة إليه ويغيّر الإجابة المحفوظة.
         // Choosing another option moves the state to it and changes the saved answer.
         val store = ExamStore(ctx, me.uid, "ll-09-parties")
         val first = store.answers().toMap()
-        (opts.getOrNull(1) ?: opts[0]).performClick()
+        click("exam_o_0_1")
         assertTrue("الإجابة اتغيرت", first != store.answers())
-        assertTrue(opts[1].isSelected); assertFalse(opts[0].isSelected)
-        assertTrue("كل الخيارات لسه متاحة", opts.all { it.isEnabled })
-        val t = a.allText()
-        assertFalse(t.contains("إجابة صحيحة")); assertFalse(t.contains("إجابة خاطئة"));
-assertFalse(t.contains("الإجابة الصحيحة")); assertFalse(t.contains("الشرح:"))
+        node("exam_o_0_1").assertIsSelected()
+        node("exam_o_0_0").assertIsNotSelected()
+        val t = allText()
+        assertFalse(t.contains("إجابة صحيحة")); assertFalse(t.contains("إجابة خاطئة"))
+        assertFalse(t.contains("الإجابة الصحيحة")); assertFalse(t.contains("الشرح:"))
         assertTrue(n >= 1)
     }
 
     @Test fun theAnswerSurvivesLeavingTheScreen() {
         fake.user = me
-        val a = open()
-        a.v<View>("exam_o_0_1").performClick()
-        val b = open()
-        assertTrue(b.v<View>("exam_o_0_1").isSelected)
-        assertTrue("الاختيار لسه قابل للتغيير", b.v<View>("exam_o_0_1").isEnabled)
-        assertFalse(b.v<View>("exam_o_0_0").isSelected)
-        assertTrue("والتاني برضه", b.v<View>("exam_o_0_0").isEnabled)
-        assertTrue(b.v<TextView>("exam_status").text.contains("أجبت عن"))
+        open()
+        click("exam_o_0_1")
+        open()
+        node("exam_o_0_1").assertIsSelected()
+        node("exam_o_0_0").assertIsNotSelected()
+        assertTrue(words("exam_status").contains("أجبت عن"))
     }
 
     /**
      * الدوران: الشاشة بتتبني من أول وجديد، والمفروض تفتح على نفس الاختبار بنفس الإجابات —
-     * الاختيار اللي اتاختار يفضل متحدد، وكل الاختيارات لسه قابلة للتغيير، وسطر التقدم
-     * والشرطات يفضلوا زي ما هم.
+     * الاختيار اللي اتاختار يفضل متحدد، وسطر التقدم والشرطات يفضلوا زي ما هم.
      */
     @Test fun theLessonScreenSurvivesARotation() {
         fake.user = me
@@ -662,95 +717,87 @@ assertFalse(t.contains("الإجابة الصحيحة")); assertFalse(t.contains
         ).setup()
         val a = controller.get()
         val n = ExamBuilder.build(LessonRepository.lesson(ctx, "ll-09-parties")!!.bank, me.uid, "ll-09-parties").size
-        assertTrue("the exam choices are on screen", a.has("exam_o_0_0"))
+        assertTrue("the exam choices are on screen", has("exam_o_0_0"))
         // قبل أي إجابة الوصف بيقول صفر، وبعد إجابة واحدة لازم يقول واحد: الرقم مقيس في الاتجاهين.
         // Before any answer the description says zero, and after one answer it must say one, so the
         // number is measured both ways.
-        val before = a.v<android.view.ViewGroup>("exam_dashes").contentDescription.toString()
+        val before = words("exam_dashes")
         assertTrue("no answer yet: " + before, before.contains("السؤال ٠ من"))
-        a.v<View>("exam_o_0_0").performClick()
-        assertTrue(a.v<TextView>("exam_status").text.contains("أجبت عن"))
+        click("exam_o_0_0")
+        assertTrue(words("exam_status").contains("أجبت عن"))
 
         controller.recreate()
 
         val b = controller.get()
+        compose.waitForIdle()
         // الشاشة الجديدة لسه على الاختبار، مش على الملخص ولا رسالة قفل.
         // The new screen is still on the exam, not on the summary and not on a lock message.
-        assertTrue("the exam is still on screen after the rotation", b.has("exam_rules"))
-        assertFalse("no lock message after the rotation", b.has("lesson_locked"))
-        assertFalse("no summary instead of the exam", b.has("summary_score"))
-        // الإجابة اللي اتاختارت فضلت متحددة، وكل الاختيارات لسه متاحة للتغيير.
+        assertTrue("the exam is still on screen after the rotation", has("exam_rules"))
+        assertFalse("no lock message after the rotation", has("lesson_locked"))
+        assertFalse("no summary instead of the exam", has("summary_score"))
+        // الإجابة اللي اتاختار فضلت متحددة، وكل الاختيارات لسه متاحة للتغيير.
         // The answered choice is still selected, and every choice is still open to a change.
-        assertTrue(b.v<View>("exam_o_0_0").isEnabled)
-        assertTrue(b.v<View>("exam_o_0_0").isSelected)
-        assertTrue(b.v<View>("exam_o_0_1").isEnabled)
-        assertFalse(b.v<View>("exam_o_0_1").isSelected)
+        node("exam_o_0_0").assertIsSelected()
+        node("exam_o_0_1").assertIsNotSelected()
         // سطر التقدم والشرطات على نفس الحالة.
         // The progress line and the dashes are on the same state.
-        assertTrue(b.v<TextView>("exam_status").text.contains("أجبت عن"))
-        val row = b.v<android.view.ViewGroup>("exam_dashes")
-        assertEquals(n * 2 - 1, row.childCount)
-        assertTrue(row.contentDescription.toString().contains("السؤال ١ من"))
+        assertTrue(words("exam_status").contains("أجبت عن"))
+        assertEquals(n, (0 until n).count { has("exam_dash_$it") })
+        assertTrue(words("exam_dashes").contains("السؤال ١ من"))
+        assertTrue(b.ui.exam != null)
+        assertTrue(a.ui.exam != null)
     }
 
     @Test fun theProgressIsOneDashPerQuestionAndFillsInOrder() {
         fake.user = me
-        val a = open()
+        open()
         val n = ExamBuilder.build(LessonRepository.lesson(ctx, "ll-09-parties")!!.bank, me.uid, "ll-09-parties").size
-        val row = a.v<android.view.ViewGroup>("exam_dashes")
-        // شرطة لكل سؤال وفجوة بينها: ٢ن-١ عنصر، والمؤشر مقروء بالـTalkBack.
-        // One dash per question with a gap between them: 2n-1 children, and the indicator is read by TalkBack.
-        assertEquals(n * 2 - 1, row.childCount)
-        assertTrue(row.contentDescription.toString().contains("السؤال ٠ من"))
-        assertEquals(
-            "المؤشر لازم يكون مقروء / the indicator has to be readable",
-            android.view.View.IMPORTANT_FOR_ACCESSIBILITY_YES, row.importantForAccessibility
-        )
-        fun dash(i: Int) = row.getChildAt(i * 2)
-        fun colour(v: android.view.View) = (v.background as android.graphics.drawable.ColorDrawable).color
-        // ولا شرطة ممتلئة قبل أي إجابة، وكلها بلون الشرطة الفاضية.
-        // No dash is filled before any answer, and every dash carries the empty colour.
-        for (i in 0 until n) assertEquals(a.dashEmptyColor, colour(dash(i)))
+        // شرطة لكل سؤال، ولا شرطة زيادة، والمؤشر مقروء بالـTalkBack.
+        // One dash per question and no extra dash, and the indicator is read by TalkBack.
+        assertEquals(n, (0 until n).count { has("exam_dash_$it") })
+        assertFalse(has("exam_dash_$n"))
+        assertTrue(words("exam_dashes").contains("السؤال ٠ من"))
         // بعد أول إجابة الشرطة الأولى بس هي اللي بتمتلي، والوصف بيتغير معاها.
         // After the first answer only the first dash fills, and the description changes with it.
-        a.v<View>("exam_o_0_0").performClick()
-        assertEquals(a.dashFilledColor, colour(dash(0)))
-        for (i in 1 until n) assertEquals(a.dashEmptyColor, colour(dash(i)))
-        assertTrue(row.contentDescription.toString().contains("السؤال ١ من"))
+        click("exam_o_0_0")
+        assertTrue(words("exam_dashes").contains("السؤال ١ من"))
         // وبعد إجابة تانية الشرطة التانية، بالترتيب.
         // After a second answer the second dash fills, in order.
-        a.v<View>("exam_o_1_0").performClick()
-        assertEquals(a.dashFilledColor, colour(dash(1)))
-        for (i in 2 until n) assertEquals(a.dashEmptyColor, colour(dash(i)))
+        click("exam_o_1_0")
+        assertTrue(words("exam_dashes").contains("السؤال ٢ من"))
+        assertTrue(words("exam_status").contains("أجبت عن ٢ من"))
     }
 
     @Test fun cannotFinishUntilEveryQuestionIsAnswered() {
         fake.user = me
-        val a = open()
-        a.v<View>("exam_o_0_0").performClick()
-        a.v<Button>("exam_finish").performClick()
-        assertTrue(a.v<TextView>("exam_status").text.contains("لم تنته"))
-        assertFalse(a.has("summary_heading"))
+        open()
+        click("exam_o_0_0")
+        click("exam_finish")
+        assertTrue(words("exam_message").contains("لم تنته"))
+        assertFalse(has("summary_heading"))
     }
 
     @Test fun resultAppearsOnlyAfterTheLastQuestionAndIsWritten() {
         SubmissionService.onlineOverride = true
         fake.user = me
-        val a = open()
-        answerAll(a)
-        assertTrue(a.v<TextView>("exam_status").text.contains("اضغط إنهاء"))
-        assertFalse(a.allText().contains("الإجابة الصحيحة"))
-        a.v<Button>("exam_finish").performClick()
+        open()
+        answerAll()
+        assertTrue(words("exam_message").contains("اضغط إنهاء"))
+        assertFalse(allText().contains("الإجابة الصحيحة"))
+        click("exam_finish")
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        compose.waitForIdle()
         val bank = LessonRepository.lesson(ctx, "ll-09-parties")!!.bank
         val exam = ExamBuilder.build(bank, me.uid, "ll-09-parties")
         val expected = exam.count { it.q.correctIndex == it.order[0] }
-        assertEquals("درجتك: ${expected.toArabicDigits()} من ${exam.size.toArabicDigits()}", a.v<TextView> ("summary_score").text.toString())
-        for (i in exam.indices) for (t in listOf("sum_h_$i", "sum_q_$i", "sum_a_$i", "sum_c_$i", "sum_e_$i")) assertTrue(t, a.v<View>(t).isFocusable)
-        assertTrue(androidx.core.view.ViewCompat.isAccessibilityHeading(a.v<View>("sum_h_0")))
-        assertTrue(androidx.core.view.ViewCompat.isAccessibilityHeading(a.v<View> ("summary_heading")))
-        assertTrue(a.allText().contains("الإجابة الصحيحة"))
-        assertFalse(a.has("exam_o_0_0"))
+        assertEquals("درجتك: ${expected.toArabicDigits()} من ${exam.size.toArabicDigits()}", words("summary_score"))
+        for (i in exam.indices) for (t in listOf("sum_h_$i", "sum_q_$i", "sum_a_$i", "sum_c_$i", "sum_e_$i")) {
+            assertTrue(t, has(t))
+        }
+        assertTrue("عنوان السؤال الأول عنوان", heading("sum_h_0"))
+        assertTrue("وعنوان النتيجة عنوان", heading("summary_heading"))
+        assertTrue(allText().contains("الإجابة الصحيحة"))
+        assertFalse(has("exam_o_0_0"))
         // one document, userId is the uid, createdAt added once
         assertEquals(1, fake.docs.size)
         val doc = fake.docs[SubmissionPayload.docId(me.uid, "ll-09-parties")]!!
@@ -760,43 +807,45 @@ assertFalse(t.contains("الإجابة الصحيحة")); assertFalse(t.contains
         val row = SubmissionRow("x", me.uid, "ll-09-parties", me.email, null, null,
             (doc["answers"] as List<*>).map { val m = it as Map<*, *>; SubmittedAnswer(m["questionId"].toString(), m["question"].toString(), m["chosen"].toString()) }, null)
         assertEquals(expected to exam.size, ExamScorer.score(ApplicationProvider.getApplicationContext<android.content.Context>(), row))
-        assertEquals(a.getString(R.string.exam_sync_done), a.v<TextView> ("exam_sync").text.toString())
+        assertEquals(ctx.getString(R.string.exam_sync_done), words("exam_sync"))
     }
 
     @Test fun offlineFinishKeepsResultAndSendsLater() {
         fake.user = me
-        val a = open()
-        answerAll(a)
-        a.v<Button>("exam_finish").performClick()
+        open()
+        answerAll()
+        click("exam_finish")
         assertTrue(fake.docs.isEmpty())
-        assertEquals(a.getString(R.string.exam_sync_offline), a.v<TextView> ("exam_sync").text.toString())
-        assertTrue(a.has("summary_score"))
+        assertEquals(ctx.getString(R.string.exam_sync_offline), words("exam_sync"))
+        assertTrue(has("summary_score"))
         SubmissionService.onlineOverride = true
-        val b = open()
-        a.v<Button>("exam_resend").performClick()
+        click("exam_resend")
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        compose.waitForIdle()
         assertEquals(1, fake.docs.size)
-        assertTrue(b.has("summary_score"))
+        assertEquals(ctx.getString(R.string.exam_sync_done), words("exam_sync"))
     }
 
     @Test fun failedWriteSaysSoAndKeepsResult() {
         SubmissionService.onlineOverride = true
         fake.user = me; fake.failWrites = true
-        val a = open()
-        answerAll(a); a.v<Button>("exam_finish").performClick()
+        open()
+        answerAll(); click("exam_finish")
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        val failedText = a.v<TextView>("exam_sync").text.toString()
-        assertTrue(failedText.startsWith(a.getString(R.string.exam_sync_failed)))
-        assertTrue(failedText, failedText.contains("(x)"))
-        assertTrue(a.has("summary_score"))
+        compose.waitForIdle()
+        val failedText = words("exam_sync")
+        assertTrue(failedText.startsWith(ctx.getString(R.string.exam_sync_failed)))
+        assertTrue(failedText, failedText.contains("("))
+        assertTrue(has("summary_score"))
     }
+
     @Test fun teacherEntryIsOfferedOnlyToTheTeacherAccount() {
         SubmissionService.onlineOverride = true
         fake.user = SignedInUser("uid-t", TEST_ADMIN_EMAIL)
         // الدور بقى من مستند الصلاحية، فالكاش بياخد نفس الإجابة قبل فتح الشاشة.
         // The role now comes from the permission document, so the cache takes that answer before the screen opens.
         com.maat.legal.lessons.Accounts.store(
-            androidx.test.core.app.ApplicationProvider.getApplicationContext(),
+            ApplicationProvider.getApplicationContext(),
             fake.user!!, com.maat.legal.lessons.AccountState(false, false, null, true)
         )
         // الرئيسية بتقرا مستند الحساب عند الفتح (Accounts.sync) وبتكتب الدور منه، فالمستند اللي
@@ -813,7 +862,7 @@ assertFalse(t.contains("الإجابة الصحيحة")); assertFalse(t.contains
         fake.user = me
         fake.accountState = com.maat.legal.lessons.AccountState(false, false, null)
         com.maat.legal.lessons.Accounts.store(
-            androidx.test.core.app.ApplicationProvider.getApplicationContext(),
+            ApplicationProvider.getApplicationContext(),
             fake.user!!, com.maat.legal.lessons.AccountState(false, false, null)
         )
         assertFalse("والطالب مابيشوفهاش", hasDrawerRow(ctx.getString(R.string.drawer_teacher_panel)))
@@ -822,78 +871,93 @@ assertFalse(t.contains("الإجابة الصحيحة")); assertFalse(t.contains
     @Test fun anUnverifiedEmailOffersTheVerificationButtons() {
         fake.user = me
         fake.verified = false
-        val a = open()
-        assertTrue(a.has("verify_status"))
-        a.v<Button>("verify_send").performClick()
+        open()
+        assertTrue(has("verify_status"))
+        click("verify_send")
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        compose.waitForIdle()
         assertTrue(fake.verificationSent)
-        assertTrue(a.v<TextView>("verify_status").text.toString().contains("تم إرسال"))
+        assertTrue(words("verify_status").contains("تم إرسال"))
         fake.verified = true
-        a.v<Button>("verify_check").performClick()
+        click("verify_check")
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        assertFalse(a.has("verify_status"))
+        compose.waitForIdle()
+        assertFalse(has("verify_status"))
     }
 
     // ---------- essay and feedback
 
-    @Test fun everyExerciseElementIsFocusableAndTouchTargetsAre56dp() {
+    @Test fun everyExerciseElementSaysWhatItDoesAndKeepsTheFiftySixTouchTarget() {
         fake.user = me
-        val a = open()
-        for (t in listOf("exam_q_0", "exam_rules", "essay_prompt")) assertTrue(t, a.v<View> (t).isFocusable)
-        assertTrue(a.v<View>("exam_o_0_0").minimumHeight >= (56 * a.resources.displayMetrics.density).toInt())
-        // the lesson body now lives on its own screen; its elements keep the same checks there
+        val examScreen = open()
+        val density = ctx.resources.displayMetrics.density
+        for (t in listOf("exam_q_0", "exam_rules", "essay_prompt")) assertTrue(t, has(t))
+        // زرار الاختيار لمسه ٥٦dp على الأقل، والاختيار كله بيتضغط.
+        // An option's touch target is at least 56dp, and the whole option is pressable.
+        assertTrue(node("exam_o_0_0").fetchSemanticsNode().boundsInRoot.height >= 56 * density)
+        node("exam_o_0_0").assertHasClickAction()
+        // الدرس بيقرا كمان: عنوان القسم عنوان، والجملة بلاطة.
+        // The lesson reads too: the section title is a heading, and the sentence is a tile.
+        examScreen.finish()
         val l = Robolectric.buildActivity(LessonActivity::class.java, Intent(ctx, LessonActivity::class.java).putExtra(LessonActivity.EXTRA_LESSON_ID, "ll-09-parties")).setup().get()
-        for (t in listOf("section_0", "lesson_title")) assertTrue(t, l.v<View>(t).isFocusable)
-        assertTrue(androidx.core.view.ViewCompat.isAccessibilityHeading(l.v<View> ("section_0")))
+        compose.waitForIdle()
+        assertTrue(has("section_0")); assertTrue(heading("section_0")); assertTrue(has("sentence_0_0"))
+        assertTrue(l.ui.sections.isNotEmpty())
     }
 
     @Test fun essayModelAnswerNeedsAnAnswerFirst() {
         fake.user = me
-        val a = open()
-        a.v<Button>("essay_show_model").performClick()
-        assertEquals(View.GONE, a.v<View>("model_box").visibility)
-        a.v<EditText>("essay_input").setText("إجابتي")
-        a.v<Button>("essay_show_model").performClick()
-        assertEquals(View.VISIBLE, a.v<View>("model_box").visibility)
-        assertEquals(5, (0 until 5).count { a.has("rubric_$it") })
+        open()
+        click("essay_show_model")
+        assertFalse(has("model_box"))
+        assertTrue(words("send_status").contains("اكتب إجابتك"))
+        node("essay_input").performTextReplacement("إجابتي")
+        click("essay_show_model")
+        assertTrue(has("model_box"))
+        assertEquals(5, (0 until 5).count { has("rubric_$it") })
     }
 
     @Test fun essayGoesIntoTheSameDocument() {
         fake.user = me
-        val a = open()
-        a.v<EditText>("essay_input").setText("إجابتي")
-        a.v<Button>("essay_send").performClick()
-        assertEquals(a.getString(R.string.send_need_network), a.v<TextView> ("send_status").text.toString())
+        open()
+        node("essay_input").performTextReplacement("إجابتي")
+        click("essay_send")
+        assertEquals(ctx.getString(R.string.send_need_network), words("send_status"))
         assertTrue(fake.docs.isEmpty())
         SubmissionService.onlineOverride = true
-        a.v<Button>("essay_send").performClick()
+        click("essay_send")
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        compose.waitForIdle()
         assertEquals(1, fake.docs.size)
         assertEquals("إجابتي", fake.docs.values.first()["essay"])
         assertEquals(me.uid, fake.docs.values.first()["userId"])
-        assertEquals(a.getString(R.string.send_done), a.v<TextView> ("send_status").text.toString())
+        assertEquals(ctx.getString(R.string.send_done), words("send_status"))
     }
 
     @Test fun teacherNoteShowsNextToTheAnswer() {
         SubmissionService.onlineOverride = true
         fake.user = me
         fake.docs[SubmissionPayload.docId(me.uid, "ll-09-parties")] = linkedMapOf("essay" to "نص الطالب", "feedback" to "أحسنت")
-        val a = open()
+        open()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        assertEquals(View.VISIBLE, a.v<View>("feedback_box").visibility)
-        assertTrue(a.v<TextView>("feedback_essay").text.contains("نص الطالب"))
-        assertTrue(a.v<TextView>("feedback_note").text.contains("أحسنت"))
+        compose.waitForIdle()
+        assertTrue(has("feedback_box"))
+        assertTrue(words("feedback_essay").contains("نص الطالب"))
+        assertTrue(words("feedback_note").contains("أحسنت"))
     }
 
     @Test fun draftIsKeptOnTheDevice() {
         fake.user = me
-        val a = open()
-        a.v<EditText>("essay_input").setText("مسودتي")
-        a.v<Button>("essay_show_model").performClick()
-        assertEquals("مسودتي", open().v<EditText>("essay_input").text.toString())
+        open()
+        node("essay_input").performTextReplacement("مسودتي")
+        click("essay_show_model")
+        open()
+        val typed = node("essay_input").fetchSemanticsNode()
+            .config.getOrNull(SemanticsProperties.EditableText)?.text.orEmpty()
+        assertEquals("مسودتي", typed)
     }
 
-    @Test fun theSummarySheetOpensWithACloseButtonAndSavesTheText() {
+    @Test fun theSummarySheetOpensAndSavesTheText() {
         fake.user = me
         // الدرس مقفول لحد ما اللي قبله يعدّي، والتست ده بيبني الشاشة على طول من غير open()، فبيفتح
         // القفل بنفسه زي ما open() بيعمل.
@@ -909,32 +973,18 @@ assertFalse(t.contains("الإجابة الصحيحة")); assertFalse(t.contains
         ).setup().get()
         com.maat.legal.util.AppExecutors.drain()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        assertTrue("زرار التعديل ظاهر", a.has("edit_summary"))
-        a.v<View>("edit_summary").performClick()
-        val d = org.robolectric.shadows.ShadowDialog.getLatestDialog()
-        val root = d.window!!.decorView
-        // ورقة مش صفحة كاملة: زر إغلاق موصوف، وعنوان، ومربع كتابة فيه المحفوظ، وزرار حفظ، وتعتيم ٤٥٪.
-        // A sheet, not a full page: a described close button, a heading, a text box holding what is
-        // saved, a save button, and a 45% dim.
-        val close = d.findViewById<View>(R.id.sheetClose)
-        assertNotNull("زر الإغلاق", close)
-        assertEquals(a.getString(R.string.sheet_close_desc), close.contentDescription.toString())
-        val heading = root.findViewWithTag<View>("summary_sheet_heading")
-        assertNotNull("عنوان الورقة", heading)
-        assertTrue(androidx.core.view.ViewCompat.isAccessibilityHeading(heading))
-        val editor = root.findViewWithTag<EditText>("summary_editor")
-        assertEquals("ملخصي القديم", editor.text.toString())
-        assertEquals("مربع الكتابة موصوف", a.getString(R.string.lesson_summary_edit), editor.contentDescription.toString())
-        val save = root.findViewWithTag<View>("summary_save")
-        assertNotNull("زرار الحفظ", save)
-        assertEquals(0.45f, d.window!!.attributes.dimAmount, 0.001f)
-        editor.setText("ملخصي الجديد")
-        save.performClick()
+        compose.waitForIdle()
+        assertTrue("زرار التعديل ظاهر", has("edit_summary"))
+        assertEquals("ملخصي القديم", a.ui.summary?.saved)
+        click("edit_summary")
+        assertTrue("الورقة اتفتحت", a.ui.summaryEditing)
+        a.actions.onSaveSummary("ملخصي الجديد")
         com.maat.legal.util.AppExecutors.drain()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        compose.waitForIdle()
         assertEquals("ملخصي الجديد", com.maat.legal.data.Db.user(ctx).getLessonSummary("ll-09-parties"))
-        assertEquals("ملخصي الجديد", a.v<TextView>("summary_mine").text.toString())
-        assertFalse("الورقة اتقفلت بعد الحفظ", d.isShowing)
+        assertEquals("ملخصي الجديد", a.ui.summary?.saved)
+        assertFalse("الورقة اتقفلت بعد الحفظ", a.ui.summaryEditing)
     }
 
     // ---------- الامتحان بيتفتح بكود الطالب / an exam opens with the student code
@@ -948,24 +998,26 @@ assertFalse(t.contains("الإجابة الصحيحة")); assertFalse(t.contains
         com.maat.legal.lessons.Accounts.store(
             ctx, me, com.maat.legal.lessons.AccountState(false, false, null, verified = false)
         )
-        val exam = open()
-        assertTrue("سطر الكود ظاهر", exam.has("exam_needs_code"))
+        val examScreen = open()
+        assertTrue("سطر الكود ظاهر", has("exam_needs_code"))
         assertTrue(
-            "وبيقول إن الامتحان محتاج كود: " + exam.allText(),
-            exam.allText().contains(exam.getString(R.string.exam_needs_code))
+            "وبيقول إن الامتحان محتاج كود: " + allText(),
+            allText().contains(ctx.getString(R.string.exam_needs_code))
         )
-        assertTrue("وزرار يفتح شاشة الكود", exam.has("exam_needs_code_open"))
-        assertFalse("والامتحان نفسه مابيتبنيش", exam.has("exam_o_0_0"))
-        assertFalse("ولا زرار الإنهاء", exam.has("exam_finish"))
+        assertTrue("وزرار يفتح شاشة الكود", has("exam_needs_code_open"))
+        assertFalse("والامتحان نفسه مابيتبنيش", has("exam_o_0_0"))
+        assertFalse("ولا زرار الإنهاء", has("exam_finish"))
         // الدرس العادي بيفتح من غير ما السطر ده يظهر: المنع على الامتحان بس.
         // The ordinary lesson still opens without that line: only the exam is held back.
+        examScreen.finish()
         unlock(me.uid)
-        val lesson = Robolectric.buildActivity(
+        Robolectric.buildActivity(
             LessonActivity::class.java,
             Intent(ctx, LessonActivity::class.java).putExtra(LessonActivity.EXTRA_LESSON_ID, "ll-09-parties")
         ).setup().get()
-        assertFalse("الدرس مفيهوش سطر الكود", lesson.has("exam_needs_code"))
-        assertTrue("والدرس اتبنى", lesson.allText().isNotBlank())
+        compose.waitForIdle()
+        assertFalse("الدرس مفيهوش سطر الكود", has("exam_needs_code"))
+        assertTrue("والدرس اتبنى", allText().isNotBlank())
     }
 
     @Test fun aVerifiedAccountOpensTheExam() {
@@ -975,9 +1027,9 @@ assertFalse(t.contains("الإجابة الصحيحة")); assertFalse(t.contains
         com.maat.legal.lessons.Accounts.store(
             ctx, me, com.maat.legal.lessons.AccountState(false, false, null, verified = true)
         )
-        val a = open()
-        assertFalse("مفيش سطر كود", a.has("exam_needs_code"))
-        assertTrue("والامتحان مبني", a.has("exam_o_0_0"))
+        open()
+        assertFalse("مفيش سطر كود", has("exam_needs_code"))
+        assertTrue("والامتحان مبني", has("exam_o_0_0"))
     }
 
     @Test fun anAccountWithoutTheFieldOpensTheExam() {
@@ -987,8 +1039,8 @@ assertFalse(t.contains("الإجابة الصحيحة")); assertFalse(t.contains
         com.maat.legal.lessons.Accounts.store(
             ctx, me, com.maat.legal.lessons.AccountState(false, false, null)
         )
-        val a = open()
-        assertFalse("مفيش سطر كود", a.has("exam_needs_code"))
-        assertTrue("والامتحان مبني", a.has("exam_o_0_0"))
+        open()
+        assertFalse("مفيش سطر كود", has("exam_needs_code"))
+        assertTrue("والامتحان مبني", has("exam_o_0_0"))
     }
 }

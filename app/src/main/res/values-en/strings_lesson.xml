@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The lesson screen's own strings. -->
 <resources>
+    <string name="lesson_section_line">Section %1$s: %2$s</string>
+    <string name="lesson_summary_empty">No summary is saved yet. Press “Edit the summary” and write yours.</string>
+    <string name="lesson_exercises_open_hint">Press to open the lesson\'s exam.</string>
 </resources>
