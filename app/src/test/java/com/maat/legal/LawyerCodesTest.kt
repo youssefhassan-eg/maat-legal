@@ -50,8 +50,13 @@ class LawyerCodesTest {
         assertEquals(ClientCodes.normalise("482913 أم"), ClientCodes.normalise("482913أم"))
     }
 
-    @Test fun aNameWithNoLettersStillGivesACode() {
+    @Test fun aNameWithNoLettersStillGivesAFullCode() {
+        // الاسم من أرقام بس: الحروف بتبقى البديل، والكود بيفضل ٦ أرقام وحرفين.
+        // The name is digits only: the letters become the stand-in, and the code stays six digits and
+        // two letters.
         val code = ClientCodes.generate("١٢٣", "", emptySet(), Random(3))
         assertEquals(8, code.length)
+        assertEquals("اا", code.drop(6))
+        assertTrue(code.take(6).all { it in '0'..'9' })
     }
 }

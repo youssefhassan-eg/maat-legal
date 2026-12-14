@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.maat.legal.ui.LessonStage
+import com.maat.legal.util.toArabicDigits
 import com.maat.legal.ui.compose.AboutScreen
 import com.maat.legal.ui.compose.LessonAccountUi
 import com.maat.legal.ui.compose.LessonActions
@@ -875,16 +876,39 @@ class AccessibilityGateTest {
         }
     }
 
-    @Test fun everyPressableOnTheLawyerScreensSaysWhatItDoes() {
-        for (open in listOf<() -> Unit>(::openLawyer, ::openClientFile, ::openCase)) {
-            open()
-            val silent = silentPressables()
-            assertTrue(
-                "عناصر بتتضغط ومابتنطقش / pressable nodes with no words: " +
-                    silent.joinToString(" | ") { it.boundsInRoot.toString() },
-                silent.isEmpty()
-            )
-        }
+    // كل تست بيدخل الشاشة مرة واحدة بس: setContent مابيتنداش مرتين في التست الواحد، فالشاشات
+    // التلاتة ليهم تلات تستات.
+    // Every test enters its screen once only: setContent cannot be called twice in one test, so the
+    // three screens have three tests.
+
+    @Test fun everyPressableOnTheClientsScreenSaysWhatItDoes() {
+        openLawyer()
+        val silent = silentPressables()
+        assertTrue(
+            "عناصر بتتضغط ومابتنطقش / pressable nodes with no words: " +
+                silent.joinToString(" | ") { it.boundsInRoot.toString() },
+            silent.isEmpty()
+        )
+    }
+
+    @Test fun everyPressableOnTheClientFileSaysWhatItDoes() {
+        openClientFile()
+        val silent = silentPressables()
+        assertTrue(
+            "عناصر بتتضغط ومابتنطقش / pressable nodes with no words: " +
+                silent.joinToString(" | ") { it.boundsInRoot.toString() },
+            silent.isEmpty()
+        )
+    }
+
+    @Test fun everyPressableOnTheCaseScreenSaysWhatItDoes() {
+        openCase()
+        val silent = silentPressables()
+        assertTrue(
+            "عناصر بتتضغط ومابتنطقش / pressable nodes with no words: " +
+                silent.joinToString(" | ") { it.boundsInRoot.toString() },
+            silent.isEmpty()
+        )
     }
 
     @Test fun theLawyerScreensCarryTheirSectionTitlesAsHeadings() {
@@ -899,8 +923,13 @@ class AccessibilityGateTest {
     @Test fun theClientRowSaysTheNameTheCodeAndThatItOpens() {
         openLawyer()
         val row = everyNode().first { it.config.getOrNull(SemanticsProperties.TestTag) == "lawyer_client_c1" }
-        val words = row.words()
-        assertTrue("الصف مش بيقول الاسم والكود / the row does not say the name and code: $words", words.contains("أحمد محمود") && words.contains("482913ام"))
-        assertTrue("الصف مش بيقول إنه بيفتح / the row does not say it opens: $words", words.contains("اضغط لفتح الملف"))
+        // الجملة بتتبني من الموارد بنفس اللي الشاشة بتعمله، فاللغة اللي الشاشة شغالة بيها هي اللي
+        // التست بيقارن بيها، مش نص عربي مكتوب في التست.
+        // The sentence is built from the resources the same way the screen builds it, so the test
+        // compares in the language the screen runs in, not against Arabic text written in the test.
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val cases = ctx.getString(R.string.lawyer_case_count, 2.toArabicDigits())
+        val expected = ctx.getString(R.string.lawyer_client_row, "أحمد محمود", "482913ام", cases)
+        assertEquals("الصف مش بيقول الاسم والكود وإنه بيفتح / the row does not say the name, the code and that it opens: " + row.words(), expected, row.words())
     }
 }

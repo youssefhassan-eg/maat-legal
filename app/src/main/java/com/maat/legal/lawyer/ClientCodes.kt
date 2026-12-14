@@ -26,6 +26,9 @@ object ClientCodes {
     /** أقصى محاولات قبل ما نسيب الرقم للمحامي. / Attempts before the lawyer takes over. */
     private const val ATTEMPTS = 50
 
+    /** الحرف البديل لما الاسم مالوش حرف. / The stand-in letter when the name has none. */
+    private const val DEFAULT_LETTER = "ا"
+
     /**
      * الحروف اللي بتيجي بعد الأرقام: أول حرف من الاسم، وبعده أول حرف من اسم الأب، أو آخر حرف في
      * الاسم لو مفيش اسم أب. اللي مش حرف بيتخطى (مسافة أو شرطة أو رقم).
@@ -35,8 +38,13 @@ object ClientCodes {
      * not a letter is skipped (a space, a dash, a digit).
      */
     fun lettersFor(name: String, fatherName: String?): String {
-        val first = firstLetter(name)
-        val second = firstLetter(fatherName.orEmpty()).ifEmpty { lastLetter(name) }
+        // لو الاسم مالوش حرف واحد (أرقام أو رموز)، الحرف الأول بيبقى «ا» بدل ما الكود يطلع ناقص:
+        // الكود لازم يفضل ستة أرقام وحرفين في كل الحالات، عشان التفرّد والبحث مايتأثرش.
+        // When the name has no letter at all (digits or symbols), the first letter becomes "ا" instead
+        // of leaving the code short: a code stays six digits and two letters in every case, so
+        // uniqueness and search are not affected.
+        val first = firstLetter(name).ifEmpty { DEFAULT_LETTER }
+        val second = firstLetter(fatherName.orEmpty()).ifEmpty { lastLetter(name) }.ifEmpty { first }
         return first + second
     }
 
