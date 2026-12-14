@@ -932,4 +932,106 @@ class AccessibilityGateTest {
         val expected = ctx.getString(R.string.lawyer_client_row, "أحمد محمود", "482913ام", cases)
         assertEquals("الصف مش بيقول الاسم والكود وإنه بيفتح / the row does not say the name, the code and that it opens: " + row.words(), expected, row.words())
     }
+
+    // ---------------------------------------------------------------- الحاسبة / the calculator
+
+    /** شاشة الحاسبة بحالتها: إجراء مختار، ونتيجة فيها تنبيه، وقائمة عطلات. */
+    /** The calculator with its state: a chosen procedure, a result with a warning, and a holiday list. */
+    private fun openDeadline() {
+        val procedure = com.maat.legal.lawyer.deadlines.Procedure(
+            id = "civil_appeal",
+            title = "الاستئناف في المواد المدنية والتجارية",
+            days = 40,
+            startsAtService = false,
+            articleRef = "م ٢٢٧/١",
+            article = "ميعاد الاستئناف أربعون يوماً",
+            effective = "نافذ من ٩ نوفمبر ١٩٦٨",
+            source = "نسخة مركز معلومات النقض",
+            review = false,
+            reviewNote = "",
+            disagreement = ""
+        )
+        val state = com.maat.legal.ui.DeadlineViewModel.UiState(
+            procedures = listOf(procedure),
+            selectedId = procedure.id,
+            startText = "2026-03-01",
+            holidaysCount = 21,
+            result = com.maat.legal.lawyer.deadlines.DeadlineResult(
+                lastDay = com.maat.legal.lawyer.deadlines.CivilDates.epochDay(2026, 4, 10),
+                periodEnd = com.maat.legal.lawyer.deadlines.CivilDates.epochDay(2026, 4, 10),
+                distanceDays = 0,
+                review = listOf(com.maat.legal.lawyer.deadlines.ReviewReason.WEEKEND_CHECK)
+            ),
+            resultFor = procedure,
+            rules = listOf("الميعاد أيام تقويمية"),
+            unverified = listOf("المعارضة على الحكم الغيابي"),
+            loading = false
+        )
+        rule.setContent {
+            MaatTheme {
+                com.maat.legal.ui.compose.DeadlineScreen(
+                    state = state,
+                    actions = object : com.maat.legal.ui.compose.DeadlineActions {
+                        override fun onSelect(id: String) {}
+                        override fun onStartChange(text: String) {}
+                        override fun onDistanceChange(text: String) {}
+                        override fun onToggleAbroad() {}
+                        override fun onToggleBorder() {}
+                        override fun onImportBundledHolidays() {}
+                        override fun onImportHolidays() {}
+                        override fun onClearHolidays() {}
+                    }
+                )
+            }
+        }
+    }
+
+    @Test fun everyPressableOnTheDeadlineScreenSaysWhatItDoes() {
+        openDeadline()
+        val silent = silentPressables()
+        assertTrue(
+            "عناصر بتتضغط ومابتنطقش / pressable nodes with no words: " +
+                silent.joinToString(" | ") { it.boundsInRoot.toString() },
+            silent.isEmpty()
+        )
+    }
+
+    @Test fun theDeadlineScreenCarriesItsSectionTitlesAsHeadings() {
+        openDeadline()
+        val headings = everyNode().filter { it.config.contains(SemanticsProperties.Heading) }
+        // الإجراء، والتاريخ، والنتيجة، ويحتاج مراجعة، والنص القانوني، والعطلات، وقواعد الحساب.
+        // The procedure, the date, the result, the review, the article, the holidays, the rules.
+        assertTrue("عدد العناوين / heading count: ${headings.size}", headings.size >= 6)
+        assertTrue("عنوان من غير كلمة / a heading with no words", headings.all { it.words().isNotBlank() })
+    }
+
+    @Test fun theDeadlineTogglesSayTheirStateAsCheckboxes() {
+        openDeadline()
+        for (tag in listOf("deadline_abroad", "deadline_border")) {
+            val node = everyNode().first { it.config.getOrNull(SemanticsProperties.TestTag) == tag }
+            org.junit.Assert.assertEquals(
+                tag + " مش زر اختيار / " + tag + " is not a checkbox",
+                Role.Checkbox,
+                node.config.getOrNull(SemanticsProperties.Role)
+            )
+            org.junit.Assert.assertEquals(
+                tag + " مش بيقول حالته / " + tag + " does not say its state",
+                androidx.compose.ui.state.ToggleableState.Off,
+                node.config.getOrNull(SemanticsProperties.ToggleableState)
+            )
+            assertTrue(tag + " من غير اسم / " + tag + " has no name: " + node.words(), node.words().isNotBlank())
+        }
+    }
+
+    @Test fun theLawyerButtonsSayTheyAreButtons() {
+        openLawyer()
+        for (tag in listOf("lawyer_add", "lawyer_client_c1")) {
+            val node = everyNode().first { it.config.getOrNull(SemanticsProperties.TestTag) == tag }
+            org.junit.Assert.assertEquals(
+                tag + " مش بيقول إنه زر / " + tag + " does not say it is a button",
+                Role.Button,
+                node.config.getOrNull(SemanticsProperties.Role)
+            )
+        }
+    }
 }

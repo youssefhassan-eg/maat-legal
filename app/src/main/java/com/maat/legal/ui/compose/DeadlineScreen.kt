@@ -113,23 +113,17 @@ private fun InputsSection(state: DeadlineViewModel.UiState, actions: DeadlineAct
         onChange = { actions.onDistanceChange(it) },
         tag = "deadline_distance"
     )
-    LawyerRow(
+    LawyerToggle(
         text = stringResource(R.string.deadline_abroad),
-        description = stringResource(
-            if (state.abroad) R.string.deadline_toggle_on else R.string.deadline_toggle_off,
-            stringResource(R.string.deadline_abroad)
-        ),
-        tag = "deadline_abroad",
-        onClick = { actions.onToggleAbroad() }
+        checked = state.abroad,
+        onToggle = { actions.onToggleAbroad() },
+        tag = "deadline_abroad"
     )
-    LawyerRow(
+    LawyerToggle(
         text = stringResource(R.string.deadline_border),
-        description = stringResource(
-            if (state.border) R.string.deadline_toggle_on else R.string.deadline_toggle_off,
-            stringResource(R.string.deadline_border)
-        ),
-        tag = "deadline_border",
-        onClick = { actions.onToggleBorder() }
+        checked = state.border,
+        onToggle = { actions.onToggleBorder() },
+        tag = "deadline_border"
     )
 }
 

@@ -1316,8 +1316,6 @@
     <string name="deadline_distance_hint">Distance in kilometres, if you like</string>
     <string name="deadline_abroad">Home abroad</string>
     <string name="deadline_border">Home in the border areas</string>
-    <string name="deadline_toggle_on">%1$s, chosen</string>
-    <string name="deadline_toggle_off">%1$s, not chosen</string>
     <string name="deadline_result_h">Result</string>
     <string name="deadline_last_day">Last day to appeal: %1$s</string>
     <string name="deadline_extended_from">The period ended on %1$s and moved to the next working day</string>

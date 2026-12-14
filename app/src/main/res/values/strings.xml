@@ -1352,8 +1352,6 @@
     <string name="deadline_distance_hint">المسافة بالكيلومتر، لو حبيت</string>
     <string name="deadline_abroad">موطن في الخارج</string>
     <string name="deadline_border">موطن في مناطق الحدود</string>
-    <string name="deadline_toggle_on">%1$s، مختار</string>
-    <string name="deadline_toggle_off">%1$s، مش مختار</string>
     <string name="deadline_result_h">النتيجة</string>
     <string name="deadline_last_day">آخر يوم للطعن: %1$s</string>
     <string name="deadline_extended_from">آخر الميعاد كان %1$s وامتد لأول يوم عمل</string>

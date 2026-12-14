@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,6 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -99,7 +101,7 @@ fun LawyerAction(text: String, primary: Boolean, onClick: () -> Unit, tag: Strin
             .clip(RoundedCornerShape(18.dp))
             .background(if (primary) c.accent2 else c.card)
             .border(BorderStroke(1.dp, if (primary) c.accent2 else c.stroke), RoundedCornerShape(18.dp))
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .testTag(tag),
         contentAlignment = Alignment.Center
     ) {
@@ -130,13 +132,48 @@ fun LawyerRow(text: String, description: String, tag: String, onClick: () -> Uni
             .clip(RoundedCornerShape(16.dp))
             .background(c.card)
             .border(BorderStroke(1.dp, c.stroke), RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .testTag(tag)
             .semantics(mergeDescendants = true) { contentDescription = description }
             .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
         Text(
             text = text,
+            color = c.text,
+            fontSize = 17.sp,
+            lineHeight = 26.sp,
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+}
+
+/**
+ * اختيار بيتفتح ويتقفل: قارئ الشاشة بيقول «زر اختيار» وحالته «مختار» أو «مش مختار» من الدور والحالة،
+ * مش من كلمة في الوصف، فالوصف بيفضل اسم الاختيار بس.
+ *
+ * A toggle: the screen reader says "checkbox" and its state "checked" or "not checked" from the role
+ * and the state, not from a word in the description, so the description stays the toggle's name only.
+ */
+@Composable
+fun LawyerToggle(text: String, checked: Boolean, onToggle: () -> Unit, tag: String) {
+    val c = LocalMaatColors.current
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .padding(bottom = 8.dp)
+            .heightIn(min = 56.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(c.card)
+            .border(BorderStroke(1.dp, c.stroke), RoundedCornerShape(16.dp))
+            .toggleable(value = checked, role = Role.Checkbox, onValueChange = { onToggle() })
+            .testTag(tag)
+            .semantics(mergeDescendants = true) { contentDescription = text }
+            .padding(horizontal = 14.dp, vertical = 12.dp)
+    ) {
+        Text(
+            // العلامة المرسومة للسالمين بس، وقارئ الشاشة بياخد الحالة من الدور.
+            // The drawn tick is for sighted users only; the screen reader takes the state from the role.
+            text = if (checked) text + " ✓" else text,
             color = c.text,
             fontSize = 17.sp,
             lineHeight = 26.sp,
