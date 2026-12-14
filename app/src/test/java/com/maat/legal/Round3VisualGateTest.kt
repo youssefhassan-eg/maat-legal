@@ -15,6 +15,7 @@ import com.maat.legal.ui.LecturePlayerActivity
 import com.maat.legal.ui.Tiles
 import com.maat.legal.ui.compose.PAGE_GOLD_TOP
 import com.maat.legal.ui.compose.maatPageStops
+import com.maat.legal.ui.compose.waveBarLeft
 import com.maat.legal.util.ThemeManager
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -478,17 +479,25 @@ class Round3VisualGateTest {
      * 6) The player wave runs left to right, and moves faster than a whole second.
      */
     @Test fun thePlayerWaveRunsLeftToRightAndFaster() {
-        val wave = LecturePlayerActivity.WaveView(ctx)
+        // الموجة بقت على Canvas، وحساب مكان العمود دالة صافية في شاشة المشغل.
+        // The wave is a Canvas now, and where a bar sits is a pure function in the player screen.
+        val barWidth = 3f
         assertTrue(
-            String.format("أول عمود لازم يبقى على الشمال، وطلع %.2f", wave.barLeft(0, 1080)),
-            Math.abs(wave.barLeft(0, 1080)) <= 0.01f
+            String.format("أول عمود لازم يبقى على الشمال، وطلع %.2f", waveBarLeft(0, 1080f, barWidth)),
+            Math.abs(waveBarLeft(0, 1080f, barWidth)) <= 0.01f
         )
-        assertTrue("وآخر عمود على اليمين", wave.barLeft(43, 1080) > wave.barLeft(0, 1080))
+        assertTrue(
+            "وآخر عمود على اليمين",
+            waveBarLeft(43, 1080f, barWidth) > waveBarLeft(0, 1080f, barWidth)
+        )
         assertTrue(
             "الترتيب تصاعدي من الشمال لليمين",
-            (0 until 43).all { wave.barLeft(it, 1080) < wave.barLeft(it + 1, 1080) }
+            (0 until 43).all { waveBarLeft(it, 1080f, barWidth) < waveBarLeft(it + 1, 1080f, barWidth) }
         )
-        assertTrue("الموجة بتتحرك أسرع من ثانية", LecturePlayerActivity.WAVE_TICK_MS <= 500L)
+        assertTrue(
+            "الموجة بتتحرك أسرع من ثانية",
+            com.maat.legal.ui.LecturePlayerViewModel.WAVE_TICK_MS <= 500L
+        )
     }
 
     /**

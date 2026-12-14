@@ -66,6 +66,58 @@ data class PlayerUiState(
     val progress: Float = 0f
 )
 
+/**
+ * رأس المشغل: الاسم، وتحته الطول، وتحته الحالة لما تكون موجودة. الاسم عنوان عشان قارئ الشاشة
+ * ينط له، والحالة بتتعلن لما تتغير.
+ *
+ * The player's head: the name, its length under it, and the state under that when there is one. The
+ * name is a heading so the screen reader can jump to it, and the state is announced when it changes.
+ */
+@Composable
+private fun PlayerHeader(state: PlayerUiState) {
+    val c = LocalMaatColors.current
+    Text(
+        text = state.title,
+        color = c.text,
+        fontSize = 22.sp,
+        fontWeight = FontWeight.Bold,
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 4.dp)
+            .semantics { heading() }
+            .testTag("player_heading")
+    )
+    Text(
+        text = state.durationLine,
+        color = c.textSecondary,
+        fontSize = 15.sp,
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 2.dp)
+            .testTag("player_duration")
+    )
+    if (state.status.isNotBlank()) {
+        Text(
+            text = state.status,
+            color = c.text,
+            fontSize = 18.sp,
+            lineHeight = 28.sp,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 10.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .background(c.card)
+                .border(1.dp, c.stroke, RoundedCornerShape(18.dp))
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .semantics { liveRegion = LiveRegionMode.Polite }
+                .testTag("player_status")
+        )
+    }
+}
+
 /** اللي الشاشة بتطلبه من صاحبها. / What the screen asks of its owner. */
 interface PlayerActions {
     fun onBack10()
@@ -103,46 +155,7 @@ fun LecturePlayerScreen(state: PlayerUiState, actions: PlayerActions) {
             .padding(horizontal = 20.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            text = state.title,
-            color = c.text,
-            fontSize = 22.sp,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 4.dp)
-                .semantics { heading() }
-                .testTag("player_heading")
-        )
-        Text(
-            text = state.durationLine,
-            color = c.textSecondary,
-            fontSize = 15.sp,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 2.dp)
-                .testTag("player_duration")
-        )
-        if (state.status.isNotBlank()) {
-            Text(
-                text = state.status,
-                color = c.text,
-                fontSize = 18.sp,
-                lineHeight = 28.sp,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 10.dp)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(c.card)
-                    .border(1.dp, c.stroke, RoundedCornerShape(18.dp))
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
-                    .semantics { liveRegion = LiveRegionMode.Polite }
-                    .testTag("player_status")
-            )
-        }
+        PlayerHeader(state)
         LectureWave(state.progress, Modifier.fillMaxWidth().padding(top = 12.dp))
         Text(
             text = state.positionShown,
@@ -288,7 +301,7 @@ private fun LectureWave(progress: Float, modifier: Modifier = Modifier) {
         for (i in 0 until bars) {
             val t = PEAKS[i % PEAKS.size]
             val h = short + (tall - short) * t
-            val left = i * (barWidth + gap)
+            val left = waveBarLeft(i, size.width, barWidth)
             val paint = if ((i + 0.5f) / bars <= progress) on else off
             drawRect(
                 color = paint,
@@ -297,6 +310,19 @@ private fun LectureWave(progress: Float, modifier: Modifier = Modifier) {
             )
         }
     }
+}
+
+/**
+ * مكان العمود `index` في موجة المشغل من الشمال. الدالة صافية عشان الاختبار يقدر يتأكد إن الموجة
+ * ماشية من الشمال لليمين من غير ما يبني شاشة.
+ *
+ * Where bar `index` sits in the player's wave, from the left. It is a pure function so the test can
+ * check the wave runs left to right without building a screen.
+ */
+internal fun waveBarLeft(index: Int, widthPx: Float, barWidthPx: Float): Float {
+    val bars = 44
+    val gap = ((widthPx - bars * barWidthPx) / (bars - 1)).coerceAtLeast(1f)
+    return index * (barWidthPx + gap)
 }
 
 /** قمم حادة متغيرة: نمط ثابت غير متساوي، وبيتكرر على الأعمدة. / Sharp, changing peaks: a fixed uneven pattern repeated over the columns. */

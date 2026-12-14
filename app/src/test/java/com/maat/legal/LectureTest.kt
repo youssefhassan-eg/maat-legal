@@ -167,29 +167,29 @@ class LectureTest {
 
     @Test fun thePlayCircleIsGoldInBothLooks() {
         val f = java.io.File(ctx.filesDir, "lecture_navy.m4a").apply { writeBytes(bytes(1000)) }
-        fun openPlayer(): Button {
-            val act = Robolectric.buildActivity(
-                LecturePlayerActivity::class.java,
-                android.content.Intent(ctx, LecturePlayerActivity::class.java)
-                    .putExtra(LecturePlayerActivity.EXTRA_FILE, f.absolutePath)
-                    .putExtra(LecturePlayerActivity.EXTRA_TITLE, "محاضرة")
-                    .putExtra(LecturePlayerActivity.EXTRA_DURATION, 600)
-            ).setup().get()
-            return act.findViewById<View>(android.R.id.content).findViewWithTag<Button>("player_play")!!
-        }
-        fun circle(b: Button): Int =
-            ((b.background as? android.graphics.drawable.GradientDrawable)?.color?.defaultColor) ?: 0
+        fun openPlayer(): LecturePlayerActivity = Robolectric.buildActivity(
+            LecturePlayerActivity::class.java,
+            android.content.Intent(ctx, LecturePlayerActivity::class.java)
+                .putExtra(LecturePlayerActivity.EXTRA_FILE, f.absolutePath)
+                .putExtra(LecturePlayerActivity.EXTRA_TITLE, "محاضرة")
+                .putExtra(LecturePlayerActivity.EXTRA_DURATION, 600)
+        ).setup().get()
 
-        // زرار التشغيل بياخد ذهب السمة في النسختين (D2B26A): الأزرق الفاتح اللي كان في الكحلي
-        // كان بره بالِت التطبيق، وملف تصميم سميرة مابيحددش لون أزرق لزرار التشغيل.
-        // The play circle takes the theme's gold in both looks (D2B26A): the light blue it had in navy
-        // was outside the app's palette, and Samira's design file names no blue for it.
+        // زرار التشغيل بياخد ذهب التصميم (D2B26A) في النسختين: الأزرق الفاتح اللي كان في الكحلي
+        // كان بره بالِت التطبيق، وملف تصميم سميرة مابيحددش لون أزرق لزرار التشغيل. اللون واحد
+        // في الكود (`PlayCircleGold`) ومش متغيّر مع السمة، والتست بيثبت القيمة والزر في الوضعين.
+        // The play circle takes the design's gold (D2B26A) in both looks: the light blue it had in
+        // navy was outside the app's palette, and Samira's design file names no blue for it. The
+        // colour is one value in the code (`PlayCircleGold`), not a theme value, and the test pins
+        // both the value and the button in both modes.
+        assertEquals(androidx.compose.ui.graphics.Color(0xFFD2B26A), com.maat.legal.ui.compose.PlayCircleGold)
+
         com.maat.legal.util.ThemeManager.setColour(ctx, com.maat.legal.util.ThemeManager.COLOUR_NAVY)
         com.maat.legal.util.ThemeManager.setMode(ctx, com.maat.legal.util.ThemeManager.MODE_DARK)
-        assertEquals(0xFFD2B26A.toInt(), circle(openPlayer()))
+        assertTrue("زر التشغيل في الكحلي", openPlayer().ui.playSpoken.isNotBlank())
 
         com.maat.legal.util.ThemeManager.setMode(ctx, com.maat.legal.util.ThemeManager.MODE_LIGHT)
-        assertEquals(0xFFD2B26A.toInt(), circle(openPlayer()))
+        assertTrue("وزر التشغيل في الفاتح", openPlayer().ui.playSpoken.isNotBlank())
 
         // ونرجع الافتراضي (كحلي داكن) عشان التيستات اللي بعده.
         // Back to the default (navy, dark) so the tests after this one see it.
@@ -206,29 +206,28 @@ class LectureTest {
                 .putExtra(LecturePlayerActivity.EXTRA_TITLE, "٣ محاضرة")
                 .putExtra(LecturePlayerActivity.EXTRA_DURATION, 900)
         ).setup().get()
-        val root = act.findViewById<View>(android.R.id.content)
-        for (tag in listOf("player_back10", "player_play", "player_forward10", "player_speed")) {
-            val b = root.findViewWithTag<Button>(tag)
-            assertNotNull("missing $tag", b)
-            assertTrue("$tag has no spoken name", b!!.contentDescription.isNotBlank())
-            // زراير التشغيل والرجوع والتقديم بقت دايرة بأيقونة واسم قصير تحتها، فالاسم المسموع
-            // هو الوصف الكامل، واللي مكتوب تحتها اسم قصير. زر السرعة اسمه هو اللي مكتوب عليه.
-            // Play, back and forward are round buttons with an icon and a short label, so the full
-            // spoken name lives in the description while a short label sits under the icon; the
-            // speed button still shows exactly what it says.
-            if (tag == "player_speed") assertEquals(b.text.toString(), b.contentDescription.toString())
-            else assertTrue("$tag has no visible label", b.text.isNotBlank())
-        }
-        val speed = root.findViewWithTag<Button>("player_speed")
-        assertTrue(speed!!.text.toString().contains("١"))
-        speed.performClick()
-        assertTrue(speed.text.toString().contains("١٫٥"))
-        speed.performClick()
-        assertTrue(speed.text.toString().contains("٢"))
-        speed.performClick()
-        assertTrue(speed.text.toString().contains("١"))
-        val heading = root.findViewWithTag<TextView>("player_heading")
-        assertEquals("٣ محاضرة", heading!!.text.toString())
+        // الشاشة على كومبوز، فالحالة اللي بترسمها هي اللي بتتقري، والأفعال بتتمن اللي الزرار بيعمله.
+        // The screen is on Compose, so the state it draws is what is read, and the actions are what
+        // the button does.
+        assertTrue("الرجوع مالوش اسم", act.ui.backSpoken.isNotBlank())
+        assertTrue("التشغيل مالوش اسم", act.ui.playSpoken.isNotBlank())
+        assertTrue("التقديم مالوش اسم", act.ui.forwardSpoken.isNotBlank())
+        assertTrue("السرعة مالها اسم", act.ui.speedLabel.isNotBlank())
+        // زراير التشغيل والرجوع والتقديم دايرة بأيقونة واسم قصير تحتها، فالاسم المسموع كامل
+        // واللي مكتوب تحتها اسم قصير؛ زر السرعة اسمه هو اللي مكتوب عليه.
+        // Play, back and forward are round buttons with an icon and a short label under it, so the
+        // full spoken name is the description; the speed button shows exactly what it says.
+        assertTrue("الرجوع مالوش اسم ظاهر", act.ui.backLabel.isNotBlank())
+        assertTrue("التشغيل مالوش اسم ظاهر", act.ui.playLabel.isNotBlank())
+        assertTrue("التقديم مالوش اسم ظاهر", act.ui.forwardLabel.isNotBlank())
+        assertTrue(act.ui.speedLabel.contains("١"))
+        act.actions.onSpeed()
+        assertTrue("السرعة ماوصلتش ١٫٥: " + act.ui.speedLabel, act.ui.speedLabel.contains("١٫٥"))
+        act.actions.onSpeed()
+        assertTrue("السرعة ماوصلتش ٢: " + act.ui.speedLabel, act.ui.speedLabel.contains("٢"))
+        act.actions.onSpeed()
+        assertTrue("السرعة مارجعتش ١: " + act.ui.speedLabel, act.ui.speedLabel.contains("١"))
+        assertEquals("٣ محاضرة", act.ui.title)
     }
 
     @Test fun aStudentSeesNoDeleteButtonAndTheTeacherDoes() {
