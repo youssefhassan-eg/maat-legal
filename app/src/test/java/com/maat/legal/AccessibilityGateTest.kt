@@ -720,6 +720,7 @@ class AccessibilityGateTest {
                     override fun onDelete(index: Int) = Unit
                     override fun onPlayInterrupted() = Unit
                     override fun onDiscardInterrupted() = Unit
+                    override fun onDownloadModel() = Unit
                 })
             }
         }
@@ -1033,5 +1034,105 @@ class AccessibilityGateTest {
                 node.config.getOrNull(SemanticsProperties.Role)
             )
         }
+    }
+
+    // ---------------------------------------------------------------- المسجل / the recorder
+
+    /** حالة شاشة التسجيل زي ما النشاط بيجهّزها، من غير أي ملف ولا حساب.
+     *  The recorder screen's state as the activity builds it, with no file and no account. */
+    private fun recorderState(): RecorderUiState = RecorderUiState(
+        retentionLine = "التسجيلات بتتمسح بعد ثلاثين يومًا.",
+        savedHeading = "التسجيلات المحفوظة",
+        interruptedTitle = "تسجيل اتقطع",
+        interruptedPlayLabel = "تشغيل",
+        interruptedDiscardLabel = "مسحه",
+        noneLine = "مفيش تسجيلات محفوظة.",
+        startLabel = "ابدأ التسجيل",
+        pauseLabel = "وقف مؤقت",
+        resumeLabel = "كمّل",
+        finishLabel = "خلص التسجيل"
+    )
+
+    private fun recorderActions(onDownload: () -> Unit = {}): RecorderActions = object : RecorderActions {
+        override fun onPlayInterrupted() {}
+        override fun onDiscardInterrupted() {}
+        override fun onStart() {}
+        override fun onPause() {}
+        override fun onResume() {}
+        override fun onFinish() {}
+        override fun onPlay(index: Int) {}
+        override fun onClean(index: Int) {}
+        override fun onUndo(index: Int) {}
+        override fun onPublish(index: Int) {}
+        override fun onDelete(index: Int) {}
+        override fun onDownloadModel() = onDownload()
+    }
+
+    /**
+     * ملف تنقية الصوت بيتعرض بزر وحجمه مكتوب، ومفيش تنزيل بيحصل لوحده: الضغط هو اللي بيبدأه.
+     * The denoise file is offered as a button with its size written next to it, and nothing downloads
+     * on its own: the press is what starts it.
+     */
+    @Test fun theRecorderOffersTheDenoiseFileAsASizedButtonAndNothingDownloadsByItself() {
+        var pressed = 0
+        val state = recorderState().apply {
+            modelOfferLine = "لتفعيل تنقية الصوت، نزّل ملف حجمه حوالي ١٠٫٦ ميجابايت. " +
+                "التنزيل بيشتغل على أي شبكة، والتسجيل شغال عادي من غير الملف."
+            modelDownloadLabel = "تنزيل ملف تنقية الصوت"
+        }
+        rule.setContent { MaatTheme { RecorderScreen(state, recorderActions { pressed++ }) } }
+
+        // الحجم مكتوب في السطر اللي جنب الزر، مش مستخبي في حوار.
+        // The size is written in the line beside the button, not hidden in a dialog.
+        val offer = rule.onNodeWithTag("rec_model_offer").fetchSemanticsNode()
+        assertTrue("السطر مش بيقول الحجم: " + offer.words(), offer.words().contains("ميجابايت"))
+
+        val button = rule.onNodeWithTag("rec_model_download").fetchSemanticsNode()
+        org.junit.Assert.assertEquals(Role.Button, button.config.getOrNull(SemanticsProperties.Role))
+        assertTrue("الزر من غير كلمة / the button has no words", button.words().isNotBlank())
+        // اسمه مختلف عن زر التسجيل، فقارئ الشاشة مابيلخبطش بينهم.
+        // Its name differs from the start button's, so the reader cannot confuse them.
+        assertFalse(
+            "اسم زر التنزيل زي اسم زر التسجيل: " + button.words(),
+            button.words() == state.startLabel
+        )
+
+        org.junit.Assert.assertEquals("في تنزيل حصل قبل ما المستخدم يضغط", 0, pressed)
+        assertTouchAtLeast("rec_model_download")
+        rule.onNodeWithTag("rec_model_download").performScrollTo().performClick()
+        org.junit.Assert.assertEquals("الضغط مابيدأش التنزيل", 1, pressed)
+    }
+
+    /**
+     * الإعلان بيتقري مرة واحدة، والنسبة بتتكتب في سطر ساكت: قارئ الشاشة مايتكلمش مع كل واحد في
+     * المية، والتسجيل مايتقطعش.
+     * The announcement is said once, and the percentage sits on a quiet line: the reader does not
+     * speak on every percent, and a recording is not cut.
+     */
+    @Test fun theDownloadIsAnnouncedOnceAndThePercentageStaysQuiet() {
+        val state = recorderState().apply {
+            modelLine = "بنزّل ملف تنقية الصوت، حوالي ١٠٫٦ ميجابايت. التسجيل شغال عادي."
+            modelProgressLine = "بنزّل ملف تنقية الصوت على الجهاز: ٤٢٪."
+        }
+        rule.setContent { MaatTheme { RecorderScreen(state, recorderActions()) } }
+
+        val said = rule.onNodeWithTag("rec_model").fetchSemanticsNode()
+        assertTrue(
+            "الإعلان مش بيتقري لوحده / the announcement is not a live region",
+            said.config.contains(SemanticsProperties.LiveRegion)
+        )
+        val progress = rule.onNodeWithTag("rec_model_progress").fetchSemanticsNode()
+        assertFalse(
+            "النسبة بتعلن نفسها مع كل في المية / the percentage announces itself on every percent",
+            progress.config.contains(SemanticsProperties.LiveRegion)
+        )
+        // سطر الإعلان مابيكتبش في سطر الحالة: حالة التسجيل تفضل ظاهرة مهما حصل في التنزيل.
+        // The announcement never writes to the state line: the recording state stays visible whatever
+        // the download does.
+        val status = rule.onNodeWithTag("rec_status").fetchSemanticsNode()
+        assertFalse(
+            "سطر الحالة اتكتب فيه خبر التنزيل / the state line carries the download news",
+            status.words().contains("ميجابايت")
+        )
     }
 }

@@ -91,6 +91,27 @@ class RecorderUiState(
      */
     var modelLine by mutableStateOf("")
 
+    /**
+     * سطر عرض الملف: حجمه، وإن التنزيل بيشتغل على أي شبكة، وإن التسجيل شغال من غيره. ده مش إعلان:
+     * بيتقري لما المستخدم يوصله، مش لوحده، عشان مايتكررش على قارئ الشاشة.
+     * The offer line: the file's size, that it downloads on any network, and that recording works
+     * without it. It is not an announcement: it is read when the user reaches it, not on its own, so
+     * the screen reader never repeats it.
+     */
+    var modelOfferLine by mutableStateOf("")
+
+    /** اسم زر التنزيل، وnull لما الملف يبقى جاهز أو التنزيل شغال. / The download button's label. */
+    var modelDownloadLabel by mutableStateOf<String?>(null)
+
+    /**
+     * نسبة التنزيل في سطر لوحدها من غير إعلان: الإعلان بيتقال مرة في الأول ومرة في الآخر، والنسبة
+     * بتتحدّث في سكوت عشان ماتقطعش التسجيل ولا تسحب التركيز.
+     * The percentage on its own quiet line: the announcement is said once at the start and once at
+     * the end, and the percentage updates silently so it neither interrupts a recording nor pulls
+     * focus away.
+     */
+    var modelProgressLine by mutableStateOf("")
+
     /** الوقت المكتوب بالكلام، وساعة العداد اللي جنب المقياس. / The spoken time, and the counter by the meter.*/
     var timeLine by mutableStateOf("")
     var counter by mutableStateOf("")
@@ -136,6 +157,9 @@ interface RecorderActions {
     fun onUndo(index: Int)
     fun onPublish(index: Int)
     fun onDelete(index: Int)
+
+    /** المستخدم ضغط زر تنزيل ملف تنقية الصوت. / The user pressed the denoise file's download button. */
+    fun onDownloadModel()
 }
 
 @Composable
@@ -160,6 +184,35 @@ fun RecorderScreen(state: RecorderUiState, actions: RecorderActions) {
                 .semantics { liveRegion = LiveRegionMode.Polite }
                 .testTag("rec_status")
         )
+        if (state.modelOfferLine.isNotBlank()) {
+            Text(
+                text = state.modelOfferLine,
+                color = LocalMaatColors.current.text,
+                fontSize = 15.sp,
+                lineHeight = 22.sp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .padding(vertical = 4.dp)
+                    .semantics { contentDescription = state.modelOfferLine }
+                    .testTag("rec_model_offer")
+            )
+            state.modelDownloadLabel?.let { label ->
+                OutlineButton(label, "rec_model_download") { actions.onDownloadModel() }
+            }
+        }
+        if (state.modelProgressLine.isNotBlank()) {
+            Text(
+                text = state.modelProgressLine,
+                color = LocalMaatColors.current.textSecondary,
+                fontSize = 15.sp,
+                lineHeight = 22.sp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 4.dp)
+                    .testTag("rec_model_progress")
+            )
+        }
         if (state.modelLine.isNotBlank()) {
             Text(
                 text = state.modelLine,
