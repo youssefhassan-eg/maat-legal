@@ -461,10 +461,13 @@
     <string name="rec_denoise_btn">Clean the sound: %1$s</string>
     <string name="rec_denoise_undo">Restore the original sound: %1$s</string>
     <string name="rec_denoise_undone">The original sound is back and the cleaned copy was deleted.</string>
-    <string name="rec_model_downloading">Downloading the denoise model to the device: %1$s%%.</string>
-    <string name="rec_model_ready">The denoise model is ready, and cleaning now runs on the device.</string>
-    <string name="rec_model_failed">The denoise model could not be downloaded. Recording still works, and cleaning will be tried again when the screen opens.</string>
-    <string name="rec_model_needed">Cleaning needs the model, and it is being downloaded now.</string>
+    <string name="rec_model_downloading">Downloading the speech-cleaning file to the device: %1$s%%.</string>
+    <string name="rec_model_ready">The speech-cleaning file is ready, and cleaning now runs on the device.</string>
+    <string name="rec_model_failed">The speech-cleaning file could not be downloaded. Recording still works, and you can try the download again with the button.</string>
+    <string name="rec_model_needed">Cleaning needs the file. Download it with the download button above.</string>
+    <string name="rec_model_offer">To turn on speech cleaning, download a file of about %1$s MB. It downloads on any network, and recording works without it.</string>
+    <string name="rec_model_download_btn">Download the speech-cleaning file</string>
+    <string name="rec_model_download_started">Downloading the speech-cleaning file, about %1$s MB. Recording keeps working.</string>
     <string name="rec_published">%1$s — already published. The action is available again if it is removed from the published list.</string>
     <string name="pub_already">This recording was published before. It will not publish again unless it is removed from the published section.</string>
     <string name="rec_channel_name">Recording running</string>

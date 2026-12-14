@@ -485,10 +485,13 @@
     <string name="rec_denoise_btn">تنقية الصوت: %1$s</string>
     <string name="rec_denoise_undo">استرجاع الصوت الأصلي: %1$s</string>
     <string name="rec_denoise_undone">تم استرجاع الصوت الأصلي، وحُ ذفت النسخة المنقّاة.</string>
-    <string name="rec_model_downloading">بنزّل نموذج تنقية الصوت على الجهاز: %1$s٪.</string>
-    <string name="rec_model_ready">نموذج تنقية الصوت جاهز، والتنقية بقت شغالة على الجهاز.</string>
-    <string name="rec_model_failed">تعذر تنزيل نموذج تنقية الصوت. التسجيل شغال عادي، والتنقية هتتحاول تاني لما تفتح الشاشة.</string>
-    <string name="rec_model_needed">تنقية الصوت محتاجة النموذج، وبينزّله دلوقتي.</string>
+    <string name="rec_model_downloading">بنزّل ملف تنقية الصوت على الجهاز: %1$s٪.</string>
+    <string name="rec_model_ready">ملف تنقية الصوت جاهز، والتنقية بقت شغالة على الجهاز.</string>
+    <string name="rec_model_failed">تعذر تنزيل ملف تنقية الصوت. التسجيل شغال عادي، وتقدر تجرب التنزيل تاني بالزر.</string>
+    <string name="rec_model_needed">تنقية الصوت محتاجة الملف، نزّله من زر التنزيل اللي فوق.</string>
+    <string name="rec_model_offer">لتفعيل تنقية الصوت، نزّل ملف حجمه حوالي %1$s ميجابايت. التنزيل بيشتغل على أي شبكة، والتسجيل شغال عادي من غير الملف.</string>
+    <string name="rec_model_download_btn">تنزيل ملف تنقية الصوت</string>
+    <string name="rec_model_download_started">بنزّل ملف تنقية الصوت، حوالي %1$s ميجابايت. التسجيل شغال عادي.</string>
     <string name="rec_published">%1$s — منشور بالفعل. الإجراء متاح تاني لو اتحذف من المنشورات.</string>
     <string name="pub_already">التسجيل ده اتنشر قبل كده. مش هينشر تاني إلا لو اتشال من قسم المنشورات.</string>
     <string name="rec_channel_name">التسجيل شغال</string>
