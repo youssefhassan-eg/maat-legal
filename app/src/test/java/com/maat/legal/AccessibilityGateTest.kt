@@ -1,16 +1,34 @@
 package com.maat.legal
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assertTouchHeightIsEqualTo
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.maat.legal.ui.LessonStage
 import com.maat.legal.ui.compose.AboutScreen
+import com.maat.legal.ui.compose.LessonAccountUi
+import com.maat.legal.ui.compose.LessonActions
+import com.maat.legal.ui.compose.LessonChoiceUi
+import com.maat.legal.ui.compose.LessonEssayUi
+import com.maat.legal.ui.compose.LessonExamUi
+import com.maat.legal.ui.compose.LessonExerciseUi
+import com.maat.legal.ui.compose.LessonQuestionUi
+import com.maat.legal.ui.compose.LessonScreen
+import com.maat.legal.ui.compose.LessonSectionUi
+import com.maat.legal.ui.compose.LessonSentenceUi
+import com.maat.legal.ui.compose.LessonSummaryUi
+import com.maat.legal.ui.compose.LessonUiState
+import com.maat.legal.ui.compose.LessonVerifyUi
 import com.maat.legal.ui.compose.LectureItem
 import com.maat.legal.ui.compose.LecturesScreen
 import com.maat.legal.ui.compose.MaatTheme
@@ -172,7 +190,11 @@ class AccessibilityGateTest {
             found.add(node)
             for (child in node.children) walk(child)
         }
-        walk(rule.onRoot().fetchSemanticsNode())
+        // الشاشة ممكن يكون ليها أكتر من جذر (ورقة منزلقة نافذة تانية)، فبنتنقل في كلهم.
+        // A screen can have more than one root (a sliding sheet is its own window), so every root is
+        // walked.
+        rule.onAllNodes(androidx.compose.ui.test.isRoot(), useUnmergedTree = false)
+            .fetchSemanticsNodes().forEach(::walk)
         return found
     }
 
@@ -406,5 +428,225 @@ class AccessibilityGateTest {
         // The reading order is the tree order, and the tree has to go down the screen. When they
         // disagree, the screen reader jumps up and down for no reason.
         assertTrue("الترتيب اتعكس / the order is not top to bottom: $tops", tops == sorted)
+    }
+
+    // ---------------------------------------------------------------- شاشة الدرس / the lesson screen
+
+    /** كل فعل اتطلب من شاشة الدرس في التست. / Every action the lesson screen asked for in the test. */
+    private val lessonAsked = ArrayList<String>()
+
+    private fun lessonActions() = object : LessonActions {
+        override fun onSignIn() { lessonAsked += "signIn" }
+        override fun onBack() { lessonAsked += "back" }
+        override fun onOpenAccessCode() { lessonAsked += "code" }
+        override fun onOpenExercises() { lessonAsked += "exercises" }
+        override fun onChoose(question: Int, original: Int) { lessonAsked += "choose:$question:$original" }
+        override fun onFinishExam() { lessonAsked += "finish" }
+        override fun onResend() { lessonAsked += "resend" }
+        override fun onEssayChange(text: String) { lessonAsked += "essay:$text" }
+        override fun onShowModel() { lessonAsked += "model" }
+        override fun onSendEssay() { lessonAsked += "sendEssay" }
+        override fun onEditSummary() { lessonAsked += "editSummary" }
+        override fun onCloseSummary() { lessonAsked += "closeSummary" }
+        override fun onSaveSummary(text: String) { lessonAsked += "saveSummary:$text" }
+        override fun onSendVerification() { lessonAsked += "verifySend" }
+        override fun onCheckVerification() { lessonAsked += "verifyCheck" }
+        override fun onSignOut() { lessonAsked += "signOut" }
+        override fun onOpenTeacher() { lessonAsked += "teacher" }
+    }
+
+    /** حالة الدرس وهو بيتقرا: قسم بجملة، وخلاصة، وزرار التمارين. */
+    /** The lesson while it is read: a section with a sentence, a summary and the exercises tile. */
+    private fun lessonReading() = LessonUiState(
+        stage = LessonStage.READING,
+        lessonId = "ll-01",
+        title = "الدرس الأول",
+        sectionsHeading = "الشرح",
+        sections = listOf(
+            LessonSectionUi(
+                title = "القسم ١: البيع",
+                tag = "section_0",
+                sentences = listOf(LessonSentenceUi("البيع عقد بين طرفين.", "sentence_0_0"))
+            )
+        ),
+        summary = LessonSummaryUi(
+            heading = "خلاصة الدرس",
+            saved = "ملخصي",
+            emptyLine = "مفيش ملخص محفوظ لسه.",
+            sentences = listOf(LessonSentenceUi("احفظ الفكرة.", "summary_0")),
+            editLabel = "عدّل الملخص",
+            sheetHeading = "خلاصة الدرس",
+            hint = "اكتب ملخصك للدرس هنا.",
+            saveLabel = "حفظ الملاحظة",
+            closeDesc = "إغلاق الصفحة"
+        ),
+        exercise = LessonExerciseUi("التمرين: اضغط لفتح الاختبار", "اضغط لفتح اختبار الدرس.")
+    )
+
+    /** حالة التمارين: سؤال واحد، خيار مختار وخيار مش مختار، ومقال وحساب. */
+    /** The exercises: one question with a chosen and an unchosen option, the essay and the account. */
+    private fun lessonExam() = LessonUiState(
+        stage = LessonStage.EXAM,
+        lessonId = "ll-01",
+        title = "التمارين",
+        examTitle = "الدرس الأول",
+        exam = LessonExamUi(
+            rules = "الاختبار من ١٠ أسئلة.",
+            progress = "أجبت عن ١ من ١٠.",
+            dashesSpoken = "السؤال ١ من ١٠",
+            questions = listOf(
+                LessonQuestionUi(
+                    numberLine = "السؤال ١ من ١٠ (اختيار من متعدد)",
+                    numberTag = "exam_qn_0",
+                    text = "ما هو البيع؟",
+                    textTag = "exam_q_0",
+                    choices = listOf(
+                        LessonChoiceUi(0, "أ", "عقد بين طرفين", "اخترت الخيار أ: عقد بين طرفين", true),
+                        LessonChoiceUi(1, "ب", "عقد بين ثلاثة", "الخيار ب: عقد بين ثلاثة", false)
+                    )
+                )
+            ),
+            finishLabel = "إنهاء الاختبار وعرض النتيجة",
+            message = "يمكنك تغيير إجابتك قبل الانتقال للسؤال التالي."
+        ),
+        essay = LessonEssayUi(
+            heading = "سؤال مقالي",
+            prompt = "اشرح البيع.",
+            label = "مربع كتابة الإجابة المقالية",
+            hint = "اكتب إجابتك هنا",
+            initialText = "",
+            showModelLabel = "اعرض الإجابة النموذجية وقائمة المراجعة",
+            model = null,
+            sendLabel = "أرسل المقال إلى المعلم",
+            status = "",
+            statusLive = true
+        ),
+        account = LessonAccountUi(
+            heading = "الحساب",
+            line = "مسجل الدخول بالبريد s@x.com.",
+            verify = LessonVerifyUi("بريدك مسجّل لكنه غير مُفعّل.", "أرسل رسالة التفعيل", "تحققت من بريدي"),
+            signOutLabel = "تسجيل الخروج",
+            teacherLabel = "لوحة المتابعة"
+        )
+    )
+
+    private fun openLessonReading() {
+        rule.setContent { MaatTheme { LessonScreen(lessonReading(), lessonActions()) } }
+    }
+
+    private fun openLessonExam() {
+        rule.setContent { MaatTheme { LessonScreen(lessonExam(), lessonActions()) } }
+    }
+
+    @Test fun everyPressableOnTheLessonReadingScreenSaysWhatItDoes() {
+        openLessonReading()
+        val all = pressable()
+        assertTrue("عدد العناصر اللي بتتضغط / pressable count: ${all.size}", all.size >= 2)
+        val silent = silentPressables()
+        assertTrue(
+            "عناصر بتتضغط ومابتنطقش / pressable nodes with no words: " +
+                silent.joinToString(" | ") { it.boundsInRoot.toString() },
+            silent.isEmpty()
+        )
+    }
+
+    @Test fun everyPressableOnTheLessonExamScreenSaysWhatItDoes() {
+        openLessonExam()
+        val all = pressable()
+        assertTrue("عدد العناصر اللي بتتضغط / pressable count: ${all.size}", all.size >= 6)
+        val silent = silentPressables()
+        assertTrue(
+            "عناصر بتتضغط ومابتنطقش / pressable nodes with no words: " +
+                silent.joinToString(" | ") { it.boundsInRoot.toString() },
+            silent.isEmpty()
+        )
+    }
+
+    @Test fun theLessonSectionTitleIsAHeading() {
+        openLessonReading()
+        val headings = everyNode().filter { it.config.contains(SemanticsProperties.Heading) }
+        assertTrue(
+            "عنوان القسم مش عنوان / the section title is not a heading: " +
+                headings.joinToString(" | ") { it.words() },
+            headings.any { it.words() == "القسم ١: البيع" }
+        )
+        assertTrue("عنوان من غير كلمة / a heading with no words", headings.all { it.words().isNotBlank() })
+    }
+
+    @Test fun theLessonReadingOrderGoesDownTheScreen() {
+        openLessonReading()
+        val tops = pressable().map { it.boundsInRoot.top }
+        assertTrue("الترتيب اتعكس / the order is not top to bottom: $tops", tops == tops.sorted())
+    }
+
+    /**
+     * مساحة اللمس الفعلية ٥٦dp لزرار التمارين: المقاس من مساحة اللمس اللي النظام بيحسبها، مش من
+     * حدود شجرة الدلالات.
+     * The exercise button's real touch area is 56dp: measured from the touch bounds the system uses,
+     * not from the semantics tree's bounds.
+     */
+    @Test fun theLessonExerciseTileKeepsTheFiftySixTouchTarget() {
+        openLessonReading()
+        assertTouchAtLeast("open_exercises")
+    }
+
+    @Test fun theLessonOptionKeepsTheFiftySixTouchTarget() {
+        openLessonExam()
+        assertTouchAtLeast("exam_o_0_0")
+    }
+
+    /**
+     * مساحة اللمس الحقيقية للعنصر ٥٦dp على الأقل، مقاسة من `touchBoundsInRoot` — الحدود اللي النظام
+     * بيستخدمها للمس، مش حدود شجرة الدلالات.
+     * The element's real touch area is at least 56dp, measured from `touchBoundsInRoot` — the bounds
+     * the system uses for touch, not the semantics tree's bounds.
+     */
+    private fun assertTouchAtLeast(tag: String) {
+        rule.onNodeWithTag(tag).performScrollTo()
+        val node = rule.onNodeWithTag(tag).fetchSemanticsNode()
+        val min = with(rule.density) { 56.dp.toPx() }
+        assertTrue(
+            "$tag مساحة لمسه ${node.touchBoundsInRoot.height}px أقل من ٥٦dp ($min px)",
+            node.touchBoundsInRoot.height >= min
+        )
+    }
+
+    /**
+     * الاختيار في التمارين زرار راديو: الدور مقروء، والحالة «مختار» متعرّفة، والوصف بيقول إنه
+     * اختاره، فالطالب الكفيف بيعرف إجابته من غير اللون.
+     * A choice in the exercises is a radio button: its role is read, its "selected" state is exposed,
+     * and its description says it was chosen, so a blind student knows their answer without colour.
+     */
+    @Test fun theLessonChoiceIsARadioButtonThatSaysItIsChosen() {
+        openLessonExam()
+        val chosen = everyNode().first { it.config.getOrNull(SemanticsProperties.TestTag) == "exam_o_0_0" }
+        val other = everyNode().first { it.config.getOrNull(SemanticsProperties.TestTag) == "exam_o_0_1" }
+        org.junit.Assert.assertEquals(Role.RadioButton, chosen.config.getOrNull(SemanticsProperties.Role))
+        org.junit.Assert.assertEquals(Role.RadioButton, other.config.getOrNull(SemanticsProperties.Role))
+        org.junit.Assert.assertEquals(true, chosen.config.getOrNull(SemanticsProperties.Selected))
+        org.junit.Assert.assertEquals(false, other.config.getOrNull(SemanticsProperties.Selected))
+        assertTrue("المختار مش بيقول إنه مختار: " + chosen.words(), chosen.words().contains("اخترت"))
+    }
+
+    @Test fun theLessonSummarySheetIsNamedAndItsControlsSpeak() {
+        // الورقة نافذة تانية ليها جذرها، فبتتقري من كل الجذور.
+        // The sheet is its own window with its own root, so it is read from every root.
+        val state = lessonReading().copy(summaryEditing = true)
+        rule.setContent { MaatTheme { LessonScreen(state, lessonActions()) } }
+        val tags = everyNode().mapNotNull { it.config.getOrNull(SemanticsProperties.TestTag)?.toString() }
+        assertTrue("عنوان الورقة مش موجود / the sheet heading is missing", tags.contains("summary_sheet_heading"))
+        assertTrue("مربع الكتابة مش موجود / the editor is missing", tags.contains("summary_editor"))
+        val save = everyNode().first { it.config.getOrNull(SemanticsProperties.TestTag) == "summary_save" }
+        assertTrue("زرار الحفظ من غير كلمة / the save button has no words", save.words().isNotBlank())
+        val heading = everyNode().first { it.config.getOrNull(SemanticsProperties.TestTag) == "summary_sheet_heading" }
+        assertTrue("عنوان الورقة مش عنوان / the sheet heading is not a heading", heading.config.contains(SemanticsProperties.Heading))
+    }
+
+    @Test fun theLessonExerciseTileOpensTheExamAndSaysSo() {
+        openLessonReading()
+        val tile = everyNode().first { it.config.getOrNull(SemanticsProperties.TestTag) == "open_exercises" }
+        assertTrue("زرار التمارين مش بيقول بيفتح إيه: " + tile.words(), tile.words().isNotBlank())
+        rule.onNodeWithTag("open_exercises").performScrollTo().performClick()
+        org.junit.Assert.assertEquals(listOf("exercises"), lessonAsked)
     }
 }

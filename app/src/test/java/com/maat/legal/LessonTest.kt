@@ -4,6 +4,10 @@ import android.content.Intent
 import android.widget.Button
 import android.widget.TextView
 import android.widget.EditText
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import com.maat.legal.lessons.*
 import com.maat.legal.ui.LessonActivity
@@ -261,6 +265,10 @@ open class FakeBackend(var user: SignedInUser? = null) : SubmissionBackend {
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "ar-rEG-w360dp-h800dp-xxhdpi")
 class LessonTest {
+
+    /** الشاشة على كومبوز، والتست ده بيدوس على العنصر الحقيقي في الشجرة زي المستخدم. */
+    /** The screen is on Compose, and this test presses the real element in the tree, as a user does. */
+    @get:org.junit.Rule val compose = createEmptyComposeRule()
 
     private val ctx get() = ApplicationProvider.getApplicationContext<android.content.Context> ()
     private lateinit var fake: FakeBackend
@@ -1037,5 +1045,23 @@ com.maat.legal.ui.Row("الدرس ٦١: حياة الدعوى\nقريبًا، غ
         val a = open()
         assertEquals(LessonStage.EXAM, a.ui.stage)
         assertTrue("والامتحان مبني", (a.ui.exam?.questions?.size ?: 0) > 0)
+    }
+
+    @Test fun theExerciseTileOpensTheExamFromTheRealScreen() {
+        // مش الحالة بس: التست بيدوس على بلاطة التمارين اللي على الشاشة، ويتأكد إن الشاشة اللي
+        // اتفتحت هي شاشة التمارين لنفس الدرس.
+        // Not the state alone: the test presses the exercises tile that is on the screen, and checks
+        // that the screen it opened is the exercises screen for the same lesson.
+        fake.user = me
+        unlock(me.uid)
+        val a = Robolectric.buildActivity(
+            LessonActivity::class.java,
+            Intent(ctx, LessonActivity::class.java).putExtra(LessonActivity.EXTRA_LESSON_ID, "ll-09-parties")
+        ).setup().get()
+        compose.onNodeWithTag("open_exercises").performScrollTo().performClick()
+        val started = org.robolectric.Shadows.shadowOf(a).nextStartedActivity
+        assertEquals(LessonActivity::class.java.name, started.component?.className)
+        assertEquals("ll-09-parties", started.getStringExtra(LessonActivity.EXTRA_LESSON_ID))
+        assertTrue("الشاشة اللي اتفتحت مش وضع التمارين", started.getBooleanExtra(LessonActivity.EXTRA_EXAM, false))
     }
 }
