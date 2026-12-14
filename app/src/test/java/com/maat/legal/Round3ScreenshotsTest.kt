@@ -144,7 +144,9 @@ class Round3ScreenshotsTest {
             .putExtra(LecturePlayerActivity.EXTRA_FILE, File("/tmp/round3-does-not-exist.m4a").absolutePath)
         val player = Robolectric.buildActivity(LecturePlayerActivity::class.java, intent).setup().get()
         settle(600)
-        player.wave.progress = 0.35f
+        // الموجة بتتغذى من الحالة اللي الشاشة بترسمها، مش من فيو جوه الشاشة.
+        // The wave is fed from the state the screen draws, not from a view inside it.
+        player.ui = player.ui.copy(progress = 0.35f)
         settle(200)
         shot("round3_player", player.window.decorView, 1080, 2000)
     }
