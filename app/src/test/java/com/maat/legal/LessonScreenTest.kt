@@ -7,6 +7,8 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.maat.legal.ui.LessonStage
 import com.maat.legal.ui.compose.LessonAccountUi
@@ -26,6 +28,7 @@ import com.maat.legal.ui.compose.LessonUiState
 import com.maat.legal.ui.compose.LessonVerifyUi
 import com.maat.legal.ui.compose.MaatTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -278,6 +281,50 @@ class LessonScreenTest {
         assertTrue("زرار الحفظ من غير كلمة / the save button has no words", save.words().isNotBlank())
         rule.onNodeWithTag("summary_save").performClick()
         assertTrue("الحفظ بعت النص / the save did not send the text: $asked", asked.single().startsWith("saveSummary:"))
+    }
+
+    /**
+     * مساحة اللمس ٥٦dp على الأقل لكل حاجة بتتضغط: أزرار الشاشة الكبيرة، والاختيارات، وزرار التمارين.
+     * كل واحد بيتقاس في الشجرة اللي بتترسم، مش من الكود.
+     *
+     * Every pressable is at least 56dp: the screen's big buttons, the options, and the exercise tile.
+     * Each one is measured in the tree that is drawn, not from the code.
+     */
+    @Test fun everyPressableKeepsTheFiftySixTouchTarget() {
+        val min = with(rule.density) { 56.dp.toPx() }
+        rule.setContent { MaatTheme { LessonScreen(examState(), actions()) } }
+        listOf("exam_o_0_0", "exam_o_0_1", "exam_finish", "essay_show_model", "essay_send", "account_button").forEach { tag ->
+            rule.onNodeWithTag(tag).performScrollTo()
+            val height = rule.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.height
+            assertTrue("$tag ارتفاعه $height أقل من ٥٦dp", height >= min)
+        }
+    }
+
+    @Test fun theExerciseTileAndTheSummaryButtonKeepTheirTouchTarget() {
+        val min = with(rule.density) { 56.dp.toPx() }
+        rule.setContent { MaatTheme { LessonScreen(readingState(), actions()) } }
+        listOf("edit_summary", "open_exercises").forEach { tag ->
+            rule.onNodeWithTag(tag).performScrollTo()
+            val height = rule.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.height
+            assertTrue("$tag ارتفاعه $height أقل من ٥٦dp", height >= min)
+        }
+    }
+
+    /**
+     * الرقم بيتقال مرة واحدة: الشرطات بتقول «السؤال ١ من ١٠»، وسطر العداد المرئي جنبها مش بيتقري
+     * تاني، وسؤال رقمه بيتقال في سطره هو.
+     *
+     * The number is said once: the dashes say "question 1 of 10", the visible counter beside them is
+     * not read again, and a question's own number is said on its own line.
+     */
+    @Test fun theExamCounterIsNotReadTwice() {
+        rule.setContent { MaatTheme { LessonScreen(examState(), actions()) } }
+        // سطر العداد مش في الشجرة خالص، فمفيش قارئ شاشة بيوقّف عليه.
+        // The counter line is not in the tree at all, so no screen reader stops on it.
+        val tags = everyNode().mapNotNull { it.config.getOrNull(SemanticsProperties.TestTag)?.toString() }
+        assertFalse("سطر العداد لسه بيتقري / the counter is still read", tags.contains("exam_status"))
+        val dashes = everyNode().first { it.config.getOrNull(SemanticsProperties.TestTag) == "exam_dashes" }
+        assertEquals("السؤال ١ من ١٠", dashes.words())
     }
 
     @Test fun theExerciseTileOpensTheExamAndSaysSo() {

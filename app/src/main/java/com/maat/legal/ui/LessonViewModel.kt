@@ -87,6 +87,8 @@ data class LessonState(
     val essayStatus: SendStatus = SendStatus(),
     val summary: String = "",
     val summaryReady: Boolean = false,
+    /** ورقة تعديل الملخص مفتوحة ولا لأ. / Whether the summary sheet is open. */
+    val summaryEditing: Boolean = false,
     val feedback: LessonFeedback? = null,
     val emailVerified: Boolean = true,
     val verifyStatus: VerifyStatus = VerifyStatus()
@@ -120,8 +122,16 @@ class LessonViewModel @Inject constructor(
     fun start(lessonId: String, examMode: Boolean) {
         _state.value = LessonState(lessonId = lessonId, examMode = examMode)
         load()
-        fetchFeedback()
+        // الملاحظات بتتقرا للمستخدم اللي شايف الدرس بجد. المقفول والموقوف مالهمش دعوة بنداء سحابي
+        // وهو مش قادر يفتح حاجة.
+        // Feedback is read for a user who actually sees the lesson. A locked or suspended account
+        // has no business making a cloud call while it cannot open anything.
+        if (contentStage(_state.value.stage)) fetchFeedback()
     }
+
+    /** المراحل اللي فيها محتوى بيتعرض: القراءة والتمارين والنتيجة. / The stages that show content: reading, exercises and the result. */
+    private fun contentStage(stage: LessonStage): Boolean =
+        stage == LessonStage.READING || stage == LessonStage.EXAM || stage == LessonStage.RESULT
 
     /** بيعيد قراءة المرحلة بعد الدخول أو الخروج أو التفعيل، من غير ما يمسح اللي المستخدم كتبه. */
     /** Re-reads the stage after signing in, out or activating, without dropping what the user wrote. */
@@ -202,6 +212,16 @@ class LessonViewModel @Inject constructor(
         }
     }
 
+    /** بيفتح ورقة تعديل الملخص. / Opens the summary sheet. */
+    fun editSummary() {
+        _state.value = _state.value.copy(summaryEditing = true)
+    }
+
+    /** بيقفل ورقة الملخص من غير حفظ. / Closes the summary sheet without saving. */
+    fun closeSummary() {
+        _state.value = _state.value.copy(summaryEditing = false)
+    }
+
     /** بيحفظ ملخص الطالب للدرس، ويرجّع المحفوظ في الحالة بعد ما الكتابة تخلص. */
     /** Saves the student's summary for the lesson, and returns the saved text to the state when the write ends. */
     fun saveSummary(text: String) {
@@ -216,7 +236,7 @@ class LessonViewModel @Inject constructor(
                 }
             }
             if (_state.value.lessonId == id) {
-                _state.value = _state.value.copy(summary = text.trim(), summaryReady = true)
+                _state.value = _state.value.copy(summary = text.trim(), summaryReady = true, summaryEditing = false)
             }
         }
     }

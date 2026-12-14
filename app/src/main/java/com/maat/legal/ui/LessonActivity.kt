@@ -111,7 +111,8 @@ class LessonActivity : BaseActivity() {
             result = resultFor(state),
             essay = essayFor(state, lesson),
             feedback = feedbackFor(state),
-            account = accountFor(state)
+            account = accountFor(state),
+            summaryEditing = state.summaryEditing
         )
     }
 
@@ -474,15 +475,14 @@ class LessonActivity : BaseActivity() {
         }
 
         override fun onEditSummary() {
-            ui = ui.copy(summaryEditing = true)
+            viewModel.editSummary()
         }
 
         override fun onCloseSummary() {
-            ui = ui.copy(summaryEditing = false)
+            viewModel.closeSummary()
         }
 
         override fun onSaveSummary(text: String) {
-            ui = ui.copy(summaryEditing = false)
             viewModel.saveSummary(text)
             Toast.makeText(this@LessonActivity, R.string.lesson_summary_saved, Toast.LENGTH_SHORT).show()
             AccessibilityHelper.announce(this@LessonActivity, getString(R.string.lesson_summary_saved))

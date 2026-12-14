@@ -38,6 +38,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -350,13 +351,18 @@ private fun LessonExam(exam: LessonExamUi, actions: LessonActions) {
             .testTag("exam_card")
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            // سطر العداد مرئي زي التصميم، لكنه مش بيتقري لوحده: الشرطات جنبه بتقول نفس الرقم،
+            // وقارئ الشاشة بيسمع الرقم مرة واحدة بدل تلات.
+            // The counter line stays on screen as the design has it, but it is not read on its own:
+            // the dashes beside it say the same number, so the screen reader hears it once, not three
+            // times.
             Text(
                 text = exam.progress,
                 color = c.textSecondary,
                 fontSize = 15.sp,
                 modifier = Modifier
                     .padding(end = 12.dp)
-                    .semantics { liveRegion = LiveRegionMode.Polite }
+                    .clearAndSetSemantics {}
                     .testTag("exam_status")
             )
             ExamDashes(exam, Modifier.weight(1f))
