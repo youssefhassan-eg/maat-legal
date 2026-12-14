@@ -100,6 +100,9 @@ class RecorderActivity : BaseActivity() {
         uiState = RecorderUiState(
             retentionLine = getString(R.string.rec_retention),
             savedHeading = getString(R.string.rec_saved_heading),
+            interruptedTitle = getString(R.string.rec_interrupted_title),
+            interruptedPlayLabel = getString(R.string.rec_interrupted_play),
+            interruptedDiscardLabel = getString(R.string.rec_interrupted_discard),
             noneLine = getString(R.string.rec_none),
             startLabel = getString(R.string.rec_start),
             pauseLabel = getString(R.string.rec_pause),
@@ -121,6 +124,7 @@ class RecorderActivity : BaseActivity() {
         } }
         applyState(false)
         renderList()
+        showInterrupted()
         // لو الشاشة اتعادت وهي بتسجل: التسجيل اتحفظ، والشاشة بتقول ده مرة واحدة بدل ما ترجع «جاهز».
         // If the screen was rebuilt while recording: the recording was saved, and the screen says so
         // once instead of falling back to "ready".
@@ -141,6 +145,69 @@ class RecorderActivity : BaseActivity() {
         )
     } catch (e: Throwable) {
         false
+    }
+
+    /**
+     * تسجيل اتقطع: بيتعرض مرة واحدة بمدة وتاريخ بالكلام، وبيتعلّم إنه اتعرض قبل أي حاجة تانية، عشان
+     * التنضيف مايلمسوش قبل ما المستخدم يشوفه.
+     *
+     * An interrupted recording: shown once with its length and date in words, and marked as shown
+     * before anything else, so the cleanup never touches it before the user has seen it.
+     */
+    private fun showInterrupted() {
+        val waiting = RecordingStore.interrupted(this).firstOrNull() ?: return
+        interrupted = waiting
+        RecordingStore.markOffered(waiting.file)
+        val day = java.text.DateFormat
+            .getDateInstance(java.text.DateFormat.LONG, java.util.Locale("ar", "EG"))
+            .format(java.util.Date(waiting.startedAt))
+        uiState.interruptedLine = getString(R.string.rec_interrupted_line, timeWords(waiting.seconds), day)
+    }
+
+    /** تشغيل التسجيل اللي اتقطع عشان المستخدم يعرف هو إيه قبل ما يقرر. / Plays it so the user knows what it is. */
+    private fun playInterrupted() {
+        val f = interrupted?.file ?: return
+        if (playingFile == f) { stopPlayback(); renderList(); return }
+        stopPlayback()
+        try {
+            val p = MediaPlayer()
+            p.setDataSource(f.absolutePath)
+            p.prepare()
+            p.setOnCompletionListener { stopPlayback(); renderList() }
+            p.start()
+            player = p; playingFile = f
+        } catch (e: Throwable) {
+            com.maat.legal.util.ErrorLog.record(this, "rec_interrupted_play", e)
+            say(getString(R.string.rec_play_failed))
+        }
+    }
+
+    /** مسح التسجيل اللي اتقطع: بيسأل الأول، وبعدين بيمسح. / Deletes it: asks first, then deletes. */
+    private fun askDiscardInterrupted() {
+        val waiting = interrupted ?: return
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setMessage(getString(R.string.rec_interrupted_ask))
+            .setNegativeButton(getString(R.string.rec_interrupted_cancel)) { d, _ -> d.dismiss() }
+            .setPositiveButton(getString(R.string.rec_interrupted_delete)) { _, _ ->
+                RecordingStore.discardInterrupted(waiting.file)
+                interrupted = null
+                uiState.interruptedLine = ""
+                say(getString(R.string.rec_interrupted_discarded))
+                renderList()
+            }
+            .show()
+    }
+
+    /**
+     * قفل الشاشة من غير اختيار = حفظ، مش مسح: الصوت أهم من المساحة.
+     * Closing the screen without choosing keeps it, it does not delete: the audio matters more.
+     */
+    private fun keepInterruptedIfWaiting() {
+        val waiting = interrupted ?: return
+        RecordingStore.keepInterrupted(waiting.file, waiting.seconds)
+        interrupted = null
+        uiState.interruptedLine = ""
+        renderList()
     }
 
     /** «٠٠:٠٧» — minutes and seconds, from the one time formatter the app uses. */
@@ -307,6 +374,9 @@ class RecorderActivity : BaseActivity() {
 
     /** الأرقام اللي بتربط صف الشاشة بالملف اللي وراه. / The numbers tying a row on screen to its file. */
     private var listedFiles: List<SavedRecording> = emptyList()
+
+    /** التسجيل اللي اتقطع ومعروض دلوقتي، أو null. / The interrupted recording on screen now, or null. */
+    private var interrupted: InterruptedRecording? = null
 
     /**
      * The saved recordings, one group each: the number, date and length once as a title line, then
@@ -557,6 +627,8 @@ class RecorderActivity : BaseActivity() {
             if (controller.resume()) { main.post(ticker); main.post(meterTick); applyState(true) }
         }
         override fun onFinish() = finishNow()
+        override fun onPlayInterrupted() = playInterrupted()
+        override fun onDiscardInterrupted() = askDiscardInterrupted()
         override fun onPlay(index: Int) = togglePlay(index)
         override fun onClean(index: Int) = cleanNow(index)
         override fun onUndo(index: Int) = undoClean(index)
@@ -567,6 +639,9 @@ class RecorderActivity : BaseActivity() {
     override fun onStop() {
         super.onStop()
         stopPlayback()
+        // الشاشة اتقفلت من غير اختيار: التسجيل بيتحفظ، مش بيتمسح.
+        // The screen closed without a choice: the recording is kept, not deleted.
+        keepInterruptedIfWaiting()
     }
 
     override fun onDestroy() {

@@ -34,6 +34,9 @@ import com.maat.legal.ui.compose.LessonVerifyUi
 import com.maat.legal.ui.compose.LectureItem
 import com.maat.legal.ui.compose.LecturesScreen
 import com.maat.legal.ui.compose.MaatTheme
+import com.maat.legal.ui.compose.RecorderActions
+import com.maat.legal.ui.compose.RecorderScreen
+import com.maat.legal.ui.compose.RecorderUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -684,6 +687,71 @@ class AccessibilityGateTest {
     @Test fun theLessonOptionKeepsTheFiftySixTouchTarget() {
         openLessonExam()
         assertTouchAtLeast("exam_o_0_0")
+    }
+
+
+    /** شاشة المسجل وفيها تسجيل اتقطع، من غير نشاط ولا ميكروفون. / The recorder with an interrupted recording, no activity and no mic. */
+    private fun openRecorderWithInterrupted() {
+        val state = RecorderUiState(
+            retentionLine = "التسجيلات بتتمسح بعد ثلاثين يومًا من تاريخها.",
+            savedHeading = "التسجيلات المحفوظة",
+            interruptedTitle = "تسجيل اتقطع",
+            interruptedPlayLabel = "تشغيل",
+            interruptedDiscardLabel = "مسحه",
+            noneLine = "مفيش تسجيلات لسه.",
+            startLabel = "ابدأ التسجيل",
+            pauseLabel = "وقف",
+            resumeLabel = "كمّل",
+            finishLabel = "خلّص"
+        )
+        state.interruptedLine = "مدة التسجيل دقيقة ونص، وابتدى ١٤ ديسمبر ٢٠٢٦."
+        rule.setContent {
+            MaatTheme {
+                RecorderScreen(state, object : RecorderActions {
+                    override fun onStart() = Unit
+                    override fun onPause() = Unit
+                    override fun onResume() = Unit
+                    override fun onFinish() = Unit
+                    override fun onPlay(index: Int) = Unit
+                    override fun onClean(index: Int) = Unit
+                    override fun onUndo(index: Int) = Unit
+                    override fun onPublish(index: Int) = Unit
+                    override fun onDelete(index: Int) = Unit
+                    override fun onPlayInterrupted() = Unit
+                    override fun onDiscardInterrupted() = Unit
+                })
+            }
+        }
+    }
+
+    /**
+     * كارت التسجيل اللي اتقطع بيتكلم: عنوانه عنوان فعلًا، وسطره بيتقري لوحده لما يتغير، وزراريه
+     * مساحة لمسهم ٤٨dp على الأقل مقاسة من `touchBoundsInRoot`.
+     *
+     * The interrupted-recording card speaks: its title is a real heading, its line is announced when
+     * it changes, and its buttons have at least 48dp of touch measured from `touchBoundsInRoot`.
+     */
+    @Test fun theInterruptedRecordingCardSpeaksAndItsButtonsAreBigEnough() {
+        openRecorderWithInterrupted()
+
+        val title = rule.onNodeWithTag("rec_interrupted_title").fetchSemanticsNode()
+        assertTrue("عنوان الكارت عنوان", title.config.contains(SemanticsProperties.Heading))
+
+        val line = rule.onNodeWithTag("rec_interrupted_line").fetchSemanticsNode()
+        assertEquals(
+            androidx.compose.ui.semantics.LiveRegionMode.Polite,
+            line.config[SemanticsProperties.LiveRegion]
+        )
+
+        for (tag in listOf("rec_interrupted_play", "rec_interrupted_discard")) {
+            rule.onNodeWithTag(tag).performScrollTo()
+            val node = rule.onNodeWithTag(tag).fetchSemanticsNode()
+            val min = with(rule.density) { 48.dp.toPx() }
+            assertTrue(
+                "$tag مساحة لمسه ${node.touchBoundsInRoot.height}px أقل من ٤٨dp ($min px)",
+                node.touchBoundsInRoot.height >= min
+            )
+        }
     }
 
     /**
