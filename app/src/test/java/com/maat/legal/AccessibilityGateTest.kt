@@ -34,7 +34,10 @@ import com.maat.legal.ui.compose.LessonUiState
 import com.maat.legal.ui.compose.LessonVerifyUi
 import com.maat.legal.ui.compose.LectureItem
 import com.maat.legal.ui.compose.LecturesScreen
+import com.maat.legal.ui.compose.LecturePlayerScreen
 import com.maat.legal.ui.compose.MaatTheme
+import com.maat.legal.ui.compose.PlayerActions
+import com.maat.legal.ui.compose.PlayerUiState
 import com.maat.legal.ui.compose.RecorderActions
 import com.maat.legal.ui.compose.RecorderScreen
 import com.maat.legal.ui.compose.RecorderUiState
@@ -762,12 +765,12 @@ class AccessibilityGateTest {
      * The element's real touch area is at least 56dp, measured from `touchBoundsInRoot` — the bounds
      * the system uses for touch, not the semantics tree's bounds.
      */
-    private fun assertTouchAtLeast(tag: String) {
+    private fun assertTouchAtLeast(tag: String, minDp: Int = 56) {
         rule.onNodeWithTag(tag).performScrollTo()
         val node = rule.onNodeWithTag(tag).fetchSemanticsNode()
-        val min = with(rule.density) { 56.dp.toPx() }
+        val min = with(rule.density) { minDp.dp.toPx() }
         assertTrue(
-            "$tag مساحة لمسه ${node.touchBoundsInRoot.height}px أقل من ٥٦dp ($min px)",
+            "$tag مساحة لمسه ${node.touchBoundsInRoot.height}px أقل من $minDp" + "dp ($min px)",
             node.touchBoundsInRoot.height >= min
         )
     }
@@ -1134,5 +1137,99 @@ class AccessibilityGateTest {
             "سطر الحالة اتكتب فيه خبر التنزيل / the state line carries the download news",
             status.words().contains("ميجابايت")
         )
+    }
+
+    // ---------------------------------------------------------------- المشغل / the player
+
+    private var playerAsked = mutableListOf<String>()
+
+    private fun playerActions() = object : PlayerActions {
+        override fun onBack10() { playerAsked.add("back") }
+        override fun onPlay() { playerAsked.add("play") }
+        override fun onForward10() { playerAsked.add("forward") }
+        override fun onSpeed() { playerAsked.add("speed") }
+    }
+
+    private fun playerState() = PlayerUiState(
+        title = "محاضرة ١: مصادر الالتزام",
+        durationLine = "١٣ دقيقة",
+        status = "جاري التشغيل",
+        positionShown = "٠٢:١٥ / ١٣:٠٠",
+        positionSpoken = "اتقال ٢ دقيقة و١٥ ثانية من ١٣ دقيقة",
+        playLabel = "إيقاف",
+        playSpoken = "إيقاف المحاضرة",
+        backLabel = "١٠ ثواني",
+        backSpoken = "رجوع ١٠ ثواني",
+        forwardLabel = "١٠ ثواني",
+        forwardSpoken = "تقديم ١٠ ثواني",
+        speedLabel = "السرعة: ١ مرة",
+        progress = 0.17f
+    )
+
+    private fun openPlayer() {
+        playerAsked = mutableListOf()
+        rule.setContent { MaatTheme { LecturePlayerScreen(playerState(), playerActions()) } }
+    }
+
+    @Test fun everyPressableOnThePlayerSaysWhatItDoes() {
+        openPlayer()
+        val silent = silentPressables()
+        assertTrue(
+            "عناصر بتتضغط من غير كلمة: " + silent.joinToString { it.words() + " @" + it.boundsInRoot },
+            silent.isEmpty()
+        )
+        assertTrue("المشغل مافيهوش زراير خالص", pressable().isNotEmpty())
+    }
+
+    @Test fun thePlayerTitleIsAHeading() {
+        openPlayer()
+        val heading = everyNode().first { it.config.getOrNull(SemanticsProperties.TestTag) == "player_heading" }
+        assertTrue("اسم المحاضرة مش عنوان", heading.config.contains(SemanticsProperties.Heading))
+        assertTrue("اسم المحاضرة فاضي", heading.words().isNotBlank())
+    }
+
+    @Test fun thePlayerPositionIsSaidInWordsNotJustDigits() {
+        openPlayer()
+        val position = everyNode().first { it.config.getOrNull(SemanticsProperties.TestTag) == "player_position" }
+        val spoken = position.words()
+        assertTrue("الموضع مش بيتقال بالكلام: " + spoken, spoken == "اتقال ٢ دقيقة و١٥ ثانية من ١٣ دقيقة")
+        // اللي بيتقال فيه حروف، مش أرقام لوحدها.
+        // What is said has letters in it, not digits on their own.
+        assertTrue("الموضع المسموع أرقام لوحدها", spoken.any { it.isLetter() })
+    }
+
+    @Test fun thePlayerSaysWhenItsStateChanges() {
+        openPlayer()
+        val status = everyNode().first { it.config.getOrNull(SemanticsProperties.TestTag) == "player_status" }
+        assertTrue("حالة المشغل مش بتتعلن", status.config.contains(SemanticsProperties.LiveRegion))
+        assertTrue("حالة المشغل فاضية", status.words().isNotBlank())
+    }
+
+    @Test fun thePlayerControlsKeepTheirTouchTargets() {
+        openPlayer()
+        // الرجوع والتقديم ٥٨، والتشغيل ٧٦، وحباية السرعة ٤٨ على الأقل.
+        // Back and forward are 58, play is 76, and the speed pill is at least 48.
+        assertTouchAtLeast("player_back10")
+        assertTouchAtLeast("player_forward10")
+        assertTouchAtLeast("player_play")
+        assertTouchAtLeast("player_speed", minDp = 48)
+    }
+
+    @Test fun thePlayerRunsBackOnTheLeftAndForwardOnTheRight() {
+        openPlayer()
+        val back = rule.onNodeWithTag("player_back10").fetchSemanticsNode().boundsInRoot.left
+        val play = rule.onNodeWithTag("player_play").fetchSemanticsNode().boundsInRoot.left
+        val forward = rule.onNodeWithTag("player_forward10").fetchSemanticsNode().boundsInRoot.left
+        assertTrue("الرجوع مش على الشمال (back=" + back + ", play=" + play + ")", back < play)
+        assertTrue("التقديم مش على اليمين (play=" + play + ", forward=" + forward + ")", play < forward)
+    }
+
+    @Test fun thePlayerButtonsDoWhatTheyAreNamed() {
+        openPlayer()
+        rule.onNodeWithTag("player_back10").performScrollTo().performClick()
+        rule.onNodeWithTag("player_play").performScrollTo().performClick()
+        rule.onNodeWithTag("player_forward10").performScrollTo().performClick()
+        rule.onNodeWithTag("player_speed").performScrollTo().performClick()
+        org.junit.Assert.assertEquals(listOf("back", "play", "forward", "speed"), playerAsked)
     }
 }

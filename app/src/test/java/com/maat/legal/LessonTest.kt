@@ -275,6 +275,12 @@ class LessonTest {
     private val me = SignedInUser("uid-1", "s@x.com")
 
     @Before fun setUp() {
+        // قراءة الملخص بتشتغل على خيط خلفي: لو سابها التست في الهوا الشاشة بتفضل عندها شغل معلّق
+        // وكل تست بعده بيفشل بـAppNotIdle. الخيط بيبقى فوري قبل ما أي شاشة تتفتح.
+        // The summary read runs on a background thread: if a test leaves it in the air the screen
+        // keeps pending work and every test after it fails with AppNotIdle. The dispatcher is made
+        // immediate before any screen opens.
+        com.maat.legal.ui.LessonViewModel.io = kotlinx.coroutines.Dispatchers.Unconfined
         SubmissionService.onlineOverride = false
         fake = FakeBackend()
         SubmissionService.backend = fake
@@ -300,6 +306,7 @@ class LessonTest {
     private var opened: LessonActivity? = null
 
     @org.junit.After fun closeScreens() {
+        com.maat.legal.ui.LessonViewModel.io = kotlinx.coroutines.Dispatchers.IO
         opened?.finish()
         opened = null
         // أي نافذة سايبها تست قبل كده بتتقفل، فالنافذة اللي بتتفتح بعدها هي اللي بتتلاقى.
@@ -320,10 +327,38 @@ class LessonTest {
             .filterIsInstance<androidx.appcompat.app.AlertDialog>()
             .last()
 
+    /**
+     * شاشة الدرس: خيط قراءة فوري قبل ما تتفتح، واستنى الإشارة الصريحة إن قراءة الملخص رجعت.
+     * من غير الاتنين، التست بيخلص والقراءة لسه في الهوا، الشاشة بتفضل عندها شغل معلّق، وكل تست
+     * بعده بيفشل بـAppNotIdle.
+     *
+     * The lesson screen: an immediate read dispatcher before it opens, then wait for the explicit
+     * signal that the summary read came back. Without both, the test finishes while the read is still
+     * in the air, the screen keeps pending work, and every test after it fails with AppNotIdle.
+     */
+    private fun lessonController(intent: Intent): org.robolectric.android.controller.ActivityController<LessonActivity> {
+        val controller = Robolectric.buildActivity(LessonActivity::class.java, intent)
+        controller.setup()
+        // قراءة الملخص بتشتغل بس لما الشاشة تفتح الدرس. لو وقفت عند رسالة (دخول، قفل، كود،
+        // مدرّس، درس مش موجود) مفيش قراءة اتجدولت أصلًا، فمفيش حاجة نستناها.
+        // The summary read only starts when the screen opens the lesson. If it stopped at a notice
+        // (sign-in, lock, code, teacher, missing lesson) no read was scheduled at all, so there is
+        // nothing to wait for.
+        compose.waitUntil(5_000) {
+            val shown = controller.get().ui
+            shown.summaryReady || shown.notice != null
+        }
+        return controller
+    }
+
     private fun open(): LessonActivity {
         fake.user?.let { unlock(it.uid) }
         opened?.finish()
-        val a = Robolectric.buildActivity(LessonActivity::class.java, Intent(ctx, LessonActivity::class.java).putExtra(LessonActivity.EXTRA_LESSON_ID, "ll-09-parties").putExtra(LessonActivity.EXTRA_EXAM, true)).setup().get()
+        val a = lessonController(
+            Intent(ctx, LessonActivity::class.java)
+                .putExtra(LessonActivity.EXTRA_LESSON_ID, "ll-09-parties")
+                .putExtra(LessonActivity.EXTRA_EXAM, true)
+        ).get()
         opened = a
         return a
     }
@@ -682,12 +717,11 @@ com.maat.legal.ui.Row("الدرس ٦١: حياة الدعوى\nقريبًا، غ
         // نفس الشاشة بتتبني من أول وجديد، زي ما بتحصل لما المستخدم يرجع لها.
         // The same screen is built from the top again, as when the user comes back to it.
         unlock(me.uid)
-        val controller = Robolectric.buildActivity(
-            LessonActivity::class.java,
+        val controller = lessonController(
             Intent(ctx, LessonActivity::class.java)
                 .putExtra(LessonActivity.EXTRA_LESSON_ID, "ll-09-parties")
                 .putExtra(LessonActivity.EXTRA_EXAM, true)
-        ).setup()
+        )
         val chosen = controller.get().ui.exam!!.questions[0].choices[1]
         controller.get().actions.onChoose(0, chosen.original)
         controller.recreate()
@@ -707,12 +741,11 @@ com.maat.legal.ui.Row("الدرس ٦١: حياة الدعوى\nقريبًا، غ
         // نفس اللي open() بتعمله: من غير فتح الدرس الشاشة بتعرض رسالة القفل، مش الاختبار.
         // What open() does: without unlocking the lesson the screen shows the lock message, not the exam.
         unlock(me.uid)
-        val controller = Robolectric.buildActivity(
-            LessonActivity::class.java,
+        val controller = lessonController(
             Intent(ctx, LessonActivity::class.java)
                 .putExtra(LessonActivity.EXTRA_LESSON_ID, "ll-09-parties")
                 .putExtra(LessonActivity.EXTRA_EXAM, true)
-        ).setup()
+        )
         val a = controller.get()
         val n = ExamBuilder.build(LessonRepository.lesson(ctx, "ll-09-parties")!!.bank, me.uid, "ll-09-parties").size
         assertTrue("the exam is on screen", a.ui.exam!!.questions.isNotEmpty())
@@ -897,10 +930,9 @@ com.maat.legal.ui.Row("الدرس ٦١: حياة الدعوى\nقريبًا، غ
         // screen's accessibility test.
         a.finish()
         unlock(me.uid)
-        val l = Robolectric.buildActivity(
-            LessonActivity::class.java,
+        val l = lessonController(
             Intent(ctx, LessonActivity::class.java).putExtra(LessonActivity.EXTRA_LESSON_ID, "ll-09-parties")
-        ).setup().get()
+        ).get()
         assertTrue("فيه أقسام", l.ui.sections.isNotEmpty())
         assertTrue("والقسم فيه جمل", l.ui.sections[0].sentences.isNotEmpty())
         l.finish()
@@ -952,12 +984,11 @@ com.maat.legal.ui.Row("الدرس ٦١: حياة الدعوى\nقريبًا، غ
     @Test fun draftIsKeptOnTheDevice() {
         fake.user = me
         unlock(me.uid)
-        val controller = Robolectric.buildActivity(
-            LessonActivity::class.java,
+        val controller = lessonController(
             Intent(ctx, LessonActivity::class.java)
                 .putExtra(LessonActivity.EXTRA_LESSON_ID, "ll-09-parties")
                 .putExtra(LessonActivity.EXTRA_EXAM, true)
-        ).setup()
+        )
         controller.get().actions.onEssayChange("مسودتي")
         settle(50)
         controller.recreate()

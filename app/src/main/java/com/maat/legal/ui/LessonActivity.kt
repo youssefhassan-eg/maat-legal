@@ -112,7 +112,8 @@ class LessonActivity : BaseActivity() {
             essay = essayFor(state, lesson),
             feedback = feedbackFor(state),
             account = accountFor(state),
-            summaryEditing = state.summaryEditing
+            summaryEditing = state.summaryEditing,
+            summaryReady = state.summaryReady
         )
     }
 
