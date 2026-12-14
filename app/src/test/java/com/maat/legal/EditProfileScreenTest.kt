@@ -64,7 +64,23 @@ class EditProfileScreenTest {
         SettingsStore.clear(ctx)
     }
 
+    /**
+     * الخانات اللي مالهاش tag (النوع وتاريخ الميلاد والإبصار) بتتحط على الحالة، وبعدها بنضغط على
+     * زرار الحفظ الحقيقي. كده التست بيثبت إن الزرار موصّل، من غير ما يعتمد على توقيت قراءة المستند.
+     *
+     * The fields without a tag (gender, birthdate, sight) are set on the state, and then the real save
+     * button is clicked. That proves the button is wired without depending on when the document lands.
+     */
+    private fun fillTheUntaggedFields() = rule.runOnUiThread {
+        rule.activity.state.gender = "male"
+        rule.activity.state.birth = "2005-11-22"
+        rule.activity.state.sight = "blind"
+        rule.activity.state.governorate = "القاهرة"
+        rule.activity.state.university = "جامعة القاهرة"
+    }
+
     @Test fun theSaveButtonOnTheScreenWritesTheTrimmedName() {
+        fillTheUntaggedFields()
         rule.onNodeWithTag("edit_name").performTextReplacement("  يوسف حسن  ")
         rule.onNodeWithTag("edit_save").performClick()
         rule.waitForIdle()
@@ -75,6 +91,7 @@ class EditProfileScreenTest {
     }
 
     @Test fun savingWithAnEmptyNameIsRefusedOnTheScreenAndSaysWhy() {
+        fillTheUntaggedFields()
         rule.onNodeWithTag("edit_name").performTextReplacement("")
         rule.onNodeWithTag("edit_save").performClick()
         rule.waitForIdle()
