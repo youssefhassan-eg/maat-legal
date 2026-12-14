@@ -98,12 +98,8 @@ class RecorderScreenTest {
         val said = (line.config[SemanticsProperties.ContentDescription] + line.config[SemanticsProperties.Text]).joinToString(" ")
         assertTrue("السطر بيقول المدة: " + said, said.contains("دقيقة") || said.contains("ثانية"))
 
-        val min = with(compose.density) { 48.dp.toPx() }
-        for (tag in listOf("rec_interrupted_play", "rec_interrupted_discard")) {
-            val h = compose.onNodeWithTag(tag).performScrollTo().fetchSemanticsNode().touchBoundsInRoot.height
-            assertTrue("$tag مساحة اللمس $h أقل من $min", h >= min)
-        }
-
+        // مساحة اللمس والإتاحة بتتأكد في `AccessibilityGateTest`؛ هنا السلوك بس.
+        // Touch size and accessibility are asserted in AccessibilityGateTest; this is behaviour only.
         compose.onNodeWithTag("rec_interrupted_discard").performClick()
         compose.waitForIdle()
         val dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
