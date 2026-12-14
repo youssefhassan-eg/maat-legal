@@ -5,6 +5,8 @@ import android.content.Intent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ScrollView
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.core.app.ApplicationProvider
 import com.maat.legal.ai.AssistantClient
 import com.maat.legal.ui.LecturePlayerActivity
@@ -31,6 +33,10 @@ import java.io.File
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "ar-rEG-w360dp-h800dp-xxhdpi")
 class SamiraNotesTest {
+
+    /** المشغل على كومبوز، فمواضع الزراير بتتقري من شجرة الدلالات. */
+    /** The player is on Compose, so the buttons' positions are read from the semantics tree. */
+    @get:org.junit.Rule val compose = createEmptyComposeRule()
 
     private val ctx get() = ApplicationProvider.getApplicationContext<Context>()
 
@@ -237,11 +243,11 @@ class SamiraNotesTest {
         val a = Robolectric.buildActivity(LecturePlayerActivity::class.java, Intent(ctx, LecturePlayerActivity::class.java)).setup().get()
         settle(200)
         layout(a, 1080, 2400)
-        val back = a.window.decorView.findViewWithTag<View>("player_back10") ?: error("مفيش زرار رجوع")
-        val forward = a.window.decorView.findViewWithTag<View>("player_forward10") ?: error("مفيش زرار تقديم")
+        val back = compose.onNodeWithTag("player_back10").fetchSemanticsNode().boundsInRoot.left
+        val forward = compose.onNodeWithTag("player_forward10").fetchSemanticsNode().boundsInRoot.left
         assertTrue(
-            "الرجوع على الشمال (back=" + back.left + ", forward=" + forward.left + ")",
-            back.left < forward.left
+            "الرجوع على الشمال (back=" + back + ", forward=" + forward + ")",
+            back < forward
         )
     }
 
