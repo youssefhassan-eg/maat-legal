@@ -1,6 +1,7 @@
 package com.maat.legal.lessons
 
 import java.util.Locale
+import kotlinx.coroutines.suspendCancellableCoroutine
 
 /**
  * الدليل اللي المعلم بيبعت منه: كل حساب مش معلم ومش هو نفسه — الطلبة والخريجين.
@@ -24,7 +25,7 @@ object PeopleDirectory {
 
     /** الاختبار بيحط بديل هنا بدل السحابة. / Tests put a stand-in here instead of the cloud. */
     @Volatile
-    var loadOverride: ((SignedInUser, (Result<List<Person>>) -> Unit) -> Unit)? = null
+    var loadOverride: (suspend (SignedInUser) -> Result<List<Person>>)? = null
 
     private var kept: List<Person>? = null
     private var keptFor = ""
@@ -56,29 +57,35 @@ object PeopleDirectory {
      * بيجيب الدليل: الحسابات كلها ناقص المعلمين وناقص [me]، مرتبة بالاسم.
      * Fetches the directory: every account except teachers and except [me], ordered by name.
      */
-    fun load(me: SignedInUser, done: (Result<List<Person>>) -> Unit) {
-        loadOverride?.let { it(me, done); return }
-        cached(me.uid)?.let { done(Result.success(it)); return }
+    suspend fun load(me: SignedInUser): Result<List<Person>> {
+        loadOverride?.let { return it(me) }
+        cached(me.uid)?.let { return Result.success(it) }
         val b = SubmissionService.backend
-        b.adminListTeacherEmails { teachers ->
-            val teacherEmails = teachers.getOrDefault(emptySet())
-                .map { it.trim().lowercase(Locale.US) }
-                .toSet()
-            b.adminListUsers { users ->
-                users.fold({ rows ->
-                    val people = rows.asSequence()
-                        .filter { it.uid.isNotBlank() && it.uid != me.uid }
-                        .filter { it.email.trim().lowercase(Locale.US) !in teacherEmails }
-                        .filter { it.codeType != AccessCode.TYPE_TEACHER }
-                        .map { Person(it.uid, it.name.ifBlank { it.email }, it.email) }
-                        .sortedBy { it.name }
-                        .toList()
-                    kept = people
-                    keptFor = me.uid
-                    keptAt = System.currentTimeMillis()
-                    done(Result.success(people))
-                }, { error -> done(Result.failure(error)) })
-            }
-        }
+        // إيميلات المعلمين بقت من الشكل الجديد (suspend)، وقايمة الحسابات لسه بالشكل القديم، فالانتظار
+        // اللي تحت مؤقت لحد ما القايمة تتحول هي كمان.
+        // The teacher emails come from the new shape (suspend); the accounts list is still on the old
+        // one, so the wait below is temporary until that read moves too.
+        val teacherEmails = b.adminListTeacherEmails().getOrDefault(emptySet())
+            .map { it.trim().lowercase(Locale.US) }
+            .toSet()
+        return awaitUsers().fold({ rows ->
+            val people = rows.asSequence()
+                .filter { it.uid.isNotBlank() && it.uid != me.uid }
+                .filter { it.email.trim().lowercase(Locale.US) !in teacherEmails }
+                .filter { it.codeType != AccessCode.TYPE_TEACHER }
+                .map { Person(it.uid, it.name.ifBlank { it.email }, it.email) }
+                .sortedBy { it.name }
+                .toList()
+            kept = people
+            keptFor = me.uid
+            keptAt = System.currentTimeMillis()
+            Result.success(people)
+        }, { error -> Result.failure(error) })
+    }
+
+    /** قايمة الحسابات بالشكل الجديد: بتستنى النداء القديم وتسلّم نتيجته. */
+    /** The accounts list in the new shape: it waits for the old call and hands back its answer. */
+    private suspend fun awaitUsers(): Result<List<UserRow>> = suspendCancellableCoroutine { cont ->
+        SubmissionService.backend.adminListUsers { result -> cont.resumeWith(Result.success(result)) }
     }
 }

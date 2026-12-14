@@ -90,18 +90,4 @@ class FirebaseAccessCodeBackend : AccessCodeBackend {
         }
         Result.failure(IllegalStateException(AccessCode.NOT_FOUND))
     }
-
-    // ---------------------------------------------------------------------------------------------
-    // الشكل القديم اللي الشاشات لسه بتنادي بيه: جسر بس، والمنطق كله فوق في الشكل الجديد.
-    // The old shape the screens still call: a bridge only, with all the logic above in the new shape.
-    // ---------------------------------------------------------------------------------------------
-
-    override fun redeemCode(code: String, done: (Result<AccessCode>) -> Unit) =
-        BackendBridge.call(done) { redeemCode(code) }
-
-    override fun resolveStudentCode(code: String, done: (Result<String>) -> Unit) =
-        BackendBridge.call(done) { resolveStudentCode(code) }
-
-    override fun requestTeacher(user: SignedInUser, done: (Result<Unit>) -> Unit) =
-        BackendBridge.call(done) { requestTeacher(user) }
 }

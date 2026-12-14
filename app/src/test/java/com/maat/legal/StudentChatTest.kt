@@ -11,6 +11,9 @@ import com.maat.legal.lessons.SignedInUser
 import com.maat.legal.lessons.SubmissionService
 import com.maat.legal.lessons.TeacherMessage
 import com.maat.legal.ui.MessagesActivity
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.channelFlow
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -67,24 +70,24 @@ class ChatStore {
  * screen, the activity, the reading and the reply are all the real code.
  */
 class ChatBackend(user: SignedInUser?, private val store: ChatStore) : FakeBackend(user) {
-    override fun sendMessage(m: TeacherMessage, done: (Result<String>) -> Unit) {
-        val stored = store.send(m)
-        done(Result.success(stored.threadId))
-    }
+    override suspend fun sendMessage(m: TeacherMessage): Result<String> = Result.success(store.send(m).threadId)
 
     override fun watchMyMessages(
         user: SignedInUser,
-        teacherInbox: Boolean,
-        onData: (Result<List<TeacherMessage>>) -> Unit
-    ): () -> Unit {
-        val push = { onData(Result.success(store.forUser(user.uid))) }
-        push()
-        return store.watch(push)
+        teacherInbox: Boolean
+    ): Flow<Result<List<TeacherMessage>>> = channelFlow {
+        // نفس اللي كان: الرسايل الحالية بتتبعت أول ما الشاشة تسمع، وكل تغيير في المخزن بيدفع نسخة جديدة.
+        // The same as before: the current messages go out as soon as the screen listens, and every
+        // change in the store pushes a fresh copy.
+        val send: () -> Unit = { trySend(Result.success(store.forUser(user.uid))) }
+        send()
+        val stop = store.watch(send)
+        awaitClose { stop() }
     }
 
-    override fun markMessageRead(id: String, done: (Result<Unit>) -> Unit) {
+    override suspend fun markMessageRead(id: String): Result<Unit> {
         store.markRead(id)
-        done(Result.success(Unit))
+        return Result.success(Unit)
     }
 }
 

@@ -2,6 +2,7 @@ package com.maat.legal.ui
 
 import android.os.Bundle
 import androidx.compose.runtime.mutableStateOf
+import androidx.lifecycle.lifecycleScope
 import com.maat.legal.R
 import com.maat.legal.lessons.AccessCode
 import com.maat.legal.lessons.Accounts
@@ -11,6 +12,7 @@ import com.maat.legal.lessons.failureCode
 import com.maat.legal.ui.compose.AccessCodeActions
 import com.maat.legal.ui.compose.AccessCodeScreen
 import com.maat.legal.ui.compose.AccessCodeUiState
+import kotlinx.coroutines.launch
 
 /**
  * شاشة كود الحساب: سطر بيقول حالة حسابي، وحقل للكود، وزرار تحقق. الكود بيتحقق في السحابة، ونوعه
@@ -95,14 +97,18 @@ class AccessCodeActivity : BaseActivity() {
         val typed = state.value.typed.trim()
         if (typed.isEmpty()) return say(getString(R.string.code_empty))
         say(getString(R.string.code_checking))
-        SubmissionService.backend.redeemCode(typed) { r ->
-            runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                r.fold({ code ->
+        // النداء بقى suspend جوه lifecycleScope: الشاشة اللي بتتقفل بتلغي النداء، والنتيجة بتوصل على
+        // المين ثريد زي ما كانت.
+        // The call is suspend now, inside lifecycleScope: a screen that closes cancels it, and the
+        // answer arrives on the main thread the way it did.
+        lifecycleScope.launch {
+            val r = SubmissionService.backend.redeemCode(typed)
+            if (isFinishing || isDestroyed) return@launch
+            r.fold({ code ->
                     // الكاش بيتحدّث من السحابة بعد التحقق، عشان باقي الشاشات تقرا نفس الحالة.
                     // The cache is refreshed from the cloud after the check, so the other screens read
                     // the same state.
-                    Accounts.sync(this)
+                    Accounts.sync(this@AccessCodeActivity)
                     state.value.typed = ""
                     // النوع اللي رجع من السحابة هو اللي بيتقال، مش افتراض إنه طالب.
                     // The type the cloud returned is the one that is said, not an assumption that it
@@ -127,7 +133,6 @@ class AccessCodeActivity : BaseActivity() {
                     }
                     say(getString(R.string.code_failed, reason, raw))
                 })
-            }
         }
     }
 

@@ -245,16 +245,16 @@ class ProfileActivity : BaseActivity() {
                 uiState.teacherState = getString(R.string.profile_teacher_offline)
                 return
             }
-            backend.requestTeacher(user) { r ->
-                runOnUiThread {
-                    r.fold({
-                        uiState.teacherState = getString(R.string.profile_teacher_sent)
-                        uiState.teacherRequestVisible = false
-                        com.maat.legal.lessons.Accounts.sync(applicationContext)
-                    }, {
-                        uiState.teacherState = getString(R.string.profile_teacher_failed, failureCode(it))
-                    })
-                }
+            lifecycleScope.launch {
+                val r = backend.requestTeacher(user)
+                if (isFinishing || isDestroyed) return@launch
+                r.fold({
+                    uiState.teacherState = getString(R.string.profile_teacher_sent)
+                    uiState.teacherRequestVisible = false
+                    com.maat.legal.lessons.Accounts.sync(applicationContext)
+                }, {
+                    uiState.teacherState = getString(R.string.profile_teacher_failed, failureCode(it))
+                })
             }
         }
 

@@ -12,6 +12,9 @@ import com.maat.legal.lessons.SignedInUser
 import com.maat.legal.lessons.SubmissionBackend
 import com.maat.legal.lessons.SubmissionService
 import com.maat.legal.lessons.TeacherMessage
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import com.maat.legal.ui.MessagesActivity
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -24,25 +27,26 @@ import org.robolectric.annotation.Config
 open class MessageFake(user: SignedInUser?) : FakeBackend(user) {
     val all = ArrayList<TeacherMessage>()
     val sent = ArrayList<TeacherMessage>()
-    private var listener: ((Result<List<TeacherMessage>>) -> Unit)? = null
 
-    fun seed(m: TeacherMessage) { all.add(m); listener?.invoke(Result.success(all.toList())) }
+    /** كل رسالة وصلت، وبتبعت لكل اللي بيستمع زي السحابة. */
+    /** Every message that arrived, pushed to whoever listens the way the cloud does. */
+    private val live = MutableStateFlow<List<TeacherMessage>>(emptyList())
 
-    override fun sendMessage(m: TeacherMessage, done: (Result<String>) -> Unit) {
+    fun seed(m: TeacherMessage) { all.add(m); live.value = all.toList() }
+
+    override suspend fun sendMessage(m: TeacherMessage): Result<String> {
         val id = "m" + (all.size + 1)
         val threadId = m.threadId.ifEmpty { id }
         val stored = m.copy(id = id, threadId = threadId)
         sent.add(stored); all.add(stored)
-        listener?.invoke(Result.success(all.toList()))
-        done(Result.success(threadId))
+        live.value = all.toList()
+        return Result.success(threadId)
     }
 
-    override fun watchMyMessages(user: SignedInUser, teacherInbox: Boolean, onData:(Result<List<TeacherMessage>>) -> Unit): () -> Unit {
-        listener = onData
-        onData(Result.success(all.toList()))
-        return { listener = null }
-    }
-    override fun markMessageRead(id: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    override fun watchMyMessages(user: SignedInUser, teacherInbox: Boolean): Flow<Result<List<TeacherMessage>>> =
+        live.map { Result.success(it) }
+
+    override suspend fun markMessageRead(id: String): Result<Unit> = Result.success(Unit)
 }
 
 /**
