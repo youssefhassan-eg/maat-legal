@@ -42,8 +42,15 @@ class EditProfileScreenTest {
     private val ctx get() = ApplicationProvider.getApplicationContext<Context>()
     private val fake = FakeBackend(SignedInUser("u1", "s@example.com", "يوسف"))
 
-    @Before fun setUp() {
-        SettingsStore.clear(ctx)
+    /**
+     * الباك إند البديل بيتحط في `init` مش في `@Before`: الـrule بتفتح النشاط قبل ما `@Before` تشتغل،
+     * والنشاط بيقرا الباك إند في `onCreate`. لو اتأخرنا، النشاط بيقفل قبل ما الشاشة تظهر.
+     *
+     * The stand-in backend is set in `init`, not `@Before`: the rule launches the activity before
+     * `@Before` runs, and the activity reads the backend in `onCreate`. Set late, the activity closes
+     * before the screen ever appears.
+     */
+    init {
         fake.user = SignedInUser("u1", "s@example.com", "يوسف")
         fake.accountState = AccountState(
             suspended = false, approvedTeacher = false, requestStatus = null, admin = false,
@@ -56,6 +63,11 @@ class EditProfileScreenTest {
         fake.savedPlace = null
         SubmissionService.backend = fake
         SubmissionService.onlineOverride = true
+        SettingsStore.clear(ctx)
+    }
+
+    @Before fun setUp() {
+        SettingsStore.clear(ctx)
     }
 
     @After fun tearDown() {
