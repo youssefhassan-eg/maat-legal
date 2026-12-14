@@ -80,7 +80,15 @@ data class LessonUiState(
     val feedback: LessonFeedbackUi? = null,
     val account: LessonAccountUi? = null,
     /** ورقة تعديل الملخص مفتوحة ولا لأ. / Whether the summary sheet is open. */
-    val summaryEditing: Boolean = false
+    val summaryEditing: Boolean = false,
+    /**
+     * قراءة الملخص المحفوظ من الجهاز خلصت. إشارة صريحة للتستات: من غيرها مفيش حاجة بتتغير في
+     * الحالة لما الدرس مالوش ملخص محفوظ، فالتست مابيعرفش إن القراءة رجعت.
+     * The saved summary finished being read off the device. An explicit signal for the tests: without
+     * it nothing in the state changes when the lesson has no saved summary, so a test cannot tell the
+     * read came back.
+     */
+    val summaryReady: Boolean = false
 )
 
 /** اللي زرار الرسالة بيعمله. / What the message's button does. */
