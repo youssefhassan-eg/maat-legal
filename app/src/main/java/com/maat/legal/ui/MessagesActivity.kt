@@ -2,9 +2,7 @@ package com.maat.legal.ui
 
 import android.os.Bundle
 import androidx.activity.viewModels
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import com.maat.legal.R
 import com.maat.legal.calls.CallApi
 import com.maat.legal.calls.CallLog
@@ -126,13 +124,13 @@ class MessagesActivity : BaseActivity() {
         // The state the ViewModel already holds is drawn at once, before the screen starts listening,
         // and every change after that arrives from the live StateFlow. The watch itself stops when the
         // ViewModel is cleared.
-        renderWatch(viewModel.state.value)
+        // الحالة بتتجمع من onCreate مش من onStart: المستمع زمان كان بيتسجل في onCreate ويفضل شغال لحد
+        // onDestroy، والـscope بيتلغي في onDestroy. الجمع بيبدأ قبل الاستماع، فأول حالة بتوصل بتترسم.
+        // The state is collected from onCreate, not onStart: the listener used to be registered in
+        // onCreate and stay until onDestroy, and the scope is cancelled in onDestroy. Collection starts
+        // before the watch does, so the first state that lands is drawn.
+        lifecycleScope.launch { viewModel.state.collect { renderWatch(it) } }
         viewModel.watch(user, amTeacher)
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.state.collect { renderWatch(it) }
-            }
-        }
     }
 
     /** رسم اللي وصل من الاستماع: الرسايل، وسطر الفشل بكوده لو الاستماع فشل. */
