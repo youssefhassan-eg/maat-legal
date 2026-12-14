@@ -1,10 +1,6 @@
 package com.maat.legal
 
 import android.content.Context
-import android.view.View
-import android.widget.Button
-import android.widget.EditText
-import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import com.maat.legal.data.SettingsStore
 import com.maat.legal.lessons.AccountState
@@ -62,7 +58,6 @@ class EditProfileTest {
         ctx.getSharedPreferences("maat_account", Context.MODE_PRIVATE).edit().clear().commit()
     }
 
-    private fun view(a: EditProfileActivity, tag: String): View? = a.window.decorView.findViewWithTag(tag)
 
     @Test fun theProfileScreenHasTheEditButton() {
         val p = Robolectric.buildActivity(ProfileActivity::class.java).setup().get()
@@ -72,13 +67,13 @@ class EditProfileTest {
     @Test fun editingTheNameAndTheUniversityWritesThemAndTheyShowBack() {
         val a = Robolectric.buildActivity(EditProfileActivity::class.java).setup().get()
         // القيم اللي على الشاشة جاية من مستند المستخدم.
-        assertEquals("يوسف", (view(a, "auth_name") as EditText).text.toString())
-        (view(a, "auth_name") as EditText).setText("يوسف حسن")
+        assertEquals("يوسف", a.state.name)
+        a.actions.onNameChange("يوسف حسن")
         // الجامعة بتتختار من القايمة اللي بيفتحها الزرار.
-        (view(a, "edit_university") as Button).performClick()
+        a.actions.onPickUniversity()
         val d = ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
         d.listView.performItemClick(null, 0, d.listView.adapter.getItemId(0))
-        (view(a, "edit_save") as Button).performClick()
+        a.actions.onSave()
 
         assertEquals("الاسم على الحساب", "يوسف حسن", fake.displayName)
         assertEquals("الاسم على مستند المستخدم", "يوسف حسن", fake.registered?.name)
@@ -92,12 +87,12 @@ class EditProfileTest {
 
     @Test fun anIncompleteEditIsRefusedAndSaysWhy() {
         val a = Robolectric.buildActivity(EditProfileActivity::class.java).setup().get()
-        (view(a, "auth_name") as EditText).setText("")
-        (view(a, "edit_save") as Button).performClick()
+        a.actions.onNameChange("")
+        a.actions.onSave()
         assertNull("مفيش كتابة للاسم", fake.displayName)
         assertNull("ولا كتابة لمكان الدراسة", fake.savedPlace)
         assertFalse("الشاشة لسه مفتوحة", a.isFinishing)
-        val m = (view(a, "edit_message") as TextView).text.toString()
+        val m = a.state.message
         assertTrue("السبب مكتوب: " + m, m.contains("لازم الاسم"))
     }
 }
