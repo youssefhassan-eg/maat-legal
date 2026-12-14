@@ -11,6 +11,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import com.maat.legal.R
 import com.maat.legal.lessons.Accounts
 import com.maat.legal.lessons.SignedInUser
@@ -18,6 +19,7 @@ import com.maat.legal.lessons.SubmissionService
 import com.maat.legal.util.AccessibilityHelper
 import com.maat.legal.util.Autofill
 import com.maat.legal.util.GenderText
+import kotlinx.coroutines.launch
 
 /**
  * شاشة الدخول وحدها: خانة واحدة بتقبل البريد أو كود الطالب، وباسوردها، وزرار «دخول» وزرار «نسيت كلمة
@@ -203,15 +205,14 @@ object AuthPrompt {
                 }
             }
             if (typed.contains("@")) { enter(typed); return@setOnClickListener }
-            backend.resolveStudentCode(typed) { r ->
-                activity.runOnUiThread {
-                    val address = r.getOrNull()
-                    if (address.isNullOrBlank()) {
-                        login.isEnabled = true
-                        val bad = r.exceptionOrNull() ?: IllegalStateException(com.maat.legal.lessons.AccessCode.NOT_FOUND)
-                        say(activity, msg, AuthMessages.describeCodeLookup(activity, bad))
-                    } else enter(address)
-                }
+            activity.lifecycleScope.launch {
+                val r = backend.resolveStudentCode(typed)
+                val address = r.getOrNull()
+                if (address.isNullOrBlank()) {
+                    login.isEnabled = true
+                    val bad = r.exceptionOrNull() ?: IllegalStateException(com.maat.legal.lessons.AccessCode.NOT_FOUND)
+                    say(activity, msg, AuthMessages.describeCodeLookup(activity, bad))
+                } else enter(address)
             }
         }
 

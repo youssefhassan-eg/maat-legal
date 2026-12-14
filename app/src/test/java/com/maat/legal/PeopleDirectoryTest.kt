@@ -9,6 +9,7 @@ import com.maat.legal.lessons.SignedInUser
 import com.maat.legal.lessons.SubmissionService
 import com.maat.legal.lessons.UserRow
 import com.maat.legal.ui.MessagesActivity
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -76,7 +77,7 @@ class PeopleDirectoryTest {
         PeopleDirectory.clear()
         SubmissionService.backend = fake
 
-        PeopleDirectory.load(teacher) { }
+        runBlocking { PeopleDirectory.load(teacher) }
         assertNotNull("the teacher's own read is kept", PeopleDirectory.cached(teacher.uid))
 
         // حساب تاني بقى مسجّل دخول على نفس الجهاز ونفس العملية.

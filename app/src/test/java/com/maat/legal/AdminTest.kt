@@ -7,6 +7,9 @@ import android.widget.Button
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import com.maat.legal.lessons.*
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.channelFlow
 import com.maat.legal.ui.AdminActivity
 import com.maat.legal.ui.ProfileActivity
 import org.junit.After
@@ -28,11 +31,11 @@ open class AdminFake(user: SignedInUser?) : FakeBackend(user) {
     val deleted = mutableListOf<String>(); val suspendCalls = mutableListOf<Pair<String, Boolean>>()
     var requestFiled = false; var savedName: String? = null
     /** البحث بكود: الفهرس بيدي الإيميل، والقايمة بيدّي الطالب نفسه. */
-    override fun adminFindByCode(code: String, done: (Result<UserRow>) -> Unit) {
+    override suspend fun adminFindByCode(code: String): Result<UserRow> {
         val email = codeIndex[code.trim().uppercase().replace(" ", "")]
         val row = users.firstOrNull { it.email == email }
-        if (row == null) done(Result.failure(IllegalStateException(AccessCode.NOT_FOUND)))
-        else done(Result.success(row))
+        return if (row == null) Result.failure(IllegalStateException(AccessCode.NOT_FOUND))
+        else Result.success(row)
     }
     /** التوثيق الجماعي: بيسجّل مين اتطلب بس. / Bulk verification: records who was asked for. */
     var verifiedUids: List<String> = emptyList()
@@ -51,7 +54,7 @@ open class AdminFake(user: SignedInUser?) : FakeBackend(user) {
     override fun listSubmissions(done: (Result<List<SubmissionRow>>) -> Unit) =done(Result.success(subs))
     /** إيميلات المعلمين المعتمدين، زي ما بتيجي من مستندات teachers. / Approved teacher emails. */
     val teacherEmails = mutableSetOf<String>()
-    override fun adminListTeacherEmails(done: (Result<Set<String>>) -> Unit) =done(Result.success(teacherEmails.toSet()))
+    override suspend fun adminListTeacherEmails(): Result<Set<String>> = Result.success(teacherEmails.toSet())
 
     // مستمعات الشاشة: كل واحد بيتسجل، وpush() بيدفع نسخة جديدة لكلهم زي Firestore.
     // The screen's listeners: each registers itself, and push() sends a fresh copy to all of them,
@@ -70,10 +73,17 @@ open class AdminFake(user: SignedInUser?) : FakeBackend(user) {
         pushData({ requests.toList() }, onData)
     override fun watchAdminSubmissions(onData: (Result<List<SubmissionRow>>) -> Unit): () -> Unit =
         pushData({ subs }, onData)
-    override fun watchAdminTeacherEmails(onData: (Result<Set<String>>) -> Unit): () -> Unit {
-        val f = { onData(watchFailure?.let { Result.failure<Set<String>>(it) } ?: Result.success(teacherEmails.toSet())) }
-        f(); watchers += f; return { watchers -= f }
+    override fun watchAdminTeacherEmails(): Flow<Result<Set<String>>> = channelFlow {
+        // نفس اللي كان: الحالة الحالية بتتبعت أول ما الشاشة تسمع، وpush() بيدفع نسخة جديدة.
+        // The same as before: the current state goes out as soon as the screen listens, and push()
+        // sends a fresh copy.
+        val send: () -> Unit = { trySend(teacherEmailResult()) }
+        send()
+        watchers += send
+        awaitClose { watchers -= send }
     }
+    private fun teacherEmailResult(): Result<Set<String>> =
+        watchFailure?.let { Result.failure<Set<String>>(it) } ?: Result.success(teacherEmails.toSet())
     override fun adminDecide(req: TeacherRequest, approve: Boolean, adminEmail: String, done:(Result<Unit>) -> Unit) {
         (if (approve) approved else rejected).add(req.email); requests.remove(req); done(Result.success(Unit))
     }
@@ -90,7 +100,7 @@ open class AdminFake(user: SignedInUser?) : FakeBackend(user) {
     override fun markAssignmentDone(a: Assignment, user: SignedInUser, done: (Result<Unit>) -> Unit) { doneMarks += a.id + "|" + user.uid; done(Result.success(Unit)) }
     override fun listMyDone(user: SignedInUser, done: (Result<Set<String>>) -> Unit) =done(Result.success(doneMarks.filter { it.endsWith("|" + user.uid) }.map { it.substringBefore("|") }.toSet()))
     override fun listAllDone(done: (Result<Set<String>>) -> Unit) =done(Result.success(doneMarks.toSet()))
-    override fun requestTeacher(user: SignedInUser, done: (Result<Unit>) -> Unit) { requestFiled = true; done(Result.success(Unit)) }
+    override suspend fun requestTeacher(user: SignedInUser): Result<Unit> { requestFiled = true; return Result.success(Unit) }
     override fun setDisplayName(name: String, done: (Result<Unit>) -> Unit) { savedName =name; done(Result.success(Unit)) }
 }
 

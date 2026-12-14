@@ -8,6 +8,10 @@ import com.maat.legal.lessons.SubmissionBackend
 import com.maat.legal.lessons.SubmissionRow
 import com.maat.legal.lessons.TeacherMessage
 import com.maat.legal.lessons.TeacherRequest
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -38,24 +42,24 @@ class BackendContractTest {
         override fun registerUser(user: SignedInUser, done: (Result<Unit>) -> Unit) = fail(done)
         override fun saveProfile(gender: String, birthdate: String, blind: String, done: (Result<Unit>) -> Unit) = fail(done)
         override fun saveStudyPlace(governorate: String, university: String, faculty: String, done: (Result<Unit>) -> Unit) = fail(done)
-        override fun requestTeacher(user: SignedInUser, done: (Result<Unit>) -> Unit) = fail(done)
-        override fun sendMessage(m: TeacherMessage, done: (Result<String>) -> Unit) = fail(done)
+        override suspend fun requestTeacher(user: SignedInUser): Result<Unit> = notUsed()
+        override suspend fun sendMessage(m: TeacherMessage): Result<String> = notUsed()
         override fun publishDirectoryCard(user: SignedInUser, faculty: String, university: String, done: (Result<Unit>) -> Unit) = fail(done)
         override fun publishTeacherCard(user: SignedInUser, faculty: String, done: (Result<Unit>) -> Unit) = fail(done)
         override fun removeDirectoryCard(uid: String, done: (Result<Unit>) -> Unit) = fail(done)
         override fun sendFriendRequest(fromUid: String, toUid: String, done: (Result<Unit>) -> Unit) = fail(done)
         override fun respondToConnection(id: String, accept: Boolean, done: (Result<Unit>) -> Unit) = fail(done)
         override fun setFollowing(followerUid: String, followeeUid: String, following: Boolean, done: (Result<Unit>) -> Unit) = fail(done)
-        override fun markMessageRead(id: String, done: (Result<Unit>) -> Unit) = fail(done)
+        override suspend fun markMessageRead(id: String): Result<Unit> = notUsed()
         override fun adminDecide(req: TeacherRequest, approve: Boolean, adminEmail: String, done: (Result<Unit>) -> Unit) = fail(done)
         override fun adminSetSuspended(uid: String, suspended: Boolean, done: (Result<Unit>) -> Unit) = fail(done)
         override fun adminDeleteStudent(uid: String, email: String, done: (Result<Unit>) -> Unit) = fail(done)
-        override fun adminGenerateCodesFor(targets: List<com.maat.legal.lessons.CodeTarget>, adminEmail: String, done: (Result<List<com.maat.legal.lessons.AccessCode>>) -> Unit) = fail(done)
-        override fun adminFindByCode(code: String, done: (Result<com.maat.legal.lessons.UserRow>) -> Unit) = fail(done)
-        override fun watchAdminCodes(onData: (Result<List<com.maat.legal.lessons.AccessCode>>) -> Unit): () -> Unit { onData(Result.failure(UnsupportedOperationException(SubmissionBackend.NO_BACKEND))); return { } }
-        override fun redeemCode(code: String, done: (Result<com.maat.legal.lessons.AccessCode>) -> Unit) = fail(done)
+        override suspend fun adminGenerateCodesFor(targets: List<com.maat.legal.lessons.CodeTarget>, adminEmail: String): Result<List<com.maat.legal.lessons.AccessCode>> = notUsed()
+        override suspend fun adminFindByCode(code: String): Result<com.maat.legal.lessons.UserRow> = notUsed()
+        override fun watchAdminCodes(): Flow<Result<List<com.maat.legal.lessons.AccessCode>>> = flowOf(notUsed())
+        override suspend fun redeemCode(code: String): Result<com.maat.legal.lessons.AccessCode> = notUsed()
         override fun adminBackfillVerified(done: (Result<Int>) -> Unit) = fail(done)
-        override fun resolveStudentCode(code: String, done: (Result<String>) -> Unit) = fail(done)
+        override suspend fun resolveStudentCode(code: String): Result<String> = notUsed()
         override fun sendPasswordReset(email: String, done: (Result<Unit>) -> Unit) = fail(done)
         override fun createAssignment(a: Assignment, teacherEmail: String, done: (Result<Unit>) -> Unit) = fail(done)
         override fun deleteAssignment(id: String, done: (Result<Unit>) -> Unit) = fail(done)
@@ -68,6 +72,8 @@ class BackendContractTest {
         private fun <T> fail(done: (Result<T>) -> Unit) {
             done(Result.failure(UnsupportedOperationException("NOT_USED_HERE")))
         }
+
+        private fun <T> notUsed(): Result<T> = Result.failure(UnsupportedOperationException("NOT_USED_HERE"))
     }
 
     /** بينادي قراءة مش متعملة ويتأكد إنها رجعت فشل بكود NO_BACKEND، مش نجاح فاضي. */
@@ -95,7 +101,10 @@ class BackendContractTest {
         saysNoBackend("listAllDone") { done -> b.listAllDone(done) }
         saysNoBackend("adminListUsers") { done -> b.adminListUsers(done) }
         saysNoBackend("adminListRequests") { done -> b.adminListRequests(done) }
-        saysNoBackend("adminListTeacherEmails") { done -> b.adminListTeacherEmails(done) }
+        assertTrue(
+            "adminListTeacherEmails carries the NO_BACKEND code so the screen can say it",
+            runBlocking { b.adminListTeacherEmails() }.exceptionOrNull()?.message == SubmissionBackend.NO_BACKEND
+        )
         saysNoBackend("listDirectory") { done -> b.listDirectory(done) }
         saysNoBackend("listTeachers") { done -> b.listTeachers(done) }
         saysNoBackend("listMySubmissions") { done -> b.listMySubmissions(me, done) }
@@ -107,7 +116,7 @@ class BackendContractTest {
         val b = BareBackend()
         val me = SignedInUser("u", "e")
         var messages: Result<List<TeacherMessage>>? = null
-        b.watchMyMessages(me, false) { messages = it }
+        messages = runBlocking { b.watchMyMessages(me, false).first() }
         assertNotNull("the messages watch has to answer", messages)
         assertTrue("the messages watch reports the failure", messages!!.isFailure)
         assertEquals(SubmissionBackend.NO_BACKEND, messages!!.exceptionOrNull()?.message)

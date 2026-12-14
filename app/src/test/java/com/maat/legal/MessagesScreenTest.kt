@@ -12,6 +12,9 @@ import com.maat.legal.lessons.SignedInUser
 import com.maat.legal.lessons.SubmissionBackend
 import com.maat.legal.lessons.SubmissionService
 import com.maat.legal.lessons.TeacherMessage
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.channelFlow
 import com.maat.legal.ui.MessagesActivity
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -24,25 +27,37 @@ import org.robolectric.annotation.Config
 open class MessageFake(user: SignedInUser?) : FakeBackend(user) {
     val all = ArrayList<TeacherMessage>()
     val sent = ArrayList<TeacherMessage>()
-    private var listener: ((Result<List<TeacherMessage>>) -> Unit)? = null
 
-    fun seed(m: TeacherMessage) { all.add(m); listener?.invoke(Result.success(all.toList())) }
+    /** إشارة إن القايمة اتغيرت، وبتبعت لكل اللي بيستمع زي السحابة. */
+    /** A signal that the list changed, pushed to whoever listens the way the cloud does. */
+    private val changed = MutableSharedFlow<Unit>(extraBufferCapacity = 64)
 
-    override fun sendMessage(m: TeacherMessage, done: (Result<String>) -> Unit) {
+    fun seed(m: TeacherMessage) { all.add(m); changed.tryEmit(Unit) }
+
+    override suspend fun sendMessage(m: TeacherMessage): Result<String> {
         val id = "m" + (all.size + 1)
         val threadId = m.threadId.ifEmpty { id }
         val stored = m.copy(id = id, threadId = threadId)
         sent.add(stored); all.add(stored)
-        listener?.invoke(Result.success(all.toList()))
-        done(Result.success(threadId))
+        changed.tryEmit(Unit)
+        return Result.success(threadId)
     }
 
-    override fun watchMyMessages(user: SignedInUser, teacherInbox: Boolean, onData:(Result<List<TeacherMessage>>) -> Unit): () -> Unit {
-        listener = onData
-        onData(Result.success(all.toList()))
-        return { listener = null }
+    override fun watchMyMessages(user: SignedInUser, teacherInbox: Boolean): Flow<Result<List<TeacherMessage>>> = channelFlow {
+        // القايمة اللي موجودة بتتبعت أول ما الجمع يبدأ (التستات بتحطّ رسايل في all على طول)، وبعدها
+        // كل تغيير بيوصل من live. الجمع بيفضل مفتوح لحد ما الشاشة تتقفل.
+        // The list that is already there goes out as soon as collection starts (the tests put messages
+        // into all directly), and every change after that arrives from live. Collection stays open until
+        // the screen closes.
+        trySend(Result.success(all.toList()))
+        // كل إشارة بتقرا all نفسها، مش قيمة محفوظة جنبها: التستات بتحط رسايل في all على طول، ولو
+        // بعتنا قيمة قديمة كانت هتمسح القايمة اللي لسه بعتناها.
+        // Every signal reads all itself, not a value kept beside it: the tests put messages into all
+        // directly, and sending a kept value would wipe the list that just went out.
+        changed.collect { trySend(Result.success(all.toList())) }
     }
-    override fun markMessageRead(id: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+
+    override suspend fun markMessageRead(id: String): Result<Unit> = Result.success(Unit)
 }
 
 /**

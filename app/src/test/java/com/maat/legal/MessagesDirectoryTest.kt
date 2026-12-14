@@ -39,9 +39,9 @@ class DirectoryFake(user: SignedInUser?) : MessageFake(user) {
         userReads++
         done(Result.success(people.toList()))
     }
-    override fun adminListTeacherEmails(done: (Result<Set<String>>) -> Unit) {
+    override suspend fun adminListTeacherEmails(): Result<Set<String>> {
         teacherReads++
-        done(Result.success(setOf(TEST_ADMIN_EMAIL, "teacher2@example.com")))
+        return Result.success(setOf(TEST_ADMIN_EMAIL, "teacher2@example.com"))
     }
 }
 
