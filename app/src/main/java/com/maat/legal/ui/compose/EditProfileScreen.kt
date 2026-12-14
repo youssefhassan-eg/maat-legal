@@ -118,8 +118,8 @@ fun EditProfileScreen(state: EditProfileUiState, actions: EditProfileActions) {
             style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.semantics { heading() }
         )
-        Choice(state.maleLabel, state.gender == "male") { actions.onGender("male") }
-        Choice(state.femaleLabel, state.gender == "female") { actions.onGender("female") }
+        Choice(state.maleLabel, state.gender == "male", "choice_gender_male") { actions.onGender("male") }
+        Choice(state.femaleLabel, state.gender == "female", "choice_gender_female") { actions.onGender("female") }
 
         OutlinedButton(
             onClick = { actions.onPickBirth() },
@@ -136,8 +136,8 @@ fun EditProfileScreen(state: EditProfileUiState, actions: EditProfileActions) {
             style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.semantics { heading() }
         )
-        Choice(state.blindLabel, state.sight == "blind") { actions.onSight("blind") }
-        Choice(state.sightedLabel, state.sight == "sighted") { actions.onSight("sighted") }
+        Choice(state.blindLabel, state.sight == "blind", "choice_sight_blind") { actions.onSight("blind") }
+        Choice(state.sightedLabel, state.sight == "sighted", "choice_sight_sighted") { actions.onSight("sighted") }
 
         OutlinedButton(
             onClick = { actions.onPickGovernorate() },
@@ -170,13 +170,14 @@ fun EditProfileScreen(state: EditProfileUiState, actions: EditProfileActions) {
 
 /** اختيار واحد: بيقرا حالته ولقبه مرة واحدة، ومقفول على الدور الصحيح. / One choice, with its state and role read once. */
 @Composable
-private fun Choice(label: String, selected: Boolean, onPick: () -> Unit) {
+private fun Choice(label: String, selected: Boolean, tag: String, onPick: () -> Unit) {
     androidx.compose.foundation.layout.Row(
         modifier = Modifier
             .fillMaxWidth()
             .selectable(selected = selected, role = Role.RadioButton, onClick = onPick)
             .semantics { contentDescription = label }
             .sizeIn(minHeight = 48.dp)
+            .testTag(tag)
             .padding(vertical = 8.dp),
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
     ) {

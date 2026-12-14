@@ -5,6 +5,8 @@ import android.content.Context
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -18,6 +20,7 @@ import com.maat.legal.lessons.SubmissionService
 import com.maat.legal.ui.EditProfileActivity
 import org.junit.After
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -127,6 +130,31 @@ class EditProfileScreenTest {
         assertNull("مفيش كتابة للاسم", fake.displayName)
         assertNull("ولا كتابة لمكان الدراسة", fake.savedPlace)
         rule.onNodeWithText("لازم الاسم", substring = true).assertExists()
+    }
+
+    /**
+     * الدور والحالة والعنوان بيتأكدوا من الشجرة نفسها، مش من الكود: صف الاختيار لازم يقول إنه
+     * RadioButton، والمختار لازم يقول إنه مختار، والعنوان لازم يتعرف كعنوان.
+     *
+     * The role, the state and the heading are checked on the tree itself, not in the code: a choice
+     * row must say it is a RadioButton, the chosen one must say it is selected, and a section label
+     * must be recognised as a heading.
+     */
+    @Test fun theChoicesSayTheirRoleAndStateAndTheLabelsAreHeadings() {
+        theScreenIsOn()
+        fillTheUntaggedFields()
+        rule.waitForIdle()
+
+        val male = rule.onNodeWithTag("choice_gender_male").fetchSemanticsNode()
+        assertEquals(Role.RadioButton, male.config[SemanticsProperties.Role])
+        assertEquals(true, male.config[SemanticsProperties.Selected])
+        val female = rule.onNodeWithTag("choice_gender_female").fetchSemanticsNode()
+        assertEquals(Role.RadioButton, female.config[SemanticsProperties.Role])
+        assertEquals(false, female.config[SemanticsProperties.Selected])
+
+        val genderHeading = rule.onNodeWithText(rule.activity.getString(R.string.auth_gender))
+            .fetchSemanticsNode()
+        assertTrue("«النوع» عنوان", genderHeading.config.contains(SemanticsProperties.Heading))
     }
 
     @Test fun theBirthdateButtonOpensTheSamePickerAsRegistration() {
