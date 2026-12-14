@@ -101,14 +101,13 @@ object AuthRegisterPrompt {
                 birthButton.contentDescription = birthButton.text
             }
             birthButton.setOnClickListener {
-                val today = java.util.Calendar.getInstance()
-                val picker = android.app.DatePickerDialog(activity, { _, y, m, d ->
-                    birth = String.format(java.util.Locale.US, "%04d-%02d-%02d", y, m + 1, d)
+                // منتقي واحد للشاشتين، فالصيغة والحد الأقصى مايختلفوش بين التسجيل والتعديل.
+                // One picker for both screens, so the format and the latest date never differ.
+                BirthDatePicker.show(activity) { picked ->
+                    birth = picked
                     birthButton.text = activity.getString(R.string.auth_birthdate_set, birth)
                     birthButton.contentDescription = birthButton.text
-                }, 2000, 0, 1)
-                picker.datePicker.maxDate = today.timeInMillis
-                picker.show()
+                }
             }
         }
 

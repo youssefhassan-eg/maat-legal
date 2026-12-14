@@ -18,6 +18,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -63,7 +65,8 @@ class EditProfileUiState(
     var governorate by mutableStateOf("")
     var university by mutableStateOf("")
 
-    /** رسالة الحفظ أو الخطأ، بتتقري لوحدها لما تتغير. / The save or error line, announced when it changes. */
+    /** رسالة الحفظ أو الخطأ. النشاط هو اللي بيعلنها عبر AccessibilityHelper، مش النص نفسه. */
+    /** The save or error line. The activity announces it through AccessibilityHelper, not the text itself. */
     var message by mutableStateOf("")
     var busy by mutableStateOf(false)
 }
@@ -89,23 +92,29 @@ fun EditProfileScreen(state: EditProfileUiState, actions: EditProfileActions) {
     ) {
         Text(state.intro, style = MaterialTheme.typography.bodyLarge)
 
+        val nameFocus = androidx.compose.runtime.remember { FocusRequester() }
+        androidx.compose.runtime.LaunchedEffect(Unit) {
+            // التركيز على خانة الاسم أول ما الشاشة تفتح، زي الشاشة القديمة.
+            // Focus the name field as the screen opens, the way the old screen did.
+            runCatching { nameFocus.requestFocus() }
+        }
         OutlinedTextField(
             value = state.name,
-            onValueChange = actions.onNameChange,
+            onValueChange = { actions.onNameChange(it) },
             label = { Text(state.nameLabel) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Words,
                 imeAction = ImeAction.Next
             ),
-            modifier = Modifier.fillMaxWidth().testTag("edit_name")
+            modifier = Modifier.fillMaxWidth().testTag("edit_name").focusRequester(nameFocus)
         )
 
         Text(state.genderLabel, style = MaterialTheme.typography.titleSmall)
         Choice(state.maleLabel, state.gender == "male") { actions.onGender("male") }
         Choice(state.femaleLabel, state.gender == "female") { actions.onGender("female") }
 
-        OutlinedButton(onClick = actions.onPickBirth, modifier = Modifier.fillMaxWidth().testTag("edit_birth")) {
+        OutlinedButton(onClick = { actions.onPickBirth() }, modifier = Modifier.fillMaxWidth().testTag("edit_birth")) {
             Text(
                 if (state.birth.isBlank()) state.birthLabel
                 else state.birthSetFormat.format(state.birth)
@@ -116,19 +125,23 @@ fun EditProfileScreen(state: EditProfileUiState, actions: EditProfileActions) {
         Choice(state.blindLabel, state.sight == "blind") { actions.onSight("blind") }
         Choice(state.sightedLabel, state.sight == "sighted") { actions.onSight("sighted") }
 
-        OutlinedButton(onClick = actions.onPickGovernorate, modifier = Modifier.fillMaxWidth().testTag("edit_governorate")) {
+        OutlinedButton(onClick = { actions.onPickGovernorate() }, modifier = Modifier.fillMaxWidth().testTag("edit_governorate")) {
             Text(state.governorate.ifBlank { state.pickGovernorate })
         }
-        OutlinedButton(onClick = actions.onPickUniversity, modifier = Modifier.fillMaxWidth().testTag("edit_university")) {
+        OutlinedButton(onClick = { actions.onPickUniversity() }, modifier = Modifier.fillMaxWidth().testTag("edit_university")) {
             Text(state.university.ifBlank { state.pickUniversity })
         }
 
-        Text(state.facultyLine, style = MaterialTheme.typography.bodyLarge)
+        Text(
+            state.facultyLine,
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.testTag("edit_faculty")
+        )
 
         Text(state.message, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("edit_message"))
 
         Button(
-            onClick = actions.onSave,
+            onClick = { actions.onSave() },
             enabled = !state.busy,
             modifier = Modifier.fillMaxWidth().testTag("edit_save")
         ) { Text(state.saveLabel) }

@@ -1,0 +1,99 @@
+package com.maat.legal
+
+import android.app.DatePickerDialog
+import android.content.Context
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
+import androidx.test.core.app.ApplicationProvider
+import com.maat.legal.data.SettingsStore
+import com.maat.legal.lessons.AccountState
+import com.maat.legal.lessons.FirebaseSubmissionBackend
+import com.maat.legal.lessons.SignedInUser
+import com.maat.legal.lessons.SubmissionService
+import com.maat.legal.ui.EditProfileActivity
+import org.junit.After
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowDialog
+
+/**
+ * الشاشة نفسها بتتلمس: بنضغط على العناصر الحقيقية اللي المستخدم بيشوفها، مش على دوال الحالة.
+ * كده لو زرار مش موصّل، التست يفشل.
+ *
+ * The screen itself is driven: the real elements the user sees are clicked, not the state functions.
+ * That way a button that is not wired makes the test fail.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "ar-rEG-w360dp-h800dp-xxhdpi")
+class EditProfileScreenTest {
+
+    @get:Rule val rule = createAndroidComposeRule<EditProfileActivity>()
+
+    private val ctx get() = ApplicationProvider.getApplicationContext<Context>()
+    private val fake = FakeBackend(SignedInUser("u1", "s@example.com", "يوسف"))
+
+    @Before fun setUp() {
+        SettingsStore.clear(ctx)
+        fake.user = SignedInUser("u1", "s@example.com", "يوسف")
+        fake.accountState = AccountState(
+            suspended = false, approvedTeacher = false, requestStatus = null, admin = false,
+            gender = "male", name = "يوسف", email = "s@example.com",
+            birthdate = "2005-11-22", blind = "blind",
+            governorate = "القاهرة", university = "جامعة القاهرة"
+        )
+        fake.displayName = null
+        fake.registered = null
+        fake.savedPlace = null
+        SubmissionService.backend = fake
+        SubmissionService.onlineOverride = true
+    }
+
+    @After fun tearDown() {
+        SubmissionService.backend = FirebaseSubmissionBackend()
+        SubmissionService.onlineOverride = null
+        SettingsStore.clear(ctx)
+    }
+
+    @Test fun theSaveButtonOnTheScreenWritesTheTrimmedName() {
+        rule.onNodeWithTag("edit_name").performTextReplacement("  يوسف حسن  ")
+        rule.onNodeWithTag("edit_save").performClick()
+        rule.waitForIdle()
+
+        // الاسم بيتشال منه الفراغ الزي قبل ما يتكتب، زي الشاشة القديمة.
+        // The name is trimmed before it is written, the way the old screen did it.
+        assertTrue("الاسم مكتوب من غير فراغ", fake.displayName == "يوسف حسن")
+    }
+
+    @Test fun savingWithAnEmptyNameIsRefusedOnTheScreenAndSaysWhy() {
+        rule.onNodeWithTag("edit_name").performTextReplacement("")
+        rule.onNodeWithTag("edit_save").performClick()
+        rule.waitForIdle()
+
+        assertNull("مفيش كتابة للاسم", fake.displayName)
+        assertNull("ولا كتابة لمكان الدراسة", fake.savedPlace)
+        rule.onNodeWithText("لازم الاسم", substring = true).assertExists()
+    }
+
+    @Test fun theBirthdateButtonOpensTheSamePickerAsRegistration() {
+        rule.onNodeWithTag("edit_birth").performClick()
+        rule.waitForIdle()
+
+        val dialog = ShadowDialog.getLatestDialog()
+        assertNotNull("منتقي التاريخ اتفتح", dialog)
+        assertTrue("نفس منتقي الشاشة التانية", dialog is DatePickerDialog)
+        // التاريخ في المستقبل ممنوع، زي التسجيل بالظبط.
+        // A future birthdate is not allowed, exactly like registration.
+        val picker = dialog as DatePickerDialog
+        assertTrue("الحد الأقصى هو النهاردة", picker.datePicker.maxDate <= System.currentTimeMillis())
+    }
+}

@@ -1,6 +1,5 @@
 package com.maat.legal.ui
 
-import android.app.DatePickerDialog
 import android.os.Bundle
 import androidx.appcompat.app.AlertDialog
 import com.maat.legal.R
@@ -14,7 +13,6 @@ import com.maat.legal.ui.compose.EditProfileActions
 import com.maat.legal.ui.compose.EditProfileScreen
 import com.maat.legal.ui.compose.EditProfileUiState
 import com.maat.legal.util.AccessibilityHelper
-import java.util.Calendar
 
 /**
  * شاشة تعديل الملف الشخصي: الاسم والمحافظة والجامعة والنوع وتاريخ الميلاد وكفيف أو مبصر، والكلية
@@ -60,6 +58,9 @@ class EditProfileActivity : BaseActivity() {
             facultyLine = getString(R.string.auth_faculty_line, getString(R.string.faculty_fixed)),
             saveLabel = getString(R.string.profile_edit_save)
         )
+        // الاسم بيتحط من الحساب أول ما الشاشة تفتح، وبعدها المستند هو اللي بيكمّل.
+        // The name goes in from the account as the screen opens, and the document fills the rest.
+        state.name = user.name
         actions = Actions()
         // الشاشة على مضيف كومبوز واحد: الخلفية والشريط والمحتوى في تركيب واحد.
         // The screen is on one Compose host: backdrop, bar and content in a single composition.
@@ -101,13 +102,14 @@ class EditProfileActivity : BaseActivity() {
         state.message = ""
         state.busy = true
         val faculty = getString(R.string.faculty_fixed)
+        val name = state.name.trim()
         val updated = user.copy(
-            name = state.name,
+            name = name,
             gender = state.gender,
             birthdate = state.birth,
             blind = state.sight
         )
-        backend.setDisplayName(state.name) {
+        backend.setDisplayName(name) {
             // الاسم والأربعة على المستند كمان، مش على الحساب بس، عشان البروفايل يقراهم من المستند.
             // The name and the four go on the document too, not only on the account, so the profile
             // reads them from the document.
@@ -138,18 +140,8 @@ class EditProfileActivity : BaseActivity() {
         AccessibilityHelper.announce(this, text)
     }
 
-    /** منتقي تاريخ الميلاد: نفس الحوار اللي الشاشة القديمة كانت بتفتحه. / The birthdate picker, the same dialog as before. */
-    private fun pickBirth() {
-        val now = Calendar.getInstance()
-        val dlg = DatePickerDialog(
-            this,
-            { _, y, m, d -> state.birth = "%02d/%02d/%04d".format(d, m + 1, y) },
-            now.get(Calendar.YEAR) - 18,
-            now.get(Calendar.MONTH),
-            now.get(Calendar.DAY_OF_MONTH)
-        )
-        dlg.show()
-    }
+    /** نفس منتقي تاريخ الميلاد اللي شاشة التسجيل بتستخدمه، مش نسخة تانية. / The same picker registration uses, not a second copy. */
+    private fun pickBirth() = BirthDatePicker.show(this) { state.birth = it }
 
     /** قايمة اختيار واحدة: بيفتح نافذة فيها الاختيارات ويسلم اللي اتختار. */
     /** One choice list: it opens a window with the options and hands back the pick. */
