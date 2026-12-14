@@ -22,6 +22,8 @@ import com.maat.legal.ui.compose.LessonChoiceUi
 import com.maat.legal.ui.compose.LessonEssayUi
 import com.maat.legal.ui.compose.LessonExamUi
 import com.maat.legal.ui.compose.LessonExerciseUi
+import com.maat.legal.ui.compose.LessonNoticeAction
+import com.maat.legal.ui.compose.LessonNoticeUi
 import com.maat.legal.ui.compose.LessonQuestionUi
 import com.maat.legal.ui.compose.LessonScreen
 import com.maat.legal.ui.compose.LessonSectionUi
@@ -32,6 +34,8 @@ import com.maat.legal.ui.compose.LessonVerifyUi
 import com.maat.legal.ui.compose.LectureItem
 import com.maat.legal.ui.compose.LecturesScreen
 import com.maat.legal.ui.compose.MaatTheme
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -493,7 +497,7 @@ class AccessibilityGateTest {
         exam = LessonExamUi(
             rules = "الاختبار من ١٠ أسئلة.",
             progress = "أجبت عن ١ من ١٠.",
-            dashesSpoken = "السؤال ١ من ١٠",
+            dashesSpoken = "أجبت عن ١ من ١٠.",
             questions = listOf(
                 LessonQuestionUi(
                     numberLine = "السؤال ١ من ١٠ (اختيار من متعدد)",
@@ -530,6 +534,21 @@ class AccessibilityGateTest {
         )
     )
 
+    /** حالة القفل: رسالة واحدة وزر رجوع. / The lock: one message and a back button. */
+    private fun lessonLocked() = LessonUiState(
+        stage = LessonStage.LOCKED,
+        lessonId = "ll-09",
+        title = "الدرس التاسع",
+        notice = LessonNoticeUi(
+            heading = "الدرس مقفول",
+            lines = listOf("الدرس السابق لازم تاخد ٥٠ بالمئة."),
+            actionLabel = "رجوع إلى الدروس",
+            tag = "lesson_locked",
+            actionTag = "lesson_locked_back",
+            action = LessonNoticeAction.BACK
+        )
+    )
+
     private fun openLessonReading() {
         rule.setContent { MaatTheme { LessonScreen(lessonReading(), lessonActions()) } }
     }
@@ -562,7 +581,7 @@ class AccessibilityGateTest {
         )
     }
 
-    @Test fun theLessonSectionTitleIsAHeading() {
+    @Test fun theLessonSectionTitleAndTheLessonTitleAreHeadings() {
         openLessonReading()
         val headings = everyNode().filter { it.config.contains(SemanticsProperties.Heading) }
         assertTrue(
@@ -570,7 +589,79 @@ class AccessibilityGateTest {
                 headings.joinToString(" | ") { it.words() },
             headings.any { it.words() == "القسم ١: البيع" }
         )
+        // الشاشة فيها تلات عناوين على الأقل: عنوان الشرح، وعنوان القسم، وعنوان الخلاصة.
+        // The screen carries at least three headings: the explanation, the section and the summary.
+        assertTrue("عدد العناوين / heading count: ${headings.size}", headings.size >= 3)
         assertTrue("عنوان من غير كلمة / a heading with no words", headings.all { it.words().isNotBlank() })
+    }
+
+    /**
+     * عنوان الدرس نفسه في وضع التمارين: بيتقرا عنوان، والاسم هو اسم الدرس.
+     * The lesson's own title in exercise mode: it reads as a heading, and its name is the lesson's.
+     */
+    @Test fun theLessonTitleInExerciseModeIsAHeading() {
+        openLessonExam()
+        val headings = everyNode().filter { it.config.contains(SemanticsProperties.Heading) }
+        assertTrue(
+            "عنوان الدرس مش عنوان / the lesson title is not a heading: " +
+                headings.joinToString(" | ") { it.words() },
+            headings.any { it.words() == "الدرس الأول" }
+        )
+    }
+
+    /**
+     * رسالة القفل معلنة: عنوانها بيتقرا عنوان وبيتعلن لقارئ الشاشة (live region)، وزرها بيرجّع.
+     * The lock message is announced: its heading reads as a heading and is announced to the screen
+     * reader (a live region), and its button goes back.
+     */
+    @Test fun theLockMessageIsAnnouncedAndItsButtonGoesBack() {
+        rule.setContent { MaatTheme { LessonScreen(lessonLocked(), lessonActions()) } }
+        val heading = everyNode().first { it.config.getOrNull(SemanticsProperties.TestTag) == "lesson_locked" }
+        assertTrue("المقفول مش متعلن / the lock is not announced", heading.config.contains(SemanticsProperties.LiveRegion))
+        assertTrue("عنوان المقفول مش عنوان / the lock heading is not a heading", heading.config.contains(SemanticsProperties.Heading))
+        rule.onNodeWithTag("lesson_locked_back").performScrollTo().performClick()
+        org.junit.Assert.assertEquals(listOf("back"), lessonAsked)
+    }
+
+    /** العقد في الشجرة غير المدمجة، عشان الشرطات (بلوكات بلا نص) تتشاف. / The unmerged tree's nodes, so the dashes (text-less boxes) can be seen. */
+    private fun unmergedNodes(): List<SemanticsNode> {
+        val found = ArrayList<SemanticsNode>()
+        fun walk(node: SemanticsNode) {
+            found.add(node)
+            for (child in node.children) walk(child)
+        }
+        rule.onAllNodes(androidx.compose.ui.test.isRoot(), useUnmergedTree = true)
+            .fetchSemanticsNodes().forEach(::walk)
+        return found
+    }
+
+    /**
+     * مؤشر التقدم: شرطة لكل سؤال، ومقروء بصوته — «أجبت عن ١ من ١٠» — فالطالب الكفيف بيعرف
+     * تقدمه من غير ما يشوف الشرطات.
+     * The progress indicator: one dash per question, and read in words — "you answered 1 of 10" — so
+     * a blind student knows their progress without seeing the dashes.
+     */
+    @Test fun theExamProgressIsOneDashPerQuestionAndReadByTheReader() {
+        openLessonExam()
+        val dashes = everyNode().first { it.config.getOrNull(SemanticsProperties.TestTag) == "exam_dashes" }
+        assertTrue("المؤشر مش مقروء: " + dashes.words(), dashes.words().contains("أجبت عن ١ من ١٠"))
+        val tags = unmergedNodes().mapNotNull { it.config.getOrNull(SemanticsProperties.TestTag)?.toString() }
+        assertEquals("شرطة واحدة للسؤال الواحد", 1, tags.count { it == "exam_dash_0" })
+        assertFalse("شرطة زيادة", tags.contains("exam_dash_1"))
+    }
+
+    /**
+     * الرقم بيتقال مرة واحدة: الشرطات هي اللي بتقوله، وسطر العداد المرئي مش في شجرة الدلالات خالص،
+     * فقارئ الشاشة مابيسمعوش مرتين.
+     * The number is said once: the dashes say it, and the visible counter is not in the semantics
+     * tree at all, so the screen reader does not hear it twice.
+     */
+    @Test fun theExamCounterIsNotReadTwice() {
+        openLessonExam()
+        val tags = everyNode().mapNotNull { it.config.getOrNull(SemanticsProperties.TestTag)?.toString() }
+        assertFalse("سطر العداد لسه بيتقري / the counter is still read", tags.contains("exam_status"))
+        val dashes = everyNode().first { it.config.getOrNull(SemanticsProperties.TestTag) == "exam_dashes" }
+        assertTrue("المؤشر مابيقولش الرقم / the indicator does not say the number", dashes.words().contains("من"))
     }
 
     @Test fun theLessonReadingOrderGoesDownTheScreen() {

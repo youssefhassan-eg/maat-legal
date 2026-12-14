@@ -238,10 +238,13 @@ class LessonActivity : BaseActivity() {
         if (state.stage != LessonStage.EXAM) return null
         val total = state.exam.size
         val answered = state.answers.size
+        val progress = getString(R.string.exam_progress, answered.toArabicDigits(), total.toArabicDigits())
         return LessonExamUi(
             rules = getString(R.string.exam_rules, total.toArabicDigits()),
-            progress = getString(R.string.exam_progress, answered.toArabicDigits(), total.toArabicDigits()),
-            dashesSpoken = getString(R.string.exam_dashes_a11y, answered.toArabicDigits(), total.toArabicDigits()),
+            // السطر المرئي واللي بيتقال نفس الجملة: رقم واحد بمعنى واحد.
+            // The visible line and the spoken one are the same sentence: one number, one meaning.
+            progress = progress,
+            dashesSpoken = progress,
             questions = state.exam.mapIndexed { qi, question -> question(qi, total, question, state.answers) },
             finishLabel = getString(R.string.exam_finish),
             message = examMessage(state)
@@ -428,10 +431,7 @@ class LessonActivity : BaseActivity() {
 
     private inner class Actions : LessonActions {
         override fun onSignIn() {
-            AuthPrompt.require(this@LessonActivity) {
-                viewModel.load()
-                viewModel.fetchFeedback()
-            }
+            AuthPrompt.require(this@LessonActivity) { viewModel.signedIn() }
         }
 
         override fun onBack() {
@@ -475,11 +475,11 @@ class LessonActivity : BaseActivity() {
         }
 
         override fun onEditSummary() {
-            viewModel.editSummary()
+            viewModel.summaryEditing(true)
         }
 
         override fun onCloseSummary() {
-            viewModel.closeSummary()
+            viewModel.summaryEditing(false)
         }
 
         override fun onSaveSummary(text: String) {

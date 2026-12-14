@@ -708,7 +708,7 @@ com.maat.legal.ui.Row("الدرس ٦١: حياة الدعوى\nقريبًا، غ
         // قبل أي إجابة الوصف بيقول صفر، وبعد إجابة واحدة لازم يقول واحد: الرقم مقيس في الاتجاهين.
         // Before any answer the description says zero, and after one answer it must say one, so the
         // number is measured both ways.
-        assertTrue("no answer yet: " + a.ui.exam!!.dashesSpoken, a.ui.exam!!.dashesSpoken.contains("السؤال ٠ من"))
+        assertTrue("no answer yet: " + a.ui.exam!!.dashesSpoken, a.ui.exam!!.dashesSpoken.contains("أجبت عن ٠ من"))
         a.actions.onChoose(0, a.ui.exam!!.questions[0].choices.first().original)
         settle(50)
         assertTrue(a.ui.exam!!.progress.contains("أجبت عن"))
@@ -727,7 +727,7 @@ com.maat.legal.ui.Row("الدرس ٦١: حياة الدعوى\nقريبًا، غ
         // سطر التقدم والشرطات على نفس الحالة.
         // The progress line and the dashes are on the same state.
         assertTrue(b.ui.exam!!.progress.contains("أجبت عن"))
-        assertTrue(b.ui.exam!!.dashesSpoken.contains("السؤال ١ من"))
+        assertTrue(b.ui.exam!!.dashesSpoken.contains("أجبت عن ١ من"))
         assertEquals(n, b.ui.exam!!.questions.size)
         b.finish()
     }
@@ -739,17 +739,17 @@ com.maat.legal.ui.Row("الدرس ٦١: حياة الدعوى\nقريبًا، غ
         // شرطة لكل سؤال، والمؤشر مقروء بالـTalkBack.
         // One dash per question, and the indicator is read by TalkBack.
         assertEquals(n, a.ui.exam!!.questions.size)
-        assertTrue(a.ui.exam!!.dashesSpoken.contains("السؤال ٠ من"))
+        assertTrue(a.ui.exam!!.dashesSpoken.contains("أجبت عن ٠ من"))
         // بعد أول إجابة الرقم بيتغير معاه.
         // After the first answer the number changes with it.
         a.actions.onChoose(0, a.ui.exam!!.questions[0].choices.first().original)
         settle(50)
-        assertTrue(a.ui.exam!!.dashesSpoken.contains("السؤال ١ من"))
+        assertTrue(a.ui.exam!!.dashesSpoken.contains("أجبت عن ١ من"))
         // وبعد إجابة تانية التانية، بالترتيب.
         // After a second answer the second one, in order.
         a.actions.onChoose(1, a.ui.exam!!.questions[1].choices.first().original)
         settle(50)
-        assertTrue(a.ui.exam!!.dashesSpoken.contains("السؤال ٢ من"))
+        assertTrue(a.ui.exam!!.dashesSpoken.contains("أجبت عن ٢ من"))
         assertTrue(a.ui.exam!!.progress.contains("أجبت عن ٢ من"))
     }
 

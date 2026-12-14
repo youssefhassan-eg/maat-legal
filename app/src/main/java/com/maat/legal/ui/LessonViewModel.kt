@@ -133,6 +133,18 @@ class LessonViewModel @Inject constructor(
     private fun contentStage(stage: LessonStage): Boolean =
         stage == LessonStage.READING || stage == LessonStage.EXAM || stage == LessonStage.RESULT
 
+    /**
+     * بعد الدخول: بيعيد قراءة المرحلة، وبيسأل عن الملاحظات بس لو الدرس بقى معروض فعلًا. داخل على
+     * البوابة أو محتاج كود؟ مفيش نداء سحابي زيادة.
+     *
+     * After signing in: re-reads the stage, and asks for the feedback only when the lesson is
+     * actually shown. Still on the gate or needing a code? No extra cloud call.
+     */
+    fun signedIn() {
+        load()
+        if (contentStage(_state.value.stage)) fetchFeedback()
+    }
+
     /** بيعيد قراءة المرحلة بعد الدخول أو الخروج أو التفعيل، من غير ما يمسح اللي المستخدم كتبه. */
     /** Re-reads the stage after signing in, out or activating, without dropping what the user wrote. */
     fun load() {
@@ -212,14 +224,9 @@ class LessonViewModel @Inject constructor(
         }
     }
 
-    /** بيفتح ورقة تعديل الملخص. / Opens the summary sheet. */
-    fun editSummary() {
-        _state.value = _state.value.copy(summaryEditing = true)
-    }
-
-    /** بيقفل ورقة الملخص من غير حفظ. / Closes the summary sheet without saving. */
-    fun closeSummary() {
-        _state.value = _state.value.copy(summaryEditing = false)
+    /** بيفتح ورقة تعديل الملخص أو يقفلها. / Opens the summary sheet or closes it. */
+    fun summaryEditing(open: Boolean) {
+        _state.value = _state.value.copy(summaryEditing = open)
     }
 
     /** بيحفظ ملخص الطالب للدرس، ويرجّع المحفوظ في الحالة بعد ما الكتابة تخلص. */
