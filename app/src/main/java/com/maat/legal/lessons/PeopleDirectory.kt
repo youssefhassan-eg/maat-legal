@@ -1,7 +1,9 @@
 package com.maat.legal.lessons
 
 import java.util.Locale
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeout
 
 /**
  * الدليل اللي المعلم بيبعت منه: كل حساب مش معلم ومش هو نفسه — الطلبة والخريجين.
@@ -19,6 +21,9 @@ object PeopleDirectory {
 
     /** المدة اللي القراءة بتفضل صالحة فيها. / How long a read stays good. */
     const val TTL_MS = 10 * 60 * 1000L
+
+    /** أقصى مدة نستنى فيها رد قايمة الحسابات قبل ما نعتبرها فشلت. / How long the accounts list may take before it counts as failed. */
+    private const val USERS_TIMEOUT_MS = 30_000L
 
     /** حساب في الدليل: المعرّف والاسم والبريد. / One account in the directory: id, name, address. */
     data class Person(val uid: String, val name: String, val email: String)
@@ -83,9 +88,21 @@ object PeopleDirectory {
         }, { error -> Result.failure(error) })
     }
 
-    /** قايمة الحسابات بالشكل الجديد: بتستنى النداء القديم وتسلّم نتيجته. */
-    /** The accounts list in the new shape: it waits for the old call and hands back its answer. */
-    private suspend fun awaitUsers(): Result<List<UserRow>> = suspendCancellableCoroutine { cont ->
-        SubmissionService.backend.adminListUsers { result -> cont.resumeWith(Result.success(result)) }
+    /**
+     * قايمة الحسابات بالشكل الجديد: بتستنى النداء القديم وتسلّم نتيجته، وبعد [USERS_TIMEOUT_MS] بتسلّم
+     * فشل بدل ما تعلّق للأبد — النداء القديم مالوش أي ضمان إنه هيرد.
+     *
+     * The accounts list in the new shape: it waits for the old call and hands back its answer, and
+     * after [USERS_TIMEOUT_MS] it hands back a failure instead of hanging forever — the old call carries
+     * no promise that it will ever answer.
+     */
+    private suspend fun awaitUsers(): Result<List<UserRow>> = try {
+        withTimeout(USERS_TIMEOUT_MS) {
+            suspendCancellableCoroutine { cont ->
+                SubmissionService.backend.adminListUsers { result -> cont.resumeWith(Result.success(result)) }
+            }
+        }
+    } catch (e: TimeoutCancellationException) {
+        Result.failure(e)
     }
 }
