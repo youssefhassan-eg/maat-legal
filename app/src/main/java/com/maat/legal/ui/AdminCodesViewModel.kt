@@ -20,9 +20,15 @@ import kotlinx.coroutines.launch
  * means the watch has not brought its first answer yet, and the screen waits for it.
  */
 data class AdminCodesState(
+    /** رقم التحميل اللي الحالة دي بتاعته: نتيجة استماع قديم مالهاش دعوة تترسم على تحميل جديد. */
+    /** The number of the load this state belongs to: an old watch's answer has no business being drawn on a new load. */
+    val generation: Int = 0,
     val codes: Result<List<AccessCode>>? = null,
     val teacherEmails: Result<Set<String>>? = null
-)
+) {
+    /** الحالة دي بتاعة التحميل ده؟ / Whether this state belongs to that load. */
+    internal fun belongsTo(gen: Int): Boolean = generation == gen
+}
 
 /**
  * صاحب استماع الأكواد في لوحة الأدمن: بيجمع الـFlowين ويحفظهم في StateFlow، والشاشة بتترسم لما
@@ -43,25 +49,37 @@ class AdminCodesViewModel @Inject constructor(
     /** The watches running now, so a reload closes them and starts over instead of running two. */
     private var watching: List<Job> = emptyList()
 
+    /** رقم التحميل الحالي: بيزيد مع كل [start]، والاستماعات بتقارن نفسها بيه. */
+    /** The current load number: it grows with every [start], and the watches compare themselves to it. */
+    private var generation = 0
+
     /**
      * بيبدأ الاستماع من الأول: الحالة بتترجع فاضية، فالرسم مايستناش نتيجة قديمة من تحميل فات.
      * Starts the watch over: the state goes back to empty, so a draw never waits on an old load's
      * answer.
      */
-    fun start() {
+    fun start(): Int {
+        generation++
+        val gen = generation
         watching.forEach { it.cancel() }
-        _state.value = AdminCodesState()
+        _state.value = AdminCodesState(generation = gen)
+        // كل استماع بيعرف جيله: الإلغاء مش فوري، فممكن استماع قديم يكون جوه كتابة لما الجديد يبدأ،
+        // والجيل هو اللي يمنع نتيجته إنها تتحط على الحالة الجديدة.
+        // Every watch knows its own generation: cancellation is not immediate, so an old watch can be
+        // in the middle of a write when the new one starts, and the generation is what keeps its
+        // answer off the new state.
         watching = listOf(
             viewModelScope.launch {
                 backend.watchAdminCodes().collect { result ->
-                    _state.value = _state.value.copy(codes = result)
+                    if (gen == generation) _state.value = _state.value.copy(codes = result)
                 }
             },
             viewModelScope.launch {
                 backend.watchAdminTeacherEmails().collect { result ->
-                    _state.value = _state.value.copy(teacherEmails = result)
+                    if (gen == generation) _state.value = _state.value.copy(teacherEmails = result)
                 }
             }
         )
+        return gen
     }
 }

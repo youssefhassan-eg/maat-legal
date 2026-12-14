@@ -115,12 +115,17 @@ class AdminActivity : BaseActivity() {
                 // الأكواد وإيميلات المعلمين: كل واحد بيوصل لوحده، والرسم بيحاول بعد كل واحد زي ما كان.
                 // The codes and the teacher emails arrive one at a time, and the draw is attempted after
                 // each of them the way it was.
+                // نتيجة استماع قديم بتترمي: الحالة بتحمل جيلها، والجيل اللي بيتحسب هو بتاع التحميل اللي
+                // بدأ الاستماع ده، مش التحميل اللي شغال دلوقتي.
+                // An old watch's answer is dropped: the state carries its generation, and the generation
+                // counted here is the one of the load that started that watch, not the one running now.
+                val mine = state.belongsTo(codesGen)
                 state.codes?.let { r ->
-                    if (loadGen != 0) {
+                    if (mine) {
                         r.fold({ snapCodes = it; codesError = null }, { codesError = AdminErrors.code(this@AdminActivity, it) })
                     }
                 }
-                state.teacherEmails?.let { r -> onPart(loadGen, r, R.string.admin_part_teachers) { snapTeachers = it } }
+                state.teacherEmails?.let { r -> onPart(codesGen, r, R.string.admin_part_teachers) { snapTeachers = it } }
                 maybeRender()
             }
         }
@@ -155,6 +160,10 @@ class AdminActivity : BaseActivity() {
      * «تم حذف ...» اللي كان المفروض يفضل على الشاشة.
      */
     private var loadGen = 0
+    
+    /** جيل استماع الأكواد الشغال: الحالة اللي جيلها غيره بتترمي. */
+    /** The generation of the codes watch running now: a state with another generation is dropped. */
+    private var codesGen = 0
     private var pendingThen: String? = null
     private var snapRequests: List<TeacherRequest>? = null
     private var snapUsers: List<UserRow>? = null
@@ -199,7 +208,7 @@ class AdminActivity : BaseActivity() {
         // The codes and the teacher emails come from the ViewModel now, and they start first as they
         // did so their answer lands before the four parts: arriving after them made the screen draw a
         // second time, after the draw that put "deleted ..." up, and wiped it back to the counts line.
-        codesViewModel.start()
+        codesGen = codesViewModel.start()
         detach = listOf(
             b.watchAdminRequests { r -> onPart(gen, r, R.string.admin_part_requests) { snapRequests = it } },
             b.watchAdminUsers { r -> onPart(gen, r, R.string.admin_part_users) { snapUsers = it } },
