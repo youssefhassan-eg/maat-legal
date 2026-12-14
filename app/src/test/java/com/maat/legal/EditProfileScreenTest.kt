@@ -3,6 +3,8 @@ package com.maat.legal
 import android.app.DatePickerDialog
 import android.content.Context
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -91,7 +93,20 @@ class EditProfileScreenTest {
         rule.activity.state.university = "جامعة القاهرة"
     }
 
+    /**
+     * الشاشة لازم تكون ظاهرة فعلًا قبل أي تفاعل. لو النشاط قفل بدل ما يرسم، ده فشل صريح مش نجاح:
+     * شجرة دلالات فاضية معناها إن المستخدم مش شايف حاجة.
+     *
+     * The screen must really be on before any interaction. An activity that closed instead of drawing
+     * is a plain failure, not a pass: an empty semantics tree means the user sees nothing.
+     */
+    private fun theScreenIsOn() {
+        rule.onNodeWithTag("edit_name").assertIsDisplayed()
+        rule.onNodeWithTag("edit_save").assertIsDisplayed().assertIsEnabled()
+    }
+
     @Test fun theSaveButtonOnTheScreenWritesTheTrimmedName() {
+        theScreenIsOn()
         fillTheUntaggedFields()
         rule.onNodeWithTag("edit_name").performTextReplacement("  يوسف حسن  ")
         rule.onNodeWithTag("edit_save").performClick()
@@ -103,6 +118,7 @@ class EditProfileScreenTest {
     }
 
     @Test fun savingWithAnEmptyNameIsRefusedOnTheScreenAndSaysWhy() {
+        theScreenIsOn()
         fillTheUntaggedFields()
         rule.onNodeWithTag("edit_name").performTextReplacement("")
         rule.onNodeWithTag("edit_save").performClick()
@@ -114,7 +130,8 @@ class EditProfileScreenTest {
     }
 
     @Test fun theBirthdateButtonOpensTheSamePickerAsRegistration() {
-        rule.onNodeWithTag("edit_birth").performClick()
+        theScreenIsOn()
+        rule.onNodeWithTag("edit_birth").assertIsDisplayed().performClick()
         rule.waitForIdle()
 
         val dialog = ShadowDialog.getLatestDialog()

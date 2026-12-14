@@ -3,7 +3,9 @@ package com.maat.legal.ui.compose
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
@@ -22,6 +24,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -110,25 +113,42 @@ fun EditProfileScreen(state: EditProfileUiState, actions: EditProfileActions) {
             modifier = Modifier.fillMaxWidth().testTag("edit_name").focusRequester(nameFocus)
         )
 
-        Text(state.genderLabel, style = MaterialTheme.typography.titleSmall)
+        Text(
+            state.genderLabel,
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.semantics { heading() }
+        )
         Choice(state.maleLabel, state.gender == "male") { actions.onGender("male") }
         Choice(state.femaleLabel, state.gender == "female") { actions.onGender("female") }
 
-        OutlinedButton(onClick = { actions.onPickBirth() }, modifier = Modifier.fillMaxWidth().testTag("edit_birth")) {
+        OutlinedButton(
+            onClick = { actions.onPickBirth() },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("edit_birth")
+        ) {
             Text(
                 if (state.birth.isBlank()) state.birthLabel
                 else state.birthSetFormat.format(state.birth)
             )
         }
 
-        Text(state.sightLabel, style = MaterialTheme.typography.titleSmall)
+        Text(
+            state.sightLabel,
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.semantics { heading() }
+        )
         Choice(state.blindLabel, state.sight == "blind") { actions.onSight("blind") }
         Choice(state.sightedLabel, state.sight == "sighted") { actions.onSight("sighted") }
 
-        OutlinedButton(onClick = { actions.onPickGovernorate() }, modifier = Modifier.fillMaxWidth().testTag("edit_governorate")) {
+        OutlinedButton(
+            onClick = { actions.onPickGovernorate() },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("edit_governorate")
+        ) {
             Text(state.governorate.ifBlank { state.pickGovernorate })
         }
-        OutlinedButton(onClick = { actions.onPickUniversity() }, modifier = Modifier.fillMaxWidth().testTag("edit_university")) {
+        OutlinedButton(
+            onClick = { actions.onPickUniversity() },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("edit_university")
+        ) {
             Text(state.university.ifBlank { state.pickUniversity })
         }
 
@@ -143,7 +163,7 @@ fun EditProfileScreen(state: EditProfileUiState, actions: EditProfileActions) {
         Button(
             onClick = { actions.onSave() },
             enabled = !state.busy,
-            modifier = Modifier.fillMaxWidth().testTag("edit_save")
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("edit_save")
         ) { Text(state.saveLabel) }
     }
 }
@@ -156,6 +176,7 @@ private fun Choice(label: String, selected: Boolean, onPick: () -> Unit) {
             .fillMaxWidth()
             .selectable(selected = selected, role = Role.RadioButton, onClick = onPick)
             .semantics { contentDescription = label }
+            .sizeIn(minHeight = 48.dp)
             .padding(vertical = 8.dp),
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
     ) {
