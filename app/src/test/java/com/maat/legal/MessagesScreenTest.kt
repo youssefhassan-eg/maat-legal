@@ -14,7 +14,7 @@ import com.maat.legal.lessons.SubmissionService
 import com.maat.legal.lessons.TeacherMessage
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.channelFlow
 import com.maat.legal.ui.MessagesActivity
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -43,8 +43,15 @@ open class MessageFake(user: SignedInUser?) : FakeBackend(user) {
         return Result.success(threadId)
     }
 
-    override fun watchMyMessages(user: SignedInUser, teacherInbox: Boolean): Flow<Result<List<TeacherMessage>>> =
-        live.map { Result.success(it) }
+    override fun watchMyMessages(user: SignedInUser, teacherInbox: Boolean): Flow<Result<List<TeacherMessage>>> = channelFlow {
+        // القايمة اللي موجودة بتتبعت أول ما الجمع يبدأ (التستات بتحطّ رسايل في all على طول)، وبعدها
+        // كل تغيير بيوصل من live. الجمع بيفضل مفتوح لحد ما الشاشة تتقفل.
+        // The list that is already there goes out as soon as collection starts (the tests put messages
+        // into all directly), and every change after that arrives from live. Collection stays open until
+        // the screen closes.
+        trySend(Result.success(all.toList()))
+        live.collect { list -> trySend(Result.success(list)) }
+    }
 
     override suspend fun markMessageRead(id: String): Result<Unit> = Result.success(Unit)
 }
