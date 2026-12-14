@@ -246,7 +246,6 @@ class V23ShotsTest {
         }
         val a = Robolectric.buildActivity(RecorderActivity::class.java).setup().get()
         settle(400)
-        a.findViewById<View>(R.id.content)?.let { }
         a.window.decorView.findViewWithTag<View>("rec_start")?.performClick()
         clock += 42_000
         settle(1500)

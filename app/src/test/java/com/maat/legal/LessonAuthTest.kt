@@ -14,6 +14,7 @@ import com.maat.legal.lessons.SignedInUser
 import com.maat.legal.lessons.SubmissionService
 import com.maat.legal.ui.LessonActivity
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -60,8 +61,6 @@ class LessonAuthTest {
         return Robolectric.buildActivity(LessonActivity::class.java, i).setup().get()
     }
 
-    private fun view(a: LessonActivity, tag: String): View? = a.window.decorView.findViewWithTag(tag)
-
     private fun inDialog(tag: String): View? =
         ShadowDialog.getLatestDialog().window?.decorView?.findViewWithTag(tag)
 
@@ -77,8 +76,11 @@ class LessonAuthTest {
     @Test fun theLessonGateOpensTheSharedSignInScreen() {
         SubmissionService.backend = FakeBackend(null)
         val a = openLesson()
-        assertNotNull("البوابة ظاهرة في الدرس", view(a, "gate_button"))
-        (view(a, "gate_button") as Button).performClick()
+        // الشاشة على كومبوز، فالبوابة بتتقري من حالتها، وزرارها بيفتح نفس شاشة الدخول المشتركة.
+        // The screen is on Compose, so the gate reads from its state, and its button opens the same
+        // shared sign-in screen.
+        assertEquals("gate_heading", a.ui.notice?.tag)
+        a.actions.onSignIn()
         assertNotNull("شاشة الدخول المشتركة اتفتحت", inDialog("auth_login_button"))
         assertNotNull("وفيها خانة البريد", inDialog("auth_email"))
         // شاشة الدخول وحدها: خانات التسجيل مكانها الشاشة التانية.
@@ -90,7 +92,7 @@ class LessonAuthTest {
     @Test fun aFailedSignInFromTheLessonScreenCarriesTheCode() {
         SubmissionService.backend = FailSignIn(null)
         val a = openLesson()
-        (view(a, "gate_button") as Button).performClick()
+        a.actions.onSignIn()
         (inDialog("auth_email") as EditText).setText("s@example.com")
         (inDialog("auth_password") as EditText).setText("secret1")
         (inDialog("auth_login_button") as Button).performClick()
@@ -100,7 +102,7 @@ class LessonAuthTest {
         // واسم الكلاس الخام مكانه اللوج، مش الشاشة اللي بتتقري بصوت عالي.
         // The raw class name belongs in the log, not on a screen that is read aloud.
         assertFalse("ومفيش اسم كلاس خام على الشاشة: " + msg, msg.contains("IllegalStateException"))
-        assertNotNull("لسه على البوابة، مفيش دخول", view(a, "gate_button"))
+        assertEquals("لسه على البوابة، مفيش دخول", "gate_heading", a.ui.notice?.tag)
     }
 
     /**
@@ -134,10 +136,11 @@ class LessonAuthTest {
     @Test fun aSuccessfulSignInFromTheLessonScreenOpensTheLesson() {
         SubmissionService.backend = FakeBackend(null)
         val a = openLesson()
-        (view(a, "gate_button") as Button).performClick()
+        a.actions.onSignIn()
         (inDialog("auth_email") as EditText).setText("s@example.com")
         (inDialog("auth_password") as EditText).setText("secret1")
         (inDialog("auth_login_button") as Button).performClick()
-        assertNull("البوابة اختفت بعد الدخول", view(a, "gate_button"))
+        settle(200)
+        assertNull("البوابة اختفت بعد الدخول", a.ui.notice)
     }
 }
