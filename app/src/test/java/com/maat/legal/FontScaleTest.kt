@@ -1,11 +1,13 @@
 package com.maat.legal
 
 import android.content.Context
+import androidx.compose.ui.unit.Density
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.maat.legal.data.SettingsStore
 import com.maat.legal.data.UserSettings
 import com.maat.legal.util.ThemeManager
+import com.maat.legal.ui.compose.maatDensity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -52,6 +54,43 @@ class FontScaleTest {
         assertEquals(1.5f, ThemeManager.fontScaleValue(ctx), 0.0001f)
         ThemeManager.setFontScaleValue(ctx, 0.3f)
         assertEquals(0.9f, ThemeManager.fontScaleValue(ctx), 0.0001f)
+    }
+
+    // ---------------------------------------------------------------- الكومبوز مايضربش المقياس مرتين
+    // The Compose screens must not multiply the scale a second time
+
+    @Test fun theComposeScreensDrawTheChosenSizeOnceNotSquared() {
+        ThemeManager.setFontScaleValue(ctx, ThemeManager.MAX_SCALE)
+        // السياق اللي الشاشة بتديه لكومبوز: هو نفسه اللي شايل مقياس التطبيق من BaseActivity.
+        // The context the screen hands to Compose: the very one carrying the app's scale from
+        // BaseActivity.
+        val wrapped = ThemeManager.wrap(ctx)
+        val base = Density(wrapped.resources.displayMetrics.density, wrapped.resources.configuration.fontScale)
+        val drawn = maatDensity(base, wrapped)
+        val phone = ctx.applicationContext.resources.configuration.fontScale
+        assertEquals("الحجم = حجم الهاتف × ١٥٠٪ مرة واحدة / the size is the phone's own times 150%, once",
+            ThemeManager.MAX_SCALE * phone, drawn.fontScale, 0.001f)
+        assertTrue("أكبر حجم ما بيعديش ١٥٠٪ من خط الهاتف / the top size stays under 150% of the phone's",
+            drawn.fontScale < 2f * phone)
+        assertEquals("الـdp زي ما هو / dp does not move", base.density, drawn.density, 0.001f)
+    }
+
+    @Test fun theSmallestStepIsNinetyPercentInComposeToo() {
+        ThemeManager.setFontScaleValue(ctx, ThemeManager.MIN_SCALE)
+        val wrapped = ThemeManager.wrap(ctx)
+        val drawn = maatDensity(Density(1f, wrapped.resources.configuration.fontScale), wrapped)
+        assertEquals(ThemeManager.MIN_SCALE * ctx.applicationContext.resources.configuration.fontScale,
+            drawn.fontScale, 0.001f)
+    }
+
+    @Test fun theXmlScreensAndTheComposeScreensGetTheSameSize() {
+        ThemeManager.setFontScaleValue(ctx, 1.3f)
+        val wrapped = ThemeManager.wrap(ctx)
+        val phone = ctx.applicationContext.resources.configuration.fontScale
+        val xml = wrapped.resources.configuration.fontScale / phone
+        val compose = maatDensity(Density(1f, wrapped.resources.configuration.fontScale), wrapped).fontScale / phone
+        assertEquals("الشاشات القديمة والجديدة بترسم بنفس الحجم / the old and new screens draw at the same size",
+            xml, compose, 0.001f)
     }
 
     // ---------------------------------------------------------------- the largest value sticks
