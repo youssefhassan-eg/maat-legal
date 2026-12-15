@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -123,9 +124,9 @@ interface QbankActions {
 fun QbankScreen(state: QbankUiState, actions: QbankActions) {
     val c = LocalMaatColors.current
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        // حقل البحث أول عنصر تحت الشريط العلوي، ظاهر بصندوق: ارتفاع 46، نصف قطر 30، حد 1.3 ذهبي شفاف،
+        // حقل البحث أول عنصر تحت الشريط العلوي، ظاهر بصندوق: ارتفاع ٤٨ على الأقل (مساحة اللمس الدنيا)، نصف قطر 30، حد 1.3 ذهبي شفاف،
         // والنص النائب جواه، وأيقونة بحث 23 على اليمين.
-        // The search field is the first thing under the top bar, a visible box: 46 tall, 30 radius,
+        // The search field is the first thing under the top bar, a visible box: at least 48 tall (the minimum touch area), 30 radius,
         // a 1.3 translucent gold edge, the placeholder inside it, and a 23 search mark on the right.
         QbankSearchField(state, actions)
         Text(
@@ -236,7 +237,8 @@ private fun QbankSearchField(state: QbankUiState, actions: QbankActions) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 8.dp)
-            .height(46.dp)
+            .heightIn(min = 48.dp)
+            .testTag("qbank_search")
             .clip(RoundedCornerShape(30.dp))
             .border(1.3.dp, Color(0x61B08A2E), RoundedCornerShape(30.dp))
             .padding(horizontal = 16.dp),
@@ -262,12 +264,19 @@ private fun QbankSearchField(state: QbankUiState, actions: QbankActions) {
             modifier = Modifier
                 .weight(1f)
                 .padding(start = 10.dp)
-                .testTag("qbank_search")
                 .semantics { contentDescription = state.fieldHint },
             decorationBox = { inner ->
                 Box(contentAlignment = Alignment.CenterStart) {
                     if (state.query.isBlank()) {
-                        Text(state.fieldHint, color = c.textSecondary, fontSize = 15.sp)
+                        // سطر واحد: على ٣٢٠dp بخط ٢٠٠٪ كان بيلف جوه الصندوق الـ٤٨ ويطلع بره.
+                        // One line: at 320dp with 200% font it wrapped inside the 48 box and spilled out.
+                        Text(
+                            state.fieldHint,
+                            color = c.textSecondary,
+                            fontSize = 15.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                     inner()
                 }
