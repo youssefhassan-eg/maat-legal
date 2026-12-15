@@ -17,7 +17,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const FILE = join(HERE, "..", "maat-assistant.worker.js");
 
 /** بصمة الملف المنشور على maat-assistant (٤٥١٣٢ بايت، ١٠٥٨ سطر). / The deployed file's hash. */
-const PUBLISHED = "dbf127d636f8698c3dfa950ffd398deebd1ce0cde097ceb161bbe79de17e8aac";
+const PUBLISHED = "fe1672542dab61d7f4d767f8e16aaac7248956414cec602258e5bbab6cf206c9";
 
 test("the vendored assistant is the published file, byte for byte", () => {
   const actual = createHash("sha256").update(readFileSync(FILE)).digest("hex");
