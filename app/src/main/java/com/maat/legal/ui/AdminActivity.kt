@@ -115,18 +115,20 @@ class AdminActivity : BaseActivity() {
                 // الأكواد وإيميلات المعلمين: كل واحد بيوصل لوحده، والرسم بيحاول بعد كل واحد زي ما كان.
                 // The codes and the teacher emails arrive one at a time, and the draw is attempted after
                 // each of them the way it was.
-                // نتيجة استماع قديم بتترمي: الحالة بتحمل جيلها، والجيل اللي بيتقارن هنا هو بتاع استماع
-                // الأكواد اللي التحميل ده بدأه، مش عدّاد تاني. الجزء اللي بيعدّي الحارس بيتحسب زي أي جزء وصل.
+                // نتيجة استماع قديم بتترمي: الحالة بتحمل جيلها، والجيل اللي بتتقارن بيه بيتقرا من
+                // الـViewModel وقت المقارنة نفسها، مش من نسخة محفوظة في الشاشة — start() بتنشر الحالة
+                // وبتنشر نتيجتها قبل ما ترجع، فالنسخة اللي بتتحفظ بعدها بتكون ورا الحدث.
                 // An old watch's answer is dropped: the state carries its generation, and the generation
-                // compared here is the one of the codes watch this load started, not another counter. A
-                // part that passes the guard is counted like any part that arrived.
+                // it is compared with is read from the ViewModel at the moment of the comparison, not from
+                // a copy kept in the screen — start() publishes the state and its answer before it
+                // returns, so a copy saved afterwards is behind the event.
                 state.codes?.let { r ->
-                    if (state.belongsTo(codesGen)) {
+                    if (state.belongsTo(codesViewModel.currentGeneration)) {
                         r.fold({ snapCodes = it; codesError = null }, { codesError = AdminErrors.code(this@AdminActivity, it) })
                     }
                 }
                 state.teacherEmails?.let { r ->
-                    onPart({ state.belongsTo(codesGen) }, r, R.string.admin_part_teachers) { snapTeachers = it }
+                    onPart({ state.belongsTo(codesViewModel.currentGeneration) }, r, R.string.admin_part_teachers) { snapTeachers = it }
                 }
                 maybeRender()
             }
@@ -163,9 +165,6 @@ class AdminActivity : BaseActivity() {
      */
     private var loadGen = 0
 
-    /** جيل استماع الأكواد الشغال: الحالة اللي جيلها غيره بتترمي. */
-    /** The generation of the codes watch running now: a state with another generation is dropped. */
-    private var codesGen = 0
     private var pendingThen: String? = null
     private var snapRequests: List<TeacherRequest>? = null
     private var snapUsers: List<UserRow>? = null
@@ -210,7 +209,7 @@ class AdminActivity : BaseActivity() {
         // The codes and the teacher emails come from the ViewModel now, and they start first as they
         // did so their answer lands before the four parts: arriving after them made the screen draw a
         // second time, after the draw that put "deleted ..." up, and wiped it back to the counts line.
-        codesGen = codesViewModel.start()
+        codesViewModel.start()
         detach = listOf(
             b.watchAdminRequests { r -> onPart({ gen == loadGen }, r, R.string.admin_part_requests) { snapRequests = it } },
             b.watchAdminUsers { r -> onPart({ gen == loadGen }, r, R.string.admin_part_users) { snapUsers = it } },
