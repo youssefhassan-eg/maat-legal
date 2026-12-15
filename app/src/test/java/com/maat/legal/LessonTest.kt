@@ -305,19 +305,54 @@ class LessonTest {
     /** The last screen opened, so the next one closes it: two live screens match the same tag twice. */
     private var opened: LessonActivity? = null
 
+    /**
+     * كل شاشة اتفتحت في التست، بالـcontroller بتاعها، عشان @After يقفلها ويدمّرها فعلاً.
+     * Every screen a test opened, with its controller, so @After can close it and really destroy it.
+     */
+    private val screens =
+        ArrayList<org.robolectric.android.controller.ActivityController<out android.app.Activity>>()
+
+    /** شاشة بتتفتح وبتتسجّل، فماتفلتش من التنضيف. / A screen opened and registered, so cleanup cannot miss it. */
+    private fun <T : android.app.Activity> openScreen(cls: Class<T>, vararg intents: android.content.Intent?): T {
+        val controller = org.robolectric.Robolectric.buildActivity(cls, *intents)
+        controller.setup()
+        screens += controller
+        return controller.get()
+    }
+
     @org.junit.After fun closeScreens() {
-        com.maat.legal.ui.LessonViewModel.io = kotlinx.coroutines.Dispatchers.IO
-        opened?.finish()
+        // الشاشات بتتقفل من الـcontroller مش بـfinish(): في روبوتيكتر finish() بتعلّم النشاط إنه خلص
+        // بس مابتدمّرهوش، فالـviewModelScope بيفضل شغال ويرجع يحط شغل على الخيط الرئيسي بعد ما نضفنا
+        // الطابور، والتست اللي بعده بيقع بـAppNotIdle بعد ٦٠ ثانية.
+        // Screens are closed through their controller, not with finish(): in Robolectric finish() only
+        // marks the activity finished and does not destroy it, so the viewModelScope keeps running and
+        // puts work back on the main thread after we drained the queue, and the next test falls over
+        // with AppNotIdle after 60 seconds.
+        screens.forEach { controller ->
+            runCatching { controller.pause() }
+            runCatching { controller.stop() }
+            runCatching { controller.destroy() }
+        }
+        screens.clear()
         opened = null
         // أي نافذة سايبها تست قبل كده بتتقفل، فالنافذة اللي بتتفتح بعدها هي اللي بتتلاقى.
         // Any window an earlier test left open is closed, so the next one opened is the one found.
         org.robolectric.shadows.ShadowDialog.getShownDialogs().forEach { if (it.isShowing) it.dismiss() }
-        // الشغل المجدول على الخيط الرئيسي بيتنفذ كله، المتأخر كمان: `idleMainLooper` بينفّذ اللي وقته جه
-        // بس، وأي شغل مؤجل سايبه تست (زي `delay`) كان بيعدّي للتست اللي بعده ويقعد على الخيط الرئيسي.
-        // Everything scheduled on the main thread is run, delayed work included: `idleMainLooper` runs
-        // only what is due, and delayed work left by one test (a `delay`, say) carried over into the
-        // next test and sat on the main thread there.
-        org.robolectric.shadows.ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
+        // الخيط لسه Unconfined هنا (الترجيع لـIO آخر سطر): أي قراءة أو كتابة بتبدأ من الإغلاق بتتنفذ
+        // في نفس الخيط بدل ما تفضل شغالة على المجموعة وترجع بعد التنضيف.
+        // The dispatcher is still Unconfined here (it goes back to IO on the last line): anything the
+        // close starts runs on this thread instead of staying on the pool and coming back after the
+        // drain.
+        runCatching { com.maat.legal.util.AppExecutors.drain() }
+        // الشغل المجدول على الخيط الرئيسي بيتنفذ كله، المتأخر كمان: idleMainLooper بينفّذ اللي وقته جه
+        // بس، وأي شغل مؤجل سايبه تست (زي delay) كان بيعدّي للتست اللي بعده ويقعد على الخيط الرئيسي هناك.
+        // وبيتكرر مرتين لأن التنفيذ نفسه ممكن يجدول شغل جديد.
+        // Everything scheduled on the main thread is run, delayed work included: idleMainLooper runs
+        // only what is due, and delayed work left by one test (a delay, say) carried over into the next
+        // test and sat on the main thread there. It runs twice, because running the queue can itself
+        // schedule new work.
+        repeat(2) { org.robolectric.shadows.ShadowLooper.runUiThreadTasksIncludingDelayedTasks() }
+        com.maat.legal.ui.LessonViewModel.io = kotlinx.coroutines.Dispatchers.IO
     }
 
     /** آخر نافذة دخول معروضة: النوافذ القديمة اللي سابها تست قبل كده مش بتتلخبط معاها. */
@@ -339,6 +374,7 @@ class LessonTest {
     private fun lessonController(intent: Intent): org.robolectric.android.controller.ActivityController<LessonActivity> {
         val controller = Robolectric.buildActivity(LessonActivity::class.java, intent)
         controller.setup()
+        screens += controller
         // قراءة الملخص بتشتغل بس لما الشاشة تفتح الدرس. لو وقفت عند رسالة (دخول، قفل، كود،
         // مدرّس، درس مش موجود) مفيش قراءة اتجدولت أصلًا، فمفيش حاجة نستناها.
         // The summary read only starts when the screen opens the lesson. If it stopped at a notice
@@ -365,7 +401,7 @@ class LessonTest {
 
     /** سطر في قايمة التطبيق زي ما قارئ الشاشة بيقراه. / A row in the app's menu as the screen reader reads it. */
     private fun hasDrawerRow(label: String): Boolean {
-        val a = Robolectric.buildActivity(com.maat.legal.MainActivity::class.java).setup().get()
+        val a = openScreen(com.maat.legal.MainActivity::class.java)
         // القايمة بتتبني تاني لما قراءة الدور ترجع من السحابة، فبنستنى الشغل ده قبل ما نقراها.
         // The menu is rebuilt when the role read comes back from the cloud, so that work is waited for
         // before the rows are read.
@@ -1006,10 +1042,10 @@ com.maat.legal.ui.Row("الدرس ٦١: حياة الدعوى\nقريبًا، غ
         // ملخص محفوظ قبل فتح الدرس، عشان الصندوق يظهر وزرار التعديل يكون موجود.
         // A summary saved before the lesson opens, so the box appears and the edit button exists.
         com.maat.legal.data.Db.user(ctx).setLessonSummary("ll-09-parties", "ملخصي القديم")
-        val a = Robolectric.buildActivity(
+        val a = openScreen(
             LessonActivity::class.java,
             Intent(ctx, LessonActivity::class.java).putExtra(LessonActivity.EXTRA_LESSON_ID, "ll-09-parties")
-        ).setup().get()
+        )
         com.maat.legal.util.AppExecutors.drain()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
         // الملخص بيتقرا على خيط تاني، فبنستنى الشرط بمهلة بدل نوم بمدة ثابتة.
@@ -1059,10 +1095,10 @@ com.maat.legal.ui.Row("الدرس ٦١: حياة الدعوى\nقريبًا، غ
             ctx, me, com.maat.legal.lessons.AccountState(false, false, null, verified = false)
         )
         unlock(me.uid)
-        val lesson = Robolectric.buildActivity(
+        val lesson = openScreen(
             LessonActivity::class.java,
             Intent(ctx, LessonActivity::class.java).putExtra(LessonActivity.EXTRA_LESSON_ID, "ll-09-parties")
-        ).setup().get()
+        )
         assertNull("الدرس مفيهوش سطر الكود", lesson.ui.notice)
         assertTrue("والدرس اتبنى", lesson.ui.sections.any { it.sentences.isNotEmpty() })
         lesson.finish()
@@ -1099,10 +1135,10 @@ com.maat.legal.ui.Row("الدرس ٦١: حياة الدعوى\nقريبًا، غ
         // that the screen it opened is the exercises screen for the same lesson.
         fake.user = me
         unlock(me.uid)
-        val a = Robolectric.buildActivity(
+        val a = openScreen(
             LessonActivity::class.java,
             Intent(ctx, LessonActivity::class.java).putExtra(LessonActivity.EXTRA_LESSON_ID, "ll-09-parties")
-        ).setup().get()
+        )
         compose.onNodeWithTag("open_exercises").performScrollTo().performClick()
         val started = org.robolectric.Shadows.shadowOf(a).nextStartedActivity
         assertEquals(LessonActivity::class.java.name, started.component?.className)
