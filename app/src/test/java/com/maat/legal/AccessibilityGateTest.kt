@@ -1232,4 +1232,382 @@ class AccessibilityGateTest {
         rule.onNodeWithTag("player_speed").performScrollTo().performClick()
         org.junit.Assert.assertEquals(listOf("back", "play", "forward", "speed"), playerAsked)
     }
+
+    // ---------------------------------------------------------------- تغطية الشاشات / screen coverage
+
+    /** ملف من الموديول: من جذر الموديول أو من جذر الريبو. / A module file, from the module root or the repo root. */
+    private fun gateFile(path: String): java.io.File =
+        listOf(java.io.File(path), java.io.File("app/$path")).firstOrNull { it.exists() }
+            ?: error("مفيش ملف: $path")
+
+    /**
+     * الكود من غير كومنتات. المطابقة على النص الخام كانت بتخلي كومنت فيه `BetaScreen(` يعدّي شاشة
+     * من غير أي تست، فالكومنتات بتتشال قبل أي بحث.
+     *
+     * The code without comments. Matching raw text let a comment holding `BetaScreen(` pass a screen
+     * with no test at all, so comments are stripped before any search.
+     */
+    private fun codeOf(text: String): String =
+        text.replace(Regex("""(?s)/\*.*?\*/"""), " ")
+            .replace(Regex("""(?m)//.*$"""), " ")
+
+    /**
+     * أسماء الكومبوزابلز اللي الملف بيعرّفها: كل `@Composable` واللي بعدها `fun`. مش معتمد على `^fun`
+     * فـ`internal fun` و`private fun` بيتلقطوا زي `fun`.
+     *
+     * The composables a file declares: every `@Composable` and the `fun` after it. It does not lean on
+     * `^fun`, so `internal fun` and `private fun` are caught like `fun`.
+     */
+    private fun composablesIn(code: String): List<String> {
+        val names = ArrayList<String>()
+        val marker = Regex("@Composable")
+        val funName = Regex("""fun\s+(\w+)\s*\(""")
+        var from = 0
+        while (true) {
+            val at = marker.find(code, from) ?: break
+            val fn = funName.find(code, at.range.last + 1) ?: break
+            names += fn.groupValues[1]
+            from = fn.range.last + 1
+        }
+        return names
+    }
+
+    /**
+     * هل الكود بينادي على الاسم ده؟ بحدود كلمة، عشان `CallScreen(` ماتتحسبش جوه `AddCallScreen(`.
+     * / Does the code call this name? On word boundaries, so `CallScreen(` is not counted inside
+     * `AddCallScreen(`.
+     */
+    private fun called(code: String, name: String): Boolean =
+        Regex("""(?<![A-Za-z0-9_])""" + Regex.escape(name) + """\s*\(""").containsMatchIn(code)
+
+    /**
+     * هل الكود بيذكر الاسم ده؟ للـ`MainActivity::class` اللي مش نداء بدالة.
+     * / Does the code mention this name? For `MainActivity::class`, which is not a call.
+     */
+    private fun mentions(code: String, name: String): Boolean =
+        Regex("""(?<![A-Za-z0-9_])""" + Regex.escape(name) + """(?![A-Za-z0-9_])""").containsMatchIn(code)
+
+    /** كل ملفات الكومبوز، بتكرار في المجلدات الفرعية. / Every Compose file, recursing into subfolders. */
+    private fun composeFiles(): List<java.io.File> =
+        gateFile("src/main/java/com/maat/legal/ui/compose").walkTopDown()
+            .filter { it.isFile && it.name.endsWith(".kt") }
+            .toList()
+
+    /** الأنشطة والفراجمنت اللي بتركّب كومبوز، في الموديول كله مش في مجلد واحد. */
+    /** The activities and fragments that host Compose, across the whole module, not one folder. */
+    private fun hostFiles(): List<java.io.File> =
+        gateFile("src/main/java/com/maat/legal").walkTopDown()
+            .filter {
+                it.isFile && it.name.endsWith(".kt") &&
+                    (it.nameWithoutExtension.endsWith("Activity") || it.nameWithoutExtension.endsWith("Fragment"))
+            }
+            .toList()
+
+    /**
+     * مكوّنات بيترسمها نشاط أو فراجمنت ومش شاشات، وسبب كل واحدة. أي كومبوزابل بيتترسم من مضيف ومش
+     * منتهي بـ`Screen` ومش في القايمة دي بيفشّل التست، عشان شاشة اسمها زي `BetaPane` ماتعدّيش.
+     *
+     * Components a host draws that are not screens, with a reason each. Any composable a host draws
+     * whose name does not end in `Screen` and is not listed here fails the test, so a screen named
+     * something like `BetaPane` cannot slip through.
+     */
+    private val nonScreenParts: Map<String, String> = mapOf(
+        "BrowseList" to "قائمة التصفح المشتركة بين أكتر من شاشة — مكوّن مش شاشة.",
+        "CaseCards" to "كروت القضايا المشتركة — مكوّن مش شاشة.",
+        "MaatScreenShell" to "القشرة اللي بتركّب الشاشة (خلفية وشريط) — مكوّن مش شاشة.",
+        "PageBackdrop" to "الخلفية المشتركة — مكوّن مش شاشة."
+    )
+
+    /**
+     * الشاشات اللي لسه بره البوابة، وسبب كل واحدة. القايمة بتتصفّر: التست بيفشل لو شاشة فيها بقت
+     * مغطاة، وبيفشل لو فيها اسم مش موجود في الشجرة أصلًا.
+     *
+     * The screens still outside the gate, with a reason each. The list empties out: the test fails when
+     * a listed screen becomes covered, and fails when a name in it is not in the tree at all.
+     */
+    private val screensOutsideTheGate: Map<String, String> = mapOf(
+        "AccessCodeScreen" to "شاشة كود الدخول: AccessCodeTest بيغطي المنطق، ومفيش فحص إتاحة ليها لسه.",
+        "CallAddScreen" to "شاشة إضافة مكالمة: CallScreenTest موجود، ومفيش فحص إتاحة بالأسماء والأدوار.",
+        "CallScreen" to "شاشة المكالمة: CallScreenTest موجود، ومفيش فحص إتاحة بالأسماء والأدوار.",
+        "ContactsScreen" to "جهات الاتصال: ContactsScreenTest موجود، ومفيش فحص إتاحة بالأسماء والأدوار.",
+        "CurriculumScreen" to "المنهج: بتترسم جوه LegalLanguageFragment جوه MainActivity، ومحتاجة فحص بالاسم.",
+        "EditProfileScreen" to "تعديل الملف: EditProfileScreenTest بيقيس مساحة اللمس، بس مش فحص أسماء وأدوار شامل.",
+        "FavoritesScreen" to "المفضلة: بتترسم جوه FavoritesFragment جوه MainActivity، ومحتاجة فحص بالاسم.",
+        "NewAssignmentScreen" to "واجب جديد: AssignmentScreenTest موجود، ومفيش فحص إتاحة بالأسماء والأدوار.",
+        "TeachersScreen" to "المعلمين: TeachersListTest موجود، ومفيش فحص إتاحة بالأسماء والأدوار."
+    )
+
+    /**
+     * كل شاشة كومبوز لازم تكون مفتوحة في فحص إتاحة: هنا بالاسم في كود التست، أو في `TalkBackTest`
+     * عن طريق النشاط أو الفراجمنت اللي بيركّبها. الكومنتات بتتشال قبل أي مطابقة، والفحص بيتكرر في
+     * المجلدات الفرعية، وبيرفض الاسم اللي مش منتهي بـ`Screen` لو مضيف بيرسمه، والقايمتين بيتصفّروا.
+     *
+     * Every Compose screen has to be opened in an accessibility check: here by name in the test's code,
+     * or in `TalkBackTest` through the activity or fragment that hosts it. Comments are stripped before
+     * any match, the scan recurses into subfolders, a name that does not end in `Screen` is refused when
+     * a host draws it, and both lists empty out.
+     */
+    @Test fun everyComposeScreenIsOpenedInAnAccessibilityTest() {
+        val here = codeOf(gateFile("src/test/java/com/maat/legal/AccessibilityGateTest.kt").readText())
+        val talkBack = codeOf(gateFile("src/test/java/com/maat/legal/TalkBackTest.kt").readText())
+        val hosts = hostFiles().map { it.nameWithoutExtension to codeOf(it.readText()) }
+
+        val screens = LinkedHashMap<String, String>()
+        val renderedParts = ArrayList<String>()
+        for (file in composeFiles()) {
+            val code = codeOf(file.readText())
+            for (name in composablesIn(code)) {
+                val hosted = hosts.any { (_, text) -> called(text, name) }
+                if (name.endsWith("Screen")) screens[name] = file.name
+                else if (hosted) renderedParts += name + " (" + file.name + ")"
+            }
+        }
+
+        val uncovered = ArrayList<String>()
+        val stale = ArrayList<String>()
+        for ((name, file) in screens) {
+            val openedHere = called(here, name)
+            val openedThere = hosts.any { (host, text) ->
+                called(text, name) && mentions(talkBack, host + "::class")
+            }
+            val covered = openedHere || openedThere
+            val listed = screensOutsideTheGate.containsKey(name)
+            if (!covered && !listed) uncovered += name + " (" + file + ")"
+            if (covered && listed) stale += name + " (" + file + ")"
+        }
+        val unknownInList = screensOutsideTheGate.keys.filter { it !in screens }
+        val wronglyNamed = renderedParts.filter { part -> nonScreenParts.keys.none { part.startsWith(it + " ") } }
+        val staleParts = nonScreenParts.keys.filter { name -> renderedParts.none { it.startsWith(name + " ") } }
+
+        assertTrue(
+            "شاشات كومبوز محدش فتحها في فحص إتاحة. افتحها في AccessibilityGateTest بـ" +
+                "rule.setContent { MaatTheme { XScreen(state, actions) } } واتأكد إن كل عنصر بيتضغط ليه" +
+                " اسم ودور، والعناوين عناوين، ومساحة اللمس ٤٨dp على الأقل (٥٦ في الدرس)." +
+                " / Compose screens no accessibility test opens: " + uncovered.joinToString(" | "),
+            uncovered.isEmpty()
+        )
+        assertTrue(
+            "شاشات في screensOutsideTheGate بقت مغطاة، شيلها: " + stale.joinToString(" | ") +
+                " / listed screens are now covered, remove them from screensOutsideTheGate",
+            stale.isEmpty()
+        )
+        assertTrue(
+            "أسماء في screensOutsideTheGate مش موجودة في الشجرة، شيلها: " + unknownInList.joinToString(" | ") +
+                " / names in screensOutsideTheGate that are not in the tree, remove them",
+            unknownInList.isEmpty()
+        )
+        assertTrue(
+            "كومبوزابل بيترسم من نشاط أو فراجمنت ومش منتهي بـScreen ومش في nonScreenParts: " +
+                wronglyNamed.joinToString(" | ") +
+                " / composables a host draws that are not named *Screen and are not in nonScreenParts" +
+                " — rename it to XScreen so the gate covers it, or add it to nonScreenParts with a reason",
+            wronglyNamed.isEmpty()
+        )
+        assertTrue(
+            "أسماء في nonScreenParts مابقاش حد بيرسمها، شيلها: " + staleParts.joinToString(" | ") +
+                " / names in nonScreenParts that no host draws any more, remove them",
+            staleParts.isEmpty()
+        )
+    }
+
+    // ---------------------------------------------------------------- المساعد / the assistant
+
+    private fun assistantState() = com.maat.legal.ui.compose.AssistantUiState(
+        heading = "المساعد",
+        intro = "الرد بيتولّد بالذكاء الاصطناعي، والسؤال بيتبعت.",
+        fieldHint = "اكتب سؤالك",
+        askLabel = "اسأل",
+        answerLabel = "الرد",
+        errorCodeLabel = "كود الخطأ"
+    )
+
+    @Test fun everyPressableOnTheAssistantSaysWhatItDoesAndIsAButton() {
+        val state = assistantState()
+        rule.setContent {
+            MaatTheme {
+                com.maat.legal.ui.compose.AssistantScreen(
+                    state,
+                    object : com.maat.legal.ui.compose.AssistantActions {
+                        override fun onQuestionChange(text: String) {}
+                        override fun onAsk() {}
+                    }
+                )
+            }
+        }
+        val silent = silentPressables()
+        assertTrue(
+            "عناصر بتتضغط ومابتنطقش / pressable nodes with no words: " +
+                silent.joinToString(" | ") { it.boundsInRoot.toString() },
+            silent.isEmpty()
+        )
+        val ask = rule.onNodeWithTag("assistant_ask").fetchSemanticsNode()
+        assertEquals(
+            "زر السؤال مش مقروء كزر / the ask button is not read as a button",
+            Role.Button,
+            ask.config.getOrNull(SemanticsProperties.Role)
+        )
+        assertTouchAtLeast("assistant_ask")
+    }
+
+    // ---------------------------------------------------------------- صفحة الحساب / the profile
+
+    private fun profileState() = com.maat.legal.ui.compose.ProfileUiState(
+        signedOut = false,
+        signedOutLine = "مش داخل.",
+        nameLine = "يوسف حسن",
+        emailValue = "s@x.com",
+        details = listOf(com.maat.legal.ui.compose.ProfileDetail("profile_role", "طالب")),
+        editLabel = "تعديل الملف",
+        roleLine = "طالب",
+        verifiedLine = "البريد متحقق",
+        codeLine = "١٢٣٤٥٦٧٨٩٠١٢٣٤",
+        progressHeading = "تقدمك",
+        progressLine = "٥ من ١٠",
+        nameHeading = "اسمك",
+        nameHint = "اكتب اسمك",
+        nameSaveLabel = "احفظ الاسم",
+        teacherHeading = "حساب المعلم",
+        teacherRequestLabel = "اطلب حساب معلم",
+        teacherToolsHeading = "أدوات المعلم",
+        signOutLabel = "خروج",
+        name = "يوسف حسن",
+        teacherState = "",
+        showTeacherRequest = true,
+        showResend = false,
+        resendLabel = "ابعت رابط التفعيل",
+        tools = emptyList()
+    )
+
+    @Test fun everyPressableOnTheProfileSaysWhatItDoesAndIsAButton() {
+        val state = profileState()
+        rule.setContent {
+            MaatTheme {
+                com.maat.legal.ui.compose.ProfileScreen(
+                    state,
+                    object : com.maat.legal.ui.compose.ProfileActions {
+                        override fun onNameChange(name: String) {}
+                        override fun onSaveName() {}
+                        override fun onRequestTeacher() {}
+                        override fun onResendVerification() {}
+                        override fun onSignOut() {}
+                        override fun onOpenTool(tag: String) {}
+                        override fun onEditProfile() {}
+                    }
+                )
+            }
+        }
+        val silent = silentPressables()
+        assertTrue(
+            "عناصر بتتضغط ومابتنطقش / pressable nodes with no words: " +
+                silent.joinToString(" | ") { it.boundsInRoot.toString() },
+            silent.isEmpty()
+        )
+        val save = rule.onNodeWithTag("profile_name_save").fetchSemanticsNode()
+        assertEquals(
+            "زر حفظ الاسم مش مقروء كزر / the save button is not read as a button",
+            Role.Button,
+            save.config.getOrNull(SemanticsProperties.Role)
+        )
+        assertTouchAtLeast("profile_name_save")
+        assertTouchAtLeast("profile_signout")
+    }
+
+    // ---------------------------------------------------------------- بنك الأسئلة / the question bank
+
+    private fun qbankState(): com.maat.legal.ui.compose.QbankUiState {
+        val state = com.maat.legal.ui.compose.QbankUiState(
+            heading = "بنك الأسئلة",
+            intro = "ابحث في صيغ الأسئلة اللي في الفهرس.",
+            hint = "اكتب كلمة",
+            fieldHint = "ابحث في بنك الأسئلة",
+            countLine = "نتيجتان",
+            emptyLine = "مفيش نتائج."
+        )
+        state.rows = listOf(
+            com.maat.legal.ui.compose.QbankRow(
+                question = "ما هي مدة الاستئناف؟",
+                lawId = "civil",
+                number = "٢٢٧",
+                lawTitle = "المرافعات"
+            ),
+            com.maat.legal.ui.compose.QbankRow(
+                question = "ما هو نصاب النقض؟",
+                lawId = "civil",
+                number = "٢٤٨",
+                lawTitle = "المرافعات"
+            )
+        )
+        return state
+    }
+
+    /** مساحة اللمس من غير تمرير، للشاشة اللي مالهاش سكرول. / Touch area without scrolling, for a screen with none. */
+    private fun assertTouchAtLeastUnscrolled(tag: String, minDp: Int) {
+        val node = rule.onNodeWithTag(tag).fetchSemanticsNode()
+        val min = with(rule.density) { minDp.dp.toPx() }
+        assertTrue(
+            "$tag مساحة لمسه ${node.touchBoundsInRoot.height}px أقل من $minDp" + "dp ($min px)",
+            node.touchBoundsInRoot.height >= min
+        )
+    }
+
+    @Test fun everyPressableOnTheQbankSaysWhatItDoes() {
+        val state = qbankState()
+        rule.setContent {
+            MaatTheme {
+                com.maat.legal.ui.compose.QbankScreen(
+                    state,
+                    object : com.maat.legal.ui.compose.QbankActions {
+                        override fun onQueryChange(text: String) {}
+                        override fun onOpen(row: com.maat.legal.ui.compose.QbankRow) {}
+                    }
+                )
+            }
+        }
+        val silent = silentPressables()
+        assertTrue(
+            "عناصر بتتضغط ومابتنطقش / pressable nodes with no words: " +
+                silent.joinToString(" | ") { it.boundsInRoot.toString() },
+            silent.isEmpty()
+        )
+        // الوسم على صندوق البحث نفسه (اللي أخد ٤٨) مش على الحقل جواه، فالمقاس هو اللي بيتلمس.
+        // The tag sits on the search box itself (the 48 tall one), not the field inside it, so the
+        // measurement is what the finger touches.
+        assertTouchAtLeastUnscrolled("qbank_search", minDp = 48)
+    }
+
+    // ---------------------------------------------------------------- الإشعارات / the notices
+
+    private fun notificationsState(): com.maat.legal.ui.compose.NotificationsUiState {
+        val state = com.maat.legal.ui.compose.NotificationsUiState(
+            heading = "الإشعارات",
+            emptyLine = "مفيش إشعارات."
+        )
+        state.rows = listOf(
+            com.maat.legal.ui.compose.NoticeRowUi(
+                id = "n1",
+                title = "الدرس ١",
+                gradeLine = "٩ من ١٠",
+                noteLine = null,
+                whenLine = "أمس"
+            )
+        )
+        return state
+    }
+
+    @Test fun everyNoticeInTheBoxSaysWhatItIsAndIsBigEnoughToTouch() {
+        val state = notificationsState()
+        rule.setContent { MaatTheme { com.maat.legal.ui.compose.NotificationsScreen(state) } }
+        val row = everyNode().firstOrNull {
+            it.config.getOrNull(SemanticsProperties.TestTag) == "notice_row_0"
+        }
+        assertTrue("الإشعار مش على الشاشة / the notice is not on the screen", row != null)
+        assertTrue("الإشعار مش بينطق / the notice says nothing: " + row!!.words(), row!!.words().isNotBlank())
+        val silent = silentPressables()
+        assertTrue(
+            "عناصر بتتضغط ومابتنطقش / pressable nodes with no words: " +
+                silent.joinToString(" | ") { it.boundsInRoot.toString() },
+            silent.isEmpty()
+        )
+        assertTouchAtLeastUnscrolled("notice_row_0", minDp = 56)
+    }
 }
