@@ -894,8 +894,8 @@ var GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models";
 var DEFAULT_MODEL = "gemini-3.5-flash-lite";
 var DEFAULT_HOURLY_LIMIT = 20;
 var MAX_USER_CHARS = 8e3;
-var MAX_SYSTEM_CHARS = 4e3;
-var MAX_OUTPUT_TOKENS = 900;
+var MAX_SYSTEM_CHARS = 2e4;
+var MAX_OUTPUT_TOKENS = 5e3;
 var TEMPERATURE = 0.2;
 var CERT_TTL_FALLBACK_SECONDS = 3600;
 var MESSAGES = {
@@ -977,9 +977,10 @@ async function rateLimit(env, uid) {
 __name(rateLimit, "rateLimit");
 async function askGemini(env, system, user) {
   const model = env.MODEL || DEFAULT_MODEL;
+  const maxOut = parseInt(env.MAX_OUTPUT_TOKENS || "", 10) || MAX_OUTPUT_TOKENS;
   const payload = {
     contents: [{ role: "user", parts: [{ text: user }] }],
-    generationConfig: { temperature: TEMPERATURE, maxOutputTokens: MAX_OUTPUT_TOKENS }
+    generationConfig: { temperature: TEMPERATURE, maxOutputTokens: maxOut }
   };
   if (system) payload.systemInstruction = { parts: [{ text: system }] };
   const res = await fetch(`${GEMINI_URL}/${encodeURIComponent(model)}:generateContent`, {
