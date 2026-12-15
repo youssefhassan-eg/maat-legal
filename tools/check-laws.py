@@ -45,7 +45,7 @@ REQUIRED = {
     "verification": str,
     "articles": list,
 }
-OPTIONAL = {"source_note": str}
+OPTIONAL = {"source_note": str, "language": str}
 ARTICLE_REQUIRED = {"article_number": str, "chapter": str, "text": str}
 
 # آثار الاستخراج اللي معناها إن النص اتنسخ من صفحة مطبوعة مش من نص قانوني.
@@ -237,7 +237,10 @@ def check_file(path, report, today, max_age_months):
             else:
                 report.error("%s مادة %s" % (name, number), "نص فاضي من غير سبب مكتوب / empty text with no written reason")
             continue
-        if not ARABIC_LETTER.search(stripped):
+        if not ARABIC_LETTER.search(stripped) and law.get("language") != "en":
+            # وثيقة أجنبية معلَّمة language=en نصها مش عربي بطبيعته، فغياب الحرف العربي مش عيب فيها.
+            # A foreign document marked language=en is not Arabic by nature, so a missing Arabic
+            # letter is not a defect in it.
             report.error("%s مادة %s" % (name, number), "مفيش حرف عربي في النص / no Arabic letter in the text")
         artifacts = []
         for pattern, message in PAGE_ARTIFACTS:
