@@ -312,9 +312,20 @@ class LessonTest {
     private val screens =
         ArrayList<org.robolectric.android.controller.ActivityController<out android.app.Activity>>()
 
-    /** شاشة بتتفتح وبتتسجّل، فماتفلتش من التنضيف. / A screen opened and registered, so cleanup cannot miss it. */
-    private fun <T : android.app.Activity> openScreen(cls: Class<T>, vararg intents: android.content.Intent?): T {
-        val controller = org.robolectric.Robolectric.buildActivity(cls, *intents)
+    /**
+     * شاشة بتتفتح وبتتسجّل، فماتفلتش من التنضيف. الـIntent اختياري لأن روبوتيكتر عنده نسختين:
+     * `buildActivity(cls)` و`buildActivity(cls, intent)` — مفيش نسخة vararg.
+     * A screen opened and registered, so cleanup cannot miss it. The intent is optional because
+     * Robolectric has two overloads, `buildActivity(cls)` and `buildActivity(cls, intent)` — none takes
+     * a vararg.
+     */
+    private fun <T : android.app.Activity> openScreen(
+        cls: Class<T>,
+        intent: android.content.Intent? = null
+    ): T {
+        val controller =
+            if (intent == null) org.robolectric.Robolectric.buildActivity(cls)
+            else org.robolectric.Robolectric.buildActivity(cls, intent)
         controller.setup()
         screens += controller
         return controller.get()
