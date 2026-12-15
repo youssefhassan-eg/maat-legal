@@ -32,7 +32,7 @@ android {
         // it, and the app tells whether there is an update from it. versionName is the name people see:
         // 1.0, then 1.1, then 1.2.
         versionCode = 44
-        versionName = "1.0"
+        versionName = "1.1"
 
         // إيميلات مالكي التطبيق (مفصولة بفواصل) بتيجي من متغيّر في المستودع، عشان حساباتهم تبان
         // «معلم» من غير مستند في الكونسول. القيمة الفاضية معناها مفيش مالكين مضافين.
