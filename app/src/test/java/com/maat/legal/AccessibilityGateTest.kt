@@ -1235,89 +1235,6 @@ class AccessibilityGateTest {
 
     // ---------------------------------------------------------------- تغطية الشاشات / screen coverage
 
-    /** ملف من الموديول: من جذر الموديول أو من جذر الريبو. / A module file, from the module root or the repo root. */
-    private fun gateFile(path: String): java.io.File =
-        listOf(java.io.File(path), java.io.File("app/$path")).firstOrNull { it.exists() }
-            ?: error("مفيش ملف: $path")
-
-    /**
-     * الكود من غير كومنتات. المطابقة على النص الخام كانت بتخلي كومنت فيه `BetaScreen(` يعدّي شاشة
-     * من غير أي تست، فالكومنتات بتتشال قبل أي بحث.
-     *
-     * The code without comments. Matching raw text let a comment holding `BetaScreen(` pass a screen
-     * with no test at all, so comments are stripped before any search.
-     */
-    private fun codeOf(text: String): String =
-        text.replace(Regex("""(?s)/\*.*?\*/"""), " ")
-            .replace(Regex("""(?m)//.*$"""), " ")
-
-    /**
-     * أسماء الكومبوزابلز اللي الملف بيعرّفها: كل `@Composable` واللي بعدها `fun`. مش معتمد على `^fun`
-     * فـ`internal fun` و`private fun` بيتلقطوا زي `fun`.
-     *
-     * The composables a file declares: every `@Composable` and the `fun` after it. It does not lean on
-     * `^fun`, so `internal fun` and `private fun` are caught like `fun`.
-     */
-    private fun composablesIn(code: String): List<String> {
-        val names = ArrayList<String>()
-        val marker = Regex("@Composable")
-        val funName = Regex("""fun\s+(\w+)\s*\(""")
-        var from = 0
-        while (true) {
-            val at = marker.find(code, from) ?: break
-            val fn = funName.find(code, at.range.last + 1) ?: break
-            names += fn.groupValues[1]
-            from = fn.range.last + 1
-        }
-        return names
-    }
-
-    /**
-     * هل الكود بينادي على الاسم ده؟ بحدود كلمة، عشان `CallScreen(` ماتتحسبش جوه `AddCallScreen(`.
-     * / Does the code call this name? On word boundaries, so `CallScreen(` is not counted inside
-     * `AddCallScreen(`.
-     */
-    private fun called(code: String, name: String): Boolean =
-        Regex("""(?<![A-Za-z0-9_])""" + Regex.escape(name) + """\s*\(""").containsMatchIn(code)
-
-    /**
-     * هل الكود بيذكر الاسم ده؟ للـ`MainActivity::class` اللي مش نداء بدالة.
-     * / Does the code mention this name? For `MainActivity::class`, which is not a call.
-     */
-    private fun mentions(code: String, name: String): Boolean =
-        Regex("""(?<![A-Za-z0-9_])""" + Regex.escape(name) + """(?![A-Za-z0-9_])""").containsMatchIn(code)
-
-    /** كل ملفات الكومبوز، بتكرار في المجلدات الفرعية. / Every Compose file, recursing into subfolders. */
-    private fun composeFiles(): List<java.io.File> =
-        gateFile("src/main/java/com/maat/legal/ui/compose").walkTopDown()
-            .filter { it.isFile && it.name.endsWith(".kt") }
-            .toList()
-
-    /** الأنشطة والفراجمنت اللي بتركّب كومبوز، في الموديول كله مش في مجلد واحد. */
-    /** The activities and fragments that host Compose, across the whole module, not one folder. */
-    private fun hostFiles(): List<java.io.File> =
-        gateFile("src/main/java/com/maat/legal").walkTopDown()
-            .filter {
-                it.isFile && it.name.endsWith(".kt") &&
-                    (it.nameWithoutExtension.endsWith("Activity") || it.nameWithoutExtension.endsWith("Fragment"))
-            }
-            .toList()
-
-    /**
-     * مكوّنات بيترسمها نشاط أو فراجمنت ومش شاشات، وسبب كل واحدة. أي كومبوزابل بيتترسم من مضيف ومش
-     * منتهي بـ`Screen` ومش في القايمة دي بيفشّل التست، عشان شاشة اسمها زي `BetaPane` ماتعدّيش.
-     *
-     * Components a host draws that are not screens, with a reason each. Any composable a host draws
-     * whose name does not end in `Screen` and is not listed here fails the test, so a screen named
-     * something like `BetaPane` cannot slip through.
-     */
-    private val nonScreenParts: Map<String, String> = mapOf(
-        "BrowseList" to "قائمة التصفح المشتركة بين أكتر من شاشة — مكوّن مش شاشة.",
-        "CaseCards" to "كروت القضايا المشتركة — مكوّن مش شاشة.",
-        "MaatScreenShell" to "القشرة اللي بتركّب الشاشة (خلفية وشريط) — مكوّن مش شاشة.",
-        "PageBackdrop" to "الخلفية المشتركة — مكوّن مش شاشة."
-    )
-
     /**
      * الشاشات اللي لسه بره البوابة، وسبب كل واحدة. القايمة بتتصفّر: التست بيفشل لو شاشة فيها بقت
      * مغطاة، وبيفشل لو فيها اسم مش موجود في الشجرة أصلًا.
@@ -1338,75 +1255,88 @@ class AccessibilityGateTest {
     )
 
     /**
-     * كل شاشة كومبوز لازم تكون مفتوحة في فحص إتاحة: هنا بالاسم في كود التست، أو في `TalkBackTest`
-     * عن طريق النشاط أو الفراجمنت اللي بيركّبها. الكومنتات بتتشال قبل أي مطابقة، والفحص بيتكرر في
-     * المجلدات الفرعية، وبيرفض الاسم اللي مش منتهي بـ`Screen` لو مضيف بيرسمه، والقايمتين بيتصفّروا.
+     * قايمة المكوّنات: كل كومبوزابل في الموديول ومش شاشة. دي مش قايمة استثناءات من الفحص، دي تصنيف:
+     * أي كومبوزابل جديد لازم يتقرر فيه، إما شاشة (فبتدخل البوابة) أو مكوّن (سطر هنا). الاسم اللي
+     * بيتشال وهو لسه موجود بيفشّل التست، واللي بيفضل ومابقاش موجود بيفشّله كمان.
      *
-     * Every Compose screen has to be opened in an accessibility check: here by name in the test's code,
-     * or in `TalkBackTest` through the activity or fragment that hosts it. Comments are stripped before
-     * any match, the scan recurses into subfolders, a name that does not end in `Screen` is refused when
-     * a host draws it, and both lists empty out.
+     * The components list: every composable in the module that is not a screen. This is not a list of
+     * exceptions from the check, it is a classification: every new composable has to be decided, either
+     * a screen (so the gate covers it) or a component (one line here). A name taken out while it still
+     * exists fails the test, and so does a name left in that is gone.
+     */
+    private val screenParts: Set<String> = setOf(
+        "Action", "ActionButton", "ActionRow", "ActionTile", "AdminTile",
+        "AskButton", "BoxedRow", "BrowseGrid", "BrowseList", "BrowseRow",
+        "CallButton", "CardButton", "CaseCards", "Choice", "ChoiceRow",
+        "CircleControl", "Divider", "ExamDashes", "Field", "FontSizeSlider",
+        "GeneralSection", "GoldButton", "Header", "HeaderRow", "Heading",
+        "HolidaysSection", "HomeGreeting", "InputsSection", "LawyerAction", "LawyerField",
+        "LawyerRow", "LawyerToggle", "LectureWave", "LessonAccount", "LessonActionButton",
+        "LessonActionTile", "LessonEssay", "LessonExam", "LessonFeedbackBlock", "LessonHeading",
+        "LessonParagraph", "LessonResult", "LessonSectionTitle", "LessonSummaryBlock", "LessonTile",
+        "Line", "LinkRow", "LookSection", "MaatCard", "MaatDivider",
+        "MaatScreenHeading", "MaatScreenShell", "MaatSectionTitle", "MaatTheme", "MaatTopBar",
+        "NavRow", "NotesSection", "OutlineButton", "Outlined", "OutlinedAction",
+        "OutlinedButton", "PageBackdrop", "PersonCard", "PickerButton", "PlainRow",
+        "PlayerHeader", "PrimaryButton", "ProceduresSection", "QbankSearchField", "Reading",
+        "ResultRow", "ResultSection", "SearchBox", "Section", "SectionTitle",
+        "SectionsMenu", "SettingsActionRow", "SettingsHeading", "SquareRow", "Status",
+        "StatusLine", "SummarySheet", "ThemeOptionCard", "ThreadRow", "Tile",
+        "TileRow", "UnitTitle", "WideButton", "WtdHeading", "WtdSection",
+        "openMenuFromAnyScreen", "reviewLine"
+    )
+
+    /** شجرة ملفات الموديول: مسار ← محتوى. / The module's file tree: path to content. */
+    private fun tree(): Map<String, String> {
+        val base = listOf(java.io.File("app/src"), java.io.File("src")).firstOrNull { it.exists() }
+            ?: error("مفيش app/src ولا src / neither app/src nor src is here")
+        val prefix = if (base.path.startsWith("app")) "" else "app/"
+        return base.walkTopDown()
+            .filter { it.isFile && it.name.endsWith(".kt") }
+            .associate { prefix + it.path to it.readText() }
+    }
+
+    /**
+     * كل شاشة كومبوز لازم تكون مفتوحة في فحص إتاحة، وكل كومبوزابل لازم يكون مصنّف. المنطق كله في
+     * `ScreenCoverage` عشان يتختبر على شجرة صغيرة في `ScreenCoverageTest` — تسعة طرق تحايل اتجرّبت
+     * على البوابة ليها حالة هناك لازم تتلقط.
+     *
+     * Every Compose screen has to be opened in an accessibility check, and every composable has to be
+     * classified. The whole logic lives in `ScreenCoverage` so it can be tested on a small tree in
+     * `ScreenCoverageTest` — the nine ways of slipping past the gate all have a case there that has to
+     * be caught.
      */
     @Test fun everyComposeScreenIsOpenedInAnAccessibilityTest() {
-        val here = codeOf(gateFile("src/test/java/com/maat/legal/AccessibilityGateTest.kt").readText())
-        val talkBack = codeOf(gateFile("src/test/java/com/maat/legal/TalkBackTest.kt").readText())
-        val hosts = hostFiles().map { it.nameWithoutExtension to codeOf(it.readText()) }
-
-        val screens = LinkedHashMap<String, String>()
-        val renderedParts = ArrayList<String>()
-        for (file in composeFiles()) {
-            val code = codeOf(file.readText())
-            for (name in composablesIn(code)) {
-                val hosted = hosts.any { (_, text) -> called(text, name) }
-                if (name.endsWith("Screen")) screens[name] = file.name
-                else if (hosted) renderedParts += name + " (" + file.name + ")"
-            }
-        }
-
-        val uncovered = ArrayList<String>()
-        val stale = ArrayList<String>()
-        for ((name, file) in screens) {
-            val openedHere = called(here, name)
-            val openedThere = hosts.any { (host, text) ->
-                called(text, name) && mentions(talkBack, host + "::class")
-            }
-            val covered = openedHere || openedThere
-            val listed = screensOutsideTheGate.containsKey(name)
-            if (!covered && !listed) uncovered += name + " (" + file + ")"
-            if (covered && listed) stale += name + " (" + file + ")"
-        }
-        val unknownInList = screensOutsideTheGate.keys.filter { it !in screens }
-        val wronglyNamed = renderedParts.filter { part -> nonScreenParts.keys.none { part.startsWith(it + " ") } }
-        val staleParts = nonScreenParts.keys.filter { name -> renderedParts.none { it.startsWith(name + " ") } }
+        val report = ScreenCoverage.report(tree(), screensOutsideTheGate, screenParts)
 
         assertTrue(
-            "شاشات كومبوز محدش فتحها في فحص إتاحة. افتحها في AccessibilityGateTest بـ" +
-                "rule.setContent { MaatTheme { XScreen(state, actions) } } واتأكد إن كل عنصر بيتضغط ليه" +
-                " اسم ودور، والعناوين عناوين، ومساحة اللمس ٤٨dp على الأقل (٥٦ في الدرس)." +
-                " / Compose screens no accessibility test opens: " + uncovered.joinToString(" | "),
-            uncovered.isEmpty()
+            "شاشات كومبوز محدش فتحها في فحص إتاحة. افتحها في AccessibilityGateTest جوه" +
+                " rule.setContent { MaatTheme { XScreen(state, actions) } } واتأكد إن كل عنصر بيتضغط" +
+                " ليه اسم ودور، والعناوين عناوين، ومساحة اللمس ٤٨dp على الأقل (٥٦ في الدرس)." +
+                " / Compose screens no accessibility test opens: " + report.uncovered.joinToString(" | "),
+            report.uncovered.isEmpty()
         )
         assertTrue(
-            "شاشات في screensOutsideTheGate بقت مغطاة، شيلها: " + stale.joinToString(" | ") +
+            "شاشات في screensOutsideTheGate بقت مغطاة، شيلها: " + report.stale.joinToString(" | ") +
                 " / listed screens are now covered, remove them from screensOutsideTheGate",
-            stale.isEmpty()
+            report.stale.isEmpty()
         )
         assertTrue(
-            "أسماء في screensOutsideTheGate مش موجودة في الشجرة، شيلها: " + unknownInList.joinToString(" | ") +
+            "أسماء في screensOutsideTheGate مش موجودة في الشجرة، شيلها: " +
+                report.unknownInList.joinToString(" | ") +
                 " / names in screensOutsideTheGate that are not in the tree, remove them",
-            unknownInList.isEmpty()
+            report.unknownInList.isEmpty()
         )
         assertTrue(
-            "كومبوزابل بيترسم من نشاط أو فراجمنت ومش منتهي بـScreen ومش في nonScreenParts: " +
-                wronglyNamed.joinToString(" | ") +
-                " / composables a host draws that are not named *Screen and are not in nonScreenParts" +
-                " — rename it to XScreen so the gate covers it, or add it to nonScreenParts with a reason",
-            wronglyNamed.isEmpty()
+            "كومبوزابل مش مصنّف: سميه XScreen لو شاشة عشان البوابة تغطيه، أو ضيفه في screenParts" +
+                " لو مكوّن: " + report.unclassified.joinToString(" | ") +
+                " / composables that are neither screens nor listed in screenParts",
+            report.unclassified.isEmpty()
         )
         assertTrue(
-            "أسماء في nonScreenParts مابقاش حد بيرسمها، شيلها: " + staleParts.joinToString(" | ") +
-                " / names in nonScreenParts that no host draws any more, remove them",
-            staleParts.isEmpty()
+            "أسماء في screenParts مابقاش ليها وجود، شيلها: " + report.staleParts.joinToString(" | ") +
+                " / names in screenParts that are no longer declared, remove them",
+            report.staleParts.isEmpty()
         )
     }
 
