@@ -78,7 +78,11 @@ object ArabicTextNormalizer {
     fun formatArticleNumber(raw: String?): String {
         val value = (raw ?: "").trim()
         if (value.isEmpty()) return "المادة"
-        if (value.startsWith("إصدار ")) return "مادة الإصدار " + value.removePrefix("إصدار ")
+        // «إصدار 1» و«إصدار-1» لافتتان لنفس الشيء: مواد الإصدار في قانون بإصدار.
+        // "إصدار 1" and "إصدار-1" are the same label: the issuing articles of a law with an issuance part.
+        if (value.startsWith("إصدار ") || value.startsWith("إصدار-")) {
+            return "مادة الإصدار " + value.removePrefix("إصدار ").removePrefix("إصدار-").trim()
+        }
         val first = value.firstOrNull()
         val startsWithNumber = first != null && (first in '0'..'9' || first in '\u0660'..'\u0669')
         return if (startsWithNumber) "المادة $value" else value

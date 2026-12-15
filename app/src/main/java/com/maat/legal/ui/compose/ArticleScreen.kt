@@ -21,12 +21,15 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.maat.legal.R
 import com.maat.legal.model.LawArticle
+import com.maat.legal.util.TextLocale
 import com.maat.legal.ui.ArticleActions
 
 /**
@@ -90,8 +93,20 @@ fun ArticleScreen(
                             .semantics { contentDescription = gazetteDesc }
                     )
                 } else {
+                    // الوثيقة الإنجليزية بتتقرا بصوت إنجليزي، والنص العربي بيفضل على لغة الجهاز.
+                    // An English document is read with an English voice; Arabic text keeps the device language.
+                    val locale = remember(part.text) { TextLocale.forText(part.text) }
+                    val body = remember(part.text, locale) {
+                        if (locale == null) AnnotatedString(part.text)
+                        else AnnotatedString(
+                            part.text,
+                            spanStyles = listOf(
+                                AnnotatedString.Range(SpanStyle(localeList = locale), 0, part.text.length)
+                            )
+                        )
+                    }
                     Text(
-                        text = part.text,
+                        text = body,
                         color = c.text,
                         fontSize = 18.sp,
                         lineHeight = 28.sp,

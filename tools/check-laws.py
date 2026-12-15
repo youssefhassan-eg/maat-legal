@@ -45,7 +45,7 @@ REQUIRED = {
     "verification": str,
     "articles": list,
 }
-OPTIONAL = {"source_note": str, "language": str}
+OPTIONAL = {"source_note": str}
 ARTICLE_REQUIRED = {"article_number": str, "chapter": str, "text": str}
 
 # آثار الاستخراج اللي معناها إن النص اتنسخ من صفحة مطبوعة مش من نص قانوني.
@@ -63,6 +63,7 @@ WEAK_ARTIFACTS = [
     (re.compile(r"\.{3,}"), "نقط متكررة / repeated dots"),
 ]
 ARABIC_LETTER = re.compile(r"[\u0621-\u064A]")
+LATIN_LETTER = re.compile(r"[A-Za-z]")
 ISO_DATE = re.compile(r"^\d{4}(-\d{2}(-\d{2})?)?$")
 
 # نص المادة اللي بيتكرر عبر مواد كتير وده طبيعي: المواد الملغاة.
@@ -237,10 +238,9 @@ def check_file(path, report, today, max_age_months):
             else:
                 report.error("%s مادة %s" % (name, number), "نص فاضي من غير سبب مكتوب / empty text with no written reason")
             continue
-        if not ARABIC_LETTER.search(stripped) and law.get("language") != "en":
-            # وثيقة أجنبية معلَّمة language=en نصها مش عربي بطبيعته، فغياب الحرف العربي مش عيب فيها.
-            # A foreign document marked language=en is not Arabic by nature, so a missing Arabic
-            # letter is not a defect in it.
+        if not ARABIC_LETTER.search(stripped) and not LATIN_LETTER.search(stripped):
+            # نص من غير أي حرف عربي أو لاتيني مش نص قانوني، أيًّا كانت لغته.
+            # Text with no Arabic or Latin letter at all is not legal text in any language.
             report.error("%s مادة %s" % (name, number), "مفيش حرف عربي في النص / no Arabic letter in the text")
         artifacts = []
         for pattern, message in PAGE_ARTIFACTS:

@@ -3,6 +3,8 @@ package com.maat.legal
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.maat.legal.util.ArabicTextNormalizer
+import com.maat.legal.util.TextLocale
+import org.junit.Assert.assertNull
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -62,6 +64,8 @@ class IntlSectionTest {
         assertEquals("المادة 53 مكرر", ArabicTextNormalizer.formatArticleNumber("53 مكرر"))
         assertEquals("المادة 53", ArabicTextNormalizer.formatArticleNumber("المادة 53"))
         assertEquals("مادة الإصدار 1", ArabicTextNormalizer.formatArticleNumber("إصدار 1"))
+        assertEquals("مادة الإصدار 1", ArabicTextNormalizer.formatArticleNumber("إصدار-1"))
+        assertEquals("مادة الإصدار 10", ArabicTextNormalizer.formatArticleNumber("إصدار-10"))
         assertEquals("الديباجة", ArabicTextNormalizer.formatArticleNumber("الديباجة"))
         assertEquals("البند أ", ArabicTextNormalizer.formatArticleNumber("البند أ"))
         assertEquals("المادة الأولى من الملحق الأول", ArabicTextNormalizer.formatArticleNumber("المادة الأولى من الملحق الأول"))
@@ -80,7 +84,7 @@ class IntlSectionTest {
     }
 
     @Test fun theOfficialEnglishCampDavidTextsAreInTheSection() {
-        val en = documents().filter { it.optString("language") == "en" }
+        val en = documents().filter { it.optString("source_url").contains("treaties.un.org") }
         assertEquals(2, en.size)
         en.forEach { d ->
             assertTrue(
@@ -92,5 +96,12 @@ class IntlSectionTest {
                 d.optString("law_title").contains("النص الرسمي بالإنجليزية")
             )
         }
+    }
+
+    @Test fun anEnglishTextIsMarkedForAnEnglishReader() {
+        val en = TextLocale.forText("The state of war between the Parties will be terminated.")
+        assertEquals("en", en!!.toLanguageTags())
+        assertNull("Arabic text keeps the device language", TextLocale.forText("تنتهي حالة الحرب بين الطرفين"))
+        assertNull(TextLocale.forText(""))
     }
 }

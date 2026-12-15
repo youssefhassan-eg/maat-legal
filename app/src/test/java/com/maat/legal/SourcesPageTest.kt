@@ -31,6 +31,9 @@ class SourcesPageTest {
                 .open("sources/content_sources.json").bufferedReader().use { it.readText() }
         ).length()
         assertEquals(expected, rows.size)
+        // العدد مش ممكن ينزل تحت الـ٤٠ اللي في الملف النهارده، حتى لو المقارنة بقت بالملف نفسه.
+        // The count can never fall below the 40 the file holds today, even with the file-based comparison.
+        assertTrue("rows are not fewer than the file today: " + rows.size, rows.size >= 40)
         rows.forEach { r ->
             assertTrue("every row has a name: " + r.title, r.title.isNotBlank())
             assertTrue("every row has an http link: " + r.title, r.sourceUrl.startsWith("http"))
