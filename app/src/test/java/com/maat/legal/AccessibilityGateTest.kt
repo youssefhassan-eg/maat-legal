@@ -1283,7 +1283,7 @@ class AccessibilityGateTest {
         "SectionsMenu", "SettingsActionRow", "SettingsHeading", "SquareRow", "Status",
         "StatusLine", "SummarySheet", "ThemeOptionCard", "ThreadRow", "Tile",
         "TileRow", "UnitTitle", "WideButton", "WtdHeading", "WtdSection",
-        "openMenuFromAnyScreen", "reviewLine"
+        "reviewLine"
     )
 
     /** شجرة ملفات الموديول: مسار ← محتوى. / The module's file tree: path to content. */

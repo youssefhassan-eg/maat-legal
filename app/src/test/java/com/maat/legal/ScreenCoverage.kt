@@ -14,6 +14,17 @@ package com.maat.legal
  * in `TalkBackTest`. And every composable in the module has to be one of two things: a screen, or a
  * component registered in the parts list. The name is what tells them apart, because nothing else in
  * the code can.
+ *
+ * الحد اللي لازم يبقى مكتوب: البوابة بتثبت إن الشاشة **بتتفتح في مكان**، مش إن المكان ده بيتنفذ أصلًا.
+ * جذر تركيب ميت في مضيف (`fun neverCalled() { setContent { BetaScreen("x") } }`) لسه بيعدّي، ومضيف
+ * مسجّل في `TalkBackTest` بس مش بيتنفذ في الـCI لسه بيعدّي. ده حد مقبول، ومكتوب هنا عشان محدش
+ * يفتكره إثبات أقوى من كده.
+ *
+ * The limit that has to be written down: the gate proves a screen **is opened somewhere**, not that the
+ * place it is opened in ever runs. A dead composition root in a host
+ * (`fun neverCalled() { setContent { BetaScreen("x") } }`) still passes, and so does a host registered
+ * in `TalkBackTest` that CI never executes. That is an accepted limit, written here so nobody takes the
+ * gate for a stronger proof than it is.
  */
 object ScreenCoverage {
 
@@ -154,7 +165,11 @@ object ScreenCoverage {
     /** Every composable the file declares, by the `@Composable` in front of it. */
     fun composablesIn(code: String): List<String> {
         val names = ArrayList<String>()
-        val marker = Regex("@Composable")
+        // الـ`@Composable` لازم يكون في أول سطر: كبرامتر (`content: @Composable () -> Unit`) مش بيعلّم
+        // الدالة اللي بعده.
+        // The `@Composable` has to start the line: as a parameter type (`content: @Composable () -> Unit`)
+        // it does not mark the function that follows.
+        val marker = Regex("(?m)^\\s*@Composable")
         val funName = Regex("""fun\s+(?:[\w.]+\.)?(\w+)\s*\(""")
         var from = 0
         while (true) {
