@@ -94,6 +94,39 @@ class ScreenCoverageTest {
         assertTrue(r.toString(), r.passed)
     }
 
+    @Test fun aComposableParameterDoesNotMarkTheNextFunction() {
+        val r = report(
+            tree(
+                gate("rule.setContent { MaatTheme { AlphaScreen() } }"),
+                "src/main/java/com/maat/legal/ui/compose/AlphaScreen.kt" to
+                    "@Composable\nfun AlphaScreen(content: @Composable () -> Unit) { }\n" +
+                    "private fun notAComposable() { }\n"
+            )
+        )
+        assertEquals(listOf("AlphaScreen"), r.screens)
+        assertEquals(emptyList<String>(), r.unclassified)
+        assertTrue(r.toString(), r.passed)
+    }
+
+    @Test fun aDeadCompositionRootInAHostIsAnAcceptedLimit() {
+        // الحد المكتوب في ScreenCoverage: البوابة بتشوف إن الشاشة بتتفتح في مكان، مش إن المكان
+        // ده بيتنفذ. الحالة دي متجمّدة هنا عشان تفضل معروفة، مش عشان تتحسب إثبات.
+        // The limit written in ScreenCoverage: the gate sees that a screen is opened somewhere, not
+        // that the place runs. This case is frozen here so the limit stays known, not as a proof.
+        val r = report(
+            tree(
+                gate(""),
+                host(
+                    "MainActivity",
+                    "class MainActivity {\n fun neverCalled() { setContent { BetaScreen() } }\n}\n"
+                ),
+                screen("BetaScreen"),
+                talkBack("launch(MainActivity::class.java)")
+            )
+        )
+        assertTrue(r.toString(), r.passed)
+    }
+
     // ---------------------------------------------------------------- طرق التحايل / the bypasses
 
     @Test fun aScreenNamedOnlyInACommentInTheGateIsNotCovered() {
