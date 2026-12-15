@@ -1,7 +1,7 @@
 package com.maat.legal.ui
 
 import android.content.res.ColorStateList
-import android.os.LocaleList
+import java.util.Locale
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.AbsoluteSizeSpan
@@ -104,7 +104,7 @@ class RowAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         // الصف الإنجليزي بيتقرا بصوت إنجليزي زي شاشة القراءة: الطالب الكفيف بيسمع الصف مش بيفتحه.
         // An English row is read with an English voice like the reading screen: a blind student hears
         // the row without opening it.
-        tv.textLocale = TextLocale.forText(row.text) ?: LocaleList.getDefault()
+        tv.textLocale = TextLocale.forText(row.text) ?: Locale.getDefault()
         val boxed = kind == RowKind.PRIMARY || kind == RowKind.ACTION
         tv.background = when {
             kind == RowKind.NAV -> ContextCompat.getDrawable(ctx, R.drawable.bg_nav_line)
@@ -160,7 +160,7 @@ class RowAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
     private fun bindSquare(h: SquareHolder, row: Row) {
         val tv = h.binding.rowText
         tv.text = row.text
-        tv.textLocale = TextLocale.forText(row.text) ?: LocaleList.getDefault()
+        tv.textLocale = TextLocale.forText(row.text) ?: Locale.getDefault()
         tv.contentDescription = row.description
         if (row.icon != 0) h.binding.squareIcon.setImageResource(row.icon)
         tv.setOnClickListener { row.onClick?.invoke() }

@@ -1,7 +1,7 @@
 package com.maat.legal
 
 import android.content.Context
-import android.os.LocaleList
+import java.util.Locale
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
@@ -35,11 +35,11 @@ class RowLocaleTest {
 
     @Test fun anEnglishRowIsReadWithAnEnglishVoice() {
         val tv = boundRow("The state of war between the Parties will be terminated upon the exchange of instruments of ratification.")
-        assertEquals("en", tv.textLocale.toLanguageTags())
+        assertEquals(Locale.ENGLISH, tv.textLocale)
     }
 
     @Test fun anArabicRowKeepsTheDeviceLanguage() {
         val tv = boundRow("تنتهي حالة الحرب بين الطرفين ويقام السلام بينهما عند تبادل وثائق التصديق")
-        assertEquals(LocaleList.getDefault().toLanguageTags(), tv.textLocale.toLanguageTags())
+        assertEquals(Locale.getDefault(), tv.textLocale)
     }
 }

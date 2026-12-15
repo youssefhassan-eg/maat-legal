@@ -99,8 +99,7 @@ class IntlSectionTest {
     }
 
     @Test fun anEnglishTextIsMarkedForAnEnglishReader() {
-        val en = TextLocale.forText("The state of war between the Parties will be terminated.")
-        assertEquals("en", en!!.toLanguageTags())
+        assertEquals(java.util.Locale.ENGLISH, TextLocale.forText("The state of war between the Parties will be terminated."))
         assertNull("Arabic text keeps the device language", TextLocale.forText("تنتهي حالة الحرب بين الطرفين"))
         assertNull(TextLocale.forText(""))
     }

@@ -101,7 +101,15 @@ fun ArticleScreen(
                         else AnnotatedString(
                             part.text,
                             spanStyles = listOf(
-                                AnnotatedString.Range(SpanStyle(localeList = locale), 0, part.text.length)
+                                AnnotatedString.Range(
+                                    SpanStyle(
+                                        localeList = androidx.compose.ui.text.intl.LocaleList(
+                                            androidx.compose.ui.text.intl.Locale(locale.toLanguageTag())
+                                        )
+                                    ),
+                                    0,
+                                    part.text.length
+                                )
                             )
                         )
                     }
