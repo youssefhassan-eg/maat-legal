@@ -40,6 +40,7 @@ class RowLocaleTest {
 
     @Test fun anArabicRowKeepsTheDeviceLanguage() {
         val tv = boundRow("تنتهي حالة الحرب بين الطرفين ويقام السلام بينهما عند تبادل وثائق التصديق")
-        assertEquals(Locale.getDefault(), tv.textLocale)
+        val contextLocale = ApplicationProvider.getApplicationContext<Context>().resources.configuration.locales[0]
+        assertEquals(contextLocale, tv.textLocale)
     }
 }
