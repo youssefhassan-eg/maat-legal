@@ -65,7 +65,22 @@ class MaatDatabase private constructor(context: Context) :
         createSchema(db)
     }
 
+    /**
+     * المخطط كله، مقسوم على مجموعات صغيرة: المحتوى، بيانات المستخدم، أرشيف المحامي، وأحكام النقض.
+     * الترتيب مهم: articles بيفتكر laws، فجدول القوانين بيتعمل الأول.
+     *
+     * The whole schema, split into small groups: content, user data, the lawyer's archive, and the
+     * Cassation rulings. The order matters: articles references laws, so the laws table comes first.
+     */
     private fun createSchema(db: SQLiteDatabase) {
+        createContentTables(db)
+        createUserTables(db)
+        createLawyerTables(db)
+        createCaseLawTables(db)
+    }
+
+    /** جداول المحتوى: القوانين وموادها وفهارس البحث. / The content tables: the laws, their articles and the indexes. */
+    private fun createContentTables(db: SQLiteDatabase) {
         db.execSQL(
             "CREATE TABLE IF NOT EXISTS laws (" +
                 "law_id TEXT PRIMARY KEY, " +
@@ -109,6 +124,10 @@ class MaatDatabase private constructor(context: Context) :
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_articles_law_id ON articles(law_id)")
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_articles_number ON articles(article_number_search)")
 
+    }
+
+    /** بيانات المستخدم: المفضلة وقوالب المذكرات والمذكرات المحفوظة. / User data: favourites, memo templates and saved memos. */
+    private fun createUserTables(db: SQLiteDatabase) {
         db.execSQL(
             "CREATE TABLE IF NOT EXISTS favorites (" +
                 "law_id TEXT NOT NULL, " +
@@ -149,6 +168,61 @@ class MaatDatabase private constructor(context: Context) :
                 "updated_at INTEGER NOT NULL)"
         )
 
+    }
+
+    /**
+     * أرشيف المحامي: الموكلين وقضاياهم وقائمة العطلات. كله محلي على الجهاز، ومابيتزامنش مع أي حساب.
+     *
+     * The lawyer's archive: clients, their cases and the holiday list. All of it is local to the
+     * device and never synced to an account.
+     */
+    private fun createLawyerTables(db: SQLiteDatabase) {
+        // أرشيف المحامي: بيانات موكلين حقيقية، فمكانها على الجهاز بس ومابتتزامنش مع أي حساب.
+        // الكود ليبل بحث مش مفتاح وصول، والفهرس الفريد هو شبكة الأمان ضد التكرار.
+        // The lawyer's archive: real client data, so it lives on the device only and is never synced
+        // to an account. The code is a search label, not an access key, and the unique index is the
+        // safety net against a duplicate.
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS lawyer_clients (" +
+                "id TEXT PRIMARY KEY, " +
+                "name TEXT NOT NULL, " +
+                "name_search TEXT NOT NULL DEFAULT '', " +
+                "code TEXT NOT NULL, " +
+                "code_search TEXT NOT NULL DEFAULT '', " +
+                "phone TEXT NOT NULL DEFAULT '', " +
+                "note TEXT NOT NULL DEFAULT '', " +
+                "created_at INTEGER NOT NULL, " +
+                "updated_at INTEGER NOT NULL)"
+        )
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS idx_lawyer_clients_code ON lawyer_clients(code_search)")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS lawyer_cases (" +
+                "id TEXT PRIMARY KEY, " +
+                "client_id TEXT NOT NULL, " +
+                "title TEXT NOT NULL, " +
+                "court TEXT NOT NULL DEFAULT '', " +
+                "case_number TEXT NOT NULL DEFAULT '', " +
+                "description TEXT NOT NULL DEFAULT '', " +
+                "note TEXT NOT NULL DEFAULT '', " +
+                "created_at INTEGER NOT NULL, " +
+                "updated_at INTEGER NOT NULL, " +
+                "FOREIGN KEY(client_id) REFERENCES lawyer_clients(id) ON DELETE CASCADE)"
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_lawyer_cases_client ON lawyer_cases(client_id)")
+
+        // قائمة العطلات الرسمية: مش في القانون، وبتصدر بقرارات تتحدث كل سنة، فبتتستورد ومابتتثبتش.
+        // The official holiday list: not in the law, issued by decisions that change every year, so
+        // it is imported and never hard-coded.
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS lawyer_holidays (" +
+                "day TEXT PRIMARY KEY, " +
+                "name TEXT NOT NULL DEFAULT '')"
+        )
+
+    }
+
+    /** السوابق وأحكام النقض: جداول المحتوى القضائي وفهارسها. / Case law and Cassation rulings: their tables and indexes. */
+    private fun createCaseLawTables(db: SQLiteDatabase) {
         db.execSQL(
             "CREATE TABLE IF NOT EXISTS legal_cases (" +
                 "case_id TEXT PRIMARY KEY, " +
@@ -188,8 +262,8 @@ class MaatDatabase private constructor(context: Context) :
     companion object {
         const val DB_NAME = "maat_legal.db"
 
-        /** 2: saved_memos.sender_capacity added. 7: cassation_rulings added. */
-        const val DB_VERSION = 8
+        /** 2: saved_memos.sender_capacity added. 7: cassation_rulings added. 9: the lawyer's archive. 10: holidays. */
+        const val DB_VERSION = 10
 
         @Volatile
         private var instance: MaatDatabase? = null

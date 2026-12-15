@@ -13,6 +13,7 @@ object Db {
     @Volatile private var userStore: UserStore? = null
     @Volatile private var updateStore: ContentUpdateStore? = null
     @Volatile private var rulingsStore: CassationRulingsStore? = null
+    @Volatile private var lawyerStore: LawyerStore? = null
 
     fun content(context: Context): ContentStore =
         contentStore ?: synchronized(this) {
@@ -39,6 +40,17 @@ object Db {
             rulingsStore ?: CassationRulingsStore(context.applicationContext).also { rulingsStore = it }
         }
 
+    /**
+     * أرشيف المحامي: موكلين وقضايا ونوتات، على الجهاز بس. مستقل عن مخازن المحتوى عشان يفضل
+     * محلي ومابيتزامنش.
+     * The lawyer's archive: clients, cases and notes, on the device only. It sits apart from the
+     * content stores so it stays local and is never synced.
+     */
+    fun lawyer(context: Context): LawyerStore =
+        lawyerStore ?: synchronized(this) {
+            lawyerStore ?: LawyerStore(context.applicationContext).also { lawyerStore = it }
+        }
+
     /** للاختبارات: ترجّع الحالة لأولها. / For tests: back to the starting state. */
     fun reset() {
         synchronized(this) {
@@ -47,6 +59,7 @@ object Db {
             userStore = null
             updateStore = null
             rulingsStore = null
+            lawyerStore = null
         }
     }
 }

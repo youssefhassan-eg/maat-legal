@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.maat.legal.ui.LessonStage
+import com.maat.legal.util.toArabicDigits
 import com.maat.legal.ui.compose.AboutScreen
 import com.maat.legal.ui.compose.LessonAccountUi
 import com.maat.legal.ui.compose.LessonActions
@@ -811,6 +812,231 @@ class AccessibilityGateTest {
         assertTrue("زرار التمارين مش بيقول بيفتح إيه: " + tile.words(), tile.words().isNotBlank())
         rule.onNodeWithTag("open_exercises").performScrollTo().performClick()
         org.junit.Assert.assertEquals(listOf("exercises"), lessonAsked)
+    }
+
+    // ---------------------------------------------------------------- المحامي / the lawyer
+
+    /** شاشة الموكلين بحالتها: موكلين بس، عشان الصفوف تتقرا زي ما الشاشة بتقراها. */
+    /** The clients screen with its state: two clients, so the rows are read as the screen reads them. */
+    private fun lawyerState() = com.maat.legal.ui.LawyerViewModel.UiState(
+        clients = listOf(
+            com.maat.legal.lawyer.ClientRow("c1", "أحمد محمود", "482913ام", "", 2, 0L),
+            com.maat.legal.lawyer.ClientRow("c2", "منى حسن", "174522مح", "", 0, 0L)
+        ),
+        loading = false
+    )
+
+    private fun openLawyer() {
+        rule.setContent {
+            MaatTheme {
+                com.maat.legal.ui.compose.LawyerScreen(
+                    state = lawyerState(),
+                    onQueryChange = {},
+                    onAddClient = { _, _, _ -> },
+                    onOpenClient = {}
+                )
+            }
+        }
+    }
+
+    private fun openClientFile() {
+        rule.setContent {
+            MaatTheme {
+                com.maat.legal.ui.compose.ClientFileScreen(
+                    state = com.maat.legal.ui.ClientFileViewModel.UiState(
+                        client = com.maat.legal.lawyer.ClientFile("c1", "أحمد محمود", "482913ام", "", "نوتة", 0L),
+                        cases = listOf(com.maat.legal.lawyer.CaseRow("k1", "c1", "نزاع ملكية", "محكمة الجيزة", "١٢٣", 0L)),
+                        note = "نوتة",
+                        loading = false
+                    ),
+                    onNoteChange = {},
+                    onAddCase = { _, _, _ -> },
+                    onOpenCase = {}
+                )
+            }
+        }
+    }
+
+    private fun openCase() {
+        rule.setContent {
+            MaatTheme {
+                com.maat.legal.ui.compose.CaseScreen(
+                    state = com.maat.legal.ui.CaseViewModel.UiState(
+                        caseId = "k1",
+                        title = "نزاع ملكية",
+                        court = "محكمة الجيزة",
+                        number = "١٢٣",
+                        description = "شرح القضية",
+                        note = "ملاحظة",
+                        loading = false
+                    ),
+                    onTitleChange = {},
+                    onCourtChange = {},
+                    onNumberChange = {},
+                    onDescriptionChange = {},
+                    onNoteChange = {}
+                )
+            }
+        }
+    }
+
+    // كل تست بيدخل الشاشة مرة واحدة بس: setContent مابيتنداش مرتين في التست الواحد، فالشاشات
+    // التلاتة ليهم تلات تستات.
+    // Every test enters its screen once only: setContent cannot be called twice in one test, so the
+    // three screens have three tests.
+
+    @Test fun everyPressableOnTheClientsScreenSaysWhatItDoes() {
+        openLawyer()
+        val silent = silentPressables()
+        assertTrue(
+            "عناصر بتتضغط ومابتنطقش / pressable nodes with no words: " +
+                silent.joinToString(" | ") { it.boundsInRoot.toString() },
+            silent.isEmpty()
+        )
+    }
+
+    @Test fun everyPressableOnTheClientFileSaysWhatItDoes() {
+        openClientFile()
+        val silent = silentPressables()
+        assertTrue(
+            "عناصر بتتضغط ومابتنطقش / pressable nodes with no words: " +
+                silent.joinToString(" | ") { it.boundsInRoot.toString() },
+            silent.isEmpty()
+        )
+    }
+
+    @Test fun everyPressableOnTheCaseScreenSaysWhatItDoes() {
+        openCase()
+        val silent = silentPressables()
+        assertTrue(
+            "عناصر بتتضغط ومابتنطقش / pressable nodes with no words: " +
+                silent.joinToString(" | ") { it.boundsInRoot.toString() },
+            silent.isEmpty()
+        )
+    }
+
+    @Test fun theLawyerScreensCarryTheirSectionTitlesAsHeadings() {
+        openClientFile()
+        val headings = everyNode().filter { it.config.contains(SemanticsProperties.Heading) }
+        // اسم الموكل فوق، وعنوانين أقسام: نوتة الموكل وقضاياه وقضية جديدة.
+        // The client's name on top and the section titles: the note, the cases, a new case.
+        assertTrue("عدد العناوين في ملف الموكل / heading count: ${headings.size}", headings.size >= 3)
+        assertTrue("عنوان من غير كلمة / a heading with no words", headings.all { it.words().isNotBlank() })
+    }
+
+    @Test fun theClientRowSaysTheNameTheCodeAndThatItOpens() {
+        openLawyer()
+        val row = everyNode().first { it.config.getOrNull(SemanticsProperties.TestTag) == "lawyer_client_c1" }
+        // الجملة بتتبني من الموارد بنفس اللي الشاشة بتعمله، فاللغة اللي الشاشة شغالة بيها هي اللي
+        // التست بيقارن بيها، مش نص عربي مكتوب في التست.
+        // The sentence is built from the resources the same way the screen builds it, so the test
+        // compares in the language the screen runs in, not against Arabic text written in the test.
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val cases = ctx.getString(R.string.lawyer_case_count, 2.toArabicDigits())
+        val expected = ctx.getString(R.string.lawyer_client_row, "أحمد محمود", "482913ام", cases)
+        assertEquals("الصف مش بيقول الاسم والكود وإنه بيفتح / the row does not say the name, the code and that it opens: " + row.words(), expected, row.words())
+    }
+
+    // ---------------------------------------------------------------- الحاسبة / the calculator
+
+    /** شاشة الحاسبة بحالتها: إجراء مختار، ونتيجة فيها تنبيه، وقائمة عطلات. */
+    /** The calculator with its state: a chosen procedure, a result with a warning, and a holiday list. */
+    private fun openDeadline() {
+        val procedure = com.maat.legal.lawyer.deadlines.Procedure(
+            id = "civil_appeal",
+            title = "الاستئناف في المواد المدنية والتجارية",
+            days = 40,
+            startsAtService = false,
+            articleRef = "م ٢٢٧/١",
+            article = "ميعاد الاستئناف أربعون يوماً",
+            effective = "نافذ من ٩ نوفمبر ١٩٦٨",
+            source = "نسخة مركز معلومات النقض",
+            review = false,
+            reviewNote = "",
+            disagreement = ""
+        )
+        val state = com.maat.legal.ui.DeadlineViewModel.UiState(
+            procedures = listOf(procedure),
+            selectedId = procedure.id,
+            startText = "2026-03-01",
+            holidaysCount = 21,
+            result = com.maat.legal.lawyer.deadlines.DeadlineResult(
+                lastDay = com.maat.legal.lawyer.deadlines.CivilDates.epochDay(2026, 4, 10),
+                periodEnd = com.maat.legal.lawyer.deadlines.CivilDates.epochDay(2026, 4, 10),
+                distanceDays = 0,
+                review = listOf(com.maat.legal.lawyer.deadlines.ReviewReason.WEEKEND_CHECK)
+            ),
+            resultFor = procedure,
+            rules = listOf("الميعاد أيام تقويمية"),
+            unverified = listOf("المعارضة على الحكم الغيابي"),
+            loading = false
+        )
+        rule.setContent {
+            MaatTheme {
+                com.maat.legal.ui.compose.DeadlineScreen(
+                    state = state,
+                    actions = object : com.maat.legal.ui.compose.DeadlineActions {
+                        override fun onSelect(id: String) {}
+                        override fun onStartChange(text: String) {}
+                        override fun onDistanceChange(text: String) {}
+                        override fun onToggleAbroad() {}
+                        override fun onToggleBorder() {}
+                        override fun onImportBundledHolidays() {}
+                        override fun onImportHolidays() {}
+                        override fun onClearHolidays() {}
+                    }
+                )
+            }
+        }
+    }
+
+    @Test fun everyPressableOnTheDeadlineScreenSaysWhatItDoes() {
+        openDeadline()
+        val silent = silentPressables()
+        assertTrue(
+            "عناصر بتتضغط ومابتنطقش / pressable nodes with no words: " +
+                silent.joinToString(" | ") { it.boundsInRoot.toString() },
+            silent.isEmpty()
+        )
+    }
+
+    @Test fun theDeadlineScreenCarriesItsSectionTitlesAsHeadings() {
+        openDeadline()
+        val headings = everyNode().filter { it.config.contains(SemanticsProperties.Heading) }
+        // الإجراء، والتاريخ، والنتيجة، ويحتاج مراجعة، والنص القانوني، والعطلات، وقواعد الحساب.
+        // The procedure, the date, the result, the review, the article, the holidays, the rules.
+        assertTrue("عدد العناوين / heading count: ${headings.size}", headings.size >= 6)
+        assertTrue("عنوان من غير كلمة / a heading with no words", headings.all { it.words().isNotBlank() })
+    }
+
+    @Test fun theDeadlineTogglesSayTheirStateAsCheckboxes() {
+        openDeadline()
+        for (tag in listOf("deadline_abroad", "deadline_border")) {
+            val node = everyNode().first { it.config.getOrNull(SemanticsProperties.TestTag) == tag }
+            org.junit.Assert.assertEquals(
+                tag + " مش زر اختيار / " + tag + " is not a checkbox",
+                Role.Checkbox,
+                node.config.getOrNull(SemanticsProperties.Role)
+            )
+            org.junit.Assert.assertEquals(
+                tag + " مش بيقول حالته / " + tag + " does not say its state",
+                androidx.compose.ui.state.ToggleableState.Off,
+                node.config.getOrNull(SemanticsProperties.ToggleableState)
+            )
+            assertTrue(tag + " من غير اسم / " + tag + " has no name: " + node.words(), node.words().isNotBlank())
+        }
+    }
+
+    @Test fun theLawyerButtonsSayTheyAreButtons() {
+        openLawyer()
+        for (tag in listOf("lawyer_add", "lawyer_client_c1")) {
+            val node = everyNode().first { it.config.getOrNull(SemanticsProperties.TestTag) == tag }
+            org.junit.Assert.assertEquals(
+                tag + " مش بيقول إنه زر / " + tag + " does not say it is a button",
+                Role.Button,
+                node.config.getOrNull(SemanticsProperties.Role)
+            )
+        }
     }
 
     // ---------------------------------------------------------------- المسجل / the recorder
