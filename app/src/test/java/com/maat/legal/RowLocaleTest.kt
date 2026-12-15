@@ -4,6 +4,7 @@ import android.content.Context
 import java.util.Locale
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.appcompat.view.ContextThemeWrapper
 import androidx.test.core.app.ApplicationProvider
 import com.maat.legal.ui.Row
 import com.maat.legal.ui.RowAdapter
@@ -24,7 +25,10 @@ import org.robolectric.annotation.Config
 class RowLocaleTest {
 
     private fun boundRow(text: String): TextView {
-        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        // الصف بيتعمل inflate بثيم ماعت، لأن صفاته (Maat.Body و?attr/maatText) مش في ثيم روبوتيكتر الافتراضي.
+        // The row is inflated with the Maat theme: its style attributes are not in Robolectric's default theme.
+        val base = ApplicationProvider.getApplicationContext<Context>()
+        val ctx = ContextThemeWrapper(base, R.style.Theme_Maat)
         val parent = FrameLayout(ctx)
         val adapter = RowAdapter()
         adapter.submit(listOf(Row(text = text, kind = RowKind.SECONDARY)))
