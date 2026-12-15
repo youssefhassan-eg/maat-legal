@@ -1,0 +1,14 @@
+{
+  "note_ar": "استثناءات مكتوبة ومرئية لأخطاء موجودة في المحتوى النهارده ومحتاجة تصحيح من مصدرها. كل استثناء بيطابق ملف ومادة وجزء من نص الرسالة، وبيتطبع في اللوج مع سببه، ولو بقى مش لاقي الخطأ بتاعه بيطلع تحذير عشان يتشال. أي خطأ جديد مش مذكور هنا بيفشّل الرن.",
+  "note_en": "Written, visible exceptions for errors that exist in today's content and need a fix from their source. Each entry matches one file, one article and a fragment of the message, it is printed in the log with its reason, and it warns when it stops matching so it gets removed. Any new error that is not listed here fails the run.",
+  "known": [
+    {
+      "file": "eg_crimproc_150_1950.json",
+      "article": "420",
+      "message": "إشارة لرقم صفحة مطبوعة",
+      "reason": "نص المادة 420 في الملف مش نص المادة: هو سطر هامش من الكتاب المطبوع («لسنة 1962 ومنشور بالصفحة 124 من هذا الكتاب»). التصحيح محتاج نص المادة من مصدر رسمي لقانون الإجراءات الجنائية 150/1950، فالمادة مسجّلة هنا لحد ما تتصلح من مصدرها. لو النص اتغيّر لأي أثر تاني، الاستثناء ده ما بيغطيهوش والرن بيفشّل.",
+      "reason_en": "Article 420's text in this file is not the article: it is a footnote line from the printed book. The fix needs the article text from an official source for Criminal Procedure Law 150/1950, so it is recorded here until it is fixed from that source. If the text changes to any other artifact this entry does not cover it and the run fails.",
+      "needs": "تصحيح من المصدر الرسمي / fix from the official source"
+    }
+  ]
+}

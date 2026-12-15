@@ -26,6 +26,7 @@ The rules tests run against the Firebase emulator and are the only place the sec
 ## What CI checks on every pull request
 
 - `tools/check-readme-version.py`: the README names the version the app actually is.
+- `tools/check-laws.py`: every law file in `assets/laws` has the right structure and counts, no repeated article numbers, and no extraction artifact left behind by a printed page. The step runs the tool's own self-test first (a new error has to fail the run), then the real check. The written exceptions in `tools/check-laws-baseline.json` each name one file, one article and one reason, and are printed in the log; an error that is not listed there fails the run.
 - Lint, then Detekt. Detekt thresholds are exact: a method at the cyclomatic limit or one line over the length limit fails.
 - The unit suite. Test counts in the README are the counts CI reports, not an estimate.
 - A debug APK, an unsigned release bundle, and the baseline-profile check.
