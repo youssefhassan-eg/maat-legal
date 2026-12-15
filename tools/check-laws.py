@@ -13,9 +13,19 @@ on its own.
     python3 tools/check-laws.py --json               # نفس التقرير للآلة
     python3 tools/check-laws.py --strict             # التحذيرات كمان بتفشّل
     python3 tools/check-laws.py --max-age-months 6   # عمر أقدم تاريخ تحقق مقبول
+    python3 tools/check-laws.py --baseline tools/check-laws-baseline.json
+                                                     # استثناءات مكتوبة ومرئية، كل واحد بسبب
+    python3 tools/check-laws.py --self-test          # يتأكد إن الحارس بيفشل أي خطأ جديد
 
 كود الخروج: 0 سليم أو تحذيرات بس، 1 فيه أخطاء (أو تحذيرات مع --strict)، 2 خطأ في الاستخدام.
 Exit code: 0 clean or warnings only, 1 errors (or warnings under --strict), 2 usage error.
+
+الاستثناءات (--baseline) مش قايمة سماح صامتة: كل استثناء بيطابق ملف ومادة وجزء من نص الرسالة،
+وبيطبع في اللوج مع سببه، ولو بقى مش لاقي الخطأ بتاعه بيطلع تحذير عشان يتشال. أي خطأ جديد
+مش مذكور بيرجّع 1 ويفشّل الرن.
+A baseline is not a silent allowlist: every entry matches one file, one article and a fragment of the
+message, it is printed with its reason, and it warns when it stops matching so it gets removed. Any
+new error that is not listed returns 1 and fails the run.
 """
 import argparse
 import datetime
@@ -110,6 +120,55 @@ class Report:
 
     def count(self, level):
         return sum(1 for i in self.issues if i["level"] == level)
+
+    def apply_baseline(self, entries):
+        """الأخطاء المذكورة في الاستثناءات بتتحول «معروفة» ومابتوقفش الرن، وكل واحدة بتتطبع بسببها.
+
+        Known exceptions stop failing the run, and each one is printed with its written reason. A
+        single entry covers a single issue: once it matches, it cannot match a second one.
+        """
+        used = [False] * len(entries)
+        for issue in self.issues:
+            if issue["level"] != "error":
+                continue
+            for index, entry in enumerate(entries):
+                if used[index] or not baseline_matches(issue, entry):
+                    continue
+                used[index] = True
+                issue["level"] = "known"
+                issue["reason"] = entry.get("reason", "")
+                break
+        for index, entry in enumerate(entries):
+            if not used[index]:
+                self.warn("baseline",
+                          "استثناء مكتوب ومش لاقي الخطأ بتاعه، فاشيله من الملف / baseline entry matches nothing: "
+                          "%s مادة %s — «%s»" % (entry.get("file", "?"), entry.get("article", "?"),
+                                                  entry.get("message", "")))
+        return sum(used)
+
+
+def baseline_matches(issue, entry):
+    """الاستثناء بيطابق ملف ومادة وجزء من نص الرسالة، فمش بيغطي خطأ تاني في نفس المادة.
+
+    An entry matches a file, an article and a fragment of the message, so it cannot quietly cover a
+different error on the same article.
+    """
+    where = issue.get("where", "")
+    file_name = entry.get("file") or ""
+    if not file_name or not where.startswith(file_name):
+        return False
+    article = entry.get("article")
+    if article:
+        # «مادة 42» ما تطابقش «مادة 420»: الرقم بيتقفل على حدوده.
+        # "article 42" must not match "article 420": the number is matched on its own boundary.
+        if not re.search(r"مادة %s(?!\d)" % re.escape(str(article)), where):
+            return False
+    elif "مادة" in where:
+        # استثناء على مستوى الملف ما يغطّيش خطأ جوه مادة معينة.
+        # A file-level entry does not cover an error inside one article.
+        return False
+    fragment = entry.get("message") or ""
+    return bool(fragment) and fragment in issue.get("message", "")
 
 
 def check_file(path, report, today, max_age_months):
@@ -267,6 +326,125 @@ def check_file(path, report, today, max_age_months):
                 seen_text[key] = number
 
 
+def load_baseline(path):
+    """بيقرا ملف الاستثناءات المكتوبة. الملف مفيهوش قايمة known = خطأ في الاستخدام، مش سماح.
+
+    Reads the written exceptions file. A file without a `known` list is a usage error, not a pass.
+    """
+    with open(path, encoding="utf-8") as handle:
+        data = json.load(handle)
+    known = data.get("known")
+    if not isinstance(known, list):
+        raise ValueError("baseline: مفيش قايمة known / no known list")
+    return known
+
+
+def run_check(directory, baseline_entries, strict, max_age_months, today, as_json=False):
+    """بيفحص مجلد ويرجّع (كود الخروج، التقرير، عدد الملفات). / Checks a directory, returns (code, report, files)."""
+    files = sorted(os.path.join(directory, n) for n in os.listdir(directory) if n.endswith(".json"))
+    if not files:
+        print("::error::مفيش ملفات json في %s / no json files" % directory)
+        return 2, None, 0
+
+    report = Report()
+    for path in files:
+        try:
+            check_file(path, report, today, max_age_months)
+        except Exception as e:  # ملف بيفشل الفحص نفسه، مش بيفشّل الأداة
+            report.error(os.path.basename(path), "الفحص نفسه وقع: %s / the check itself failed: %s"
+                         % (type(e).__name__, e))
+
+    known = report.apply_baseline(baseline_entries) if baseline_entries else 0
+    errors = report.count("error")
+    warnings = report.count("warning")
+
+    if as_json:
+        print(json.dumps({
+            "files": len(files),
+            "errors": errors,
+            "warnings": warnings,
+            "known_exceptions": known,
+            "documented_empty": len(report.documented),
+            "issues": report.issues,
+        }, ensure_ascii=False, indent=2))
+    else:
+        for issue in report.issues:
+            if issue["level"] == "known":
+                # الاستثناء بيتطبع في اللوج بسبب مكتوب، مش بيتشال من التقرير.
+                # A known exception is printed with its written reason; it is never dropped from the report.
+                print("::notice::%s: %s — استثناء معروف: %s"
+                      % (issue["where"], issue["message"], issue.get("reason", "")))
+            else:
+                print("%s%s: %s" % ("::error::" if issue["level"] == "error" else "::warning::",
+                                    issue["where"], issue["message"]))
+        print()
+        print("اتفحص %d ملف. أخطاء: %d. تحذيرات: %d. استثناءات معروفة: %d. مواد بنص فاضي ومعاها سبب: %d."
+              % (len(files), errors, warnings, known, len(report.documented)))
+        print("Checked %d files. Errors: %d. Warnings: %d. Known exceptions: %d. "
+              "Empty articles with a written reason: %d."
+              % (len(files), errors, warnings, known, len(report.documented)))
+
+    if errors or (strict and warnings):
+        return 1, report, len(files)
+    return 0, report, len(files)
+
+
+def self_test():
+    """بيتأكد إن الحارس بيفشّل أي خطأ جديد، وإن الاستثناء بيغطي المذكور بس.
+
+    Proves the gate fails on any new error: a clean file passes, a new page artifact fails, a written
+    exception covers only the error it names, and an unrelated exception does not hide anything.
+    """
+    import tempfile
+
+    def fixture(article_text):
+        return {
+            "law_id": "fixture", "law_title": "قانون اختبار", "instrument": "قانون",
+            "section": "قانون عام", "section_order": 1, "hierarchy_level": 1,
+            "hierarchy_label": "قانون", "last_updated": "2026", "total_articles": 1,
+            "source_url": "https://example.invalid/law", "source_official": 1,
+            "source_note": "ملف اختبار", "last_verified_at": "2026-12-15",
+            "status_line": "ساري", "status_warn": False, "notices": [],
+            "verification": "نص اختبار",
+            "articles": [{"article_number": "1", "chapter": "", "text": article_text}],
+        }
+
+    clean = fixture("تنص المادة على أن المحكمة تفصل في الدعوى بعد سماع الطرفين.")
+    dirty = fixture("لسنة 1962 ومنشور بالصفحة 124 من هذا الكتاب.")
+    matching = {"file": "fixture.json", "article": "1", "message": "إشارة لرقم صفحة مطبوعة",
+                "reason": "استثناء الاختبار"}
+    unrelated = {"file": "fixture.json", "article": "1", "message": "مفيش حرف عربي",
+                 "reason": "استثناء الاختبار"}
+    other_article = {"file": "fixture.json", "article": "42", "message": "إشارة لرقم صفحة مطبوعة",
+                     "reason": "استثناء الاختبار"}
+
+    failures = []
+
+    def run_case(name, body, baseline, expected):
+        with tempfile.TemporaryDirectory() as root:
+            laws = os.path.join(root, "laws")
+            os.makedirs(laws)
+            with open(os.path.join(laws, "fixture.json"), "w", encoding="utf-8") as handle:
+                json.dump(body, handle, ensure_ascii=False)
+            code, _, _ = run_check(laws, baseline or [], False, 12, datetime.date(2026, 12, 15))
+            if code != expected:
+                failures.append("%s: exit %d، متوقع %d / exit %d, expected %d"
+                                % (name, code, expected, code, expected))
+
+    run_case("ملف سليم / clean file", clean, None, 0)
+    run_case("أثر صفحة جديد / new page artifact", dirty, None, 1)
+    run_case("استثناء مطابق / matching exception", dirty, [matching], 0)
+    run_case("استثناء على رسالة تانية / exception for another message", dirty, [unrelated], 1)
+    run_case("استثناء على مادة تانية / exception for another article", dirty, [other_article], 1)
+
+    if failures:
+        for line in failures:
+            print("::error::self-test: " + line)
+        return 1
+    print("self-test: ٥ حالات وكلها صح / 5 cases, all correct")
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(add_help=True)
     parser.add_argument("--dir", default="app/src/main/assets/laws")
@@ -274,7 +452,14 @@ def main():
     parser.add_argument("--strict", action="store_true")
     parser.add_argument("--max-age-months", type=int, default=12)
     parser.add_argument("--today", default="", help="تاريخ الفحص YYYY-MM-DD (للاختبار)")
+    parser.add_argument("--baseline", default="",
+                        help="ملف الاستثناءات المكتوبة / the written exceptions file")
+    parser.add_argument("--self-test", action="store_true",
+                        help="يتأكد إن أي خطأ جديد بيفشّل / prove a new error fails the run")
     args = parser.parse_args()
+
+    if args.self_test:
+        return self_test()
 
     if not os.path.isdir(args.dir):
         print("::error::مفيش مجلد %s / no such directory" % args.dir)
@@ -288,43 +473,19 @@ def main():
     else:
         today = datetime.date.today()
 
-    files = sorted(os.path.join(args.dir, n) for n in os.listdir(args.dir) if n.endswith(".json"))
-    if not files:
-        print("::error::مفيش ملفات json في %s / no json files" % args.dir)
-        return 2
-
-    report = Report()
-    for path in files:
+    entries = []
+    if args.baseline:
+        if not os.path.isfile(args.baseline):
+            print("::error::مفيش ملف استثناءات %s / no such baseline file" % args.baseline)
+            return 2
         try:
-            check_file(path, report, today, args.max_age_months)
-        except Exception as e:  # ملف بيفشل الفحص نفسه، مش بيفشّل الأداة
-            report.error(os.path.basename(path), "الفحص نفسه وقع: %s / the check itself failed: %s"
-                         % (type(e).__name__, e))
+            entries = load_baseline(args.baseline)
+        except (ValueError, json.JSONDecodeError) as e:
+            print("::error::ملف الاستثناءات مش مقروء: %s / unreadable baseline: %s" % (args.baseline, e))
+            return 2
 
-    errors = report.count("error")
-    warnings = report.count("warning")
-
-    if args.json:
-        print(json.dumps({
-            "files": len(files),
-            "errors": errors,
-            "warnings": warnings,
-            "documented_empty": len(report.documented),
-            "issues": report.issues,
-        }, ensure_ascii=False, indent=2))
-    else:
-        for issue in report.issues:
-            print("%s%s: %s" % ("::error::" if issue["level"] == "error" else "::warning::",
-                                issue["where"], issue["message"]))
-        print()
-        print("اتفحص %d ملف. أخطاء: %d. تحذيرات: %d. مواد بنص فاضي ومعاها سبب: %d."
-              % (len(files), errors, warnings, len(report.documented)))
-        print("Checked %d files. Errors: %d. Warnings: %d. Empty articles with a written reason: %d."
-              % (len(files), errors, warnings, len(report.documented)))
-
-    if errors or (args.strict and warnings):
-        return 1
-    return 0
+    code, _, _ = run_check(args.dir, entries, args.strict, args.max_age_months, today, args.json)
+    return code
 
 
 if __name__ == "__main__":
