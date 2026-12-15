@@ -99,6 +99,13 @@ test("the marker stripper takes the angle brackets out and leaves the words", ()
   assert.equal(stripMarkers(null), "");
 });
 
+test("the sources path asks for a reference inside the sentence, and for saying when a number is missing", () => {
+  const plan = planFor({ ASSISTANT_PROMPT: "برومبت" }, { user: "سؤال", sources: [PENAL] });
+  assert.ok(plan.system.includes("جوه الجملة في آخر الفقرة"), plan.system);
+  assert.ok(plan.system.includes("مش سطر لوحده"), plan.system);
+  assert.ok(plan.system.includes("الرقم مش مذكور"), plan.system);
+});
+
 test("no texts keeps the warning path, and the question travels alone", () => {
   const plan = planFor({ ASSISTANT_PROMPT: "برومبت" }, { user: "إيه حكم القتل العمد؟" });
   assert.equal(plan.user, "إيه حكم القتل العمد؟");
