@@ -31,6 +31,19 @@ data class AdminCodesState(
 }
 
 /**
+ * نتيجة أكواد جاية من استماع جيله [gen]: بتتحط على الحالة بس لو الحالة بتاعة نفس الجيل، وغير كده
+ * الحالة بترجع زي ما هي ونتيجة الاستماع القديم بتترمي.
+ * An answer from the watch of generation [gen]: it lands on the state only when the state belongs to
+ * that same generation; otherwise the state comes back unchanged and the old watch's answer is dropped.
+ */
+internal fun AdminCodesState.codesFrom(gen: Int, r: Result<List<AccessCode>>): AdminCodesState =
+    if (belongsTo(gen)) copy(codes = r) else this
+
+/** نفس الحكاية لإيميلات المعلمين. / The same for the teacher emails. */
+internal fun AdminCodesState.teacherEmailsFrom(gen: Int, r: Result<Set<String>>): AdminCodesState =
+    if (belongsTo(gen)) copy(teacherEmails = r) else this
+
+/**
  * صاحب استماع الأكواد في لوحة الأدمن: بيجمع الـFlowين ويحفظهم في StateFlow، والشاشة بتترسم لما
  * يوصلوا ومابتسمعش السحابة بنفسها.
  *
@@ -70,14 +83,10 @@ class AdminCodesViewModel @Inject constructor(
         // answer off the new state.
         watching = listOf(
             viewModelScope.launch {
-                backend.watchAdminCodes().collect { result ->
-                    if (gen == generation) _state.value = _state.value.copy(codes = result)
-                }
+                backend.watchAdminCodes().collect { result -> _state.value = _state.value.codesFrom(gen, result) }
             },
             viewModelScope.launch {
-                backend.watchAdminTeacherEmails().collect { result ->
-                    if (gen == generation) _state.value = _state.value.copy(teacherEmails = result)
-                }
+                backend.watchAdminTeacherEmails().collect { result -> _state.value = _state.value.teacherEmailsFrom(gen, result) }
             }
         )
         return gen
