@@ -106,6 +106,24 @@ test("the sources path asks for a reference inside the sentence, and for saying 
   assert.ok(plan.system.includes("الرقم مش مذكور"), plan.system);
 });
 
+test("the shape example comes from the attached texts, and the law name must stay whole", () => {
+  const plan = planFor(
+    { ASSISTANT_PROMPT: "برومبت" },
+    { user: "سؤال", sources: [{ law: "القانون المدني", article: "447", text: "نص" }] }
+  );
+  // المثال من أول نص عندنا: نفس اسم القانون ونفس رقمه، فمفيش رقم غريب بيتزرع في التعليمة.
+  // The example comes from the first text we have: its own law name and number, so no stray number
+  // is planted in the instruction.
+  assert.ok(plan.system.includes("مثال من النصوص اللي عندك: القانون المدني المادة 447"), plan.system);
+  assert.ok(!plan.system.includes("قانون القانون"), "the word «قانون» is not doubled");
+  assert.ok(plan.system.includes("«<اسم القانون> المادة <رقمها>»"), plan.system);
+  assert.ok(plan.system.includes("من غير اختصار ولا تحريف"), plan.system);
+  assert.ok(plan.system.includes("«القانون المدني» مش «قانون المدني»"), plan.system);
+  const penal = planFor({ ASSISTANT_PROMPT: "برومبت" }, { user: "سؤال", sources: [{ law: "قانون العقوبات", article: "234", text: "نص" }] });
+  assert.ok(penal.system.includes("مثال من النصوص اللي عندك: قانون العقوبات المادة 234"), penal.system);
+  assert.ok(!/المادة\s*\d/.test(plan.system.replace("المادة 447", "")), "no other article number in the instruction");
+});
+
 test("no texts keeps the warning path, and the question travels alone", () => {
   const plan = planFor({ ASSISTANT_PROMPT: "برومبت" }, { user: "إيه حكم القتل العمد؟" });
   assert.equal(plan.user, "إيه حكم القتل العمد؟");
