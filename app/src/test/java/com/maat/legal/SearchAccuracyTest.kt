@@ -77,8 +77,19 @@ class SearchAccuracyTest {
         if (phrase == null) return emptyList()
         // The far word must differ from the near one; a repeated word ("ولا ولا") collapses
         // to a single search term and no longer tests a two-word lookup.
-        val far = (start + 4 until w.size).firstOrNull { w[it] != w[start] }
-            ?: (0 until w.size).first { w[it] != w[start] }
+        // الكلمة البعيدة لازم تختلف عن القريبة بعد نفس التحويل اللي البحث بيعمله (شيل «ال»)،
+        // وإلا الاستعلام يبقى كلمة واحدة مكررة والاختبار يفشل على نص سليم.
+        // The far word must differ from the near one after the same key the search builds
+        // (dropping a leading "ال"); otherwise the query collapses to one repeated word and the
+        // test fails on sound content.
+        fun searchKey(word: String): String {
+            val n = ArabicTextNormalizer.normalize(word)
+            return if (n.startsWith("ال") && n.length > 4) n.substring(2) else n
+        }
+        val nearKey = searchKey(w[start])
+        val far = (start + 4 until w.size).firstOrNull { searchKey(w[it]) != nearKey }
+            ?: (0 until w.size).firstOrNull { searchKey(w[it]) != nearKey }
+            ?: return emptyList()
         val spread = listOf(w[start], w[far])
         return listOf(
             "phrase" to phrase,

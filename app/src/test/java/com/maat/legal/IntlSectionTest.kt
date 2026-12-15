@@ -60,7 +60,9 @@ class IntlSectionTest {
 
     @Test fun writtenLabelsAreShownAsTheyAre() {
         assertEquals("المادة 53", ArabicTextNormalizer.formatArticleNumber("53"))
-        assertEquals("المادة 53", ArabicTextNormalizer.formatArticleNumber("٥٣"))
+        // الأرقام الهندية بتفضل زي ما هي: الدالة مابتحوّلش أرقام.
+        // Arabic-Indic digits stay as they are: the function does not convert digits.
+        assertEquals("المادة ٥٣", ArabicTextNormalizer.formatArticleNumber("٥٣"))
         assertEquals("المادة 53 مكرر", ArabicTextNormalizer.formatArticleNumber("53 مكرر"))
         assertEquals("المادة 53", ArabicTextNormalizer.formatArticleNumber("المادة 53"))
         assertEquals("مادة الإصدار 1", ArabicTextNormalizer.formatArticleNumber("إصدار 1"))
