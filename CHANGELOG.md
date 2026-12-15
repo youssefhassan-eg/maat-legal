@@ -2,6 +2,18 @@
 
 What changed for the person using the app. The same notes are on the [Releases page](https://github.com/youssefhassan-eg/maat-legal/releases), with the APKs and their SHA-256 files.
 
+## v44
+
+- An international law section: the two Camp David frameworks of 1978 and the Egypt–Israel peace treaty of 1979 with its first and third annexes and the agreed minutes. Each document carries its source and says plainly whether the text is official; the Arabic Camp David text is marked as a published translation, and the official English text from the United Nations file sits next to it in the same section. The treaty's second annex is a map with no text, and the app says so instead of leaving a gap.
+- Parts of a document are named the way the document names them: الديباجة, البند أ, المادة الأولى من الملحق الأول. "المادة" is only put in front of a bare number.
+- An English document is read with an English voice by the screen reader, in the article screen and in the search and favourites rows.
+- The assistant answers in more detail: the rule first, then the conditions and the exceptions one by one, then a short practical note, normally five to ten short paragraphs. The text is plain, with no markdown, one idea per paragraph, so it reads well aloud, and the answer is no longer cut off partway.
+- The assistant names the law and the article inside the sentence, with the full name of the law, and says so plainly when it is not sure of a number instead of guessing one.
+- Every screen is held by a test that opens it: a screen that breaks or drops out of its path stops the build before it reaches anyone.
+- In the admin dashboard, an answer from an earlier load no longer lands on a newer one, so the codes and the teacher emails stop showing the wrong list.
+- A test that failed on its own now fails only for a real reason, so the build stops failing on nothing.
+- The law texts are checked by the build itself: a missing article, a repeated number, or a leftover from a printed page stops the run, and the one known exception is written down with its reason instead of being skipped silently.
+
 ## v43
 
 - The نسخ font now ships as the real Noto Naskh Arabic with its licence, instead of the broken file the app was falling back from, and the build refuses any file in the font folder that is not a real font.

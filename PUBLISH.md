@@ -68,6 +68,12 @@ The convention in use:
 | الملف<br>Asset | `app-arm64-v8a-release.apk` و`app-armeabi-v7a-release.apk` | — |
 | الملاحظات<br>Notes | ثلاثة أقسام: «الجديد · What's new»، و«التثبيت · Install»، وسطر `SHA-256` لبصمة الـAPK<br>Three sections: "What's new", "Install", and a `SHA-256` line with the APK fingerprint | — |
 
+ملاحظات الإصدار بتتكتب قبل النشر في `RELEASE_NOTES.md` بالعربي للطالب، وبتتنقل زي ما هي لصفحة الإصدار
+مع سطر `SHA-256` اللي بيطلع من تشغيل الوسم.
+
+The release notes are written before publishing in `RELEASE_NOTES.md`, in Arabic for the student, and
+copied as they are into the release page with the `SHA-256` line the tag run prints.
+
 من سطر الأوامر:
 
 From the command line:
