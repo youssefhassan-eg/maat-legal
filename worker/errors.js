@@ -26,6 +26,11 @@ export const MESSAGES = {
   // عدّاد /turn لوحده: المكالمة نفسها شغالة، والمحتاج يتجدد هو توكن الترحيل بس.
   // /turn has its own counter: the call itself is fine, only the relay token needs renewing.
   turn_rate_limited: "وصلت للحد الأقصى من طلبات بيانات الترحيل في الساعة دي. لو المكالمة شغالة كمّلها زي ما هي، واستنى شوية لو محتاج تجدد بيانات الترحيل.",
+  // المساعد: حد يومي لكل حساب، وحساب موقوف من ناحية المساعد.
+  // The assistant: a daily cap per account, and an account blocked from the assistant.
+  daily_limit: "وصلت لحد الأسئلة بتاع النهاردة. جرّب تاني بكرة.",
+  blocked_user: "الحساب ده مش مسموح له يستخدم المساعد دلوقتي.",
+  too_long: "الطلب طويل أوي. جرّب سؤال أقصر.",
   not_configured: "المكالمات مش متظبطة على السيرفر.",
   upstream_error: "السيرفر مش قادر يكمّل الطلب دلوقتي. جرّب تاني بعد شوية."
 };
