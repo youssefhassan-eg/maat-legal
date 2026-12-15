@@ -1,6 +1,9 @@
 package com.maat.legal
 
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
 import com.maat.legal.ui.SourcesActivity
+import org.json.JSONArray
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -21,9 +24,13 @@ class SourcesPageTest {
     @Test fun everySourceReachesTheScreenWithARealLink() {
         val a = Robolectric.buildActivity(SourcesActivity::class.java).setup().get()
         val rows = a.renderedRows
-        // القوانين الـ٣٢ اللي في ملف المصادر.
-        // The 32 laws the sources file lists.
-        assertEquals(32, rows.size)
+        // عدد الصفوف زي ما هو في ملف المصادر نفسه، مش رقم ثابت في الاختبار.
+        // As many rows as the sources file itself holds, not a number fixed in the test.
+        val expected = JSONArray(
+            ApplicationProvider.getApplicationContext<Context>().assets
+                .open("sources/content_sources.json").bufferedReader().use { it.readText() }
+        ).length()
+        assertEquals(expected, rows.size)
         rows.forEach { r ->
             assertTrue("every row has a name: " + r.title, r.title.isNotBlank())
             assertTrue("every row has an http link: " + r.title, r.sourceUrl.startsWith("http"))

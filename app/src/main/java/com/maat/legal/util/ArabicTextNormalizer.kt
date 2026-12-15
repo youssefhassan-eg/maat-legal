@@ -69,12 +69,19 @@ object ArabicTextNormalizer {
     /**
      * The form shown to the user and spoken by the screen reader.
      * "53" -> "المادة 53" ; "المادة 53" stays as it is ; "53 مكرر" -> "المادة 53 مكرر".
+     *
+     * الوثائق اللي مش مواد مرقّمة (الديباجة، البند أ، المادة الأولى من الملحق الأول) بتيجي بلافتتها
+     * المكتوبة، فمابيتضافلهاش «المادة» قدامها. الأرقام لوحدها هي اللي بتاخد اللافتة.
+     * A document whose parts are not numbered articles (the preamble, clause A, an annex article)
+     * already carries its own label, so "المادة" is not put in front of it. Bare numbers take it.
      */
     fun formatArticleNumber(raw: String?): String {
         val value = (raw ?: "").trim()
         if (value.isEmpty()) return "المادة"
         if (value.startsWith("إصدار ")) return "مادة الإصدار " + value.removePrefix("إصدار ")
-        return if (normalize(value).startsWith("الماده")) value else "المادة $value"
+        val first = value.firstOrNull()
+        val startsWithNumber = first != null && (first in '0'..'9' || first in '\u0660'..'\u0669')
+        return if (startsWithNumber) "المادة $value" else value
     }
 
     /**
