@@ -3,14 +3,11 @@ package com.maat.legal
 import android.os.Looper
 import com.maat.legal.lessons.AccessCode
 import com.maat.legal.lessons.SignedInUser
-import com.maat.legal.ui.AdminCodesState
 import com.maat.legal.ui.AdminCodesViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -18,12 +15,12 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
- * جيل تحميل الأكواد: نتيجة استماع قديم مالهاش دعوة تتحط على تحميل جديد. الإلغاء مش فوري، فممكن استماع
- * قديم يكون جوه كتابة لما التحميل الجديد يبدأ — والجيل هو اللي بيمنع نتيجته إنها توصل.
+ * التحميل الجديد بيمسح اللي قبله: الحالة بترجع فاضي والاستماع القديم بيتقفل، فمفيش حد سامع نتيجته.
+ * حارس الجيل نفسه على الحالة ليه تست لوحده في [AdminCodesStateTest]، لأن الاستماع المقفول مش بيثبته.
  *
- * The codes load's generation: an old watch's answer has no business landing on a new load. Cancellation
- * is not immediate, so an old watch can be in the middle of a write when the new load starts, and the
- * generation is what keeps its answer off the new state.
+ * A new load wipes the one before it: the state comes back empty and the old watch is closed, so nobody
+ * is listening for its answer. The generation guard on the state itself has its own test in
+ * [AdminCodesStateTest], because a closed watch does not prove it.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -51,7 +48,7 @@ class AdminCodesGenerationTest {
     /** Runs what was posted on the main thread, so the watches receive and write. */
     private fun settle() = shadowOf(Looper.getMainLooper()).idle()
 
-    @Test fun anOldWatchsAnswerNeverLandsOnANewLoad() {
+    @Test fun aNewLoadStartsEmptyAndClosesTheOldWatch() {
         val fake = WatchFake()
         val vm = AdminCodesViewModel(fake)
 
@@ -67,13 +64,13 @@ class AdminCodesGenerationTest {
         assertEquals("الحالة انتقلت للتحميل الجديد", second, vm.state.value.generation)
         assertNull("التحميل الجديد بيبدأ فاضي", vm.state.value.codes)
 
-        // نتيجة الاستماع القديم توصل بعد ما التحميل الجديد بدأ.
-        // The old watch's answer arrives after the new load has started.
+        // الاستماع القديم اتقفل، فاللي بيتبعت على قناته مفيش حد سامعه.
+        // The old watch is closed, so nothing is listening to what is sent on its channel.
         fake.codeFeeds[0].tryEmit(Result.success(listOf(AccessCode("MAAT-OLD2-0002", AccessCode.TYPE_STUDENT))))
         fake.mailFeeds[0].tryEmit(Result.success(setOf("old@example.com")))
         settle()
-        assertNull("نتيجة استماع قديم ما بتوصلش للأكواد", vm.state.value.codes)
-        assertNull("ولا لإيميلات المعلمين", vm.state.value.teacherEmails)
+        assertNull("التحميل الجديد فضل فاضي بعد ما التحميل القديم بعت", vm.state.value.codes)
+        assertNull("ولا إيميلات المعلمين", vm.state.value.teacherEmails)
         assertEquals(second, vm.state.value.generation)
 
         // والاستماع الجديد بيوصل عادي.
@@ -84,10 +81,5 @@ class AdminCodesGenerationTest {
         settle()
         assertEquals(listOf(fresh), vm.state.value.codes?.getOrNull())
         assertEquals(setOf("new@example.com"), vm.state.value.teacherEmails?.getOrNull())
-    }
-
-    @Test fun aStateOnlyBelongsToItsOwnLoad() {
-        assertTrue(AdminCodesState(generation = 2).belongsTo(2))
-        assertFalse("حالة جيل قديم ما بتترسمش على تحميل جديد", AdminCodesState(generation = 1).belongsTo(2))
     }
 }

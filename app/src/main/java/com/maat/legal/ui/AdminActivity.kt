@@ -115,17 +115,19 @@ class AdminActivity : BaseActivity() {
                 // الأكواد وإيميلات المعلمين: كل واحد بيوصل لوحده، والرسم بيحاول بعد كل واحد زي ما كان.
                 // The codes and the teacher emails arrive one at a time, and the draw is attempted after
                 // each of them the way it was.
-                // نتيجة استماع قديم بتترمي: الحالة بتحمل جيلها، والجيل اللي بيتحسب هو بتاع التحميل اللي
-                // بدأ الاستماع ده، مش التحميل اللي شغال دلوقتي.
+                // نتيجة استماع قديم بتترمي: الحالة بتحمل جيلها، والجيل اللي بيتقارن هنا هو بتاع استماع
+                // الأكواد اللي التحميل ده بدأه، مش عدّاد تاني. الجزء اللي بيعدّي الحارس بيتحسب زي أي جزء وصل.
                 // An old watch's answer is dropped: the state carries its generation, and the generation
-                // counted here is the one of the load that started that watch, not the one running now.
-                val mine = state.belongsTo(codesGen)
+                // compared here is the one of the codes watch this load started, not another counter. A
+                // part that passes the guard is counted like any part that arrived.
                 state.codes?.let { r ->
-                    if (mine) {
+                    if (state.belongsTo(codesGen)) {
                         r.fold({ snapCodes = it; codesError = null }, { codesError = AdminErrors.code(this@AdminActivity, it) })
                     }
                 }
-                state.teacherEmails?.let { r -> onPart(codesGen, r, R.string.admin_part_teachers) { snapTeachers = it } }
+                state.teacherEmails?.let { r ->
+                    onPart({ state.belongsTo(codesGen) }, r, R.string.admin_part_teachers) { snapTeachers = it }
+                }
                 maybeRender()
             }
         }
@@ -160,7 +162,7 @@ class AdminActivity : BaseActivity() {
      * «تم حذف ...» اللي كان المفروض يفضل على الشاشة.
      */
     private var loadGen = 0
-    
+
     /** جيل استماع الأكواد الشغال: الحالة اللي جيلها غيره بتترمي. */
     /** The generation of the codes watch running now: a state with another generation is dropped. */
     private var codesGen = 0
@@ -210,9 +212,9 @@ class AdminActivity : BaseActivity() {
         // second time, after the draw that put "deleted ..." up, and wiped it back to the counts line.
         codesGen = codesViewModel.start()
         detach = listOf(
-            b.watchAdminRequests { r -> onPart(gen, r, R.string.admin_part_requests) { snapRequests = it } },
-            b.watchAdminUsers { r -> onPart(gen, r, R.string.admin_part_users) { snapUsers = it } },
-            b.watchAdminSubmissions { r -> onPart(gen, r, R.string.admin_part_submissions) { snapSubs = it } }
+            b.watchAdminRequests { r -> onPart({ gen == loadGen }, r, R.string.admin_part_requests) { snapRequests = it } },
+            b.watchAdminUsers { r -> onPart({ gen == loadGen }, r, R.string.admin_part_users) { snapUsers = it } },
+            b.watchAdminSubmissions { r -> onPart({ gen == loadGen }, r, R.string.admin_part_submissions) { snapSubs = it } }
         )
     }
 
@@ -226,12 +228,16 @@ class AdminActivity : BaseActivity() {
         super.onDestroy()
     }
 
-    /** جزء وصل (أو فشل): بيتسجل، والرسم بيحصل لما الأربعة يوصلوا. / One part arrived or failed; drawing waits for all four. */
-    private fun <T> onPart(gen: Int, r: Result<T>, partName: Int, keep: (T) -> Unit) {
+    /**
+     * جزء وصل (أو فشل): بيتسجل، والرسم بيحصل لما الأربعة يوصلوا. الحارس بيوصل مع الجزء نفسه، وبيتقرأ
+     * على خيط الواجهة وقت الحساب — فالرد اللي جاي من تحميل قديم بيتشال قبل ما يعدّ في الجديد.
+     * One part arrived or failed; drawing waits for all four. The guard comes with the part itself and is
+     * read on the UI thread at the moment of the count, so an answer from an old load is dropped before it
+     * counts into the new one.
+     */
+    private fun <T> onPart(valid: () -> Boolean, r: Result<T>, partName: Int, keep: (T) -> Unit) {
         runOnUiThread {
-            // ردّ من تحميل قديم بيتشال: الشاشة بتسمع على التحميل الأخير بس.
-            // An answer from an old load is dropped: the screen listens to the latest load only.
-            if (gen != loadGen) return@runOnUiThread
+            if (!valid()) return@runOnUiThread
             if (isFinishing || isDestroyed) return@runOnUiThread
             reported++
             r.fold({ keep(it) }, { failedParts += getString(partName); lastError = it })
