@@ -17,9 +17,15 @@ class ScreenCoverageTest {
 
     private fun tree(vararg files: Pair<String, String>): Map<String, String> = files.toMap()
 
-    private fun gate(body: String): Pair<String, String> = ScreenCoverage.GATE to body
+    /** ملف البوابة في الحالات: تست حقيقي حول الجسم، لأن التغطية بتتحسب من اللي بيوصل من `@Test` بس. */
+    /** The gate file in a fixture: a real test wrapped around the body, because coverage counts only what a `@Test` reaches. */
+    private fun gate(body: String): Pair<String, String> =
+        ScreenCoverage.GATE to "class Gate {\n    @Test fun t() {\n$body\n    }\n}\n"
 
-    private fun talkBack(body: String): Pair<String, String> = ScreenCoverage.TALK_BACK to body
+    /** تست TalkBack في الحالات: نفس الحكاية، النداء لازم يكون جوه `@Test`. */
+    /** The TalkBack file in a fixture: same thing, the call has to sit inside a `@Test`. */
+    private fun talkBack(body: String): Pair<String, String> =
+        ScreenCoverage.TALK_BACK to "class T {\n    @Test fun t() {\n$body\n    }\n}\n"
 
     private fun host(name: String, body: String): Pair<String, String> =
         "src/main/java/com/maat/legal/ui/$name.kt" to body
@@ -103,6 +109,100 @@ class ScreenCoverageTest {
         assertTrue(r.toString(), r.passed)
     }
 
+    @Test fun anAnnotationOnTheSameLineStillMarksTheScreen() {
+        // أربع أشكال كتابة مابتداريش الشاشة عن الكاشف: أنوتيشن على نفس السطر والدالة تحته، نفس الحاجة
+        // كلها في سطر، نوع عام بين `fun` والاسم، والأنوتيشن بالاسم المؤهل كامل.
+        // Four spellings that must not hide a screen from the scan: an annotation on the same line with
+        // the function under it, the whole thing on one line, a generic type between `fun` and the name,
+        // and the annotation written with its full qualified name.
+        val r = report(
+            tree(
+                gate(""),
+                "src/main/java/com/maat/legal/ui/compose/BetaScreen.kt" to
+                    "@Suppress(\"unused\") @Composable\nfun BetaScreen() { }\n",
+                "src/main/java/com/maat/legal/ui/compose/GammaScreen.kt" to
+                    "@Suppress(\"unused\") @Composable fun GammaScreen() { }\n",
+                "src/main/java/com/maat/legal/ui/compose/DeltaScreen.kt" to
+                    "@Composable fun <T> DeltaScreen() { }\n",
+                "src/main/java/com/maat/legal/ui/compose/EpsilonScreen.kt" to
+                    "@androidx.compose.runtime.Composable fun EpsilonScreen() { }\n"
+            )
+        )
+        assertEquals(
+            listOf("BetaScreen", "DeltaScreen", "EpsilonScreen", "GammaScreen"),
+            r.screens.sorted()
+        )
+        assertEquals(4, r.uncovered.size)
+    }
+
+    @Test fun aScreenOutsideTheAppPackageIsStillFound() {
+        // شاشة في باكدج تاني أو في source set تاني مش بتداري.
+        // A screen in another package or another source set does not hide.
+        val r = report(
+            tree(
+                gate(""),
+                "src/main/java/com/other/BetaScreen.kt" to "@Composable\nfun BetaScreen() { }\n",
+                "src/debug/java/com/maat/legal/ui/compose/GammaScreen.kt" to
+                    "@Composable\nfun GammaScreen() { }\n"
+            )
+        )
+        assertEquals(listOf("BetaScreen", "GammaScreen"), r.screens.sorted())
+        assertEquals(2, r.uncovered.size)
+    }
+
+    @Test fun aDeadHelperInTheGateDoesNotCoverAScreen() {
+        // دالة مساعدة محدش بينادي عليها في البوابة مش تغطية، حتى لو جواها `setContent`.
+        // A helper nobody calls in the gate is not coverage, even with a `setContent` inside it.
+        val r = report(
+            tree(
+                ScreenCoverage.GATE to
+                    "class Gate {\n    @Test fun t() { }\n" +
+                    "    private fun helper() { rule.setContent { BetaScreen() } }\n}\n",
+                screen("BetaScreen")
+            )
+        )
+        assertEquals(listOf("BetaScreen (BetaScreen.kt)"), r.uncovered)
+    }
+
+    @Test fun aTestThatCallsAHelperStillCovers() {
+        // الحالة السليمة المضادة: `@Test` بينادي مساعدة، والمساعدة هي اللي بتفتح الشاشة.
+        // The honest counterpart: a `@Test` calls a helper, and the helper is what opens the screen.
+        val r = report(
+            tree(
+                ScreenCoverage.GATE to
+                    "class Gate {\n    @Test fun t() { openBeta() }\n" +
+                    "    private fun openBeta() { rule.setContent { MaatTheme { BetaScreen() } } }\n}\n",
+                screen("BetaScreen")
+            )
+        )
+        assertTrue(r.toString(), r.passed)
+    }
+
+    @Test fun aHostMentionedOnlyInANonTestFunctionDoesNotCount() {
+        // مضيف مذكور في TalkBackTest جوه دالة مش `@Test` مابتتحسبش "بيتفتح في TalkBack".
+        // A host mentioned in TalkBackTest inside a function that is not a `@Test` does not count as
+        // opened in TalkBack.
+        val r = report(
+            tree(
+                gate(""),
+                host(
+                    "BaseActivity",
+                    "open class BaseActivity {\n fun setScreenContent(content: @Composable () -> Unit)" +
+                        " { setContent { content() } }\n}\n"
+                ),
+                host(
+                    "MainActivity",
+                    "class MainActivity {\n fun onCreate() { setScreenContent { BetaScreen() } }\n}\n"
+                ),
+                screen("BetaScreen"),
+                ScreenCoverage.TALK_BACK to
+                    "class T {\n    @Test fun t() { }\n" +
+                    "    private fun unused() { launch(MainActivity::class.java) }\n}\n"
+            )
+        )
+        assertEquals(listOf("BetaScreen (BetaScreen.kt)"), r.uncovered)
+    }
+
     @Test fun aComposableParameterDoesNotMarkTheNextFunction() {
         val r = report(
             tree(
@@ -119,9 +219,13 @@ class ScreenCoverageTest {
 
     @Test fun aDeadCompositionRootInAHostIsAnAcceptedLimit() {
         // الحد المكتوب في ScreenCoverage: البوابة بتشوف إن الشاشة بتتفتح في مكان، مش إن المكان
-        // ده بيتنفذ. الحالة دي متجمّدة هنا عشان تفضل معروفة، مش عشان تتحسب إثبات.
+        // ده بيتنفذ. الحالة دي متجمّدة هنا عشان تفضل معروفة، مش عشان تتحسب إثبات — ولو الثغرة دي
+        // اتقفلت يوم (مثلًا بفحص إن جذر التركيب بينادى من حياة نشاط حقيقية)، التست دي بتتقلب: تبقى
+        // لازم تسقط، مش تعدّي.
         // The limit written in ScreenCoverage: the gate sees that a screen is opened somewhere, not
-        // that the place runs. This case is frozen here so the limit stays known, not as a proof.
+        // that the place runs. This case is frozen here so the limit stays known, not as a proof — and
+        // if that hole is ever closed (by checking that a composition root is reached from a real
+        // activity lifecycle, say), this test flips: it has to fail, not pass.
         val r = report(
             tree(
                 gate(""),

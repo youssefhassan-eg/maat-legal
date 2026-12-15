@@ -34,9 +34,6 @@ object ScreenCoverage {
     /** تست TalkBack اللي بيفتح الأنشطة. / The TalkBack test that launches the hosts. */
     const val TALK_BACK = "src/test/java/com/maat/legal/TalkBackTest.kt"
 
-    /** جذر كود التطبيق اللي بيتفحص كله. / The root of the app code that gets scanned. */
-    private const val MAIN = "src/main/java/com/maat/legal/"
-
     /** نتيجة الفحص: كل قايمة لازم تفضل فاضية. / The scan's result: every list has to stay empty. */
     data class Report(
         val screens: List<String>,
@@ -62,9 +59,19 @@ object ScreenCoverage {
         return stem.endsWith("Activity") || stem.endsWith("Fragment")
     }
 
+    /**
+     * ملف كود التطبيق: أي `.kt` تحت `src/` وفيه `/java/` ومش تحت `test` ولا `androidTest`. الواسع ده
+     * مقصود: شاشة في باكدج تاني أو في source set تاني (`src/debug/java`) لازم تتلقط زي اللي في `ui/compose`.
+     *
+     * An app source file: any `.kt` under `src/` with `/java/` in the path that is not under `test` or
+     * `androidTest`. The width is deliberate: a screen in another package or another source set
+     * (`src/debug/java`) has to be found just like one in `ui/compose`.
+     */
     private fun isAppFile(path: String): Boolean {
         val k = key(path)
-        return k.startsWith(MAIN) && k.endsWith(".kt")
+        if (!k.endsWith(".kt")) return false
+        if (!k.startsWith("src/") || !k.contains("/java/")) return false
+        return !k.contains("/test/") && !k.contains("/androidTest/")
     }
 
     private fun hostName(path: String): String = key(path).substringAfterLast('/').dropLast(3)
@@ -161,16 +168,21 @@ object ScreenCoverage {
         return -1
     }
 
-    /** كل الكومبوزابلز اللي الملف بيعرّفها، بالـ`@Composable` اللي قبلها. */
-    /** Every composable the file declares, by the `@Composable` in front of it. */
+    /**
+     * كل الكومبوزابلز اللي الملف بيعرّفها، بالـ`@Composable` اللي قبلها. الأتوتيشن ممكن يكون مؤهل
+     * (`@androidx.compose.runtime.Composable`)، وممكن قبله أنوتيشنز على نفس السطر، وممكن `fun` بعدها
+     * نوع عام. اللي بيستثني هو `@Composable` اللي جاي بعده نوع لامبدا (`content: @Composable () -> Unit`)
+     * لأن ده برامتر مش إعلان.
+     *
+     * Every composable the file declares, by the `@Composable` in front of it. The annotation may be
+     * qualified (`@androidx.compose.runtime.Composable`), other annotations may sit on the same line
+     * before it, and the `fun` may carry a generic type. What is excluded is a `@Composable` followed by
+     * a lambda type (`content: @Composable () -> Unit`), because that is a parameter, not a declaration.
+     */
     fun composablesIn(code: String): List<String> {
         val names = ArrayList<String>()
-        // الـ`@Composable` لازم يكون في أول سطر: كبرامتر (`content: @Composable () -> Unit`) مش بيعلّم
-        // الدالة اللي بعده.
-        // The `@Composable` has to start the line: as a parameter type (`content: @Composable () -> Unit`)
-        // it does not mark the function that follows.
-        val marker = Regex("(?m)^\\s*@Composable")
-        val funName = Regex("""fun\s+(?:[\w.]+\.)?(\w+)\s*\(""")
+        val marker = Regex("""@(?:[\w.]+\.)?Composable(?!\s*(?:[\w.]+\.)?\([^)]*\)\s*->)""")
+        val funName = Regex("""fun\s+(?:<[^>]*>\s*)?(?:[\w.]+\.)?(\w+)\s*\(""")
         var from = 0
         while (true) {
             val at = marker.find(code, from) ?: break
@@ -179,6 +191,48 @@ object ScreenCoverage {
             from = fn.range.last + 1
         }
         return names
+    }
+
+    /** أسماء دوال `@Test` في الملف. / The names of the file's `@Test` functions. */
+    fun testFunctions(code: String): List<String> {
+        val names = ArrayList<String>()
+        val at = Regex("""@(?:org\.junit\.)?Test\b""")
+        val funName = Regex("""fun\s+(?:<[^>]*>\s*)?(?:[\w.]+\.)?(\w+)\s*\(""")
+        var from = 0
+        while (true) {
+            val m = at.find(code, from) ?: break
+            val fn = funName.find(code, m.range.last + 1) ?: break
+            names += fn.groupValues[1]
+            from = fn.range.last + 1
+        }
+        return names
+    }
+
+    /** أسماء الدوال اللي الجسم بينادي عليها. / The names the body calls. */
+    private fun calledNames(body: String): Set<String> =
+        Regex("""(?<![A-Za-z0-9_])(\w+)\s*\(""").findAll(body)
+            .map { it.groupValues[1] }.toSet()
+
+    /**
+     * أجسام الدوال اللي بتوصل من `@Test`: الدالة اللي عليها `@Test`، وأي دالة بينادي عليها بشكل متسلسل.
+     * دالة مساعدة محدش بينادي عليها مابتتحسبش، فـ`setContent` جواها مش بيعطي تغطية.
+     *
+     * The bodies reachable from a `@Test`: the function carrying `@Test`, plus any function called from
+     * one, transitively. A helper nobody calls is not counted, so a `setContent` inside it covers nothing.
+     */
+    fun reachableBodies(code: String): List<String> {
+        val bodies = funBodies(code)
+        val declared = bodies.map { it.first }.toSet()
+        val calls = HashMap<String, Set<String>>()
+        for ((name, body) in bodies) calls[name] = calledNames(body).intersect(declared)
+        val reach = LinkedHashSet<String>()
+        for (name in testFunctions(code)) if (name in declared) reach += name
+        val queue = ArrayDeque(reach)
+        while (queue.isNotEmpty()) {
+            val name = queue.removeFirst()
+            for (other in calls[name].orEmpty()) if (reach.add(other)) queue += other
+        }
+        return bodies.filter { it.first in reach }.map { it.second }
     }
 
     /** الشاشة بتبدأ بحرف كبير وتنتهي بـ`Screen`؛ `openMenuFromAnyScreen` مش شاشة. */
@@ -290,8 +344,8 @@ object ScreenCoverage {
         for ((path, text) in files) code[key(path)] = blank(text)
         val roots = rootsOf(code.values)
 
-        val gateBodies = rootBodies(code[GATE] ?: "", roots)
-        val talkBack = code[TALK_BACK] ?: ""
+        val gateBodies = reachableBodies(code[GATE] ?: "").flatMap { rootBodies(it, roots) }
+        val talkBack = reachableBodies(code[TALK_BACK] ?: "").joinToString("\n")
 
         val hostBodies = LinkedHashMap<String, List<String>>()
         for ((path, text) in code) {
