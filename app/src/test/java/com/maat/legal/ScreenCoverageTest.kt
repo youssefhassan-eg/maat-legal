@@ -47,9 +47,18 @@ class ScreenCoverageTest {
     }
 
     @Test fun aScreenDrawnByAHostThatTalkBackOpensPasses() {
+        // الغلاف `setScreenContent` معرّف هنا زي ما هو معرّف في `BaseActivity`: جذر التركيب بيتعرّف من
+        // جسم الدالة اللي بينادي `setContent`، مش من اسمه.
+        // The `setScreenContent` wrapper is defined here the way `BaseActivity` defines it: a
+        // composition root is found from the body that calls `setContent`, not from its name.
         val r = report(
             tree(
                 gate(""),
+                host(
+                    "BaseActivity",
+                    "open class BaseActivity {\n fun setScreenContent(content: @Composable () -> Unit)" +
+                        " { setContent { content() } }\n}\n"
+                ),
                 host(
                     "MainActivity",
                     "class MainActivity {\n fun onCreate() { setScreenContent { DeltaScreen() } }\n}\n"
