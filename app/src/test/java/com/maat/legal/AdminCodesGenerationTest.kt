@@ -6,6 +6,7 @@ import com.maat.legal.lessons.SignedInUser
 import com.maat.legal.ui.AdminCodesViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.flowOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -44,9 +45,35 @@ class AdminCodesGenerationTest {
             MutableSharedFlow<Result<Set<String>>>(extraBufferCapacity = 8).also { mailFeeds += it }
     }
 
+    /**
+     * باك-إند بيرد على طول أول ما حد يسمع، زي أول لقطة من فايرستور. الرد ممكن يوصل جوه start نفسها،
+     * والحارس لازم يقبله: ده التحميل العادي مش سباق.
+     *
+     * A backend that answers the moment someone listens, the way Firestore's first snapshot does. The
+     * answer can arrive inside start itself, and the guard has to accept it: that is the normal load,
+     * not a race.
+     */
+    private class EagerFake : FakeBackend(SignedInUser("t1", TEST_ADMIN_EMAIL, "يوسف")) {
+        val code = AccessCode("MAAT-NOW1-0001", AccessCode.TYPE_STUDENT)
+        override fun watchAdminCodes(): Flow<Result<List<AccessCode>>> = flowOf(Result.success(listOf(code)))
+        override fun watchAdminTeacherEmails(): Flow<Result<Set<String>>> = flowOf(Result.success(setOf("t@example.com")))
+    }
+
     /** بينفّذ اللي اتحط على الخيط الرئيسي، فالاستماعات بتستقبل وبتكتب. */
     /** Runs what was posted on the main thread, so the watches receive and write. */
     private fun settle() = shadowOf(Looper.getMainLooper()).idle()
+
+    @Test fun aNormalLoadLandsWithNoRace() {
+        val fake = EagerFake()
+        val vm = AdminCodesViewModel(fake)
+
+        vm.start()
+        settle()
+
+        assertEquals("تحميل عادي واحد بيسجل أكواده", listOf(fake.code), vm.state.value.codes?.getOrNull())
+        assertEquals("وإيميلات معلمينه", setOf("t@example.com"), vm.state.value.teacherEmails?.getOrNull())
+        assertEquals("والحالة على جيل التحميل الشغال", vm.currentGeneration, vm.state.value.generation)
+    }
 
     @Test fun aNewLoadStartsEmptyAndClosesTheOldWatch() {
         val fake = WatchFake()

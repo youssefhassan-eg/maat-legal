@@ -58,6 +58,15 @@ class AdminCodesViewModel @Inject constructor(
     private val _state = MutableStateFlow(AdminCodesState())
     val state: StateFlow<AdminCodesState> = _state.asStateFlow()
 
+    /**
+     * رقم التحميل الشغال دلوقتي. لازم يتقرا وقت الحاجة مش يتخزن في الشاشة: [start] بترفع الرقم وبتنشر
+     * الحالة على طول، فالاستماع ممكن يرد جوه [start] نفسها قبل ما اللي نادى ياخد اللي رجع منها.
+     * The number of the load running now. It has to be read when it is needed, never stored by the
+     * screen: [start] raises it and publishes the state at once, so a watch can answer inside [start]
+     * itself before the caller gets back what it returned.
+     */
+    val currentGeneration: Int get() = generation
+
     /** الاستماعات الشغالة، عشان إعادة التحميل تقفلها وتبدأ من الأول بدل ما يبقى اتنين. */
     /** The watches running now, so a reload closes them and starts over instead of running two. */
     private var watching: List<Job> = emptyList()
