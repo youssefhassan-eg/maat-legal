@@ -1,5 +1,6 @@
 package com.maat.legal.ui
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.viewModels
 import com.maat.legal.R
@@ -8,11 +9,11 @@ import com.maat.legal.ai.AssistantClient
 import com.maat.legal.ai.AssistantFailure
 import com.maat.legal.ai.AssistantReply
 import com.maat.legal.ai.AssistantSource
-import com.maat.legal.data.Db
 import com.maat.legal.ui.compose.AssistantActions
 import com.maat.legal.ui.compose.AssistantScreen
 import com.maat.legal.ui.compose.AssistantUiState
 import com.maat.legal.util.AppExecutors
+import com.maat.legal.util.SearchIndex
 
 /**
  * المساعد: سؤال واحد بيتبعت لخدمة المساعد بتوكن Firebase، والرد بيتعرض منضّف من رموز الماركداون
@@ -30,12 +31,34 @@ import com.maat.legal.util.AppExecutors
  */
 class AssistantActivity : BaseActivity() {
 
-    private companion object {
+    internal companion object {
         /**
          * عدد نصوص المواد اللي بتتبعت مع السؤال: أربعة كفاية للسياق، ومش تقيلة على الطلب.
          * How many article texts go with the question: four is enough context, and light on the request.
          */
         const val SOURCES_LIMIT = 4
+
+        /**
+         * نصوص المواد اللي بتتبعت مع السؤال: أول [SOURCES_LIMIT] نتايج من محرك البحث اللي شاشة البحث
+         * الرئيسية بتستخدمه، فالترتيب بالصلة مش بهيكل القانون، والكلمات اللي مالهاش وجود في النصوص
+         * مابتتحسبش. بيتنادى من خيط الشغل، ولو البحث وقع لأي سبب الطلب بيمشي من غير نصوص زي الأول.
+         *
+         * The article texts sent with the question: the first [SOURCES_LIMIT] hits from the search
+         * engine the main search screen uses, so they come in relevance order rather than by law
+         * hierarchy, and words no article contains do not count. Called from a worker thread, and if
+         * the search fails for any reason the request goes without texts exactly as before.
+         */
+        internal fun sourcesFor(context: Context, question: String): List<AssistantSource> = try {
+            SearchIndex.engine(context).search(question, SOURCES_LIMIT).map { hit ->
+                AssistantSource(
+                    hit.article.lawTitle.ifBlank { hit.article.lawId },
+                    hit.article.articleNumber,
+                    hit.article.text
+                )
+            }
+        } catch (e: Throwable) {
+            emptyList()
+        }
     }
 
     /** صاحب السؤال اللي لسه ما اتبعتش، عشان يفضل موجود لو الشاشة اتعادت. / Owner of the unsent question so it survives a rebuild. */
@@ -146,21 +169,9 @@ class AssistantActivity : BaseActivity() {
         }
     }
 
-    /**
-     * نصوص المواد اللي بتتبعت مع السؤال: أول [SOURCES_LIMIT] نتايج من بحث التطبيق نفسه. بتتنادى من
-     * خيط الشغل، ولو البحث وقع لأي سبب الطلب بيمشي من غير نصوص زي الأول بالحرف.
-     *
-     * The article texts sent with the question: the first [SOURCES_LIMIT] hits from the app's own
-     * search. Called from a worker thread, and if the search fails for any reason the request goes
-     * without texts exactly as before.
-     */
-    internal fun sourcesFor(question: String): List<AssistantSource> = try {
-        Db.search(this).searchArticles(question, null, SOURCES_LIMIT).map { article ->
-            AssistantSource(article.lawTitle.ifBlank { article.lawId }, article.articleNumber, article.text)
-        }
-    } catch (e: Throwable) {
-        emptyList()
-    }
+    /** نصوص المواد للسؤال، من نفس المحرك ومن غير Activity عشان الاختبار يناديها. */
+    /** The question's article texts, from the same engine and without an Activity so a test can call it. */
+    internal fun sourcesFor(question: String): List<AssistantSource> = sourcesFor(this, question)
 
     /** الحساب الحالي، أو null لو فايربيز مش متاح في البناء ده. / The current account, or null when Firebase is unavailable. */
     private fun currentUser(): com.google.firebase.auth.FirebaseUser? = try {
