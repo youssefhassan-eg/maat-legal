@@ -118,3 +118,13 @@ jobs:
       # itself takes the rules from docs/firestore.rules.
       - name: Run the messages rules tests
         run: ./rules-test/node_modules/.bin/firebase emulators:exec --only firestore --project demo-maat 'cd rules-test && npm test'
+
+      # اختبار للاختبار: نفس التستات بتشتغل على نسخة مبوظة من القواعد في مجلد مؤقت (الملف الحقيقي
+      # مايتلمسش) — نسخة بترفض كل حاجة ونسخة بتسمح بكل حاجة — ولازم تفشل على الاتنين. لو عدّت على
+      # نسخة مبوظة، يبقى هي مش بتفحص الصلاحيات، والخطوة بتفشل والرن بيبقى أحمر.
+      # A test for the tests: the same tests run against a broken copy of the rules in a temporary
+      # directory (the real file is untouched) — one copy denying everything, one allowing
+      # everything — and they must fail on both. If they pass on a broken copy they are not checking
+      # the permissions, so this step fails and the run goes red.
+      - name: The rules tests catch a broken rule
+        run: ./rules-test/mutation-check.sh

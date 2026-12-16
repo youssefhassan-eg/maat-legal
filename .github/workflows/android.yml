@@ -51,6 +51,16 @@ jobs:
       - name: README version matches the app
         run: python3 tools/check-readme-version.py
 
+      # عدد التستات وعدد ملفاتها في README بيتقروا من الشجرة، والفحص بيفشل لو السطر قدم. الفحص
+      # الذاتي الأول بيأكد إن الأرقام القديمة بتفشّل فعلاً، عشان الحماية ما تبقاش مكسورة في صمت.
+      # The README's test count and test-file count are read from the tree, and this fails when the
+      # sentence has drifted. The self-test first proves stale numbers really do fail, so the guard
+      # cannot break quietly.
+      - name: README test counts match the tree
+        run: |
+          python3 tools/check-test-counts.py --self-test
+          python3 tools/check-test-counts.py
+
       # ملفات القوانين بتتحرس في الـCI مش بسكرت بيتشغّل بإيد: بنية كل ملف، الأعداد، التكرار، وأي أثر
       # استخراج جديد من صفحة مطبوعة. الخطوة بتشغّل الفحص الذاتي الأول (يأكد إن أي خطأ جديد بيفشّل)،
       # وبعدين الفحص الحقيقي. الاستثناءات المكتوبة في tools/check-laws-baseline.json كل واحد بسبب،
