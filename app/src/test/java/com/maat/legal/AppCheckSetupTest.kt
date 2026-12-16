@@ -73,9 +73,11 @@ class AppCheckSetupTest {
         val off = AppCheckSetup.rejectionLine(AppCheckSetup.Status.RELEASE_OFF, "****")
         val noToken = AppCheckSetup.rejectionLine(AppCheckSetup.Status.NO_TOKEN, "****")
         val notRegistered = AppCheckSetup.rejectionLine(AppCheckSetup.Status.INSTALLED, "4E93****FCBE")
-        // «متوقف في الإصدار» مش زي «الطلب اترفض»: كل واحد بيقول حاجة مختلفة.
-        // "Off in the release" is not the same as "the request was refused": each says something else.
-        assertTrue(off.contains("متوقف في نسخة الإصدار"))
+        // سطر الإصدار مابقاش يقول إن طلبات فايربيس هتترفض، ومابقاش بيجيب سيرة App Check للطالب.
+        // The release line no longer says Firebase requests will be refused, and no longer mentions
+        // App Check to the student.
+        assertFalse("the release line must not claim Firebase requests are refused", off.contains("هتترفض"))
+        assertFalse("and nothing about App Check reaches the student", off.contains("App Check"))
         assertTrue(noToken.contains("مفيش توكن"))
         assertTrue(notRegistered.contains("الطلب اترفض"))
         assertFalse(off == noToken)
@@ -84,6 +86,15 @@ class AppCheckSetupTest {
         // والرفض العادي بيقنّع التوكن زي ما هو.
         // The ordinary refusal keeps the token masked as it is.
         assertTrue(notRegistered.contains("4E93****FCBE"))
+    }
+
+    @Test fun aReleaseBuildWritesNothingAboutAppCheckForTheStudent() {
+        // نسخة الإصدار: مفيش سطر بيتعرض للطالب، والأثر في اللوج للمطورين بس.
+        // A release: no line is shown to the student; the trace is in the log for the developers only.
+        assertTrue(
+            "a release must write no App Check line into the error log",
+            AppCheckSetup.linesFor(AppCheckSetup.Status.RELEASE_OFF).isEmpty()
+        )
     }
 
     @Test fun aMissingTokenSaysSoInTheErrorLogLines() {
