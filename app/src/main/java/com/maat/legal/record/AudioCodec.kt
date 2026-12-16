@@ -59,16 +59,10 @@ object AudioCodec {
 
         init {
             extractor.setDataSource(source.absolutePath)
-            var track = -1
-            var found: MediaFormat? = null
-            for (i in 0 until extractor.trackCount) {
-                val f = extractor.getTrackFormat(i)
-                val mime = f.getString(MediaFormat.KEY_MIME) ?: continue
-                if (mime.startsWith("audio/")) { track = i; found = f; break }
-            }
-            if (track < 0 || found == null) throw IOException("no audio track")
+            val track = firstAudioTrack(extractor)
+            if (track < 0) throw IOException("no audio track")
             extractor.selectTrack(track)
-            val format = found
+            val format = extractor.getTrackFormat(track)
             sampleRate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
             channels = if (format.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) format.getInteger(MediaFormat.KEY_CHANNEL_COUNT) else 1
             val us = if (format.containsKey(MediaFormat.KEY_DURATION)) format.getLong(MediaFormat.KEY_DURATION) else 0L
@@ -77,6 +71,15 @@ object AudioCodec {
             decoder = codec
             codec.configure(format, null, null, 0)
             codec.start()
+        }
+
+        /** The index of the file's first audio track, or -1 when it has none. */
+        private fun firstAudioTrack(from: MediaExtractor): Int {
+            for (i in 0 until from.trackCount) {
+                val mime = from.getTrackFormat(i).getString(MediaFormat.KEY_MIME)
+                if (mime != null && mime.startsWith("audio/")) return i
+            }
+            return -1
         }
 
         /**
@@ -150,9 +153,9 @@ object AudioCodec {
         override fun close() {
             val codec = decoder
             decoder = null
-            try { codec?.stop() } catch (e: Throwable) { }
-            try { codec?.release() } catch (e: Throwable) { }
-            try { extractor.release() } catch (e: Throwable) { }
+            quietly { codec?.stop() }
+            quietly { codec?.release() }
+            quietly { extractor.release() }
         }
     }
 
@@ -256,10 +259,10 @@ object AudioCodec {
                 val m = muxer
                 codec = null
                 muxer = null
-                try { c?.stop() } catch (e: Throwable) { }
-                try { c?.release() } catch (e: Throwable) { }
-                try { if (muxerStarted) m?.stop() } catch (e: Throwable) { }
-                try { m?.release() } catch (e: Throwable) { }
+                quietly { c?.stop() }
+                quietly { c?.release() }
+                if (muxerStarted) quietly { m?.stop() }
+                quietly { m?.release() }
             }
             // الحجم بيتقاس بعد ما stop() بيكتب ترويسة الملف، وإلا ممكن نقول نجح لملف تالف. والملف
             // اللي فيه ترويسة بس طوله أكبر من صفر، فهو مش دليل على صوت: العيّنات هي الدليل.
@@ -274,25 +277,10 @@ object AudioCodec {
             val codec = codec ?: return
             while (true) {
                 val outIndex = codec.dequeueOutputBuffer(info, timeoutUs)
+                if (outIndex == MediaCodec.INFO_TRY_AGAIN_LATER) return
                 if (outIndex == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
-                    val m = muxer ?: return
-                    track = m.addTrack(codec.outputFormat)
-                    m.start()
-                    muxerStarted = true
-                } else if (outIndex >= 0) {
-                    lastActivity = System.nanoTime(); beat()
-                    val buf = codec.getOutputBuffer(outIndex)!!
-                    if (info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG == 0 && info.size > 0) {
-                        buf.position(info.offset)
-                        buf.limit(info.offset + info.size)
-                        if (muxerStarted) muxer?.writeSampleData(track, buf, info)
-                    }
-                    codec.releaseOutputBuffer(outIndex, false)
-                    if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) {
-                        outputDone = true
-                        return
-                    }
-                } else if (outIndex == MediaCodec.INFO_TRY_AGAIN_LATER) {
+                    startMuxer(codec)
+                } else if (outIndex >= 0 && writeOutput(codec, outIndex)) {
                     return
                 }
                 // أي كود سالب تاني (INFO_OUTPUT_BUFFERS_CHANGED) مالوش شغل هنا: بنسأل تاني.
@@ -300,14 +288,37 @@ object AudioCodec {
             }
         }
 
+        /** Starts the muxer on the format the encoder chose. */
+        private fun startMuxer(codec: MediaCodec) {
+            val m = muxer ?: return
+            track = m.addTrack(codec.outputFormat)
+            m.start()
+            muxerStarted = true
+        }
+
+        /** Muxes one encoded buffer, and says whether it was the end of the stream. */
+        private fun writeOutput(codec: MediaCodec, index: Int): Boolean {
+            lastActivity = System.nanoTime(); beat()
+            val buf = codec.getOutputBuffer(index)!!
+            if (info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG == 0 && info.size > 0) {
+                buf.position(info.offset)
+                buf.limit(info.offset + info.size)
+                if (muxerStarted) muxer?.writeSampleData(track, buf, info)
+            }
+            codec.releaseOutputBuffer(index, false)
+            if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM == 0) return false
+            outputDone = true
+            return true
+        }
+
         override fun close() {
             val c = codec
             val m = muxer
             codec = null
             muxer = null
-            try { c?.stop() } catch (e: Throwable) { }
-            try { c?.release() } catch (e: Throwable) { }
-            try { m?.release() } catch (e: Throwable) { }
+            quietly { c?.stop() }
+            quietly { c?.release() }
+            quietly { m?.release() }
         }
     }
 }

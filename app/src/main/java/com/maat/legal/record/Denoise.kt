@@ -75,7 +75,7 @@ class DenoisePass(
                 if (System.nanoTime() - lastBeat > STUCK_NS) {
                     lastError = "TIMEOUT"
                     val owed = queue.abandon(generation)
-                    try { t.interrupt() } catch (e: Throwable) { }
+                    quietly { t.interrupt() }
                     owed.forEach { it.complete(null) }
                     return@Thread
                 }
@@ -119,7 +119,7 @@ class DenoisePass(
                 continue
             }
             if (error != null) lastError = error else if (!job.isAnswered()) lastError = "RENAME_FAILED"
-            try { part.delete() } catch (e: Throwable) { }
+            quietly { part.delete() }
             job.complete(null)
         }
     }
