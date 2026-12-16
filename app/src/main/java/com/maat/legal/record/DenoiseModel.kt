@@ -87,6 +87,10 @@ object DenoiseModel {
     fun ensure(context: Context, onProgress: (Int) -> Unit = { }, onDone: (Boolean) -> Unit = { }) {
         val app = context.applicationContext
         if (isReady(app)) {
+            // الملف موجود، فأي «فشل» قديم في الحالة ما بقاش صح (مثلًا اتنزّل من بره أو من تشغيل تاني).
+            // The file is there, so an old "failed" in the state is no longer true (it arrived some
+            // other way, or from an earlier run).
+            if (!_state.value.running && _state.value.failed) _state.value = DownloadState()
             onDone(true)
             return
         }
@@ -104,7 +108,10 @@ object DenoiseModel {
         val finish: (Boolean) -> Unit = { ok ->
             busy.set(false)
             val ready = ok && isReady(app)
-            _state.value = DownloadState(running = false, percent = 100, failed = !ready)
+            // النسبة المية معناها «خلص»، فبتتحط لما التنزيل ينجح بس؛ الفشل بيسيبها صفر.
+            // A hundred percent means "finished", so it is set only when the download succeeded;
+            // a failure leaves it at zero.
+            _state.value = DownloadState(running = false, percent = if (ready) 100 else 0, failed = !ready)
             onDone(ready)
         }
         val stub = downloadOverride

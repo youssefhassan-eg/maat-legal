@@ -124,11 +124,11 @@ class RecorderRecreateTest {
     }
 
     /**
-     * تسجيل طلب تنقية والملف لسه مش على الجهاز، والشاشة اتعادت وهو مستني: الاستنى بيفضل، والتنقية
-     * بتبدأ لوحدها بعد التنزيل.
+     * تسجيل طلب تنقية والملف لسه مش على الجهاز، والتنزيل اشتغل، وبعدين الشاشة اتعادت: الاستنى بيفضل،
+     * والتنقية بتبدأ لوحدها بعد التنزيل.
      *
-     * A recording asked to be cleaned while the file is not on the device, and the screen was rebuilt
-     * while it waited: the wait stays, and cleaning starts by itself after the download.
+     * A recording asked to be cleaned while the file is not on the device, the download started, and
+     * then the screen was rebuilt: the wait stays, and cleaning starts by itself after the download.
      */
     @Test fun aRecordingWaitingOnTheFileIsStillWaitingAfterTheScreenIsRebuilt() {
         val download = HeldDownload()
@@ -142,17 +142,24 @@ class RecorderRecreateTest {
         first.actions.onFinish()
         shadowOf(Looper.getMainLooper()).idle()
         assertNotNull("the download is offered for a recording that needs it", first.uiState.modelDownloadLabel)
+        assertTrue(
+            "and the screen says the recording is waiting: " + first.uiState.modelLine,
+            first.uiState.modelLine.contains("محتاجة الملف")
+        )
 
-        // إعادة بناء الشاشة وهي مستنية الملف.
-        // The screen is rebuilt while it waits on the file.
+        // المستخدم ضغط التنزيل، وبعدها الشاشة اتعادت والتنزيل لسه شغال والتسجيل لسه مستني.
+        // The user pressed download, then the screen was rebuilt while the download and the wait
+        // were both still going.
+        first.actions.onDownloadModel()
+        assertTrue("the download started", download.started.await(5, TimeUnit.SECONDS))
         controller.recreate()
         val second = controller.get()
         shadowOf(Looper.getMainLooper()).idle()
 
-        assertNotNull("the download is still offered after the rebuild", second.uiState.modelDownloadLabel)
+        assertNull("the button is not back mid-download", second.uiState.modelDownloadLabel)
         assertTrue(
-            "the screen still says the recording is waiting: " + second.uiState.modelLine,
-            second.uiState.modelLine.contains("محتاجة الملف")
+            "the rebuilt screen says the download is running: " + second.uiState.modelProgressLine,
+            second.uiState.modelProgressLine.contains("بنزّل")
         )
 
         download.finish()
