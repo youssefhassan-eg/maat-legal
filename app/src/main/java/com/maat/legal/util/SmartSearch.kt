@@ -154,7 +154,14 @@ class SmartSearch(
         private val STOP: Set<String> = ("في من على الي عن ان او ما ماذا هل هو هي هم هن هذا هذه ذلك تلك الذي التي الذين اللذان " +
             "كل بعد قبل ثم كما لا لم لن قد كان كانت يكون تكون عند حتي اذا اذ اي كيف متي لماذا اين مع بين ضد دون " +
             "غير بل لكن او ام ايضا فقط هناك هنا نحن انا انت انتم الي لدي له لها لهم به بها بهم فيه فيها منه منها عليه عليها " +
-            "ماده الماده المواد مواد يتم يجب يجوز عليهم بشان بخصوص حول اريد ابحث عن اعرف اعرفه عايز اشوف ممكن لو").split(" ").map { ArabicTextNormalizer.normalize(it) }.toSet()
+            "ماده الماده المواد مواد يتم يجب يجوز عليهم بشان بخصوص حول اريد ابحث عن اعرف اعرفه عايز اشوف ممكن لو " +
+            // سؤال الطالب بالعامية المصرية: «إيه» و«ازاي» و«امتى» كلمات بتسأل، مش كلمات بتتدور في نص المادة،
+            // وكانت بتتحسب معاهم فالسؤال كله بيرجع صفر نتيجة. و«إيه» في النص الرسمي هي «أية» بمعنى «أي»،
+            // فوجودها في البحث مابيضيفش معنى قانوني.
+            // The student's Egyptian question words ask; they are not searched for inside the article text,
+            // and counting them made whole questions return nothing. In formal text «إيه» is «أية» ("any"),
+            // so keeping it adds no legal meaning to a query.
+            "ايه ازاي ليه ليش امتي فين مين يعني عايزه قاللي قولي بتاع بتاعه").split(" ").map { ArabicTextNormalizer.normalize(it) }.toSet()
 
         // Words that appear in law names but say nothing about which law is meant.
         private val TITLE_IGNORE = setOf("قانون", "مصري", "مصر", "جمهوريه", "عربيه")
