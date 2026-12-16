@@ -6,13 +6,18 @@ import java.io.File
 /**
  * The on-device denoise pass that runs after a recording is saved.
  *
- * الشغل الصوتي نفسه في [DenoiseEngine]، والملف ده بيمسك الخيط والمراقبة: التنقية بتشتغل على خيط
- * لوحده أولوية واطية، ومراقب بيوقفها لو سكتت.
+ * الشغل الصوتي نفسه في [DenoiseEngine]، والملف ده بيمسك التتابع: worker واحد بيشتغل على تسجيل واحد
+ * في المرة، والباقي بيستنى دوره في [DenoiseQueue]. التسجيل اللي بيدخل وهو التاني بيتقال له إنه في
+ * الطابور، وبيتنقّى لوحده بعد اللي قبله، ومحدش بيرجع بصمت خلاص.
  *
- * The audio work itself lives in [DenoiseEngine]; this file holds the thread and the watchdog. The
- * pass never touches the audio thread: it reads the finished file on its own low-priority thread and
- * writes a second file next to the original. The raw recording is always kept, so the user can undo,
- * and the app can always fall back to it.
+ * The audio work itself lives in [DenoiseEngine]; this file holds the turn-taking: one worker cleans
+ * one recording at a time and the rest wait their turn in [DenoiseQueue]. A recording that arrives
+ * while another is being cleaned is told it is in the queue and is cleaned by itself after it. No
+ * request comes back silently any more.
+ *
+ * The pass never touches the audio thread: it reads the finished file on its own low-priority
+ * thread and writes a second file next to the original. The raw recording is always kept, so the user
+ * can undo, and the app can always fall back to it.
  */
 class DenoisePass(
     context: Context,
@@ -22,76 +27,90 @@ class DenoisePass(
     /** Set when the pass could not run, in plain words for the log and the screen. */
     var lastError: String? = null; private set
 
-    /** How far the pass has got, 0..100. Read from any thread while [run] works. */
+    /** How far the pass has got, 0..100. Read from any thread while the worker runs. */
     @Volatile var progress: Int = 0; private set
 
-    private var thread: Thread? = null
+    private val queue = DenoiseQueue()
 
     /** Last time any stage showed a sign of life. The watchdog gives up when it goes quiet. */
     @Volatile private var lastBeat = System.nanoTime()
-    @Volatile private var abandoned = false
+
     private fun beat() { lastBeat = System.nanoTime() }
 
     /** The denoised copy that belongs to [raw], if one was made. */
     fun cleanFileFor(raw: File): File = File(raw.parentFile, raw.nameWithoutExtension + "_clean.m4a")
 
-    fun isRunning(): Boolean = !abandoned && thread?.let { it.isAlive } == true
+    /** Whether a recording is being cleaned right now, or is waiting its turn. */
+    fun isRunning(): Boolean = queue.isRunning()
 
     /**
-     * Denoises [raw] into a sibling file. [onProgress] is called from the worker thread with a
-     * percentage, a handful of times. [onDone] is called once, from the worker thread, with the
-     * denoised file, or null when the pass could not finish.
+     * Asks for [raw] to be denoised into a sibling file, and says what happened to the request: it
+     * started, it is waiting behind another recording, or it is already being handled. [onProgress]
+     * is called from the worker thread with a percentage, a handful of times, and [onDone] exactly
+     * once with the denoised file, or null when the pass could not finish.
      */
-    fun run(raw: File, attenuationLimitDb: Float, onProgress: (Int) -> Unit, onDone: (File?) -> Unit) {
-        if (isRunning()) return
-        progress = 0
-        lastError = null
-        abandoned = false
-        beat()
-        // onDone is delivered exactly once, whether the worker finishes or the watchdog gives up.
-        val finished = java.util.concurrent.atomic.AtomicBoolean(false)
-        val finish: (File?) -> Unit = { f -> if (finished.compareAndSet(false, true)) onDone(f) }
-        val t = Thread({
-            val target = cleanFileFor(raw)
-            try {
-                val error = engine.process(
-                    raw, target, attenuationLimitDb,
-                    { pct -> progress = pct; onProgress(pct) },
-                    { beat() }
-                )
-                lastError = error
-                if (error != null) {
-                    try { target.delete() } catch (e: Throwable) { }
-                    finish(null)
-                } else {
-                    progress = 100
-                    finish(target)
-                }
-            } catch (e: Throwable) {
-                if (lastError == null) lastError = e.javaClass.simpleName + ": " + (e.message ?: "")
-                finish(null)
-            }
-        }, "maat-denoise")
+    fun run(
+        raw: File,
+        attenuationLimitDb: Float,
+        onProgress: (Int) -> Unit,
+        onDone: (File?) -> Unit
+    ): DenoiseOutcome {
+        val submission = queue.submit(DenoiseJob(raw, attenuationLimitDb, onProgress, onDone))
+        if (submission.startWorker) startWorker()
+        return submission.outcome
+    }
+
+    private fun startWorker() {
+        lastBeat = System.nanoTime()
+        val generation = queue.generation
+        val t = Thread({ work(generation) }, "maat-denoise")
         t.priority = Thread.MIN_PRIORITY + 2
-        thread = t
         t.start()
         // Watchdog: a stage that shows no sign of life for this long is stuck (a codec or the model
-        // that never answers). The pass is abandoned, the raw recording stays as it was, and the
-        // screen is told it failed instead of showing a bar that never moves.
+        // that never answers). The pass is abandoned, the raw recording stays as it was, and every
+        // recording waiting its turn is answered with a failure instead of waiting forever.
         val dog = Thread({
-            while (t.isAlive && !finished.get()) {
+            while (t.isAlive) {
                 try { Thread.sleep(2000) } catch (e: InterruptedException) { return@Thread }
                 if (System.nanoTime() - lastBeat > STUCK_NS) {
                     lastError = "TIMEOUT"
-                    abandoned = true
+                    val owed = queue.abandon(generation)
                     try { t.interrupt() } catch (e: Throwable) { }
-                    finish(null)
+                    owed.forEach { it.complete(null) }
                     return@Thread
                 }
             }
         }, "maat-denoise-watch")
         dog.isDaemon = true
         dog.start()
+    }
+
+    /** The worker: takes the next recording, cleans it, answers it, and goes on until the queue is empty. */
+    private fun work(generation: Long) {
+        while (true) {
+            val job = queue.next(generation) ?: return
+            progress = 0
+            lastError = null
+            beat()
+            val target = cleanFileFor(job.raw)
+            val error = try {
+                engine.process(
+                    job.raw, target, job.attenuationLimitDb,
+                    { pct -> progress = pct; job.progress(pct) },
+                    { beat() }
+                )
+            } catch (e: Throwable) {
+                e.javaClass.simpleName + ": " + (e.message ?: "")
+            }
+            lastError = error
+            if (error != null) {
+                try { target.delete() } catch (e: Throwable) { }
+                job.complete(null)
+            } else {
+                progress = 100
+                job.complete(target)
+            }
+        }
     }
 
     companion object {

@@ -482,6 +482,8 @@
     <string name="rec_denoise_half">تنقية الصوت وصلت إلى المنتصف.</string>
     <string name="rec_denoise_done">خلصت تنقية الصوت. التشغيل هيبقى على النسخة المنقّاة، والأصل محفوظ.</string>
     <string name="rec_denoise_failed">تعذرت تنقية الصوت على هذا الجهاز. التسجيل الأصلي كما هو ولم يتغير.</string>
+    <string name="rec_denoise_queued">فيه تنقية شغالة على تسجيل تاني. التسجيل ده في الطابور وهيتنقّى لوحده بعد ما تخلص.</string>
+    <string name="rec_denoise_already">التنقية شغالة على التسجيل ده بالفعل، أو هو مستني دوره في الطابور.</string>
     <string name="rec_denoise_btn">تنقية الصوت: %1$s</string>
     <string name="rec_denoise_undo">استرجاع الصوت الأصلي: %1$s</string>
     <string name="rec_denoise_undone">تم استرجاع الصوت الأصلي، وحُ ذفت النسخة المنقّاة.</string>

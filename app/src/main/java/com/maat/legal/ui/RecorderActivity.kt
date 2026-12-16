@@ -43,8 +43,15 @@ class RecorderActivity : BaseActivity() {
     private var lastSpokenSeconds = 0
     /** Runs the on-device denoise pass over a finished recording, off the audio thread. */
     private lateinit var denoise: DenoisePass
-    /** تسجيل مستني ملف التنقية عشان يتنقّى بعد ما المستخدم ينزّله. / A recording waiting on the file. */
-    private var pendingDenoise: File? = null
+    /**
+     * التسجيلات اللي مستنية ملف التنقية عشان تتنقّى بعد ما المستخدم ينزّله. قايمة مش خانة واحدة:
+     * تسجيلين مستنيين الملف ما بيرموش بعض، والتنقية بتشتغل عليهم واحد ورا التاني.
+     *
+     * The recordings waiting on the denoise file so they can be cleaned once the user downloads it.
+     * A list, not a single slot: two recordings waiting on the file do not overwrite each other, and
+     * the pass takes them one after the other.
+     */
+    private val pendingDenoise = LinkedHashSet<File>()
     /** الحالة اللي الشاشة بترسمها. / The state the screen draws. */
     /** صاحب خبر التسجيل اللي اتقطع بإعادة الشاشة. / Owner of the news that a rebuild interrupted a recording. */
     private val rebuild: RecorderViewModel by viewModels()
@@ -346,9 +353,9 @@ class RecorderActivity : BaseActivity() {
                     uiState.modelLine = getString(R.string.rec_model_ready)
                     // تسجيل كان مستني الملف بيتنقّى دلوقتي، من غير ما المستخدم يطلب تاني.
                     // A recording that was waiting on the file is cleaned now, without asking again.
-                    val next = pendingDenoise
-                    pendingDenoise = null
-                    if (next != null) startDenoise(next)
+                    val next = ArrayList(pendingDenoise)
+                    pendingDenoise.clear()
+                    next.forEach { startDenoise(it) }
                 } else {
                     uiState.modelLine = getString(R.string.rec_model_failed)
                     // الزر بيرجع، فهو اللي بيحاول تاني.
@@ -371,27 +378,41 @@ class RecorderActivity : BaseActivity() {
      * The denoise pass runs on its own thread and speaks only twice: when it starts and when it
      * ends, plus one line at the halfway point. The raw file is never touched, so nothing here can
      * lose a recording.
+     *
+     * ولو فيه تسجيل تاني شغال، الطلب بيرجع بحالة بتتقال: إما «في الطابور» أو «شغال عليه بالفعل».
+     *
+     * When another recording is being cleaned, the request comes back with an answer that is said
+     * aloud: either "in the queue" or "already being cleaned".
      */
     private fun startDenoise(raw: File) {
-        if (denoise.isRunning()) return
         if (!DenoiseModel.isReady(this)) {
             // الملف مش على الجهاز: بنعرضه بالحجم والزر، والتنقية بتبدأ لوحدها لما المستخدم ينزّله.
             // The file is not on the device: it is offered with its size and button, and the pass
             // starts by itself once the user downloads it.
-            pendingDenoise = raw
+            pendingDenoise.add(raw)
             uiState.modelLine = getString(R.string.rec_model_needed)
             offerModel()
             return
         }
-        say(getString(R.string.rec_denoise_working))
-        // الشريط بيبان من غير نسبة لحد ما أول نسبة توصل، عشان يبان إن فيه شغل مش صفر.
-        // Until the first real percentage arrives the bar shows that work is happening, not 0%.
-        uiState.denoiseVisible = true
-        uiState.denoiseIndeterminate = true
-        uiState.denoiseProgress = 0
-        denoise.run(raw, DenoisePass.ATTENUATION_LIMIT_DB,
+        val outcome = denoise.run(raw, DenoisePass.ATTENUATION_LIMIT_DB,
             { pct -> runOnUiThread {
-                if (pct > 0) { uiState.denoiseIndeterminate = false; uiState.denoiseProgress =pct }
+                // أول نداء في كل تسجيل هو صفر: هنا الشريط بيبان والكلام بيتقال، فالتسجيل اللي كان
+                // مستني دوره بيعلن عن نفسه لما يبدأ، مش لما يتطلب.
+                // The first call of every recording is zero: that is where the bar shows and the
+                // words are said, so a recording that was waiting announces itself when it starts,
+                // not when it was asked for.
+                if (pct == 0) {
+                    // الشريط بيبان من غير نسبة لحد ما أول نسبة توصل، عشان يبان إن فيه شغل مش صفر.
+                    // Until the first real percentage arrives the bar shows that work is happening, not 0%.
+                    uiState.denoiseVisible = true
+                    uiState.denoiseIndeterminate = true
+                    uiState.denoiseProgress = 0
+                    say(getString(R.string.rec_denoise_working))
+                } else {
+                    uiState.denoiseVisible = true
+                    uiState.denoiseIndeterminate = false
+                    uiState.denoiseProgress = pct
+                }
                 if (pct == 50) say(getString(R.string.rec_denoise_half))
             } },
             { out -> runOnUiThread {
@@ -399,6 +420,13 @@ class RecorderActivity : BaseActivity() {
                 say(getString(if (out != null) R.string.rec_denoise_done else R.string.rec_denoise_failed))
                 renderList()
             } })
+        // كل طلب بياخد رد. التسجيل التاني ما بيرجعش بصمت خلاص.
+        // Every request gets an answer. A second recording never comes back silently any more.
+        when (outcome) {
+            DenoiseOutcome.QUEUED -> say(getString(R.string.rec_denoise_queued))
+            DenoiseOutcome.DUPLICATE -> say(getString(R.string.rec_denoise_already))
+            DenoiseOutcome.STARTED -> Unit
+        }
     }
 
     /** The copy that should play: the denoised one when it exists, otherwise the original. */
