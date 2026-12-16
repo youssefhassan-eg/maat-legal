@@ -95,17 +95,26 @@ object AppCheckSetup {
     }
 
     /**
-     * سطر واحد في «سجل الأخطاء» لما طلب للسحابة يترفض: بيقول إن السبب الأغلب App Check، والتوكن
-     * اللي محتاج يتسجل. بيتكتب مرة واحدة في الجلسة، وبس لما الرفض يكون رفض صلاحيات.
+     * سطر واحد في «سجل الأخطاء» لما طلب للسحابة يترفض، بيتكتب مرة واحدة في الجلسة وبس لما الرفض يكون
+     * رفض صلاحيات. في الـdebug بيقول إن السبب الأغلب App Check والتوكن اللي محتاج يتسجل؛ وفي نسخة
+     * الإصدار سطر قصير من غير كلام عن App Check، والأثر الحقيقي في اللوج للمطورين.
      *
-     * One line in "سجل الأخطاء" when a cloud request is refused: it says the likely cause is App Check
-     * and which token has to be registered. Written once per session, and only for a permission denial.
+     * One line in "سجل الأخطاء" when a cloud request is refused, written once per session and only for
+     * a permission denial. In debug it names App Check as the likely cause and the token to register;
+     * in a release it is one short line with no App Check wording, and the real trace is in the log
+     * for the developers.
      */
     fun noteRejection(t: Throwable) {
         val ctx = appContext ?: return
         if (rejectionReported) return
         if (!isRejection(t)) return
         rejectionReported = true
+        // نسخة إصدار: App Check مش بينفّذ، فالتوكن مش السبب. الأثر ده للمطورين في اللوج بس.
+        // A release: App Check is not enforced, so the token is not the cause. This trace is for the
+        // developers in the log only.
+        if (status == Status.RELEASE_OFF) {
+            Log.i(TAG, "a request was refused in a release build; App Check is not enforced there, so the debug token is not the cause")
+        }
         // التوكن كامل في الـdebug عشان يتسجل، ومقنّع في الإصدار.
         // The token is whole in a debug build so it can be registered, and masked in a release.
         val value = token()
@@ -135,14 +144,22 @@ object AppCheckSetup {
     }
 
     /**
-     * سطر الرفض حسب الحالة: «متوقف في الإصدار» و«مفيش توكن في البناء» و«توكن مش مسجّل» تلاتة
-     * مختلفين، عشان اللي بيقرا السجل يعرف المشكلة من غير تخمين.
+     * سطر الرفض حسب الحالة: في نسخة الإصدار سطر قصير من غير أي كلام عن App Check (لأنه مش بينفّذ
+     * فيها، فالتوكن مش السبب)، وفي الـdebug «مفيش توكن في البناء» و«توكن مش مسجّل» مختلفين عشان
+     * اللي بيقرا السجل يعرف المشكلة من غير تخمين.
+     *
+     * The refusal line by state: in a release it is one short line with no App Check wording at all
+     * (App Check is not enforced there, so the token is not the cause); in debug, "no token in the
+     * build" and "token not registered" are different so the reader of the log can tell them apart.
      */
     internal fun rejectionLine(s: Status, shown: String): String = when (s) {
+        // نسخة إصدار: App Check مش بينفّذ فيها، فالتوكن مش هو السبب، ومفيش طلبات هتترفض بسببه.
+        // الطالب مابيشوفش كلام عن App Check خالص؛ الأثر الحقيقي بيتكتب في اللوج للمطورين.
+        // A release: App Check is not enforced there, so the token is not the cause and nothing is
+        // refused because of it. The student sees no App Check wording at all; the real trace goes
+        // to the log for the developers.
         Status.RELEASE_OFF ->
-            "الطلب اترفض وApp Check متوقف في نسخة الإصدار: مفيش توكن في البناء، فطلبات فايربيس " +
-                "هتترفض. مساعد التطبيق بيمر على Cloudflare Worker مش على فايربيس فشغال عادي، " +
-                "والقوانين والبحث والمذكرات شغالين."
+            "الطلب اترفض. لو اتكرر معاك، ابعت سجل الأخطاء من الإعدادات."
         Status.NO_TOKEN ->
             "مفيش توكن App Check في البناء، فكل طلب للسحابة هيترفض. " +
                 "ابعت البناء بـ-PMAAT_APP_CHECK_DEBUG_TOKEN=<token>."
@@ -163,7 +180,7 @@ object AppCheckSetup {
         if (!BuildConfig.DEBUG) {
             status = Status.RELEASE_OFF
             failure = ""
-            Log.i(TAG, "release build: App Check provider is not installed")
+            Log.i(TAG, "release build: App Check is not enforced, so no provider is installed")
             return false
         }
         val value = clean(token)
@@ -211,12 +228,18 @@ object AppCheckSetup {
 
     /**
      * السطور اللي بتتكتب في «سجل الأخطاء» مرة واحدة عند بدء التطبيق، عشان اللي بيستخدم قارئ الشاشة
-     * يعرف حالة App Check من غير كمبيوتر ولا logcat. مفيش توكن كامل في أي سطر.
+     * يعرف حالة App Check من غير كمبيوتر ولا logcat. مفيش توكن كامل في أي سطر. وفي نسخة الإصدار
+     * مفيش سطور خالص: الطالب مابيشوفش كلام عن App Check، والأثر بيتكتب في اللوج للمطورين بس.
      *
      * The lines written into "سجل الأخطاء" once at app start, so a screen-reader user learns App Check's
-     * state without a computer or logcat. No line carries the full token.
+     * state without a computer or logcat. No line carries the full token. A release writes no line at
+     * all: the student sees no App Check wording, and the trace goes to the log for the developers.
      */
-    fun diagnosticLines(): List<String> = when (status) {
+    fun diagnosticLines(): List<String> = linesFor(status)
+
+    /** نفس السطور لحالة معيّنة، عشان الاختبار يفحص حالة الإصدار من غير بناء إصدار. */
+    /** The same lines for a given state, so a test can check the release state without a release build. */
+    internal fun linesFor(s: Status): List<String> = when (s) {
         Status.INSTALLED -> listOf(
             "App Check: التثبيت نجح",
             "التوكن: " + maskedToken
@@ -226,12 +249,11 @@ object AppCheckSetup {
             "السبب: " + failure,
             "مفيش توكن — التطبيق هيستخدم توكن عشوائي"
         )
-        // نسخة إصدار: مفيش توكن ومفيش تثبيت، والسطر بيقول ده بصراحة.
-        // A release: no token and no install, and the line says so plainly.
-        Status.RELEASE_OFF -> listOf(
-            "App Check: متوقف في نسخة الإصدار",
-            "مفيش توكن ديبج في الإصدار"
-        )
+        // نسخة إصدار: مفيش حاجة تتعرض للطالب. الحالة والأثر بيتكتبوا في اللوج للمطورين بس،
+        // والطالب مش محتاج يعرف حاجة عن App Check ومفيش حاجة هتترفض.
+        // A release: nothing is shown to the student. The state and the trace go to the log for the
+        // developers only; the student needs to know nothing about App Check and nothing is refused.
+        Status.RELEASE_OFF -> emptyList()
         // لسه مااتجرّبش أو التوكن فاضي: الحالتين معناهم إن مفيش توكن بيتكتب في السجل.
         // Not tried yet, or the token is empty: either way the log says there is no token.
         else -> listOf(
