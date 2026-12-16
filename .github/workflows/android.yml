@@ -65,6 +65,13 @@ jobs:
           python3 tools/check-laws.py --self-test
           python3 tools/check-laws.py --baseline tools/check-laws-baseline.json
 
+      # أداة عنوان الإصدار وملاحظاته بتتفحص في كل رن، مش وقت الوسم بس: لو اتكسرت، الخطأ يبان
+      # في الـPR مش في ليلة النشر.
+      # The release title and notes tool is checked on every run, not only at tag time: a break
+      # shows up on the pull request instead of on release night.
+      - name: Release notes tool self-test
+        run: python3 tools/release_meta.py --self-test
+
       # مكتبة sherpa بس هي اللي بتتحط في الـAPK. نموذج التنقية (dpdfnet2) بقى بيتنزّل عند الطلب
       # أول ما المعلم يفتح شاشة التسجيل (DenoiseModel)، فمش محتاج يبقى في البناء ولا في الـAPK.
       # Only the sherpa library goes into the APK. The denoise model (dpdfnet2) is downloaded on
@@ -439,11 +446,58 @@ jobs:
             app/build/outputs/apk/release/*.sha256
           if-no-files-found: warn
 
+      # صفحة الإصدار بتاخد عنوانها وجسمها من RELEASE_NOTES.md نفسه، مش من إعداد مكتوب هنا: العنوان
+      # بالشكل «ماعت 1.1 · Maat 1.1»، والجسم هو الملاحظات زي ما هي، وسطر البصمة النائب بيتحوّل
+      # لسطر SHA-256 لكل APK اتبنى فعلًا. كده الإصدار بيتولد صح من أول مرة، ومفيش تعديل بإيد بعد النشر.
+      # The release page takes its title and body from RELEASE_NOTES.md itself, not from a setting
+      # written here: the title in the shape "ماعت 1.1 · Maat 1.1", the body is the notes as they
+      # are, and the placeholder fingerprint line becomes one SHA-256 line per APK actually built.
+      # A release is therefore created right the first time, with no hand edit after publishing.
+      - name: The release title and notes come from RELEASE_NOTES.md
+        id: notes
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          APK_DIR: ${{ env.APK_DIR }}
+        run: |
+          set -euo pipefail
+          APK_DIR="${APK_DIR:-app/build/outputs/apk/release}"
+          # الفحص الذاتي الأول: يأكد إن العنوان والجسم بيتطلعوا صح قبل ما نعتمد عليهم.
+          # Self-test first: proves the title and the body are produced correctly before relying on them.
+          python3 tools/release_meta.py --self-test
+          python3 tools/release_meta.py \
+            --notes RELEASE_NOTES.md \
+            --gradle app/build.gradle.kts \
+            --apk-dir "$APK_DIR" \
+            --title-out release-title.txt \
+            --body-out release-body.md
+          TITLE=$(cat release-title.txt)
+          test -n "$TITLE" || { echo "::error::empty release title"; exit 1; }
+          test -s release-body.md || { echo "::error::empty release body"; exit 1; }
+          # حارس البصمة بيعدّ بصمات حقيقية (٦٤ حرف hex) بعدد الـAPKs، مش بس كلمة «SHA-256»:
+          # السطر النائب نفسه فيه الكلمة، فحارس على الكلمة كان بيعدّي عليه.
+          # The fingerprint guard counts real digests (64 hex chars) against the number of APKs,
+          # not just the word "SHA-256": the placeholder line carries that word too, so a guard on
+          # the word alone passed it.
+          APKS=$(find "$APK_DIR" -name '*.apk' | wc -l | tr -d ' ')
+          HEX=$( { grep -Eo '[0-9a-f]{64}' release-body.md || true; } | wc -l | tr -d ' ')
+          test "$APKS" -gt 0 || { echo "::error::no release APKs to fingerprint"; exit 1; }
+          test "$HEX" -ge "$APKS" || { echo "::error::the release body carries $HEX fingerprints for $APKS APKs"; exit 1; }
+          if grep -q '^SHA-256:' release-body.md; then
+            echo "::error::the placeholder fingerprint line was not filled in RELEASE_NOTES.md"
+            exit 1
+          fi
+          echo "release title: $TITLE"
+          echo "title=$TITLE" >> "$GITHUB_OUTPUT"
+
       - name: Publish the release asset
         id: release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65  # v2
         with:
+          # العنوان والملاحظات من الملف اللي الخطوة اللي فوق كتبته.
+          # The title and the notes come from the file the step above wrote.
+          name: ${{ steps.notes.outputs.title }}
+          body_path: release-body.md
           files: |
             app/build/outputs/apk/release/*.apk
             app/build/outputs/apk/release/*.apk.sha256

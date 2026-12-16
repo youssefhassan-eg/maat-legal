@@ -71,8 +71,22 @@ The convention in use:
 ملاحظات الإصدار بتتكتب قبل النشر في `RELEASE_NOTES.md` بالعربي للطالب، وبتتنقل زي ما هي لصفحة الإصدار
 مع سطر `SHA-256` اللي بيطلع من تشغيل الوسم.
 
+العنوان والملاحظات بيتاخدوا من الملف ده تلقائي وقت دفع الوسم، فمفيش تعديل بإيد بعد النشر. وعشان كده
+شكل الملف بيتحرس: أول سطر لازم يكون `# ملاحظات إصدار <اسم الإصدار> · vNN` ورقم النسخة جواه لازم يساوي
+`versionName` في `app/build.gradle.kts`، وقسم البصمة لازم يكون فيه سطر يبدأ بـ`SHA-256:` لوحده (ده السطر
+اللي بيتحوّل لسطر بصمة لكل APK). لو أي شرط من دول مش متحقق، تشغيل الوسم **بيوقف قبل النشر** برسالة
+واضحة بتقول إيه الناقص، ومفيش إصدار بيتعمل بعنوان أو ملاحظات غلط.
+
 The release notes are written before publishing in `RELEASE_NOTES.md`, in Arabic for the student, and
 copied as they are into the release page with the `SHA-256` line the tag run prints.
+
+The title and the notes are taken from that file automatically when the tag is pushed, so nothing is
+edited by hand after publishing. The file's shape is therefore checked: the first line must be
+`# ملاحظات إصدار <release name> · vNN` and the version inside it must equal `versionName` in
+`app/build.gradle.kts`, and the fingerprint section must carry a line that starts with `SHA-256:` on
+its own (that is the line turned into one fingerprint line per APK). If either is off, the tag run
+**stops before publishing** with a clear message saying what is missing, and no release is created
+with a wrong title or wrong notes.
 
 من سطر الأوامر:
 
