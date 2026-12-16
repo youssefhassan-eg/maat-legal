@@ -4,6 +4,9 @@ import android.content.Context
 import com.maat.legal.update.UpdateDownloader
 import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * نموذج تنقية الصوت (DPDFNet2) مش بيتشحن جوه الـAPK: بيتنزّل عند الطلب أول ما المعلم يفتح شاشة
@@ -41,6 +44,21 @@ object DenoiseModel {
     private val busy = AtomicBoolean(false)
 
     /**
+     * حالة التنزيل في مكان بيعيش أطول من الشاشة. التنزيل نفسه بيكمل لو الشاشة اتعادت، فاللي بيتغير
+     * هو مين بيسمع: الشاشة الجديدة بتقرا الحالة دي وبتلاقي التنزيل شغال بنسبته، أو فشل، أو خلص.
+     *
+     * The download's state, in a place that outlives the screen. The download itself carries on when
+     * the screen is rebuilt, so what changes is who is listening: the new screen reads this state and
+     * finds the download running with its percentage, or failed, or done.
+     */
+    data class DownloadState(val running: Boolean = false, val percent: Int = 0, val failed: Boolean = false)
+
+    private val _state = MutableStateFlow(DownloadState())
+
+    /** حالة التنزيل الحالية، وكل تغيير فيها بيوصل لأي حد بيسمع. / The download now, for anyone listening. */
+    val state: StateFlow<DownloadState> = _state.asStateFlow()
+
+    /**
      * للاختبارات: بيدل التنزيل الحقيقي ببديل من غير نت، والتست بيشيله بعد ما يخلص.
      * For tests: swaps the real download for a stand-in with no network; the test clears it after.
      */
@@ -66,7 +84,7 @@ object DenoiseModel {
      * from the worker thread with a percentage, and [onDone] once on the same thread: true when the
      * file is ready.
      */
-    fun ensure(context: Context, onProgress: (Int) -> Unit, onDone: (Boolean) -> Unit) {
+    fun ensure(context: Context, onProgress: (Int) -> Unit = { }, onDone: (Boolean) -> Unit = { }) {
         val app = context.applicationContext
         if (isReady(app)) {
             onDone(true)
@@ -78,22 +96,28 @@ object DenoiseModel {
             onDone(isReady(app))
             return
         }
+        _state.value = DownloadState(running = true, percent = 0, failed = false)
+        val progress: (Int) -> Unit = { pct ->
+            _state.value = _state.value.copy(running = true, percent = pct, failed = false)
+            onProgress(pct)
+        }
+        val finish: (Boolean) -> Unit = { ok ->
+            busy.set(false)
+            val ready = ok && isReady(app)
+            _state.value = DownloadState(running = false, percent = 100, failed = !ready)
+            onDone(ready)
+        }
         val stub = downloadOverride
         if (stub != null) {
-            stub(app, onProgress) { ok ->
-                busy.set(false)
-                onDone(ok && isReady(app))
-            }
+            stub(app, progress, finish)
             return
         }
-        UpdateDownloader.download(URL, file(app), SHA256, onProgress) { r ->
-            busy.set(false)
-            onDone(r.isSuccess && isReady(app))
-        }
+        UpdateDownloader.download(URL, file(app), SHA256, progress) { r -> finish(r.isSuccess) }
     }
 
-    /** للاختبارات: بيرجّع علامة «فيه تنزيل شغال» لأولها. / For tests: back to the starting state. */
+    /** للاختبارات: بيرجّع علامة «فيه تنزيل شغال» والحالة لأولها. / For tests: back to the starting state. */
     fun resetBusyForTest() {
         busy.set(false)
+        _state.value = DownloadState()
     }
 }

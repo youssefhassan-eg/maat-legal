@@ -13,6 +13,7 @@ import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import androidx.lifecycle.lifecycleScope
 import com.maat.legal.R
 import com.maat.legal.record.*
 import com.maat.legal.ui.compose.RecItem
@@ -23,6 +24,7 @@ import com.maat.legal.util.AccessibilityHelper
 import com.maat.legal.util.toArabicDigits
 import java.io.File
 import java.util.Calendar
+import kotlinx.coroutines.launch
 
 /**
  * Lecture recorder. Every control is a labelled button and every state is a spoken sentence.
@@ -43,18 +45,15 @@ class RecorderActivity : BaseActivity() {
     private var lastSpokenSeconds = 0
     /** Runs the on-device denoise pass over a finished recording, off the audio thread. */
     private lateinit var denoise: DenoisePass
-    /**
-     * التسجيلات اللي مستنية ملف التنقية عشان تتنقّى بعد ما المستخدم ينزّله. قايمة مش خانة واحدة:
-     * تسجيلين مستنيين الملف ما بيرموش بعض، والتنقية بتشتغل عليهم واحد ورا التاني.
-     *
-     * The recordings waiting on the denoise file so they can be cleaned once the user downloads it.
-     * A list, not a single slot: two recordings waiting on the file do not overwrite each other, and
-     * the pass takes them one after the other.
-     */
-    private val pendingDenoise = LinkedHashSet<File>()
     /** الحالة اللي الشاشة بترسمها. / The state the screen draws. */
-    /** صاحب خبر التسجيل اللي اتقطع بإعادة الشاشة. / Owner of the news that a rebuild interrupted a recording. */
-    private val rebuild: RecorderViewModel by viewModels()
+    /**
+     * صاحب خبر التسجيل اللي اتقطع بإعادة الشاشة، والتسجيلات اللي مستنية ملف التنقية. الاتنين بيعيشوا
+     * أطول من الشاشة، فإعادة البناء ما بتضيّعش استنى ولا خبر.
+     *
+     * Owner of the news that a rebuild interrupted a recording, and of the recordings waiting on the
+     * denoise file. Both outlive the screen, so a rebuild loses neither a wait nor a piece of news.
+     */
+    private val vm: RecorderViewModel by viewModels()
 
     internal lateinit var uiState: RecorderUiState
 
@@ -137,15 +136,78 @@ class RecorderActivity : BaseActivity() {
         // لو الشاشة اتعادت وهي بتسجل: التسجيل اتحفظ، والشاشة بتقول ده مرة واحدة بدل ما ترجع «جاهز».
         // If the screen was rebuilt while recording: the recording was saved, and the screen says so
         // once instead of falling back to "ready".
-        val interrupted = rebuild.interruptedSeconds
+        val interrupted = vm.interruptedSeconds
         if (interrupted != null) {
             uiState.status = getString(R.string.rec_state_saved, timeWords(interrupted))
-            rebuild.clearInterrupted()
+            vm.clearInterrupted()
         }
         // الملف مش جوه الـAPK ومابيتنزّلش لوحده: الشاشة بتعرض حجمه وزر تنزيل، والضغط هو الموافقة.
+        // والحالة بتتقري من مكان بيعيش أطول من الشاشة، فالشاشة اللي بتتبني في نص التنزيل بتلاقي
+        // التنزيل شغال، والزر ما بيرجعش.
         // The file is not inside the APK and never downloads on its own: the screen shows its size
-        // and a download button, and pressing it is the consent.
-        if (!DenoiseModel.isReady(this)) offerModel()
+        // and a download button, and pressing it is the consent. The state is read from a place that
+        // outlives the screen, so a screen built in the middle of a download finds it running and the
+        // button does not come back.
+        watchModel()
+    }
+
+    /**
+     * بيسمع لحالة التنزيل من أول ما الشاشة تتعمل لحد ما تتمسح، زي باقي الشاشات في التطبيق. أول قراءة
+     * بتحصل فورًا، فهي اللي بترجّع الشاشة لحالتها بعد إعادة البناء: شغال بنسبته، ولا فشل، ولا جاهز.
+     *
+     * Listens to the download from the moment the screen is built until it is gone, the way the other
+     * screens here do. The first read arrives at once, and that is what puts a rebuilt screen back
+     * where it was: running with its percentage, or failed, or ready.
+     */
+    private fun watchModel() {
+        lifecycleScope.launch { DenoiseModel.state.collect { renderModel(it) } }
+    }
+
+    /**
+     * آخر حالة ملف التنزيل اللي الشاشة شافتها. «جاهز» بتتقال لما التنزيل يخلص بس، مش كل مرة تتفتح
+     * الشاشة والملف موجود أصلًا.
+     *
+     * The last denoise-file state this screen saw. "Ready" is said when the download finishes, not every
+     * time the screen opens with the file already there.
+     */
+    private var lastModelState: DenoiseModel.DownloadState? = null
+
+    /**
+     * بيرسم حالة الملف: شغال (مفيش زر، ونسبة)، ولا فشل (الزر راجع)، ولا جاهز (والتسجيلات اللي كانت
+     * مستنية بتتنقّى لوحدها).
+     *
+     * Draws the file's state: running (no button, and a percentage), failed (the button is back), or
+     * ready (and the recordings that were waiting are cleaned by themselves).
+     */
+    private fun renderModel(s: DenoiseModel.DownloadState) {
+        val previous = lastModelState
+        lastModelState = s
+        if (s.running) {
+            uiState.modelOfferLine = ""
+            uiState.modelDownloadLabel = null
+            uiState.modelLine = getString(R.string.rec_model_download_started, modelSizeWords())
+            uiState.modelProgressLine = getString(R.string.rec_model_downloading, s.percent.toArabicDigits())
+            return
+        }
+        uiState.modelProgressLine = ""
+        if (DenoiseModel.isReady(this)) {
+            val justFinished = previous?.running == true || previous?.failed == true
+            uiState.modelLine = if (justFinished) getString(R.string.rec_model_ready) else ""
+            uiState.modelOfferLine = ""
+            uiState.modelDownloadLabel = null
+            // تسجيل كان مستني الملف بيتنقّى دلوقتي، من غير ما المستخدم يطلب تاني.
+            // A recording that was waiting on the file is cleaned now, without asking again.
+            vm.takeWaitingForModel().forEach { startDenoise(it) }
+            return
+        }
+        // اللي مستني الملف لسه مستني، والسطر بيقوله حتى لو الشاشة اتعادت.
+        // What was waiting on the file is still waiting, and the line says so even after a rebuild.
+        uiState.modelLine = when {
+            s.failed -> getString(R.string.rec_model_failed)
+            vm.waitingForModel().isNotEmpty() -> getString(R.string.rec_model_needed)
+            else -> ""
+        }
+        offerModel()
     }
 
     private fun isTeacherAccount(): Boolean = try {
@@ -328,41 +390,19 @@ class RecorderActivity : BaseActivity() {
      */
     private fun downloadDenoiseModel() {
         if (DenoiseModel.isReady(this)) {
-            uiState.modelLine = getString(R.string.rec_model_ready)
-            uiState.modelOfferLine = ""
-            uiState.modelDownloadLabel = null
+            renderModel(DenoiseModel.state.value)
             return
         }
-        // تنزيل واحد بس في نفس الوقت؛ والزر بيتشال وهو شغال فمفيش ضغط تاني.
-        // One download at a time; the button goes away while it runs, so it cannot be pressed twice.
-        if (DenoiseModel.isDownloading()) return
-        uiState.modelOfferLine = ""
-        uiState.modelDownloadLabel = null
-        uiState.modelLine = getString(R.string.rec_model_download_started, modelSizeWords())
-        uiState.modelProgressLine = getString(R.string.rec_model_downloading, (0).toArabicDigits())
-        DenoiseModel.ensure(this,
-            { pct -> runOnUiThread {
-                if (!isFinishing && !isDestroyed) {
-                    uiState.modelProgressLine = getString(R.string.rec_model_downloading, pct.toArabicDigits())
-                }
-            } },
-            { ok -> runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                uiState.modelProgressLine = ""
-                if (ok) {
-                    uiState.modelLine = getString(R.string.rec_model_ready)
-                    // تسجيل كان مستني الملف بيتنقّى دلوقتي، من غير ما المستخدم يطلب تاني.
-                    // A recording that was waiting on the file is cleaned now, without asking again.
-                    val next = ArrayList(pendingDenoise)
-                    pendingDenoise.clear()
-                    next.forEach { startDenoise(it) }
-                } else {
-                    uiState.modelLine = getString(R.string.rec_model_failed)
-                    // الزر بيرجع، فهو اللي بيحاول تاني.
-                    // The button comes back, and it is what retries.
-                    offerModel()
-                }
-            } })
+        // الزر بيتشال وهو شغال، فمفيش ضغط تاني. ولو اتضغط بأي حال (شاشة اتعادت في نص التنزيل) بنقول
+        // إن التنزيل شغال بدل ما نخرج من غير كلام.
+        // The button goes away while it runs, so it cannot be pressed twice. And if it is pressed
+        // anyway (a screen rebuilt in the middle of the download) we say the download is running
+        // instead of coming back without a word.
+        if (DenoiseModel.isDownloading()) {
+            say(getString(R.string.rec_model_download_started, modelSizeWords()))
+            return
+        }
+        DenoiseModel.ensure(this)
     }
 
     /** «١٠٫٦» — حجم الملف بالميجابايت العادية، من البايت اللي في [DenoiseModel.BYTES].
@@ -387,9 +427,11 @@ class RecorderActivity : BaseActivity() {
     private fun startDenoise(raw: File) {
         if (!DenoiseModel.isReady(this)) {
             // الملف مش على الجهاز: بنعرضه بالحجم والزر، والتنقية بتبدأ لوحدها لما المستخدم ينزّله.
+            // والاستنى بيتحفظ في الـViewModel عشان إعادة الشاشة ما تضيّعوش.
             // The file is not on the device: it is offered with its size and button, and the pass
-            // starts by itself once the user downloads it.
-            pendingDenoise.add(raw)
+            // starts by itself once the user downloads it. The wait is kept in the ViewModel so a
+            // rebuilt screen does not lose it.
+            vm.waitForModel(raw)
             uiState.modelLine = getString(R.string.rec_model_needed)
             offerModel()
             return
@@ -729,7 +771,7 @@ class RecorderActivity : BaseActivity() {
             val saved = controller.finish()
             // إعادة بناء الشاشة (مش خروج): المدة بتتحفظ عشان الشاشة الجديدة تقول اللي حصل.
             // A screen rebuild (not leaving): the length is kept so the new screen can say what happened.
-            if (isChangingConfigurations) rebuild.recordInterrupted(seconds, saved?.name)
+            if (isChangingConfigurations) vm.recordInterrupted(seconds, saved?.name)
             RecordingService.stop(this)
             if (saved != null) startDenoise(saved)
         }
