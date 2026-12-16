@@ -458,6 +458,8 @@
     <string name="rec_denoise_half">Cleaning the sound is half done.</string>
     <string name="rec_denoise_done">The sound cleaning finished. Playback uses the cleaned copy and the original is kept.</string>
     <string name="rec_denoise_failed">Could not clean the sound on this device. The original recording is unchanged.</string>
+    <string name="rec_denoise_queued">Cleaning is running on another recording. This one is in the queue and is cleaned by itself after it finishes.</string>
+    <string name="rec_denoise_already">Cleaning is already running on this recording, or it is already waiting its turn in the queue.</string>
     <string name="rec_denoise_btn">Clean the sound: %1$s</string>
     <string name="rec_denoise_undo">Restore the original sound: %1$s</string>
     <string name="rec_denoise_undone">The original sound is back and the cleaned copy was deleted.</string>
