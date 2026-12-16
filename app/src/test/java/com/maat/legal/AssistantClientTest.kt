@@ -1,6 +1,7 @@
 package com.maat.legal
 
 import com.maat.legal.ai.AssistantClient
+import com.maat.legal.ai.AssistantSource
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -72,6 +73,51 @@ class AssistantClientTest {
         assertEquals("إيه شروط عقد البيع؟", o.getString("user"))
         assertEquals(AssistantClient.SYSTEM, o.getString("system"))
         assertTrue("the instruction is short enough for the service", AssistantClient.SYSTEM.length <= 4000)
+    }
+
+    @Test fun noTextsMeansNoSourcesFieldAtAll() {
+        // من غير نصوص، الطلب هو هو اللي كان: مفيش `sources` فاضي ولا أي حقل زيادة.
+        // With no texts the request is the one it always was: no empty `sources`, no extra field.
+        val o = JSONObject(AssistantClient.body("إيه شروط عقد البيع؟"))
+        assertFalse("no sources field at all", o.has("sources"))
+        assertEquals(setOf("user", "system"), o.keys().asSequence().toSet())
+    }
+
+    @Test fun theTextsRideWithTheQuestion() {
+        val o = JSONObject(
+            AssistantClient.body(
+                "إيه الفرق بين القتل العمد والقتل الخطأ؟",
+                sources = listOf(
+                    AssistantSource("قانون العقوبات", "234", "من قتل نفسا عمدا…"),
+                    AssistantSource("قانون العقوبات", "238", "من تسبب خطأ في موت شخص…")
+                )
+            )
+        )
+        val array = o.getJSONArray("sources")
+        assertEquals(2, array.length())
+        assertEquals("قانون العقوبات", array.getJSONObject(0).getString("law"))
+        assertEquals("234", array.getJSONObject(0).getString("article"))
+        assertEquals("من قتل نفسا عمدا…", array.getJSONObject(0).getString("text"))
+        assertEquals("238", array.getJSONObject(1).getString("article"))
+    }
+
+    @Test fun theTextsAreCappedLikeTheService() {
+        // نفس سقوف الخدمة، عشان ما ناخدش 413 على طلب كنا إحنا سبب فيه.
+        // The service's own caps, so a request we caused never comes back 413.
+        assertEquals("the count cap is the service's six", 6, AssistantClient.MAX_SOURCES)
+        assertEquals("the char cap is the service's ten thousand", 10_000, AssistantClient.MAX_SOURCE_CHARS)
+        val many = (1..10).map { AssistantSource("قانون", it.toString(), "ا".repeat(3000)) }
+        val kept = AssistantClient.cappedSources(many)
+        assertTrue("the count cap holds", kept.size <= AssistantClient.MAX_SOURCES)
+        assertTrue("the char cap holds", kept.sumOf { it.text.length } <= AssistantClient.MAX_SOURCE_CHARS)
+    }
+
+    @Test fun anEmptyTextIsDropped() {
+        val kept = AssistantClient.cappedSources(
+            listOf(AssistantSource("قانون", "1", "   "), AssistantSource("قانون", "2", "نص المادة"))
+        )
+        assertEquals(1, kept.size)
+        assertEquals("2", kept[0].article)
     }
 
     @Test fun aReplyIsItsText() {
