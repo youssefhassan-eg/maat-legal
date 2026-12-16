@@ -93,23 +93,34 @@ class DenoisePass(
             lastError = null
             beat()
             val target = cleanFileFor(job.raw)
+            // الملف بيتكتب باسم خاص بالعملية دي، وبياخد اسمه النهائي لما تخلص بس. عملية اتسابت متعلّقة
+            // ما بتقدرش تكتب فوق النسخة اللي عملية تانية عملتها، والملف الناقص ما بيبانش كنسخة منقّاة.
+            // The cleaned file is written under a name of this run's own and only takes its final name
+            // when the run really finished. A run that was given up on cannot land on top of the copy a
+            // later run made, and a half-written file never shows up as a cleaned copy.
+            val part = File(target.parentFile, target.name + "." + System.nanoTime() + ".part")
             val error = try {
                 engine.process(
-                    job.raw, target, job.attenuationLimitDb,
+                    job.raw, part, job.attenuationLimitDb,
                     { pct -> progress = pct; job.progress(pct) },
                     { beat() }
                 )
             } catch (e: Throwable) {
                 e.javaClass.simpleName + ": " + (e.message ?: "")
             }
-            lastError = error
-            if (error != null) {
-                try { target.delete() } catch (e: Throwable) { }
-                job.complete(null)
-            } else {
+            queue.finished(job)
+            // job.isAnswered() معناه إن المراقب ساب العملية: النتيجة بتتشال، ومحدش بياخد عليها إجابة تانية.
+            // job.isAnswered() means the watchdog gave up on this run: its result is thrown away, and
+            // nobody is told anything about it twice.
+            if (error == null && !job.isAnswered() && part.renameTo(target)) {
                 progress = 100
+                lastError = null
                 job.complete(target)
+                continue
             }
+            if (error != null) lastError = error else if (!job.isAnswered()) lastError = "RENAME_FAILED"
+            try { part.delete() } catch (e: Throwable) { }
+            job.complete(null)
         }
     }
 

@@ -29,6 +29,10 @@ object AudioCodec {
     /** A codec that does nothing at all for this long is stuck: the pass gives up instead of spinning. */
     private const val STALL_NS = 15_000_000_000L
 
+    /** أكبر بلوك بيتاخد في مرة واحدة من العيّنات ويتبعت للإنكودر. */
+    /** The largest block of samples taken in one go and handed to the encoder. */
+    private const val MAX_BLOCK_SAMPLES = 2048
+
     /**
      * The first audio track of a recording, read as frames of mono samples on demand.
      *
@@ -161,6 +165,14 @@ object AudioCodec {
      */
     class Writer(private val target: File, private val sampleRate: Int, private val beat: () -> Unit = {}) : AutoCloseable {
 
+        /**
+         * العيّنات اللي دخلت الإنكودر فعلًا. الصفر معناه مفيش صوت، مهما كان حجم الملف اللي على القرص.
+         *
+         * The samples that really went into the encoder. Zero means there is no audio, whatever the
+         * size of the file on disk.
+         */
+        var samplesWritten: Long = 0L; private set
+
         private var codec: MediaCodec? = null
         private var muxer: MediaMuxer? = null
         private var track = -1
@@ -195,7 +207,11 @@ object AudioCodec {
                     buf.clear()
                     val shorts = buf.order(ByteOrder.nativeOrder()).asShortBuffer()
                     var n = 0
-                    val room = shorts.capacity()
+                    // نفس حجم البلوك اللي المسار القديم كان بيبعته للإنكودر، عشان ما يتغيرش أي حاجة في
+                    // طريقة تعامل الإنكودر مع الصوت.
+                    // The same block size the old path handed the encoder, so nothing about the way the
+                    // encoder handles the audio changes.
+                    val room = minOf(shorts.capacity(), MAX_BLOCK_SAMPLES)
                     while (n < room && i < count) {
                         shorts.put((samples[i].coerceIn(-1f, 1f) * 32767f).toInt().toShort())
                         i++
@@ -204,6 +220,7 @@ object AudioCodec {
                     val pts = written * 1_000_000L / sampleRate
                     codec.queueInputBuffer(inIndex, 0, n * 2, pts, 0)
                     written += n
+                    samplesWritten = written
                     lastActivity = System.nanoTime(); beat()
                 }
                 // Output is taken after every block, so the encoder never sits full while we wait.
@@ -244,9 +261,12 @@ object AudioCodec {
                 try { if (muxerStarted) m?.stop() } catch (e: Throwable) { }
                 try { m?.release() } catch (e: Throwable) { }
             }
-            // الحجم بيتقاس بعد ما stop() بيكتب ترويسة الملف، وإلا ممكن نقول نجح لملف تالف.
-            // Size is measured after stop() writes the file header; otherwise a corrupt file can look good.
-            return ok && target.length() > 0L
+            // الحجم بيتقاس بعد ما stop() بيكتب ترويسة الملف، وإلا ممكن نقول نجح لملف تالف. والملف
+            // اللي فيه ترويسة بس طوله أكبر من صفر، فهو مش دليل على صوت: العيّنات هي الدليل.
+            // Size is measured after stop() writes the file header; otherwise a corrupt file can look
+            // good. A header-only file is still longer than zero bytes, so the sample count, not the
+            // length, is what says there is audio in it.
+            return ok && written > 0L && target.length() > 0L
         }
 
         /** Takes whatever the encoder has ready. [timeoutUs] 0 means "do not wait". */

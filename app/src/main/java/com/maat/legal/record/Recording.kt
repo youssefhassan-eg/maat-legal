@@ -202,6 +202,13 @@ object RecordingStore {
      */
     fun pruneOrphans(context: Context, now: Long = System.currentTimeMillis()): Int {
         var removed = 0
+        // نسخة منقّاة اتقطعت في النص: عملية التنقية اتقتلت وهي بتكتب. دي مش تسجيل، ومش بتتعرض في
+        // القايمة، فبتفضل محتلة مكانها للأبد من غير ما حد يشوفها.
+        // A half-written cleaned copy: the denoise pass was killed while writing. It is not a
+        // recording and never shows in the list, so it would sit there holding space forever.
+        (dir(context).listFiles() ?: emptyArray())
+            .filter { it.name.endsWith(".part") && now - it.lastModified() > ORPHAN_AGE_MS }
+            .forEach { if (it.delete()) removed++ }
         var kept = 0
         val waiting = (dir(context).listFiles() ?: emptyArray())
             .filter { it.name.endsWith("_tmp.m4a") }

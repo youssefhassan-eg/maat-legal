@@ -164,6 +164,32 @@ class DenoiseQueueTest {
         )
     }
 
+    /**
+     * الطلب اللي بيوصل بعد ما العملية خلصت بالظبط وقبل ما الـworker ياخد اللي بعده: بيتحط في الطابور
+     * مش بيترفض كإنه «شغال بالفعل».
+     *
+     * A request that lands just after the pass answered and before the worker takes the next job is
+     * queued, not turned away as "already being cleaned".
+     */
+    @Test fun aRequestRightAfterTheAnswerIsQueuedNotCalledADuplicate() {
+        val queue = DenoiseQueue()
+        val a = DenoiseJob(recording("rec_9000_600.m4a"), 0f, { }, { })
+        queue.submit(a)
+        assertEquals("the worker takes it", a, queue.next(queue.generation))
+        assertEquals(
+            "while it is being cleaned it is a duplicate",
+            DenoiseOutcome.DUPLICATE,
+            queue.submit(DenoiseJob(a.raw, 0f, { }, { })).outcome
+        )
+        queue.finished(a)
+        assertEquals(
+            "after it is answered the same recording can be asked for again",
+            DenoiseOutcome.QUEUED,
+            queue.submit(DenoiseJob(a.raw, 0f, { }, { })).outcome
+        )
+        assertEquals("and the worker still takes it", a.raw, queue.next(queue.generation)?.raw)
+    }
+
     /** الإجابة بتيجي مرة واحدة بس، حتى لو الـworker المتعلّق وصل لآخره بعد ما اتساب. */
     /** The answer comes exactly once, even when the stuck worker reaches its own end after being given up on. */
     @Test fun aRequestIsAnsweredExactlyOnce() {
