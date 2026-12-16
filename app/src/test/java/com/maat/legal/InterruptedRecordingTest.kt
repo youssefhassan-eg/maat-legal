@@ -104,9 +104,28 @@ class InterruptedRecordingTest {
         val kept = RecordingStore.keepInterrupted(f, 10)
 
         assertNotNull(kept)
-        assertFalse(kept!!.name.endsWith("_tmp.m4a"))
+        val done = kept!!
+        assertFalse(done.name.endsWith("_tmp.m4a"))
+        // الملف بيتحوّل لاسمه النهائي على القرص، ورَنَّر بطيء ممكن يتأخر في ظهوره في listFiles()،
+        // فبنستنى ظهوره بمهلة محدودة بدل قراءة فورية واحدة. لو ما ظهرش، الفشل بيقول كده بالنص.
+        // The file is renamed to its final name on disk, and a slow runner can lag behind in seeing
+        // it in listFiles(), so it is awaited with a bounded timeout instead of read once. When it
+        // never shows up, the failure says exactly that.
+        await("التسجيل المحفوظ ما ظهرش في القايمة خلال ٥ ثواني: ${done.name}") {
+            RecordingStore.list(ctx).any { it.file.name == done.name }
+        }
         assertEquals(1, RecordingStore.list(ctx).size)
         assertTrue(RecordingStore.interrupted(ctx).isEmpty())
+    }
+
+    /**
+     * بينتظر شرط بمهلة محدودة وخطوات قصيرة، والفشل بيقول الشرط اللي ما اتحققش.
+     * Waits for a condition with a bounded timeout in short steps; the failure names the condition.
+     */
+    private fun await(what: String, cond: () -> Boolean) {
+        val end = System.currentTimeMillis() + 5_000
+        while (!cond() && System.currentTimeMillis() < end) Thread.sleep(50)
+        assertTrue(what, cond())
     }
 
     @Test fun discardingItRemovesItAndItsMarker() {
