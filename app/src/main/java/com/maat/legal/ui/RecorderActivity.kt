@@ -13,7 +13,9 @@ import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.maat.legal.R
 import com.maat.legal.record.*
 import com.maat.legal.ui.compose.RecItem
@@ -152,15 +154,21 @@ class RecorderActivity : BaseActivity() {
     }
 
     /**
-     * بيسمع لحالة التنزيل من أول ما الشاشة تتعمل لحد ما تتمسح، زي باقي الشاشات في التطبيق. أول قراءة
-     * بتحصل فورًا، فهي اللي بترجّع الشاشة لحالتها بعد إعادة البناء: شغال بنسبته، ولا فشل، ولا جاهز.
+     * بيسمع لحالة التنزيل طول ما الشاشة ظاهرة، زي شاشة الإعدادات. أول قراءة بتحصل مع أول ظهور، فهي
+     * اللي بترجّع الشاشة لحالتها بعد إعادة البناء: شغال بنسبته، ولا فشل، ولا جاهز. ولما الشاشة تغيب
+     * الجمع بيقف، ولما ترجع بتقرا آخر حالة من الأول.
      *
-     * Listens to the download from the moment the screen is built until it is gone, the way the other
-     * screens here do. The first read arrives at once, and that is what puts a rebuilt screen back
-     * where it was: running with its percentage, or failed, or ready.
+     * Listens to the download for as long as the screen is visible, the way the settings screen does.
+     * The first read lands with the first appearance, and that is what puts a rebuilt screen back where
+     * it was: running with its percentage, or failed, or ready. Collection stops while the screen is
+     * away and reads the latest state again when it comes back.
      */
     private fun watchModel() {
-        lifecycleScope.launch { DenoiseModel.state.collect { renderModel(it) } }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                DenoiseModel.state.collect { renderModel(it) }
+            }
+        }
     }
 
     /**
