@@ -19,11 +19,25 @@ import java.io.File
  */
 interface DenoiseEngine {
     /**
-     * Cleans [raw] into [target]. Returns null when it finished, or a short error code for the log and
+     * Cleans [raw] into [output]. Returns null when it finished, or a short error code for the log and
      * the screen when it could not. [progress] takes 0..100, and [beat] is a sign of life for the
-     * watchdog. The same [target] is left behind only when this returns null.
+     * watchdog. A file at [output] is left behind only when this returns null, and it is never empty:
+     * a pass that wrote no samples at all is a failure, not a finished pass.
      */
-    fun process(raw: File, target: File, attenuationLimitDb: Float, progress: (Int) -> Unit, beat: () -> Unit): String?
+    fun process(raw: File, output: File, attenuationLimitDb: Float, progress: (Int) -> Unit, beat: () -> Unit): String?
+}
+
+/**
+ * وش نهاية العملية: خطأ، ولا null لما يكون فيه ملف سليم. الصفر عيّنات مكتوبة فشل مش نجاح، حتى لو
+ * الإنكودر كتب ترويسة ملف طولها أكبر من صفر.
+ *
+ * What a finished pass is worth: an error, or null when there is a usable file. Zero written samples
+ * is a failure, not a success, even when the encoder wrote a file header longer than zero bytes.
+ */
+internal fun passError(decodedFrames: Long, writtenSamples: Long): String? = when {
+    decodedFrames == 0L -> "DECODE_FAILED"
+    writtenSamples == 0L -> "NO_AUDIO"
+    else -> null
 }
 
 /**
@@ -41,7 +55,7 @@ class SherpaDenoiseEngine(private val context: Context) : DenoiseEngine {
 
     override fun process(
         raw: File,
-        target: File,
+        output: File,
         attenuationLimitDb: Float,
         progress: (Int) -> Unit,
         beat: () -> Unit
@@ -74,7 +88,7 @@ class SherpaDenoiseEngine(private val context: Context) : DenoiseEngine {
             denoiser = d
             val source = AudioCodec.Reader(raw, beat)
             reader = source
-            val sink = AudioCodec.Writer(target, source.sampleRate, beat)
+            val sink = AudioCodec.Writer(output, source.sampleRate, beat)
             writer = sink
             val frame = if (d.frameShiftInSamples > 0) d.frameShiftInSamples else 512
             var done = 0L
@@ -96,7 +110,11 @@ class SherpaDenoiseEngine(private val context: Context) : DenoiseEngine {
             }
             val tail = d.flush()
             if (tail.samples.isNotEmpty()) sink.write(tail.samples, tail.samples.size)
-            if (done == 0L) return "DECODE_FAILED"
+            // عدد العيّنات اللي اتكتبت فعلًا في الإنكودر، مش عدد اللي اتقريت: موديل بيرجّع صفر عيّنات
+            // مش تسجيل منقّى، والمستخدم ما ينفعش يتقال له «خلصت» على ملف فاضي.
+            // The samples actually handed to the encoder, not the ones read: a model that returns no
+            // samples is not a cleaned recording, and the user must not hear "done" for an empty file.
+            passError(done, sink.samplesWritten)?.let { return it }
             if (!sink.finish()) return "ENCODE_FAILED"
             writer = null
             progress(100)
@@ -111,7 +129,7 @@ class SherpaDenoiseEngine(private val context: Context) : DenoiseEngine {
             // نص ملف مضغوط مش تسجيل: لو العملية ما كملتش، الملف الناقص بيتشال مش بيفضل حوالين التسجيل.
             // Half a compressed file is not a recording: when the work did not finish, the partial
             // file is removed instead of sitting next to the raw one.
-            if (!finished) try { target.delete() } catch (e: Throwable) { }
+            if (!finished) try { output.delete() } catch (e: Throwable) { }
         }
     }
 }

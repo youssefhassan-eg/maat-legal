@@ -122,5 +122,14 @@ class DenoiseQueue {
         }
     }
 
+    /**
+     * The worker has answered [job] and is about to take the next one. The recording stops counting as
+     * "being cleaned" here, not when the worker next asks for work, so a request that arrives in that
+     * gap is queued and picked up instead of being told it is already being cleaned.
+     */
+    fun finished(job: DenoiseJob) {
+        synchronized(lock) { if (current === job) current = null }
+    }
+
     fun isRunning(): Boolean = synchronized(lock) { running }
 }
