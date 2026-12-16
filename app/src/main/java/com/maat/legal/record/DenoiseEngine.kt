@@ -71,45 +71,15 @@ class SherpaDenoiseEngine(private val context: Context) : DenoiseEngine {
             // The model is downloaded on demand (DenoiseModel), so when it is missing the pass
             // reports a failure and the raw recording stays exactly as it was.
             if (!DenoiseModel.isReady(context)) return "MODEL_MISSING"
-            val config = OnlineSpeechDenoiserConfig(
-                model = OfflineSpeechDenoiserModelConfig(
-                    dpdfnet = OfflineSpeechDenoiserDpdfNetModelConfig(
-                        model = DenoiseModel.file(context).absolutePath,
-                        attenuationLimitDb = attenuationLimitDb
-                    ),
-                    numThreads = 2,
-                    debug = false,
-                    provider = "cpu"
-                )
-            )
             // assetManager = null: sherpa بيقرا النموذج من المسار اللي في الكونفيج بدل الأصول.
             // assetManager = null: sherpa reads the model from the path in the config, not assets.
-            val d = OnlineSpeechDenoiser(null, config)
+            val d = OnlineSpeechDenoiser(null, configFor(attenuationLimitDb))
             denoiser = d
             val source = AudioCodec.Reader(raw, beat)
             reader = source
             val sink = AudioCodec.Writer(output, source.sampleRate, beat)
             writer = sink
-            val frame = if (d.frameShiftInSamples > 0) d.frameShiftInSamples else 512
-            var done = 0L
-            var lastPct = 0
-            while (true) {
-                val chunk = source.read(frame) ?: break
-                beat()
-                val piece = d.run(chunk, source.sampleRate)
-                beat()
-                if (piece.samples.isNotEmpty()) sink.write(piece.samples, piece.samples.size)
-                done += chunk.size
-                // النسبة من طول التسجيل اللي في الكونتينر؛ لو مش مذكور تفضل غير محددة زي الأول.
-                // The percentage comes from the length the container declares; when it does not say,
-                // the bar stays indeterminate exactly as before.
-                if (source.totalFrames > 0L) {
-                    val pct = ((done * 100L) / source.totalFrames).toInt().coerceIn(0, 99)
-                    if (pct >= lastPct + 10) { lastPct = pct; progress(pct) }
-                }
-            }
-            val tail = d.flush()
-            if (tail.samples.isNotEmpty()) sink.write(tail.samples, tail.samples.size)
+            val done = pump(d, source, sink, beat, progress)
             // عدد العيّنات اللي اتكتبت فعلًا في الإنكودر، مش عدد اللي اتقريت: موديل بيرجّع صفر عيّنات
             // مش تسجيل منقّى، والمستخدم ما ينفعش يتقال له «خلصت» على ملف فاضي.
             // The samples actually handed to the encoder, not the ones read: a model that returns no
@@ -123,13 +93,67 @@ class SherpaDenoiseEngine(private val context: Context) : DenoiseEngine {
         } catch (e: Throwable) {
             return e.javaClass.simpleName + ": " + (e.message ?: "")
         } finally {
-            try { writer?.close() } catch (e: Throwable) { }
-            try { reader?.close() } catch (e: Throwable) { }
-            try { denoiser?.release() } catch (e: Throwable) { }
+            quietly { writer?.close() }
+            quietly { reader?.close() }
+            quietly { denoiser?.release() }
             // نص ملف مضغوط مش تسجيل: لو العملية ما كملتش، الملف الناقص بيتشال مش بيفضل حوالين التسجيل.
             // Half a compressed file is not a recording: when the work did not finish, the partial
             // file is removed instead of sitting next to the raw one.
-            if (!finished) try { output.delete() } catch (e: Throwable) { }
+            if (!finished) quietly { output.delete() }
         }
     }
+
+    /** إعدادات النموذج زي ما هي: DPDFNet2 على 48 كيلو، على المعالج، بخيطين. */
+    /** The model's settings, unchanged: DPDFNet2 at 48 kHz on the CPU, two threads. */
+    private fun configFor(attenuationLimitDb: Float): OnlineSpeechDenoiserConfig = OnlineSpeechDenoiserConfig(
+        model = OfflineSpeechDenoiserModelConfig(
+            dpdfnet = OfflineSpeechDenoiserDpdfNetModelConfig(
+                model = DenoiseModel.file(context).absolutePath,
+                attenuationLimitDb = attenuationLimitDb
+            ),
+            numThreads = 2,
+            debug = false,
+            provider = "cpu"
+        )
+    )
+
+    /**
+     * بيمشي على التسجيل فريم فريم: يقرا، ينقّي، يكتب، ويبلّغ النسبة. بيرجع عدد العيّنات اللي اتقريت.
+     *
+     * Walks the recording frame by frame: read, clean, write, and report the percentage. Returns the
+     * number of samples that were read.
+     */
+    private fun pump(
+        denoiser: OnlineSpeechDenoiser,
+        source: AudioCodec.Reader,
+        sink: AudioCodec.Writer,
+        beat: () -> Unit,
+        progress: (Int) -> Unit
+    ): Long {
+        val frame = if (denoiser.frameShiftInSamples > 0) denoiser.frameShiftInSamples else 512
+        var done = 0L
+        var lastPct = 0
+        while (true) {
+            val chunk = source.read(frame) ?: break
+            beat()
+            val piece = denoiser.run(chunk, source.sampleRate)
+            beat()
+            if (piece.samples.isNotEmpty()) sink.write(piece.samples, piece.samples.size)
+            done += chunk.size
+            val pct = percentDone(done, source.totalFrames)
+            if (pct >= lastPct + 10) { lastPct = pct; progress(pct) }
+        }
+        val tail = denoiser.flush()
+        if (tail.samples.isNotEmpty()) sink.write(tail.samples, tail.samples.size)
+        return done
+    }
+
+    /**
+     * النسبة من طول التسجيل اللي في الكونتينر؛ لو مش مذكور بتفضل صفر، فالشريط بيفضل غير محدد زي الأول.
+     *
+     * The percentage from the length the container declares; when it does not say, this stays zero and
+     * the bar stays indeterminate exactly as before.
+     */
+    private fun percentDone(done: Long, total: Long): Int =
+        if (total <= 0L) 0 else ((done * 100L) / total).toInt().coerceIn(0, 99)
 }
