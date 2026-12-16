@@ -7,6 +7,8 @@ import com.maat.legal.ai.AnswerText
 import com.maat.legal.ai.AssistantClient
 import com.maat.legal.ai.AssistantFailure
 import com.maat.legal.ai.AssistantReply
+import com.maat.legal.ai.AssistantSource
+import com.maat.legal.data.Db
 import com.maat.legal.ui.compose.AssistantActions
 import com.maat.legal.ui.compose.AssistantScreen
 import com.maat.legal.ui.compose.AssistantUiState
@@ -27,6 +29,14 @@ import com.maat.legal.util.AppExecutors
  * battery while it is open.
  */
 class AssistantActivity : BaseActivity() {
+
+    private companion object {
+        /**
+         * عدد نصوص المواد اللي بتتبعت مع السؤال: أربعة كفاية للسياق، ومش تقيلة على الطلب.
+         * How many article texts go with the question: four is enough context, and light on the request.
+         */
+        const val SOURCES_LIMIT = 4
+    }
 
     /** صاحب السؤال اللي لسه ما اتبعتش، عشان يفضل موجود لو الشاشة اتعادت. / Owner of the unsent question so it survives a rebuild. */
     private val draft: AssistantDraftViewModel by viewModels()
@@ -129,9 +139,27 @@ class AssistantActivity : BaseActivity() {
             if (token.isNullOrBlank()) {
                 deliver(Result.failure(AssistantFailure("no_token", "")))
             } else {
-                AppExecutors.networkIO.execute { deliver(AssistantClient.ask(token, question)) }
+                AppExecutors.networkIO.execute {
+                    deliver(AssistantClient.ask(token, question, sourcesFor(question)))
+                }
             }
         }
+    }
+
+    /**
+     * نصوص المواد اللي بتتبعت مع السؤال: أول [SOURCES_LIMIT] نتايج من بحث التطبيق نفسه. بتتنادى من
+     * خيط الشغل، ولو البحث وقع لأي سبب الطلب بيمشي من غير نصوص زي الأول بالحرف.
+     *
+     * The article texts sent with the question: the first [SOURCES_LIMIT] hits from the app's own
+     * search. Called from a worker thread, and if the search fails for any reason the request goes
+     * without texts exactly as before.
+     */
+    internal fun sourcesFor(question: String): List<AssistantSource> = try {
+        Db.search(this).searchArticles(question, null, SOURCES_LIMIT).map { article ->
+            AssistantSource(article.lawTitle.ifBlank { article.lawId }, article.articleNumber, article.text)
+        }
+    } catch (e: Throwable) {
+        emptyList()
     }
 
     /** الحساب الحالي، أو null لو فايربيز مش متاح في البناء ده. / The current account, or null when Firebase is unavailable. */

@@ -1,6 +1,7 @@
 package com.maat.legal.ai
 
 import com.maat.legal.BuildConfig
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -8,6 +9,16 @@ import java.net.URL
 
 /** رد المساعد: النص زي ما رجع، والموديل اللي رد. / The assistant's reply: the text as it came, and the model. */
 data class AssistantReply(val text: String, val model: String)
+
+/**
+ * نص مادة من التطبيق بيروح مع السؤال، عشان المساعد يجاوب من نصوص المواد اللي في التطبيق مش من
+ * معرفته العامة. [law] اسم القانون زي ما التطبيق بيعرضه، و[article] رقم المادة، و[text] نصها.
+ *
+ * One app article that rides with the question, so the assistant answers from the app's own texts
+ * instead of its general knowledge. [law] is the law name as the app shows it, [article] its
+ * number, and [text] the article's text.
+ */
+data class AssistantSource(val law: String, val article: String, val text: String)
 
 /**
  * فشل من المساعد: الكود اللي رجّعته الخدمة، والرسالة العربية اللي بتتعرض زي ما هي.
@@ -32,6 +43,12 @@ object AssistantClient {
 
     /** سقف طول السؤال اللي الخدمة بتقبله. / The question ceiling the service accepts. */
     const val MAX_QUESTION = 8000
+
+    /** أقصى عدد نصوص مواد بيتبعت، زي سقف الخدمة. / The most article texts sent, the service's own cap. */
+    const val MAX_SOURCES = 6
+
+    /** أقصى مجموع أحرف للنصوص، زي سقف الخدمة. / The most characters across the texts, the service's cap. */
+    const val MAX_SOURCE_CHARS = 10_000
 
     /**
      * تعليمة النظام: مساعد دراسي قانوني بالعربي، وبلا ماركداون من الأصل — والتنضيف بيفضل يعمل شغله
@@ -90,20 +107,71 @@ object AssistantClient {
     internal fun isConfiguredFor(url: String): Boolean =
         url.startsWith("https://") && url.length > "https://".length
 
-    /** جسم الطلب زي ما الخدمة بتستناه. / The request body the service expects. */
-    internal fun body(question: String, system: String = SYSTEM): String =
-        JSONObject().put("user", question).put("system", system).toString()
+    /**
+     * جسم الطلب زي ما الخدمة بتستناه. من غير نصوص مواد الحقل `sources` مش موجود خالص، فالطلب بيفضل
+     * زي ما كان بالحرف.
+     *
+     * The request body the service expects. With no article texts the `sources` field is not there
+     * at all, so the request stays exactly what it was.
+     */
+    internal fun body(
+        question: String,
+        system: String = SYSTEM,
+        sources: List<AssistantSource> = emptyList()
+    ): String {
+        val body = JSONObject().put("user", question).put("system", system)
+        val kept = cappedSources(sources)
+        if (kept.isNotEmpty()) {
+            val array = JSONArray()
+            for (source in kept) {
+                array.put(
+                    JSONObject()
+                        .put("law", source.law)
+                        .put("article", source.article)
+                        .put("text", source.text)
+                )
+            }
+            body.put("sources", array)
+        }
+        return body.toString()
+    }
+
+    /**
+     * النصوص بعد ما تتظبط على سقوف الخدمة: العدد، ومجموع الأحرف، والفاضي بيتشال، والطويل بيتقصّ —
+     * عشان الطلب مايرجعش 413 من غير داعي.
+     *
+     * The texts trimmed to the service's caps: the count, the total characters, empties dropped and
+     * the long one clipped, so a request never earns a 413 for nothing.
+     */
+    internal fun cappedSources(sources: List<AssistantSource>): List<AssistantSource> {
+        val kept = ArrayList<AssistantSource>()
+        var total = 0
+        for (source in sources) {
+            if (kept.size >= MAX_SOURCES || total >= MAX_SOURCE_CHARS) break
+            val text = source.text.trim()
+            if (text.isNotEmpty()) {
+                val clipped = text.take(MAX_SOURCE_CHARS - total)
+                total += clipped.length
+                kept.add(AssistantSource(source.law.trim(), source.article.trim(), clipped))
+            }
+        }
+        return kept
+    }
 
     /**
      * سؤال واحد للمساعد. بينادي الشبكة، فبيتنده من خيط الشغل مش من الخيط الرئيسي.
      * One question to the assistant. It touches the network, so it is called from a worker thread.
      */
-    fun ask(token: String, question: String): Result<AssistantReply> {
+    fun ask(
+        token: String,
+        question: String,
+        sources: List<AssistantSource> = emptyList()
+    ): Result<AssistantReply> {
         senderOverride?.let { return it(question) }
         if (!isConfigured()) return Result.failure(AssistantFailure("no_endpoint", ""))
         if (token.isBlank()) return Result.failure(AssistantFailure("no_token", ""))
         return try {
-            send(endpoint() + "/v1/answer", token, body(question))
+            send(endpoint() + "/v1/answer", token, body(question, sources = sources))
         } catch (e: IOException) {
             Result.failure(e)
         } catch (e: Exception) {
