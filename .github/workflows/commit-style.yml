@@ -1,0 +1,41 @@
+# شكل الكوميتات: الهوية والرسالة. الفحص على كوميتات الـPR الجديدة بس (`origin/main..HEAD`)، والتاريخ
+# والنسب مابيتغيّرش — مفيش rebase ولا rewrite هنا، الفحص بيقرا ويقول وخلاص.
+#
+# Commit shape: the identity and the message. The check covers the pull request's new commits only
+# (`origin/main..HEAD`), and history and ancestry are never rewritten — no rebase, no rewrite; the
+# check reads and reports.
+name: Commit style
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  # قراءة بس: الخطوة دي مابتكتبش في المستودع.
+  # Read only: this job writes nothing to the repository.
+  contents: read
+
+jobs:
+  style:
+    runs-on: ubuntu-latest
+    steps:
+      # الـref هو رأس فرع الـPR نفسه، مش كوميت الدمج اللي جيت هاب بيعمله، عشان الفحص يقرا كوميتات
+      # صاحب الشغل مش كوميت من جيت هاب.
+      # The ref is the pull request's own head, not the merge commit GitHub builds, so the check reads
+      # the author's commits and not one made by GitHub.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      # الفحص الذاتي الأول بيأكد إن كل شكل مكسور بيتقفل فعلاً، وبعده الفحص على كوميتات الفرع.
+      # The self-test first proves every broken shape is really caught, then the branch's commits are
+      # checked.
+      - name: The new commits carry one identity and a readable message
+        env:
+          BASE: ${{ github.base_ref || 'main' }}
+        run: |
+          set -euo pipefail
+          git fetch -q origin "$BASE"
+          python3 tools/check-commit-style.py --self-test
+          python3 tools/check-commit-style.py --range "origin/$BASE..HEAD" --list
