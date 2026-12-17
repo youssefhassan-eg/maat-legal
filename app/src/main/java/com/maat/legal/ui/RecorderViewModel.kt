@@ -2,9 +2,13 @@ package com.maat.legal.ui
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import com.maat.legal.ui.compose.RecorderUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.File
 import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * صاحب حاجتين الشاشة بتضيّعهم لوحدها لما تتعاد: خبر التسجيل اللي اتقطع بإعادة البناء، والتسجيلات اللي
@@ -29,6 +33,25 @@ import javax.inject.Inject
 class RecorderViewModel @Inject constructor(
     private val savedState: SavedStateHandle
 ) : ViewModel() {
+
+    private val _ui = MutableStateFlow<RecorderUiState?>(null)
+
+    /**
+     * حالة الشاشة اللي بترسم، مملوكة هنا مش للشاشة: إعادة البناء بتاخد نفس الحالة بدل ما تعمل واحدة
+     * جديدة فاضية، فسطر التنزيل والعداد وسطر الحالة ما بيرجعوش فاضيين لما الشاشة تتعاد.
+     *
+     * The screen's drawing state, owned here rather than by the screen: a rebuild takes the same
+     * state instead of making a new empty one, so the download line, the counter and the status line
+     * do not come back blank when the screen is rebuilt.
+     */
+    val ui: StateFlow<RecorderUiState?> = _ui.asStateFlow()
+
+    /**
+     * الحالة الموجودة، أو واحدة جديدة بتتعمل مرة واحدة بس لو مفيش. اللي بيتنادى من الخيط الرئيسي.
+     * The state there is, or a new one made once when there is none. Called from the main thread.
+     */
+    fun uiOrCreate(create: () -> RecorderUiState): RecorderUiState =
+        _ui.value ?: create().also { _ui.value = it }
 
     /** مدة التسجيل اللي اتقطع، أو null لو مفيش. / The length of the interrupted recording, or null. */
     val interruptedSeconds: Int?

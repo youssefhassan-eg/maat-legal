@@ -33,6 +33,9 @@ android {
         // 1.0, then 1.1, then 1.2.
         versionCode = 44
         versionName = "1.1"
+        // اختبار الجهاز الحقيقي (androidTest) بيشتغل على المحاكي أو التليفون بنفس الrunner ده.
+        // The on-device test (androidTest) runs on an emulator or a phone with this runner.
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // إيميلات مالكي التطبيق (مفصولة بفواصل) بتيجي من متغيّر في المستودع، عشان حساباتهم تبان
         // «معلم» من غير مستند في الكونسول. القيمة الفاضية معناها مفيش مالكين مضافين.
@@ -351,4 +354,9 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
     testImplementation("androidx.test:core:1.6.1")
+    // اختبار الجهاز الحقيقي: نفس مكتبات androidx.test، وبتتنفذ على تليفون أو محاكي.
+    // The on-device test: the same androidx.test libraries, run on a phone or an emulator.
+    androidTestImplementation("androidx.test:core:1.6.1")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
 }
