@@ -45,8 +45,70 @@ class RecorderActivity : BaseActivity() {
     private var lastMinuteSpoken = 0
     private var mic: MicCapture? = null
     private var lastSpokenSeconds = 0
-    /** Runs the on-device denoise pass over a finished recording, off the audio thread. */
+    /**
+     * نسخة التنقية الوحيدة، اللي [DenoiseRuntime] بيملكها: الشاشة بتستخدمها، ومابتعملهاش هي.
+     * The single denoise pass, owned by [DenoiseRuntime]: the screen uses it, it does not make it.
+     */
     private lateinit var denoise: DenoisePass
+
+    /**
+     * ردود التنقية على الشاشة دي. [DenoiseRuntime] بيبعت للشاشة اللي ماسكة المكان، فإعادة البناء بتنقل
+     * الردود للشاشة الجديدة بدل ما تضيع.
+     * The denoise answers for this screen. [DenoiseRuntime] sends to whichever screen owns the place,
+     * so a rebuild moves the answers to the new screen instead of losing them.
+     */
+    private val denoiseListener = object : DenoiseRuntime.Listener {
+        /**
+         * الشاشة اتفتحت وفيها عملية شغالة أو خلصت: الشريط بيرسم من غير إعلان، وخبر الخلاص بيتقال
+         * مرة واحدة للشاشة اللي تلاقيه لسه مااتقالش.
+         * The screen opened on a pass that is running or finished: the bar is drawn without an
+         * announcement, and the finished news is said once to the screen that finds it unsaid.
+         */
+        override fun onAttach(state: DenoiseRuntime.State) {
+            if (state.running) {
+                uiState.denoiseVisible = true
+                uiState.denoiseIndeterminate = state.percent <= 0
+                uiState.denoiseProgress = state.percent
+            } else if (state.finished) {
+                uiState.denoiseVisible = false
+                say(getString(if (state.cleanPath != null) R.string.rec_denoise_done else R.string.rec_denoise_failed))
+                renderList()
+            }
+        }
+
+        override fun onProgress(raw: File, percent: Int) {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                // أول نداء في كل تسجيل هو صفر: هنا الشريط بيبان والكلام بيتقال، فالتسجيل اللي كان
+                // مستني دوره بيعلن عن نفسه لما يبدأ، مش لما يتطلب.
+                // The first call of every recording is zero: that is where the bar shows and the
+                // words are said, so a recording that was waiting announces itself when it starts,
+                // not when it was asked for.
+                if (percent == 0) {
+                    // الشريط بيبان من غير نسبة لحد ما أول نسبة توصل، عشان يبان إن فيه شغل مش صفر.
+                    // Until the first real percentage arrives the bar shows that work is happening, not 0%.
+                    uiState.denoiseVisible = true
+                    uiState.denoiseIndeterminate = true
+                    uiState.denoiseProgress = 0
+                    say(getString(R.string.rec_denoise_working))
+                } else {
+                    uiState.denoiseVisible = true
+                    uiState.denoiseIndeterminate = false
+                    uiState.denoiseProgress = percent
+                }
+                if (percent == 50) say(getString(R.string.rec_denoise_half))
+            }
+        }
+
+        override fun onDone(raw: File, clean: File?) {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                uiState.denoiseVisible = false
+                say(getString(if (clean != null) R.string.rec_denoise_done else R.string.rec_denoise_failed))
+                renderList()
+            }
+        }
+    }
     /** الحالة اللي الشاشة بترسمها. / The state the screen draws. */
     /**
      * صاحب خبر التسجيل اللي اتقطع بإعادة الشاشة، والتسجيلات اللي مستنية ملف التنقية. الاتنين بيعيشوا
@@ -98,7 +160,9 @@ class RecorderActivity : BaseActivity() {
             return
         }
         MicCapture.appContext = applicationContext
-        denoise = DenoisePass(applicationContext)
+        // نسخة التنقية الوحيدة في عمر العملية، مش نسخة لكل شاشة.
+        // The single denoise pass of the process, not one per screen.
+        denoise = DenoiseRuntime.pass(applicationContext)
         // Clear out in-progress files left by an interrupted recording, so they cannot pile up.
         try { RecordingStore.pruneOrphans(this) } catch (e: Throwable) { com.maat.legal.util.ErrorLog.record(this, "rec_prune", e) }
         val capture = MicCapture().also { mic = it }
@@ -107,18 +171,22 @@ class RecorderActivity : BaseActivity() {
 
         // «تسجيل المحاضرات» مكتوبة في الشريط فوق، فمش بتتكرر هنا تاني.
         // The bar above already says "lecture recording", so it is not repeated here.
-        uiState = RecorderUiState(
-            retentionLine = getString(R.string.rec_retention),
-            savedHeading = getString(R.string.rec_saved_heading),
-            interruptedTitle = getString(R.string.rec_interrupted_title),
-            interruptedPlayLabel = getString(R.string.rec_interrupted_play),
-            interruptedDiscardLabel = getString(R.string.rec_interrupted_discard),
-            noneLine = getString(R.string.rec_none),
-            startLabel = getString(R.string.rec_start),
-            pauseLabel = getString(R.string.rec_pause),
-            resumeLabel = getString(R.string.rec_resume),
-            finishLabel = getString(R.string.rec_finish)
-        )
+        // الحالة بتتعمل مرة واحدة وتعيش في الـViewModel، فإعادة الشاشة بتاخدها زي ما هي.
+        // The state is made once and lives in the ViewModel, so a rebuilt screen takes it as it is.
+        uiState = vm.uiOrCreate {
+            RecorderUiState(
+                retentionLine = getString(R.string.rec_retention),
+                savedHeading = getString(R.string.rec_saved_heading),
+                interruptedTitle = getString(R.string.rec_interrupted_title),
+                interruptedPlayLabel = getString(R.string.rec_interrupted_play),
+                interruptedDiscardLabel = getString(R.string.rec_interrupted_discard),
+                noneLine = getString(R.string.rec_none),
+                startLabel = getString(R.string.rec_start),
+                pauseLabel = getString(R.string.rec_pause),
+                resumeLabel = getString(R.string.rec_resume),
+                finishLabel = getString(R.string.rec_finish)
+            )
+        }
         // العداد بيبدأ من صفر معروض، مش فاضي.
         // The counter starts at zero, not blank.
         uiState.counter = clock(0)
@@ -127,6 +195,9 @@ class RecorderActivity : BaseActivity() {
         // الشاشة على مضيف كومبوز واحد: الخلفية والشريط والمحتوى في تركيب واحد.
         // The screen is on one Compose host: backdrop, bar and content in a single composition.
         setScreenContent { RecorderScreen(uiState, actions) }
+        // الشاشة بتاخد مكانها عند ردود التنقية: عملية بدأتها الشاشة اللي قبلها بتوصل هنا.
+        // The screen takes its place on the denoise answers: a pass an earlier screen started arrives here.
+        DenoiseRuntime.attach(this, denoiseListener)
 
         controller.onAutoStop = { runOnUiThread {
             main.removeCallbacks(ticker); main.removeCallbacks(meterTick)
@@ -450,32 +521,10 @@ class RecorderActivity : BaseActivity() {
             offerModel()
             return
         }
-        val outcome = denoise.run(raw, DenoisePass.ATTENUATION_LIMIT_DB,
-            { pct -> runOnUiThread {
-                // أول نداء في كل تسجيل هو صفر: هنا الشريط بيبان والكلام بيتقال، فالتسجيل اللي كان
-                // مستني دوره بيعلن عن نفسه لما يبدأ، مش لما يتطلب.
-                // The first call of every recording is zero: that is where the bar shows and the
-                // words are said, so a recording that was waiting announces itself when it starts,
-                // not when it was asked for.
-                if (pct == 0) {
-                    // الشريط بيبان من غير نسبة لحد ما أول نسبة توصل، عشان يبان إن فيه شغل مش صفر.
-                    // Until the first real percentage arrives the bar shows that work is happening, not 0%.
-                    uiState.denoiseVisible = true
-                    uiState.denoiseIndeterminate = true
-                    uiState.denoiseProgress = 0
-                    say(getString(R.string.rec_denoise_working))
-                } else {
-                    uiState.denoiseVisible = true
-                    uiState.denoiseIndeterminate = false
-                    uiState.denoiseProgress = pct
-                }
-                if (pct == 50) say(getString(R.string.rec_denoise_half))
-            } },
-            { out -> runOnUiThread {
-                uiState.denoiseVisible = false
-                say(getString(if (out != null) R.string.rec_denoise_done else R.string.rec_denoise_failed))
-                renderList()
-            } })
+        // الردود بتروح للشاشة اللي ماسكة المكان في DenoiseRuntime، فإعادة البناء بتنقلها بدل ما تضيع.
+        // The answers go to whichever screen owns the place in DenoiseRuntime, so a rebuild moves
+        // them instead of losing them.
+        val outcome = DenoiseRuntime.run(this, raw)
         // كل طلب بياخد رد. التسجيل التاني ما بيرجعش بصمت خلاص.
         // Every request gets an answer. A second recording never comes back silently any more.
         when (outcome) {
@@ -776,6 +825,12 @@ class RecorderActivity : BaseActivity() {
     }
 
     override fun onDestroy() {
+        // الردود بتسيب الشاشة دي بس لو لسه هي صاحبة المكان: في التدوير، onDestroy بتاعت الشاشة القديمة
+        // بيحصل بعد onCreate بتاعة الجديدة، فمن غير الشرط ده كانت هتشيل ردود الشاشة الجديدة.
+        // The answers let go of this screen only when it still owns the place: on a rotation the old
+        // screen's onDestroy runs after the new screen's onCreate, so without the check it would
+        // clear the new screen's answers.
+        DenoiseRuntime.detach(this)
         main.removeCallbacks(ticker)
         main.removeCallbacks(meterTick)
         // Save what was recorded and let go of the microphone on ANY destroy, not only when the

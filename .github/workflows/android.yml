@@ -289,6 +289,13 @@ jobs:
       - name: Debug APK
         run: ./gradlew assembleDebug -PMAAT_APP_CHECK_DEBUG_TOKEN="${{ secrets.MAAT_APP_CHECK_DEBUG_TOKEN }}" -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
 
+      # اختبار الجهاز الحقيقي بيتجمّع هنا كمان: هو بيتنفّذ على تليفون أو محاكي، والـCI مابيشغّلش
+      # محاكي، فالتجميع هو اللي بيمنع الكود إنه يقدم من غير ما حد يحس.
+      # The on-device test is compiled here too: it runs on a phone or an emulator and CI runs no
+      # emulator, so compiling it is what stops the code from going stale unnoticed.
+      - name: The on-device test compiles
+        run: ./gradlew assembleDebugAndroidTest -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
+
       - name: Unsigned release bundle
         run: ./gradlew bundleRelease -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
 
