@@ -1,0 +1,514 @@
+{
+ "country": "United States",
+ "countryAr": "الولايات المتحدة",
+ "checked": "2026-12-17",
+ "base": "https://raw.githubusercontent.com/youssefhassan-eg/maat-legal/main/constitutions/us/",
+ "federal": {
+  "title": "The Constitution of the United States",
+  "file": "us_federal_constitution.txt",
+  "bytes": 51659,
+  "sha256": "8d059409a3c98e176e0e449775f7fa80369cb3c6c0cdb2008c4402c60c550819"
+ },
+ "states": [
+  {
+   "code": "AL",
+   "name": "Alabama",
+   "file": "AL_Alabama.txt",
+   "bytes": 801827,
+   "chars": 801001,
+   "sha256": "a14f5cd698ff850d79fb00d9053e07b7844bcbd8f8c4571d4192dfac4e38e466",
+   "amended": "",
+   "source": "https://alaleg.gov/constitution (API: https://alaleg.gov/api/constitution?section=1)"
+  },
+  {
+   "code": "AK",
+   "name": "Alaska",
+   "file": "AK_Alaska.txt",
+   "bytes": 117468,
+   "chars": 117172,
+   "sha256": "b6db5265bfe5c17fc5cac3e47187f3a65b96558ebc64a334161a545c545f2aee",
+   "amended": "",
+   "source": "https://akleg.gov/docs/pdf/Alaska_Constitution.pdf"
+  },
+  {
+   "code": "AZ",
+   "name": "Arizona",
+   "file": "AZ_Arizona.txt",
+   "bytes": 301201,
+   "chars": 301201,
+   "sha256": "96bd169781cef7960eb73b43705a49637f057ea73d2604223ecaf8928822b84b",
+   "amended": "",
+   "source": "https://www.azleg.gov/const/Arizona_Constitution.pdf"
+  },
+  {
+   "code": "AR",
+   "name": "Arkansas",
+   "file": "AR_Arkansas.txt",
+   "bytes": 3720311,
+   "chars": 3680020,
+   "sha256": "caf8d9aa94955abb12ecc5dc186f780b126adb635b432c5620a6a0a7f5b38e74",
+   "amended": "",
+   "source": "https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf"
+  },
+  {
+   "code": "CA",
+   "name": "California",
+   "file": "CA_California.txt",
+   "bytes": 551164,
+   "chars": 549206,
+   "sha256": "2602201f5edf84673a8add655fbfcf0975be30fce862bdacbc78c030f21691f5",
+   "amended": "2022-11-08 — بيان المنشور الرسمي (\"AS AMENDED NOVEMBER 8, 2022\")",
+   "source": "https://clerk.assembly.ca.gov/sites/clerk.assembly.ca.gov/files/2023-24_Constitution_Final_wCover.pdf"
+  },
+  {
+   "code": "CO",
+   "name": "Colorado",
+   "file": "CO_Colorado.txt",
+   "bytes": 708051,
+   "chars": 707822,
+   "sha256": "4963e993f9c84717d91ece4ef850b55fb859d61bb12b199964ff50919d632b0b",
+   "amended": "2024-12-17 — آخر تعديل مذكور في نص المصدر الرسمي (Amendment I، نافذ 17 ديسمبر 2024)",
+   "source": "https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-00.pdf"
+  },
+  {
+   "code": "CT",
+   "name": "Connecticut",
+   "file": "CT_Connecticut.txt",
+   "bytes": 108106,
+   "chars": 108105,
+   "sha256": "8927e23653ad0d6497b705de90ebfd649bcb62861e3c2d24ca46c851abce338d",
+   "amended": "2022-11-30 — آخر تعديل مذكور في نص المصدر الرسمي (\"Adopted November 30, 2022\")",
+   "source": "https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut?archived=true"
+  },
+  {
+   "code": "DE",
+   "name": "Delaware",
+   "file": "DE_Delaware.txt",
+   "bytes": 207260,
+   "chars": 206922,
+   "sha256": "39e6a54c50b460ff7d068e521aa5da8f7575e1b6783d0aaea30ab9b7288f15be",
+   "amended": "2025-07-01 — بيان المنشور الرسمي (\"Through July 1, 2025\")",
+   "source": "https://delcode.delaware.gov/constitution/constitution.pdf"
+  },
+  {
+   "code": "FL",
+   "name": "Florida",
+   "file": "FL_Florida.txt",
+   "bytes": 419925,
+   "chars": 415688,
+   "sha256": "3b48e39e793dafe3194a2283126b494a12cea3135a7d6989c59f824b452b50f3",
+   "amended": "",
+   "source": "https://www.leg.state.fl.us/statutes/index.cfm?Mode=Constitution&Submenu=3&Tab=statutes"
+  },
+  {
+   "code": "GA",
+   "name": "Georgia",
+   "file": "GA_Georgia.txt",
+   "bytes": 398152,
+   "chars": 392601,
+   "sha256": "3e27dd7502dfb8c87982a16823ad5b3b7ea09ba8725d684d684341b3e9683238",
+   "amended": "2024-11-05 — آخر تعديل مذكور في نص المصدر الرسمي (\"ratified at the general election held November 5, 2024\")",
+   "source": "https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-pdf.pdf"
+  },
+  {
+   "code": "HI",
+   "name": "Hawaii",
+   "file": "HI_Hawaii.txt",
+   "bytes": 522979,
+   "chars": 550183,
+   "sha256": "cfc48cc4729d66ea77ee6f53418e316b01c6f82e9d7e9e906f827579802cd176",
+   "amended": "2016-11-08 — آخر تعديل مذكور في نص المصدر الرسمي (نسخة HRS 2024)",
+   "source": "https://data.capitol.hawaii.gov/hrsarchive/hrs2024/Vol01_Ch0001-0042F/05-Const/ (172 section pages)"
+  },
+  {
+   "code": "ID",
+   "name": "Idaho",
+   "file": "ID_Idaho.txt",
+   "bytes": 186883,
+   "chars": 186477,
+   "sha256": "0e39dce3106fa2cf89eb1417f70abb2d8a50ca825a00e424dcd21fd101c0a5f0",
+   "amended": "2024-11-05 — آخر تعديل مذكور في نص المصدر الرسمي (\"AMENDMENT NO. 136 ... ratified November 5, 2024\")",
+   "source": "https://archive.sos.idaho.gov/downloads/Idaho_Constitution.pdf"
+  },
+  {
+   "code": "IL",
+   "name": "Illinois",
+   "file": "IL_Illinois.txt",
+   "bytes": 105855,
+   "chars": 105855,
+   "sha256": "427a1f6a6eb8a6153c4a3f0a49a8cd77508e1d13a7b311a0936a2b7cda57db66",
+   "amended": "2022-11-08 — آخر تعديل مذكور في نص المصدر الرسمي (\"Amendment adopted at general election November 8, 2022\")",
+   "source": "https://lrb.ilga.gov/Commission/lrb/con1.htm through con14.htm"
+  },
+  {
+   "code": "IN",
+   "name": "Indiana",
+   "file": "IN_Indiana.txt",
+   "bytes": 76382,
+   "chars": 76382,
+   "sha256": "4ed039b060e5953d9c7b48c2464286e7dd9d3ebf97e6a623b8dc1317b95e3582",
+   "amended": "2026-11-03 — بيان المنشور الرسمي (\"As Amended November 3, 2026\")",
+   "source": "https://iga.in.gov/publications/indiana_constitution/Indiana-Constitution-%28As-Amended-2026%29.pdf"
+  },
+  {
+   "code": "IA",
+   "name": "Iowa",
+   "file": "IA_Iowa.txt",
+   "bytes": 147695,
+   "chars": 147165,
+   "sha256": "414b7f4753d4f3155b085e5ea55f13e9555db616f087d94f29b1d3aa002a8775",
+   "amended": "",
+   "source": "https://www.legis.iowa.gov/docs/publications/ICNST/402724.pdf"
+  },
+  {
+   "code": "KS",
+   "name": "Kansas",
+   "file": "KS_Kansas.txt",
+   "bytes": 99723,
+   "chars": 99474,
+   "sha256": "ca3783f0058c606287a905c48f66c9d2e6079670076ce762ff533ea44f17e5f1",
+   "amended": "",
+   "source": "https://sos.ks.gov/Pubs/Publications/Kansas-Constitution.pdf"
+  },
+  {
+   "code": "KY",
+   "name": "Kentucky",
+   "file": "KY_Kentucky.txt",
+   "bytes": 217449,
+   "chars": 217447,
+   "sha256": "327870746bb202c3521c8ec2bd94d936a89f032a1678fdd06306cc4c4e0528a5",
+   "amended": "2026-11-03 — بيان المنشور الرسمي (\"Text as Ratified on: November 3, 2026\")",
+   "source": "https://apps.legislature.ky.gov/law/constitution (306 section PDFs: ViewConstitution?rsn=1..309)"
+  },
+  {
+   "code": "LA",
+   "name": "Louisiana",
+   "file": "LA_Louisiana.txt",
+   "bytes": 683927,
+   "chars": 682964,
+   "sha256": "a6631a5358cfd65620180e36c5c4a6038183ff14c41f6019aa84f676752b57dc",
+   "amended": "2023-12-31 — بيان المنشور الرسمي (\"amended through calendar year 2023\")",
+   "source": "https://senate.la.gov/Documents/LAConstitution.pdf"
+  },
+  {
+   "code": "ME",
+   "name": "Maine",
+   "file": "ME_Maine.txt",
+   "bytes": 128240,
+   "chars": 128234,
+   "sha256": "6b6a3e206e962feb9f333ae5b21ad319ae1d0e72dbe5ca60dc535ecab6128278",
+   "amended": "",
+   "source": "https://www.legislature.maine.gov/ros/LawsOfMaine/Content/documents/2024%20Constitution%20of%20Maine.pdf"
+  },
+  {
+   "code": "MD",
+   "name": "Maryland",
+   "file": "MD_Maryland.txt",
+   "bytes": 600885,
+   "chars": 598778,
+   "sha256": "1645cac84a6527282e19a367612d8727f3645502fee570a06c7e2060e22d9ebb",
+   "amended": "2025-01-01 — بيان المنشور الرسمي (\"with Amendments to January 1, 2025\")",
+   "source": "https://mgaleg.maryland.gov/Pubs/LegisLegal/2025-constitution-maryland-us.pdf"
+  },
+  {
+   "code": "MA",
+   "name": "Massachusetts",
+   "file": "MA_Massachusetts.txt",
+   "bytes": 260284,
+   "chars": 260223,
+   "sha256": "bd8f1d5bfee4c1cd2d681e357480954e721d3a77c0aa210ceccb8670342005cc",
+   "amended": "",
+   "source": "https://malegislature.gov/Laws/Constitution"
+  },
+  {
+   "code": "MI",
+   "name": "Michigan",
+   "file": "MI_Michigan.txt",
+   "bytes": 365806,
+   "chars": 362515,
+   "sha256": "1a6acdaf1c5b9b93ad846a57ba5dc53eb1683a52723bb76efb5370b60f0aff33",
+   "amended": "2022-11-08 — آخر تعديل مذكور في نص المصدر الرسمي (\"approved Nov. 8, 2022\"؛ المنشور مراجَع يونيو 2025)",
+   "source": "https://legislature.mi.gov/documents/publications/MIConstitution.pdf"
+  },
+  {
+   "code": "MN",
+   "name": "Minnesota",
+   "file": "MN_Minnesota.txt",
+   "bytes": 73088,
+   "chars": 73088,
+   "sha256": "1884a1453f70c696fadb61ffe4b876224b8a472ea283374f7c4c4a71b58efe0a",
+   "amended": "2024-11-05 — آخر تعديل مذكور في نص المصدر الرسمي (\"[Amended, ... November 5, 2024]\")",
+   "source": "https://www.revisor.mn.gov/constitution/"
+  },
+  {
+   "code": "MS",
+   "name": "Mississippi",
+   "file": "MS_Mississippi.txt",
+   "bytes": 373392,
+   "chars": 368098,
+   "sha256": "a73a741aee8aeb3bbd1a8adb25a30bdc44026b4382950b8b9561defde23da6f8",
+   "amended": "",
+   "source": "https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf"
+  },
+  {
+   "code": "MO",
+   "name": "Missouri",
+   "file": "MO_Missouri.txt",
+   "bytes": 1102642,
+   "chars": 1097810,
+   "sha256": "5fd05f46f00f494a0f0dad931510a1dd64340861a924dc598f16113656567c14",
+   "amended": "2024-11-05 — آخر تعديل مذكور في نص المصدر الرسمي (\"(Adopted November 5, 2024)\"؛ المنشور مراجَع يناير 2025)",
+   "source": "https://www.sos.mo.gov/CMSImages/Publications/MissouriConstitution.pdf"
+  },
+  {
+   "code": "MT",
+   "name": "Montana",
+   "file": "MT_Montana.txt",
+   "bytes": 88422,
+   "chars": 88318,
+   "sha256": "e4a685c7c95128b08f01cc851fc6337c69b1f63d8515f1f7651ea547fd8134bb",
+   "amended": "",
+   "source": "https://courts.mt.gov/External/library/docs/72constit.pdf"
+  },
+  {
+   "code": "NE",
+   "name": "Nebraska",
+   "file": "NE_Nebraska.txt",
+   "bytes": 235730,
+   "chars": 235728,
+   "sha256": "af0839e93c6cbff6f5a57e2dc08630383d431647ed7d22debb7b287d4d47cfb2",
+   "amended": "2024-11-04 — آخر تعديل مذكور في نص المصدر الرسمي (\"adopted by the registered voters ... November 4, 2024\")",
+   "source": "https://www.nebraskalegislature.gov/FloorDocs/Current/PDF/Constitution/constitution.pdf"
+  },
+  {
+   "code": "NV",
+   "name": "Nevada",
+   "file": "NV_Nevada.txt",
+   "bytes": 294387,
+   "chars": 294371,
+   "sha256": "2559c8d27f46565245d4088cbc816ae3da3993e7d233cf3247eebe5c2545a87c",
+   "amended": "2025-12-31 — بيان المنشور الرسمي (نسخة 2025، مراجعة 15 أبريل 2026؛ لا يوجد تاريخ تعديل صريح)",
+   "source": "https://www.leg.state.nv.us/Const/NVConst.html"
+  },
+  {
+   "code": "NH",
+   "name": "New Hampshire",
+   "file": "NH_New_Hampshire.txt",
+   "bytes": 121840,
+   "chars": 121812,
+   "sha256": "7232be5d09bb8a1e237df9850fe113d337b7fdf16dc492421a3e5fb925eb5251",
+   "amended": "2006-11-07 — آخر تعديل مذكور في نص المصدر الرسمي (\"Amended November 7, 2006\")",
+   "source": "https://www.nh.gov/glance/state-constitution (13 subpages)"
+  },
+  {
+   "code": "NJ",
+   "name": "New Jersey",
+   "file": "NJ_New_Jersey.txt",
+   "bytes": 173545,
+   "chars": 173545,
+   "sha256": "4b918e441083a3cb75d58cdb3c8431e9245fb5ed93f8165efc9a979b949baf28",
+   "amended": "2021-11-30 — بيان المنشور الرسمي (\"Updated Through Amendments Adopted in November, 2021\")",
+   "source": "https://www.njleg.state.nj.us/constitution"
+  },
+  {
+   "code": "NM",
+   "name": "New Mexico",
+   "file": "NM_New_Mexico.txt",
+   "bytes": 401716,
+   "chars": 399780,
+   "sha256": "f47fbc0e29ed62cfe2d2155e7cfc3a4cd50846b7196f9679f43f80acab8ac0fc",
+   "amended": "2024-11-05 — آخر تعديل مذكور في نص المصدر الرسمي (\"as amended ... November 5, 2024\")",
+   "source": "https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf"
+  },
+  {
+   "code": "NY",
+   "name": "New York",
+   "file": "NY_New_York.txt",
+   "bytes": 378508,
+   "chars": 377998,
+   "sha256": "9d4c3906a439ca011a252ea3b68a0fae81ede7adc253a2364e7aeb3511ac0f60",
+   "amended": "2026-01-01 — بيان المنشور الرسمي (\"As Amended and in Force January 1, 2026\")",
+   "source": "https://www.nysenate.gov/sites/default/files/admin/structure/media/manage/filefile/a/2026-07/ny-state-constitution-asc-jan-1-2026-final.pdf"
+  },
+  {
+   "code": "NC",
+   "name": "North Carolina",
+   "file": "NC_North_Carolina.txt",
+   "bytes": 120246,
+   "chars": 120218,
+   "sha256": "95ec4409f24ebee55200134bcf2e5059fd2623f18a855e77afc4d3cde7b4a3a5",
+   "amended": "",
+   "source": "https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.pdf"
+  },
+  {
+   "code": "ND",
+   "name": "North Dakota",
+   "file": "ND_North_Dakota.txt",
+   "bytes": 144073,
+   "chars": 144063,
+   "sha256": "4cd7e16d9e386aa7ad09c0978969786d9700a348680feb6c08bdcacd6c5800ca",
+   "amended": "",
+   "source": "https://ndlegis.gov/constit/a01.pdf through a16.pdf"
+  },
+  {
+   "code": "OH",
+   "name": "Ohio",
+   "file": "OH_Ohio.txt",
+   "bytes": 423652,
+   "chars": 423650,
+   "sha256": "12514d519c3e7ed6b1ad2295df98c1bf1e8f848504f068a416b23065d7308cf2",
+   "amended": "",
+   "source": "https://codes.ohio.gov/ohio-constitution (preamble, article-1..19, schedules)"
+  },
+  {
+   "code": "OK",
+   "name": "Oklahoma",
+   "file": "OK_Oklahoma.txt",
+   "bytes": 691140,
+   "chars": 690965,
+   "sha256": "0bddfe5b2e3c10cc56ec9c2fbe79460b4f075c097fb5ac8a8a0682d94e53ea8a",
+   "amended": "2020-06-30 — آخر تعديل مذكور في نص المصدر الرسمي (\"adopted at election held on June 30, 2020\")",
+   "source": "https://oksenate.gov/sites/default/files/2022-01/AllOKConstitutionArticles.pdf"
+  },
+  {
+   "code": "OR",
+   "name": "Oregon",
+   "file": "OR_Oregon.txt",
+   "bytes": 365760,
+   "chars": 365759,
+   "sha256": "928f9b42b27b1efcd775d613097965894999ce7133e604a8572247a72632389a",
+   "amended": "2012-11-06 — آخر تعديل مذكور في نص المصدر الرسمي (\"adopted by the people Nov. 6, 2012\")",
+   "source": "https://www.oregonlegislature.gov/bills_laws/ors/orcons.html"
+  },
+  {
+   "code": "PA",
+   "name": "Pennsylvania",
+   "file": "PA_Pennsylvania.txt",
+   "bytes": 222451,
+   "chars": 222204,
+   "sha256": "14144d41647ecccacace568ce1d8c6ad0620ae7ed13282d103d9a5b0ff5e1b84",
+   "amended": "2021-05-18 — آخر تعديل مذكور في نص المصدر الرسمي (\"(May 18, 2021, P.L.493, J.R.1) 2021 Amendment\")",
+   "source": "https://legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM"
+  },
+  {
+   "code": "RI",
+   "name": "Rhode Island",
+   "file": "RI_Rhode_Island.txt",
+   "bytes": 59554,
+   "chars": 59498,
+   "sha256": "c20033c89d547aab0501e5d5bb574e9a20e8323a8178dcbd9302934413161df7",
+   "amended": "",
+   "source": "https://rilegislature.gov/riconstitution/Constitution/ConstFull.aspx"
+  },
+  {
+   "code": "SC",
+   "name": "South Carolina",
+   "file": "SC_South_Carolina.txt",
+   "bytes": 245776,
+   "chars": 245054,
+   "sha256": "1113f96d64b70725795e4d72f16542e1ff88c18f0e5bfe4ac7a5464f4a033bfa",
+   "amended": "",
+   "source": "https://www.scstatehouse.gov/scconstitution/SCConstitution.pdf"
+  },
+  {
+   "code": "SD",
+   "name": "South Dakota",
+   "file": "SD_South_Dakota.txt",
+   "bytes": 290672,
+   "chars": 289655,
+   "sha256": "e3eb751aa33bcfbfb57bec8ef8ed237fb9ea3b12b5df69dcbe676ae34c670455",
+   "amended": "2024-11-05 — آخر تعديل مذكور في نص المصدر الرسمي (\"approved Nov. 5, 2024\"؛ النفاذ 1 يوليو 2025)",
+   "source": "https://sdsos.gov/general-information/about-state-south-dakota/docs/2024%20South%20Dakota%20Constitution.pdf"
+  },
+  {
+   "code": "TN",
+   "name": "Tennessee",
+   "file": "TN_Tennessee.txt",
+   "bytes": 88615,
+   "chars": 88557,
+   "sha256": "654e05b6d8699a8f101bc53c9ef4fae202982542df7830dc4f985cc3f0904db0",
+   "amended": "",
+   "source": "https://publications.tnsosfiles.com/pub/2023%20TN%20Constitution.pdf"
+  },
+  {
+   "code": "TX",
+   "name": "Texas",
+   "file": "TX_Texas.txt",
+   "bytes": 945417,
+   "chars": 943436,
+   "sha256": "88d638f2d92d7f7a9230142aa6c040114a7056bfa41d5f207c512ea74a4c95c0",
+   "amended": "2025-11-04 — بيان المنشور الرسمي (\"Includes Amendments Through the November 4, 2025, Constitutional Amendment Election\")",
+   "source": "https://tlc.texas.gov/docs/legref/TxConst.pdf"
+  },
+  {
+   "code": "UT",
+   "name": "Utah",
+   "file": "UT_Utah.txt",
+   "bytes": 147865,
+   "chars": 147865,
+   "sha256": "ccc99ed4d2c8a958b49a91040a41cce95e52b3ffef6fddac63ba1b447bc90c99",
+   "amended": "",
+   "source": "https://le.utah.gov/xcode/UC_1800010118000101.pdf"
+  },
+  {
+   "code": "VT",
+   "name": "Vermont",
+   "file": "VT_Vermont.txt",
+   "bytes": 51796,
+   "chars": 51644,
+   "sha256": "c2e333549cbb5b98604f8986677461a3eee0be3955cab42f096d4472d2ef4b41",
+   "amended": "2021-03-31 — بيان المنشور الرسمي (\"AMENDED THROUGH MARCH 31, 2021\")",
+   "source": "https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont"
+  },
+  {
+   "code": "VA",
+   "name": "Virginia",
+   "file": "VA_Virginia.txt",
+   "bytes": 273204,
+   "chars": 273084,
+   "sha256": "2cdd6fcbe5e2f91c1867e789702c42cd0b283dba06d62549f2e56bbf5f276ac7",
+   "amended": "2024-11-05 — بيان المنشور الرسمي (\"Amended November 5, 2024\")",
+   "source": "https://law.lis.virginia.gov/constitution.pdf"
+  },
+  {
+   "code": "WA",
+   "name": "Washington",
+   "file": "WA_Washington.txt",
+   "bytes": 320072,
+   "chars": 319851,
+   "sha256": "ad1d64a0584832ad016689e38326637fd741aefc19b983c18c1221c0e09333aa",
+   "amended": "2016-11-08 — آخر تعديل مذكور في نص المصدر الرسمي (\"AMENDMENT 108 ... Approved November 8, 2016\")",
+   "source": "https://lawfilesext.leg.wa.gov/Law/Constitution/State%20Constitution%20Articles%20and%20Amendments%20Combined/WA%20CONSTITUTION.htm"
+  },
+  {
+   "code": "WV",
+   "name": "West Virginia",
+   "file": "WV_West_Virginia.txt",
+   "bytes": 206225,
+   "chars": 206039,
+   "sha256": "df188e51d1e5a18026303d0238265bce91f60c5986321e718c240ad17fcde275",
+   "amended": "",
+   "source": "https://home.wvlegislature.gov/constitution-of-west-virginia/"
+  },
+  {
+   "code": "WI",
+   "name": "Wisconsin",
+   "file": "WI_Wisconsin.txt",
+   "bytes": 1387303,
+   "chars": 1382051,
+   "sha256": "1add0f0bfe220673ab5691587ccfbe116994fd09154794ee9d6955afceaa961d",
+   "amended": "",
+   "source": "https://docs.legis.wisconsin.gov/constitution/wi.pdf"
+  },
+  {
+   "code": "WY",
+   "name": "Wyoming",
+   "file": "WY_Wyoming.txt",
+   "bytes": 215445,
+   "chars": 215363,
+   "sha256": "67569fafe7b5d67522ac6d89719f4c1f28ca2caf8c01916dae2171a851a0422a",
+   "amended": "2024-11-18 — بيان المنشور الرسمي (\"Includes All Amendments Through November 18, 2024\")",
+   "source": "https://sos.wyo.gov/Forms/Publications/WYConstitution.pdf"
+  }
+ ]
+}
