@@ -73,7 +73,8 @@ class GuideGateTest {
         tour = GuideCoverage.Tour(
             pages = GuideCatalog.tour.size,
             min = GuideCatalog.MIN_TOUR,
-            max = GuideCatalog.MAX_TOUR
+            max = GuideCatalog.MAX_TOUR,
+            chrome = GuideCatalog.tourChrome
         ),
         files = GuideCoverage.Files(
             appSource = appSource(),

@@ -45,6 +45,12 @@ class MicPermissionTest {
         // The recorder is for teachers only, so the teacher role is cached before its screen opens.
         ctx.getSharedPreferences("maat_account", Context.MODE_PRIVATE).edit()
             .putBoolean("admin_email_" + TEST_ADMIN_EMAIL, true).apply()
+        // الجولة بتفتح مرة واحدة بعد أول فتح، والفحص هنا عن إذن الميكروفون، فبنعتبر إنها اتشافت
+        // قبل ما الشاشة تفتح، عشان ما تدخلش في عدّ النشاطات اللي بتفتح.
+        // The tour opens once after the first launch; this test is about the microphone permission,
+        // so the tour counts as seen before the screen opens and stays out of the started activities.
+        com.maat.legal.data.PreferencesManager(ctx).guideSeenVersion =
+            com.maat.legal.guide.GuideCatalog.VERSION
     }
 
     @org.junit.Before fun noModelDownload() {

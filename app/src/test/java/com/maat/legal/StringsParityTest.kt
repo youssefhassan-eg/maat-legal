@@ -11,15 +11,35 @@ import java.io.File
  */
 class StringsParityTest {
 
-    private fun read(path: String): Map<String, String> {
+    /**
+     * مفاتيح الدليل معفاة من شرط التوأم الإنجليزي: الدليل عربي فقط الآن بقرار منتج، وكل نصوصه
+     * موسومة `translatable="false"`، فغياب التوأم مقصود ومكتوب. والاستثناء مقصور على هذه البادئة
+     * وحدها: أي نص تاني في التطبيق يفضل تحت البوابة، ومفيش توائم إنجليزية مزيّفة.
+     *
+     * Guide keys are exempt from the English-twin rule: the guide is Arabic only for now by product
+     * decision, and every one of its texts is marked translatable="false", so a missing twin is
+     * deliberate and written down. The exemption is exactly this prefix: every other text in the app
+     * stays gated, and no fake English twin is invented.
+     */
+    private val guidePrefix = "guide_"
+
+    private fun file(path: String): File {
         // الاختبار بيشتغل من مجلد الموديول، فالمسار نسبي ليه.
         // The test runs from the module folder, so the path is relative to it.
-        val f = listOf(File(path), File("app/$path")).firstOrNull { it.exists() }
+        return listOf(File(path), File("app/$path")).firstOrNull { it.exists() }
             ?: error("missing $path")
-        val text = f.readText()
+    }
+
+    private fun read(path: String): Map<String, String> {
+        val text = file(path).readText()
         val one = Regex("<string name=\"([^\"]+)\"[^>]*>(.*?)</string>", RegexOption.DOT_MATCHES_ALL)
         return one.findAll(text).associate { it.groupValues[1] to it.groupValues[2] }
     }
+
+    /** المفاتيح الموسومة بأنها غير قابلة للترجمة في ملف. / The keys a file marks as untranslatable. */
+    private fun markedUntranslatable(path: String): Set<String> =
+        Regex("<string name=\"([^\"]+)\"[^>]*translatable=\"false\"")
+            .findAll(file(path).readText()).map { it.groupValues[1] }.toSet()
 
     /**
      * رموز التنسيق اللي ليها رقم زي %1$s و %2$d، بترتيب ظهورها. علامة النسبة نفسها مش بتتحسب، لأن
@@ -35,8 +55,20 @@ class StringsParityTest {
         val ar = read("src/main/res/values/strings.xml")
         val en = read("src/main/res/values-en/strings.xml")
         assertTrue("the Arabic file should not be empty", ar.isNotEmpty())
-        val missing = ar.keys.filter { it !in en }
+        val missing = ar.keys.filter { it !in en && !it.startsWith(guidePrefix) }
         assertEquals("texts with no English twin: " + missing.joinToString(", "), emptyList<String>(), missing)
+        // والاستثناء ما يتوسعش: كل مفتاح دليل لازم يكون موسومًا غير قابل للترجمة، فغياب توأمه قرار
+        // مكتوب مش سهو. ولو نص دليل اتساب قابلًا للترجمة بلا توأم، الفحص بيفشل.
+        // The exemption cannot widen quietly: every guide key must be marked untranslatable, so a
+        // missing twin is a written decision and not an oversight. A guide text left translatable with
+        // no twin fails here.
+        val marked = markedUntranslatable("src/main/res/values/strings.xml")
+        val unmarked = ar.keys.filter { it.startsWith(guidePrefix) && it !in marked }
+        assertEquals(
+            "guide texts must be marked translatable=\"false\": " + unmarked.joinToString(", "),
+            emptyList<String>(),
+            unmarked.toList()
+        )
         val empty = en.filterValues { it.isBlank() }.keys
         assertEquals("English texts left blank: " + empty.joinToString(", "), emptyList<String>(), empty.toList())
     }
