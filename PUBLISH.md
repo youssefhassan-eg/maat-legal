@@ -64,7 +64,7 @@ The convention in use:
 | العنصر<br>Item | الشكل<br>Format | مثال<br>Example |
 | --- | --- | --- |
 | الوسم<br>Tag | `vNN`، وNN هو versionCode | `v36` |
-| العنوان<br>Title | «ماعت 1.0 · Maat 1.0» | «ماعت 1.0 · Maat 1.0» |
+| العنوان<br>Title | عربي بالكامل، من غير حروف لاتينية ومن غير رقم بناء<br>Arabic only, no Latin letters and no build number | «ماعت 1.1.2» |
 | الملف<br>Asset | ملف واحد: `app-universal-release.apk`، واسمه الظاهر على الصفحة «ماعت — تعمل على أي جهاز»<br>One file: `app-universal-release.apk`, shown on the page as «ماعت — تعمل على أي جهاز» | — |
 | الملاحظات<br>Notes | ثلاثة أقسام: «الجديد · What's new»، و«التثبيت · Install»، وسطر `SHA-256` لبصمة الـAPK<br>Three sections: "What's new", "Install", and a `SHA-256` line with the APK fingerprint | — |
 
