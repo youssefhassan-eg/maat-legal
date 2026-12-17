@@ -22,7 +22,10 @@ From a green `main` to a published tag. The full detail (secret names, title for
 1. انشر القواعد اللي بتقبل **الشكل القديم والشكل الجديد** الأول. `rules-test/transition.test.js` هو
    الإثبات: بيكتب الشكلين تحت نفس القواعد والاتنين لازم يعدّوا.
 2. بعدها نزّل النسخة اللي بتكتب الشكل الجديد.
-3. بعد ما النسخة القديمة تختفي من الاستخدام، اقفل الشكل القديم في كوميت لوحده، وبعده انشر القواعد.
+3. قفل الشكل القديم **قرار مؤجل** مش موعد: القواعد تفضل تقبل الشكلين لحد ما يتقرر نقفلهم، والقفل
+   بيحصل في إصدار كبير بعد ١.١. مفيش تاريخ ثابت، والسبب إن مفيش قياس لنسبة النسخ القديمة اللي لسه
+   شغالة؛ أول ما يبقى فيه قياس، القرار يتاخد على الرقم مش على التاريخ. والقفل نفسه كوميت لوحده،
+   وبعده نشر القواعد.
 
 يعني القواعد بتتقدّم التطبيق دايمًا، ومابترجعش وراه: قاعدة بتشترط حقل جديد لازم تسيبه اختياري لحد ما
 النسخة القديمة تختفي، وإلا النسخة اللي لسه ما اتحدّثتش بتفشل كتابتها من غير ما حد يحس.
@@ -32,7 +35,11 @@ The order is fixed, and reversing it breaks a version people are still running:
 1. Deploy rules that accept **both the old shape and the new shape** first. `rules-test/transition.test.js`
    is the proof: it writes both shapes under the same rules and both must pass.
 2. Then ship the version that writes the new shape.
-3. Once the old version is gone from use, close the old shape in its own commit, then deploy the rules.
+3. Closing the old shape is a **deferred decision**, not a date: the rules keep accepting both shapes
+   until it is decided to close them, and closing happens in a major release after 1.1. There is no
+   fixed date, because there is no measurement of how many old versions are still running; once there
+   is one, the decision is taken on the number, not on a calendar. The close itself is its own commit,
+   followed by the rules deploy.
 
 So the rules always move ahead of the app and never behind it: a rule that needs a new field must
 leave it optional until the old version is gone, otherwise the version that has not been updated yet
