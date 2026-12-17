@@ -26,7 +26,13 @@ permissions:
 
 jobs:
   smoke:
-    runs-on: ubuntu-latest
+    # إصدار الـrunner مثبّت مش `ubuntu-latest`: المحاكي محتاج KVM، وصورة latest الجديدة طلعت من غير
+    # تسريع عتاد فالمحاكي رفض يقوم (Software CPU emulation is not supported). ٢٤٫٠٤ هي الصورة اللي
+    # فيها /dev/kvm.
+    # The runner image is pinned, not `ubuntu-latest`: the emulator needs KVM, and the new latest image
+    # came up without hardware acceleration, so the emulator refused to boot ("Software CPU emulation
+    # is not supported"). 24.04 is the image that has /dev/kvm.
+    runs-on: ubuntu-24.04
     env:
       # نفس إعداد الذاكرة اللي في gradle.properties.
       # The same memory settings as gradle.properties.
@@ -79,10 +85,19 @@ jobs:
       # نتيجتهم على جهاز حقيقي.
       # The emulator runs without audio (-noaudio) on purpose: the test does not record real audio,
       # and the recording and denoise results belong to a real device.
+      # فحص سريع: لو الـrunner جه من غير /dev/kvm، اللوج بيقول ده في أول سطر بدل ما نستنى
+      # مهلة قيام المحاكي كلها.
+      # A quick check: when the runner comes up without /dev/kvm, the log says so on the first line
+      # instead of waiting out the whole boot timeout.
+      - name: The runner has KVM for the emulator
+        run: |
+          ls -l /dev/kvm || echo "::error::/dev/kvm is missing, the emulator cannot run here"
+
       - name: Run the smoke test on an emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
+          emulator-boot-timeout: 900
           target: google_apis
           arch: x86_64
           disable-animations: true
