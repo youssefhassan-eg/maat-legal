@@ -15,8 +15,45 @@ From a green `main` to a published tag. The full detail (secret names, title for
       فالتوثيق والـREADME بيت راجعوا بالإيد، مش بالرن. متفترضش إن حد فحصهم.
   Markdown-only changes trigger no CI: `.github/workflows/android.yml` ignores `**/*.md`, so docs and
   the README are reviewed by hand, not by a run. Do not assume anything checked them.
+- [ ] لو فيه تغيير في شكل مستند: القواعد اللي هتتنشر بتقبل الشكل القديم والجديد، و`rules-test/transition.test.js` أخضر.
+  If a document's shape changed: the rules being deployed accept the old shape and the new one, and
+  `rules-test/transition.test.js` is green.
 
-## ٢) رقم الإصدار · The version number
+## ٢) قواعد Firestore · Firestore rules
+
+الترتيب ده ثابت، وأي عكس له بيكسر نسخة شغالة عند الناس:
+
+1. انشر القواعد اللي بتقبل **الشكل القديم والشكل الجديد** الأول. `rules-test/transition.test.js` هو
+   الإثبات: بيكتب الشكلين تحت نفس القواعد والاتنين لازم يعدّوا.
+2. بعدها نزّل النسخة اللي بتكتب الشكل الجديد.
+3. قفل الشكل القديم **قرار مؤجل** مش موعد: القواعد تفضل تقبل الشكلين لحد ما يتقرر نقفلهم، والقفل
+   بيحصل في إصدار كبير بعد ١.١. مفيش تاريخ ثابت، والسبب إن مفيش قياس لنسبة النسخ القديمة اللي لسه
+   شغالة؛ أول ما يبقى فيه قياس، القرار يتاخد على الرقم مش على التاريخ. والقفل نفسه كوميت لوحده،
+   وبعده نشر القواعد.
+
+يعني القواعد بتتقدّم التطبيق دايمًا، ومابترجعش وراه: قاعدة بتشترط حقل جديد لازم تسيبه اختياري لحد ما
+النسخة القديمة تختفي، وإلا النسخة اللي لسه ما اتحدّثتش بتفشل كتابتها من غير ما حد يحس.
+
+The order is fixed, and reversing it breaks a version people are still running:
+
+1. Deploy rules that accept **both the old shape and the new shape** first. `rules-test/transition.test.js`
+   is the proof: it writes both shapes under the same rules and both must pass.
+2. Then ship the version that writes the new shape.
+3. Closing the old shape is a **deferred decision**, not a date: the rules keep accepting both shapes
+   until it is decided to close them, and closing happens in a major release after 1.1. There is no
+   fixed date, because there is no measurement of how many old versions are still running; once there
+   is one, the decision is taken on the number, not on a calendar. The close itself is its own commit,
+   followed by the rules deploy.
+
+So the rules always move ahead of the app and never behind it: a rule that needs a new field must
+leave it optional until the old version is gone, otherwise the version that has not been updated yet
+fails its write without anyone noticing.
+
+تفاصيل الحقول و`keys().hasOnly`، وإن النشر بالإيد بـ`workflow_dispatch` مش بالدمج، في القسم ٧.
+The field rules and `keys().hasOnly`, and the fact that deploying is done by hand with
+`workflow_dispatch` rather than by a merge, are in section 7.
+
+## ٣) رقم الإصدار · The version number
 
 - [ ] `versionCode` و`versionName` في `app/build.gradle.kts`.
   `versionCode` and `versionName` in `app/build.gradle.kts`.
@@ -26,14 +63,14 @@ From a green `main` to a published tag. The full detail (secret names, title for
 `versionCode` هو اللي بيقارن نفسه بالوسم، فلو الاتنين مختلفين التطبيق بيسكت عن التحديث.
 `versionCode` is what the app compares against the tag, so a mismatch keeps the update silent.
 
-## ٣) الوسم · The tag
+## ٤) الوسم · The tag
 
 - [ ] الوسم على كوميت في `main`، واسمه `vNN` و`NN` هو `versionCode` بالظبط.
   The tag sits on a commit in `main`, named `vNN` where `NN` is exactly `versionCode`.
 - [ ] `git push origin vNN` — الدفع هو اللي بيبني ويوقّع وينشر، مفيش نسخ ملفات بإيد.
   `git push origin vNN` — the push builds, signs and publishes; nothing is copied by hand.
 
-## ٤) بعد ما التشغيل يخلص · After the run finishes
+## ٥) بعد ما التشغيل يخلص · After the run finishes
 
 - [ ] تشغيل الوسم أخضر بالكامل، وفيه خطوة «The tag matches versionCode» عدّت.
   The tag run is fully green, including the "The tag matches versionCode" step.
@@ -44,12 +81,12 @@ From a green `main` to a published tag. The full detail (secret names, title for
 - [ ] إشعار التحديث اتبعت، أو الخطوة قالت إن السرّ مش موجود.
   The update notification went out, or its step said the secret is missing.
 
-## ٥) اللي مابيدخلش المستودع · What never enters the repository
+## ٦) اللي مابيدخلش المستودع · What never enters the repository
 
 - `app/google-services.json`، وأي `.jks`، و`local.properties`، وأي توكن أو كلمة مرور.
   `app/google-services.json`, any `.jks`, `local.properties`, and any token or password.
 
-## ٦) توافق قواعد Firestore مع النسخ القديمة · Firestore rules that old versions still fit
+## ٧) تفاصيل توافق القواعد والحقول · The rules and field detail
 
 تغيير `docs/firestore.rules` على main بيشغّل **اختبارات** القواعد بس: الخطوة `rules-tests` في
 `.github/workflows/firestore-rules.yml` بتحمّل القواعد على المحاكي، وتشغّل الاختبارات، وتتأكد إن قاعدة

@@ -77,6 +77,11 @@ service cloud.firestore {
         && request.resource.data.uid == uid
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'gender', 'birthdate', 'blind', 'governorate', 'university', 'faculty', 'createdAt', 'lastSeen']);
+      // الانتقال: `lastStudyChange` اتضاف في ١.١، والنسخة اللي قبلها مابتبعتوش. القاعدة بتقبل
+      // الاتنين: القديمة بتعدّل من غير الحقل، والجديدة بتبعت القيمة الموجودة زي ما هي.
+      // Transition: `lastStudyChange` arrived in 1.1 and the version before it never sends it. The
+      // rule accepts both: the old one updates without the field, and the new one sends the existing
+      // value unchanged.
       allow update: if
         (active() && request.auth.uid == uid
           // البريد مش بيتغيّر من التطبيق: القيمة المقبولة هي بريد الحساب الموثّق نفسه، فحساب ما
@@ -139,6 +144,13 @@ service cloud.firestore {
       // platform, and the update time (the server's, so no device carries its own clock). The
       // document id is the token itself, so registering again updates one document instead of
       // adding another.
+      // الانتقال: `versionCode` و`versionName` اتضافوا في ١.١، والنسخة اللي قبلهم مابتبعتهمش.
+      // القاعدة بتقبل الشكلين (hasOnly مش hasAll)، و`rules-test/transition.test.js` بيثبت ده —
+      // وأي تشديد بيشترط الحقلين لازم يستنى لحد ما النسخة القديمة تختفي.
+      // Transition: `versionCode` and `versionName` arrived in 1.1, and the version before them does
+      // not send them. The rule accepts both shapes (hasOnly, not hasAll), and
+      // `rules-test/transition.test.js` proves it — tightening it to require the two fields has to
+      // wait until the old version is gone.
       match /devices/{token} {
         allow read: if signedIn() && request.auth.uid == uid;
         allow create, update: if active() && request.auth.uid == uid
