@@ -95,8 +95,8 @@ raises it.
 
 - [ ] تشغيل الوسم أخضر بالكامل، وفيه خطوة «The tag matches versionCode» عدّت.
   The tag run is fully green, including the "The tag matches versionCode" step.
-- [ ] الإصدار فيه ملف لكل معمارية + سطر `SHA-256` بتاعه.
-  The release has one file per ABI plus its `SHA-256` line.
+- [ ] الإصدار فيه ملف واحد (APK موحّد) بلابل عربي واضح + سطر `SHA-256` بتاعه، وأصل البصمة بلابل عربي.
+  The release has one file (a universal APK) with a clear Arabic label plus its `SHA-256` line, and the checksum asset carries an Arabic label too.
 - [ ] `releases/latest` بيفتح على النسخة الجديدة، ومعلَّم Latest.
   `releases/latest` opens on the new version and is marked Latest.
 - [ ] إشعار التحديث اتبعت، أو الخطوة قالت إن السرّ مش موجود.
