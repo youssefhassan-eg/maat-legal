@@ -219,17 +219,25 @@ def check_tracker(text, n, write=False):
 
 
 def check_apks(text, sizes):
+    """حجم كل ملف APK مذكور في README لازم يطابق الملف المبني، والملف اللي الريلز بتنزّله لازم يكون مذكور.
+
+    Every APK size the README states must match the built file, and the file the release actually
+    carries must be one of them. الريلز بقت تنزّل ملف واحد (universal) بدل ملف لكل معمارية، فالفحص
+    ما بقاش بيفترض تلاتة.
+    """
     problems = []
-    found = re.findall(r"`app-([a-z0-9-]+)-release\.apk` \((\d+\.\d) MB\)", text)
-    if len(found) != 3:
-        problems.append(f"README.md should state three APK sizes, found {len(found)}")
+    found = dict(re.findall(r"`app-([a-z0-9-]+)-release\.apk` \((\d+\.\d) MB\)", text))
+    if not found:
+        problems.append("README.md states no APK size as `app-<abi>-release.apk` (N.N MB)")
         return problems
-    for abi, said in found:
+    for abi, said in found.items():
         actual = sizes.get(abi)
         if actual is None:
             problems.append(f"no built APK for {abi} in the release directory")
         elif abs(float(said) - actual) > APK_TOLERANCE:
             problems.append(f"README.md says {abi} is {said} MB, the built file is {actual} MB")
+    if "universal" in sizes and "universal" not in found:
+        problems.append("README.md does not state the size of the universal APK the release carries")
     return problems
 
 
