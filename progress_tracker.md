@@ -1,34 +1,34 @@
 # حالة المشروع · Project status
 
-آخر تحديث: ٦ ديسمبر ٢٠٢٦
+آخر تحديث: ١٦ ديسمبر ٢٠٢٦
 
-Last updated: 6 December 2026
+Last updated: 16 December 2026
 
 ## الآن · Now
 
-**النسخة المتاحة للتحميل: v29** على [صفحة الإصدارات](https://github.com/youssefhassan-eg/maat-legal/releases). تحتوي الموسوعة والبحث والمحفوظات والمذكرات والسوابق والتعريفات و«أعمل إيه؟» والإعدادات، بـ٣٢ قانونًا و٥٦٣٠ مادة و٤٢ تعريفًا.
+**النسخة المتاحة للتحميل: v44** على [صفحة الإصدارات](https://github.com/youssefhassan-eg/maat-legal/releases). تحتوي الموسوعة والبحث والمحفوظات والمذكرات والسوابق والتعريفات و«أعمل إيه؟» والإعدادات، بـ٤٠ إصدارًا (٣٢ قانونًا و٨ معاهدات) و٥٧٣٧ مادة في ١٣ قسمًا و٤٢ تعريفًا.
 
-**The version available to download is v29** on the [Releases page](https://github.com/youssefhassan-eg/maat-legal/releases): the encyclopedia, search, saved articles, memos, precedents, definitions, "what should I do?", and settings, with 32 laws, 5,630 articles and 42 definitions.
+**The version available to download is v44** on the [Releases page](https://github.com/youssefhassan-eg/maat-legal/releases): the encyclopedia, search, saved articles, memos, precedents, definitions, "what should I do?", and settings, with 40 instruments (32 laws and 8 treaties), 5,737 articles across 13 sections, and 42 definitions.
 
 ## الشاشات · Screens
 
-**v29** هي النسخة المنشورة الآن. والقوايم (قائمة القوانين، والتعريفات، والمفضلة، والبحث، واللغة القانونية، والمذكرات) تابات جوه الشاشة الرئيسية وليست شاشات، وكذلك القائمة الجانبية.
+**v44** هي النسخة المنشورة الآن. والقوايم (قائمة القوانين، والتعريفات، والمفضلة، والبحث، واللغة القانونية، والمذكرات) تابات جوه الشاشة الرئيسية وليست شاشات، وكذلك القائمة الجانبية.
 
-**v29** is the published version. The lists (laws list, definitions, saved, search, legal language, memos) are tabs inside the home screen, not screens, and the side drawer is part of home too.
+**v44** is the published version. The lists (laws list, definitions, saved, search, legal language, memos) are tabs inside the home screen, not screens, and the side drawer is part of home too.
 
 ## المحتوى · Content
 
-- المنشور الآن: ٣٢ قانونًا، ٥٦٣٠ مادة، ٤٢ تعريفًا.
+- المنشور الآن: ٤٠ إصدارًا (٣٢ قانونًا و٨ معاهدات)، ٥٧٣٧ مادة في ١٣ قسمًا، ٤٢ تعريفًا.
 
-  Published now: 32 laws, 5,630 articles, 42 definitions.
+  Published now: 40 instruments (32 laws and 8 treaties), 5,737 articles across 13 sections, 42 definitions.
 
 - قيد الدمج: محتوى قانوني إضافي، وسيُعلَن رقمه عند نشره.
 
   Being merged: additional legal content, its figure to be announced when it ships.
 
-- بنك الأسئلة: ٨٣٠٩ سؤالًا، معروض في التطبيق في شاشة بنك الأسئلة وفي فهرس البحث، وكل سؤال مربوط بقانونه ورقم مادته.
+- بنك الأسئلة: ٤٣٧٥ سؤالًا، معروض في التطبيق في شاشة بنك الأسئلة وفي فهرس البحث، وكل سؤال مربوط بقانونه ورقم مادته.
 
-  Question bank: 8,309 questions, live in the app in the question-bank screen and the search index, each linked to its law and article number.
+  Question bank: 4,375 questions, live in the app in the question-bank screen and the search index, each linked to its law and article number.
 
 ## قرارات تقنية تخصّ من يعمل على الكود · Technical decisions for anyone working on the code
 
