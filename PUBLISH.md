@@ -65,7 +65,7 @@ The convention in use:
 | --- | --- | --- |
 | الوسم<br>Tag | `vNN`، وNN هو versionCode | `v36` |
 | العنوان<br>Title | «ماعت 1.0 · Maat 1.0» | «ماعت 1.0 · Maat 1.0» |
-| الملف<br>Asset | `app-arm64-v8a-release.apk` و`app-armeabi-v7a-release.apk` | — |
+| الملف<br>Asset | ملف واحد: `app-universal-release.apk`، واسمه الظاهر على الصفحة «ماعت — تعمل على أي جهاز»<br>One file: `app-universal-release.apk`, shown on the page as «ماعت — تعمل على أي جهاز» | — |
 | الملاحظات<br>Notes | ثلاثة أقسام: «الجديد · What's new»، و«التثبيت · Install»، وسطر `SHA-256` لبصمة الـAPK<br>Three sections: "What's new", "Install", and a `SHA-256` line with the APK fingerprint | — |
 
 ملاحظات الإصدار بتتكتب قبل النشر في `RELEASE_NOTES.md` بالعربي للطالب، وبتتنقل زي ما هي لصفحة الإصدار
@@ -98,25 +98,25 @@ From the command line:
 git tag v36 && git push origin v36
 ```
 
-الملفات اللي بتتنشر هي `app-arm64-v8a-release.apk` و`app-armeabi-v7a-release.apk` جوه `app/build/outputs/apk/release/`، كل واحد فيهم موقّع بمفتاح الإصدار ومرفوع تلقائيًا كـasset على الإصدار مع سطر `SHA-256` بتاعه.
+الملف اللي بيتنشر ملف واحد: `app-universal-release.apk` جوه `app/build/outputs/apk/release/`، فيه كود arm64-v8a وarmeabi-v7a مع بعض، موقّع بمفتاح الإصدار، ومرفوع تلقائيًا كـasset على الإصدار مع سطر `SHA-256` بتاعه وبلابل عربي.
 
-The published files are `app-arm64-v8a-release.apk` and `app-armeabi-v7a-release.apk` under `app/build/outputs/apk/release/`, each signed with the release key and uploaded automatically as release assets together with its `SHA-256` line.
+The published file is one: `app-universal-release.apk` under `app/build/outputs/apk/release/`, carrying the arm64-v8a and armeabi-v7a code together, signed with the release key, and uploaded automatically as a release asset together with its `SHA-256` line and an Arabic label.
 
 ولو حبيت تعمل الإصدار بنفسك من المتصفح، انزّل الملف من artifacts البناء اللي اشتغل على الوسم، وبصمته لازم تساوي السطر اللي في الملاحظات.
 
 If you create the release yourself in the browser, take the file from the build artifacts of the run on that tag; its fingerprint must match the line in the notes.
 
-أو من المتصفح: Releases ← Draft a new release ← اختر الوسم أو أنشئه ← ارفع الملفين `app-arm64-v8a-release.apk` و`app-armeabi-v7a-release.apk` ← اكتب العنوان والملاحظات ← Publish release، وتأكد أنه معلَّم كـ Latest.
+أو من المتصفح: Releases ← Draft a new release ← اختر الوسم أو أنشئه ← ارفع الملف `app-universal-release.apk` ← اكتب العنوان والملاحظات ← Publish release، وتأكد أنه معلَّم كـ Latest.
 
-Or in the browser: Releases → Draft a new release → choose or create the tag → upload `app-arm64-v8a-release.apk` and `app-armeabi-v7a-release.apk` → fill in the title and notes → Publish release, and make sure it is marked Latest.
+Or in the browser: Releases → Draft a new release → choose or create the tag → upload `app-universal-release.apk` → fill in the title and notes → Publish release, and make sure it is marked Latest.
 
 ---
 
 ## ٤) بعد النشر · After publishing
 
-- تأكد أن صفحة `releases/latest` تفتح على النسخة الجديدة، وأن أسماء الملفات داخلها هي `app-arm64-v8a-release.apk` و`app-armeabi-v7a-release.apk`.
+- تأكد أن صفحة `releases/latest` تفتح على النسخة الجديدة، وأن الملف اللي فيها اسمه `app-universal-release.apk` وبلابه «ماعت — تعمل على أي جهاز»، وجنبه أصل البصمة بلابل «ماعت — بصمة التحقق».
 
-  Confirm that `releases/latest` opens on the new version and that the assets are named `app-arm64-v8a-release.apk` and `app-armeabi-v7a-release.apk`.
+  Confirm that `releases/latest` opens on the new version, that the asset is `app-universal-release.apk` labelled «ماعت — تعمل على أي جهاز», and that the checksum asset beside it is labelled «ماعت — بصمة التحقق».
 
 - حدّث رقم `versionCode` و`versionName` قبل البناء التالي، وإلا لن يرى التطبيق أن هناك نسخة أحدث.
 
