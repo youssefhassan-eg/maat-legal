@@ -6,7 +6,7 @@
 
 An Egyptian legal reference for Android, in Arabic, built so that a screen reader can carry the whole app.
 
-One account opens it, once, at first launch. After that the whole reference works with no connection at all: the law, the search, the saved articles, the notes, the memos, the definitions and the precedents.
+The app opens on the home screen with no account at all. One account, made once, opens the parts that keep a record: lessons, exams, assignments, messages, calls and the teacher tools. Everything the reference does, the law, the search, the saved articles, the notes, the memos, the definitions and the precedents, works with no connection.
 
 I am Yousef Hassan, a law student at Cairo University. I wrote Maat because the law I needed to study every day was scattered across PDFs, chat groups, scanned books and half-finished websites, and none of it was readable with a screen reader. A blind law student is expected to read the same article, with the same number, as everyone else. This app is my answer to that.
 
@@ -24,8 +24,9 @@ The second problem is worse. The tools that do exist assume the reader can see a
 - **Memos.** An article's text and source can go straight into a memo draft, so a memo starts from the text rather than from a retyped copy.
 - **Definitions and precedents.** Legal terms with their meaning, and judicial precedents, searchable like the rest of the reference.
 - **Audio.** Recording and playback for study, with the recorder cleaned up and kept on the device.
-- **One account, and the reason for it.** The app opens on a sign-in or create-account screen and it cannot be passed without an account: an email address and a password, a name, gender, date of birth, and whether the reader is blind or sighted. It needs a connection once, while the account is created. The reason is usage statistics, how many people use Maat and how many of them are students and how many are lawyers, and the same account keeps progress and grades and lets a lesson resume on another device.
+- **One account, and the reason for it.** An account is made once: an email address and a password, a name, gender, date of birth, and whether the reader is blind or sighted. It needs a connection once, while it is made. The app itself opens on the home screen without it, and the account opens the course, the messages, the calls and the teacher tools. The reason it exists is usage statistics, how many people use Maat and how many of them are students and how many are lawyers, and the same account keeps progress and grades and lets a lesson resume on another device.
 - **A course section.** Lessons, exams, a question bank, assignments and a student file, plus messages, calls and a teacher's tools. This is the part that goes back to the network.
+- **A guide inside the app.** A five-screen tour on the first launch, skippable at any moment, that gets a new reader to open a law, search it, save it and listen to a lecture. Under Settings there is the full guide, ordered by task: every screen, every button, the path to it, what is announced, and what to do when something goes wrong. Both can be replayed, and a check fails the build when a screen or a button has no explanation.
 - **A theme and a text size that follow the reader.** Light or dark, and text from 90% to 150% of the phone's own size without clipping.
 - **Updates inside the app.** Maat reads its own releases, compares the tag with its own build number and installs the update from the one file the release carries, which works on every device.
 

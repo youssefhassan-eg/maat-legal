@@ -5,6 +5,8 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assertDoesNotExist
+import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.assertTouchHeightIsEqualTo
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -36,6 +38,15 @@ import com.maat.legal.ui.compose.LectureItem
 import com.maat.legal.ui.compose.LecturesScreen
 import com.maat.legal.ui.compose.LecturePlayerScreen
 import com.maat.legal.ui.compose.MaatTheme
+import com.maat.legal.ui.compose.GuideGroupUi
+import com.maat.legal.ui.compose.GuideIndexScreen
+import com.maat.legal.ui.compose.GuideProblemUi
+import com.maat.legal.ui.compose.GuideRowUi
+import com.maat.legal.ui.compose.GuideTopicScreen
+import com.maat.legal.ui.compose.GuideTopicUi
+import com.maat.legal.ui.compose.GuideTourActions
+import com.maat.legal.ui.compose.GuideTourScreen
+import com.maat.legal.ui.compose.GuideTourUi
 import com.maat.legal.ui.compose.UpdateActions
 import com.maat.legal.ui.compose.UpdateScreen
 import com.maat.legal.ui.compose.UpdateUi
@@ -246,6 +257,81 @@ class AccessibilityGateTest {
         }
     }
 
+    // ---------------------------------------------------------------- الدليل والجولة / the guide and the tour
+
+    /** جولة أول التشغيل على شاشة واحدة، من غير نشاط ولا حساب. / One tour screen, no activity and no account. */
+    private fun openGuideTour(index: Int = 0, total: Int = 5) {
+        rule.setContent {
+            MaatTheme {
+                GuideTourScreen(
+                    state = GuideTourUi(
+                        title = "ابحث عن مادة",
+                        spokenTitle = "الخطوة ${index + 1} من $total: ابحث عن مادة",
+                        stepLabel = "الخطوة ${index + 1} من $total",
+                        sentence = "اكتب رقم المادة أو كلمة من نصها، وتجدها في ثانية.",
+                        points = listOf("من الرئيسية، انتقل إلى خانة البحث.", "ثم المس: ابحث."),
+                        index = index,
+                        total = total
+                    ),
+                    actions = GuideTourActions(
+                        onPrev = {},
+                        onNext = {},
+                        onFinish = {},
+                        onSkip = {}
+                    )
+                )
+            }
+        }
+    }
+
+    /** فهرس الدليل: مجموعتان، وثلاث مهام. / The guide's index: two groups and three tasks. */
+    private fun openGuideIndex() {
+        val groups = listOf(
+            GuideGroupUi(
+                id = "START",
+                heading = "البداية",
+                rows = listOf(
+                    GuideRowUi("search", "أبحث عن مادة", "الرئيسية، ثم خانة البحث."),
+                    GuideRowUi("browse", "أفتح قانونًا كاملًا", "القائمة، ثم الأقسام.")
+                )
+            ),
+            GuideGroupUi(
+                id = "READ",
+                heading = "القراءة والحفظ",
+                rows = listOf(GuideRowUi("save", "أحفظ مادة وأرجع لها", "شاشة المادة، ثم إضافة إلى المفضلة."))
+            )
+        )
+        rule.setContent {
+            MaatTheme {
+                GuideIndexScreen(
+                    intro = "كل مهمة في التطبيق، ومكانها، وخطواتها.",
+                    groups = groups,
+                    onOpen = {},
+                    onReplayTour = {}
+                )
+            }
+        }
+    }
+
+    /** موضوع واحد بكل أقسامه. / One topic with every section. */
+    private fun openGuideTopic() {
+        rule.setContent {
+            MaatTheme {
+                GuideTopicScreen(
+                    topic = GuideTopicUi(
+                        title = "أبحث عن مادة",
+                        start = "الرئيسية، ثم خانة البحث تحت: كيف أساعدك؟",
+                        steps = listOf("انتقل بالتركيز إلى حقل البحث.", "اكتب رقم المادة.", "المس: ابحث."),
+                        heard = listOf("جارٍ البحث.", "تم العثور على عدد المواد."),
+                        problems = listOf(GuideProblemUi("لا توجد نتائج.", "جرّب كلمة أبسط.")),
+                        roles = "لا فرق بين الأدوار."
+                    ),
+                    onReplayTour = {}
+                )
+            }
+        }
+    }
+
     // ---------------------------------------------------------------- قراءة الشجرة / reading the tree
 
     /** كل عنصر في الشجرة اللي قارئ الشاشة بيقراها، من الجذر لتحت.
@@ -318,6 +404,67 @@ class AccessibilityGateTest {
             "عنوان من غير كلمة / a heading with no words",
             headings.all { it.words().isNotBlank() }
         )
+    }
+
+    @Test fun everyPressableOnTheGuideTourSaysWhatItDoes() {
+        openGuideTour()
+        val silent = silentPressables()
+        assertTrue(
+            "عناصر بتتضغط في الجولة ومابتنطقش / pressable nodes with no words on the tour: " +
+                silent.joinToString(" | ") { it.boundsInRoot.toString() },
+            silent.isEmpty()
+        )
+    }
+
+    @Test fun theTourHeadingCarriesItsStepNumberAndIsAHeading() {
+        openGuideTour(index = 1)
+        val title = rule.onNodeWithTag("guide_step_title").fetchSemanticsNode()
+        assertTrue("العنوان مش موسوم عنوان / the tour title is not a heading", title.config.contains(SemanticsProperties.Heading))
+        assertTrue(
+            "الرقم مش في العنوان المسموع / the step number is not in the spoken title: " + title.words(),
+            title.words().contains("الخطوة")
+        )
+    }
+
+    @Test fun theTourHasOneSkipAndNoPreviousOnItsFirstStep() {
+        openGuideTour(index = 0)
+        rule.onNodeWithTag("guide_skip").assertExists()
+        rule.onNodeWithTag("guide_prev").assertDoesNotExist()
+        rule.onNodeWithTag("guide_next").assertExists()
+        rule.onNodeWithTag("guide_finish").assertDoesNotExist()
+    }
+
+    @Test fun theTourEndsWithFinishAndNoNext() {
+        openGuideTour(index = 4)
+        rule.onNodeWithTag("guide_finish").assertExists()
+        rule.onNodeWithTag("guide_next").assertDoesNotExist()
+        rule.onNodeWithTag("guide_prev").assertExists()
+    }
+
+    @Test fun everyRowOnTheGuideIndexSaysWhereItStarts() {
+        openGuideIndex()
+        val silent = silentPressables()
+        assertTrue(
+            "صفوف فهرس بلا كلام / index rows with no words: " +
+                silent.joinToString(" | ") { it.boundsInRoot.toString() },
+            silent.isEmpty()
+        )
+        val headings = everyNode().filter { it.config.contains(SemanticsProperties.Heading) }
+        assertTrue("عدد عناوين المجموعات / group heading count: ${headings.size}", headings.size >= 2)
+    }
+
+    @Test fun everyPressableOnTheGuideTopicSaysWhatItDoes() {
+        openGuideTopic()
+        val silent = silentPressables()
+        assertTrue(
+            "عناصر بتتضغط في الموضوع ومابتنطقش / pressable nodes with no words on a topic: " +
+                silent.joinToString(" | ") { it.boundsInRoot.toString() },
+            silent.isEmpty()
+        )
+        val headings = everyNode().filter { it.config.contains(SemanticsProperties.Heading) }
+        // أقسام الموضوع: من أين تبدأ، الخطوات، ما تسمعه، لو حصلت مشكلة، فروق الأدوار.
+        // The topic's sections: where to start, steps, what is heard, problems, role differences.
+        assertTrue("عدد عناوين الموضوع / topic heading count: ${headings.size}", headings.size >= 5)
     }
 
     @Test fun everyPressableOnTheLecturesScreenSaysWhatItDoes() {
@@ -1496,6 +1643,7 @@ class AccessibilityGateTest {
         "NavRow", "NotesSection", "OutlineButton", "Outlined", "OutlinedAction",
         "OutlinedButton", "PageBackdrop", "PersonCard", "PickerButton", "PlainRow",
         "PlayerHeader", "PrimaryButton", "ProceduresSection", "QbankSearchField", "Reading",
+        "GuideButton", "GuideIndexRow",
         "ResultRow", "ResultSection", "SearchBox", "Section", "SectionTitle",
         "SectionsMenu", "SettingsActionRow", "SettingsHeading", "SquareRow", "Status",
         "StatusLine", "SummarySheet", "ThemeOptionCard", "ThreadRow", "Tile",

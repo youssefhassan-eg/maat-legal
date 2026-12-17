@@ -109,6 +109,10 @@ interface SettingsActions {
     fun onCheckUpdate()
     fun onInstallUpdate()
     fun onShareApp()
+    /** فتح دليل الاستخدام الكامل. / Open the full usage guide. */
+    fun onOpenGuide()
+    /** إعادة جولة التعريف من أولها. / Replay the intro tour from its first screen. */
+    fun onReplayTour()
     fun onErrorLog()
     fun onContactDeveloper()
     fun onClose()
@@ -166,6 +170,10 @@ private fun SectionsMenu(state: SettingsUiState, actions: SettingsActions) {
     SettingsActionRow(state.leaveText, actions::onLeaveToggle)
 
     SettingsHeading(stringResource(R.string.settings_help_heading))
+    // دليل الاستخدام وجولة التعريف في مكان واحد ثابت، فلا تصير نسختان تختلفان.
+    // The usage guide and the intro tour sit in one fixed place, so there are never two copies.
+    SettingsActionRow(stringResource(R.string.guide_settings_row), actions::onOpenGuide)
+    SettingsActionRow(stringResource(R.string.guide_settings_tour_row), actions::onReplayTour)
     SettingsActionRow(stringResource(R.string.err_button), actions::onErrorLog)
     SettingsActionRow(stringResource(R.string.dev_contact), actions::onContactDeveloper)
 

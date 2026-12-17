@@ -1420,4 +1420,395 @@
     <string name="reader_count">%1$s نتيجة</string>
     <string name="reader_empty">مفيش نتيجة مطابقة</string>
     <string name="reader_source">المصدر الرسمي</string>
+
+    <!-- دليل الاستخدام وجولة التعريف. النصوص عربية فقط بقرار المنتج، فلا تُترجم إلى values-en. -->
+    <!-- The in-app guide and the first-run tour. Arabic only by product decision, so not mirrored in values-en. -->
+    <string name="guide_tour_title" translatable="false">جولة التعريف</string>
+    <string name="guide_index_title" translatable="false">دليل الاستخدام</string>
+    <string name="guide_index_intro" translatable="false">كل مهمة في التطبيق، ومكانها، وخطواتها. اختر المهمة التي تريدها.</string>
+    <string name="guide_common_prev" translatable="false">السابق</string>
+    <string name="guide_common_next" translatable="false">التالي</string>
+    <string name="guide_common_finish" translatable="false">إنهاء</string>
+    <string name="guide_common_skip" translatable="false">تخطي الدليل</string>
+    <string name="guide_step_counter" translatable="false">الخطوة %1$s من %2$s</string>
+    <string name="guide_step_announce" translatable="false">الخطوة %1$s من %2$s: %3$s</string>
+    <string name="guide_section_start" translatable="false">من أين تبدأ</string>
+    <string name="guide_section_steps" translatable="false">الخطوات</string>
+    <string name="guide_section_heard" translatable="false">ما تسمعه</string>
+    <string name="guide_section_problems" translatable="false">لو حصلت مشكلة</string>
+    <string name="guide_section_roles" translatable="false">فروق الأدوار</string>
+    <string name="guide_replay" translatable="false">أعد الجولة</string>
+    <string name="guide_settings_row" translatable="false">دليل الاستخدام</string>
+    <string name="guide_settings_tour_row" translatable="false">جولة التعريف</string>
+    <string name="guide_problem_fix" translatable="false">الحل: %1$s</string>
+    <string name="guide_group_START" translatable="false">البداية</string>
+    <string name="guide_group_READ" translatable="false">القراءة والحفظ</string>
+    <string name="guide_group_STUDY" translatable="false">الدراسة</string>
+    <string name="guide_group_WORK" translatable="false">العمل</string>
+    <string name="guide_group_ACCOUNT" translatable="false">الحساب والإعدادات</string>
+
+    <string name="guide_tour_1_title" translatable="false">ماعت في خمس دقائق</string>
+    <string name="guide_tour_1_sentence" translatable="false">مرجع القوانين المصرية في جيبك، يعمل بقارئ الشاشة، ويعمل بلا إنترنت بعد أول دخول.</string>
+    <string name="guide_tour_1_point_1" translatable="false">كل شيء يبدأ من الرئيسية: تكتب في الخانة، وتجد النتيجة تحتها.</string>
+    <string name="guide_tour_1_point_2" translatable="false">القائمة على شمال الشاشة فيها بقية التطبيق: الأقسام، والدروس، والإعدادات.</string>
+    <string name="guide_tour_1_point_3" translatable="false">تستطيع تخطي هذه الجولة الآن، والعودة إليها من الإعدادات في أي وقت.</string>
+
+    <string name="guide_tour_2_title" translatable="false">ابحث عن مادة</string>
+    <string name="guide_tour_2_sentence" translatable="false">اكتب رقم المادة أو كلمة من نصها، وتجدها في ثانية.</string>
+    <string name="guide_tour_2_point_1" translatable="false">من الرئيسية، انتقل إلى خانة البحث، ويُقرأ لك: ابحث باسم المادة أو رقمها.</string>
+    <string name="guide_tour_2_point_2" translatable="false">اكتب رقم المادة أو كلمة، ثم المس: ابحث.</string>
+    <string name="guide_tour_2_point_3" translatable="false">تُعلن لك النتيجة، ثم انتقل إلى أول صف والمسه لتفتح المادة.</string>
+    <string name="guide_tour_2_point_4" translatable="false">وبجانب الخانة ميكروفون اسمه: اسأل بصوتك، إن أردت الكلام بدل الكتابة.</string>
+
+    <string name="guide_tour_3_title" translatable="false">افتح قانونًا كاملًا</string>
+    <string name="guide_tour_3_sentence" translatable="false">القائمة، ثم الأقسام، ثم قسم، ثم قانون، ثم مادة.</string>
+    <string name="guide_tour_3_point_1" translatable="false">المس: القائمة، أعلى الشمال، ثم: الأقسام.</string>
+    <string name="guide_tour_3_point_2" translatable="false">اختر قسمًا، ثم قانونًا. وكل قانون يوضح عدد مواده.</string>
+    <string name="guide_tour_3_point_3" translatable="false">المس أي مادة لتقرأ نصها كاملًا.</string>
+
+    <string name="guide_tour_4_title" translatable="false">احفظ مادة واكتب ملاحظتك</string>
+    <string name="guide_tour_4_sentence" translatable="false">من شاشة المادة تحفظها في المحفوظات، وتكتب ملاحظتك عليها.</string>
+    <string name="guide_tour_4_point_1" translatable="false">في شاشة المادة، المس: إضافة إلى المفضلة.</string>
+    <string name="guide_tour_4_point_2" translatable="false">ومن: إجراءات أخرى، تكتب: ملاحظتي على هذه المادة، أو تنسخ المادة، أو تشاركها.</string>
+    <string name="guide_tour_4_point_3" translatable="false">تجدها بعد ذلك في القائمة، ثم: المحفوظات، ومعها: متابعة القراءة.</string>
+
+    <string name="guide_tour_5_title" translatable="false">اسمع محاضرة</string>
+    <string name="guide_tour_5_sentence" translatable="false">المحاضرات المنشورة تُنزَّل مرة واحدة، ثم تعمل بلا إنترنت.</string>
+    <string name="guide_tour_5_point_1" translatable="false">القائمة، ثم: باقي القائمة، ثم: التسجيلات.</string>
+    <string name="guide_tour_5_point_2" translatable="false">المس: تنزيل، بجانب المحاضرة، ثم: تشغيل، بعد اكتمال التنزيل.</string>
+    <string name="guide_tour_5_point_3" translatable="false">التسجيلات تحتاج حسابًا، وبقية التطبيق مشروح في: الإعدادات، ثم: دليل الاستخدام.</string>
+
+    <string name="guide_account_title" translatable="false">أبدأ استخدام التطبيق وأسجّل حسابي</string>
+    <string name="guide_account_start" translatable="false">الرئيسية، ثم أول ميزة تحتاج حسابًا، ثم نافذة: الحساب.</string>
+    <string name="guide_account_step_1" translatable="false">المس أي ميزة تحتاج حسابًا، مثل: اللغة القانونية. تُعلن نافذة الحساب، وسطرها: الحساب مطلوب لاستخدام التطبيق.</string>
+    <string name="guide_account_step_2" translatable="false">انتقل بالتركيز إلى حقل: بريدك الإلكتروني أو الكود، واكتب بريدك.</string>
+    <string name="guide_account_step_3" translatable="false">انتقل إلى حقل: كلمة المرور، واكتبها، ثم المس: دخول.</string>
+    <string name="guide_account_step_4" translatable="false">لحساب جديد: المس: إنشاء حساب جديد، ثم املأ الاسم، والنوع، وتاريخ الميلاد، والإبصار، والبريد، وكلمة المرور، والمحافظة، والجامعة، ثم المس: إنشاء الحساب.</string>
+    <string name="guide_account_step_5" translatable="false">للدخول بجوجل: المس: الدخول بجوجل. ولو كان الحساب ناقص البيانات تُفتح نافذة: تكميل بيانات الحساب، وبعد ملئها المس: حفظ ومتابعة.</string>
+    <string name="guide_account_step_6" translatable="false">لتفعيل نوع الحساب: القائمة، ثم: كود الحساب، واكتب الكود، ثم المس: تحقق.</string>
+    <string name="guide_account_heard_1" translatable="false">الحساب مطلوب لاستخدام التطبيق. سجل الدخول أو أنشئ حسابًا للمتابعة.</string>
+    <string name="guide_account_heard_2" translatable="false">لإنشاء حساب لازم الاسم والنوع وتاريخ الميلاد وكفيف أو مبصر.</string>
+    <string name="guide_account_heard_3" translatable="false">لازم المحافظة والجامعة.</string>
+    <string name="guide_account_heard_4" translatable="false">تسجيل الدخول يحتاج اتصالًا بالإنترنت. حاول عندما يتوفر الاتصال.</string>
+    <string name="guide_account_heard_5" translatable="false">الكود اتحقق، والحساب بقى موثّق.</string>
+    <string name="guide_account_problem_1" translatable="false">كلمة المرور غير صحيحة، أو الحساب معمول بجوجل.</string>
+    <string name="guide_account_fix_1" translatable="false">لو الحساب معمول بجوجل، المس: الدخول بجوجل، في نفس الشاشة.</string>
+    <string name="guide_account_problem_2" translatable="false">مفيش حساب بالبريد ده.</string>
+    <string name="guide_account_fix_2" translatable="false">المس: إنشاء حساب جديد، في نفس الشاشة.</string>
+    <string name="guide_account_problem_3" translatable="false">شكل الكود غلط.</string>
+    <string name="guide_account_fix_3" translatable="false">الكود أربعة عشر رقمًا، وبعدهم كلمة النوع كما يظهر في تلميح الحقل.</string>
+    <string name="guide_account_roles" translatable="false">المعلم لا يرى: كود الحساب. والمدير يرى: لوحة المدير، بعد تفعيل بريده.</string>
+
+    <string name="guide_search_title" translatable="false">أبحث عن مادة</string>
+    <string name="guide_search_start" translatable="false">الرئيسية، ثم خانة البحث تحت: كيف أساعدك؟</string>
+    <string name="guide_search_step_1" translatable="false">انتقل بالتركيز إلى حقل البحث، ويُقرأ لك: ابحث باسم المادة أو رقمها.</string>
+    <string name="guide_search_step_2" translatable="false">اكتب كلمة من نص المادة، أو اسم القانون، أو رقم المادة.</string>
+    <string name="guide_search_step_3" translatable="false">المس: ابحث، أو أيقونة البحث على يمين الخانة، أو زر البحث في لوحة المفاتيح.</string>
+    <string name="guide_search_step_4" translatable="false">تُعلن: تم العثور على عدد المواد، ثم انتقل إلى النتائج.</string>
+    <string name="guide_search_step_5" translatable="false">المس أي نتيجة لتفتح المادة.</string>
+    <string name="guide_search_step_6" translatable="false">للبحث بالصوت: المس: اسأل بصوتك، على شمال الخانة، واسمح للميكروفون أول مرة، ثم انطق سؤالك.</string>
+    <string name="guide_search_heard_1" translatable="false">جارٍ البحث.</string>
+    <string name="guide_search_heard_2" translatable="false">تم العثور على عدد المواد، مرتبة من الأكثر صلة.</string>
+    <string name="guide_search_heard_3" translatable="false">لم أجد مواد تطابق سؤالك.</string>
+    <string name="guide_search_heard_4" translatable="false">المادة غير موجودة في المحتوى الحالي، والمحتوى غير كامل.</string>
+    <string name="guide_search_problem_1" translatable="false">لا توجد نتائج.</string>
+    <string name="guide_search_fix_1" translatable="false">جرّب كلمة أبسط، أو اكتب رقم المادة وحدها.</string>
+    <string name="guide_search_problem_2" translatable="false">البحث بالصوت لا يعمل.</string>
+    <string name="guide_search_fix_2" translatable="false">اسمح للميكروفون من إعدادات التطبيق، والكتابة تعمل في أي وقت.</string>
+    <string name="guide_search_roles" translatable="false">لا فرق بين الأدوار، والبحث يعمل بلا حساب.</string>
+
+    <string name="guide_browse_title" translatable="false">أفتح قانونًا وأتنقل في مواده</string>
+    <string name="guide_browse_start" translatable="false">القائمة، ثم: الأقسام، ثم قسم، ثم قانون، ثم مادة.</string>
+    <string name="guide_browse_step_1" translatable="false">المس: القائمة، أعلى الشمال، ثم: الأقسام.</string>
+    <string name="guide_browse_step_2" translatable="false">تُقرأ: الأقسام، كعنوان، وتحتها عدد الأقسام، ثم قائمة الأقسام.</string>
+    <string name="guide_browse_step_3" translatable="false">المس قسمًا، فتُقرأ قوانينه، وكل قانون بسطر يوضح عدد مواده وحالة مقابلته مع الجريدة الرسمية.</string>
+    <string name="guide_browse_step_4" translatable="false">المس قانونًا، فتُقرأ مواده، ولكل مادة رقمها وبداية نصها.</string>
+    <string name="guide_browse_step_5" translatable="false">المس مادة لتفتح شاشة المادة.</string>
+    <string name="guide_browse_heard_1" translatable="false">عدد الأقسام، ثم عدد القوانين.</string>
+    <string name="guide_browse_heard_2" translatable="false">الموجود عدد من عدد مادة، والمحتوى ناقص.</string>
+    <string name="guide_browse_heard_3" translatable="false">حالة المقابلة مع الجريدة الرسمية غير مسجلة لهذا القانون.</string>
+    <string name="guide_browse_heard_4" translatable="false">لا توجد مواد من هذا القانون في التطبيق.</string>
+    <string name="guide_browse_problem_1" translatable="false">قانون بلا مواد.</string>
+    <string name="guide_browse_fix_1" translatable="false">هذا يعني أن نصه لم يُضف بعد، وستجد رسالة بذلك، جرّب قانونًا آخر من نفس القسم.</string>
+    <string name="guide_browse_roles" translatable="false">متاح لكل الأدوار، ويعمل بلا حساب وبلا إنترنت.</string>
+
+    <string name="guide_read_article_title" translatable="false">أقرأ مادة وأستخدم إجراءاتها</string>
+    <string name="guide_read_article_start" translatable="false">أي نتيجة بحث، أو قائمة مواد قانون، ثم شاشة المادة، ثم: إجراءات أخرى.</string>
+    <string name="guide_read_article_step_1" translatable="false">تُعلن شاشة المادة بعنوانها: رقم المادة وصفتها.</string>
+    <string name="guide_read_article_step_2" translatable="false">اقرأ حالة المادة، ثم النص، ثم الهوامش إن وُجدت، ثم التنويه.</string>
+    <string name="guide_read_article_step_3" translatable="false">المس: إجراءات أخرى، لتفتح صفحة الإجراءات: نسخ، ومشاركة، وملاحظتي على هذه المادة، واستخدام في مذكرة.</string>
+    <string name="guide_read_article_step_4" translatable="false">المس: نسخ، فيُعلن: تم نسخ النص. أو المس: مشاركة، لتفتح مشاركة النظام.</string>
+    <string name="guide_read_article_step_5" translatable="false">المس: ملاحظتي على هذه المادة، واكتب ملاحظتك، ثم المس: حفظ الملاحظة. وترك الحقل فارغًا يحذف الملاحظة.</string>
+    <string name="guide_read_article_step_6" translatable="false">المس: استخدام في مذكرة، واختر النموذج، ثم مكان المادة: في خانة السند القانوني، أو في خانة الوقائع.</string>
+    <string name="guide_read_article_step_7" translatable="false">لحفظ المادة: المس: إضافة إلى المفضلة. ولإزالتها: إزالة من المفضلة.</string>
+    <string name="guide_read_article_step_8" translatable="false">لمراجعة المصدر: المس: راجع الجريدة الرسمية.</string>
+    <string name="guide_read_article_heard_1" translatable="false">تمت الإضافة إلى المفضلة.</string>
+    <string name="guide_read_article_heard_2" translatable="false">تمت الإزالة من المفضلة.</string>
+    <string name="guide_read_article_heard_3" translatable="false">تم حفظ الملاحظة، أو: تم حذف الملاحظة.</string>
+    <string name="guide_read_article_heard_4" translatable="false">تم نسخ النص.</string>
+    <string name="guide_read_article_heard_5" translatable="false">راجع الجريدة الرسمية. يفتح صفحة المصدر الرسمي في المتصفح.</string>
+    <string name="guide_read_article_problem_1" translatable="false">تعذر فتح المادة.</string>
+    <string name="guide_read_article_fix_1" translatable="false">ارجع إلى القائمة، وافتحها من جديد.</string>
+    <string name="guide_read_article_problem_2" translatable="false">تعذر فتح الرابط. لا يوجد متصفح على الجهاز.</string>
+    <string name="guide_read_article_fix_2" translatable="false">ثبّت متصفحًا، أو اقرأ النص داخل التطبيق.</string>
+    <string name="guide_read_article_roles" translatable="false">متاح لكل الأدوار، بلا حساب.</string>
+
+    <string name="guide_save_title" translatable="false">أحفظ مادة وأرجع لها</string>
+    <string name="guide_save_start" translatable="false">شاشة المادة، ثم: إضافة إلى المفضلة، ثم القائمة، ثم: المحفوظات.</string>
+    <string name="guide_save_step_1" translatable="false">من شاشة المادة، المس: إضافة إلى المفضلة. يُعلن: تمت الإضافة إلى المفضلة.</string>
+    <string name="guide_save_step_2" translatable="false">القائمة، ثم: المحفوظات، فتُقرأ أقسامها: متابعة القراءة، والمواد المفضلة، وملاحظاتي، والمذكرات المحفوظة.</string>
+    <string name="guide_save_step_3" translatable="false">المس بطاقة: متابعة القراءة، لتعود إلى آخر مادة قرأتها.</string>
+    <string name="guide_save_step_4" translatable="false">أو المس مادة من: المواد المفضلة، لفتحها.</string>
+    <string name="guide_save_step_5" translatable="false">لتصدير المفضلة: المس: تصدير المواد المفضلة كملف PDF ومشاركته، ثم تُفتح مشاركة النظام.</string>
+    <string name="guide_save_step_6" translatable="false">لملاحظاتك: المس أي مادة تحت: ملاحظاتي، لفتحها ومعها ملاحظتك.</string>
+    <string name="guide_save_heard_1" translatable="false">العودة إلى آخر مادة قرأتها.</string>
+    <string name="guide_save_heard_2" translatable="false">تم إنشاء الملف، عدد الصفحات.</string>
+    <string name="guide_save_heard_3" translatable="false">تنبيه: عدد من المواد المفضلة مخفية لأنها غير موجودة في المحتوى الحالي. لم تُحذف.</string>
+    <string name="guide_save_heard_4" translatable="false">لا توجد مواد مفضلة بعد.</string>
+    <string name="guide_save_problem_1" translatable="false">المادة اختفت من المفضلة.</string>
+    <string name="guide_save_fix_1" translatable="false">المحتوى تغيّر: ستُعلن لك رسالة أن بعض المواد مخفية ولم تُحذف، وستعود إذا رجع النص.</string>
+    <string name="guide_save_problem_2" translatable="false">لا توجد ملاحظات بعد.</string>
+    <string name="guide_save_fix_2" translatable="false">افتح مادة، ثم: إجراءات أخرى، ثم: ملاحظتي على هذه المادة.</string>
+    <string name="guide_save_roles" translatable="false">متاح لكل الأدوار، بلا حساب.</string>
+
+    <string name="guide_memo_title" translatable="false">أعمل مذكرة</string>
+    <string name="guide_memo_start" translatable="false">القائمة، ثم: منشئ المذكرات، ثم نموذج، ثم: محرر المذكرة.</string>
+    <string name="guide_memo_step_1" translatable="false">المس: منشئ المذكرات، فتُقرأ النماذج مجمّعة تحت فئاتها.</string>
+    <string name="guide_memo_step_2" translatable="false">المس النموذج، ليُفتح: محرر المذكرة، بعنوان النموذج.</string>
+    <string name="guide_memo_step_3" translatable="false">املأ بالترتيب: الجهة الموجه إليها المذكرة، واسم الجهة، واسمك، وصفتك، والوقائع، والسند القانوني، وعبارة التاريخ، والتاريخ.</string>
+    <string name="guide_memo_step_4" translatable="false">انتقل إلى: معاينة المذكرة، لتسمع النص النهائي، وهي تتحدث مع كل تعديل.</string>
+    <string name="guide_memo_step_5" translatable="false">المس: حفظ المذكرة، فتُحفظ وتظهر في المحفوظات تحت: المذكرات المحفوظة.</string>
+    <string name="guide_memo_step_6" translatable="false">أو المس: نسخ نص المذكرة، فيُعلن: تم نسخ المذكرة.</string>
+    <string name="guide_memo_heard_1" translatable="false">نماذج المذكرات الجاهزة. اضغط على نموذج لفتح محرر المذكرة.</string>
+    <string name="guide_memo_heard_2" translatable="false">تم حفظ المذكرة.</string>
+    <string name="guide_memo_heard_3" translatable="false">تم نسخ المذكرة.</string>
+    <string name="guide_memo_problem_1" translatable="false">لا توجد نماذج مذكرات.</string>
+    <string name="guide_memo_fix_1" translatable="false">هذا يعني أن قائمة النماذج لم تُجهّز، أعد فتح الشاشة.</string>
+    <string name="guide_memo_roles" translatable="false">متاح لكل الأدوار، بلا حساب.</string>
+
+    <string name="guide_precedents_title" translatable="false">أقرأ سوابق قضائية وتعريفات</string>
+    <string name="guide_precedents_start" translatable="false">القائمة، ثم: السوابق القضائية، أو: التعريفات.</string>
+    <string name="guide_precedents_step_1" translatable="false">في السوابق: اكتب في خانة: ابحث برقم الطعن أو السنة أو التصنيف أو كلمة في النص.</string>
+    <string name="guide_precedents_step_2" translatable="false">المس حكمًا، فتُقرأ صفحته: رقم الطعن، وسنته، وتاريخ الإصدار، والتصنيف، ونص الحكم كما هو منشور، ورابط المصدر.</string>
+    <string name="guide_precedents_step_3" translatable="false">أحكام المحكمة الدستورية تحت عنوانها، ولكل حكم: المنطوق كما هو منشور، ثم الشرح.</string>
+    <string name="guide_precedents_step_4" translatable="false">في التعريفات: اكتب في خانة البحث، ثم المس تعريفًا، فتُقرأ شاشته: المصطلح، والنص، والمصدر.</string>
+    <string name="guide_precedents_step_5" translatable="false">لمراجعة الأصل: المس: افتح صفحة المصدر.</string>
+    <string name="guide_precedents_heard_1" translatable="false">جاري تجهيز أحكام محكمة النقض، مع النسبة.</string>
+    <string name="guide_precedents_heard_2" translatable="false">مفيش حكم مطابق للبحث.</string>
+    <string name="guide_precedents_heard_3" translatable="false">عدد التعريفات، في عدد أبواب.</string>
+    <string name="guide_precedents_heard_4" translatable="false">التعريف مش موجود في الملف.</string>
+    <string name="guide_precedents_problem_1" translatable="false">البحث في السوابق لا يجد شيئًا.</string>
+    <string name="guide_precedents_fix_1" translatable="false">أحكام النقض تُجهَّز أول مرة، فانتظر انتهاء شريط التجهيز ثم أعد البحث.</string>
+    <string name="guide_precedents_roles" translatable="false">متاح لكل الأدوار، بلا حساب.</string>
+
+    <string name="guide_study_title" translatable="false">أدرس وأمتحن</string>
+    <string name="guide_study_start" translatable="false">القائمة، ثم: اللغة القانونية، ثم درس، ثم: التمرين: اضغط لفتح الاختبار.</string>
+    <string name="guide_study_step_1" translatable="false">المس: اللغة القانونية، وهي تحتاج حسابًا.</string>
+    <string name="guide_study_step_2" translatable="false">اقرأ: دروس ناجحة، عدد من عدد، ثم بيانات حسابك، ثم الوحدات والدروس.</string>
+    <string name="guide_study_step_3" translatable="false">كل درس بحالة: متاح، أو مقفول، أو قريبًا. والدرس المقفول يُعلن: لازم تنجح في الدرس السابق أولًا.</string>
+    <string name="guide_study_step_4" translatable="false">المس درسًا متاحًا، فتُقرأ أقسام الشرح، ثم: خلاصة الدرس، ومعها: عدّل الملخص.</string>
+    <string name="guide_study_step_5" translatable="false">المس: التمرين: اضغط لفتح الاختبار، ثم أجب سؤالًا سؤالًا. ويُعلن اختيارك: اخترت.</string>
+    <string name="guide_study_step_6" translatable="false">بعد آخر سؤال، المس: إنهاء الاختبار وعرض النتيجة، فتُقرأ درجتك، ثم صحة كل إجابة، والإجابة الصحيحة، والشرح.</string>
+    <string name="guide_study_step_7" translatable="false">للسؤال المقالي: اكتب إجابتك، ثم المس: اعرض الإجابة النموذجية وقائمة المراجعة، ثم: أرسل المقال إلى المعلم.</string>
+    <string name="guide_study_heard_1" translatable="false">دروس ناجحة، عدد من عدد.</string>
+    <string name="guide_study_heard_2" translatable="false">السؤال الأول من عدد، اختيار من متعدد أو صح أم خطأ.</string>
+    <string name="guide_study_heard_3" translatable="false">نتيجة الاختبار، ودرجتك من العدد.</string>
+    <string name="guide_study_heard_4" translatable="false">تم إرسال نتيجتك إلى المعلم.</string>
+    <string name="guide_study_heard_5" translatable="false">الإرسال يحتاج اتصالًا بالإنترنت، ولم تُرسل نتيجتك بعد. تُحفظ على الجهاز.</string>
+    <string name="guide_study_problem_1" translatable="false">الاختبار مقفول.</string>
+    <string name="guide_study_fix_1" translatable="false">المس: افتح شاشة كود الحساب، وأدخل كود الطالب، والدروس تعمل كما هي.</string>
+    <string name="guide_study_problem_2" translatable="false">تم إيقاف حسابك.</string>
+    <string name="guide_study_fix_2" translatable="false">تواصل مع المعلم لإعادة التفعيل.</string>
+    <string name="guide_study_roles" translatable="false">الطالب يمتحن، والمعلم يطالع فقط: الاختبارات للطلاب بس، والدروس للاطلاع. والخريج لا دروس له ولا تسليمات.</string>
+
+    <string name="guide_ask_title" translatable="false">أسأل المساعد وأبحث في بنك الأسئلة</string>
+    <string name="guide_ask_start" translatable="false">القائمة، ثم: باقي القائمة، ثم: بنك الأسئلة، أو: المساعد.</string>
+    <string name="guide_ask_step_1" translatable="false">في بنك الأسئلة: اكتب في: اكتب سؤالك هنا، ثم اقرأ النتائج، ولكل صف سؤال وتحته: شرح مبسط.</string>
+    <string name="guide_ask_step_2" translatable="false">المس النتيجة لتفتح المادة التي يشير إليها السؤال.</string>
+    <string name="guide_ask_step_3" translatable="false">وإن لم يوجد سؤال مطابق، المس سطر: ابحث عن الكلمة في المواد، لتنتقل إلى بحث الرئيسية.</string>
+    <string name="guide_ask_step_4" translatable="false">في المساعد: اقرأ التنبيه أولًا، ثم اكتب في: اكتب سؤالك، ثم المس: اسأل.</string>
+    <string name="guide_ask_step_5" translatable="false">اقرأ الرد تحت عنوان: الرد، وهو مكتوب لا مسموع.</string>
+    <string name="guide_ask_heard_1" translatable="false">مفيش سؤال بالصيغة دي في بنك الأسئلة.</string>
+    <string name="guide_ask_heard_2" translatable="false">بيتم إرسال السؤال.</string>
+    <string name="guide_ask_heard_3" translatable="false">الرد وصل.</string>
+    <string name="guide_ask_heard_4" translatable="false">لازم تسجّل دخول عشان تستخدم المساعد.</string>
+    <string name="guide_ask_problem_1" translatable="false">السؤال طويل أوي.</string>
+    <string name="guide_ask_fix_1" translatable="false">قصّر السؤال وجرّب تاني.</string>
+    <string name="guide_ask_problem_2" translatable="false">مفيش اتصال بالخدمة.</string>
+    <string name="guide_ask_fix_2" translatable="false">اتأكد من الشبكة، ثم أعد المحاولة. وبنك الأسئلة يعمل بلا إنترنت.</string>
+    <string name="guide_ask_roles" translatable="false">الاثنان يحتاجان حسابًا، ولا فرق بين الأدوار.</string>
+
+    <string name="guide_listen_title" translatable="false">أسمع محاضرة</string>
+    <string name="guide_listen_start" translatable="false">القائمة، ثم: باقي القائمة، ثم: التسجيلات.</string>
+    <string name="guide_listen_step_1" translatable="false">اقرأ عدد التسجيلات المنشورة، ولكل محاضرة: العنوان، والمدة، والحجم.</string>
+    <string name="guide_listen_step_2" translatable="false">زر المحاضرة يتغير بحسب حالتها: تنزيل، أو متابعة التنزيل، أو تشغيل.</string>
+    <string name="guide_listen_step_3" translatable="false">المس: تنزيل، فتُعلن نسبة التنزيل، ثم: تم تنزيل المحاضرة، ويمكن تشغيلها الآن بلا إنترنت.</string>
+    <string name="guide_listen_step_4" translatable="false">المس: تشغيل، ليُفتح: مشغل المحاضرة، وفيه: تشغيل أو إيقاف مؤقت، وارجع عشر ثوانٍ، وتقدم عشر ثوانٍ، والسرعة.</string>
+    <string name="guide_listen_step_5" translatable="false">للحذف: المس: حذف، ثم أكّد.</string>
+    <string name="guide_listen_heard_1" translatable="false">جارٍ التنزيل، تم عدد من عدد.</string>
+    <string name="guide_listen_heard_2" translatable="false">توقف التنزيل عند عدد من عدد. اضغط متابعة التنزيل ليكمل من حيث توقف.</string>
+    <string name="guide_listen_heard_3" translatable="false">الموضع، من المدة.</string>
+    <string name="guide_listen_heard_4" translatable="false">انتهت المحاضرة.</string>
+    <string name="guide_listen_problem_1" translatable="false">التنزيل توقف.</string>
+    <string name="guide_listen_fix_1" translatable="false">المس: متابعة التنزيل، ليكمل من حيث توقف.</string>
+    <string name="guide_listen_problem_2" translatable="false">تعذر تشغيل هذا التسجيل على هذا الجهاز.</string>
+    <string name="guide_listen_fix_2" translatable="false">أعد التنزيل، أو جرّب جهازًا آخر.</string>
+    <string name="guide_listen_roles" translatable="false">الطالب يسمع وينزّل ويحذف، والنشر للمعلم وحده.</string>
+
+    <string name="guide_record_title" translatable="false">أسجّل محاضرة وأنشرها</string>
+    <string name="guide_record_start" translatable="false">القائمة، ثم: باقي القائمة، ثم: تسجيل المحاضرات.</string>
+    <string name="guide_record_step_1" translatable="false">المس: ابدأ تسجيلًا جديدًا، ويُعلن الوقت المسجل، وكل دقيقة تُعلن: مرّت دقيقة من التسجيل.</string>
+    <string name="guide_record_step_2" translatable="false">المس: إيقاف مؤقت للتسجيل، أو: متابعة التسجيل، ثم: إنهاء التسجيل وحفظه.</string>
+    <string name="guide_record_step_3" translatable="false">لتنقية الصوت: المس: تنقية الصوت، وهي تعمل على الجهاز، والأصل محفوظ. وللرجوع: استرجاع الصوت الأصلي.</string>
+    <string name="guide_record_step_4" translatable="false">للنشر: المس: نشر كمحاضرة، واكتب العنوان أو المس عنوانًا جاهزًا، ثم المس: انشر.</string>
+    <string name="guide_record_step_5" translatable="false">اقرأ: تم نشر المحاضرة، وستظهر للطلاب في التسجيلات.</string>
+    <string name="guide_record_heard_1" translatable="false">جاهز للتسجيل. أقصى مدة خمس عشرة دقيقة.</string>
+    <string name="guide_record_heard_2" translatable="false">جارٍ تنقية الصوت على الجهاز. التسجيل الأصلي محفوظ كما هو.</string>
+    <string name="guide_record_heard_3" translatable="false">تم نشر المحاضرة، وستظهر للطلاب في التسجيلات.</string>
+    <string name="guide_record_problem_1" translatable="false">هذه الشاشة لحساب المعلم فقط.</string>
+    <string name="guide_record_fix_1" translatable="false">سجّل الدخول بحساب معلم.</string>
+    <string name="guide_record_problem_2" translatable="false">لم يتم النشر. لا يوجد اتصال بالخدمة الآن.</string>
+    <string name="guide_record_fix_2" translatable="false">النصوص المحفوظة على الجهاز تعمل كما هي، وأعد النشر عند عودة الشبكة.</string>
+    <string name="guide_record_roles" translatable="false">المعلم والمدير فقط.</string>
+
+    <string name="guide_talk_title" translatable="false">أراسل معلمًا وأتصل</string>
+    <string name="guide_talk_start" translatable="false">القائمة، ثم: باقي القائمة، ثم: تواصل المعلمين. وللطالب أيضًا: مراسلة المدرس.</string>
+    <string name="guide_talk_step_1" translatable="false">في: تواصل المعلمين، اكتب في: ابحث باسم المعلم أو كليته، ثم اقرأ: نتايج البحث.</string>
+    <string name="guide_talk_step_2" translatable="false">لكل معلم زر: أرسل رسالة، وزر: اتصل.</string>
+    <string name="guide_talk_step_3" translatable="false">المس: أرسل رسالة، فتُفتح: الرسائل، على محادثة ذلك المعلم. اكتب في: اكتب رسالتك، ثم المس: إرسال.</string>
+    <string name="guide_talk_step_4" translatable="false">المس: مكالمة صوتية، فتبدأ المكالمة، ويُعلن: جاري الاتصال، ثم: مكالمة مع، و: الصوت متوصّل. تقدر تتكلم دلوقتي.</string>
+    <string name="guide_talk_step_5" translatable="false">داخل المكالمة: كتم الميكروفون، ومكبر الصوت، وإضافة شخص، واقفل المكالمة.</string>
+    <string name="guide_talk_step_6" translatable="false">لمكالمة جاية: شاشة: مكالمة جاية، وفيها: رد، و: رفض.</string>
+    <string name="guide_talk_heard_1" translatable="false">بيتبعت، ثم: اتبعتت.</string>
+    <string name="guide_talk_heard_2" translatable="false">اكتب الرسالة الأول.</string>
+    <string name="guide_talk_heard_3" translatable="false">بنبدأ مكالمة مع.</string>
+    <string name="guide_talk_heard_4" translatable="false">المكالمة كاملة. السقف تلاتة.</string>
+    <string name="guide_talk_heard_5" translatable="false">ارجع للمكالمة.</string>
+    <string name="guide_talk_problem_1" translatable="false">المكالمة لم تبدأ.</string>
+    <string name="guide_talk_fix_1" translatable="false">اتأكد من الشبكة، وأن الطرف الآخر مسجّل دخول. المكالمات تحتاج إنترنت.</string>
+    <string name="guide_talk_problem_2" translatable="false">لازم تسمح للمايك.</string>
+    <string name="guide_talk_fix_2" translatable="false">اسمح للميكروفون، وإلا لن يسمعك الطرف الآخر.</string>
+    <string name="guide_talk_roles" translatable="false">الطالب يراسل المعلمين ويتصل بهم. والمعلم يرى رسائل الطلبة، ويفتح ملف الطالب ويراسله.</string>
+
+    <string name="guide_assignments_title" translatable="false">أتابع التكليفات والدرجات</string>
+    <string name="guide_assignments_start" translatable="false">القائمة، ثم: باقي القائمة، ثم: المطلوب مني، أو: التكليفات، أو: لوحة المتابعة.</string>
+    <string name="guide_assignments_step_1" translatable="false">للطالب: المطلوب مني، وفيه لكل تكليف: العنوان، والمطلوب، وآخر موعد، والحالة: تم الإنجاز، أو متأخر، أو لم يتم بعد.</string>
+    <string name="guide_assignments_step_2" translatable="false">المس: فتح الدرس، أو: فتح المادة، ثم بعد الإنجاز المس: تم إنجاز هذا التكليف.</string>
+    <string name="guide_assignments_step_3" translatable="false">للطالب أيضًا: الإشعارات، وفيها درجة السؤال المقالي، وملاحظة المعلم.</string>
+    <string name="guide_assignments_step_4" translatable="false">للمعلم: التكليفات، ثم: تكليف جديد، واملأ العنوان، والنوع، والدرس أو المواد، وآخر موعد، والطلاب، ثم: حفظ التكليف.</string>
+    <string name="guide_assignments_step_5" translatable="false">للمعلم: لوحة المتابعة، ثم تسليم، ثم: مقال الطالب، و: التصحيح، واكتب الدرجة والملاحظة، ثم: حفظ.</string>
+    <string name="guide_assignments_step_6" translatable="false">للمدير: لوحة المدير، وفيها طلبات المعلمين، والطلاب، والأكواد.</string>
+    <string name="guide_assignments_heard_1" translatable="false">لا يوجد عندك عمل مطلوب الآن.</string>
+    <string name="guide_assignments_heard_2" translatable="false">عدد التكليفات.</string>
+    <string name="guide_assignments_heard_3" translatable="false">الشاشة دي للمعلم بس.</string>
+    <string name="guide_assignments_heard_4" translatable="false">لوحة المتابعة تحتاج بريدًا مُفعّلًا.</string>
+    <string name="guide_assignments_heard_5" translatable="false">هذه اللوحة لحساب المدير فقط.</string>
+    <string name="guide_assignments_problem_1" translatable="false">لوحة المتابعة لا تفتح.</string>
+    <string name="guide_assignments_fix_1" translatable="false">فعّل بريدك من رسالة التفعيل، ثم أعد المحاولة.</string>
+    <string name="guide_assignments_problem_2" translatable="false">الطلاب لا يظهرون في الاختيار.</string>
+    <string name="guide_assignments_fix_2" translatable="false">لا يوجد طلاب مسجلون بعد، أو لم يفتحوا التطبيق بهذا الإصدار.</string>
+    <string name="guide_assignments_roles" translatable="false">الطالب يرى: المطلوب مني، والإشعارات. والمعلم يرى: التكليفات، ولوحة المتابعة، وملف الطالب. والمدير يرى: لوحة المدير.</string>
+
+    <string name="guide_deadline_title" translatable="false">أحسب ميعاد الطعن</string>
+    <string name="guide_deadline_start" translatable="false">القائمة، ثم: باقي القائمة، ثم: حاسبة المواعيد.</string>
+    <string name="guide_deadline_step_1" translatable="false">في: الإجراء، المس الإجراء المناسب، ويُعلن: المدة بعدد الأيام.</string>
+    <string name="guide_deadline_step_2" translatable="false">في: تاريخ الصدور أو الإعلان، اكتب التاريخ بصيغة سنة شهر يوم.</string>
+    <string name="guide_deadline_step_3" translatable="false">اختياريًا: المسافة بالكيلومتر، و: موطن في الخارج، و: موطن في مناطق الحدود.</string>
+    <string name="guide_deadline_step_4" translatable="false">اقرأ: النتيجة: آخر يوم للطعن، وأيام المسافة المضافة.</string>
+    <string name="guide_deadline_step_5" translatable="false">في: قائمة العطلات، المس: استورد عطلات السنة الجاهزة، أو: استورد قائمة العطلات.</string>
+    <string name="guide_deadline_heard_1" translatable="false">التاريخ مش مفهوم.</string>
+    <string name="guide_deadline_heard_2" translatable="false">آخر يوم للطعن.</string>
+    <string name="guide_deadline_heard_3" translatable="false">يحتاج مراجعة، ومعها السبب.</string>
+    <string name="guide_deadline_heard_4" translatable="false">العطلات المستوردة، وعدد الأسطر المقروءة.</string>
+    <string name="guide_deadline_problem_1" translatable="false">النتيجة تقول: يحتاج مراجعة.</string>
+    <string name="guide_deadline_fix_1" translatable="false">اقرأ السبب تحتها: إجراء معلَّم، أو خلاف بين المصادر، أو يوم جمعة أو سبت، أو قائمة عطلات فاضية.</string>
+    <string name="guide_deadline_problem_2" translatable="false">لا توجد عطلات.</string>
+    <string name="guide_deadline_fix_2" translatable="false">استورد القائمة، وإلا لم تمدد الحاسبة أي ميعاد.</string>
+    <string name="guide_deadline_roles" translatable="false">أي حساب مسجّل.</string>
+
+    <string name="guide_lawyer_title" translatable="false">أدير موكليّ وقضاياهم</string>
+    <string name="guide_lawyer_start" translatable="false">القائمة، ثم: باقي القائمة، ثم: مساحة المحامي.</string>
+    <string name="guide_lawyer_step_1" translatable="false">في: موكل جديد، اكتب: اسم الموكل، واسم الأب، ورقم التليفون إن أردت، ثم المس: أضف الموكل.</string>
+    <string name="guide_lawyer_step_2" translatable="false">يُعلن: اتضاف الموكل، وكوده، ثم المس الموكل من: الموكلون، ليفتح: ملف الموكل.</string>
+    <string name="guide_lawyer_step_3" translatable="false">في ملف الموكل، اكتب في: ملاحظاتك عن الموكل، وهي تُحفظ أثناء الكتابة.</string>
+    <string name="guide_lawyer_step_4" translatable="false">في: قضية جديدة، اكتب: عنوان القضية، والمحكمة، ورقم القضية، ثم المس: أضف القضية.</string>
+    <string name="guide_lawyer_step_5" translatable="false">المس قضية من: قضايا الموكل، لتفتح شاشة: القضية، وفيها الشرح والملاحظات.</string>
+    <string name="guide_lawyer_heard_1" translatable="false">اتضاف الموكل، وكوده.</string>
+    <string name="guide_lawyer_heard_2" translatable="false">مفيش قضايا للموكل ده لسه.</string>
+    <string name="guide_lawyer_heard_3" translatable="false">اكتب عنوان القضية الأول.</string>
+    <string name="guide_lawyer_heard_4" translatable="false">الكود ده مستخدم بالفعل.</string>
+    <string name="guide_lawyer_problem_1" translatable="false">ضاعت بياناتي بعد تغيير الجهاز.</string>
+    <string name="guide_lawyer_fix_1" translatable="false">ملفات الموكلين والقضايا محفوظة على الجهاز فقط، ولا تُزامن مع أي حساب، فاحفظ نسخة منها.</string>
+    <string name="guide_lawyer_roles" translatable="false">أي حساب مسجّل، والبيانات على الجهاز وحده.</string>
+
+    <string name="guide_wtd_title" translatable="false">أعرف إجراءً لحالة عملية</string>
+    <string name="guide_wtd_start" translatable="false">القائمة، ثم: باقي القائمة، ثم: أعمل إيه؟.</string>
+    <string name="guide_wtd_step_1" translatable="false">اقرأ سطر: الدليل شرح للقانون وإجراءاته وليس استشارة قانونية.</string>
+    <string name="guide_wtd_step_2" translatable="false">المس الحالة من قائمتها، فتُقرأ: السؤال عنوانًا، ثم: الخطوات، مرقمة.</string>
+    <string name="guide_wtd_step_3" translatable="false">ثم: المستندات، والجهة، والرسوم، والمدة، وتحذيرات، والأساس القانوني، والمصادر.</string>
+    <string name="guide_wtd_step_4" translatable="false">اقرأ سطر: حالة التوثيق، لأنه يبين ما لم يتأكد بعد.</string>
+    <string name="guide_wtd_heard_1" translatable="false">الخطوة الأولى من عدد.</string>
+    <string name="guide_wtd_heard_2" translatable="false">حالة التوثيق: بعض أرقام المواد والرسوم لسه محتاجة تأكيد.</string>
+    <string name="guide_wtd_problem_1" translatable="false">الحالة غير موجودة.</string>
+    <string name="guide_wtd_fix_1" translatable="false">الشاشة تعمل بلا إنترنت من محتوى التطبيق، فأعد فتحها.</string>
+    <string name="guide_wtd_roles" translatable="false">متاح لكل الأدوار، بلا حساب.</string>
+
+    <string name="guide_settings_title" translatable="false">أضبط الشكل والصوت واللغة</string>
+    <string name="guide_settings_start" translatable="false">القائمة، ثم: الإعدادات.</string>
+    <string name="guide_settings_step_1" translatable="false">اقرأ أقسام الإعدادات: عام، وتخصيص شكل التطبيق، ثم: تحديث التطبيق، و: مشاركة التطبيق، و: عند الخروج من التطبيق، و: المساعدة والدعم.</string>
+    <string name="guide_settings_step_2" translatable="false">في: عام، اختر اللغة، ثم: رنة المكالمات، و: فايبرشن المكالمة الجاية، ثم المس: حفظ.</string>
+    <string name="guide_settings_step_3" translatable="false">في: تخصيص شكل التطبيق، اختر: السمة، و: حجم الخط، و: نوع الخط، و: وزن الخط.</string>
+    <string name="guide_settings_step_4" translatable="false">اقرأ: تم حفظ التغييرات، و: تم اختيار السمة.</string>
+    <string name="guide_settings_step_5" translatable="false">من: المساعدة والدعم، تفتح: دليل الاستخدام، أو تعيد: جولة التعريف.</string>
+    <string name="guide_settings_heard_1" translatable="false">النسخة الحالية.</string>
+    <string name="guide_settings_heard_2" translatable="false">تم حفظ التغييرات.</string>
+    <string name="guide_settings_heard_3" translatable="false">اللغة الجديدة هتتطبق أول ما تفتح أي شاشة.</string>
+    <string name="guide_settings_heard_4" translatable="false">حجم الخط الحالي، بالنسبة المئوية.</string>
+    <string name="guide_settings_problem_1" translatable="false">الجهاز مافيهوش شاشة اختيار رنّات.</string>
+    <string name="guide_settings_fix_1" translatable="false">المكالمة سترن برنة التطبيق.</string>
+    <string name="guide_settings_problem_2" translatable="false">الخط صغير أو كبير زيادة.</string>
+    <string name="guide_settings_fix_2" translatable="false">اضبط: حجم الخط، من تسعين إلى مية وخمسين في المية.</string>
+    <string name="guide_settings_roles" translatable="false">الإعدادات لكل الأدوار.</string>
+
+    <string name="guide_update_title" translatable="false">أحدّث التطبيق وأرسل سجل الأخطاء</string>
+    <string name="guide_update_start" translatable="false">الإعدادات، ثم: تحديث التطبيق، أو: المساعدة والدعم، ثم: سجل الأخطاء.</string>
+    <string name="guide_update_step_1" translatable="false">المس: تحقق من التحديثات، واقرأ الحالة: أنت على أحدث نسخة، أو: توجد نسخة أحدث.</string>
+    <string name="guide_update_step_2" translatable="false">لو وُجدت نسخة أحدث، المس: تنزيل النسخة، ثم: تثبيت النسخة.</string>
+    <string name="guide_update_step_3" translatable="false">لو طُلب إذن التثبيت: المس: فتح إذن التثبيت، وفعّل الإذن، ثم ارجع والمس: تثبيت النسخة.</string>
+    <string name="guide_update_step_4" translatable="false">لسجل الأخطاء: المس: سجل الأخطاء، ثم: أرسل بالبريد، أو: أرسل تقريرًا، أو: امسح السجل.</string>
+    <string name="guide_update_heard_1" translatable="false">جارٍ التحقق من التحديثات.</string>
+    <string name="guide_update_heard_2" translatable="false">تم تنزيل النسخة.</string>
+    <string name="guide_update_heard_3" translatable="false">لازم تسمح لماعت بتثبيت التطبيقات.</string>
+    <string name="guide_update_heard_4" translatable="false">تم إرسال التقرير إلى بريد المعلم.</string>
+    <string name="guide_update_problem_1" translatable="false">الملف اللي نزل مش موقّع بتوقيع ماعت.</string>
+    <string name="guide_update_fix_1" translatable="false">أعد تنزيل التحديث، ولا تثبّت ملفًا من مصدر آخر.</string>
+    <string name="guide_update_problem_2" translatable="false">تعذر التحقق من ملف التحديث.</string>
+    <string name="guide_update_fix_2" translatable="false">الإصدار المنشور بلا بصمة، فأعد المحاولة بعد قليل.</string>
+    <string name="guide_update_roles" translatable="false">التحديث لكل الأدوار.</string>
+
+    <string name="guide_about_title" translatable="false">أعرف مصادر النصوص وحول التطبيق</string>
+    <string name="guide_about_start" translatable="false">القائمة أسفل اللوحة، ثم: المصادر، أو: حول التطبيق.</string>
+    <string name="guide_about_step_1" translatable="false">في: المصادر، اقرأ المقدمة، ثم: الأحكام ورابطها، ثم قائمة المصادر.</string>
+    <string name="guide_about_step_2" translatable="false">لكل مصدر: اسمه، وأداته، وعدد مواده، و: مصدر رسمي أو: مصدر غير رسمي، وزر: افتح المصدر.</string>
+    <string name="guide_about_step_3" translatable="false">اقرأ: المرجع النهائي هو الجريدة الرسمية.</string>
+    <string name="guide_about_step_4" translatable="false">في: حول التطبيق، اقرأ: نبذة عن التطبيق، والهدف، ومن يستفيد منه، وإمكانية الوصول، والقصة والتطوير، والمحتوى والمصادر.</string>
+    <string name="guide_about_heard_1" translatable="false">نصوص ماعت كلها من مصادر منشورة.</string>
+    <string name="guide_about_heard_2" translatable="false">المرجع النهائي هو الجريدة الرسمية. راجعها قبل الاعتماد على أي نص.</string>
+    <string name="guide_about_heard_3" translatable="false">مصدر الأحكام: موقع مركز الذاكرة والمعرفة للدراسات.</string>
+    <string name="guide_about_problem_1" translatable="false">تعذر فتح الرابط.</string>
+    <string name="guide_about_fix_1" translatable="false">لا يوجد متصفح على الجهاز، وستجد نص المصدر داخل التطبيق.</string>
+    <string name="guide_about_roles" translatable="false">متاح لكل الأدوار، بلا حساب.</string>
+
+    <string name="guide_screen_reader_title" translatable="false">أستخدم التطبيق بقارئ الشاشة</string>
+    <string name="guide_screen_reader_start" translatable="false">أي شاشة في التطبيق.</string>
+    <string name="guide_screen_reader_step_1" translatable="false">لكل شاشة عنوان واحد يُقرأ عنوانًا، ويمكنك الانتقال إليه مباشرة.</string>
+    <string name="guide_screen_reader_step_2" translatable="false">لكل شاشة سهم رجوع واحد في الشريط العلوي، ويعمل مثل زر الرجوع في الهاتف.</string>
+    <string name="guide_screen_reader_step_3" translatable="false">كثير من الرسائل تُعلن تلقائيًا دون لمسها: نتيجة البحث، ونتيجة الاختبار، وحالة التنزيل، ورسائل المكالمة.</string>
+    <string name="guide_screen_reader_step_4" translatable="false">المخاطبة تتبع النوع المسجل في الحساب: ابحث، أو ابحثي.</string>
+    <string name="guide_screen_reader_step_5" translatable="false">أصغر مساحة لمس ثمانية وأربعون نقطة، وفي شاشة الدرس ستة وخمسون.</string>
+    <string name="guide_screen_reader_step_6" translatable="false">لا حركة ولا انتقال تلقائي تعتمد عليه؛ كل انتقال يحدث بلمسة صريحة.</string>
+    <string name="guide_screen_reader_heard_1" translatable="false">تُعلن الرسائل تلقائيًا، فلست مضطرًا للبحث عنها.</string>
+    <string name="guide_screen_reader_problem_1" translatable="false">قارئ الشاشة لا ينطق زرًا.</string>
+    <string name="guide_screen_reader_fix_1" translatable="false">أبلغ عن الشاشة واسم الزر، فكل زر يجب أن يحمل وصفًا مسموعًا.</string>
+    <string name="guide_screen_reader_roles" translatable="false">كل الأدوار.</string>
 </resources>

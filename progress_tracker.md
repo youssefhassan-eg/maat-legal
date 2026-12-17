@@ -16,6 +16,10 @@ Last updated: 17 December 2026
 
 **v48** is the published version. The lists (laws list, definitions, saved, search, legal language, memos) are tabs inside the home screen, not screens, and the side drawer is part of home too.
 
+**الدليل والجولة** شاشتان جديدتان: `GuideTourActivity` (خمس شاشات كاملة، تُعرض مرة واحدة بعد أول فتح، وتُعاد من الإعدادات)، و`GuideActivity` (فهرس الدليل الكامل، ثم موضوع واحد لكل مهمة). السجل الواحد `guide/GuideCatalog.kt`، وبوابة `GuideGateTest` تفشل لو شاشة أو وظيفة بلا شرح، أو موضوع بيشير لشاشة اتشالت، أو اسم زر مش في موارد النصوص، أو نص عربي فيه حروف لاتينية، أو الجولة خرجت عن أربع إلى ست شاشات. والدليل عربي فقط بقرار المنتج، فمفيش له `values-en`.
+
+**The guide and the tour** are two new screens: `GuideTourActivity` (five full screens, shown once after the first launch and replayed from settings), and `GuideActivity` (the full guide's index, then one topic per task). The one registry is `guide/GuideCatalog.kt`, and `GuideGateTest` fails on a screen or a function with no explanation, a topic pointing at a removed screen, a button name that is not in the string resources, an Arabic string with Latin letters, or a tour outside four to six screens. The guide is Arabic only by product decision, so it has no `values-en`.
+
 ## المحتوى · Content
 
 - المنشور الآن: ٣٢ قانونًا، و٥٦٣٠ مادة، و١٢ قسمًا، و٤٢ تعريفًا.

@@ -245,6 +245,14 @@ class SettingsActivity : BaseActivity(), SettingsActions {
         startActivity(android.content.Intent.createChooser(send, getString(R.string.share_app_chooser)))
     }
 
+    override fun onOpenGuide() {
+        startActivity(Intent(this, com.maat.legal.ui.GuideActivity::class.java))
+    }
+
+    override fun onReplayTour() {
+        startActivity(Intent(this, com.maat.legal.ui.GuideTourActivity::class.java))
+    }
+
     override fun onErrorLog() = showErrorLog()
 
     override fun onContactDeveloper() = contactDeveloper()

@@ -46,7 +46,14 @@ class UpdateMessagingService : FirebaseMessagingService() {
             if (android.os.Build.VERSION.SDK_INT >= 26) {
                 nm.createNotificationChannel(NotificationChannel(CHANNEL, context.getString(R.string.notif_channel_updates), NotificationManager.IMPORTANCE_DEFAULT))
             }
-            val open = PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            val openIntent = Intent(context, MainActivity::class.java)
+                .putExtra(MainActivity.EXTRA_FROM_UPDATE, true)
+            val open = PendingIntent.getActivity(
+                context,
+                0,
+                openIntent,
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            )
             val n = NotificationCompat.Builder(context, CHANNEL)
 
 .setSmallIcon(R.mipmap.ic_launcher).setContentTitle(title).setContentText(body)
