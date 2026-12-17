@@ -62,6 +62,29 @@
 
             android:label="@string/sources_title" />
 
+    <!-- القانون الأجنبي والمقارن: شاشة القسم، وشاشة الدولة (الفيدرالي ودساتير الولايات)، وقارئ الدستور. -->
+    <!-- Foreign and comparative law: the section screen, the country screen (federal and state), and the reader. -->
+    <activity
+            android:name=".ui.ForeignLawActivity"
+
+            android:exported="false"
+
+            android:label="@string/foreign_title" />
+
+    <activity
+            android:name=".ui.UsConstitutionActivity"
+
+            android:exported="false"
+
+            android:label="@string/foreign_us_name" />
+
+    <activity
+            android:name=".ui.ConstitutionActivity"
+
+            android:exported="false"
+
+            android:label="@string/foreign_title" />
+
         <activity
 
             android:name=".ui.QbankActivity"

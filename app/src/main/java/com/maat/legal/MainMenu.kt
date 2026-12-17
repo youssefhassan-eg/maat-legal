@@ -111,6 +111,14 @@ internal fun MainActivity.buildMenu() {
     rows += MenuRow(getString(R.string.drawer_records), R.drawable.ic_headphones) {
         requireAccount { startActivity(Intent(this, com.maat.legal.ui.LecturesActivity::class.java)) }
     }
+    // القانون الأجنبي والمقارن: قسم لوحده، تحته الولايات المتحدة: دستور فيدرالي مضمّن في التطبيق
+    // ودساتير الولايات بتتنزّل عند الطلب. التنبيه إن النصوص إنجليزي على شاشة القسم نفسها.
+    // Foreign and comparative law: a section of its own, with the United States under it: a federal
+    // Constitution bundled in the app and state constitutions downloaded on demand. The notice that
+    // the texts are English sits on the section screen itself.
+    rows += MenuRow(getString(R.string.foreign_title), R.drawable.ic_book, primary = true) {
+        startActivity(Intent(this, com.maat.legal.ui.ForeignLawActivity::class.java))
+    }
     rows += MenuRow(getString(R.string.drawer_favorites), R.drawable.ic_bookmark, tab = 4, primary = true)
     addAccountRows(rows, user, isTeacher)
     // البنود الأساسية بتظهر على طول، والباقي بيقعد ورا سطر «باقي القائمة» (سميرة، ١١ ديسمبر،

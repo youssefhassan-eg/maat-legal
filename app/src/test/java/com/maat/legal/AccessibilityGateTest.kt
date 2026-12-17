@@ -1242,6 +1242,162 @@ class AccessibilityGateTest {
      * The screens still outside the gate, with a reason each. The list empties out: the test fails when
      * a listed screen becomes covered, and fails when a name in it is not in the tree at all.
      */
+    // ---------------------------------------------------------------- القانون الأجنبي / foreign law
+
+    /** شاشة القسم زي ما بترسم: تنبيه النصوص الإنجليزية، وتحته الولايات المتحدة. */
+    /** The section screen as it draws: the English-text notice, with the United States under it. */
+    private fun openForeignLawScreen() {
+        val state = com.maat.legal.ui.compose.ForeignLawUiState(
+            intro = "نصوص دستور الولايات المتحدة ودساتير الخمسين ولاية، من المصادر الرسمية.",
+            noticeTitle = "قبل ما تبدأ",
+            notice = "النصوص كلها إنجليزي، والبحث فيها برقم المادة (زي Article 5) أو بالاسم الإنجليزي.",
+            countriesTitle = "الدول",
+            countryName = "الولايات المتحدة",
+            countryDesc = "الدستور الفيدرالي وخمسون دستور ولاية",
+            countryOpenDesc = "الولايات المتحدة. الدستور الفيدرالي وخمسون دستور ولاية. افتح"
+        )
+        rule.setContent {
+            MaatTheme {
+                com.maat.legal.ui.compose.ForeignLawScreen(
+                    state,
+                    object : com.maat.legal.ui.compose.ForeignLawActions {
+                        override fun onOpenCountry() {}
+                    }
+                )
+            }
+        }
+    }
+
+    @Test fun everyPressableOnTheForeignLawScreenSaysWhatItDoes() {
+        openForeignLawScreen()
+        val silent = silentPressables()
+        assertTrue(
+            "عناصر بتتضغط ومابتنطقش / pressable nodes with no words: " +
+                silent.joinToString(" | ") { it.boundsInRoot.toString() },
+            silent.isEmpty()
+        )
+        assertEquals(
+            "كارت الدولة مش مقروء كزر / the country card is not read as a button",
+            Role.Button,
+            rule.onNodeWithTag("foreign_country_us").fetchSemanticsNode()
+                .config.getOrNull(SemanticsProperties.Role)
+        )
+        assertTouchAtLeast("foreign_country_us", 48)
+    }
+
+    @Test fun theForeignLawNoticeIsAHeading() {
+        openForeignLawScreen()
+        val headings = everyNode().filter { it.config.contains(SemanticsProperties.Heading) }
+        assertTrue("عدد العناوين / heading count: ${headings.size}", headings.size >= 2)
+        assertTrue("عنوان من غير كلمة / a heading with no words", headings.all { it.words().isNotBlank() })
+    }
+
+    /** شاشة الدولة: فيدرالي مضمّن، وولاية مش متحمّلة، وولاية محفوظة. */
+    /** The country screen: a bundled federal text, a state not downloaded, and a saved state. */
+    private fun openUsConstitutionScreen() {
+        val state = com.maat.legal.ui.compose.UsConstitutionUiState(
+            intro = "الدستور الفيدرالي مضمّن في التطبيق، ودساتير الولايات بتتنزّل أول مرة.",
+            noticeTitle = "قبل ما تبدأ",
+            notice = "النصوص كلها إنجليزي، والبحث فيها برقم المادة أو بالاسم الإنجليزي.",
+            federalTitle = "الدستور الفيدرالي",
+            statesTitle = "دساتير الولايات"
+        )
+        state.rows = listOf(
+            com.maat.legal.ui.compose.ConstitutionRow(
+                code = "US",
+                title = "The Constitution of the United States",
+                amended = "",
+                bytes = 51659,
+                status = com.maat.legal.ui.compose.ConstitutionRowStatus.BUNDLED
+            ),
+            com.maat.legal.ui.compose.ConstitutionRow(
+                code = "AL",
+                title = "Alabama (AL)",
+                amended = "",
+                bytes = 801827,
+                status = com.maat.legal.ui.compose.ConstitutionRowStatus.NOT_DOWNLOADED
+            ),
+            com.maat.legal.ui.compose.ConstitutionRow(
+                code = "CA",
+                title = "California (CA)",
+                amended = "2022-11-08 — بيان المنشور الرسمي",
+                bytes = 551164,
+                status = com.maat.legal.ui.compose.ConstitutionRowStatus.READY
+            )
+        )
+        rule.setContent {
+            MaatTheme {
+                com.maat.legal.ui.compose.UsConstitutionScreen(
+                    state,
+                    object : com.maat.legal.ui.compose.UsConstitutionActions {
+                        override fun onRow(row: com.maat.legal.ui.compose.ConstitutionRow) {}
+                    }
+                )
+            }
+        }
+    }
+
+    @Test fun everyPressableOnTheUsConstitutionScreenSaysWhatItDoes() {
+        openUsConstitutionScreen()
+        val silent = silentPressables()
+        assertTrue(
+            "عناصر بتتضغط ومابتنطقش / pressable nodes with no words: " +
+                silent.joinToString(" | ") { it.boundsInRoot.toString() },
+            silent.isEmpty()
+        )
+        assertEquals(
+            "صف الدستور مش مقروء كزر / the constitution row is not read as a button",
+            Role.Button,
+            rule.onNodeWithTag("foreign_row_AL").fetchSemanticsNode()
+                .config.getOrNull(SemanticsProperties.Role)
+        )
+        assertTouchAtLeast("foreign_row_AL", 48)
+    }
+
+    /** قارئ الدستور: تنبيه، وتاريخ آخر تعديل، ومصدر، وخانة بحث، ووحدات نص. */
+    /** The reader: a notice, a last-amendment line, a source, a search box, and text units. */
+    private fun openConstitutionReaderScreen() {
+        val state = com.maat.legal.ui.compose.ConstitutionReaderUiState(
+            noticeTitle = "قبل ما تبدأ",
+            notice = "النصوص كلها إنجليزي، والبحث فيها برقم المادة أو بالاسم الإنجليزي.",
+            searchHint = "ابحث برقم المادة أو بالاسم الإنجليزي",
+            arabicHint = "البحث هنا في النصوص الإنجليزية بس.",
+            emptyLine = "مفيش نتيجة مطابقة",
+            sourceLabel = "المصدر الرسمي"
+        )
+        state.sourceUrl = "https://www.archives.gov/founding-docs/constitution-transcript"
+        state.amendedLine = "آخر تعديل: غير مذكور في المصدر الرسمي"
+        state.lines = listOf("We the People of the United States", "Article. I.", "Section. 1.")
+        rule.setContent {
+            MaatTheme {
+                com.maat.legal.ui.compose.ConstitutionReaderScreen(
+                    state,
+                    object : com.maat.legal.ui.compose.ConstitutionReaderActions {
+                        override fun onQueryChange(text: String) {}
+                        override fun onOpenSource() {}
+                    }
+                )
+            }
+        }
+    }
+
+    @Test fun everyPressableOnTheConstitutionReaderSaysWhatItDoes() {
+        openConstitutionReaderScreen()
+        val silent = silentPressables()
+        assertTrue(
+            "عناصر بتتضغط ومابتنطقش / pressable nodes with no words: " +
+                silent.joinToString(" | ") { it.boundsInRoot.toString() },
+            silent.isEmpty()
+        )
+        assertEquals(
+            "رابط المصدر مش مقروء كزر / the source link is not read as a button",
+            Role.Button,
+            rule.onNodeWithTag("reader_source").fetchSemanticsNode()
+                .config.getOrNull(SemanticsProperties.Role)
+        )
+        assertTouchAtLeast("reader_search", 48)
+    }
+
     private val screensOutsideTheGate: Map<String, String> = mapOf(
         "AccessCodeScreen" to "شاشة كود الدخول: AccessCodeTest بيغطي المنطق، ومفيش فحص إتاحة ليها لسه.",
         "CallAddScreen" to "شاشة إضافة مكالمة: CallScreenTest موجود، ومفيش فحص إتاحة بالأسماء والأدوار.",
@@ -1283,7 +1439,7 @@ class AccessibilityGateTest {
         "SectionsMenu", "SettingsActionRow", "SettingsHeading", "SquareRow", "Status",
         "StatusLine", "SummarySheet", "ThemeOptionCard", "ThreadRow", "Tile",
         "TileRow", "UnitTitle", "WideButton", "WtdHeading", "WtdSection",
-        "reviewLine"
+        "reviewLine", "ConstitutionRowCard", "ConstitutionSearchField", "ForeignNotice", "sizeLine"
     )
 
     /** شجرة ملفات الموديول: مسار ← محتوى. / The module's file tree: path to content. */
