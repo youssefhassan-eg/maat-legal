@@ -4,7 +4,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,7 +28,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -82,66 +80,75 @@ interface ConstitutionReaderActions {
 @Composable
 fun ConstitutionReaderScreen(state: ConstitutionReaderUiState, actions: ConstitutionReaderActions) {
     val c = LocalMaatColors.current
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        ForeignNotice(state.noticeTitle, state.notice)
+    // كل حاجة في قايمة واحدة: التنبيه، وتاريخ آخر تعديل، والمصدر، وخانة البحث، وبعدهم النص. على شاشة
+    // ضيقة وبخط كبير، رأس ثابت فوق القايمة كان ممكن ياخد الشاشة كلها والنص ما يوصلوش حد؛ وكل حاجة هنا
+    // بتتمرر مع بعضها، فمفيش عنصر بيقع بره الشاشة.
+    // Everything sits in one list: the notice, the last-amendment line, the source, the search box,
+    // and then the text. On a narrow screen with a large font, a fixed header above the list could
+    // take the whole screen and leave the text unreachable; here it all scrolls together, so nothing
+    // falls outside the screen.
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        item { ForeignNotice(state.noticeTitle, state.notice) }
         // تاريخ آخر تعديل والمصدر قبل البحث: القارئ بيعرف النص ده منين وآخر تعديل له قبل ما يقرا حرف.
         // The amendment date and the source come before the search: the reader knows where the text
         // is from and when it last changed before reading a word of it.
-        Text(
-            text = state.amendedLine,
-            color = c.textSecondary,
-            fontSize = 14.sp,
-            modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("reader_amended")
-        )
-        Text(
-            text = state.sourceLabel,
-            color = c.heading,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 4.dp, bottom = 2.dp)
-                .testTag("reader_source")
-                .clickable { actions.onOpenSource() }
-                .semantics(mergeDescendants = true) {
-                    contentDescription = state.sourceUrl
-                    role = Role.Button
-                }
-        )
-        ConstitutionSearchField(state, actions)
-        Text(
-            text = if (state.arabicQuery) state.arabicHint else state.countLine,
-            color = c.textSecondary,
-            fontSize = 14.sp,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 8.dp, bottom = 4.dp)
-                .testTag("reader_hint")
-        )
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            if (state.lines.isEmpty() && !state.arabicQuery) {
-                item {
-                    Text(
-                        text = state.emptyLine,
-                        color = c.textSecondary,
-                        fontSize = 16.sp,
-                        modifier = Modifier.padding(top = 8.dp).testTag("reader_empty")
-                    )
-                }
-            }
-            itemsIndexed(state.lines) { i, line ->
+        item {
+            Text(
+                text = state.amendedLine,
+                color = c.textSecondary,
+                fontSize = 14.sp,
+                modifier = Modifier.fillMaxWidth().testTag("reader_amended")
+            )
+        }
+        item {
+            Text(
+                text = state.sourceLabel,
+                color = c.heading,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .padding(vertical = 4.dp)
+                    .testTag("reader_source")
+                    .clickable { actions.onOpenSource() }
+                    .semantics(mergeDescendants = true) {
+                        contentDescription = state.sourceUrl
+                        role = Role.Button
+                    }
+            )
+        }
+        item { ConstitutionSearchField(state, actions) }
+        item {
+            Text(
+                text = if (state.arabicQuery) state.arabicHint else state.countLine,
+                color = c.textSecondary,
+                fontSize = 14.sp,
+                modifier = Modifier.fillMaxWidth().testTag("reader_hint")
+            )
+        }
+        if (state.lines.isEmpty() && !state.arabicQuery) {
+            item {
                 Text(
-                    text = line,
-                    color = c.text,
+                    text = state.emptyLine,
+                    color = c.textSecondary,
                     fontSize = 16.sp,
-                    lineHeight = 25.sp,
-                    modifier = Modifier.fillMaxWidth().testTag("reader_line_" + i)
+                    modifier = Modifier.testTag("reader_empty")
                 )
             }
+        }
+        itemsIndexed(state.lines) { i, line ->
+            Text(
+                text = line,
+                color = c.text,
+                fontSize = 16.sp,
+                lineHeight = 25.sp,
+                modifier = Modifier.fillMaxWidth().testTag("reader_line_" + i)
+            )
         }
     }
 }
