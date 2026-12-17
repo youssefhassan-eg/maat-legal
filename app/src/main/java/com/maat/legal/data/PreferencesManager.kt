@@ -39,6 +39,12 @@ class PreferencesManager(context: Context) {
         get() = prefs.getString("last_read", "") ?: ""
         set(value) = prefs.edit().putString("last_read", value).apply()
 
+    /** رقم نسخة الدليل اللي اتعرضت آخر مرة، وصفر معناه ما اتعرضش. */
+    /** The guide version shown last time; zero means it was never shown. */
+    var guideSeenVersion: Int
+        get() = prefs.getInt(KEY_GUIDE_VERSION, 0)
+        set(value) = prefs.edit().putInt(KEY_GUIDE_VERSION, value).apply()
+
     /** Version of the published law-text correction already applied, 0 when none. */
     var lawUpdateVersion: Int
         get() = prefs.getInt(KEY_LAW_UPDATE_VERSION, 0)
@@ -77,6 +83,7 @@ class PreferencesManager(context: Context) {
         const val KEY_SEEDED = "has_seeded"
         const val KEY_SEED_MANIFEST = "seed_manifest"
         const val KEY_LAW_UPDATE_VERSION = "law_update_version"
+        const val KEY_GUIDE_VERSION = "guide_seen_version"
         const val KEY_CASSATION_IMPORTED = "cassation_imported"
         const val KEY_CASSATION_FTS = "cassation_fts"
 

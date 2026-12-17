@@ -16,6 +16,11 @@ From a green `main` to a published tag. The full detail (secret names, title for
   Markdown-only changes trigger no CI: `.github/workflows/android.yml` ignores `**/*.md`, so docs and
   the README are reviewed by hand, not by a run. Do not assume anything checked them.
 - [ ] لو فيه تغيير في شكل مستند: القواعد اللي هتتنشر بتقبل الشكل القديم والجديد، و`rules-test/transition.test.js` أخضر.
+- [ ] لو فيه شاشة أو زر جديد: له شرح في `guide/GuideCatalog.kt`، و`GuideGateTest` أخضر، وتجربة قارئ
+      شاشة على تليفون حقيقي على نفس البناء مسجلة في `docs/guide-device-check.md`.
+  If a screen or a button is new: it has an explanation in `guide/GuideCatalog.kt`, `GuideGateTest` is
+  green, and a screen-reader run on a real phone against the same build is written in
+  `docs/guide-device-check.md`.
   If a document's shape changed: the rules being deployed accept the old shape and the new one, and
   `rules-test/transition.test.js` is green.
 

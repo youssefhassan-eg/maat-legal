@@ -186,7 +186,13 @@ class MainActivity : BaseActivity() {
             requireAccount { startActivity(Intent(this, com.maat.legal.ui.ProfileActivity::class.java)) }
         }
         com.maat.legal.util.ErrorLog.install(applicationContext)
-        if (savedInstanceState == null) offerUpdateIfNewer()
+        // الجولة أولًا، ثم حوار التحديث، فلا يقطع الحوار الجولة في أول دقيقة. والاستثناء: داخل من
+        // إشعار تحديث، فالحوار أولًا والجولة في الفتحة اللي بعدها.
+        // The tour first, then the update dialog, so the dialog never cuts the tour short. The
+        // exception is a launch from the update notification: the dialog first, the tour next time.
+        val fromUpdate = intent?.getBooleanExtra(EXTRA_FROM_UPDATE, false) == true
+        if (intent != null) intent.removeExtra(EXTRA_FROM_UPDATE)
+        if (savedInstanceState == null && (fromUpdate || !showTourIfFirstRun())) offerUpdateIfNewer()
         subscribeToUpdates()
         if (supportFragmentManager.findFragmentByTag(tags[0]) != null) {
             showShell()
@@ -287,6 +293,44 @@ class MainActivity : BaseActivity() {
     }
 
     @Volatile var updateDialog: androidx.appcompat.app.AlertDialog? = null
+
+    /** حوار التحديث مؤجل لحد ما الجولة تقفل. / The update dialog waits until the tour closes. */
+    private var offerUpdateAfterTour = false
+
+    /** هل الجولة لسه ما اتعرضتش في النسخة دي. / Whether the tour has not been shown for this version yet. */
+    private fun tourIsNew(): Boolean =
+        com.maat.legal.guide.GuideCatalog.VERSION >
+            com.maat.legal.data.PreferencesManager(this).guideSeenVersion
+
+    /**
+     * الجولة تُفتح مرة واحدة بعد أول فتح، وقبل أي مطالبة بحساب، لأنها تعرض ما يمكن عمله الآن.
+     * ترجع صحيح لما تفتح، فيأتي حوار التحديث بعدها لا قبلها.
+     *
+     * The tour opens once after the first launch and before any account prompt, because it shows what
+     * can be done now. It returns true when it opens, so the update dialog comes after it, not before.
+     */
+    private fun showTourIfFirstRun(): Boolean {
+        if (!tourIsNew()) return false
+        offerUpdateAfterTour = true
+        tourLauncher.launch(Intent(this, com.maat.legal.ui.GuideTourActivity::class.java))
+        return true
+    }
+
+    /**
+     * لما الجولة تقفل يرجع هنا، فيُعرض حوار التحديث بعدها. الربط بالنتيجة أضمن من `onResume`، لأن
+     * `onResume` بتشتغل مرة قبل ما شاشة الجولة تفتح أصلًا.
+     *
+     * When the tour closes, control comes back here and the update dialog follows. Binding to the
+     * result is safer than `onResume`, which fires once before the tour screen has even opened.
+     */
+    private val tourLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+    ) {
+        if (offerUpdateAfterTour) {
+            offerUpdateAfterTour = false
+            offerUpdateIfNewer()
+        }
+    }
 
     /** Joins the "updates" topic so a published release can notify this phone. Silent when Firebase is unavailable. */
     private fun subscribeToUpdates() {
@@ -519,5 +563,7 @@ com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("
         /** سؤال جاي من شاشة تانية يتدور عليه في المواد. / A question from another screen, searched in the articles. */
         const val EXTRA_SEARCH_QUERY = "maat_search_query"
         const val EXTRA_OPEN_MENU = "maat_open_menu"
+        /** فتحة جاية من إشعار تحديث: الحوار قبل الجولة. / A launch from the update notification: dialog before the tour. */
+        const val EXTRA_FROM_UPDATE = "maat_from_update"
     }
 }
