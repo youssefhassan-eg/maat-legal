@@ -2,7 +2,7 @@
 """عنوان الإصدار وجسمه من RELEASE_NOTES.md وقت النشر.
 
 بيقرا RELEASE_NOTES.md اللي بيكتبه صاحب الإصدار، وبيطلع منه:
-  - العنوان اللي بيتكتب على صفحة الإصدار، بالشكل «ماعت 1.1 · Maat 1.1».
+  - العنوان اللي بيتكتب على صفحة الإصدار، عربي بالكامل وبالشكل «ماعت 1.1» — من غير حروف لاتينية ومن غير رقم البناء.
   - الجسم زي ما هو، بس سطر البصمة النائب بيتحوّل لسطر SHA-256 لكل APK اتبنى فعلًا.
 
 الغرض إن الإصدار يتولد بالاسم والملاحظات من أول مرة، من غير تعديل بإيد بعد النشر.
@@ -10,7 +10,8 @@
 The release title and body, built from RELEASE_NOTES.md at publish time.
 
 It reads RELEASE_NOTES.md as written by the person preparing the release and produces:
-  - the title shown on the release page, in the shape "ماعت 1.1 · Maat 1.1";
+  - the title shown on the release page, Arabic only, in the shape "ماعت 1.1" — no Latin
+    letters and no build number;
   - the body unchanged, except the placeholder fingerprint line becomes one SHA-256 line
     per APK that was actually built.
 
@@ -77,7 +78,9 @@ def title_from_notes(notes, version):
             "الملاحظات بتقول نسخة %s والبناء بيقول versionName %s"
             % (found.group(0), version, found.group(0), version)
         )
-    return "%s · Maat %s" % (name, version)
+    # العنوان عربي بالكامل: اسم الإصدار زي ما هو، من غير «Maat» ومن غير رقم البناء.
+    # The title is Arabic only: the release name as written, with no "Maat" and no build number.
+    return name
 
 
 def apk_digests(apk_dir):
@@ -130,7 +133,10 @@ def self_test():
     version = version_name('android {\n  defaultConfig {\n    versionName = "1.1"\n  }\n}\n')
     assert version == "1.1", version
     title = title_from_notes(notes, version)
-    assert title == "ماعت 1.1 · Maat 1.1", title
+    assert title == "ماعت 1.1", title
+    # حروف لاتينية في العنوان مرفوضة: الصفحة عربية بالكامل.
+    # Latin letters in the title are refused: the page is Arabic only.
+    assert not re.search(r"[A-Za-z]", title), title
     body = body_from_notes(notes, [("app-arm64-v8a-release.apk", "ab" * 32)])
     assert "- `app-arm64-v8a-release.apk` — SHA-256: `%s`" % ("ab" * 32) in body, body
     assert "SHA-256: يُكتب وقت النشر." not in body, body
@@ -144,8 +150,8 @@ def self_test():
     for bad in (
         "# ملاحظات إصدار ماعت 1.1\n",
         "# عنوان تاني\n",
-        # اسم فاضي: كان بيطلع « · Maat 1.1» ويمشي.
-        # An empty name: it used to produce " · Maat 1.1" and pass.
+        # اسم فاضي: كان بيطلع عنوان ناقص ويمشي.
+        # An empty name: it used to produce a partial title and pass.
         "# ملاحظات إصدار · v44\n",
         "# ملاحظات إصدار  · v44\n",
         # اسم من غير رقم نسخة.

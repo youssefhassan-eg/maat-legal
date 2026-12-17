@@ -495,10 +495,10 @@ jobs:
           if-no-files-found: warn
 
       # صفحة الإصدار بتاخد عنوانها وجسمها من RELEASE_NOTES.md نفسه، مش من إعداد مكتوب هنا: العنوان
-      # بالشكل «ماعت 1.1 · Maat 1.1»، والجسم هو الملاحظات زي ما هي، وسطر البصمة النائب بيتحوّل
+      # عربي بالكامل وبالشكل «ماعت 1.1» من غير حروف لاتينية ولا رقم بناء، والجسم هو الملاحظات زي ما هي، وسطر البصمة النائب بيتحوّل
       # لسطر SHA-256 لكل APK اتبنى فعلًا. كده الإصدار بيتولد صح من أول مرة، ومفيش تعديل بإيد بعد النشر.
       # The release page takes its title and body from RELEASE_NOTES.md itself, not from a setting
-      # written here: the title in the shape "ماعت 1.1 · Maat 1.1", the body is the notes as they
+      # written here: the title Arabic only in the shape "ماعت 1.1", the body is the notes as they
       # are, and the placeholder fingerprint line becomes one SHA-256 line per APK actually built.
       # A release is therefore created right the first time, with no hand edit after publishing.
       - name: The release title and notes come from RELEASE_NOTES.md
