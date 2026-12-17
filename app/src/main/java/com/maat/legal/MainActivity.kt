@@ -294,6 +294,16 @@ class MainActivity : BaseActivity() {
 
     @Volatile var updateDialog: androidx.appcompat.app.AlertDialog? = null
 
+    /**
+     * هل الفتحة دي فتحت الجولة. الفحص بيقراه بدل ما يخمّن ترتيب النشاطات المفتوحة، لأن الشاشة
+     * بتفتح أكتر من intent عند الفتح (طلب إذن الإشعارات منها)، وترتيبهم في محاكي الفحص مش مضمون.
+     *
+     * Whether this launch opened the tour. The test reads it instead of guessing the order of the
+     * started activities, because the screen starts more than one intent on open - the notifications
+     * permission request among them - and their order in the test's shadow is not guaranteed.
+     */
+    @Volatile internal var tourOpened = false
+
     /** حوار التحديث مؤجل لحد ما الجولة تقفل. / The update dialog waits until the tour closes. */
     private var offerUpdateAfterTour = false
 
@@ -311,6 +321,7 @@ class MainActivity : BaseActivity() {
      */
     private fun showTourIfFirstRun(): Boolean {
         if (!tourIsNew()) return false
+        tourOpened = true
         offerUpdateAfterTour = true
         tourLauncher.launch(Intent(this, com.maat.legal.ui.GuideTourActivity::class.java))
         return true

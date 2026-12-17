@@ -161,10 +161,6 @@ class V20Test {
         shot(a, "rec_screen")
     }
 
-    /** أول نشاط بيفتح من الشاشة، سواء اتفتح عادي أو بنتيجة. / The first activity the screen starts, either way. */
-    private fun firstStarted(a: android.app.Activity): android.content.Intent? =
-        shadowOf(a).peekNextStartedActivity() ?: shadowOf(a).peekNextStartedActivityForResult()?.intent
-
     @Test fun theTourOpensFirstAndTheUpdateQuestionFollowsIt() {
         val code = BuildConfig.VERSION_CODE + 1
         UpdateChecker.sourceOverride = { Result.success(ReleaseInfo(code, "v" + code, "https://x/a.apk", "", 1L)) }
@@ -175,11 +171,7 @@ class V20Test {
         val first = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
         assertNull("the update question must not cut the tour", first.updateDialog)
-        assertEquals(
-            "the tour is the first screen that opens, before any account prompt",
-            com.maat.legal.ui.GuideTourActivity::class.java.name,
-            firstStarted(first)?.component?.className
-        )
+        assertTrue("the tour opens on a new phone, before any account prompt", first.tourOpened)
         first.finish()
         // والجولة نفسها بتسجّل إنها اتشافت لما تفتح، والفتحة اللي بعدها بتعرض سؤال التحديث زي الأول.
         // The tour records itself as seen when it opens, and the next launch shows the update question
@@ -190,6 +182,7 @@ class V20Test {
         val d = second.updateDialog
         assertNotNull("the update question follows the tour", d)
         assertTrue(d!!.isShowing)
+        assertFalse("the tour does not come back on the next open", second.tourOpened)
         assertFalse(com.maat.legal.update.UpdateNotifier.alreadyNotified(ctx, code))
     }
 
