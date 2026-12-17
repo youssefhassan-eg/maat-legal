@@ -154,14 +154,33 @@ class DenoiseRuntimeTest {
         assertTrue("the first screen got the answer", first.done.await(10, TimeUnit.SECONDS))
 
         // الشاشة اللي تفتح بعد كده بتاخد الخبر مرة واحدة، واللي بعدها مابتاخدهوش تاني.
+        //
+        // الخبر بيوصلها في onAttach ومعاه finished، مش في onDone: الشاشة اللي بتفتح بعد ما العملية
+        // خلصت مابتحضرش لحظة الخلاص، فالحالة اللي بتاخدها لحظة الفتح هي اللي بتقولها — وده اللي
+        // RecorderActivity بيعمل عليه (onAttach بيقرا finished ويقول السطر ويرسم القايمة من جديد).
+        // وonDone بتتبعت للشاشة الماسكة المكان في لحظة الخلاص بس، فمابتناداش هنا تاني: لو اتنادت
+        // كان السطر بيتقال مرتين لنفس الشاشة.
+        //
         // A screen that opens after that is told once, and the one after it is not told again.
+        //
+        // The news reaches it in onAttach with finished set, not in onDone: a screen that opens after
+        // the pass ended was not there at the moment it ended, so the state it is handed on open is
+        // what tells it — which is what RecorderActivity reads (onAttach checks finished, says the
+        // line and redraws the list). onDone goes to the screen holding the place at the moment the
+        // pass ends only, so it is not called here again: calling it would say the line twice on the
+        // same screen.
         val second = Screen()
         DenoiseRuntime.attach("second", second)
-        assertTrue("the news reached the screen that found it unsaid", second.done.await(5, TimeUnit.SECONDS))
+        val news = second.attached.lastOrNull()
+        assertNotNull("the news reached the screen that found it unsaid", news)
+        assertTrue("and it is the finished news", news!!.finished)
+        assertEquals("about the recording that was cleaned", raw.absolutePath, news.rawPath)
+        assertNotNull("with the cleaned file", news.cleanPath)
+        assertFalse("and not through onDone, which the pass already sent to the screen that was open", second.finishedSeen)
 
         val third = Screen()
         DenoiseRuntime.attach("third", third)
-        assertFalse("the news is not repeated for every screen", third.finishedSeen)
+        assertFalse("the news is not repeated for every screen", third.attached.last().finished)
         assertFalse("and nothing is running", third.attached.last().running)
     }
 
