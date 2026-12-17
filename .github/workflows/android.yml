@@ -351,15 +351,12 @@ jobs:
             if [ -z "${!v:-}" ]; then echo "::error::$v is missing"; exit 1; fi
           done
           # من غير توكن App Check: الإصدار مالوش توكن ديبج. / No App Check token: a release carries no debug token.
-          # -PMAAT_SPLIT_ABI=true بتشغّل splits هنا بس: bundleRelease (خطوة الـAAB) بتفشل معاها،
-          # فبتتبني من غيرها وترجع لـndk abiFilters. النتيجة: APK لكل معمارية، وAAB زي ما كان.
-          # -PMAAT_SPLIT_ABI=true turns splits on for this build only: bundleRelease (the AAB step)
-          # fails with them on, so it builds without them and uses ndk abiFilters. Result: one APK per
-          # ABI, and the AAB exactly as before.
-          ./gradlew assembleRelease -PMAAT_SPLIT_ABI=true -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
-          # نسخة لكل معمارية: كل APK بيتفحص ويتوقّع ويتحسب لوحده، ومفيش نسخة واحدة بتمثل الكل.
-          # One APK per ABI: each one is verified, checked and hashed on its own; no single APK stands
-          # for the whole build any more.
+          # البناء بيطلع ملف واحد بس: APK موحّد فيه المعماريتين، ومفيش نسخة لكل معمارية.
+          # The build produces one file only: a universal APK that carries both architectures, with no
+          # per-ABI variants.
+          ./gradlew assembleRelease -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
+          # ملف واحد: بيتفحص ويتوقّع ويتحسب، ولازم يكون ملف واحد بالظبط.
+          # One file: it is verified, checked and hashed, and there has to be exactly one of it.
 
           APKS=$(find app/build/outputs/apk/release -name '*.apk' | sort)
           test -n "$APKS" || { echo "::error::no release APK was produced"; exit 1; }
@@ -540,6 +537,38 @@ jobs:
           files: |
             app/build/outputs/apk/release/*.apk
             app/build/outputs/apk/release/*.apk.sha256
+
+      # جيت هب بيشيل العربي من أسماء الملفات المرفوعة، فاسم الملف بيفضل إنجليزي واللابل هو اللي بيظهر
+      # على الصفحة. الخطوة دي بتحط اللابلين بعد النشر، وبترفض تخلص لو الأصلين مش موجودين.
+      # GitHub strips Arabic out of uploaded file names, so the file name stays English and the label
+      # is what the page shows. This step sets both labels after publishing, and refuses to pass
+      # unless the two assets are there.
+      - name: Label the release assets
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          API="${{ github.api_url }}/repos/${{ github.repository }}/releases/tags/$TAG"
+          ASSETS=$(curl -sSf -H "Authorization: Bearer $GH_TOKEN" "$API" | jq -r '.assets[] | "\(.id) \(.name)"')
+          test -n "$ASSETS" || { echo "::error::no release assets to label"; exit 1; }
+          LABELED=0
+          while read -r ID NAME; do
+            case "$NAME" in
+              *.apk.sha256) LABEL="ماعت — بصمة التحقق" ;;
+              *.apk) LABEL="ماعت — تعمل على أي جهاز" ;;
+              *) continue ;;
+            esac
+            curl -sSf -X PATCH \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              "${{ github.api_url }}/repos/${{ github.repository }}/releases/assets/$ID" \
+              --data "$(jq -nc --arg label "$LABEL" '{label: $label}')" > /dev/null
+            echo "labeled $NAME as $LABEL"
+            LABELED=$((LABELED + 1))
+          done <<< "$ASSETS"
+          test "$LABELED" -eq 2 || { echo "::error::expected the APK and its checksum to be labeled, labeled $LABELED"; exit 1; }
 
       # إشعار التحديث بيتنفذ هنا، جوه نفس الجوب: الإصدار بيتعمل بتوكن GitHub، والأحداث اللي بتتعمل
       # بالتوكن ده مابتبدأش تشغيل workflow تاني، فـnotify-update.yml (release: published) عمره ما
