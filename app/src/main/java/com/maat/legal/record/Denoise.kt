@@ -87,8 +87,8 @@ class DenoisePass(
 
     /** The worker: takes the next recording, cleans it, answers it, and goes on until the queue is empty. */
     private fun work(generation: Long) {
+        var job = queue.next(generation) ?: return
         while (true) {
-            val job = queue.next(generation) ?: return
             progress = 0
             lastError = null
             beat()
@@ -112,15 +112,30 @@ class DenoisePass(
             // job.isAnswered() معناه إن المراقب ساب العملية: النتيجة بتتشال، ومحدش بياخد عليها إجابة تانية.
             // job.isAnswered() means the watchdog gave up on this run: its result is thrown away, and
             // nobody is told anything about it twice.
-            if (error == null && !job.isAnswered() && part.renameTo(target)) {
+            val cleaned = error == null && !job.isAnswered() && part.renameTo(target)
+            if (cleaned) {
                 progress = 100
                 lastError = null
-                job.complete(target)
-                continue
+            } else {
+                if (error != null) lastError = error else if (!job.isAnswered()) lastError = "RENAME_FAILED"
+                quietly { part.delete() }
             }
-            if (error != null) lastError = error else if (!job.isAnswered()) lastError = "RENAME_FAILED"
-            quietly { part.delete() }
-            job.complete(null)
+            // الدور الجاي بيتاخد قبل الإجابة: الطابور بيعرف إنه فاضي (أو إن فيه شغل مستني) قبل ما
+            // الشاشة تسمع «خلصت». قبل كده الإجابة كانت بتوصل والطابور لسه بيقول «شغال»، فطالب بيسأل
+            // بعد آخر تسجيل بياخد إجابة غلط.
+            // The next turn is taken before the answer: the queue knows it is idle, or that work is
+            // waiting, before the screen hears "done". Before this, the answer arrived while the queue
+            // still said it was running, so a caller asking right after the last recording got a wrong
+            // answer.
+            val next = queue.next(generation)
+            // الإجابة بتروح للشاشة، واستثناء فيها مايعلّقش الدور اللي اتاخد بالفعل.
+            // The answer goes to the screen; an exception in it must not strand the turn already taken.
+            try {
+                job.complete(if (cleaned) target else null)
+            } catch (e: Throwable) {
+                lastError = e.javaClass.simpleName + ": " + (e.message ?: "")
+            }
+            job = next ?: return
         }
     }
 
