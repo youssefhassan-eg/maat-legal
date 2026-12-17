@@ -45,14 +45,20 @@ Real ones:
 - The subject says what changed. It does not name the tools, the editor, or the conversation
   behind the commit. That is just what a commit message is, in any repo.
 
-## Subject only
+## Subject, then the body when it needs one
 
-One line. Detail goes in the body only when a release note needs it, as v32 and v34 did:
+The subject is one line and names the one thing. A batch that fixes many things still names the one
+thing in the subject.
+
+The body carries the list of what changed, and why when the reason is not obvious from the subject.
+Most real changes need it: a subject cannot say which files moved and what each one now does, and a
+reviewer reading the log a month later needs that. The last thirty commits on `main` all carry one.
+
+The body is a list of the changes, not a repeat of the subject and not a place for what the change
+felt like. A release note keeps its own shape, as v32 and v34 did:
 
     v32: الدفعة الكاملة — ١٧ باتش
     v34: versionCode 34
-
-A batch that fixes many things still names the one thing in the subject.
 
 ## الفحص الآلي · The automated check
 
