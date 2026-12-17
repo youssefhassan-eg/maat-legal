@@ -105,7 +105,7 @@ Tests run on GitHub Actions on every push to `main`: 975 tests in 138 files, mos
 
 `app/google-services.json` is not in the repository because it is Firebase client configuration. To build the course section locally, add your own file for the package `com.maat.legal`. The GitHub Actions build reads it from the `GOOGLE_SERVICES_JSON_BASE64` secret; without it the build fails at `assembleDebug`, because the `com.google.gms.google-services` plugin needs the file, so do not disable that secret in the repository.
 
-The code is a single Android application module, `:app`, in Kotlin: 196 files and 34,288 lines under `app/src/main`.
+The code is a single Android application module, `:app`, in Kotlin: 281 **Kotlin files** and 42,739 lines under `app/src/main`.
 
 ## Sources and licenses
 
