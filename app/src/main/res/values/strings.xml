@@ -352,7 +352,6 @@
     <string name="update_install_question">هل تريد تثبيت النسخة؟</string>
     <string name="update_install_yes">نعم، تثبيت</string>
     <string name="update_install_no">لا، بعدين</string>
-    <string name="update_install_later">النسخة نزلت وجاهزة. تقدر تثبتها من الإعدادات وقت ما تحب.</string>
     <string name="update_permission_explainer">أندرويد مش هيسيب ماعت تثبّت النسخة الجديدة غير لما تسمح لها بالتثبيت من مصدر غير معروف. هتفتح شاشة فيها مفتاح «السماح من هذا المصدر» لماعت؛ فعّله وارجع للتطبيق، والتنزيل مستني جاهز. ده مش هيتطلب منك تاني بعد كده.</string>
     <string name="update_retry">إعادة المحاولة</string>
     <string name="update_redownload">إعادة تنزيل النسخة</string>

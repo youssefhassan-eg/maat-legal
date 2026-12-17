@@ -59,6 +59,7 @@ class UpdateActivityTest {
     }
 
     @After fun tearDown() {
+        UpdateCenter.stopObserving()
         UpdateCenter.reset()
         UpdateCenter.downloaderOverride = null
         UpdateChecker.sourceOverride = null
@@ -122,6 +123,32 @@ class UpdateActivityTest {
         assertEquals(UpdateText.downloading(ctx, 100), a.ui.statusText)
     }
 
+    @Test fun noOnTheInstallQuestionClosesTheWholeScreenAndLeavesNoTripToTheSettings() {
+        val d = fakeDownload()
+        val a = open().get()
+        // الملف بيتكتب بعد بدء التنزيل، لأن بداية التنزيل بتمسح أي ملف قديم في مجلد التحديثات.
+        // The file is written after the download starts, because starting a download clears any old
+        // file in the updates folder.
+        val file = apk()
+        d.done!!.invoke(Result.success(file)); ShadowLooper.idleMainLooper()
+        assertEquals(ctx.getString(R.string.update_install_question), a.ui.installQuestion)
+
+        // «لا» بتقفل الشاشة كلها، والمستخدم بيرجع للتطبيق في مكانه.
+        // "No" closes the whole screen, and the user is back where they were in the app.
+        a.declineInstall()
+        ShadowLooper.idleMainLooper()
+        assertTrue("شاشة التحديث لازم تقفل", a.isFinishing)
+        assertNull("«لا» مابتفتحش أي شاشة، ولا الإعدادات", shadowOf(a).nextStartedActivity)
+
+        // والنسخة المنزّلة بتفضل محفوظة وجاهزة، وزر التثبيت في الإعدادات بيلاقيها.
+        // The downloaded version stays saved and ready, and the settings screen's install button
+        // still finds it.
+        assertTrue("ملف التحديث لازم يفضل في الكاش", file.isFile)
+        val stage = UpdateCenter.stage
+        assertTrue("الحالة لازم تفضل «نزل» عشان زر الإعدادات يشتغل: $stage", stage is UpdateCenter.Stage.Downloaded)
+        assertEquals(file, (stage as UpdateCenter.Stage.Downloaded).file)
+    }
+
     @Test fun theInstallQuestionComesAfterTheDownloadAndYesOpensTheInstaller() {
         val d = fakeDownload()
         val a = open().get()
@@ -141,12 +168,24 @@ class UpdateActivityTest {
     }
 
     @Test fun theNormalPathNeverOpensTheSettingsScreen() {
-        val d = fakeDownload()
+        // تنزيل وهمي بيكتب الملف بنفسه وبيكمّل على طول: الشاشة بتبدأه من onCreate، وبنشوف إن
+        // زر التثبيت بيفتح مثبّت النظام مش شاشة الإعدادات.
+        // A pretend download that writes the file itself and completes at once: the screen starts it
+        // in onCreate, and the install button opens the system installer, not the settings screen.
+        UpdateCenter.downloaderOverride = { _, dest, _, _, onDone ->
+            dest.parentFile?.mkdirs()
+            dest.writeBytes(ByteArray(4))
+            onDone(Result.success(dest))
+        }
         val a = open().get()
-        d.done!!.invoke(Result.success(apk())); ShadowLooper.idleMainLooper()
+        ShadowLooper.idleMainLooper()
+        val stage = UpdateCenter.stage
+        assertTrue("التنزيل لازم يبدأ لما الشاشة تفتح، والحالة كانت: $stage", stage is UpdateCenter.Stage.Downloaded)
+        assertEquals(ctx.getString(R.string.update_install_question), a.ui.installQuestion)
+
         a.installNow()
         val next = shadowOf(a).nextStartedActivity
-        assertNotNull(next)
+        assertNotNull("زر التثبيت لازم يفتح مثبّت النظام", next)
         assertFalse(
             "المسار الطبيعي مابيروحش للإعدادات",
             next.component?.className == com.maat.legal.ui.SettingsActivity::class.java.name

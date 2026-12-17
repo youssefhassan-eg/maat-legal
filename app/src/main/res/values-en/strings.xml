@@ -334,7 +334,6 @@
     <string name="update_install_question">Do you want to install the version?</string>
     <string name="update_install_yes">Yes, install</string>
     <string name="update_install_no">No, later</string>
-    <string name="update_install_later">The version is downloaded and ready. You can install it from the settings screen whenever you like.</string>
     <string name="update_permission_explainer">Android will not let Maat install the new version until you allow it to install apps from an unknown source. A screen opens with a switch named "Allow from this source" for Maat; turn it on and come back to the app, and the download is waiting and ready. You will not be asked again after this.</string>
     <string name="update_retry">Try again</string>
     <string name="update_redownload">Download the update again</string>

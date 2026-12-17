@@ -193,6 +193,16 @@ class UpdateFlowTest {
         assertEquals(1, installNo)
     }
 
+    @Test fun theInstallQuestionNeverPointsAtTheSettingsScreen() {
+        ui = ready()
+        render()
+        // «لا» مابتدلّش على الإعدادات: السؤال والزرار مابيذكروش الشاشة دي خالص.
+        // "No" points nowhere near the settings: the question and its answer never mention it.
+        rule.onNodeWithText("الإعدادات", substring = true).assertDoesNotExist()
+        rule.onNodeWithTag(UpdateTags.INSTALL_NO).performClick()
+        assertEquals(1, installNo)
+    }
+
     @Test fun thePermissionIsExplainedInWordsBeforeTheSystemSettingOpens() {
         ui = ready().copy(
             installQuestion = null,
