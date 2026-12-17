@@ -355,8 +355,20 @@ jobs:
           # The build produces one file only: a universal APK that carries both architectures, with no
           # per-ABI variants.
           ./gradlew assembleRelease -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
-          # ملف واحد: بيتفحص ويتوقّع ويتحسب، ولازم يكون ملف واحد بالظبط.
-          # One file: it is verified, checked and hashed, and there has to be exactly one of it.
+          # من غير splits، AGP بتسمّي ناتج الإصدار app-release.apk. الاسم اللي بيشوفه الناس في README
+          # وفي صفحة الإصدار هو app-universal-release.apk، فبيتسمى هنا قبل الفحص والتوقيع والحساب،
+          # وقبل حارس الأحجام اللي بيقرا الاسم ده.
+          # Without splits AGP names the release output app-release.apk. The name people read in the
+          # README and on the release page is app-universal-release.apk, so it is renamed here before
+          # the checks, the signing and the hashing, and before the sizes guard that reads that name.
+          OUT=app/build/outputs/apk/release
+          if [ -f "$OUT/app-release.apk" ] && [ ! -f "$OUT/app-universal-release.apk" ]; then
+            mv "$OUT/app-release.apk" "$OUT/app-universal-release.apk"
+          fi
+          # ملف واحد بالظبط: بيتفحص ويتوقّع ويتحسب.
+          # Exactly one file: it is verified, checked and hashed.
+          COUNT=$(find "$OUT" -name '*.apk' | wc -l | tr -d ' ')
+          test "$COUNT" -eq 1 || { echo "::error::expected exactly one release APK, found $COUNT"; exit 1; }
 
           APKS=$(find app/build/outputs/apk/release -name '*.apk' | sort)
           test -n "$APKS" || { echo "::error::no release APK was produced"; exit 1; }
