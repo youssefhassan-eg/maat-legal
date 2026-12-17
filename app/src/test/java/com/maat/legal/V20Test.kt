@@ -16,6 +16,8 @@ import com.maat.legal.update.UpdateChecker
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -51,6 +53,16 @@ class V20Test {
         val c =androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
         c.getSharedPreferences("maat_account", android.content.Context.MODE_PRIVATE).edit()
             .putBoolean("admin_email_" + TEST_ADMIN_EMAIL, true).apply()
+    }
+    // الجولة بتفتح مرة واحدة بعد أول فتح وقبل سؤال التحديث، والفحوص هنا عن سؤال التحديث نفسه،
+    // فبنعتبر إن الجولة اتشافت قبل الفتح. والترتيب بينهم ليه فحصه المستقل تحت.
+    // The tour opens once after the first launch and before the update question, and these tests are
+    // about the question itself, so the tour counts as seen before the screen opens. The order between
+    // them has its own test below.
+    @org.junit.Before fun guideAlreadySeen() {
+        com.maat.legal.data.PreferencesManager(
+            ApplicationProvider.getApplicationContext<Context>()
+        ).guideSeenVersion = com.maat.legal.guide.GuideCatalog.VERSION
     }
     private val ctx get() = ApplicationProvider.getApplicationContext<Context>()
     private var clock = 1_000_000L
@@ -147,6 +159,38 @@ class V20Test {
         assertEquals(0, RecordingStore.list(ctx).size)
         assertTrue(a.uiState.status, a.uiState.status.contains("تم حذف"))
         shot(a, "rec_screen")
+    }
+
+    /** أول نشاط بيفتح من الشاشة، سواء اتفتح عادي أو بنتيجة. / The first activity the screen starts, either way. */
+    private fun firstStarted(a: android.app.Activity): android.content.Intent? =
+        shadowOf(a).peekNextStartedActivity() ?: shadowOf(a).peekNextStartedActivityForResult()?.intent
+
+    @Test fun theTourOpensFirstAndTheUpdateQuestionFollowsIt() {
+        val code = BuildConfig.VERSION_CODE + 1
+        UpdateChecker.sourceOverride = { Result.success(ReleaseInfo(code, "v" + code, "https://x/a.apk", "", 1L)) }
+        com.maat.legal.update.UpdateNotifier.clearForTests(ctx)
+        // تليفون جديد: الجولة لسه ما اتعرضتش.
+        // A new phone: the tour has not been shown yet.
+        com.maat.legal.data.PreferencesManager(ctx).guideSeenVersion = 0
+        val first = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        assertNull("the update question must not cut the tour", first.updateDialog)
+        assertEquals(
+            "the tour is the first screen that opens, before any account prompt",
+            com.maat.legal.ui.GuideTourActivity::class.java.name,
+            firstStarted(first)?.component?.className
+        )
+        first.finish()
+        // والجولة نفسها بتسجّل إنها اتشافت لما تفتح، والفتحة اللي بعدها بتعرض سؤال التحديث زي الأول.
+        // The tour records itself as seen when it opens, and the next launch shows the update question
+        // exactly as before.
+        Robolectric.buildActivity(com.maat.legal.ui.GuideTourActivity::class.java).setup().get().finish()
+        val second = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        val d = second.updateDialog
+        assertNotNull("the update question follows the tour", d)
+        assertTrue(d!!.isShowing)
+        assertFalse(com.maat.legal.update.UpdateNotifier.alreadyNotified(ctx, code))
     }
 
     @Test fun theUpdateQuestionComesOnEveryOpenAndClosingItStopsTheAskingForThatOpen() {

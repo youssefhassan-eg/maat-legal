@@ -99,6 +99,24 @@ object GuideCatalog {
     /** جولة أول التشغيل. / The first-run tour. */
     val tour: List<GuidePage> = GUIDE_TOUR
 
+    /**
+     * نصوص أزرار الجولة نفسها: تخطي، والسابق، والتالي، وإنهاء، ورقم الخطوة، وإعلانها لقارئ الشاشة.
+     * دي أجزاء من شاشات الجولة مش مواضيع، وكل اسم هنا لازم يبقى موجودًا في موارد النصوص، وإلا فشل
+     * الفحص: جولة بلا زر تخطي أو بلا رقم خطوة ما ينفعش تظهر.
+     *
+     * The tour's own control texts: skip, previous, next, finish, the step counter and the spoken step
+     * announcement. These are parts of the tour screens, not topics, and every name here must exist in
+     * the string resources or the check fails: a tour with no skip button or no step number must not ship.
+     */
+    val tourChrome: List<String> = listOf(
+        "guide_common_skip",
+        "guide_common_prev",
+        "guide_common_next",
+        "guide_common_finish",
+        "guide_step_counter",
+        "guide_step_announce"
+    )
+
     /** المهام التي يشرحها الدليل، بترتيبها في الفهرس. / The tasks the guide explains, in index order. */
     val topics: List<GuideTopic> = GUIDE_TOPICS
 

@@ -40,8 +40,15 @@ object GuideCoverage {
         val known: Set<String>
     )
 
-    /** حدود الجولة: أقل عدد شاشات وأكثره. / The tour's bounds: fewest and most screens. */
-    data class Tour(val pages: Int, val min: Int, val max: Int)
+    /**
+     * الجولة كما يعرفها السجل: حدودها، ونصوص أزرارها هي (تخطي، وسابق، وتالي، وإنهاء، ورقم خطوة،
+     * وإعلانها)، فالشاشات اللي بتُشرح مش هي بس اللي بتُفحص.
+     *
+     * The tour as the registry knows it: its bounds, and the texts of its own controls (skip, previous,
+     * next, finish, step counter and announcement), so it is not only the explained screens that are
+     * checked.
+     */
+    data class Tour(val pages: Int, val min: Int, val max: Int, val chrome: List<String>)
 
     /** الملفات التي تُقرأ: كود التطبيق، والبيان، والقائمة، والنصوص. */
     /** The files read: the app's code, the manifest, the menu and the strings. */
@@ -74,14 +81,6 @@ object GuideCoverage {
                 unknownRows.isEmpty() && staleRows.isEmpty() && missingText.isEmpty() &&
                 orphanText.isEmpty() && latinText.isEmpty() && tourProblems.isEmpty()
     }
-
-    /** مفاتيح الجولة التي لا بد أن توجد، وإلا نقص زر أو رقم خطوة. / Tour keys that must exist. */
-    private val TOUR_KEYS = listOf(
-        "guide_common_skip",
-        "guide_common_finish",
-        "guide_step_counter",
-        "guide_step_announce"
-    )
 
     /**
      * مفاتيح القائمة التي ليست بنودًا: عنوان الحساب، ووسم «الحالي»، وسطر «باقي القائمة».
@@ -152,7 +151,7 @@ object GuideCoverage {
         if (tour.pages < tour.min || tour.pages > tour.max) {
             problems += "عدد شاشات الجولة ${tour.pages}، والمسموح من ${tour.min} إلى ${tour.max}"
         }
-        val missing = TOUR_KEYS.filter { it !in keys }
+        val missing = tour.chrome.filter { it !in keys }
         if (missing.isNotEmpty()) problems += "مفاتيح جولة ناقصة: " + missing.joinToString("، ")
         return problems
     }

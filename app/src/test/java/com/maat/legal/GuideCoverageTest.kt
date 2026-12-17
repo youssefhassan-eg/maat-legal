@@ -22,6 +22,23 @@ class GuideCoverageTest {
         <string name="guide_step_announce">الخطوة %1${'$'}s من %2${'$'}s: %3${'$'}s</string>
     """.trimIndent()
 
+    /**
+     * أزرار الجولة في الشجرة الصغيرة. الكود بيستخدمها في شاشات الجولة، فالشجرة بتستخدمها زي ما
+     * بيستخدمها، وإلا بقيت نصوصًا بلا استخدام والبوابة كانت هتشتكي منها بحق.
+     *
+     * The tour's controls in the small tree. The code uses them on the tour screens, so the tree uses
+     * them the same way; otherwise they would be texts no one uses and the gate would rightly say so.
+     */
+    private val tourChrome = listOf(
+        "guide_common_skip",
+        "guide_common_finish",
+        "guide_step_counter",
+        "guide_step_announce"
+    )
+
+    /** استخدام أزرار الجولة في كود الشجرة، كما هي في الكود الحقيقي. / Their use in the tree's code. */
+    private val tourUsage = tourChrome.joinToString(" ") { "R.string." + it }
+
     /** شجرة سليمة صغيرة: نشاط واحد، وبند قائمة واحد، ومهمة واحدة تشرحهما. */
     /** A small honest tree: one activity, one menu row, one task explaining both. */
     private fun input(
@@ -34,7 +51,8 @@ class GuideCoverageTest {
         tourPages: Int = 5,
         minTour: Int = 4,
         maxTour: Int = 6,
-        appSource: String = "R.string.guide_home_title",
+        chrome: List<String> = tourChrome,
+        appSource: String = "R.string.guide_home_title " + tourUsage,
         manifest: String = "<activity android:name=\".ui.AlphaActivity\" />",
         menu: String = "getString(R.string.drawer_home)",
         extraStrings: String = "",
@@ -48,7 +66,7 @@ class GuideCoverageTest {
             exempt = exempt,
             known = known
         ),
-        tour = GuideCoverage.Tour(pages = tourPages, min = minTour, max = maxTour),
+        tour = GuideCoverage.Tour(pages = tourPages, min = minTour, max = maxTour, chrome = chrome),
         files = GuideCoverage.Files(
             appSource = appSource,
             manifest = manifest,
