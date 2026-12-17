@@ -94,7 +94,7 @@ internal fun SettingsActionRow(label: String, tag: String, onClick: () -> Unit) 
 
 /** الزر الذهبي المتدرّج: للتدقيق على التحديث والحفظ بس. */
 @Composable
-internal fun GoldButton(label: String, onClick: () -> Unit) {
+internal fun GoldButton(label: String, onClick: () -> Unit, tag: String = "") {
     val c = LocalMaatColors.current
     Box(
         Modifier
@@ -110,7 +110,8 @@ internal fun GoldButton(label: String, onClick: () -> Unit) {
                 if (c.isDark) androidx.compose.ui.graphics.SolidColor(c.accent)
                 else Brush.verticalGradient(listOf(c.heading, c.accent))
             )
-            .clickable(role = Role.Button, onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick)
+            .then(if (tag.isBlank()) Modifier else Modifier.testTag(tag)),
         contentAlignment = Alignment.Center
     ) {
         Text(text = label, color = Color(0xFF0A1830), fontSize = 17.sp, fontWeight =FontWeight.Bold)

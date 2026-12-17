@@ -36,6 +36,9 @@ import com.maat.legal.ui.compose.LectureItem
 import com.maat.legal.ui.compose.LecturesScreen
 import com.maat.legal.ui.compose.LecturePlayerScreen
 import com.maat.legal.ui.compose.MaatTheme
+import com.maat.legal.ui.compose.UpdateActions
+import com.maat.legal.ui.compose.UpdateScreen
+import com.maat.legal.ui.compose.UpdateUi
 import com.maat.legal.ui.compose.PlayerActions
 import com.maat.legal.ui.compose.PlayerUiState
 import com.maat.legal.ui.compose.RecorderActions
@@ -78,6 +81,58 @@ class AccessibilityGateTest {
         rule.setContent {
             MaatTheme { AboutScreen(versionText = "ماعت 1.0 · v37", onOpen = {}) }
         }
+    }
+
+    /** شاشة تنزيل التحديث: عدّاد، وبعد اكتمال التنزيل سؤال تثبيت. */
+    private fun openUpdate(question: Boolean) {
+        val ui = UpdateUi(
+            heading = "تنزيل التحديث",
+            versionText = "النسخة ١.٢",
+            statusText = "جارٍ التنزيل، ٤٠ بالمئة",
+            percent = 40,
+            percentText = "٤٠٪",
+            progressDescription = "تنزيل التحديث: ٤٠ بالمئة",
+            installQuestion = if (question) "هل تريد تثبيت النسخة؟" else null,
+            explainer = null,
+            explainerAction = null,
+            error = null,
+            retryLabel = null
+        )
+        rule.setContent {
+            MaatTheme {
+                UpdateScreen(
+                    ui,
+                    object : UpdateActions {
+                        override fun onRetry() {}
+                        override fun onOpenPermission() {}
+                        override fun onInstallYes() {}
+                        override fun onInstallNo() {}
+                    }
+                )
+            }
+        }
+    }
+
+    @Test fun everyPressableOnTheUpdateScreenSaysWhatItDoes() {
+        openUpdate(question = true)
+        val all = pressable()
+        assertTrue("عدد العناصر اللي بتتضغط / pressable count: ${all.size}", all.size >= 2)
+        val silent = silentPressables()
+        assertTrue(
+            "عناصر بتتضغط ومابتنطقش / pressable nodes with no words: " +
+                silent.joinToString(" | ") { it.boundsInRoot.toString() },
+            silent.isEmpty()
+        )
+    }
+
+    @Test fun theUpdateStatusIsAnnouncedAndTheBarCarriesThePercent() {
+        openUpdate(question = false)
+        val status = everyNode().firstOrNull { it.config.contains(SemanticsProperties.LiveRegion) }
+        assertTrue("الحالة لازم تكون منطقة حية / the status must be a live region", status != null)
+        assertTrue("الحالة لازم تقول النسبة / the status must carry the percentage", status!!.words().contains("٤٠"))
+        val bar = everyNode().firstOrNull { it.config.contains(SemanticsProperties.ProgressBarRangeInfo) }
+        assertTrue("شريط التقدم لازم يحمل النسبة / the bar must carry the percentage", bar != null)
+        assertTrue("وصف الشريط بيقول النسبة / the bar's description says the percentage", bar!!.words().contains("٤٠"))
     }
 
     private fun openLectures() {

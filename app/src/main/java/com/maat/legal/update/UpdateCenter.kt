@@ -30,7 +30,12 @@ object UpdateCenter {
         object NoUpdate : Stage()
         data class Available(val info: ReleaseInfo) : Stage()
         data class Downloading(val percent: Int) : Stage()
-        data class Downloaded(val versionCode: Int, val file: File) : Stage()
+        /**
+         * الملف نزل. [version] رقم النسخة اللي بيتقال للمستخدم (زي «1.2»)، ومش رقم البناء.
+         * The file is down. [version] is the version name said to the user (such as "1.2"), not the
+         * build number.
+         */
+        data class Downloaded(val version: String, val file: File) : Stage()
         data class Failed(val code: String, val duringDownload: Boolean) : Stage()
     }
 
@@ -40,6 +45,20 @@ object UpdateCenter {
     @Volatile
     var stage: Stage = Stage.Idle
         private set
+
+    /**
+     * المستخدم ضغط «لا» على سؤال التحديث: مفيش سؤال تاني في نفس الفتحة. مابيتخزنش على الجهاز، فالفتحة
+     * الجديدة بتسأل زي الأول.
+     *
+     * The user pressed "no" on the update question: no second asking in this run. It is not stored on
+     * the device, so the next launch asks again as before.
+     */
+    @Volatile
+    var promptDeclined: Boolean = false
+        private set
+
+    /** «لا» على سؤال التحديث: يقفل السؤال لباقي الفتحة. / "No" on the update question: shuts it for this run. */
+    fun markPromptDeclined() { promptDeclined = true }
 
     /**
      * التثبيت بيتعمل مرة واحدة لكل تنزيل: الشاشة اللي بتشوف الملف الجاهز بتفتح المثبّت، وأي شاشة
@@ -74,6 +93,7 @@ object UpdateCenter {
      */
     fun reset() {
         installHandled = false
+        promptDeclined = false
         publish(Stage.Idle)
     }
 
@@ -111,7 +131,7 @@ object UpdateCenter {
         run(info.apkUrl, dest, info.sha256, { pct -> publish(Stage.Downloading(pct.coerceIn(0, 100))) }, { r ->
             publish(
                 r.fold(
-                    { file -> Stage.Downloaded(info.versionCode, file) },
+                    { file -> Stage.Downloaded(info.displayVersion, file) },
                     { e -> Stage.Failed(failureCode(e), true) }
                 )
             )

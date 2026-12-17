@@ -121,18 +121,21 @@ class UpdateTest {
     }
 
     @Test fun settingsSaysYouAreOnTheLatestVersion() {
-        UpdateChecker.sourceOverride = { Result.success(ReleaseInfo(BuildConfig.VERSION_CODE, "v", "https://example.invalid/maat.apk", "", 1)) }
+        UpdateChecker.sourceOverride = { Result.success(ReleaseInfo(BuildConfig.VERSION_CODE, "v", "https://example.invalid/maat.apk", "", 1, displayVersion = "1.2")) }
         check()
         rule.onNodeWithText(s(R.string.update_none, BuildConfig.VERSION_NAME)).assertExists()
         // مفيش صف تنزيل لما مفيش نسخة أحدث.
         // There is no download row when there is no newer version.
-        rule.onNodeWithText(s(R.string.update_download, (BuildConfig.VERSION_CODE + 1).toArabicDigits())).assertDoesNotExist()
+        rule.onNodeWithText(s(R.string.update_download, "1.2".toArabicDigits())).assertDoesNotExist()
     }
 
     @Test fun settingsOffersTheNewerVersionWithADownloadButton() {
-        UpdateChecker.sourceOverride = { Result.success(ReleaseInfo(BuildConfig.VERSION_CODE +1, "v", "https://example.invalid/maat.apk", "", 11809369)) }
+        UpdateChecker.sourceOverride = { Result.success(ReleaseInfo(BuildConfig.VERSION_CODE +1, "v", "https://example.invalid/maat.apk", "", 11809369, displayVersion = "1.2")) }
         check()
-        rule.onNodeWithText(s(R.string.update_download, (BuildConfig.VERSION_CODE + 1).toArabicDigits())).assertExists()
+        rule.onNodeWithText(s(R.string.update_download, "1.2".toArabicDigits())).assertExists()
+        // ورقم البناء مابيتقالش في الشاشة.
+        // And the build number is not said on the screen.
+        rule.onNodeWithText((BuildConfig.VERSION_CODE + 1).toArabicDigits(), substring = true).assertDoesNotExist()
     }
 
     /**
@@ -143,10 +146,10 @@ class UpdateTest {
         var progress: ((Int) -> Unit)? = null
         UpdateCenter.downloaderOverride = { _, _, _, onProgress, _ -> progress = onProgress }
         UpdateChecker.sourceOverride = {
-            Result.success(ReleaseInfo(BuildConfig.VERSION_CODE + 1, "v", "https://example.invalid/maat.apk", "", 1))
+            Result.success(ReleaseInfo(BuildConfig.VERSION_CODE + 1, "v", "https://example.invalid/maat.apk", "", 1, displayVersion = "1.2"))
         }
         check()
-        val downloadRow = s(R.string.update_download, (BuildConfig.VERSION_CODE + 1).toArabicDigits())
+        val downloadRow = s(R.string.update_download, "1.2".toArabicDigits())
         rule.onNodeWithText(downloadRow).performClick()
         rule.waitForIdle()
         progress?.invoke(40)

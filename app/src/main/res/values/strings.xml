@@ -335,10 +335,26 @@
     <string name="update_checking">جارٍ التحقق من التحديثات</string>
     <string name="update_none">أنت على أحدث نسخة (%1$s)</string>
     <string name="update_available">توجد نسخة أحدث: %1$s</string>
+    <string name="update_available_unnamed">توجد نسخة أحدث من ماعت</string>
     <string name="update_download">تنزيل النسخة %1$s</string>
+    <string name="update_download_unnamed">تنزيل النسخة الجديدة</string>
     <string name="update_downloading">جارٍ التنزيل، %1$s بالمئة</string>
+    <string name="update_downloading_start">جارٍ تنزيل التحديث</string>
+    <string name="update_percent">%1$s٪</string>
+    <string name="update_progress_desc">تنزيل التحديث: %1$s بالمئة</string>
     <string name="update_downloaded">تم تنزيل النسخة %1$s</string>
+    <string name="update_downloaded_unnamed">تم تنزيل النسخة الجديدة</string>
     <string name="update_install">تثبيت النسخة %1$s</string>
+    <string name="update_install_unnamed">تثبيت النسخة الجديدة</string>
+    <string name="update_screen_title">تحديث ماعت</string>
+    <string name="update_download_heading">تنزيل التحديث</string>
+    <string name="update_version_line">النسخة %1$s</string>
+    <string name="update_install_question">هل تريد تثبيت النسخة؟</string>
+    <string name="update_install_yes">نعم، تثبيت</string>
+    <string name="update_install_no">لا، بعدين</string>
+    <string name="update_install_later">النسخة نزلت وجاهزة. تقدر تثبتها من الإعدادات وقت ما تحب.</string>
+    <string name="update_permission_explainer">أندرويد مش هيسيب ماعت تثبّت النسخة الجديدة غير لما تسمح لها بالتثبيت من مصدر غير معروف. هتفتح شاشة فيها مفتاح «السماح من هذا المصدر» لماعت؛ فعّله وارجع للتطبيق، والتنزيل مستني جاهز. ده مش هيتطلب منك تاني بعد كده.</string>
+    <string name="update_retry">إعادة المحاولة</string>
     <string name="update_redownload">إعادة تنزيل النسخة</string>
     <string name="update_file_missing">ملف التحديث مش موجود أو مش مقروء. أعد تنزيله.</string>
     <string name="update_open_permission">فتح إذن التثبيت</string>
@@ -525,8 +541,8 @@
     <string name="update_notif_title">فيه نسخة جديدة من ماعت</string>
     <string name="update_notif_text">اضغط للتحديث</string>
     <string name="update_dialog_title">يوجد تحديث جديد</string>
-    <string name="update_dialog_message">توجد نسخة أحدث من ماعت: %1$s. نسختك الحالية %2$s. هل تريد
-التحديث الآن؟</string>
+    <string name="update_dialog_message">توجد نسخة أحدث من ماعت: %1$s. نسختك الحالية %2$s. هل تريد التحديث الآن؟</string>
+    <string name="update_dialog_message_unnamed">توجد نسخة أحدث من ماعت. نسختك الحالية %1$s. هل تريد التحديث الآن؟</string>
     <string name="update_dialog_yes">تحديث</string>
     <string name="update_dialog_no">إلغاء</string>
     <string name="notif_channel_updates">تحديثات ماعت</string>

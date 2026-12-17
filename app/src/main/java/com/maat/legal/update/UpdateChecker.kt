@@ -17,7 +17,16 @@ data class ReleaseInfo(
      * بصمة SHA-256 اللي GitHub بينشرها مع الأصل، بحروف صغيرة، أو فاضية لو الإصدار مش ناشرها.
      * The SHA-256 GitHub publishes for the asset, in lower case, or empty when the release has none.
      */
-    val sha256: String = ""
+    val sha256: String = "",
+    /**
+     * رقم النسخة اللي بيتقال للمستخدم، زي «1.2»، من اسم الإصدار على GitHub. فاضي لو الإصدار مش
+     * ناشر اسم نسخة — ورقم البناء ([versionCode]) مابيتقالش للمستخدم أبدًا.
+     *
+     * The version name said to the user, such as "1.2", read from the release's own name on GitHub.
+     * Empty when the release publishes no version name — and the build number ([versionCode]) is
+     * never said to the user at all.
+     */
+    val displayVersion: String = ""
 )
 
 /**
@@ -119,7 +128,8 @@ object UpdateChecker {
                 } else {
                     ReleaseInfo(
                         code, tag, asset.optString("browser_download_url", ""), o.optString("body", ""),
-                        asset.optLong("size", 0L), digestOf(asset.optString("digest", ""))
+                        asset.optLong("size", 0L), digestOf(asset.optString("digest", "")),
+                        displayVersionOf(o.optString("name", ""), tag)
                     )
                 }
                 Result.success(found)
@@ -163,4 +173,22 @@ object UpdateChecker {
             }
         }.start()
     }
+}
+
+/** رقم نسخة شكله «1.2» أو «1.1.1» جوه نص، مش رقم واحد على طوله. */
+private val VERSION_IN_TEXT = Regex("""\d+(?:\.\d+)+""")
+
+/**
+ * رقم النسخة اللي بيتقال للمستخدم، من اسم الإصدار («ماعت 1.1.1 · Maat 1.1.1» → «1.1.1»).
+ * التاج بيدخل البديل بس لو هو نفسه رقم نسخة زي «v1.2»؛ تاج زي «v48» رقم بناء، فبيرجع فاضي
+ * عشان رقم البناء مايتقالش للمستخدم في أي حال.
+ *
+ * The version name said to the user, read from the release name ("Maat 1.1.1" → "1.1.1"). The tag
+ * is only a fallback when it is itself a version name such as "v1.2"; a tag such as "v48" is a
+ * build number, so it comes back empty and the build number is never said.
+ */
+internal fun displayVersionOf(name: String, tag: String): String {
+    VERSION_IN_TEXT.find(name)?.let { return it.value }
+    val inTag = VERSION_IN_TEXT.find(tag)?.value
+    return if (inTag != null && inTag.contains('.')) inTag else ""
 }
