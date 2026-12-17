@@ -112,9 +112,11 @@ jobs:
           arch: x86_64
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-audio -no-snapshot -no-boot-anim -camera-back none
-          script: |
-            ./gradlew connectedDebugAndroidTest \
-              -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
+          # سطر واحد من غير استمرار بشرطة مائلة: الـaction بيبعت النص لـsh زي ما هو، والشرطة في آخر
+          # السطر وصلت كـargument فجرادل قال Task '\' not found.
+          # One line with no backslash continuation: the action hands the text to sh as it is, and the
+          # trailing backslash arrived as an argument, so Gradle said Task '\' not found.
+          script: ./gradlew connectedDebugAndroidTest -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
 
       # التقرير بيطلع حتى لو الاختبار فشل، عشان الفشل يتقرا من غير إعادة تشغيل.
       # The report is uploaded even when the test fails, so the failure can be read without a re-run.
