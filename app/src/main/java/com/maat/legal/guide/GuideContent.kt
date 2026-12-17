@@ -522,7 +522,7 @@ internal val GUIDE_TOPICS: List<GuideTopic> = listOf(
     GuideTopic(
         id = "update",
         group = GuideGroup.ACCOUNT,
-        screens = setOf(GuideScreen.SETTINGS),
+        screens = setOf(GuideScreen.SETTINGS, GuideScreen.UPDATE),
         roles = GuideRole.ALL,
         title = R.string.guide_update_title,
         start = R.string.guide_update_start,
@@ -531,16 +531,20 @@ internal val GUIDE_TOPICS: List<GuideTopic> = listOf(
             R.string.guide_update_step_2,
             R.string.guide_update_step_3,
             R.string.guide_update_step_4,
+            R.string.guide_update_step_5,
+            R.string.guide_update_step_6,
         ),
         heard = listOf(
             R.string.guide_update_heard_1,
             R.string.guide_update_heard_2,
             R.string.guide_update_heard_3,
             R.string.guide_update_heard_4,
+            R.string.guide_update_heard_5,
         ),
         problems = listOf(
             GuideProblem(R.string.guide_update_problem_1, R.string.guide_update_fix_1),
             GuideProblem(R.string.guide_update_problem_2, R.string.guide_update_fix_2),
+            GuideProblem(R.string.guide_update_problem_3, R.string.guide_update_fix_3),
         ),
         rolesText = R.string.guide_update_roles
     ),

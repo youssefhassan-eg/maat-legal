@@ -32,7 +32,7 @@ enum class GuideScreen {
     ASSISTANT, WTD, DEADLINE, LAWYER, CLIENT_FILE, CASE, LECTURES, LECTURE_PLAYER, RECORDER,
     CONTACTS, TEACHERS, MESSAGES, CALL, CALL_ADD, ASSIGNMENTS, NEW_ASSIGNMENTS, NOTIFICATIONS,
     STUDENT_FILE, TEACHER_PANEL, ADMIN_PANEL, ACCESS_CODE, PROFILE, EDIT_PROFILE, SETTINGS,
-    SOURCES, ABOUT, AUTH, SESSION_TABLE, CLIENT_ARCHIVE, GUIDE_TOUR, GUIDE_INDEX
+    SOURCES, ABOUT, UPDATE, AUTH, SESSION_TABLE, CLIENT_ARCHIVE, GUIDE_TOUR, GUIDE_INDEX
 }
 
 /** مجموعات الفهرس الخمس، ولكل واحدة عنوانها من موارد النصوص. / The index's five groups. */
@@ -168,6 +168,7 @@ object GuideCatalog {
         "StudentFileActivity" to GuideScreen.STUDENT_FILE,
         "TeacherActivity" to GuideScreen.TEACHER_PANEL,
         "TeachersActivity" to GuideScreen.TEACHERS,
+        "UpdateActivity" to GuideScreen.UPDATE,
         "WhatToDoActivity" to GuideScreen.WTD,
         "AuthPrompt" to GuideScreen.AUTH
     )

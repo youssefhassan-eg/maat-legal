@@ -1771,19 +1771,24 @@
     <string name="guide_settings_roles" translatable="false">الإعدادات لكل الأدوار.</string>
 
     <string name="guide_update_title" translatable="false">أحدّث التطبيق وأرسل سجل الأخطاء</string>
-    <string name="guide_update_start" translatable="false">الإعدادات، ثم: تحديث التطبيق، أو: المساعدة والدعم، ثم: سجل الأخطاء.</string>
+    <string name="guide_update_start" translatable="false">سؤال الفتحة، ثم: تحديث، أو: الإعدادات، ثم: تحديث التطبيق.</string>
     <string name="guide_update_step_1" translatable="false">المس: تحقق من التحديثات، واقرأ الحالة: أنت على أحدث نسخة، أو: توجد نسخة أحدث.</string>
-    <string name="guide_update_step_2" translatable="false">لو وُجدت نسخة أحدث، المس: تنزيل النسخة، ثم: تثبيت النسخة.</string>
-    <string name="guide_update_step_3" translatable="false">لو طُلب إذن التثبيت: المس: فتح إذن التثبيت، وفعّل الإذن، ثم ارجع والمس: تثبيت النسخة.</string>
-    <string name="guide_update_step_4" translatable="false">لسجل الأخطاء: المس: سجل الأخطاء، ثم: أرسل بالبريد، أو: أرسل تقريرًا، أو: امسح السجل.</string>
+    <string name="guide_update_step_2" translatable="false">لو وُجدت نسخة أحدث، المس: تحديث. بتفتح شاشة تنزيل التحديث، والنسخة مكتوبة باسمها زي: النسخة ١.٢.</string>
+    <string name="guide_update_step_3" translatable="false">في الشاشة عدّاد بيعد من صفر إلى مئة، وقارئ الشاشة بيسمع النسبة على خطوات مش مع كل رقم.</string>
+    <string name="guide_update_step_4" translatable="false">لما العدّاد يخلص، بتظهر شاشة سؤال: هل تريد تثبيت النسخة؟ المس: نعم، تثبيت.</string>
+    <string name="guide_update_step_5" translatable="false">ولو مش عايز دلوقتي: المس: لا، بعدين. الشاشة بتتقفل والتطبيق بيكمل شغله عادي. النسخة تفضل نازلة وجاهزة، ولو حبيت تثبتها بعدين تقدر.</string>
+    <string name="guide_update_step_6" translatable="false">لسجل الأخطاء: المس: سجل الأخطاء، ثم: أرسل بالبريد، أو: أرسل تقريرًا، أو: امسح السجل.</string>
     <string name="guide_update_heard_1" translatable="false">جارٍ التحقق من التحديثات.</string>
-    <string name="guide_update_heard_2" translatable="false">تم تنزيل النسخة.</string>
-    <string name="guide_update_heard_3" translatable="false">لازم تسمح لماعت بتثبيت التطبيقات.</string>
-    <string name="guide_update_heard_4" translatable="false">تم إرسال التقرير إلى بريد المعلم.</string>
+    <string name="guide_update_heard_2" translatable="false">جارٍ التنزيل، ٥٠ بالمئة.</string>
+    <string name="guide_update_heard_3" translatable="false">تم تنزيل النسخة ١.٢.</string>
+    <string name="guide_update_heard_4" translatable="false">هل تريد تثبيت النسخة؟</string>
+    <string name="guide_update_heard_5" translatable="false">تم إرسال التقرير إلى بريد المعلم.</string>
     <string name="guide_update_problem_1" translatable="false">الملف اللي نزل مش موقّع بتوقيع ماعت.</string>
     <string name="guide_update_fix_1" translatable="false">أعد تنزيل التحديث، ولا تثبّت ملفًا من مصدر آخر.</string>
     <string name="guide_update_problem_2" translatable="false">تعذر التحقق من ملف التحديث.</string>
     <string name="guide_update_fix_2" translatable="false">الإصدار المنشور بلا بصمة، فأعد المحاولة بعد قليل.</string>
+    <string name="guide_update_problem_3" translatable="false">التنزيل وقف في النص.</string>
+    <string name="guide_update_fix_3" translatable="false">المس: إعادة المحاولة، والتنزيل بيبدأ من الأول.</string>
     <string name="guide_update_roles" translatable="false">التحديث لكل الأدوار.</string>
 
     <string name="guide_about_title" translatable="false">أعرف مصادر النصوص وحول التطبيق</string>
