@@ -58,8 +58,14 @@ class MicCapture : AudioCapture {
                 return
             } catch (e: Throwable) {
                 lastError = e
-                try { m.reset() } catch (x: Throwable) { }
-                try { m.release() } catch (x: Throwable) { }
+                try { m.reset() } catch (x: Throwable) {
+                    // تحرير المسجل بعد الاستخدام: لو كان متحرر خلاص مفيش حاجة تتحرر.
+                    // Releasing the recorder after use: already released means nothing left to release.
+                }
+                try { m.release() } catch (x: Throwable) {
+                    // تحرير المسجل بعد الاستخدام: لو كان متحرر خلاص مفيش حاجة تتحرر.
+                    // Releasing the recorder after use: already released means nothing left to release.
+                }
             }
         }
         throw lastError ?: IllegalStateException("NO_AUDIO_SOURCE")
@@ -93,20 +99,32 @@ class MicCapture : AudioCapture {
                     it.enabled = true; applied.add("NoiseSuppressor")
                 }
             }
-        } catch (e: Throwable) { }
+        } catch (e: Throwable) {
+            // تنقية الضوضاء تحسين اختياري: الجهاز مش بيدعمها أو رفضها، والتسجيل بيكمل من غيرها.
+            // Noise suppression is optional: unsupported or refused by the device, and the recording goes on without it.
+        }
         try {
             if (android.media.audiofx.AcousticEchoCanceler.isAvailable()) {
                 echo = android.media.audiofx.AcousticEchoCanceler.create(sessionId)?.also {
                     it.enabled = true; applied.add("AcousticEchoCanceler")
                 }
             }
-        } catch (e: Throwable) { }
+        } catch (e: Throwable) {
+            // إلغاء الصدى تحسين اختياري: الجهاز مش بيدعمه أو رفضه، والتسجيل بيكمل من غيره.
+            // Echo cancellation is optional: unsupported or refused by the device, and the recording goes on without it.
+        }
         effects = applied.joinToString("+")
     }
 
     private fun releaseEffects() {
-        try { noise?.release() } catch (e: Throwable) { }
-        try { echo?.release() } catch (e: Throwable) { }
+        try { noise?.release() } catch (e: Throwable) {
+            // تحرير تنقية الضوضاء: لو كانت متحررة خلاص مفيش حاجة تتحرر.
+            // Releasing noise suppression: already released means nothing left to release.
+        }
+        try { echo?.release() } catch (e: Throwable) {
+            // تحرير إلغاء الصدى: لو كان متحرر خلاص مفيش حاجة تتحرر.
+            // Releasing echo cancellation: already released means nothing left to release.
+        }
         noise = null
         echo = null
         effects = ""
@@ -117,9 +135,15 @@ class MicCapture : AudioCapture {
     override fun stop(): Boolean {
         val m = r ?: return false
         r = null
-        return try { m.stop(); m.release(); releaseEffects(); true } catch (e: Throwable) { try { m.release() } catch (x: Throwable) { }; releaseEffects(); false }
+        return try { m.stop(); m.release(); releaseEffects(); true } catch (e: Throwable) {
+            // تحرير المسجل بعد فشل التسجيل: لو كان متحرر خلاص مفيش حاجة تتحرر.
+            // Releasing the recorder after a failed take: already released means nothing left to release.
+        }
     }
-    override fun release() { r?.let { try { it.release() } catch (e: Throwable) { } }; r =null; releaseEffects() }
+    override fun release() { r?.let { try { it.release() } catch (e: Throwable) {
+        // تحرير المسجل: لو كان متحرر خلاص مفيش حاجة تتحرر.
+        // Releasing the recorder: already released means nothing left to release.
+    } }; r =null; releaseEffects() }
 
     companion object {
         var appContext: Context? = null

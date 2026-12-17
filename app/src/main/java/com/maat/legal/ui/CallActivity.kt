@@ -704,6 +704,8 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
             CallLog.remember(this, callId, outgoing, peerName())
             CallLog.keepPendingEnd(this)
         } catch (e: Throwable) {
+            // تسجيل آخر مكالمة للاستكمال؛ لو فشل، المكالمة نفسها بتقفل عادي.
+            // Remembering the call for a resume; if it fails, the call itself still ends.
         }
     }
 
@@ -820,6 +822,8 @@ class CallActivity : BaseActivity(), CallRuntime.Listener {
             try {
                 window.decorView.announceForAccessibility(text)
             } catch (e: Throwable) {
+                // الإعلان للقارئ الصوتي بيفشل لو الشاشة اتقفلت؛ الحالة على الشاشة زي ما هي.
+                // The announcement fails when the screen is gone; the on-screen state is unchanged.
             }
         }
     }

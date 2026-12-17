@@ -49,6 +49,8 @@ object ErrorLog {
             try {
                 recordCrash(context, t, e)
             } catch (ignored: Throwable) {
+                // السجل نفسه مايوقعش التطبيق: لو الكتابة فشلت، الانهيار بيكمل طريقه عادي.
+                // The log never brings the app down: if the write fails, the crash goes on as usual.
             }
             previous?.uncaughtException(t, e)
         }
@@ -67,7 +69,10 @@ object ErrorLog {
         try {
             val head = stamp.format(Date()) + " | thread " + thread.name + " | " +versionName(context) + "\n"
             File(context.applicationContext.filesDir, TRACE_FILE).writeText((head +trace).take(MAX_TRACE_CHARS))
-        } catch (x: Throwable) { }
+        } catch (x: Throwable) {
+            // كتابة أثر الانهيار: فشلها مابيمنعش السطر المختصر اللي بعده.
+            // Writing the crash trace: its failure does not stop the one-line entry that follows.
+        }
         try {
             var root: Throwable = e
             while (root.cause != null && root.cause !== root) root = root.cause!!
@@ -77,7 +82,10 @@ object ErrorLog {
             val f = file(context)
             val kept = if (f.exists()) f.readLines().takeLast(MAX_LINES - 1) else emptyList()
             f.writeText((kept + line).joinToString("\n"))
-        } catch (x: Throwable) { }
+        } catch (x: Throwable) {
+            // سطر السجل: فشله مقصود السكوت عنه، السجل مايوقعش التطبيق.
+            // The log line: silence is deliberate, the log never brings the app down.
+        }
     }
 
     fun lastCrashTrace(context: Context): String = try {
@@ -146,6 +154,8 @@ object ErrorLog {
             file(context).delete()
             File(context.applicationContext.filesDir, TRACE_FILE).delete()
         } catch (e: Throwable) {
+            // السجل مايوقعش التطبيق، وأي فشل في كتابته بيتساب.
+            // The log never brings the app down; a failed write is left alone.
         }
     }
     /**

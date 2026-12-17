@@ -106,10 +106,14 @@ object IncomingRing {
         try {
             playing.stop()
         } catch (e: Throwable) {
+            // إيقاف الرنة: لو كانت واقفة خلاص مفيش حاجة تتوقف.
+            // Stopping the ring: already stopped means nothing left to stop.
         }
         try {
             playing.release()
         } catch (e: Throwable) {
+            // تحرير مشغل الرنة: لو كان متحرر خلاص مفيش حاجة تتحرر.
+            // Releasing the ring player: already released means nothing left to release.
         }
     }
 

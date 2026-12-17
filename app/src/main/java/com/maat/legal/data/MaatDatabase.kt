@@ -23,7 +23,10 @@ class MaatDatabase private constructor(context: Context) :
         // WAL: القراءة مش بتاخد قفل الكتابة، فالقراءة اللي بتعملها الشاشة مش بتستنى كتابة طويلة.
         // WAL: a read no longer takes the write lock, so a screen's read does not wait behind a long
         // write.
-        try { setWriteAheadLoggingEnabled(true) } catch (e: Throwable) { }
+        try { setWriteAheadLoggingEnabled(true) } catch (e: Throwable) {
+            // WAL تحسين أداء اختياري: قاعدة البيانات بتشتغل من غيره.
+            // WAL is a performance option: the database works without it.
+        }
     }
 
     // أي فتح لقاعدة البيانات بيمر من هنا، فده المكان الوحيد اللي محتاج الحارس.

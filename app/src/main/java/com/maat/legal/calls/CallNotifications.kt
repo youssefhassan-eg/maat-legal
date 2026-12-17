@@ -59,6 +59,8 @@ object CallNotifications {
         try {
             if (nm.getNotificationChannel(CHANNEL_OLD) != null) nm.deleteNotificationChannel(CHANNEL_OLD)
         } catch (e: Throwable) {
+            // شيل قناة قديمة: لو مش موجودة أصلاً مفيش حاجة تتشال.
+            // Removing an old channel: when it is not there, there is nothing to remove.
         }
         if (nm.getNotificationChannel(CHANNEL_INCOMING) != null) return
         val channel = NotificationChannel(
@@ -148,6 +150,8 @@ object CallNotifications {
         try {
             NotificationManagerCompat.from(context).cancel(ID_INCOMING)
         } catch (e: Throwable) {
+            // شيل إشعار المكالمة: لو كان متشال خلاص مفيش حاجة تتشال.
+            // Removing the call notification: already removed means nothing left to remove.
         }
     }
 }

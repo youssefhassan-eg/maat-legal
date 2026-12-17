@@ -42,7 +42,9 @@ object MicPermission {
         AlertDialog.Builder(a)
             .setMessage(R.string.mic_open_settings_ask)
             .setPositiveButton(R.string.mic_open_settings_yes) { _, _ ->
-                try { a.startActivity(settingsIntent(a)) } catch (e: Exception) { }
+                try { a.startActivity(settingsIntent(a)) } catch (e: Exception) {
+                    com.maat.legal.util.ErrorLog.record(a, "mic_settings", e)
+                }
             }
             .setNegativeButton(R.string.mic_open_settings_no) { _, _ -> onDecline?.invoke() }
             .show()

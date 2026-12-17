@@ -343,7 +343,10 @@ class RecorderActivity : BaseActivity() {
             RecordingService.start(this)
             // الشاشة بتتقفل على اتجاهها طول التسجيل، فالتدوير ما يقفلش الجلسة من تحت إيد المستخدم.
             // The screen holds its orientation while recording, so a rotation cannot end the session.
-            try { requestedOrientation =android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LOCKED } catch (e: Throwable) { }
+            try { requestedOrientation =android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LOCKED } catch (e: Throwable) {
+                // قفل اتجاه الشاشة أثناء التسجيل تحسين عرض؛ فشله مش عطل.
+                // Locking the orientation while recording is a nicety; failing is not a fault.
+            }
             main.postDelayed(ticker, 1000)
             main.post(meterTick)
         }
@@ -368,7 +371,10 @@ class RecorderActivity : BaseActivity() {
         main.removeCallbacks(meterTick)
         val saved = controller.finish()
         RecordingService.stop(this)
-        try { requestedOrientation =android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED } catch (e: Throwable) { }
+        try { requestedOrientation =android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED } catch (e: Throwable) {
+            // إرجاع اتجاه الشاشة تحسين عرض؛ فشله مش عطل.
+            // Restoring the orientation is a nicety; failing is not a fault.
+        }
         applyState(true)
         renderList()
         if (saved != null) startDenoise(saved)
@@ -555,8 +561,14 @@ class RecorderActivity : BaseActivity() {
     }
 
     private fun stopPlayback() {
-        try { player?.stop() } catch (e: Throwable) { }
-        try { player?.release() } catch (e: Throwable) { }
+        try { player?.stop() } catch (e: Throwable) {
+            // إيقاف المشغل: لو كان مقفول خلاص مفيش حاجة تتوقف.
+            // Stopping the player: already stopped means nothing left to stop.
+        }
+        try { player?.release() } catch (e: Throwable) {
+            // تحرير المشغل: لو كان متحرر خلاص مفيش حاجة تتحرر.
+            // Releasing the player: already released means nothing left to release.
+        }
         player = null; playingFile = null
     }
 

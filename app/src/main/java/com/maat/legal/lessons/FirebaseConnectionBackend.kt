@@ -29,8 +29,14 @@ class FirebaseConnectionBackend : ConnectionBackend {
             byB.clear(); snap?.documents?.forEach { doc -> readConnection(doc)?.let { byB[it.id] = it } }; publish()
         }
         return {
-            try { regA.remove() } catch (e: Throwable) { }
-            try { regB.remove() } catch (e: Throwable) { }
+            try { regA.remove() } catch (e: Throwable) {
+                // شيل مستمع: اللي اتشال قبل كده مالوش نداء تاني.
+                // Removing a listener: one already removed has nothing left to remove.
+            }
+            try { regB.remove() } catch (e: Throwable) {
+                // شيل مستمع: اللي اتشال قبل كده مالوش نداء تاني.
+                // Removing a listener: one already removed has nothing left to remove.
+            }
         }
     }
 
@@ -89,6 +95,9 @@ class FirebaseConnectionBackend : ConnectionBackend {
             if (err != null) { onData(Result.failure(err)); return@addSnapshotListener }
             onData(Result.success(snap?.documents?.mapNotNull { it.getString("followee") }?.toSet().orEmpty()))
         }
-        return { try { reg.remove() } catch (e: Throwable) { } }
+        return { try { reg.remove() } catch (e: Throwable) {
+            // شيل مستمع: اللي اتشال قبل كده مالوش نداء تاني.
+            // Removing a listener: one already removed has nothing left to remove.
+        } }
     }
 }

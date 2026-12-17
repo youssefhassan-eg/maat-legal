@@ -68,6 +68,8 @@ class MicGuard(context: Context, private val onSilenced: (Boolean) -> Unit) {
         try {
             am.unregisterAudioRecordingCallback(callback)
         } catch (e: Exception) {
+            // إلغاء تسجيل متابعة المايك: لو كان ملغي خلاص مفيش حاجة تلغيها.
+            // Unregistering the microphone callback: already unregistered means nothing left to remove.
         }
     }
 }
