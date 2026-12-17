@@ -36,9 +36,18 @@ class UpdateTest {
 
 
     /** الحالة عايشة في UpdateCenter، فكل اختبار بيبدأ من الأول. / The state lives in UpdateCenter, so each test starts clean. */
-    @Before fun setUp() { UpdateCenter.reset(); UpdateCenter.downloaderOverride = null }
+    @Before fun setUp() {
+        UpdateCenter.reset()
+        // زيه زي UpdateActivityTest: التنزيل الافتراضي وهمي بيكمّلش، فمفيش تست بيلمس الشبكة ولا
+        // بيسيب خيط حقيقي يرجّع نتيجة بعد ما يخلص. التست اللي عايز التنزيل يخلص بيحط الوهمي بتاعه.
+        // The same rule as UpdateActivityTest: the default download is a fake that never completes,
+        // so no test touches the network or leaves a real thread answering after it ends. A test that
+        // needs a finished download sets its own fake.
+        UpdateCenter.downloaderOverride = { _, _, _, _, _ -> }
+    }
 
     @After fun tearDown() {
+        UpdateCenter.stopObserving()
         UpdateChecker.sourceOverride = null
         UpdateCenter.downloaderOverride = null
         UpdateCenter.reset()

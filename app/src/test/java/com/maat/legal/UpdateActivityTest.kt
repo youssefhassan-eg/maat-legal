@@ -47,7 +47,18 @@ class UpdateActivityTest {
 
     @Before fun setUp() {
         UpdateCenter.reset()
-        UpdateCenter.downloaderOverride = null
+        // كل تنزيل في الملف ده وهمي: مفيش شبكة ومفيش خيط حقيقي، حتى لو تست نسي يحقن التنزيل بتاعه.
+        // قبل كده كان الافتراضي null، وتست واحد (سطر رقم النسخة) فتح الشاشة من غير ما يحقن حاجة،
+        // فالتنزيل الحقيقي اشتغل وخيطه رجع فشل (example.invalid) بعد ما التست خلص، ولوّث حالة
+        // التست اللي بعده — فالملف عدّى مرة ووقع مرة على main. الافتراضي دلوقتي وهمي بيكمّلش،
+        // وكل تست بيحتاج إن التنزيل يخلص بيحط الوهمي بتاعه.
+        // Every download in this file is a fake: no network and no real thread, even when a test
+        // forgets to inject its own download. Before this the default was null, and one test (the
+        // version line) opened the screen without injecting anything, so the real download ran, its
+        // thread came back with a failure (example.invalid) after that test finished, and it dirtied
+        // the next test's state — the file passed once and failed once on main. The default is now a
+        // fake that never completes, and every test that needs a finished download sets its own.
+        UpdateCenter.downloaderOverride = { _, _, _, _, _ -> }
         UpdateChecker.sourceOverride = null
         UpdateInstaller.signatureCheckOverride = { _, _ -> true }
         UpdateInstaller.canInstallOverride = { true }
@@ -235,9 +246,44 @@ class UpdateActivityTest {
     }
 
     @Test fun theScreenSaysTheVersionNameNotTheBuildNumber() {
+        // التنزيل هنا وهمي بيكمّلش (الافتراضي في @Before): الشاشة بتفتح والعدّاد شغال، ومفيش أي
+        // طلب شبكة حقيقي.
+        // The download here is the fake that never completes (the @Before default): the screen opens
+        // with the counter running, and no real network request is made.
         val a = open().get()
         // الشاشة بتفتح على إصدار جاي معاها؛ النص اللي بيتقال رقم نسخة، مش رقم بناء.
         assertEquals(UpdateText.versionLine(ctx, info()), a.ui.versionText)
         assertFalse(a.ui.versionText.contains("49"))
+        assertTrue("التنزيل الوهمي هو اللي شغال", UpdateCenter.stage is UpdateCenter.Stage.Downloading)
+    }
+
+    /**
+     * حارس ضد الرجوع: الملف ده مابيوصلش للتنزيل الحقيقي. لو حد رجّع الافتراضي في @Before لـnull،
+     * أو شال التنضيف، التست ده بيفشل قبل ما الملف يبقى غير حتمي تاني.
+     *
+     * A guard against coming back: this file never reaches the real downloader. If anyone puts the
+     * @Before default back to null, or drops the cleanup, this test fails before the file can turn
+     * non-deterministic again.
+     */
+    @Test fun theRealDownloaderNeverRunsInThisClass() {
+        val source = listOf(
+            java.io.File("src/test/java/com/maat/legal/UpdateActivityTest.kt"),
+            java.io.File("app/src/test/java/com/maat/legal/UpdateActivityTest.kt")
+        ).firstOrNull { it.isFile } ?: error("ملف التست مش موجود / the test source file is not reachable")
+        val text = source.readText()
+        val setUp = text.substringAfter("@Before fun setUp()", "").substringBefore("@After")
+        assertTrue(
+            "@Before لازم يحقن تنزيل وهمي افتراضي / @Before must inject a default fake download",
+            setUp.contains("UpdateCenter.downloaderOverride = {")
+        )
+        val tearDown = text.substringAfter("@After fun tearDown()", "")
+        assertTrue(
+            "@After لازم يشيل التنزيل الوهمي / @After must clear the fake download",
+            tearDown.contains("UpdateCenter.downloaderOverride = null")
+        )
+        assertTrue(
+            "@After لازم يوقف متابعة الحالة / @After must stop observing the state",
+            tearDown.contains("UpdateCenter.stopObserving()")
+        )
     }
 }
