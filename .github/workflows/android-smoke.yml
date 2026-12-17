@@ -89,9 +89,19 @@ jobs:
       # مهلة قيام المحاكي كلها.
       # A quick check: when the runner comes up without /dev/kvm, the log says so on the first line
       # instead of waiting out the whole boot timeout.
-      - name: The runner has KVM for the emulator
+      # /dev/kvm موجود على الـrunner بس ملكه root ومجموعته kvm، والمستخدم اللي بيشغّل الشغل مش جواها،
+      # فالمحاكي بيحس إن التسريع العتاد مش متاح ويرفض يقوم في وضع software. الخطوة دي بتفتح الجهاز
+      # للمستخدم، وبتطبع نتيجة فحص التسريع نفسه عشان اللوج يقول الحقيقة.
+      # /dev/kvm exists on the runner but it is owned by root:kvm and the job's user is not in that
+      # group, so the emulator decides hardware acceleration is unavailable and refuses to boot in
+      # software mode. This step opens the device to the user and prints the acceleration check itself
+      # so the log carries the fact.
+      - name: The runner's KVM is usable by the emulator
         run: |
-          ls -l /dev/kvm || echo "::error::/dev/kvm is missing, the emulator cannot run here"
+          ls -l /dev/kvm
+          sudo chmod 666 /dev/kvm
+          ls -l /dev/kvm
+          "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/emulator/emulator" -accel-check || true
 
       - name: Run the smoke test on an emulator
         uses: reactivecircus/android-emulator-runner@v2
@@ -101,7 +111,7 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swiftshader_indirect -no-audio -no-snapshot -no-boot-anim -camera-back none
           script: |
             ./gradlew connectedDebugAndroidTest \
               -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
