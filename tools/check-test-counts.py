@@ -28,7 +28,7 @@ TEST_LINE = re.compile(r"^\s*@Test\b")
 # The two README sentences that carry the numbers; each has to appear exactly once.
 PATTERNS = (
     (re.compile(r"(\d+) tests across (\d+) test files"), "{t} tests across {f} test files"),
-    (re.compile(r"(\d+) tests in (\d+) files"), "{t} tests in {f} files"),
+    (re.compile(r"(\d+) tests in (\d+) test files"), "{t} tests in {f} test files"),
 )
 
 
@@ -82,7 +82,7 @@ def self_test():
             print(f"::error::self-test counted {tests} tests in {files} files, expected 3 in 2")
             return 1
 
-        stale = "The build runs 726 tests across 97 test files.\nTests run: 726 tests in 97 files.\n"
+        stale = "The build runs 726 tests across 97 test files.\nTests run: 726 tests in 97 test files.\n"
         problems, _ = check(stale, tests, files)
         if len(problems) != 2:
             print(f"::error::self-test: stale numbers raised {len(problems)} problems, expected 2")

@@ -22,6 +22,10 @@ Last updated: 17 December 2026
 
   Published now: 32 laws, 5,630 articles, 12 sections and 42 definitions.
 
+- المعاهدات الدولية: ٨ وثائق بـ١٠٧ مادة في قسم مستقل (قانون دولي / معاهدات)، ولكل وثيقة مصدرها.
+
+  International treaties: 8 instruments with 107 articles in their own section (international law / treaties), each carrying its source.
+
 - قيد الدمج: محتوى قانوني إضافي، وسيُعلَن رقمه عند نشره.
 
   Being merged: additional legal content, its figure to be announced when it ships.
