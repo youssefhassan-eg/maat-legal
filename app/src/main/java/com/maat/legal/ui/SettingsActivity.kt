@@ -65,10 +65,6 @@ class SettingsActivity : BaseActivity(), SettingsActions {
         )
     )
     private var pendingAnnounce: String? = null
-    // التحديث التلقائي بيتنفذ أول ما الفحص يلاقي نسخة أحدث، وبعدها بيتشال.
-    // The automatic update runs as soon as the check finds a newer release, then it is cleared.
-    internal var autoDownload = false
-    internal var autoInstallAfterDownload = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -112,10 +108,7 @@ class SettingsActivity : BaseActivity(), SettingsActions {
         // أو الثيم) التنزيل بيكمل والنسبة بتفضل معروضة.
         // The update state is read from where it outlives the screen, so a recreate (font or theme
         // change) keeps the download and keeps its percentage on screen.
-        autoDownload = intent.getBooleanExtra(EXTRA_AUTO_UPDATE, false)
-        autoInstallAfterDownload = autoDownload
         UpdateCenter.observe { renderUpdate(it) }
-        if (autoDownload && UpdateCenter.stage is UpdateCenter.Stage.Idle) UpdateCenter.check()
         pullCloudSettings()
         // الحالة اللي وصلت قبل ما الشاشة تسمع بتتطبق فورًا، وبعدها كل تغيير بيوصل من الـStateFlow.
         // The state that already arrived is applied at once, before the screen starts listening, and
@@ -129,23 +122,15 @@ class SettingsActivity : BaseActivity(), SettingsActions {
     }
 
     /**
-     * الرجوع للشاشة: التنزيل ممكن يكون خلص وهي متوقفة، فلو الحوار طلب التثبيت التلقائي بنكمّل التثبيت،
-     * وإلا بنعيد رسم حالة الملف عشان الزر يقول اللي بعده: تثبيت، أو إذن، أو إعادة تنزيل.
+     * الرجوع للشاشة: التنزيل ممكن يكون خلص وهي متوقفة، فبنعيد رسم حالة الملف عشان الزر يقول اللي
+     * بعده: تثبيت، أو إذن، أو إعادة تنزيل.
      *
-     * Coming back to the screen: the download may have finished while it was paused, so an automatic
-     * install carries on; otherwise the file's state is drawn again so the button says what comes next:
-     * install, permission, or download again.
+     * Coming back to the screen: the download may have finished while it was paused, so the file's
+     * state is drawn again so the button says what comes next: install, permission, or download again.
      */
     override fun onResume() {
         super.onResume()
-        (UpdateCenter.stage as? UpdateCenter.Stage.Downloaded)?.let { downloaded ->
-            if (autoInstallAfterDownload && (Build.VERSION.SDK_INT < 26 || packageManager.canRequestPackageInstalls())) {
-                autoInstallAfterDownload = false
-                handleDownloadedUpdate(downloaded.file, downloaded.versionCode)
-            } else {
-                renderUpdate(downloaded)
-            }
-        }
+        (UpdateCenter.stage as? UpdateCenter.Stage.Downloaded)?.let { downloaded -> renderUpdate(downloaded) }
     }
 
     // ------------------------------------------------------------ SettingsActions
@@ -245,9 +230,9 @@ class SettingsActivity : BaseActivity(), SettingsActions {
         when (val s = UpdateCenter.stage) {
             is UpdateCenter.Stage.Available -> UpdateCenter.download(this, s.info)
             is UpdateCenter.Stage.Downloaded -> when (state.updateInstallLabel) {
-                getString(R.string.update_redownload) -> { autoDownload = true; UpdateCenter.check() }
+                getString(R.string.update_redownload) -> UpdateCenter.check()
                 getString(R.string.update_open_permission) -> openInstallPermissionSettings()
-                else -> handleDownloadedUpdate(s.file, s.versionCode)
+                else -> handleDownloadedUpdate(s.file)
             }
             else -> Unit
         }
@@ -485,5 +470,5 @@ class SettingsActivity : BaseActivity(), SettingsActions {
         outState.putString(KEY_ANNOUNCE, pendingAnnounce)
     }
 
-    companion object { private const val KEY_ANNOUNCE = "announce"; const val EXTRA_AUTO_UPDATE = "auto_update"; const val SHARE_URL = "https://github.com/youssefhassan-eg/maat-legal/releases/latest" }
+    companion object { private const val KEY_ANNOUNCE = "announce"; const val SHARE_URL = "https://github.com/youssefhassan-eg/maat-legal/releases/latest" }
 }

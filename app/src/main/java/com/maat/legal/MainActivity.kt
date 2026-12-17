@@ -29,7 +29,6 @@ import com.maat.legal.ui.compose.HomeRow
 import com.maat.legal.ui.compose.HomeScreen
 import com.maat.legal.ui.compose.HomeState
 import com.maat.legal.ui.compose.MaatTheme
-import com.maat.legal.util.toArabicDigits
 
 /**
  * The main screen: one question, one search box on the page itself, and a menu that opens over
@@ -253,23 +252,33 @@ class MainActivity : BaseActivity() {
         }
     }
 
-    /** عند وجود إصدار أحدث، يسأل قبل أي تنزيل؛ «لا» يقفل الحوار ويكمل استخدام التطبيق. */
-    private fun offerUpdateIfNewer() {
+    /**
+     * سؤال التحديث عند الفتح: بيتعرض مرة واحدة في الفتحة. «لا» بتقفل السؤال لباقي الفتحة، والفتحة
+     * الجديدة بتسأل تاني زي الأول.
+     *
+     * The update question on launch: it comes once per run. "No" shuts the question for the rest of
+     * the run, and the next launch asks again as before.
+     */
+    internal fun offerUpdateIfNewer() {
+        if (com.maat.legal.update.UpdateCenter.promptDeclined) return
         com.maat.legal.update.UpdateScheduler.schedule(this)
         com.maat.legal.update.UpdateChecker.fetchLatest { r ->
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 val info = r.getOrNull() ?: return@runOnUiThread
                 if (!com.maat.legal.update.UpdateChecker.isNewer(info, BuildConfig.VERSION_CODE)) return@runOnUiThread
-                val v = info.versionCode.toArabicDigits()
+                // ممكن يكون المستخدم ضغط «لا» والرد وصل بعده.
+                // The user may have pressed "no" while this answer was on its way.
+                if (com.maat.legal.update.UpdateCenter.promptDeclined) return@runOnUiThread
                 val d = androidx.appcompat.app.AlertDialog.Builder(this)
                     .setTitle(R.string.update_dialog_title)
-                    .setMessage(getString(R.string.update_dialog_message, v, BuildConfig.VERSION_NAME))
+                    .setMessage(com.maat.legal.update.UpdateText.question(this, info))
                     .setPositiveButton(R.string.update_dialog_yes) { _, _ ->
-                        startActivity(Intent(this, com.maat.legal.ui.SettingsActivity::class.java)
-                            .putExtra(com.maat.legal.ui.SettingsActivity.EXTRA_AUTO_UPDATE, true))
+                        startActivity(com.maat.legal.ui.UpdateActivity.intent(this, info))
                     }
-                    .setNegativeButton(R.string.update_dialog_no, null)
+                    .setNegativeButton(R.string.update_dialog_no) { _, _ ->
+                        com.maat.legal.update.UpdateCenter.markPromptDeclined()
+                    }
                     .create()
                 d.show()
                 updateDialog = d

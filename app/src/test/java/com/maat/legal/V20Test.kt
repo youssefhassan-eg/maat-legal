@@ -149,21 +149,38 @@ class V20Test {
         shot(a, "rec_screen")
     }
 
-    @Test fun theUpdateQuestionComesOnEveryOpenUntilTheAppIsUpdated() {
+    @Test fun theUpdateQuestionComesOnEveryOpenAndClosingItStopsTheAskingForThatOpen() {
         val code = BuildConfig.VERSION_CODE + 1
-        UpdateChecker.sourceOverride = { Result.success(ReleaseInfo(code, "v" + code, "https://x/a.apk", "", 1L)) }
+        UpdateChecker.sourceOverride = {
+            Result.success(ReleaseInfo(code, "v" + code, "https://x/a.apk", "", 1L, displayVersion = "1.2"))
+        }
         com.maat.legal.update.UpdateNotifier.clearForTests(ctx)
+        com.maat.legal.update.UpdateCenter.reset()
         val first = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
         val d1 = first.updateDialog
         org.junit.Assert.assertNotNull("the update question must appear when the app opens on an older version", d1)
         assertTrue(d1!!.isShowing)
+        // السؤال بيقول رقم النسخة، ومابيقولش رقم البناء في أي حال.
+        // The question says the version name, and never the build number.
+        val message = d1.findViewById<TextView>(android.R.id.message)?.text?.toString().orEmpty()
+        assertTrue(message, message.contains("1.2") || message.contains("١.٢"))
+        assertFalse(message, message.contains(code.toString()))
+        assertFalse(message, message.contains(code.toString().toArabic()))
         // «إلغاء» closes the question and the user keeps using the app.
         d1.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEGATIVE).performClick()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
         assertFalse("the app must keep running after إلغاء", first.isFinishing)
         assertFalse("opening the app must not mark the version as announced", com.maat.legal.update.UpdateNotifier.alreadyNotified(ctx, code))
-        // The next open asks again: nothing is remembered until the app is actually updated.
+        // ومفيش سؤال تاني في نفس الفتحة، حتى لو الفحص رجع تاني.
+        // No second question in the same run, even when the check comes back again.
+        first.offerUpdateIfNewer()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        assertTrue("the question must not come back in the same run", first.updateDialog === d1)
+        assertFalse(d1.isShowing)
+        // والفتحة الجديدة بتسأل تاني زي السلوك القديم: مفيش حاجة بتتخزن على الجهاز.
+        // The next launch asks again, as before: nothing is stored on the device.
+        com.maat.legal.update.UpdateCenter.reset()
         val second = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
         val d2 = second.updateDialog
@@ -171,6 +188,9 @@ class V20Test {
         assertTrue(d2!!.isShowing)
         assertFalse(com.maat.legal.update.UpdateNotifier.alreadyNotified(ctx, code))
     }
+
+    /** الأرقام العربية للأرقام اللاتينية، عشان الفحص يبص على الصيغتين. */
+    private fun String.toArabic(): String = map { if (it in '0'..'9') ('\u0660' + (it - '0')) else it }.joinToString("")
 
     @Test fun theDialogIsTheFallbackWhenNotificationsAreOff() {
         val code = BuildConfig.VERSION_CODE + 1
