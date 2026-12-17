@@ -1394,6 +1394,12 @@ class AccessibilityGateTest {
 
     @Test fun everyPressableOnTheUsConstitutionScreenSaysWhatItDoes() {
         openUsConstitutionScreen()
+        // صف الولاية تحت الطية في القايمة (تحت التنبيه والدستور الفيدرالي)، فالقايمة بتتمرر له زي ما
+        // المستخدم بيعمل قبل ما نتأكد إن اسمه ودوره بيتقالوا.
+        // The state row sits below the fold in the list (under the notice and the federal text), so
+        // the list scrolls to it the way a person would before its name and role are checked.
+        rule.onNode(androidx.compose.ui.test.hasScrollAction())
+            .performScrollToNode(androidx.compose.ui.test.hasTestTag("foreign_row_AL"))
         val silent = silentPressables()
         assertTrue(
             "عناصر بتتضغط ومابتنطقش / pressable nodes with no words: " +
@@ -1406,7 +1412,7 @@ class AccessibilityGateTest {
             rule.onNodeWithTag("foreign_row_AL").fetchSemanticsNode()
                 .config.getOrNull(SemanticsProperties.Role)
         )
-        assertTouchAtLeast("foreign_row_AL", 48)
+        assertTouchAtLeastUnscrolled("foreign_row_AL", 48)
     }
 
     /** قارئ الدستور: تنبيه، وتاريخ آخر تعديل، ومصدر، وخانة بحث، ووحدات نص. */
