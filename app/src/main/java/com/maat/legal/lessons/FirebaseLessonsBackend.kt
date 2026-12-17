@@ -114,7 +114,10 @@ class FirebaseLessonsBackend : LessonsBackend {
                 val number = highest + 1
                 val writtenChunks = ArrayList<Int>()
 
-                fun closeQuietly() { try { stream.close() } catch (e: java.io.IOException) { } }
+                fun closeQuietly() { try { stream.close() } catch (e: java.io.IOException) {
+                    // قفل الstream بعد القراية: لو مقفول خلاص مفيش حاجة تتقفل.
+                    // Closing the stream after reading: already closed means nothing left to close.
+                } }
 
                 fun cleanup() {
                     closeQuietly()

@@ -68,7 +68,14 @@ class FirebaseSessionBackend : SessionBackend {
         } catch (e: Throwable) { done(Result.failure(e)) }
     }
 
-    override fun signOut() { try { auth()?.signOut() } catch (e: Throwable) { } }
+    override fun signOut() { try { auth()?.signOut() } catch (e: Throwable) {
+        // تسجيل الخروج من فايربيز: الشاشة بقت على حالة الخروج، وأول نداء لاحق بيعيد التحقق من الجلسة.
+        // Firebase sign-out: the screen is already on the signed-out state, and any later call re-checks the session.
+    } }
+        // تسجيل الخروج من فايربيز: الحالة اللي المستخدم شايفها هي اللي على الشاشة،
+        // ولو الجلسة فشلت في الخروج، أول نداء لاحق بيعيد التحقق منها.
+        // Firebase sign-out: the screen already shows the signed-out state, and any
+        // later call re-checks the session.
 
     override fun isEmailVerified(): Boolean = try {
         auth()?.currentUser?.isEmailVerified == true

@@ -26,6 +26,9 @@ object Autofill {
         try {
             v.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_YES
             v.setAutofillHints(*values)
-        } catch (e: Throwable) { }
+        } catch (e: Throwable) {
+            // تلميح الملء التلقائي تحسين عرض؛ فشله مش عطل بيخص المستخدم.
+            // An autofill hint is a display nicety; failing is not a fault the user sees.
+        }
     }
 }

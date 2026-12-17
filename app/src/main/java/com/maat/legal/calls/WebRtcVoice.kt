@@ -162,6 +162,8 @@ class WebRtcVoice(context: Context) : VoiceEngine {
                 pc?.close()
                 pc?.dispose()
             } catch (e: Throwable) {
+                // تنضيف اتصال الصوت على خيطه: فشل التنضيف مايوقفش قفل الleg.
+                // Disposing the audio connection on its own thread: a failed dispose does not stop the leg closing.
             }
             release(leg)
         }.start()
@@ -315,6 +317,8 @@ class WebRtcVoice(context: Context) : VoiceEngine {
                     factory?.dispose()
                     module?.release()
                 } catch (e: Throwable) {
+                    // تنضيف موارد الصوت المشتركة: فشل التنضيف مايوقفش خروج الleg الأخير.
+                    // Disposing the shared audio resources: a failed dispose does not stop the last leg leaving.
                 }
             }.start()
         }

@@ -57,6 +57,8 @@ object CallLog {
                 .putBoolean(KEY_PENDING_END, entry.pendingEnd)
                 .apply()
         } catch (e: Throwable) {
+            // حفظ آخر مكالمة في التفضيلات: لو فشل، مفيش استكمال بعد إعادة التشغيل، والمكالمة نفسها شغالة.
+            // Saving the last call to preferences: a failure only loses the resume, the call itself goes on.
         }
     }
 
@@ -76,6 +78,8 @@ object CallLog {
                 .remove(KEY_PENDING_END)
                 .apply()
         } catch (e: Throwable) {
+            // مسح آخر مكالمة من التفضيلات: لو فشل، السطر القديم بيفضل ومابيضرش.
+            // Clearing the last call from preferences: a failure leaves the old row, which does no harm.
         }
     }
 
@@ -121,6 +125,8 @@ object CallLog {
         try {
             prefs(context).edit().putBoolean(KEY_PENDING_END, true).apply()
         } catch (e: Throwable) {
+            // تعليم المكالمة إنها مستنية تقفيل: لو فشل، القفيل بيحصل في المستند زي ما هو.
+            // Marking the call as waiting to end: if it fails, the end still happens in the document.
         }
     }
 

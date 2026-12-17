@@ -288,7 +288,9 @@ class MainActivity : BaseActivity() {
             }
 
 com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("updates")
-        } catch (e: Throwable) { }
+        } catch (e: Throwable) {
+            com.maat.legal.util.ErrorLog.record(this, "updates_topic", e)
+        }
     }
 
     private fun seedThenShowShell() {

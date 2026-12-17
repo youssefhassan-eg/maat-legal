@@ -55,6 +55,8 @@ class CallService : Service() {
             try {
                 lock?.acquire(RENEW_MS)
             } catch (e: Throwable) {
+                // تجديد قفل التشغيل: لو فشل، القفل القديم لسه شغال لحد اللفة الجاية.
+                // Renewing the wake lock: if it fails, the old lock still holds until the next renew.
             }
             if (running) handler.postDelayed(this, RENEW_MS / 2L)
         }
@@ -69,6 +71,8 @@ class CallService : Service() {
             try {
                 endRequest?.invoke()
             } catch (e: Throwable) {
+                // قفل المكالمة من زرار الإشعار: لو فشل، الشاشة لسه بتقفلها.
+                // Ending the call from the notification button: if it fails, the screen still ends it.
             }
             return START_NOT_STICKY
         }
@@ -105,6 +109,8 @@ class CallService : Service() {
                 try {
                     acquire(RENEW_MS)
                 } catch (e: Throwable) {
+                    // قفل التشغيل: لو فشل، المكالمة بيكمل والشاشة مفتوحة.
+                    // The wake lock: if it fails, the call goes on while the screen is on.
                 }
             }
             handler.removeCallbacks(renew)
@@ -120,6 +126,8 @@ class CallService : Service() {
         try {
             lock?.release()
         } catch (e: Throwable) {
+            // تحرير قفل التشغيل: لو كان متحرر خلاص مفيش حاجة تتحرر.
+            // Releasing the wake lock: already released means nothing left to release.
         }
         lock = null
         super.onDestroy()
@@ -223,6 +231,7 @@ class CallService : Service() {
                         .putExtra(EXTRA_CALL, callId)
                 )
             } catch (e: Throwable) {
+                com.maat.legal.util.ErrorLog.record(c, "call_service_start", e)
             }
         }
 
@@ -231,6 +240,8 @@ class CallService : Service() {
             try {
                 c.stopService(Intent(c, CallService::class.java))
             } catch (e: Throwable) {
+                // إيقاف خدمة المكالمة: آمنة لو كانت واقفة أصلاً.
+                // Stopping the call service: safe when it is not running.
             }
         }
     }

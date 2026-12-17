@@ -103,6 +103,8 @@ object CallRingtones {
         try {
             device.cancel()
         } catch (e: Throwable) {
+            // إيقاف الهزّ: لو كان واقف خلاص مفيش حاجة تتوقف.
+            // Stopping the vibration: already stopped means nothing left to stop.
         }
     }
 

@@ -35,6 +35,8 @@ class CallRinger(context: Context) {
             try {
                 generator.startTone(ToneGenerator.TONE_SUP_RINGTONE)
             } catch (e: Throwable) {
+                // نغمة الانتظار بتتعاد كل ٣ ثواني؛ لو نغمة واحدة فشلت اللي بعدها بتحاول.
+                // The ringback repeats every three seconds; if one tone fails the next one tries again.
             }
             handler.postDelayed(this, REPEAT_MS)
         }
@@ -53,6 +55,8 @@ class CallRinger(context: Context) {
         try {
             tone?.startTone(ToneGenerator.TONE_SUP_RINGTONE)
         } catch (e: Throwable) {
+            // تشغيل النغمة: لو الجهاز رفضها، الرنة الصامتة بتفضل شغالة.
+            // Starting the tone: if the device refuses it, the silent ring still runs.
         }
         handler.postDelayed(again, REPEAT_MS)
     }
@@ -76,10 +80,14 @@ class CallRinger(context: Context) {
         try {
             tone?.stopTone()
         } catch (e: Throwable) {
+            // إيقاف النغمة: لو كانت واقفة خلاص مفيش حاجة تتوقف.
+            // Stopping the tone: already stopped means nothing left to stop.
         }
         try {
             tone?.release()
         } catch (e: Throwable) {
+            // تحرير النغمة: لو كانت متحررة خلاص مفيش حاجة تتحرر.
+            // Releasing the tone: already released means nothing left to release.
         }
         tone = null
     }

@@ -199,6 +199,8 @@ class CallRuntime private constructor(
             try {
                 leg.setMuted(value)
             } catch (e: Throwable) {
+                // كتم leg واحد: عطل في leg مايوقفش كتم الباقيين.
+                // Muting one leg: a failure on one leg does not stop muting the others.
             }
         }
         return mutedState
@@ -265,6 +267,8 @@ class CallRuntime private constructor(
             try {
                 leg.onDoc(doc)
             } catch (e: Throwable) {
+                // تحديث leg واحد بالمستند: عطل في leg مايوقفش باقي المكالمة.
+                // Handing the document to one leg: a failure there does not stop the rest of the call.
             }
         }
         // واحد دخل: بيتقال باسمه مرة واحدة، مش مع كل تحديث للمستند.
@@ -370,6 +374,8 @@ class CallRuntime private constructor(
         try {
             watch?.remove()
         } catch (e: Throwable) {
+            // شيل مستمع المستند: اللي اتشال قبل كده مالوش نداء تاني.
+            // Removing the document listener: one already removed has nothing left to remove.
         }
         watch = null
         handler.removeCallbacks(heartbeat)
@@ -491,6 +497,8 @@ class CallRuntime private constructor(
             try {
                 built.setMuted(true)
             } catch (e: Throwable) {
+                // إرجاع الكتم على الساق الجديدة: لو فشل، الكتم بيتطبق مع أول تحديث.
+                // Re-applying the mute to a new leg: if it fails, the mute lands on the next update.
             }
         }
         doc?.let { built.onDoc(it) }
@@ -502,10 +510,14 @@ class CallRuntime private constructor(
         try {
             legWatches.remove(peer)?.remove()
         } catch (e: Throwable) {
+            // شيل مستمع leg: اللي اتشال قبل كده مالوش نداء تاني.
+            // Removing a leg's listener: one already removed has nothing left to remove.
         }
         try {
             leg.stop()
         } catch (e: Throwable) {
+            // قفل leg واحد: عطل في leg مايوقفش باقي المكالمة.
+            // Closing one leg: a failure there does not stop the rest of the call.
         }
     }
 
@@ -734,6 +746,8 @@ class CallRuntime private constructor(
         try {
             watch?.remove()
         } catch (e: Throwable) {
+            // شيل مستمع المستند قبل متابعة جديدة: اللي اتشال قبل كده مالوش نداء تاني.
+            // Removing the old document listener before watching again: nothing left to remove.
         }
         watch = CallDocs.watch(callId) { doc ->
             if (doc != null) {

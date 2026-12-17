@@ -133,6 +133,8 @@ class CallVoice(
         try {
             engine.stop()
         } catch (e: Throwable) {
+            // قفل محرك الصوت: لو كان مقفول خلاص مفيش حاجة تتقفل، والمكالمة بتقفل من فوقه.
+            // Closing the voice engine: already closed means nothing left to close, and the call closes anyway.
         }
         router.release()
     }

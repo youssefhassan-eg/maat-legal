@@ -38,7 +38,9 @@ object AccessibilityHelper {
             ev.className = "android.widget.TextView"
             ev.packageName = activity.packageName
             am.sendAccessibilityEvent(ev)
-        } catch (e: Throwable) { }
+        } catch (e: Throwable) {
+            com.maat.legal.util.ErrorLog.record(activity, "a11y_announce", e)
+        }
     }
 
     fun focusFor(target: View?) {

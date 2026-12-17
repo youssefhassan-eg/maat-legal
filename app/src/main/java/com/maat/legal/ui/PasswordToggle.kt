@@ -29,7 +29,10 @@ internal object PasswordToggle {
             toggle.contentDescription = label
             // تبديل النوع بيرجّع المؤشر لأول النص، فبنرجّعه لآخره.
             // Switching the type moves the cursor to the start, so it is put back at the end.
-            try { pass.setSelection(pass.text.length) } catch (e: Throwable) { }
+            try { pass.setSelection(pass.text.length) } catch (e: Throwable) {
+                // تحريك المؤشر لآخر النص تحسين عرض؛ فشله مايمنعش الكتابة.
+                // Moving the cursor to the end is a display nicety; typing still works.
+            }
         }
         render()
         toggle.setOnClickListener {

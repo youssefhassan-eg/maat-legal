@@ -218,7 +218,10 @@ class AdminActivity : BaseActivity() {
     }
 
     private fun detachAll() {
-        detach.forEach { d -> try { d() } catch (e: Throwable) { } }
+        detach.forEach { d -> try { d() } catch (e: Throwable) {
+            // شيل المستمعين وقت الخروج: اللي اتشال قبل كده مالوش نداء تاني.
+            // Detaching listeners on exit: one already detached has nothing left to remove.
+        } }
         detach = emptyList()
     }
 

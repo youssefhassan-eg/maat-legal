@@ -51,11 +51,15 @@ object CallSounds {
                 try {
                     done.release()
                 } catch (e: Throwable) {
+                    // تحرير المشغل بعد ما النغمة تخلص: لو كان متحرر خلاص مفيش حاجة تتحرر.
+                    // Releasing the player after the tone ends: already released means nothing left to release.
                 }
             }
             player.prepare()
             player.start()
         } catch (e: Throwable) {
+            // تشغيل نغمة: لو الجهاز رفضها، المكالمة نفسها بيكمل من غير صوت.
+            // Playing a tone: if the device refuses it, the call itself goes on without sound.
         }
     }
 
