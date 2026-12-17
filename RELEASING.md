@@ -11,6 +11,10 @@ From a green `main` to a published tag. The full detail (secret names, title for
   The last run on `main` is green: lint, tests, and coverage was written.
 - [ ] مفيش تغيير في المحتوى القانوني من غير سطر في `CONTENT_SOURCES.md`.
   No legal content change without a line in `CONTENT_SOURCES.md`.
+- [ ] تغييرات `.md` لوحدها مابتشغّلش الـCI: `.github/workflows/android.yml` بيتجاهل `**/*.md`،
+      فالتوثيق والـREADME بيت راجعوا بالإيد، مش بالرن. متفترضش إن حد فحصهم.
+  Markdown-only changes trigger no CI: `.github/workflows/android.yml` ignores `**/*.md`, so docs and
+  the README are reviewed by hand, not by a run. Do not assume anything checked them.
 
 ## ٢) رقم الإصدار · The version number
 
@@ -44,6 +48,78 @@ From a green `main` to a published tag. The full detail (secret names, title for
 
 - `app/google-services.json`، وأي `.jks`، و`local.properties`، وأي توكن أو كلمة مرور.
   `app/google-services.json`, any `.jks`, `local.properties`, and any token or password.
+
+## ٦) توافق قواعد Firestore مع النسخ القديمة · Firestore rules that old versions still fit
+
+تغيير `docs/firestore.rules` على main بيشغّل **اختبارات** القواعد بس: الخطوة `rules-tests` في
+`.github/workflows/firestore-rules.yml` بتحمّل القواعد على المحاكي، وتشغّل الاختبارات، وتتأكد إن قاعدة
+مكسورة بتفشّلهم. **النشر مش تلقائي:** الـjob اللي بينشر اسمه `rules`، وعنده
+`if: github.event_name == 'workflow_dispatch'`، وبينشر لما حد يشغّل الـworkflow بالإيد ويختار `deploy`.
+يعني دمج القواعد على main مابيوصّلهاش للمشروع، والنسخ اللي على تليفونات الطلبة مابتتغيّرش لوحدها.
+A change to `docs/firestore.rules` on main runs the rules **tests** only: the `rules-tests` step in
+`.github/workflows/firestore-rules.yml` loads the rules on the emulator, runs the tests, and proves a
+broken rule fails them. **Deploying is not automatic:** the publishing job is `rules`, it carries
+`if: github.event_name == 'workflow_dispatch'`, and it deploys only when someone runs the workflow by
+hand and picks `deploy`. So merging rules does not put them on the project, and the builds already on
+students' phones never update themselves.
+
+**ترتيب النشر · The order**
+
+1. القواعد الأول: الدمج على main بيشغّل الاختبارات، وبعدها حد يشغّل الـworkflow بالإيد بـ`deploy`
+   ويتأكد إن التشغيل أخضر، وبعد كده تتأكد إن القواعد فعلًا على المشروع.
+2. بعدها الإصدار اللي بيكتب الحقل الجديد.
+3. تراجع: القواعد ممكن تترجع في دقايق بنفس الـworkflow، النسخة المنزّلة لأ. فأي غلط في القواعد بيمنع
+   كل النسخ المنزّلة من الكتابة، وده أخطر من إن حقل جديد يتأجل إصدار.
+   Rules first: the merge to main runs the tests, then someone runs the workflow by hand with
+   `deploy`, the run has to be green, and only then are the rules actually on the project. Then the
+   release that writes the new field. A rules change can be reverted in minutes through the same
+   workflow; a shipped build cannot. A rules mistake blocks every installed build from writing, which
+   is worse than delaying a field by one release.
+
+**إزاي نضيف حقل جديد من غير ما نكسر نسخة قديمة · Adding a field without breaking an old build**
+
+1. الحقل الجديد يتضاف لقايمة `keys().hasOnly(...)` بتاعت `create` و`diff().affectedKeys().hasOnly(...)`
+   بتاعت `update` في نفس الكوميت، والقواعد تندمج وتتطبق الأول.
+   Add the field to the `keys().hasOnly(...)` list on `create` and to `diff().affectedKeys().hasOnly(...)`
+   on `update` in the same commit, and merge the rules first.
+2. الحقل يبقى **اختياري**: ممنوع `hasAll` أو `data.field` من غير `get(field, default)` على حقل
+   النسخ القديمة مابتكتبهوش، وإلا كل نسخة قديمة بتترفض.
+   Keep it **optional**: no `hasAll` and no bare `data.field` on a field old builds never write,
+   otherwise every old build is refused.
+3. بعد ما القواعد تبقى لايف، ينزل الإصدار اللي بيكتب الحقل.
+   Ship the build that writes it only after the rules are live.
+4. الحقل بيفضل في القايمة لحد ما يعدّي إصدار كامل من غير ما أي نسخة مدعومة تكتبه. مسحه بدري معناه
+   رفض كتابة من نسخة لسه على تليفون حد.
+   Keep the field in the list for one full release after the last supported build that writes it.
+   Removing it early rejects a write from a build somebody still has.
+5. الحقل اللي بيتشال من التطبيق بيتشال من القواعد في إصدار لاحق، مش في نفس الإصدار.
+   A field the app stops writing is removed from the rules one release later, not in the same one.
+
+**قاعدة `keys().hasOnly` · The `hasOnly` rule**
+
+- على `create`: `request.resource.data.keys().hasOnly([...])` = القايمة الكاملة للحقول المسموحة،
+  والحقل اللي مش فيها بيترفض المستند كله.
+  On `create`: the full list of allowed fields; a document carrying anything else is refused whole.
+- على `update`: `request.resource.data.diff(resource.data).affectedKeys().hasOnly([...])` — الحقول
+  اللي المستند مش لميسها مش بتتحسب. استخدام `keys()` على `update` بيرفض مستند قديم فيه حقل مش في
+  القايمة حتى لو التحديث مالوش علاقة بيه.
+  On `update`: only the fields the write touches are counted. Using `keys()` on `update` refuses an
+  old document that carries a field outside the list, even when the update has nothing to do with it.
+- القايمة بتاعة `create` وبتاعة `update` بيتحركوا مع بعض في نفس الكوميت. حقل في واحدة وناسي في
+  التانية معناه إما مستند جديد بيترفض، أو تحديث بيترفض.
+  The `create` list and the `update` list move together in the same commit. A field in one and missing
+  from the other means either a new document or an update gets refused.
+- الحقل اللي بيتكتب مرة واحدة (زي `createdAt`) بيبقى في `create` بس، ومش في `update`.
+  A write-once field (`createdAt`) is in `create` only, never in `update`.
+
+**سجل الحقول · Field log** — كل حقل جديد بيتسجل هنا وقت إضافته: اسمه، وأول `versionCode` بيكتبه،
+والإصدار اللي بيتشال فيه.
+Every new field is logged here when it is added: its name, the first `versionCode` that writes it, and
+the release it is removed in.
+
+| الحقل · Field | المجموعة · Collection | أول `versionCode` · First build | يتشال في · Removed in |
+|---|---|---|---|
+| — | — | — | — |
 
 ## حاجات بتفشل النشر عن قصد · What fails a release on purpose
 
