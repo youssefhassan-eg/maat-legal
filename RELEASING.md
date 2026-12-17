@@ -63,6 +63,26 @@ The field rules and `keys().hasOnly`, and the fact that deploying is done by han
 `versionCode` هو اللي بيقارن نفسه بالوسم، فلو الاتنين مختلفين التطبيق بيسكت عن التحديث.
 `versionCode` is what the app compares against the tag, so a mismatch keeps the update silent.
 
+### أرقام النسخ الخاصة · Private version numbers
+
+أي بناء بيتثبت على جهاز حد برقم `versionCode` بيتسجل هنا، لأن التطبيق بيقارن رقم التاج برقمه هو:
+إصدار عام برقم أقل من أو يساوي رقم اتثبت، زرار التحديث مايظهرش عليه.
+Every build installed on anyone's device is logged here with its `versionCode`, because the app
+compares the tag number with its own: a public release at or below an installed number shows no
+update.
+
+| `versionCode` | إيه هو · What it is | التاريخ · Date |
+|---|---|---|
+| 45 | بناء تجريبي للدكتور على `test/v45-testbuild` · test build for the doctor | ١٦ ديسمبر ٢٠٢٦ · 16 Dec 2026 |
+| 46 | لم يُثبَّت: بناء فشل قبل الرفع · never installed: the build failed before upload | ١٧ ديسمبر ٢٠٢٦ · 17 Dec 2026 |
+| 47 | بناء تجريبي على الفرع المرشح `build/v47-testbuild` · test build from the candidate branch | ١٧ ديسمبر ٢٠٢٦ · 17 Dec 2026 |
+
+**القاعدة · The rule:** أي إصدار عام لازم `versionCode` أعلى من أعلى رقم في الجدول ده، يعني **٤٨ على
+الأقل** بعد ٤٧. الرقم بيتحدد وقت النشر، والجدول بيتحدّث في نفس الكوميت اللي بيرفع الرقم.
+Any public release must carry a `versionCode` above the highest number in this table — **48 or more**
+after 47. The number is chosen at release time, and the table is updated in the same commit that
+raises it.
+
 ## ٤) الوسم · The tag
 
 - [ ] الوسم على كوميت في `main`، واسمه `vNN` و`NN` هو `versionCode` بالظبط.
