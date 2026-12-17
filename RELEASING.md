@@ -11,6 +11,10 @@ From a green `main` to a published tag. The full detail (secret names, title for
   The last run on `main` is green: lint, tests, and coverage was written.
 - [ ] مفيش تغيير في المحتوى القانوني من غير سطر في `CONTENT_SOURCES.md`.
   No legal content change without a line in `CONTENT_SOURCES.md`.
+- [ ] تغييرات `.md` لوحدها مابتشغّلش الـCI: `.github/workflows/android.yml` بيتجاهل `**/*.md`،
+      فالتوثيق والـREADME بيت راجعوا بالإيد، مش بالرن. متفترضش إن حد فحصهم.
+  Markdown-only changes trigger no CI: `.github/workflows/android.yml` ignores `**/*.md`, so docs and
+  the README are reviewed by hand, not by a run. Do not assume anything checked them.
 
 ## ٢) رقم الإصدار · The version number
 
