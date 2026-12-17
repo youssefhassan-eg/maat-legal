@@ -61,6 +61,18 @@ jobs:
           python3 tools/check-test-counts.py --self-test
           python3 tools/check-test-counts.py
 
+      # أرقام التوثيق التانية — ملفات الكوتلن وسطورها، والقوانين والمواد والأقسام والتعريفات، وفهرس
+      # بنك الأسئلة، ورقم النسخة في progress_tracker.md — بتتحسب من الشجرة، وأي رقم مكتوب مش مطابق
+      # بيفشّل الرن. الفحص الذاتي الأول بيأكد إن رقم قديم بيفشل فعلاً.
+      # The rest of the documentation's numbers — Kotlin files and lines, laws, articles, sections and
+      # definitions, the question-bank index and the version in progress_tracker.md — are computed
+      # from the tree, and any written number that does not match fails the run. The self-test first
+      # proves a stale number really fails.
+      - name: README and tracker numbers match the tree
+        run: |
+          python3 tools/check-doc-numbers.py --self-test
+          python3 tools/check-doc-numbers.py
+
       # ملفات القوانين بتتحرس في الـCI مش بسكرت بيتشغّل بإيد: بنية كل ملف، الأعداد، التكرار، وأي أثر
       # استخراج جديد من صفحة مطبوعة. الخطوة بتشغّل الفحص الذاتي الأول (يأكد إن أي خطأ جديد بيفشّل)،
       # وبعدين الفحص الحقيقي. الاستثناءات المكتوبة في tools/check-laws-baseline.json كل واحد بسبب،
@@ -277,6 +289,13 @@ jobs:
       - name: Debug APK
         run: ./gradlew assembleDebug -PMAAT_APP_CHECK_DEBUG_TOKEN="${{ secrets.MAAT_APP_CHECK_DEBUG_TOKEN }}" -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
 
+      # اختبار الجهاز الحقيقي بيتجمّع هنا كمان: هو بيتنفّذ على تليفون أو محاكي، والـCI مابيشغّلش
+      # محاكي، فالتجميع هو اللي بيمنع الكود إنه يقدم من غير ما حد يحس.
+      # The on-device test is compiled here too: it runs on a phone or an emulator and CI runs no
+      # emulator, so compiling it is what stops the code from going stale unnoticed.
+      - name: The on-device test compiles
+        run: ./gradlew assembleDebugAndroidTest -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
+
       - name: Unsigned release bundle
         run: ./gradlew bundleRelease -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
 
@@ -365,6 +384,16 @@ jobs:
       - name: The Baseline Profile is inside the release APK
         if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
         run: python3 tools/check-baseline-profile.py --strict app/build/outputs/apk/release/*.apk
+
+      # أحجام الـAPK المكتوبة في README بتتقارن بالملفات المبنية نفسها، والفحص بيشتغل هنا بس لأن
+      # ده المكان الوحيد اللي فيه ملفات APK. رقم مكتوب من إصدار قديم بيفشّل الوسم قبل النشر،
+      # و`--write` بيصلحه من الملفات.
+      # The APK sizes written in the README are compared with the built files themselves, and the
+      # check runs here only because this is the one place where APK files exist. A number left over
+      # from an older release fails the tag before publishing, and `--write` fixes it from the files.
+      - name: README APK sizes match the built files
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        run: python3 tools/check-doc-numbers.py --apk-dir app/build/outputs/apk/release
 
       # بوابة: توكن App Check بتاع الديبج ممنوع يتشحن في نسخة إصدار. النسخة ٢٩ طلعت بتوكن شغّال جوه
       # الـdex، وأي حد نزّل الـAPK قدر يطلّعه. الخطوة دي بتفحص الـAPK بعد التوقيع وقبل النشر: كل dex

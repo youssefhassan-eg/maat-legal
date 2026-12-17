@@ -13,6 +13,23 @@ import { ConfigError, fail } from "./errors.js";
 /** حد الأسئلة اليومي الافتراضي لكل حساب. / The default daily question cap per account. */
 export const DEFAULT_DAILY_LIMIT = 60;
 
+/**
+ * سقف استهلاك المشروع كله في اليوم. الحد لكل حساب لوحده مابيحميش التكلفة: خمسين حساب جديد
+ * بيفتحوا النهاردة بيستهلكوا خمسين ضعف الحد في يوم واحد. السقف ده للمشروع كله، وبيتقرا من
+ * `PROJECT_DAILY_LIMIT`، والقيمة الافتراضية خمسين حساب على الحد اليومي بتاعهم.
+ *
+ * The whole project's cap for one day. A per-account cap does not guard the cost on its own: fifty
+ * new accounts opened today spend fifty times that cap in one day. This one covers the project, it
+ * is read from `PROJECT_DAILY_LIMIT`, and the default is fifty accounts at their own daily cap.
+ */
+export const DEFAULT_PROJECT_DAILY_LIMIT = 3000;
+
+/**
+ * نسبة السقف اللي عندها بيتكتب سطر التنبيه، قبل ما السقف يتقفل خالص.
+ * The share of the cap that writes the alert line, before the cap closes the service.
+ */
+export const PROJECT_ALERT_SHARE = 0.8;
+
 /** تاريخ اليوم بتوقيت مصر بصيغة YYYY-MM-DD، عشان اليوم يتقفل نص الليل عندنا مش بتوقيت جرينتش. */
 /** Today's date in Cairo as YYYY-MM-DD, so the day rolls over at our midnight, not at UTC's. */
 export function cairoDay(now = new Date()) {
@@ -192,7 +209,19 @@ export function sourcesBlock(sources, nonce) {
 }
 
 /**
- * الطلب اللي هيروح للمساعد: التعليمة من متغير الـWorker (أو تعليمة التطبيق لو المتغير فاضي)، والسؤال،
+ * تعليمة المساعد من متغير الـWorker، أو نص فاضي لو المتغير مش متظبط. البوابة بتستخدمها عشان ترفض
+ * الطلب قبل ما يوصل للمساعد، فالتعليمات عمرها ما تيجي من جسم الطلب.
+ *
+ * The assistant's instruction from the Worker variable, or an empty string when it is not set. The
+ * gate uses it to refuse the request before the assistant sees it, so the instruction never comes
+ * from the request body.
+ */
+export function assistantPrompt(env) {
+  return typeof env?.ASSISTANT_PROMPT === "string" ? env.ASSISTANT_PROMPT.trim() : "";
+}
+
+/**
+ * الطلب اللي هيروح للمساعد: التعليمة من متغير الـWorker، والسؤال،
  * وبعده نصوص المواد كبيانات مقتبسة. أي حقل تاني في جسم العميل — model أو contents أو غيره — مابيروحش.
  *
  * The request that goes to the assistant: the instruction from the Worker variable (or the app's own
@@ -200,12 +229,16 @@ export function sourcesBlock(sources, nonce) {
  * in the client's body — model, contents, anything — does not travel.
  */
 export function planFor(env, body) {
-  const prompt = typeof env?.ASSISTANT_PROMPT === "string" ? env.ASSISTANT_PROMPT.trim() : "";
+  const prompt = assistantPrompt(env);
   const question = stripMarkers(typeof body?.user === "string" ? body.user : "");
   const sources = readSources(body);
   const nonce = sources.length > 0 ? requestNonce() : "";
-  const system =
-    assistantSystem(prompt, nonce, sources[0]) || (typeof body?.system === "string" ? body.system : "");
+  // تعليمة التطبيق اللي في جسم الطلب مابتدخلش هنا: التعليمات إعداد سيرفر، والطلب فيه السؤال
+  // ونصوص المواد بس. غياب المتغير بيترفض في البوابة قبل ما نوصل هنا.
+  // The app's own instruction in the request body never enters here: the instruction is server
+  // configuration, and the request carries the question and the article texts only. A missing
+  // variable is refused at the gate before this point.
+  const system = assistantSystem(prompt, nonce, sources[0]);
   const block = sourcesBlock(sources, nonce);
   return { system, user: block ? question + "\n\n" + block : question };
 }
@@ -237,6 +270,13 @@ async function gateAssistant(request, env, verify) {
   }
   const uid = claims && claims.sub;
   if (!uid) return {};
+  // تعليمات المساعد جزء من إعداد الخدمة: لو المتغير ناقص الطلب بيترفض، ومابنكملش بغيابه.
+  // The assistant's instruction is part of the service configuration: a missing variable refuses
+  // the request instead of being filled in from somewhere else.
+  if (!assistantPrompt(env)) {
+    console.log("assistant prompt is not configured: refusing the request");
+    return { denied: fail("not_configured", 500) };
+  }
   if ((await env.RATE.get(`blk:${uid}`)) === "1") return { denied: fail("blocked_user", 403) };
   let body = null;
   try {
@@ -247,21 +287,46 @@ async function gateAssistant(request, env, verify) {
   if (!body || typeof body !== "object") return {};
   const plan = planFor(env, body);
   if (plan.system.length + plan.user.length > MAX_TOTAL_CHARS) return { denied: fail("too_long", 413) };
+  const day = cairoDay();
   const limit = parseInt(env.DAILY_LIMIT || "", 10) || DEFAULT_DAILY_LIMIT;
-  const key = `rl:day:${uid}:${cairoDay()}`;
+  const key = `rl:day:${uid}:${day}`;
   const used = parseInt((await env.RATE.get(key)) || "0", 10) || 0;
   if (used >= limit) return { denied: fail("daily_limit", 429) };
+  // سقف المشروع كله: بيتفحص قبل ما العدادات تتحرك، فطلب مرفوض مابيكلّفش المشروع سؤال.
+  // The whole project's cap: checked before any counter moves, so a refused request costs the
+  // project nothing.
+  const projectLimit = parseInt(env.PROJECT_DAILY_LIMIT || "", 10) || DEFAULT_PROJECT_DAILY_LIMIT;
+  const projectKey = `rl:project:${day}`;
+  const projectUsed = parseInt((await env.RATE.get(projectKey)) || "0", 10) || 0;
+  if (projectUsed >= projectLimit) {
+    console.log(`project daily cap reached: ${projectUsed} of ${projectLimit} questions on ${day}`);
+    return { denied: fail("project_limit", 429) };
+  }
   // العدّاد ده مش ذرّي: KV بيقرا ويكتب من غير قفل، فطلبات متوازية كتير بتقدر تعدّي الحد في نفس
   // اللحظة. ده حد إنصاف للطالب مش حارس تكلفة؛ اللي بيحرس التكلفة هو MAX_TOTAL_CHARS وسقف الرد
   // والحد الساعي جوه المساعد نفسه. الحل الذرّي محتاج Durable Object (binding + migration) أو
   // Rate Limiting binding، والقرار فيه للمالك مش للكود.
   //
+  // The project counter below is not atomic for the same reason.
   // This counter is not atomic: KV reads and writes without a lock, so many parallel requests can
   // pass the cap at the same moment. It is a fairness limit for the reader, not a cost guard; the
   // cost is guarded by MAX_TOTAL_CHARS, the reply cap and the hourly limit inside the assistant.
   // An atomic fix needs a Durable Object (binding + migration) or the Rate Limiting binding, and
   // that is the owner's decision, not the code's.
   await env.RATE.put(key, String(used + 1), { expirationTtl: 172800 });
+  const projectNext = projectUsed + 1;
+  await env.RATE.put(projectKey, String(projectNext), { expirationTtl: 172800 });
+  // تنبيه واحد في اليوم عند نسبة السقف: السطر ده هو اللي بيوصل لسجلات الـWorker، ومنها لأي
+  // تنبيه على الحساب. مفتاح منفصل عشان السطر ما يتكتبش مع كل طلب بعد النسبة.
+  // One alert a day at the cap's share: this line is what reaches the Worker's logs, and from
+  // there any account-level alert. Its own key, so the line is not written on every request after
+  // the share.
+  const alertAt = Math.max(1, Math.ceil(projectLimit * PROJECT_ALERT_SHARE));
+  const alertKey = `alert:project:${day}`;
+  if (projectNext >= alertAt && (await env.RATE.get(alertKey)) !== "1") {
+    await env.RATE.put(alertKey, "1", { expirationTtl: 172800 });
+    console.log(`project daily usage alert: ${projectNext} of ${projectLimit} questions on ${day}`);
+  }
   return { plan };
 }
 

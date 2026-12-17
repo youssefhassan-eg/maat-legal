@@ -1,0 +1,168 @@
+# فحص النسخة المرشحة على جهاز. الاختبار نفسه في app/src/androidTest، والشرح الكامل في
+# docs/release-smoke-test.md.
+#
+# The candidate build's check on a device. The test itself lives in app/src/androidTest, and the full
+# description is in docs/release-smoke-test.md.
+#
+# الـworkflow ده فيه وظيفتين:
+# ١. `compile`: بيبني التطبيق واختبار الجهاز، فالاختبار ما يقدمش ويسكت. بيشتغل على الـPR لما حاجة تخص
+#    الاختبار تتغير، وهو اللي بيقفل البوابة.
+# ٢. `emulator`: بيقوم محاكي ويشغّل الاختبار. بالإيد بس (`workflow_dispatch`) وبـcontinue-on-error،
+#    لأن السيرفر المستضاف مش بيقدر يقوم المحاكي على حاله: /dev/kvm موجود بس مش متاح للمستخدم،
+#    وبعد ما بيتفتح المحاكي بيقوم، والتطبيق ما بيطلعش في المحاكي تحت قاعدة Compose. التفاصيل
+#    والنتيجة مسجلين في docs/release-smoke-test.md، والفحص الحقيقي على تليفون.
+#
+# This workflow has two jobs:
+# 1. `compile`: it builds the app and the on-device test, so the test cannot rot quietly. It runs on a
+#    pull request when something the test depends on changes, and it is the gate.
+# 2. `emulator`: it boots an emulator and runs the test. Manual only (`workflow_dispatch`) and
+#    `continue-on-error`, because the hosted runner cannot be relied on for it: /dev/kvm exists but is
+#    not usable by the job's user, and once it is opened the emulator boots but the app does not come
+#    up in it under the Compose rule. Both findings are recorded in docs/release-smoke-test.md, and
+#    the real check happens on a phone.
+name: On-device smoke test
+
+on:
+  pull_request:
+    paths:
+      - 'app/src/androidTest/**'
+      - 'app/build.gradle.kts'
+      - '.github/workflows/android-smoke.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    # إصدار الـrunner مثبّت مش `ubuntu-latest`: المحاكي محتاج KVM، وصورة latest الجديدة طلعت من غير
+    # تسريع عتاد فالمحاكي رفض يقوم (Software CPU emulation is not supported).
+    # The runner image is pinned, not `ubuntu-latest`: the emulator needs KVM, and the new latest image
+    # came up without hardware acceleration, so the emulator refused to boot.
+    runs-on: ubuntu-24.04
+    env:
+      # نفس إعداد الذاكرة اللي في gradle.properties.
+      # The same memory settings as gradle.properties.
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx1300m -XX:MaxMetaspaceSize=640m -XX:+UseSerialGC -Dfile.encoding=UTF-8"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3  # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a  # v4
+
+      # مكتبة sherpa لازمة للتجميع، زي android.yml بالحرف.
+      # The sherpa library is needed to compile, exactly as in android.yml.
+      - name: Fetch the native speech-denoising library
+        run: |
+          mkdir -p app/libs
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 --retry-max-time 120 -o app/libs/sherpa-onnx-2.0.3.aar https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-static-link-onnxruntime-2.0.3.aar
+          echo "7744a3a8f08f017d59c2d8ed8d9b700345561f5abe9f4e06dc6eaef3a0b977b4 app/libs/sherpa-onnx-2.0.3.aar" | sha256sum -c -
+
+      # إعدادات فايربيس من السرّ بس، ومن غير بديل. نفس فحص android.yml.
+      # The Firebase config comes from the secret only, with no fallback. The same check as android.yml.
+      - name: Write and verify the Firebase client config
+        env:
+          GS_JSON: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          set -euo pipefail
+          F=app/google-services.json
+          if [ -z "${GS_JSON:-}" ]; then
+            echo "::error::GOOGLE_SERVICES_JSON_BASE64 is empty or missing. Refusing to build without a real Firebase client config."
+            exit 1
+          fi
+          printf '%s' "$GS_JSON" | base64 -d > "$F"
+          test -s "$F" || { echo "::error::$F is empty"; exit 1; }
+          jq -e . "$F" > /dev/null || { echo "::error::$F from the secret is not valid JSON"; exit 1; }
+
+      # التطبيق واختبار الجهاز بيتجمّعوا مع بعض: أي كسر في الاختبار أو في الـAPI اللي بيستخدمه بيبان هنا.
+      # The app and the on-device test are built together: a break in the test or in the API it uses
+      # shows up here.
+      - name: Build the app and the on-device test
+        run: |
+          ./gradlew assembleDebug assembleDebugAndroidTest \
+            -PMAAT_APP_CHECK_DEBUG_TOKEN="${{ secrets.MAAT_APP_CHECK_DEBUG_TOKEN }}" \
+            -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
+
+  # المحاكي: بالإيد بس، ونتيجته مش بوابة. السيرفر المستضاف ما بيعتمدش عليه، والنتيجة الحقيقية على تليفون.
+  # The emulator: manual only, and its result is not a gate. The hosted runner cannot be relied on for
+  # it, and the real result is on a phone.
+  emulator:
+    if: github.event_name == 'workflow_dispatch'
+    continue-on-error: true
+    runs-on: ubuntu-24.04
+    env:
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx1300m -XX:MaxMetaspaceSize=640m -XX:+UseSerialGC -Dfile.encoding=UTF-8"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3  # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a  # v4
+
+      - name: Fetch the native speech-denoising library
+        run: |
+          mkdir -p app/libs
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 --retry-max-time 120 -o app/libs/sherpa-onnx-2.0.3.aar https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-static-link-onnxruntime-2.0.3.aar
+          echo "7744a3a8f08f017d59c2d8ed8d9b700345561f5abe9f4e06dc6eaef3a0b977b4 app/libs/sherpa-onnx-2.0.3.aar" | sha256sum -c -
+
+      - name: Write and verify the Firebase client config
+        env:
+          GS_JSON: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          set -euo pipefail
+          F=app/google-services.json
+          if [ -z "${GS_JSON:-}" ]; then
+            echo "::error::GOOGLE_SERVICES_JSON_BASE64 is empty or missing. Refusing to build without a real Firebase client config."
+            exit 1
+          fi
+          printf '%s' "$GS_JSON" | base64 -d > "$F"
+          test -s "$F" || { echo "::error::$F is empty"; exit 1; }
+          jq -e . "$F" > /dev/null || { echo "::error::$F from the secret is not valid JSON"; exit 1; }
+
+      - name: Build the app and the on-device test
+        run: |
+          ./gradlew assembleDebug assembleDebugAndroidTest \
+            -PMAAT_APP_CHECK_DEBUG_TOKEN="${{ secrets.MAAT_APP_CHECK_DEBUG_TOKEN }}" \
+            -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
+
+      # /dev/kvm موجود على الـrunner بس ملكه root ومجموعته kvm، والمستخدم اللي بيشغّل الشغل مش جواها،
+      # فالمحاكي بيحس إن التسريع العتاد مش متاح ويرفض يقوم في وضع software. الخطوة دي بتفتح الجهاز
+      # للمستخدم، وبتطبع نتيجة فحص التسريع نفسه عشان اللوج يقول الحقيقة.
+      # /dev/kvm exists on the runner but it is owned by root:kvm and the job's user is not in that
+      # group, so the emulator decides hardware acceleration is unavailable and refuses to boot in
+      # software mode. This step opens the device to the user and prints the acceleration check itself.
+      - name: The runner's KVM is usable by the emulator
+        run: |
+          ls -l /dev/kvm
+          sudo chmod 666 /dev/kvm
+          ls -l /dev/kvm
+          "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/emulator/emulator" -accel-check || true
+
+      - name: Run the smoke test on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          emulator-boot-timeout: 900
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-audio -no-snapshot -no-boot-anim -camera-back none
+          # سطر واحد من غير استمرار بشرطة مائلة: الـaction بيبعت النص لـsh زي ما هو.
+          # One line with no backslash continuation: the action hands the text to sh as it is.
+          script: ./gradlew connectedDebugAndroidTest -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
+
+      - name: Upload the on-device report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        with:
+          name: on-device-report
+          path: |
+            app/build/reports/androidTests/**
+            app/build/outputs/androidTest-results/**

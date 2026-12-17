@@ -46,6 +46,8 @@ class MaatApp : Application() {
                 com.maat.legal.util.ErrorLog.note(this, "appcheck", it)
             }
         } catch (e: Throwable) {
+            // سطر تشخيص App Check اتكتب بالفعل في محاولات سابقة، وفشله مايمنعش فتح التطبيق.
+            // The App Check diagnosis line already tried; failing to write it must not stop startup.
         }
         // مكالمة سابها التطبيق لما اتقفل بالعافية: بتتقفل في المستند أول ما التطبيق يفتح، فالطرفين
         // مايفضلوش معلّقين في مكالمة خلصت.
@@ -54,6 +56,8 @@ class MaatApp : Application() {
         try {
             com.maat.legal.calls.CallRuntime.settleStale(this)
         } catch (e: Throwable) {
+            // تنضيف مكالمة سابقة على الشبكة؛ لو فشل، أول مكالمة جديدة بتحاول تاني.
+            // Settling a stale call over the network; a failure here is retried on the next call.
         }
         // التسجيلات بتتمسح بعد ثلاثين يوم من تاريخ التسجيل، والمسح بيشتغل عند فتح التطبيق مش بمؤقت في الخلفية.
         // Recordings expire thirty days after they were recorded; the sweep runs at app open, not on a background timer.

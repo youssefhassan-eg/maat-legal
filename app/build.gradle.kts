@@ -33,6 +33,9 @@ android {
         // 1.0, then 1.1, then 1.2.
         versionCode = 44
         versionName = "1.1"
+        // اختبار الجهاز (androidTest) بيشتغل على المحاكي أو التليفون بنفس الrunner ده.
+        // The on-device test (androidTest) runs on an emulator or a phone with this runner.
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // إيميلات مالكي التطبيق (مفصولة بفواصل) بتيجي من متغيّر في المستودع، عشان حساباتهم تبان
         // «معلم» من غير مستند في الكونسول. القيمة الفاضية معناها مفيش مالكين مضافين.
@@ -351,4 +354,14 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
     testImplementation("androidx.test:core:1.6.1")
+
+    // اختبار الجهاز: نفس مكتبات androidx.test، وCompose test بيتنفّذ على المحاكي أو التليفون.
+    // The on-device test: the same androidx.test libraries, and the Compose test runs on an emulator
+    // or a phone. The BOM comes again here because the implementation one does not reach this
+    // configuration.
+    androidTestImplementation(platform("androidx.compose:compose-bom:2024.12.01"))
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    androidTestImplementation("androidx.test:core:1.6.1")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
 }

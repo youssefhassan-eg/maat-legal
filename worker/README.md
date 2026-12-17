@@ -11,7 +11,7 @@ without one character of the assistant's logic changing. This folder is the depl
 
 | ملف | إيه هو | مين بيعدل فيه |
 |---|---|---|
-| `maat-assistant.worker.js` | الكود المنشور للمساعد، منسوخ بالحرف: ٤٥١٣٢ بايت، ١٠٥٨ سطر، بصمة `8e41feb2…bfe3bd0`. فيه `/health` و`/v1/answer` بس. | **محدش.** صاحبه بيعدّله في مصدره وينشره، وبعدها بيتنسخ هنا تاني. اختبار `test/vendored.test.mjs` بيفشل لو اتغيّر بايت. |
+| `maat-assistant.worker.js` | الكود المنشور للمساعد، منسوخ بالحرف: ٤٥٢٠٢ بايت، ١٠٥٩ سطر، بصمة `fe167254…cf206c9`. فيه `/health` و`/v1/answer` بس. | **محدش.** صاحبه بيعدّله في مصدره وينشره، وبعدها بيتنسخ هنا تاني. اختبار `test/vendored.test.mjs` بيفشل لو اتغيّر بايت. |
 | `router.js` | الراوتر: `/call/start` و`/call/answer` و`/call/join` و`/call/add` و`/turn` بيروحوا لـ`calls.js`، وأي مسار تاني بيروح للمساعد زي ما هو. ده `main` في `wrangler.toml`. | هنا. |
 | `calls.js` | المسارات الخمسة: الصلاحية، والمكالمة الشغالة، ومستند `calls/{id}` وحقل كل عضو `m_<uid>`، وإرسال FCM. | هنا. |
 | `google.js` | توكن حساب الخدمة بـWebCrypto، وFirestore REST، وFCM v1 — من غير مكتبات. | هنا. |
@@ -42,16 +42,44 @@ repo or `wrangler.toml`.
 | `TURN_KEY_API_TOKEN` | سر نفس المفتاح. | بيطلع مرة واحدة وقت الإنشاء (`secret`). |
 | `FIREBASE_SERVICE_ACCOUNT` | JSON حساب خدمة كامل (`client_email` و`private_key` و`project_id`) لـFCM وFirestore. | Firebase → Project settings → Service accounts → Generate new private key. |
 
-المتغيرات (مش أسرار، في `wrangler.toml`): `MODEL`، `HOURLY_LIMIT`، `CALL_HOURLY_LIMIT`، `TURN_HOURLY_LIMIT`،
-واختياري `FIREBASE_PROJECT_ID` (لو مش موجود بيتقرا من `project_id` بتاع حساب الخدمة).
-The vars (not secrets, in `wrangler.toml`): `MODEL`, `HOURLY_LIMIT`, `CALL_HOURLY_LIMIT`,
-`TURN_HOURLY_LIMIT`, and the optional `FIREBASE_PROJECT_ID` (defaults to the service account's
-`project_id`).
+المتغيرات (مش أسرار، في `wrangler.toml`): `MODEL`، `HOURLY_LIMIT`، `DAILY_LIMIT`، `PROJECT_DAILY_LIMIT`،
+`CALL_HOURLY_LIMIT`، `TURN_HOURLY_LIMIT`، واختياري `FIREBASE_PROJECT_ID` (لو مش موجود بيتقرا من
+`project_id` بتاع حساب الخدمة).
+The vars (not secrets, in `wrangler.toml`): `MODEL`, `HOURLY_LIMIT`, `DAILY_LIMIT`,
+`PROJECT_DAILY_LIMIT`, `CALL_HOURLY_LIMIT`, `TURN_HOURLY_LIMIT`, and the optional
+`FIREBASE_PROJECT_ID` (defaults to the service account's `project_id`).
+
+`ASSISTANT_PROMPT` إعداد إلزامي: الـWorker بيرفض الطلب بـ`not_configured` (500) لو المتغير ناقص أو
+فاضي، ومابيكمّلش بتعليمة من التطبيق. التعليمات إعداد سيرفر، مش حقل في الطلب.
+`ASSISTANT_PROMPT` is required: the Worker refuses the request with `not_configured` (500) when the
+variable is missing or empty, and never fills in an instruction from the app. The instruction is
+server configuration, not a field in the request.
 
 الحدود في الساعة: `CALL_HOURLY_LIMIT` (١٢٠) لمسارات المكالمات، و`TURN_HOURLY_LIMIT` (٢٤٠) لـ`/turn`
 لوحده، والمحاولة الناجحة بس هي اللي بتتحسب — اللي بترجع ٤٠٣ أو ٤٠٩ أو أي خطأ مابتكلّفش حاجة.
 The hourly limits: `CALL_HOURLY_LIMIT` (120) for the call routes and `TURN_HOURLY_LIMIT` (240) for
 `/turn` on its own, and only a successful attempt is counted — a 403, a 409 or any error costs nothing.
+
+### سقف المشروع والتنبيه / The project cap and the alert
+
+`DAILY_LIMIT` (٦٠) حد كل حساب في اليوم، وده مابيحميش التكلفة لوحده: حسابات كتير في يوم واحد بتضاعف
+الاستهلاك. `PROJECT_DAILY_LIMIT` (٣٠٠٠ افتراضيًا) سقف المشروع كله في اليوم، ومفتاحه
+`rl:project:<تاريخ مصر>` في نفس الـKV. لما السقف يتقفل، كل حساب بياخد `project_limit` (429) برسالة
+بتقول إن الاستخدام اليومي للخدمة خلص، والعدادات مابتزيدش على طلب مرفوض.
+`DAILY_LIMIT` (60) is each account's cap for the day, and it does not guard the cost on its own: many
+accounts on one day multiply the spend. `PROJECT_DAILY_LIMIT` (3000 by default) is the whole
+project's cap for the day, keyed `rl:project:<Cairo date>` in the same KV. When it closes, every
+account gets `project_limit` (429) with a line that says the service's day is used up, and the
+counters do not move on a refused request.
+
+التنبيه: عند ٨٠٪ من السقف بيتكتب سطر واحد في اليوم في سجلات الـWorker:
+`project daily usage alert: N of M questions on <date>`. السطر ده بيبان في Workers Logs
+(Observability) للحساب، ومنها بيتربط بأي تنبيه على كلاودفلير. سطر واحد في اليوم بمفتاح
+`alert:project:<تاريخ مصر>`، مش سطر مع كل طلب.
+The alert: at 80% of the cap one line a day is written to the Worker's logs:
+`project daily usage alert: N of M questions on <date>`. It shows in the account's Workers Logs
+(Observability), and from there it can be wired to any Cloudflare notification. One line a day,
+under the key `alert:project:<Cairo date>`, not one per request.
 
 ## العقد / The contract
 
@@ -129,39 +157,45 @@ seconds stops blocking a new one.
 node --test worker/test/*.test.mjs
 ```
 
-٤٨ اختبار: ٢٧ للمسارات، و١ للملف المنسوخ، و٤ للراوتر، و١٦ لتوكن TURN. من غير نيتورك: جوجل ومزودي
+١١٤ اختبارًا: ٦٢ لمسارات المكالمات، و١٠ لحارس المساعد، و٤ للتعليمة، و١٤ لنصوص المواد، و٧ للراوتر،
+و١٦ لتوكن TURN، و١ للملف المنسوخ. من غير نيتورك: جوجل ومزودي
 TURN (Turnix وMetered وكلاودفلير) بيتحاكوا، والتوكن بيتوقّع بمفتاح RSA بيتولد وقت التشغيل. مفيش أي
-حاجة منهم محتاجة حساب ولا نشر.
+حاجة منهم محتاجة حساب ولا نشر. العدد المكتوب فوق بيتطابق في الـCI مع اللي `node --test` بيعدّه
+(`tools/check-worker-test-counts.py`)، فأي اختبار جديد من غير ما يتحدّث الرقم بيفشّل التشغيل.
 
-81 tests: 57 for the routes, one for the vendored file, seven for the router and sixteen for the TURN
-credentials. No network: Google and the TURN providers (Turnix, Metered and Cloudflare) are faked, and
+114 tests: 62 for the call routes, ten for the assistant's guard, four for the instruction, fourteen
+for the article texts, seven for the router, sixteen for the TURN credentials and one for the
+vendored file. No network: Google and the TURN providers (Turnix, Metered and Cloudflare) are faked, and
 the service-account token is signed with an RSA key generated at run time. None of it needs an account
 or
 a deploy.
 
-## اللي لسه بره الفولدر ده / What is still outside this folder
+## اللي كان بره الفولدر ده وبقى جواه / What used to sit outside this folder and is now in it
 
-1. **قواعد Firestore**: `docs/firestore.rules` مافيهاش `match /calls/{id}`، فالتطبيق مش هيقدر يقرا
-   المكالمة ولا يكتب فيها (الإشارات والـICE) لحد ما القاعدة تتضاف. الـWorker بيكتب بحساب الخدمة
-   فبيتخطى القواعد، إنما التطبيق لأ.
-2. **توكن الجهاز**: التطبيق بيسجّل `users/{uid}/devices/{token}` عند الدخول وكل مرة فايربيز يبدّل
-   التوكن، والـWorker بيقرا منها كل توكنات الحساب ويرن على الأحدث الأول (`updatedAt`)، وبيكمّل على
-   اللي بعده لو FCM رفض الأول، وبيمسح التوكن اللي رجع `UNREGISTERED` (ده توكن من نفس المشروع وميت).
-   لو التوكن بتاع مشروع Firebase تاني، FCM بيرجع `SENDER_ID_MISMATCH` والمسار بيرد
+التلاتة دول كانوا مكتوبين هنا كشغل لسه محتاج يتعمل، واتعملوا خلاص. مكتوبين عشان اللي يقرا يعرف
+مكانهم، مش عشان يعدّهم ناقصين.
+
+1. **قاعدة المكالمة في Firestore**: `docs/firestore.rules` فيها `match /calls/{callId}`، فالتطبيق
+   بيقرا مستند المكالمة ويكتب فيه (الإشارات والـICE)، والـWorker بيكتب بحساب الخدمة زي ما هو.
+2. **توكن الجهاز**: التطبيق بيسجّل `users/{uid}/devices/{token}` في `calls/DeviceTokens.kt` عند
+   الدخول وكل مرة فايربيز يبدّل التوكن، والـWorker بيقرا منها كل توكنات الحساب ويرن على الأحدث الأول
+   (`updatedAt`)، وبيكمّل على اللي بعده لو FCM رفض الأول، وبيمسح التوكن اللي رجع `UNREGISTERED`. لو
+   التوكن بتاع مشروع Firebase تاني، FCM بيرجع `SENDER_ID_MISMATCH` والمسار بيرد
    `callee_push_mismatch` مش `callee_unreachable`. الـWorker لسه بيقبل `users/{uid}.fcmToken` كحل
    أبسط، وبيبقى آخر واحد في الترتيب.
-3. **استقبال المكالمة**: التطبيق محتاج `FirebaseMessagingService` بيفهم `{type:"call"}` ويفتح شاشة
-   المكالمة — ده شغل التطبيق، مش الـWorker.
+3. **استقبال المكالمة**: `calls/CallPush.kt` بيتنادى من `UpdateMessagingService` في أول
+   `onMessageReceived`، بيفهم `{type:"call"}` ويعمل إشعار مكالمة ويبدأ الرنة، وأي رسالة تانية بتكمل
+   على مسار التحديث القديم زي ما هو.
 
-1. **Firestore rules**: `docs/firestore.rules` has no `match /calls/{id}`, so the app cannot read the
-   call or write into it (signals and ICE) until that rule is added. The Worker writes with the
-   service account and bypasses rules; the app does not.
-2. **Device token**: the app registers `users/{uid}/devices/{token}` at sign-in and every time
-   Firebase rotates the token. The Worker reads every token on the account and rings the newest first
-   (`updatedAt`), moves on to the next one when FCM refuses the first, and deletes a token FCM reports
-   as `UNREGISTERED` (a dead token of this same project). A token from another Firebase project comes
-   back as `SENDER_ID_MISMATCH`, and the route answers `callee_push_mismatch`, not
-   `callee_unreachable`. The Worker still accepts `users/{uid}.fcmToken` as the simpler option, and
-   it comes last in that order.
-3. **Answering the call**: the app needs a `FirebaseMessagingService` that understands `{type:"call"}`
-   and opens the call screen — app work, not Worker work.
+1. **The call rule in Firestore**: `docs/firestore.rules` carries `match /calls/{callId}`, so the app
+   reads the call document and writes into it (signals and ICE); the Worker still writes with the
+   service account.
+2. **Device token**: the app registers `users/{uid}/devices/{token}` in `calls/DeviceTokens.kt` at
+   sign-in and every time Firebase rotates the token. The Worker reads every token on the account and
+   rings the newest first (`updatedAt`), moves on to the next one when FCM refuses the first, and
+   deletes a token FCM reports as `UNREGISTERED`. A token from another Firebase project comes back as
+   `SENDER_ID_MISMATCH`, and the route answers `callee_push_mismatch`, not `callee_unreachable`. The
+   Worker still accepts `users/{uid}.fcmToken` as the simpler option, and it comes last in that order.
+3. **Answering the call**: `calls/CallPush.kt` is called from `UpdateMessagingService` first thing in
+   `onMessageReceived`; it understands `{type:"call"}`, posts the call notification and starts the
+   ring, and anything else continues on the older update path unchanged.

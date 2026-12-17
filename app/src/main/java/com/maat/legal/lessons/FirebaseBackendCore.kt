@@ -73,6 +73,9 @@ internal fun <T> watch(collection: String, statusFilter: String?, onData: (Resul
             if (err != null) { onData(Result.failure(err)); return@addSnapshotListener }
             onData(Result.success(snap?.documents?.map { map(it) }.orEmpty()))
         }
-        return { try { reg.remove() } catch (e: Throwable) { } }
+        return { try { reg.remove() } catch (e: Throwable) {
+            // شيل مستمع: اللي اتشال قبل كده مالوش نداء تاني.
+            // Removing a listener: one already removed has nothing left to remove.
+        } }
     } catch (e: Throwable) { onData(Result.failure(e)); return { } }
 }

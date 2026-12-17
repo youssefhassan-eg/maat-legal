@@ -355,8 +355,14 @@ class ContactsActivity : BaseActivity() {
     internal fun callMessage(error: Throwable): String = CallStart.message(this, error)
 
     override fun onDestroy() {
-        try { stopConnections?.invoke() } catch (e: Throwable) { }
-        try { stopFollowing?.invoke() } catch (e: Throwable) { }
+        try { stopConnections?.invoke() } catch (e: Throwable) {
+            // إيقاف مستمع الشاشة وقت الخروج؛ مش عطل بيخص المستخدم.
+            // Stopping the screen's listener on exit; not a fault the user sees.
+        }
+        try { stopFollowing?.invoke() } catch (e: Throwable) {
+            // إيقاف مستمع الشاشة وقت الخروج؛ مش عطل بيخص المستخدم.
+            // Stopping the screen's listener on exit; not a fault the user sees.
+        }
         stopConnections = null
         stopFollowing = null
         super.onDestroy()

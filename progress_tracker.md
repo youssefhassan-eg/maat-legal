@@ -1,34 +1,42 @@
 # حالة المشروع · Project status
 
-آخر تحديث: ٦ ديسمبر ٢٠٢٦
+آخر تحديث: ١٧ ديسمبر ٢٠٢٦
 
-Last updated: 6 December 2026
+Last updated: 17 December 2026
 
 ## الآن · Now
 
-**النسخة المتاحة للتحميل: v29** على [صفحة الإصدارات](https://github.com/youssefhassan-eg/maat-legal/releases). تحتوي الموسوعة والبحث والمحفوظات والمذكرات والسوابق والتعريفات و«أعمل إيه؟» والإعدادات، بـ٣٢ قانونًا و٥٦٣٠ مادة و٤٢ تعريفًا.
+**النسخة المنشورة: v44 (ماعت 1.1)** على [صفحة الإصدارات](https://github.com/youssefhassan-eg/maat-legal/releases). فيها الموسوعة والبحث والمحفوظات والمذكرات والسوابق والتعريفات والمساعد والمكالمات والإعدادات، بـ٣٢ قانونًا، و٥٦٣٠ مادة، و١٢ قسمًا، و٤٢ تعريفًا.
 
-**The version available to download is v29** on the [Releases page](https://github.com/youssefhassan-eg/maat-legal/releases): the encyclopedia, search, saved articles, memos, precedents, definitions, "what should I do?", and settings, with 32 laws, 5,630 articles and 42 definitions.
+**The published version is v44 (Ma'at 1.1)** on the [Releases page](https://github.com/youssefhassan-eg/maat-legal/releases): the encyclopedia, search, saved articles, memos, precedents, definitions, the assistant, calls and settings, with 32 laws, 5,630 articles, 12 sections and 42 definitions.
 
 ## الشاشات · Screens
 
-**v29** هي النسخة المنشورة الآن. والقوايم (قائمة القوانين، والتعريفات، والمفضلة، والبحث، واللغة القانونية، والمذكرات) تابات جوه الشاشة الرئيسية وليست شاشات، وكذلك القائمة الجانبية.
+**v44** هي النسخة المنشورة الآن. والقوايم (قائمة القوانين، والتعريفات، والمفضلة، والبحث، واللغة القانونية، والمذكرات) تابات جوه الشاشة الرئيسية وليست شاشات، وكذلك القائمة الجانبية.
 
-**v29** is the published version. The lists (laws list, definitions, saved, search, legal language, memos) are tabs inside the home screen, not screens, and the side drawer is part of home too.
+**v44** is the published version. The lists (laws list, definitions, saved, search, legal language, memos) are tabs inside the home screen, not screens, and the side drawer is part of home too.
 
 ## المحتوى · Content
 
-- المنشور الآن: ٣٢ قانونًا، ٥٦٣٠ مادة، ٤٢ تعريفًا.
+- المنشور الآن: ٣٢ قانونًا، و٥٦٣٠ مادة، و١٢ قسمًا، و٤٢ تعريفًا.
 
-  Published now: 32 laws, 5,630 articles, 42 definitions.
+  Published now: 32 laws, 5,630 articles, 12 sections and 42 definitions.
+
+- المعاهدات الدولية: ٨ وثائق بـ١٠٧ مادة في قسم مستقل (قانون دولي / معاهدات)، ولكل وثيقة مصدرها.
+
+  International treaties: 8 instruments with 107 articles in their own section (international law / treaties), each carrying its source.
 
 - قيد الدمج: محتوى قانوني إضافي، وسيُعلَن رقمه عند نشره.
 
   Being merged: additional legal content, its figure to be announced when it ships.
 
-- بنك الأسئلة: ٨٣٠٩ سؤالًا، معروض في التطبيق في شاشة بنك الأسئلة وفي فهرس البحث، وكل سؤال مربوط بقانونه ورقم مادته.
+- فهرس بنك الأسئلة: ٨٣٠٩ سؤالًا، معروض في التطبيق في شاشة بنك الأسئلة وفي فهرس البحث، وكل سؤال مربوط بقانونه ورقم مادته.
 
-  Question bank: 8,309 questions, live in the app in the question-bank screen and the search index, each linked to its law and article number.
+  Question-bank index: 8,309 questions, live in the app in the question-bank screen and the search index, each linked to its law and article number.
+
+- الأرقام اللي فوق بتتحسب من الشجرة في الـCI (`tools/check-doc-numbers.py`)، وأي رقم مكتوب مش مطابق بيفشّل التشغيل. أحجام الـAPK بتتفحص في تشغيل الوسم من الملفات المبنية نفسها.
+
+  The numbers above are computed from the tree in CI (`tools/check-doc-numbers.py`), and any number that does not match fails the run. APK sizes are checked in the tag job against the built files themselves.
 
 ## قرارات تقنية تخصّ من يعمل على الكود · Technical decisions for anyone working on the code
 

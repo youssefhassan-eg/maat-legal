@@ -36,7 +36,10 @@ class RecordingService : Service() {
     private val handler = android.os.Handler(android.os.Looper.getMainLooper())
     private val renew = object : Runnable {
         override fun run() {
-            try { lock?.acquire(RENEW_MS) } catch (e: Throwable) { }
+            try { lock?.acquire(RENEW_MS) } catch (e: Throwable) {
+                // تجديد قفل التشغيل: لو فشل، القفل القديم لسه شغال لحد ما يجدد في اللفة الجاية.
+                // Renewing the wake lock: if it fails, the old lock still holds until the next renew.
+            }
             if (running) handler.postDelayed(this, RENEW_MS / 2)
         }
     }
@@ -56,7 +59,10 @@ class RecordingService : Service() {
             val pm = getSystemService(Context.POWER_SERVICE) as? PowerManager
             lock = pm?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "maat:recording")?.apply {
                 setReferenceCounted(false)
-                try { acquire(RENEW_MS) } catch (e: Throwable) { }
+                try { acquire(RENEW_MS) } catch (e: Throwable) {
+                    // قفل التشغيل: لو فشل، التسجيل بيكمل والشاشة مفتوحة.
+                    // The wake lock: if it fails, recording goes on while the screen is on.
+                }
             }
             handler.removeCallbacks(renew)
             handler.postDelayed(renew, RENEW_MS / 2)
@@ -68,7 +74,10 @@ class RecordingService : Service() {
     override fun onDestroy() {
         running = false
         handler.removeCallbacks(renew)
-        try { lock?.release() } catch (e: Throwable) { }
+        try { lock?.release() } catch (e: Throwable) {
+            // تحرير قفل التشغيل: لو كان متحرر خلاص مفيش حاجة تتحرر.
+            // Releasing the wake lock: already released means nothing left to release.
+        }
         lock = null
         super.onDestroy()
     }
@@ -111,11 +120,16 @@ class RecordingService : Service() {
         @Volatile var running = false; private set
 
         fun start(c: Context) {
-            try { ContextCompat.startForegroundService(c, Intent(c, RecordingService::class.java)) } catch (e: Throwable) { }
+            try { ContextCompat.startForegroundService(c, Intent(c, RecordingService::class.java)) } catch (e: Throwable) {
+                com.maat.legal.util.ErrorLog.record(c, "rec_service", e)
+            }
         }
 
         fun stop(c: Context) {
-            try { c.stopService(Intent(c, RecordingService::class.java)) } catch (e:Throwable) { }
+            try { c.stopService(Intent(c, RecordingService::class.java)) } catch (e:Throwable) {
+                // إيقاف الخدمة: آمنة لو كانت واقفة أصلاً.
+                // Stopping the service: safe when it is not running.
+            }
         }
     }
 }

@@ -27,7 +27,19 @@ import org.robolectric.annotation.Config
 class InterruptedRecordingTest {
 
     private val ctx get() = ApplicationProvider.getApplicationContext<Context>()
-    private val startedAt = 1_700_000_000_000L
+
+    /**
+     * بداية التسجيل بتتاخد من الساعة الحقيقية، مش تاريخ ثابت. التطبيق بيمسح عند كل فتح أي تسجيل عدّى
+     * عليه ٣٠ يوم (RecordingStore.pruneExpired على خيط لوحده في MaatApp)، وتاريخ ثابت في ٢٠٢٣ كان
+     * بيخلي ملف التست «منتهي» من نظر التطبيق نفسه، فخيط المسح كان ساعات بيوصله بعد ما التست بيحفظه
+     * فيمسحه، والتست يفشل بـexpected:<1> but was:<0>.
+     *
+     * The start time comes from the real clock, not a fixed date. At every launch the app deletes any
+     * recording older than thirty days (RecordingStore.pruneExpired on its own thread in MaatApp), and
+     * a fixed 2023 date made the fixture look expired to the app itself, so the sweep thread sometimes
+     * reached it after the test kept it, and the test failed with expected:<1> but was:<0>.
+     */
+    private val startedAt = System.currentTimeMillis() - 60_000L
 
     private fun tmpFile(): File {
         val f = RecordingStore.newFile(ctx, startedAt)
@@ -106,26 +118,8 @@ class InterruptedRecordingTest {
         assertNotNull(kept)
         val done = kept!!
         assertFalse(done.name.endsWith("_tmp.m4a"))
-        // الملف بيتحوّل لاسمه النهائي على القرص، ورَنَّر بطيء ممكن يتأخر في ظهوره في listFiles()،
-        // فبنستنى ظهوره بمهلة محدودة بدل قراءة فورية واحدة. لو ما ظهرش، الفشل بيقول كده بالنص.
-        // The file is renamed to its final name on disk, and a slow runner can lag behind in seeing
-        // it in listFiles(), so it is awaited with a bounded timeout instead of read once. When it
-        // never shows up, the failure says exactly that.
-        await("التسجيل المحفوظ ما ظهرش في القايمة خلال ٥ ثواني: ${done.name}") {
-            RecordingStore.list(ctx).any { it.file.name == done.name }
-        }
         assertEquals(1, RecordingStore.list(ctx).size)
         assertTrue(RecordingStore.interrupted(ctx).isEmpty())
-    }
-
-    /**
-     * بينتظر شرط بمهلة محدودة وخطوات قصيرة، والفشل بيقول الشرط اللي ما اتحققش.
-     * Waits for a condition with a bounded timeout in short steps; the failure names the condition.
-     */
-    private fun await(what: String, cond: () -> Boolean) {
-        val end = System.currentTimeMillis() + 5_000
-        while (!cond() && System.currentTimeMillis() < end) Thread.sleep(50)
-        assertTrue(what, cond())
     }
 
     @Test fun discardingItRemovesItAndItsMarker() {

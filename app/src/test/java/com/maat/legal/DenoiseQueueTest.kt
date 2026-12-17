@@ -20,6 +20,7 @@ import java.io.File
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
@@ -88,6 +89,9 @@ class DenoiseQueueTest {
         val secondDone = CountDownLatch(1)
         var firstResult: File? = null
         var secondResult: File? = null
+        // هل الطابور بيقول «شغال» في اللحظة اللي بيسلّم فيها آخر إجابة؟ المفروض لأ.
+        // Whether the queue says "running" at the instant it hands over the last answer. It must not.
+        val runningWhenSecondAnswered = AtomicBoolean(false)
 
         assertEquals(
             "the first request starts",
@@ -98,7 +102,11 @@ class DenoiseQueueTest {
         assertEquals(
             "the second recording waits its turn instead of coming back silently",
             DenoiseOutcome.QUEUED,
-            pass.run(second, 0f, { }, { f -> secondResult = f; secondDone.countDown() })
+            pass.run(second, 0f, { }, { f ->
+                secondResult = f
+                runningWhenSecondAnswered.set(pass.isRunning())
+                secondDone.countDown()
+            })
         )
         assertEquals("nothing is reported finished before the first one ends", 1L, secondDone.count)
 
@@ -116,6 +124,10 @@ class DenoiseQueueTest {
             "the cleaned copy belongs to the second recording",
             File(first.parentFile, "rec_2000_600_clean.m4a"),
             secondResult
+        )
+        assertFalse(
+            "the pass is idle at the instant it answers the last recording",
+            runningWhenSecondAnswered.get()
         )
         assertFalse("the pass is idle again", pass.isRunning())
     }

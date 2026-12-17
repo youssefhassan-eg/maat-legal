@@ -29,6 +29,9 @@ export const MESSAGES = {
   // المساعد: حد يومي لكل حساب، وحساب موقوف من ناحية المساعد.
   // The assistant: a daily cap per account, and an account blocked from the assistant.
   daily_limit: "وصلت لحد الأسئلة بتاع النهاردة. جرّب تاني بكرة.",
+  // سقف المشروع كله: مش حساب الطالب، الخدمة نفسها وصلت لحدها في اليوم ده.
+  // The whole project's cap: not the reader's own account, the service itself reached its limit today.
+  project_limit: "المساعد وصل لحد الاستخدام بتاع النهاردة. جرّب تاني بكرة.",
   blocked_user: "الحساب ده مش مسموح له يستخدم المساعد دلوقتي.",
   too_long: "الطلب طويل أوي. جرّب سؤال أقصر.",
   not_configured: "المكالمات مش متظبطة على السيرفر.",

@@ -18,7 +18,7 @@ The second problem is worse. The tools that do exist assume the reader can see a
 
 ## What it does
 
-- **The law itself.** 32 laws and 5,630 articles across 12 sections, from the Constitution and the Civil Code to criminal procedure, investment, tax and labour law, each article with its number and its law.
+- **The law itself.** 32 laws and 5,630 articles across 12 sections, from the Constitution and the Civil Code to criminal procedure, investment, tax and labour law, each article with its number and its law. Beside them an international section: 8 treaties and 107 articles, among them Camp David and the Egypt-Israel peace treaty, each with its source and a note on whether the text is official.
 - **Search on the device.** The whole reference is indexed on the phone, so a search for a phrase or an article number answers in the same way whether the phone is online or not.
 - **Saved articles and notes.** An article can be kept with a note, and the note stays with it.
 - **Memos.** An article's text and source can go straight into a memo draft, so a memo starts from the text rather than from a retyped copy.
@@ -27,7 +27,7 @@ The second problem is worse. The tools that do exist assume the reader can see a
 - **One account, and the reason for it.** The app opens on a sign-in or create-account screen and it cannot be passed without an account: an email address and a password, a name, gender, date of birth, and whether the reader is blind or sighted. It needs a connection once, while the account is created. The reason is usage statistics, how many people use Maat and how many of them are students and how many are lawyers, and the same account keeps progress and grades and lets a lesson resume on another device.
 - **A course section.** Lessons, exams, a question bank, assignments and a student file, plus messages, calls and a teacher's tools. This is the part that goes back to the network.
 - **A theme and a text size that follow the reader.** Light or dark, and text from 90% to 150% of the phone's own size without clipping.
-- **Updates inside the app.** Maat reads its own releases, compares the tag with its own build number and installs the update, choosing the file that matches the device's architecture.
+- **Updates inside the app.** Maat reads its own releases, compares the tag with its own build number and installs the update from the one file the release carries, which works on every device.
 
 ## What it looks like
 
@@ -59,7 +59,7 @@ The course section is what returns to the network. Lessons, exams, submissions, 
 - The result of a save, a copy or a failure is announced when it happens, instead of being left to guesswork.
 - No screen depends on an image to be understood.
 
-Accessibility here is not a claim in a document. The build runs 975 tests across 138 test files on every push, and most of them drive a real screen: a screen that loses its spoken description, or a button that becomes unreachable, fails the build before it reaches anyone.
+Accessibility here is not a claim in a document. The build runs 979 tests across 139 test files on every push, and most of them drive a real screen: a screen that loses its spoken description, or a button that becomes unreachable, fails the build before it reaches anyone.
 
 ## Screen sizes
 
@@ -74,16 +74,14 @@ inside a readable column instead of stretching edge to edge.
 
 Maat is not on Google Play. Builds are downloaded from the [Releases](https://github.com/youssefhassan-eg/maat-legal/releases) page and installed by hand.
 
-- A 64-bit phone: download `app-arm64-v8a-release.apk` (31.0 MB).
-- A 32-bit phone: download `app-armeabi-v7a-release.apk` (28.7 MB).
-- Not sure which one, or any other device: download `app-universal-release.apk` (74.0 MB), which installs on every phone and is the largest of the three.
+- One file for every phone: download `app-universal-release.apk` (36.9 MB). It carries the code for every architecture, so it installs on a 64-bit phone and a 32-bit phone alike, and there is no per-architecture file to choose between.
 - Install over the version you already have; your data stays as it is. If Android refuses the install, allow installs from the source you downloaded from.
 
 Each file has a `.sha256` next to it. Comparing the two is how you know the download arrived whole.
 
 ## Releases
 
-Every version is built and published from the [Releases](https://github.com/youssefhassan-eg/maat-legal/releases) page: one tag per release, `vNN`, sitting on the commit that built it, with the tag number equal to the app's own `versionCode`. Each release carries the APKs, their checksums, and notes that say what changed in that version and nothing that is not in it.
+Every version is built and published from the [Releases](https://github.com/youssefhassan-eg/maat-legal/releases) page: one tag per release, `vNN`, sitting on the commit that built it, with the tag number equal to the app's own `versionCode`. Each release carries the APK, its checksum, and notes that say what changed in that version and nothing that is not in it.
 
 The published version is v44, and the v44 tag sits on the commit that built it.
 
@@ -101,11 +99,11 @@ Requirements: JDK 17, Android SDK 36, and Gradle 8.11.1 or the included `./gradl
 
 The output is `app/build/outputs/apk/debug/app-debug.apk`.
 
-Tests run on GitHub Actions on every push to `main`: 975 tests in 138 files, most of them driving a real screen under Robolectric.
+Tests run on GitHub Actions on every push to `main`: 979 tests in 139 test files, most of them driving a real screen under Robolectric.
 
 `app/google-services.json` is not in the repository because it is Firebase client configuration. To build the course section locally, add your own file for the package `com.maat.legal`. The GitHub Actions build reads it from the `GOOGLE_SERVICES_JSON_BASE64` secret; without it the build fails at `assembleDebug`, because the `com.google.gms.google-services` plugin needs the file, so do not disable that secret in the repository.
 
-The code is a single Android application module, `:app`, in Kotlin: 196 files and 34,288 lines under `app/src/main`.
+The code is a single Android application module, `:app`, in Kotlin: 282 **Kotlin files** and 43,177 lines under `app/src/main`.
 
 ## Sources and licenses
 

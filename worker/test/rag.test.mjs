@@ -132,9 +132,13 @@ test("no texts keeps the warning path, and the question travels alone", () => {
   assert.ok(assistantSystem("برومبت").includes(WARNING));
 });
 
-test("with no Worker prompt the app's own instruction is used, as before", () => {
+test("the app's own instruction never becomes the assistant's, not even with no Worker prompt", () => {
+  // التعليمات إعداد سيرفر: لو المتغير ناقص، البوابة بترفض الطلب (guard.test.mjs)، والتخطيط نفسه
+  // مابياخدش تعليمة من جسم الطلب في أي حال.
+  // The instruction is server configuration: a missing variable is refused at the gate
+  // (guard.test.mjs), and the plan itself never takes an instruction from the request body.
   const plan = planFor({}, { user: "سؤال", system: "تعليمة التطبيق" });
-  assert.equal(plan.system, "تعليمة التطبيق");
+  assert.equal(plan.system, "");
   assert.equal(plan.user, "سؤال");
 });
 

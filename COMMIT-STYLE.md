@@ -45,11 +45,57 @@ Real ones:
 - The subject says what changed. It does not name the tools, the editor, or the conversation
   behind the commit. That is just what a commit message is, in any repo.
 
-## Subject only
+## Subject, then the body when it needs one
 
-One line. Detail goes in the body only when a release note needs it, as v32 and v34 did:
+The subject is one line and names the one thing. A batch that fixes many things still names the one
+thing in the subject.
+
+The body carries the list of what changed, and why when the reason is not obvious from the subject.
+Most real changes need it: a subject cannot say which files moved and what each one now does, and a
+reviewer reading the log a month later needs that. The last thirty commits on `main` all carry one.
+
+The body is a list of the changes, not a repeat of the subject and not a place for what the change
+felt like. A release note keeps its own shape, as v32 and v34 did:
 
     v32: الدفعة الكاملة — ١٧ باتش
     v34: versionCode 34
 
-A batch that fixes many things still names the one thing in the subject.
+## الفحص الآلي · The automated check
+
+`tools/check-commit-style.py` بيقرا كوميتات الـPR الجديدة بس (`origin/main..HEAD`) وبيفشل لو:
+
+- الـauthor مش «يوسف حسن · Yousef Hassan» <yousefjooa70@gmail.com>، أو الـcommitter مش هو نفسه (أو
+  GitHub <noreply@github.com> في دمجات جيت هاب).
+- فيه اسم أداة أو وكيل كتابة برمجية في الـauthor أو الـcommitter أو الرسالة، أو `Co-authored-by`، أو
+  «Generated with».
+- الموضوع مش بالشكل «المجال: الجملة»، أو بيبدأ بنوع conventional-commit (`feat:`، `fix:`، …)، أو
+  بينتهي بنقطة أو علامة تعجب، أو فيه إيموجي.
+- الجسم موجود وأقصر من إنه يقول حاجة، أو بيكرر الموضوع.
+
+بيشتغل في `.github/workflows/commit-style.yml` على كل pull request، ومعاه `--self-test` بيتأكد إن كل
+شكل مكسور بيتقفل فعلاً. الفحص **مابيغيّرش التاريخ ولا النسب**: بيقرا ويقول، ومفيش rebase ولا rewrite.
+
+`tools/check-commit-style.py` reads only the pull request's new commits (`origin/main..HEAD`) and
+fails when:
+
+- The author is not «يوسف حسن · Yousef Hassan» <yousefjooa70@gmail.com>, or the committer is not the
+  same (or GitHub <noreply@github.com> on a GitHub merge).
+- A coding tool or agent name appears in the author, the committer or the message, or there is a
+  `Co-authored-by` trailer or a "Generated with" line.
+- The subject is not "Area: sentence", starts with a conventional-commit type (`feat:`, `fix:`, …),
+  ends with a full stop or an exclamation mark, or carries an emoji.
+- A body is present and is too short to say anything, or repeats the subject.
+
+It runs in `.github/workflows/commit-style.yml` on every pull request, and its `--self-test` proves
+every broken shape is really caught. The check **never rewrites history or ancestry**: it reads and
+reports, with no rebase and no rewrite.
+
+## مراجعة ١٧ ديسمبر ٢٠٢٦ · The 17 December 2026 review
+
+آخر ٣٠ كوميت على `main` اتراجعوا بالفحص ده: الهوية واحدة في كلهم (يوسف حسن · Yousef Hassan
+<yousefjooa70@gmail.com>، مؤلف وكوميتر)، ومفيش اسم أداة في أي واحد منهم، وكل موضوع بالشكل
+«المجال: الجملة» من غير نقطة في الآخر.
+
+The last thirty commits on `main` were reviewed with this check: one identity throughout (يوسف حسن ·
+Yousef Hassan <yousefjooa70@gmail.com> as author and committer), no tool name in any of them, and
+every subject in the "Area: sentence" shape with no full stop at the end.
