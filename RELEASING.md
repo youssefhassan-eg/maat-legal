@@ -51,22 +51,30 @@ From a green `main` to a published tag. The full detail (secret names, title for
 
 ## ٦) توافق قواعد Firestore مع النسخ القديمة · Firestore rules that old versions still fit
 
-قواعد Firestore بتتحط على المشروع تلقائيًا لما `docs/firestore.rules` يتغيّر على main
-(`.github/workflows/firestore-rules.yml`). يعني القواعد بتوصل للسيرفر قبل ما أي نسخة من التطبيق تنزل،
-والنسخ اللي على تليفونات الطلبة مابتتغيّرش لوحدها.
-The rules reach the project automatically when `docs/firestore.rules` changes on main
-(`.github/workflows/firestore-rules.yml`). So the rules are live before any app build ships, and the
-builds already on students' phones never update themselves.
+تغيير `docs/firestore.rules` على main بيشغّل **اختبارات** القواعد بس: الخطوة `rules-tests` في
+`.github/workflows/firestore-rules.yml` بتحمّل القواعد على المحاكي، وتشغّل الاختبارات، وتتأكد إن قاعدة
+مكسورة بتفشّلهم. **النشر مش تلقائي:** الـjob اللي بينشر اسمه `rules`، وعنده
+`if: github.event_name == 'workflow_dispatch'`، وبينشر لما حد يشغّل الـworkflow بالإيد ويختار `deploy`.
+يعني دمج القواعد على main مابيوصّلهاش للمشروع، والنسخ اللي على تليفونات الطلبة مابتتغيّرش لوحدها.
+A change to `docs/firestore.rules` on main runs the rules **tests** only: the `rules-tests` step in
+`.github/workflows/firestore-rules.yml` loads the rules on the emulator, runs the tests, and proves a
+broken rule fails them. **Deploying is not automatic:** the publishing job is `rules`, it carries
+`if: github.event_name == 'workflow_dispatch'`, and it deploys only when someone runs the workflow by
+hand and picks `deploy`. So merging rules does not put them on the project, and the builds already on
+students' phones never update themselves.
 
 **ترتيب النشر · The order**
 
-1. القواعد الأول، وتتطبق فعلًا (دمج على main = تطبيق تلقائي).
+1. القواعد الأول: الدمج على main بيشغّل الاختبارات، وبعدها حد يشغّل الـworkflow بالإيد بـ`deploy`
+   ويتأكد إن التشغيل أخضر، وبعد كده تتأكد إن القواعد فعلًا على المشروع.
 2. بعدها الإصدار اللي بيكتب الحقل الجديد.
-3. تراجع: القواعد ممكن تترجع في دقايق، النسخة المنزّلة لأ. فأي غلط في القواعد بيمنع كل النسخ
-   المنزّلة من الكتابة، وده أخطر من إن حقل جديد يتأجل إصدار.
-   Rules first, and actually applied (a merge to main deploys them). Then the release that writes the
-   new field. A rules change can be reverted in minutes; a shipped build cannot. A rules mistake
-   blocks every installed build from writing, which is worse than delaying a field by one release.
+3. تراجع: القواعد ممكن تترجع في دقايق بنفس الـworkflow، النسخة المنزّلة لأ. فأي غلط في القواعد بيمنع
+   كل النسخ المنزّلة من الكتابة، وده أخطر من إن حقل جديد يتأجل إصدار.
+   Rules first: the merge to main runs the tests, then someone runs the workflow by hand with
+   `deploy`, the run has to be green, and only then are the rules actually on the project. Then the
+   release that writes the new field. A rules change can be reverted in minutes through the same
+   workflow; a shipped build cannot. A rules mistake blocks every installed build from writing, which
+   is worse than delaying a field by one release.
 
 **إزاي نضيف حقل جديد من غير ما نكسر نسخة قديمة · Adding a field without breaking an old build**
 
