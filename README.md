@@ -99,11 +99,11 @@ Requirements: JDK 17, Android SDK 36, and Gradle 8.11.1 or the included `./gradl
 
 The output is `app/build/outputs/apk/debug/app-debug.apk`.
 
-Tests run on GitHub Actions on every push to `main`: 975 tests in 138 files, most of them driving a real screen under Robolectric.
+Tests run on GitHub Actions on every push to `main`: 975 tests in 138 test files, most of them driving a real screen under Robolectric.
 
 `app/google-services.json` is not in the repository because it is Firebase client configuration. To build the course section locally, add your own file for the package `com.maat.legal`. The GitHub Actions build reads it from the `GOOGLE_SERVICES_JSON_BASE64` secret; without it the build fails at `assembleDebug`, because the `com.google.gms.google-services` plugin needs the file, so do not disable that secret in the repository.
 
-The code is a single Android application module, `:app`, in Kotlin: 281 files and 42,739 lines under `app/src/main`.
+The code is a single Android application module, `:app`, in Kotlin: 281 Kotlin files and 42,739 lines under `app/src/main`.
 
 ## Sources and licenses
 
