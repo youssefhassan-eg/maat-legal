@@ -138,6 +138,7 @@ class MicCapture : AudioCapture {
         return try { m.stop(); m.release(); releaseEffects(); true } catch (e: Throwable) {
             // تحرير المسجل بعد فشل التسجيل: لو كان متحرر خلاص مفيش حاجة تتحرر.
             // Releasing the recorder after a failed take: already released means nothing left to release.
+            try { m.release() } catch (x: Throwable) { }; releaseEffects(); false
         }
     }
     override fun release() { r?.let { try { it.release() } catch (e: Throwable) {
