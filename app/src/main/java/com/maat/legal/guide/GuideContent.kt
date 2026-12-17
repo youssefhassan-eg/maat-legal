@@ -259,6 +259,36 @@ internal val GUIDE_TOPICS: List<GuideTopic> = listOf(
         rolesText = R.string.guide_precedents_roles
     ),
     GuideTopic(
+        id = "foreign",
+        group = GuideGroup.READ,
+        screens = setOf(GuideScreen.FOREIGN_LAW, GuideScreen.US_CONSTITUTION, GuideScreen.CONSTITUTION),
+        roles = GuideRole.ALL,
+        title = R.string.guide_foreign_title,
+        start = R.string.guide_foreign_start,
+        steps = listOf(
+            R.string.guide_foreign_step_1,
+            R.string.guide_foreign_step_2,
+            R.string.guide_foreign_step_3,
+            R.string.guide_foreign_step_4,
+            R.string.guide_foreign_step_5,
+            R.string.guide_foreign_step_6,
+            R.string.guide_foreign_step_7,
+        ),
+        heard = listOf(
+            R.string.guide_foreign_heard_1,
+            R.string.guide_foreign_heard_2,
+            R.string.guide_foreign_heard_3,
+            R.string.guide_foreign_heard_4,
+            R.string.guide_foreign_heard_5,
+        ),
+        problems = listOf(
+            GuideProblem(R.string.guide_foreign_problem_1, R.string.guide_foreign_fix_1),
+            GuideProblem(R.string.guide_foreign_problem_2, R.string.guide_foreign_fix_2),
+            GuideProblem(R.string.guide_foreign_problem_3, R.string.guide_foreign_fix_3),
+        ),
+        rolesText = R.string.guide_foreign_roles
+    ),
+    GuideTopic(
         id = "study",
         group = GuideGroup.STUDY,
         screens = setOf(GuideScreen.LESSONS, GuideScreen.LESSON),

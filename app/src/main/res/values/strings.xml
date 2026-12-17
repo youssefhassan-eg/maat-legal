@@ -1601,6 +1601,27 @@
     <string name="guide_precedents_fix_1" translatable="false">أحكام النقض تُجهَّز أول مرة، فانتظر انتهاء شريط التجهيز ثم أعد البحث.</string>
     <string name="guide_precedents_roles" translatable="false">متاح لكل الأدوار، بلا حساب.</string>
 
+    <string name="guide_foreign_title" translatable="false">أقرأ دستورًا أجنبيًا أو دستور ولاية</string>
+    <string name="guide_foreign_start" translatable="false">القائمة، ثم: القانون الأجنبي والمقارن، ثم: الولايات المتحدة.</string>
+    <string name="guide_foreign_step_1" translatable="false">في شاشة القسم: تنبيه قبل ما تبدأ، وتحته الدول، وفيها الولايات المتحدة.</string>
+    <string name="guide_foreign_step_2" translatable="false">المس: الولايات المتحدة. بتفتح شاشة فيها قسمين: الدستور الفيدرالي، ودساتير الولايات.</string>
+    <string name="guide_foreign_step_3" translatable="false">الدستور الفيدرالي مضمّن في التطبيق: المس: افتح، وبيشتغل من غير إنترنت.</string>
+    <string name="guide_foreign_step_4" translatable="false">دستور ولاية لسه ما نزلش: المس: تحميل، واستنى لحد ما يخلص، وبعدها بيتحفظ على الجهاز وبيشتغل من غير إنترنت.</string>
+    <string name="guide_foreign_step_5" translatable="false">المس: افتح، وبيفتح القارئ: قايمة واحدة بتتمرر، وكل فقرة فيها بتتقري لوحدها بالترتيب.</string>
+    <string name="guide_foreign_step_6" translatable="false">فوق القارئ: آخر تعديل، والمصدر الرسمي. المس: المصدر الرسمي لو عايز تفتحه.</string>
+    <string name="guide_foreign_step_7" translatable="false">للبحث: اكتب في خانة البحث رقم المادة أو الاسم الإنجليزي، والقارئ بيقول عدد النتائج.</string>
+    <string name="guide_foreign_heard_1" translatable="false">الولايات المتحدة. الدستور الفيدرالي وخمسون دستور ولاية.</string>
+    <string name="guide_foreign_heard_2" translatable="false">بيتنزّل ٤٠٪</string>
+    <string name="guide_foreign_heard_3" translatable="false">محفوظ على الجهاز، وبيشتغل من غير إنترنت.</string>
+    <string name="guide_foreign_heard_4" translatable="false">البحث هنا في النصوص الإنجليزية بس، فاكتب رقم المادة أو الاسم الإنجليزي.</string>
+    <string name="guide_foreign_heard_5" translatable="false">١٢ نتيجة</string>
+    <string name="guide_foreign_problem_1" translatable="false">التحميل ما كملش.</string>
+    <string name="guide_foreign_fix_1" translatable="false">المس: إعادة المحاولة، والتحميل بيبدأ من جديد.</string>
+    <string name="guide_foreign_problem_2" translatable="false">بحث بالعربي ما لاقاش نتيجة.</string>
+    <string name="guide_foreign_fix_2" translatable="false">النصوص إنجليزي، فاكتب رقم المادة أو الاسم الإنجليزي.</string>
+    <string name="guide_foreign_problem_3" translatable="false">دستور ولاية مش محمّل على الجهاز.</string>
+    <string name="guide_foreign_fix_3" translatable="false">نزّله من شاشة الولايات المتحدة الأول، وبعدها افتحه.</string>
+    <string name="guide_foreign_roles" translatable="false">القانون الأجنبي والدساتير لكل الأدوار، بلا حساب.</string>
     <string name="guide_study_title" translatable="false">أدرس وأمتحن</string>
     <string name="guide_study_start" translatable="false">القائمة، ثم: اللغة القانونية، ثم درس، ثم: التمرين: اضغط لفتح الاختبار.</string>
     <string name="guide_study_step_1" translatable="false">المس: اللغة القانونية، وهي تحتاج حسابًا.</string>

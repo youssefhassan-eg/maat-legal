@@ -28,7 +28,8 @@ enum class GuideRole {
  * added with no entry fails the check.
  */
 enum class GuideScreen {
-    HOME, SECTIONS, ARTICLE, FAVORITES, MEMO, LESSONS, LESSON, DEFINITIONS, CASES, QBANK,
+    HOME, SECTIONS, ARTICLE, FAVORITES, MEMO, LESSONS, LESSON, DEFINITIONS, CASES,
+    FOREIGN_LAW, US_CONSTITUTION, CONSTITUTION, QBANK,
     ASSISTANT, WTD, DEADLINE, LAWYER, CLIENT_FILE, CASE, LECTURES, LECTURE_PLAYER, RECORDER,
     CONTACTS, TEACHERS, MESSAGES, CALL, CALL_ADD, ASSIGNMENTS, NEW_ASSIGNMENTS, NOTIFICATIONS,
     STUDENT_FILE, TEACHER_PANEL, ADMIN_PANEL, ACCESS_CODE, PROFILE, EDIT_PROFILE, SETTINGS,
@@ -146,10 +147,12 @@ object GuideCatalog {
         "CallAddActivity" to GuideScreen.CALL_ADD,
         "CaseActivity" to GuideScreen.CASE,
         "ClientFileActivity" to GuideScreen.CLIENT_FILE,
+        "ConstitutionActivity" to GuideScreen.CONSTITUTION,
         "ContactsActivity" to GuideScreen.CONTACTS,
         "DeadlineActivity" to GuideScreen.DEADLINE,
         "DefinitionActivity" to GuideScreen.DEFINITIONS,
         "EditProfileActivity" to GuideScreen.EDIT_PROFILE,
+        "ForeignLawActivity" to GuideScreen.FOREIGN_LAW,
         "GuideActivity" to GuideScreen.GUIDE_INDEX,
         "GuideTourActivity" to GuideScreen.GUIDE_TOUR,
         "LawyerActivity" to GuideScreen.LAWYER,
@@ -169,6 +172,7 @@ object GuideCatalog {
         "TeacherActivity" to GuideScreen.TEACHER_PANEL,
         "TeachersActivity" to GuideScreen.TEACHERS,
         "UpdateActivity" to GuideScreen.UPDATE,
+        "UsConstitutionActivity" to GuideScreen.US_CONSTITUTION,
         "WhatToDoActivity" to GuideScreen.WTD,
         "AuthPrompt" to GuideScreen.AUTH
     )
@@ -187,6 +191,7 @@ object GuideCatalog {
         "drawer_memo" to GuideScreen.MEMO,
         "drawer_lessons" to GuideScreen.LESSONS,
         "drawer_defs" to GuideScreen.DEFINITIONS,
+        "foreign_title" to GuideScreen.FOREIGN_LAW,
         "drawer_favorites" to GuideScreen.FAVORITES,
         "drawer_records" to GuideScreen.LECTURES,
         "drawer_record" to GuideScreen.RECORDER,
