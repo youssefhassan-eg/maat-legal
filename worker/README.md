@@ -42,16 +42,44 @@ repo or `wrangler.toml`.
 | `TURN_KEY_API_TOKEN` | سر نفس المفتاح. | بيطلع مرة واحدة وقت الإنشاء (`secret`). |
 | `FIREBASE_SERVICE_ACCOUNT` | JSON حساب خدمة كامل (`client_email` و`private_key` و`project_id`) لـFCM وFirestore. | Firebase → Project settings → Service accounts → Generate new private key. |
 
-المتغيرات (مش أسرار، في `wrangler.toml`): `MODEL`، `HOURLY_LIMIT`، `CALL_HOURLY_LIMIT`، `TURN_HOURLY_LIMIT`،
-واختياري `FIREBASE_PROJECT_ID` (لو مش موجود بيتقرا من `project_id` بتاع حساب الخدمة).
-The vars (not secrets, in `wrangler.toml`): `MODEL`, `HOURLY_LIMIT`, `CALL_HOURLY_LIMIT`,
-`TURN_HOURLY_LIMIT`, and the optional `FIREBASE_PROJECT_ID` (defaults to the service account's
-`project_id`).
+المتغيرات (مش أسرار، في `wrangler.toml`): `MODEL`، `HOURLY_LIMIT`، `DAILY_LIMIT`، `PROJECT_DAILY_LIMIT`،
+`CALL_HOURLY_LIMIT`، `TURN_HOURLY_LIMIT`، واختياري `FIREBASE_PROJECT_ID` (لو مش موجود بيتقرا من
+`project_id` بتاع حساب الخدمة).
+The vars (not secrets, in `wrangler.toml`): `MODEL`, `HOURLY_LIMIT`, `DAILY_LIMIT`,
+`PROJECT_DAILY_LIMIT`, `CALL_HOURLY_LIMIT`, `TURN_HOURLY_LIMIT`, and the optional
+`FIREBASE_PROJECT_ID` (defaults to the service account's `project_id`).
+
+`ASSISTANT_PROMPT` إعداد إلزامي: الـWorker بيرفض الطلب بـ`not_configured` (500) لو المتغير ناقص أو
+فاضي، ومابيكمّلش بتعليمة من التطبيق. التعليمات إعداد سيرفر، مش حقل في الطلب.
+`ASSISTANT_PROMPT` is required: the Worker refuses the request with `not_configured` (500) when the
+variable is missing or empty, and never fills in an instruction from the app. The instruction is
+server configuration, not a field in the request.
 
 الحدود في الساعة: `CALL_HOURLY_LIMIT` (١٢٠) لمسارات المكالمات، و`TURN_HOURLY_LIMIT` (٢٤٠) لـ`/turn`
 لوحده، والمحاولة الناجحة بس هي اللي بتتحسب — اللي بترجع ٤٠٣ أو ٤٠٩ أو أي خطأ مابتكلّفش حاجة.
 The hourly limits: `CALL_HOURLY_LIMIT` (120) for the call routes and `TURN_HOURLY_LIMIT` (240) for
 `/turn` on its own, and only a successful attempt is counted — a 403, a 409 or any error costs nothing.
+
+### سقف المشروع والتنبيه / The project cap and the alert
+
+`DAILY_LIMIT` (٦٠) حد كل حساب في اليوم، وده مابيحميش التكلفة لوحده: حسابات كتير في يوم واحد بتضاعف
+الاستهلاك. `PROJECT_DAILY_LIMIT` (٣٠٠٠ افتراضيًا) سقف المشروع كله في اليوم، ومفتاحه
+`rl:project:<تاريخ مصر>` في نفس الـKV. لما السقف يتقفل، كل حساب بياخد `project_limit` (429) برسالة
+بتقول إن الاستخدام اليومي للخدمة خلص، والعدادات مابتزيدش على طلب مرفوض.
+`DAILY_LIMIT` (60) is each account's cap for the day, and it does not guard the cost on its own: many
+accounts on one day multiply the spend. `PROJECT_DAILY_LIMIT` (3000 by default) is the whole
+project's cap for the day, keyed `rl:project:<Cairo date>` in the same KV. When it closes, every
+account gets `project_limit` (429) with a line that says the service's day is used up, and the
+counters do not move on a refused request.
+
+التنبيه: عند ٨٠٪ من السقف بيتكتب سطر واحد في اليوم في سجلات الـWorker:
+`project daily usage alert: N of M questions on <date>`. السطر ده بيبان في Workers Logs
+(Observability) للحساب، ومنها بيتربط بأي تنبيه على كلاودفلير. سطر واحد في اليوم بمفتاح
+`alert:project:<تاريخ مصر>`، مش سطر مع كل طلب.
+The alert: at 80% of the cap one line a day is written to the Worker's logs:
+`project daily usage alert: N of M questions on <date>`. It shows in the account's Workers Logs
+(Observability), and from there it can be wired to any Cloudflare notification. One line a day,
+under the key `alert:project:<Cairo date>`, not one per request.
 
 ## العقد / The contract
 
@@ -129,12 +157,15 @@ seconds stops blocking a new one.
 node --test worker/test/*.test.mjs
 ```
 
-٤٨ اختبار: ٢٧ للمسارات، و١ للملف المنسوخ، و٤ للراوتر، و١٦ لتوكن TURN. من غير نيتورك: جوجل ومزودي
+١١٤ اختبارًا: ٦٢ لمسارات المكالمات، و١٠ لحارس المساعد، و٤ للتعليمة، و١٤ لنصوص المواد، و٧ للراوتر،
+و١٦ لتوكن TURN، و١ للملف المنسوخ. من غير نيتورك: جوجل ومزودي
 TURN (Turnix وMetered وكلاودفلير) بيتحاكوا، والتوكن بيتوقّع بمفتاح RSA بيتولد وقت التشغيل. مفيش أي
-حاجة منهم محتاجة حساب ولا نشر.
+حاجة منهم محتاجة حساب ولا نشر. العدد المكتوب فوق بيتطابق في الـCI مع اللي `node --test` بيعدّه
+(`tools/check-worker-test-counts.py`)، فأي اختبار جديد من غير ما يتحدّث الرقم بيفشّل التشغيل.
 
-81 tests: 57 for the routes, one for the vendored file, seven for the router and sixteen for the TURN
-credentials. No network: Google and the TURN providers (Turnix, Metered and Cloudflare) are faked, and
+114 tests: 62 for the call routes, ten for the assistant's guard, four for the instruction, fourteen
+for the article texts, seven for the router, sixteen for the TURN credentials and one for the
+vendored file. No network: Google and the TURN providers (Turnix, Metered and Cloudflare) are faked, and
 the service-account token is signed with an RSA key generated at run time. None of it needs an account
 or
 a deploy.

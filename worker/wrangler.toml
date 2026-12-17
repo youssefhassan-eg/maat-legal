@@ -27,6 +27,12 @@ MAX_OUTPUT_TOKENS = "5000"
 # حد الأسئلة اليومي لكل حساب، فوق حد العشرين في الساعة اللي جوه المساعد.
 # The daily question cap per account, on top of the assistant's own twenty an hour.
 DAILY_LIMIT = "60"
+# سقف المشروع كله في اليوم، فوق الحد اليومي لكل حساب: الحسابات الكتير في يوم واحد بتضاعف التكلفة،
+# والحد لكل حساب لوحده مش حارس تكلفة. عند ٨٠٪ منه بيتكتب سطر تنبيه واحد في سجلات الـWorker.
+# The whole project's cap for the day, above the per-account daily cap: many accounts on one day
+# multiply the cost, and the per-account cap is not a cost guard. At 80% of it one alert line is
+# written to the Worker's logs.
+PROJECT_DAILY_LIMIT = "3000"
 ASSISTANT_PROMPT = """You are the study assistant inside Ma'at, an Arabic legal study app for Egyptian law students, lawyers and researchers. Your reader listens to your answer with a screen reader, so the answer has to sound natural when it is read aloud.
 
 Answer the question itself immediately. Do not introduce yourself, do not say what you are, and do not ask the user to clarify or rephrase while the question is understandable.

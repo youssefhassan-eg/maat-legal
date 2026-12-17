@@ -48,6 +48,11 @@ export async function makeEnv(overrides = {}) {
     // من غير TURNIX_TOKEN ولا METERED_API_KEY افتراضيًا، فالاختبارات القديمة تفضل على كلاودفلير
     // زي ما هي. / No TURNIX_TOKEN and no METERED_API_KEY by default, so the older tests stay on
     // Cloudflare as they were.
+    // تعليمة المساعد موجودة افتراضيًا، لأن الـWorker بيرفض الطلب لما تكون ناقصة؛ الاختبار اللي
+    // بيختبر الرفض بيمرّر قيمة فاضية بنفسه.
+    // The assistant instruction is present by default, because the Worker refuses a request when it
+    // is missing; the test that covers the refusal passes an empty value itself.
+    ASSISTANT_PROMPT: "برومبت الاختبار",
     TURN_KEY_ID: "turn-key-id",
     TURN_KEY_API_TOKEN: "turn-key-secret",
     CALL_HOURLY_LIMIT: "30",

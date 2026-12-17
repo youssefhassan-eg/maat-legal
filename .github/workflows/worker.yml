@@ -40,5 +40,18 @@ jobs:
 
       # النمط بياخد أي ملف *.test.mjs جديد لوحده، فاختبار جديد بيتشغّل من غير ما حد يعدّل الملف ده.
       # The pattern picks up any new *.test.mjs by itself, so a new test runs without editing this file.
+      # pipefail مهم: من غيره فشل الاختبارات بيتبلع في tee والخطوة بتعدّي.
+      # pipefail matters: without it a failing test is swallowed by tee and the step passes.
       - name: Worker tests (no network)
-        run: node --test worker/test/*.test.mjs
+        run: |
+          set -euo pipefail
+          node --test worker/test/*.test.mjs 2>&1 | tee "$RUNNER_TEMP/worker-tests.log"
+
+      # عدد الاختبارات المكتوب في worker/README.md بيتطابق مع اللي التشغيل عدّه، والفحص الذاتي
+      # الأول بيأكد إن رقم قديم بيفشل فعلاً. توثيق برقم قديم كان بيعدّي من غير ما حد يحس.
+      # The test count written in worker/README.md matches what the run counted, and the self-test
+      # first proves a stale number really fails. A document with a stale number used to pass unseen.
+      - name: The documented test count matches the run
+        run: |
+          python3 tools/check-worker-test-counts.py --self-test
+          python3 tools/check-worker-test-counts.py --log "$RUNNER_TEMP/worker-tests.log"
