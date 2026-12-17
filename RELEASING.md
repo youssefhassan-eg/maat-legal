@@ -11,8 +11,34 @@ From a green `main` to a published tag. The full detail (secret names, title for
   The last run on `main` is green: lint, tests, and coverage was written.
 - [ ] مفيش تغيير في المحتوى القانوني من غير سطر في `CONTENT_SOURCES.md`.
   No legal content change without a line in `CONTENT_SOURCES.md`.
+- [ ] لو فيه تغيير في شكل مستند: القواعد اللي هتتنشر بتقبل الشكل القديم والجديد، و`rules-test/transition.test.js` أخضر.
+  If a document's shape changed: the rules being deployed accept the old shape and the new one, and
+  `rules-test/transition.test.js` is green.
 
-## ٢) رقم الإصدار · The version number
+## ٢) قواعد Firestore · Firestore rules
+
+الترتيب ده ثابت، وأي عكس له بيكسر نسخة شغالة عند الناس:
+
+1. انشر القواعد اللي بتقبل **الشكل القديم والشكل الجديد** الأول. `rules-test/transition.test.js` هو
+   الإثبات: بيكتب الشكلين تحت نفس القواعد والاتنين لازم يعدّوا.
+2. بعدها نزّل النسخة اللي بتكتب الشكل الجديد.
+3. بعد ما النسخة القديمة تختفي من الاستخدام، اقفل الشكل القديم في كوميت لوحده، وبعده انشر القواعد.
+
+يعني القواعد بتتقدّم التطبيق دايمًا، ومابترجعش وراه: قاعدة بتشترط حقل جديد لازم تسيبه اختياري لحد ما
+النسخة القديمة تختفي، وإلا النسخة اللي لسه ما اتحدّثتش بتفشل كتابتها من غير ما حد يحس.
+
+The order is fixed, and reversing it breaks a version people are still running:
+
+1. Deploy rules that accept **both the old shape and the new shape** first. `rules-test/transition.test.js`
+   is the proof: it writes both shapes under the same rules and both must pass.
+2. Then ship the version that writes the new shape.
+3. Once the old version is gone from use, close the old shape in its own commit, then deploy the rules.
+
+So the rules always move ahead of the app and never behind it: a rule that needs a new field must
+leave it optional until the old version is gone, otherwise the version that has not been updated yet
+fails its write without anyone noticing.
+
+## ٣) رقم الإصدار · The version number
 
 - [ ] `versionCode` و`versionName` في `app/build.gradle.kts`.
   `versionCode` and `versionName` in `app/build.gradle.kts`.
@@ -22,14 +48,14 @@ From a green `main` to a published tag. The full detail (secret names, title for
 `versionCode` هو اللي بيقارن نفسه بالوسم، فلو الاتنين مختلفين التطبيق بيسكت عن التحديث.
 `versionCode` is what the app compares against the tag, so a mismatch keeps the update silent.
 
-## ٣) الوسم · The tag
+## ٤) الوسم · The tag
 
 - [ ] الوسم على كوميت في `main`، واسمه `vNN` و`NN` هو `versionCode` بالظبط.
   The tag sits on a commit in `main`, named `vNN` where `NN` is exactly `versionCode`.
 - [ ] `git push origin vNN` — الدفع هو اللي بيبني ويوقّع وينشر، مفيش نسخ ملفات بإيد.
   `git push origin vNN` — the push builds, signs and publishes; nothing is copied by hand.
 
-## ٤) بعد ما التشغيل يخلص · After the run finishes
+## ٥) بعد ما التشغيل يخلص · After the run finishes
 
 - [ ] تشغيل الوسم أخضر بالكامل، وفيه خطوة «The tag matches versionCode» عدّت.
   The tag run is fully green, including the "The tag matches versionCode" step.
@@ -40,7 +66,7 @@ From a green `main` to a published tag. The full detail (secret names, title for
 - [ ] إشعار التحديث اتبعت، أو الخطوة قالت إن السرّ مش موجود.
   The update notification went out, or its step said the secret is missing.
 
-## ٥) اللي مابيدخلش المستودع · What never enters the repository
+## ٦) اللي مابيدخلش المستودع · What never enters the repository
 
 - `app/google-services.json`، وأي `.jks`، و`local.properties`، وأي توكن أو كلمة مرور.
   `app/google-services.json`, any `.jks`, `local.properties`, and any token or password.
