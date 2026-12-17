@@ -78,12 +78,21 @@ class UpdateActivity : BaseActivity() {
 
         override fun onInstallYes() = installNow()
 
-        override fun onInstallNo() {
-            // «لا» بتقفل السؤال، والنسخة بتنزل خلاص: تقدر تثبتها من الإعدادات وقت ما تحب.
-            // "No" closes the question, and the version is already down: it can be installed from
-            // the settings screen whenever the user wants.
-            ui = ui.copy(installQuestion = null, statusText = getString(R.string.update_install_later))
-        }
+        override fun onInstallNo() = declineInstall()
+    }
+
+    /**
+     * «لا» على سؤال التثبيت: الشاشة كلها بتقفل والمستخدم بيرجع للتطبيق في مكانه، ومفيش أي توجيه
+     * للإعدادات. الملف اللي نزل بيفضل في الكاش وحالته في [UpdateCenter] فاضلة «نزل» — فزر التثبيت
+     * في شاشة الإعدادات يفضل شغال زي ما هو لو المستخدم رجع له.
+     *
+     * "No" on the install question: the whole screen closes and the user is back where they were in
+     * the app, with no direction to the settings screen at all. The downloaded file stays in the cache
+     * and its state in [UpdateCenter] stays "downloaded" — so the install button on the settings
+     * screen keeps working if the user goes back to it.
+     */
+    internal fun declineInstall() {
+        finish()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
