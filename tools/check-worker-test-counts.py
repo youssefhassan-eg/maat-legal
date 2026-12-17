@@ -25,6 +25,11 @@ TEST_GLOB = "worker/test/*.test.mjs"
 ARABIC = re.compile(r"([٠-٩]+)\s*اختبار")
 ENGLISH = re.compile(r"(\d+)\s+tests\b")
 DIGITS = {ord(a): ord(b) for a, b in zip("٠١٢٣٤٥٦٧٨٩", "0123456789")}
+# node بيطبع السطر بصيغة TAP ("# tests 114") في نسخة و"ℹ tests 114" في التانية حسب الـreporter
+# الافتراضي، والاتنين عدد الـrunner نفسه.
+# node prints the line as TAP ("# tests 114") on one version and as "ℹ tests 114" on another
+# depending on the default reporter, and both are the runner's own count.
+TESTS_LINE = re.compile(r"^[#\u2139]\s*tests\s+(\d+)\s*$", re.MULTILINE)
 
 
 def run_tests():
@@ -34,7 +39,7 @@ def run_tests():
         raise SystemExit(f"no test files match {TEST_GLOB}")
     proc = subprocess.run(["node", "--test", *files], capture_output=True, text=True)
     out = proc.stdout + proc.stderr
-    match = re.search(r"^# tests (\d+)$", out, re.MULTILINE)
+    match = TESTS_LINE.search(out)
     if not match:
         raise SystemExit("node --test printed no '# tests' line:\n" + out[-2000:])
     if proc.returncode != 0:
@@ -45,7 +50,7 @@ def run_tests():
 def count_from_log(path):
     """العدد من ملف تشغيل محفوظ. / The count from a saved run's log."""
     out = Path(path).read_text(encoding="utf-8", errors="replace")
-    match = re.search(r"^# tests (\d+)$", out, re.MULTILINE)
+    match = TESTS_LINE.search(out)
     if not match:
         raise SystemExit(f"{path} has no '# tests' line")
     return int(match.group(1))
