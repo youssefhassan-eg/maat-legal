@@ -31,8 +31,8 @@ android {
         // versionCode is an internal build number that goes up by one each time; the GitHub tag (vNN) equals
         // it, and the app tells whether there is an update from it. versionName is the name people see:
         // 1.0, then 1.1, then 1.2.
-        versionCode = 44
-        versionName = "1.1"
+        versionCode = 48
+        versionName = "1.1.1"
         // اختبار الجهاز (androidTest) بيشتغل على المحاكي أو التليفون بنفس الrunner ده.
         // The on-device test (androidTest) runs on an emulator or a phone with this runner.
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

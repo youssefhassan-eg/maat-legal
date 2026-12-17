@@ -6,15 +6,15 @@ Last updated: 17 December 2026
 
 ## الآن · Now
 
-**النسخة المنشورة: v44 (ماعت 1.1)** على [صفحة الإصدارات](https://github.com/youssefhassan-eg/maat-legal/releases). فيها الموسوعة والبحث والمحفوظات والمذكرات والسوابق والتعريفات والمساعد والمكالمات والإعدادات، بـ٣٢ قانونًا، و٥٦٣٠ مادة، و١٢ قسمًا، و٤٢ تعريفًا.
+**النسخة المنشورة: v48 (ماعت 1.1.1)** على [صفحة الإصدارات](https://github.com/youssefhassan-eg/maat-legal/releases). فيها الموسوعة والبحث والمحفوظات والمذكرات والسوابق والتعريفات والمساعد والمكالمات والإعدادات، بـ٣٢ قانونًا، و٥٦٣٠ مادة، و١٢ قسمًا، و٤٢ تعريفًا.
 
-**The published version is v44 (Ma'at 1.1)** on the [Releases page](https://github.com/youssefhassan-eg/maat-legal/releases): the encyclopedia, search, saved articles, memos, precedents, definitions, the assistant, calls and settings, with 32 laws, 5,630 articles, 12 sections and 42 definitions.
+**The published version is v48 (Ma'at 1.1.1)** on the [Releases page](https://github.com/youssefhassan-eg/maat-legal/releases): the encyclopedia, search, saved articles, memos, precedents, definitions, the assistant, calls and settings, with 32 laws, 5,630 articles, 12 sections and 42 definitions.
 
 ## الشاشات · Screens
 
-**v44** هي النسخة المنشورة الآن. والقوايم (قائمة القوانين، والتعريفات، والمفضلة، والبحث، واللغة القانونية، والمذكرات) تابات جوه الشاشة الرئيسية وليست شاشات، وكذلك القائمة الجانبية.
+**v48** هي النسخة المنشورة الآن. والقوايم (قائمة القوانين، والتعريفات، والمفضلة، والبحث، واللغة القانونية، والمذكرات) تابات جوه الشاشة الرئيسية وليست شاشات، وكذلك القائمة الجانبية.
 
-**v44** is the published version. The lists (laws list, definitions, saved, search, legal language, memos) are tabs inside the home screen, not screens, and the side drawer is part of home too.
+**v48** is the published version. The lists (laws list, definitions, saved, search, legal language, memos) are tabs inside the home screen, not screens, and the side drawer is part of home too.
 
 ## المحتوى · Content
 

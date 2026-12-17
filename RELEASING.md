@@ -76,6 +76,7 @@ update.
 | 45 | بناء تجريبي للدكتور على `test/v45-testbuild` · test build for the doctor | ١٦ ديسمبر ٢٠٢٦ · 16 Dec 2026 |
 | 46 | لم يُثبَّت: بناء فشل قبل الرفع · never installed: the build failed before upload | ١٧ ديسمبر ٢٠٢٦ · 17 Dec 2026 |
 | 47 | بناء تجريبي على الفرع المرشح `build/v47-testbuild` · test build from the candidate branch | ١٧ ديسمبر ٢٠٢٦ · 17 Dec 2026 |
+| 48 | الإصدار العام ١.١.١ · the public 1.1.1 release | ١٧ ديسمبر ٢٠٢٦ · 17 Dec 2026 |
 
 **القاعدة · The rule:** أي إصدار عام لازم `versionCode` أعلى من أعلى رقم في الجدول ده، يعني **٤٨ على
 الأقل** بعد ٤٧. الرقم بيتحدد وقت النشر، والجدول بيتحدّث في نفس الكوميت اللي بيرفع الرقم.
