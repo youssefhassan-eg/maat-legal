@@ -156,6 +156,10 @@ class SessionViewModel @Inject constructor(
                         note = current.note,
                         remindMinutes = current.leadMinutes
                     )
+                    // التعديل بيرجع معرّف الجلسة نفسه، فالتنبيه بيتظبط عليها، والفرعين بيرجعوا نص واحد.
+                    // An edit returns the session's own id, so the reminder is set on it, and both
+                    // branches return one type.
+                    current.editingId
                 }
             }
             // التنبيه بعد الحفظ: لو ظبط التنبيه فشل، الجلسة محفوظة زي ما هي.
