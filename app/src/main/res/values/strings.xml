@@ -544,6 +544,11 @@
     <string name="update_dialog_message_unnamed">توجد نسخة أحدث من ماعت. نسختك الحالية %1$s. هل تريد التحديث الآن؟</string>
     <string name="update_dialog_yes">تحديث</string>
     <string name="update_dialog_no">إلغاء</string>
+    <string name="update_prompt_question">نسختك الحالية %1$s. هل تريد التحديث الآن؟</string>
+    <string name="update_notes_heading">الجديد في النسخة</string>
+    <string name="update_notes_unavailable">تفاصيل النسخة مش متاحة دلوقتي</string>
+    <string name="update_prompt_yes">نعم، تحديث</string>
+    <string name="update_prompt_no">لا، بعدين</string>
     <string name="notif_channel_updates">تحديثات ماعت</string>
     <string name="share_app">مشاركة التطبيق</string>
     <string name="share_app_desc">مشاركة التطبيق: يفتح قائمة المشاركة برابط أحدث نسخة</string>
@@ -1787,10 +1792,10 @@
     <string name="guide_settings_roles" translatable="false">الإعدادات لكل الأدوار.</string>
 
     <string name="guide_update_title" translatable="false">أحدّث التطبيق وأرسل سجل الأخطاء</string>
-    <string name="guide_update_start" translatable="false">سؤال الفتحة، ثم: تحديث، أو: الإعدادات، ثم: تحديث التطبيق.</string>
+    <string name="guide_update_start" translatable="false">سؤال الفتحة عند الفتح، أو: الإعدادات، ثم: تحقق من التحديثات.</string>
     <string name="guide_update_step_1" translatable="false">المس: تحقق من التحديثات، واقرأ الحالة: أنت على أحدث نسخة، أو: توجد نسخة أحدث.</string>
-    <string name="guide_update_step_2" translatable="false">لو وُجدت نسخة أحدث، المس: تحديث. بتفتح شاشة تنزيل التحديث، والنسخة مكتوبة باسمها زي: النسخة ١.٢.</string>
-    <string name="guide_update_step_3" translatable="false">في الشاشة عدّاد بيعد من صفر إلى مئة، وقارئ الشاشة بيسمع النسبة على خطوات مش مع كل رقم.</string>
+    <string name="guide_update_step_2" translatable="false">لو وُجدت نسخة أحدث، شاشة سؤال التحديث بتفتح لوحدها: مكتوب فيها النسخة، وتحتها «الجديد في النسخة» بالجديد والإصلاحات، وبعدهم: نعم، تحديث، أو: لا، بعدين.</string>
+    <string name="guide_update_step_3" translatable="false">بعد: نعم، تحديث، بتفتح شاشة التنزيل: النسخة باسمها زي: النسخة ١.٢، وعدّاد بيعد من صفر إلى مئة، وقارئ الشاشة بيسمع النسبة على خطوات مش مع كل رقم.</string>
     <string name="guide_update_step_4" translatable="false">لما العدّاد يخلص، بتظهر شاشة سؤال: هل تريد تثبيت النسخة؟ المس: نعم، تثبيت.</string>
     <string name="guide_update_step_5" translatable="false">ولو مش عايز دلوقتي: المس: لا، بعدين. الشاشة بتتقفل والتطبيق بيكمل شغله عادي. النسخة تفضل نازلة وجاهزة، ولو حبيت تثبتها بعدين تقدر.</string>
     <string name="guide_update_step_6" translatable="false">لسجل الأخطاء: المس: سجل الأخطاء، ثم: أرسل بالبريد، أو: أرسل تقريرًا، أو: امسح السجل.</string>
@@ -1799,6 +1804,7 @@
     <string name="guide_update_heard_3" translatable="false">تم تنزيل النسخة ١.٢.</string>
     <string name="guide_update_heard_4" translatable="false">هل تريد تثبيت النسخة؟</string>
     <string name="guide_update_heard_5" translatable="false">تم إرسال التقرير إلى بريد المعلم.</string>
+    <string name="guide_update_heard_6" translatable="false">الجديد في النسخة، ثم الجديد والإصلاحات فقرة فقرة.</string>
     <string name="guide_update_problem_1" translatable="false">الملف اللي نزل مش موقّع بتوقيع ماعت.</string>
     <string name="guide_update_fix_1" translatable="false">أعد تنزيل التحديث، ولا تثبّت ملفًا من مصدر آخر.</string>
     <string name="guide_update_problem_2" translatable="false">تعذر التحقق من ملف التحديث.</string>
