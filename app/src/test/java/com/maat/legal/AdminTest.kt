@@ -140,6 +140,9 @@ class AdminTest {
     @After fun tearDown() {
         SubmissionService.backend = FirebaseSubmissionBackend()
         SubmissionService.onlineOverride = null
+        // البديل بتاع نافذة الدروس بيتشال بعد كل تست، عشان مايسرش لتست تاني.
+        // The lesson-dialog stand-in is cleared after every test so it does not leak into the next one.
+        com.maat.legal.ui.TeacherLessonsDialog.override = null
         ctx.getSharedPreferences("maat_account", Context.MODE_PRIVATE).edit().clear().commit()
     }
     private fun admin(): Pair<AdminFake, AdminActivity> {
@@ -324,8 +327,12 @@ class AdminTest {
 
     @Test fun approveRejectSuspendAndDeleteWork() {
         val (fb, a) = admin()
+        // الاعتماد بيسأل عن دروس المعلم؛ الاختبار بيحط البديل مكان النافذة ويدّي درس واحد.
+        // Approval asks for the teacher's lessons; the test stands in for the dialog and answers one.
+        com.maat.legal.ui.TeacherLessonsDialog.override = { _, _, _, onPicked -> onPicked(listOf("ll-01")) }
         a.press("req_approve_u3")
         assertEquals(listOf("c@example.com"), fb.approved)
+        assertEquals(listOf("ll-01"), fb.teacherLessons["c@example.com"])
         assertNull(a.v("req_line_u3"))
         a.press("stu_suspend_u1")
         assertEquals(listOf("u1" to true), fb.suspendCalls)
@@ -537,5 +544,20 @@ class AdminTest {
         assertTrue("the graduates are counted: " + line, line.contains("graduate"))
         assertTrue("the teachers are counted: " + line, line.contains("teacher"))
         assertTrue("and the numbers are Arabic digits: " + line, line.contains("١"))
+    }
+
+    /**
+     * اعتماد من غير دروس: المعلم بيتسجل بإيميله عادي، بس مابيشوفش تسليمات، والشاشة بتقول للأدمن كده.
+     * Approving with no lessons: the teacher is recorded by email all the same, sees no submissions,
+     * and the screen says so.
+     */
+    @Test fun approvingWithoutLessonsStillRecordsTheTeacher() {
+        val (fb, a) = admin()
+        com.maat.legal.ui.TeacherLessonsDialog.override = { _, _, _, onPicked -> onPicked(emptyList()) }
+        a.press("req_approve_u3")
+        assertEquals(listOf("c@example.com"), fb.approved)
+        assertEquals(emptyList<String>(), fb.teacherLessons["c@example.com"])
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        assertTrue(a.txt("admin_status").contains("من غير دروس"))
     }
 }
