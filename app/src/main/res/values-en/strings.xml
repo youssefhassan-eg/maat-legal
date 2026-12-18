@@ -1422,4 +1422,12 @@
     <string name="session_notif_channel">Session reminders</string>
     <string name="session_notif_channel_desc">A reminder before a session by the lead you chose.</string>
     <string name="session_notif_title">A session is close</string>
+    <string name="admin_teacher_lessons">Teacher lessons</string>
+    <string name="admin_teacher_lessons_desc">Choose the lessons this teacher teaches. Only those lessons\' submissions are theirs to read and grade.</string>
+    <string name="admin_teacher_lessons_picked">Choose the teacher</string>
+    <string name="admin_lessons_pick">Lessons for %1$s</string>
+    <string name="admin_lessons_save">Save lessons</string>
+    <string name="admin_lessons_saved">Lessons for %1$s updated</string>
+    <string name="admin_approved_no_lessons">%1$s is approved with no lessons: no submission is visible to them until you set their lessons.</string>
+    <string name="admin_lessons_none_available">No lessons in the curriculum</string>
 </resources>
