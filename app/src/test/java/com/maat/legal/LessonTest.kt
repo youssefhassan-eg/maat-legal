@@ -172,7 +172,9 @@ open class FakeBackend(var user: SignedInUser? = null) : SubmissionBackend {
     override fun respondToConnection(id: String, accept: Boolean, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
     override fun setFollowing(followerUid: String, followeeUid: String, following: Boolean, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
     override suspend fun markMessageRead(id: String): Result<Unit> = Result.success(Unit)
-    override fun adminDecide(req: TeacherRequest, approve: Boolean, adminEmail: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    override fun adminDecide(req: TeacherRequest, approve: Boolean, adminEmail: String, lessons: List<String>, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
+    override fun adminTeacherLessons(email: String, done: (Result<List<String>>) -> Unit) { done(Result.success(emptyList())) }
+    override fun adminSetTeacherLessons(email: String, lessons: List<String>, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
     override fun adminSetSuspended(uid: String, suspended: Boolean, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
     override fun adminDeleteStudent(uid: String, email: String, done: (Result<Unit>) -> Unit) { done(Result.success(Unit)) }
     /** أكواد في الذاكرة بنفس شكل اللي في السحابة. / Codes in memory, the same shape as the cloud's. */

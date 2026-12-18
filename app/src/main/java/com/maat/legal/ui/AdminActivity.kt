@@ -15,6 +15,7 @@ import com.maat.legal.ui.compose.AdminSection
 import com.maat.legal.ui.compose.AssignAction
 import com.maat.legal.ui.compose.AssignCard
 import com.maat.legal.R
+import com.maat.legal.lessons.TeacherLessons
 import com.maat.legal.lessons.AccessCode
 import com.maat.legal.lessons.Accounts
 import com.maat.legal.lessons.CodeTarget
@@ -825,13 +826,33 @@ class AdminActivity : BaseActivity() {
         )
     }
 
-    private fun decide(rq: TeacherRequest, approve: Boolean) {
+    private fun decide(rq: TeacherRequest, approve: Boolean, lessons: List<String>? = null) {
+        // الاعتماد بيسأل عن دروس المعلم الأول: القايمة دي هي اللي بتحدد تسليمات إيه اللي هيشوفها
+        // ويصححها. معلم من غير دروس بيتعتمد، بس مابيشوفش أي تسليم لحد ما تتحدد.
+        // Approval asks for the teacher's lessons first: that list decides which submissions they see
+        // and grade. A teacher with no lessons is approved but sees nothing until lessons are set.
+        if (approve && lessons == null) {
+            TeacherLessonsDialog.pick(
+                this,
+                getString(R.string.admin_lessons_pick, rq.name.ifBlank { rq.email }),
+                emptyList(),
+                { lessons -> decide(rq, true, lessons) },
+                { say(getString(R.string.admin_lessons_none_available)) }
+            )
+            return
+        }
+        val chosen = lessons.orEmpty()
         val me = SubmissionService.backend.currentUser()?.email.orEmpty()
-        SubmissionService.backend.adminDecide(rq, approve, me) { r ->
+        SubmissionService.backend.adminDecide(rq, approve, me, chosen) { r ->
             runOnUiThread {
                 r.fold({
                     val who = rq.name.ifBlank { rq.email }
-                    load(getString(if (approve) R.string.admin_approved_done else R.string.admin_rejected_done, who))
+                    val line = if (approve && TeacherLessons.isTeacherOfNothing(chosen)) {
+                        getString(R.string.admin_approved_no_lessons, who)
+                    } else {
+                        getString(if (approve) R.string.admin_approved_done else R.string.admin_rejected_done, who)
+                    }
+                    load(line)
                 }, { say(getString(R.string.admin_action_failed, AdminErrors.code(this, it))) })
             }
         }

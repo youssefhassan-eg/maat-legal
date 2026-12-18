@@ -1837,4 +1837,12 @@
     <string name="guide_screen_reader_problem_1" translatable="false">قارئ الشاشة لا ينطق زرًا.</string>
     <string name="guide_screen_reader_fix_1" translatable="false">أبلغ عن الشاشة واسم الزر، فكل زر يجب أن يحمل وصفًا مسموعًا.</string>
     <string name="guide_screen_reader_roles" translatable="false">كل الأدوار.</string>
+    <string name="admin_teacher_lessons">دروس المعلم</string>
+    <string name="admin_teacher_lessons_desc">حدد الدروس اللي المعلم بيدرّسها: تسليمات الدروس دي بس هي اللي بيشوفها ويصححها</string>
+    <string name="admin_teacher_lessons_picked">اختار المعلم</string>
+    <string name="admin_lessons_pick">دروس %1$s</string>
+    <string name="admin_lessons_save">حفظ الدروس</string>
+    <string name="admin_lessons_saved">دروس %1$s اتحدّثت</string>
+    <string name="admin_approved_no_lessons">%1$s اتعتمد، بس من غير دروس: مش هيشوف أي تسليم لحد ما تحدد دروسه من «دروس المعلم»</string>
+    <string name="admin_lessons_none_available">مفيش دروس متاحة في المنهج</string>
 </resources>
