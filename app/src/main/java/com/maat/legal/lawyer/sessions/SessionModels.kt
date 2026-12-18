@@ -120,7 +120,7 @@ object SessionTimes {
 
     /** الوقت «١٤:٣٠» كدقايق من أول اليوم، أو null لو مش مفهوم. / The time "14:30" as minutes, or null. */
     fun parseMinutes(text: String): Int? {
-        val clean = westernDigits(text.trim()).replace('٫', ':').replace('.', ':').replace(' ', "")
+        val clean = westernDigits(text.trim()).replace('٫', ':').replace('.', ':').replace(" ", "")
         val parts = clean.split(':')
         val hour: Int
         val minute: Int
