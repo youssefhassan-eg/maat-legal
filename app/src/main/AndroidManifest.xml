@@ -56,6 +56,13 @@
             android:exported="false"
             android:label="@string/about_screen_title" />
 
+        <!-- شاشة سؤال التحديث: الجديد والإصلاحات قبل «نعم» و«لا»، ومفيش أي رحلة للإعدادات. -->
+        <!-- The update question screen: what is new and what was fixed before "yes" and "no", with no trip to settings. -->
+        <activity
+            android:name=".ui.UpdatePromptActivity"
+            android:exported="false"
+            android:label="@string/update_screen_title" />
+
         <!-- شاشة تنزيل التحديث: بعد «تحديث» في سؤال الفتحة، من غير أي رحلة للإعدادات. -->
         <!-- The update download screen: after "update" on the launch question, with no trip to settings. -->
         <activity

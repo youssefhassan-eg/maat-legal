@@ -217,6 +217,43 @@ class SettingsScreenTest {
             .commit()
     }
 
+    /**
+     * الدكتور (١٨ ديسمبر): «لما الشخص بيحدّث من الإعدادات، الشاشة مابتظهرش، بيبقى في شريط في الإعدادات
+     * بيعد بس». فزرار التحقق بقى يفتح شاشة التحديث الكاملة بالعداد وسؤال التثبيت، ومفيش نسبة في
+     * الإعدادات.
+     *
+     * The doctor (18 December): updating from the settings showed a bar counting inside the settings
+     * instead of the screen. So the check button now opens the full update screen with its counter and
+     * install question, and no percentage is drawn in the settings.
+     */
+    @Test fun theCheckButtonOpensTheFullUpdateScreenInsteadOfCountingInTheSettings() {
+        val code = BuildConfig.VERSION_CODE + 1
+        com.maat.legal.update.UpdateCenter.reset()
+        com.maat.legal.update.UpdateChecker.sourceOverride = {
+            Result.success(
+                com.maat.legal.update.ReleaseInfo(
+                    code, "v" + code, "https://example.invalid/maat.apk", "", 1L, displayVersion = "1.9"
+                )
+            )
+        }
+        try {
+            rule.onNodeWithText(s(R.string.update_check)).performClick()
+            rule.waitForIdle()
+            val started = org.robolectric.Shadows.shadowOf(rule.activity).nextStartedActivity
+            assertEquals(
+                "زرار التحقق بيفتح شاشة التحديث الكاملة",
+                com.maat.legal.ui.UpdateActivity::class.java.name,
+                started?.component?.className
+            )
+            // ومفيش عدّاد ولا نسبة في الإعدادات.
+            rule.onNodeWithText("٪", substring = true).assertDoesNotExist()
+            rule.onNodeWithText("بالمئة", substring = true).assertDoesNotExist()
+        } finally {
+            com.maat.legal.update.UpdateChecker.sourceOverride = null
+            com.maat.legal.update.UpdateCenter.reset()
+        }
+    }
+
     /** القيمة اللي على مخزن الجهاز للمفتاح ده. / The value the device store holds for this key. */
     private fun devicePlace(key: String): String =
         rule.activity.getSharedPreferences("maat_user_settings", android.content.Context.MODE_PRIVATE)

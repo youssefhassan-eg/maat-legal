@@ -520,6 +520,11 @@
     <string name="update_dialog_message_unnamed">A newer version of Maat is available. Your version is %1$s. Update now?</string>
     <string name="update_dialog_yes">Update</string>
     <string name="update_dialog_no">Cancel</string>
+    <string name="update_prompt_question">Your version is %1$s. Update now?</string>
+    <string name="update_notes_heading">What\'s new in this version</string>
+    <string name="update_notes_unavailable">Version details are not available right now</string>
+    <string name="update_prompt_yes">Yes, update</string>
+    <string name="update_prompt_no">No, later</string>
     <string name="notif_channel_updates">Maat updates</string>
     <string name="share_app">Share the app</string>
     <string name="share_app_desc">Share the app: opens the share sheet with the latest version\'s link</string>

@@ -66,6 +66,15 @@ class SettingsActivity : BaseActivity(), SettingsActions {
     )
     private var pendingAnnounce: String? = null
 
+    /**
+     * رقم الإصدار اللي شاشة التحديث اتفتحت له من الشاشة دي. بيحمي من فتحها مرتين على نفس الإصدار،
+     * لأن حالة [UpdateCenter] بتوصل للمستمع أكتر من مرة.
+     *
+     * The version code the update screen was opened on from this screen. It guards against opening it
+     * twice on the same release, because the [UpdateCenter] state reaches the listener more than once.
+     */
+    internal var openedUpdateVersion: Int = 0
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         title = getString(R.string.settings_title)
@@ -228,7 +237,9 @@ class SettingsActivity : BaseActivity(), SettingsActions {
 
     override fun onInstallUpdate() {
         when (val s = UpdateCenter.stage) {
-            is UpdateCenter.Stage.Available -> UpdateCenter.download(this, s.info)
+            // نسخة أحدث: الشاشة الكاملة هي اللي بتنزّل، مش الإعدادات.
+            // A newer version: the full screen does the download, not the settings.
+            is UpdateCenter.Stage.Available -> openUpdateScreen(s.info)
             is UpdateCenter.Stage.Downloaded -> when (state.updateInstallLabel) {
                 getString(R.string.update_redownload) -> UpdateCenter.check()
                 getString(R.string.update_open_permission) -> openInstallPermissionSettings()

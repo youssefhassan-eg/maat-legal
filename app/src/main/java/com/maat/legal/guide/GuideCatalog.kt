@@ -33,7 +33,7 @@ enum class GuideScreen {
     ASSISTANT, WTD, DEADLINE, FEES, LAWYER, CLIENT_FILE, CASE, LECTURES, LECTURE_PLAYER, RECORDER,
     CONTACTS, TEACHERS, MESSAGES, CALL, CALL_ADD, ASSIGNMENTS, NEW_ASSIGNMENTS, NOTIFICATIONS,
     STUDENT_FILE, TEACHER_PANEL, ADMIN_PANEL, ACCESS_CODE, PROFILE, EDIT_PROFILE, SETTINGS,
-    SOURCES, ABOUT, UPDATE, AUTH, SESSION_TABLE, CLIENT_ARCHIVE, GUIDE_TOUR, GUIDE_INDEX
+    SOURCES, ABOUT, UPDATE, UPDATE_PROMPT, AUTH, SESSION_TABLE, CLIENT_ARCHIVE, GUIDE_TOUR, GUIDE_INDEX
 }
 
 /** مجموعات الفهرس الخمس، ولكل واحدة عنوانها من موارد النصوص. / The index's five groups. */
@@ -91,7 +91,7 @@ object GuideCatalog {
      * The guide's version. It rises whenever text or a path changes, and it is stored after the tour
      * is shown, so which version the person saw stays known.
      */
-    const val VERSION = 2
+    const val VERSION = 3
 
     /** حدود الجولة: أربع شاشات على الأقل، وست على الأكثر. / The tour's bounds: four at least, six at most. */
     const val MIN_TOUR = 4
@@ -174,6 +174,7 @@ object GuideCatalog {
         "TeacherActivity" to GuideScreen.TEACHER_PANEL,
         "TeachersActivity" to GuideScreen.TEACHERS,
         "UpdateActivity" to GuideScreen.UPDATE,
+        "UpdatePromptActivity" to GuideScreen.UPDATE_PROMPT,
         "UsConstitutionActivity" to GuideScreen.US_CONSTITUTION,
         "WhatToDoActivity" to GuideScreen.WTD,
         "AuthPrompt" to GuideScreen.AUTH

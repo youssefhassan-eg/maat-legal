@@ -6,7 +6,6 @@ import android.graphics.Canvas
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
-import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import com.maat.legal.record.*
 import com.maat.legal.ui.RecorderActivity
@@ -16,8 +15,6 @@ import com.maat.legal.update.UpdateChecker
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -170,7 +167,7 @@ class V20Test {
         com.maat.legal.data.PreferencesManager(ctx).guideSeenVersion = 0
         val first = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        assertNull("the update question must not cut the tour", first.updateDialog)
+        assertFalse("the update question must not cut the tour", openedUpdateQuestion(first))
         assertTrue("the tour opens on a new phone, before any account prompt", first.tourOpened)
         first.finish()
         // والجولة نفسها بتسجّل إنها اتشافت لما تفتح، والفتحة اللي بعدها بتعرض سؤال التحديث زي الأول.
@@ -179,9 +176,7 @@ class V20Test {
         Robolectric.buildActivity(com.maat.legal.ui.GuideTourActivity::class.java).setup().get().finish()
         val second = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        val d = second.updateDialog
-        assertNotNull("the update question follows the tour", d)
-        assertTrue(d!!.isShowing)
+        assertTrue("the update question follows the tour", openedUpdateQuestion(second))
         assertFalse("the tour does not come back on the next open", second.tourOpened)
         assertFalse(com.maat.legal.update.UpdateNotifier.alreadyNotified(ctx, code))
     }
@@ -193,62 +188,73 @@ class V20Test {
         }
         com.maat.legal.update.UpdateNotifier.clearForTests(ctx)
         com.maat.legal.update.UpdateCenter.reset()
+        // الجولة اتشافت خلاص، فسؤال التحديث هو اللي بييجي عند الفتح.
+        // The tour has already been seen, so the update question is what comes on launch.
+        seen()
         val first = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        val d1 = first.updateDialog
-        org.junit.Assert.assertNotNull("the update question must appear when the app opens on an older version", d1)
-        assertTrue(d1!!.isShowing)
-        // السؤال بيقول رقم النسخة، ومابيقولش رقم البناء في أي حال.
-        // The question says the version name, and never the build number.
-        val message = d1.findViewById<TextView>(android.R.id.message)?.text?.toString().orEmpty()
-        assertTrue(message, message.contains("1.2") || message.contains("١.٢"))
-        assertFalse(message, message.contains(code.toString()))
-        assertFalse(message, message.contains(code.toString().toArabic()))
-        // «إلغاء» closes the question and the user keeps using the app.
-        d1.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEGATIVE).performClick()
-        org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        assertFalse("the app must keep running after إلغاء", first.isFinishing)
-        assertFalse("opening the app must not mark the version as announced", com.maat.legal.update.UpdateNotifier.alreadyNotified(ctx, code))
-        // ومفيش سؤال تاني في نفس الفتحة، حتى لو الفحص رجع تاني.
-        // No second question in the same run, even when the check comes back again.
+        assertTrue(
+            "the update question must appear when the app opens on an older version",
+            openedUpdateQuestion(first)
+        )
+        assertFalse(
+            "opening the app must not mark the version as announced",
+            com.maat.legal.update.UpdateNotifier.alreadyNotified(ctx, code)
+        )
+        // «لا» في شاشة السؤال: بتقفل الشاشة، والسؤال مابيرجعش في نفس الفتحة، والتطبيق بيكمل شغله.
+        // "No" on the question screen: it closes the screen, the question does not come back in the
+        // same run, and the app carries on.
+        val started = shadowOf(first).nextStartedActivity
+        assertEquals(
+            "الشاشة اللي فتحت هي شاشة سؤال التحديث",
+            com.maat.legal.ui.UpdatePromptActivity::class.java.name,
+            started?.component?.className
+        )
+        com.maat.legal.update.UpdateCenter.markPromptDeclined()
         first.offerUpdateIfNewer()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        assertTrue("the question must not come back in the same run", first.updateDialog === d1)
-        assertFalse(d1.isShowing)
+        assertFalse("the question must not come back in the same run", openedUpdateQuestion(first))
+        assertFalse("the app must keep running after «لا»", first.isFinishing)
         // والفتحة الجديدة بتسأل تاني زي السلوك القديم: مفيش حاجة بتتخزن على الجهاز.
         // The next launch asks again, as before: nothing is stored on the device.
         com.maat.legal.update.UpdateCenter.reset()
         val second = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        val d2 = second.updateDialog
-        org.junit.Assert.assertNotNull("the update question must appear again on the next open", d2)
-        assertTrue(d2!!.isShowing)
+        assertTrue("the update question must appear again on the next open", openedUpdateQuestion(second))
         assertFalse(com.maat.legal.update.UpdateNotifier.alreadyNotified(ctx, code))
     }
 
-    /** الأرقام العربية للأرقام اللاتينية، عشان الفحص يبص على الصيغتين. */
-    private fun String.toArabic(): String = map { if (it in '0'..'9') ('\u0660' + (it - '0')) else it }.joinToString("")
-
-    @Test fun theDialogIsTheFallbackWhenNotificationsAreOff() {
+    @Test fun theQuestionScreenIsTheFallbackWhenNotificationsAreOff() {
         val code = BuildConfig.VERSION_CODE + 1
         UpdateChecker.sourceOverride = { Result.success(ReleaseInfo(code, "v" + code, "https://x/a.apk", "", 1L)) }
         com.maat.legal.update.UpdateNotifier.clearForTests(ctx)
+        seen()
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
         org.robolectric.Shadows.shadowOf(nm).setNotificationsEnabled(false)
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        val d = a.updateDialog
-        org.junit.Assert.assertNotNull("the dialog must appear when notifications are off", d)
-        assertTrue(d!!.isShowing)
+        assertTrue("the question must appear when notifications are off", openedUpdateQuestion(a))
         org.robolectric.Shadows.shadowOf(nm).setNotificationsEnabled(true)
     }
 
-    @Test fun noDialogWhenCurrent() {
+    @Test fun noQuestionWhenCurrent() {
         UpdateChecker.sourceOverride = { Result.success(ReleaseInfo(BuildConfig.VERSION_CODE, "v", "https://x/a.apk", "", 1L)) }
+        seen()
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        assertTrue(a.updateDialog == null)
+        assertFalse("the app is current, so no question opens", openedUpdateQuestion(a))
     }
+
+    /** الجولة اتشافت: نسجّل آخر نسخة من الدليل، فسؤال التحديث هو أول حاجة عند الفتح. */
+    /** The tour has been seen: the guide's version is recorded, so the update question comes first. */
+    private fun seen() {
+        com.maat.legal.data.PreferencesManager(ctx).guideSeenVersion = com.maat.legal.guide.GuideCatalog.VERSION
+    }
+
+    /** هل الشاشة دي فتحت شاشة سؤال التحديث. / Whether this screen opened the update question screen. */
+    private fun openedUpdateQuestion(a: android.app.Activity): Boolean =
+        shadowOf(a).peekNextStartedActivity?.component?.className ==
+            com.maat.legal.ui.UpdatePromptActivity::class.java.name
 
     private fun shot(a: android.app.Activity, name: String) {
         val decor = a.window.decorView; val w = 1080

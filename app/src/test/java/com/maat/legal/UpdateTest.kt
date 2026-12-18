@@ -138,44 +138,61 @@ class UpdateTest {
         rule.onNodeWithText(s(R.string.update_download, "1.2".toArabicDigits())).assertDoesNotExist()
     }
 
-    @Test fun settingsOffersTheNewerVersionWithADownloadButton() {
+    /**
+     * الدكتور (١٨ ديسمبر): «لما الشخص بيحدّث من الإعدادات، الشاشة مابتظهرش». فالفحص اللي بيلاقي نسخة
+     * أحدث بيفتح شاشة التحديث الكاملة، ومفيش زرار تنزيل ولا نسبة جوه الإعدادات.
+     *
+     * The doctor (18 December): updating from the settings did not show the screen. So a check that
+     * finds a newer version opens the full update screen, with no download button and no percentage
+     * inside the settings.
+     */
+    @Test fun theNewerVersionOpensTheUpdateScreenInsteadOfADownloadButton() {
         UpdateChecker.sourceOverride = { Result.success(ReleaseInfo(BuildConfig.VERSION_CODE +1, "v", "https://example.invalid/maat.apk", "", 11809369, displayVersion = "1.2")) }
         check()
-        rule.onNodeWithText(s(R.string.update_download, "1.2".toArabicDigits())).assertExists()
+        rule.onNodeWithText(s(R.string.update_available, "1.2".toArabicDigits())).assertExists()
+        // مفيش زرار تنزيل ولا نسبة في الإعدادات.
+        rule.onNodeWithText(s(R.string.update_download, "1.2".toArabicDigits())).assertDoesNotExist()
+        rule.onNodeWithText(s(R.string.update_downloading, (0).toArabicDigits())).assertDoesNotExist()
         // ورقم البناء مابيتقالش في الشاشة.
         // And the build number is not said on the screen.
         rule.onNodeWithText((BuildConfig.VERSION_CODE + 1).toArabicDigits(), substring = true).assertDoesNotExist()
+        // والشاشة الكاملة هي اللي اتفتحت.
+        val started = org.robolectric.Shadows.shadowOf(rule.activity).nextStartedActivity
+        assertEquals(
+            "الفحص بيفتح شاشة التحديث الكاملة",
+            com.maat.legal.ui.UpdateActivity::class.java.name,
+            started?.component?.className
+        )
     }
 
     /**
-     * تغيير الخط أو الثيم بيعيد الشاشة من أول وجديد. قبل كده التنزيل كان بيكمل في الخلفية والواجهة
-     * الجديدة بتنساه؛ دلوقتي الشاشة الجديدة بتلاقي التنزيل شغال وبتعرض نسبته.
+     * التنزيل بقى في شاشة التحديث، فالإعدادات بتقول إنه شغال بجملة ثابتة من غير نسبة ولا عدّاد —
+     * وده اللي الدكتور رفضه: «بيبقى في شريط في الإعدادات بيعد بس». وإعادة الشاشة (تغيير خط أو ثيم)
+     * مابتضيّعش الجملة، والفحص مابيرجعش يشتغل من نفسه.
+     *
+     * The download lives on the update screen now, so the settings say it is running in one steady line
+     * with no percentage and no counter — which is what the doctor rejected. A rebuilt screen (a font
+     * or theme change) keeps that line, and the check does not restart by itself.
      */
-    @Test fun theDownloadSurvivesAScreenRebuild() {
+    @Test fun theSettingsSaysTheDownloadIsRunningWithoutCounting() {
         var progress: ((Int) -> Unit)? = null
         UpdateCenter.downloaderOverride = { _, _, _, onProgress, _ -> progress = onProgress }
-        UpdateChecker.sourceOverride = {
-            Result.success(ReleaseInfo(BuildConfig.VERSION_CODE + 1, "v", "https://example.invalid/maat.apk", "", 1, displayVersion = "1.2"))
-        }
+        val info = ReleaseInfo(BuildConfig.VERSION_CODE + 1, "v", "https://example.invalid/maat.apk", "", 1, displayVersion = "1.2")
+        UpdateChecker.sourceOverride = { Result.success(info) }
         check()
-        val downloadRow = s(R.string.update_download, "1.2".toArabicDigits())
-        rule.onNodeWithText(downloadRow).performClick()
-        rule.waitForIdle()
+        // الشاشة الكاملة هي اللي بتنزّل، والتنزيل بيمشي وهو بعيد عن الإعدادات.
+        UpdateCenter.download(rule.activity, info)
         progress?.invoke(40)
         rule.waitForIdle()
-        val at40 = s(R.string.update_downloading, (40).toArabicDigits())
-        val checkingText = s(R.string.update_checking)
-        rule.onNodeWithText(at40).assertExists()
+        rule.onNodeWithText(s(R.string.update_downloading_start)).assertExists()
+        rule.onNodeWithText(s(R.string.update_downloading, (40).toArabicDigits())).assertDoesNotExist()
+        rule.onNodeWithText(s(R.string.update_percent, (40).toArabicDigits())).assertDoesNotExist()
 
-        // الشاشة بتتعاد زي ما بيحصل مع تغيير الخط، والتنزيل والنسبة بيفضلوا معروضين.
-        // The screen is rebuilt the way a font change does it, and the download and its percentage
-        // stay on screen.
+        // الشاشة بتتعاد زي ما بيحصل مع تغيير الخط، والجملة الثابتة بتفضل.
         rule.activityRule.scenario.recreate()
         rule.waitForIdle()
-        rule.onNodeWithText(at40).assertExists()
-        // والفحص مش بيرجع يشتغل من نفسه بعد الإعادة.
-        // And the check does not restart by itself after the rebuild.
-        rule.onNodeWithText(checkingText).assertDoesNotExist()
+        rule.onNodeWithText(s(R.string.update_downloading_start)).assertExists()
+        rule.onNodeWithText(s(R.string.update_checking)).assertDoesNotExist()
     }
 
     @Test fun aFailedCheckSaysWhy() {

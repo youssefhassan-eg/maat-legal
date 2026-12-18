@@ -186,10 +186,10 @@ class MainActivity : BaseActivity() {
             requireAccount { startActivity(Intent(this, com.maat.legal.ui.ProfileActivity::class.java)) }
         }
         com.maat.legal.util.ErrorLog.install(applicationContext)
-        // الجولة أولًا، ثم حوار التحديث، فلا يقطع الحوار الجولة في أول دقيقة. والاستثناء: داخل من
-        // إشعار تحديث، فالحوار أولًا والجولة في الفتحة اللي بعدها.
-        // The tour first, then the update dialog, so the dialog never cuts the tour short. The
-        // exception is a launch from the update notification: the dialog first, the tour next time.
+        // الجولة أولًا، ثم سؤال التحديث، فلا يقطع السؤال الجولة في أول دقيقة. والاستثناء: داخل من
+        // إشعار تحديث، فالسؤال أولًا والجولة في الفتحة اللي بعدها.
+        // The tour first, then the update question, so the question never cuts the tour short. The
+        // exception is a launch from the update notification: the question first, the tour next time.
         val fromUpdate = intent?.getBooleanExtra(EXTRA_FROM_UPDATE, false) == true
         if (intent != null) intent.removeExtra(EXTRA_FROM_UPDATE)
         if (savedInstanceState == null && (fromUpdate || !showTourIfFirstRun())) offerUpdateIfNewer()
@@ -259,11 +259,13 @@ class MainActivity : BaseActivity() {
     }
 
     /**
-     * سؤال التحديث عند الفتح: بيتعرض مرة واحدة في الفتحة. «لا» بتقفل السؤال لباقي الفتحة، والفتحة
+     * سؤال التحديث عند الفتح: شاشة كاملة ([com.maat.legal.ui.UpdatePromptActivity]) بتعرض الجديد
+     * والإصلاحات قبل «نعم» و«لا»، وبتظهر مرة واحدة في الفتحة. «لا» بتقفلها لباقي الفتحة، والفتحة
      * الجديدة بتسأل تاني زي الأول.
      *
-     * The update question on launch: it comes once per run. "No" shuts the question for the rest of
-     * the run, and the next launch asks again as before.
+     * The update question on launch: a full screen ([com.maat.legal.ui.UpdatePromptActivity]) that
+     * shows what is new and what was fixed before "yes" and "no", and comes once per run. "No"
+     * shuts it for the rest of the run, and the next launch asks again as before.
      */
     internal fun offerUpdateIfNewer() {
         if (com.maat.legal.update.UpdateCenter.promptDeclined) return
@@ -276,23 +278,10 @@ class MainActivity : BaseActivity() {
                 // ممكن يكون المستخدم ضغط «لا» والرد وصل بعده.
                 // The user may have pressed "no" while this answer was on its way.
                 if (com.maat.legal.update.UpdateCenter.promptDeclined) return@runOnUiThread
-                val d = androidx.appcompat.app.AlertDialog.Builder(this)
-                    .setTitle(R.string.update_dialog_title)
-                    .setMessage(com.maat.legal.update.UpdateText.question(this, info))
-                    .setPositiveButton(R.string.update_dialog_yes) { _, _ ->
-                        startActivity(com.maat.legal.ui.UpdateActivity.intent(this, info))
-                    }
-                    .setNegativeButton(R.string.update_dialog_no) { _, _ ->
-                        com.maat.legal.update.UpdateCenter.markPromptDeclined()
-                    }
-                    .create()
-                d.show()
-                updateDialog = d
+                startActivity(com.maat.legal.ui.UpdatePromptActivity.intent(this, info))
             }
         }
     }
-
-    @Volatile var updateDialog: androidx.appcompat.app.AlertDialog? = null
 
     /**
      * هل الفتحة دي فتحت الجولة. الفحص بيقراه بدل ما يخمّن ترتيب النشاطات المفتوحة، لأن الشاشة
@@ -304,7 +293,7 @@ class MainActivity : BaseActivity() {
      */
     @Volatile internal var tourOpened = false
 
-    /** حوار التحديث مؤجل لحد ما الجولة تقفل. / The update dialog waits until the tour closes. */
+    /** سؤال التحديث مؤجل لحد ما الجولة تقفل. / The update question waits until the tour closes. */
     private var offerUpdateAfterTour = false
 
     /** هل الجولة لسه ما اتعرضتش في النسخة دي. / Whether the tour has not been shown for this version yet. */
@@ -328,10 +317,10 @@ class MainActivity : BaseActivity() {
     }
 
     /**
-     * لما الجولة تقفل يرجع هنا، فيُعرض حوار التحديث بعدها. الربط بالنتيجة أضمن من `onResume`، لأن
+     * لما الجولة تقفل يرجع هنا، فيُعرض سؤال التحديث بعدها. الربط بالنتيجة أضمن من `onResume`، لأن
      * `onResume` بتشتغل مرة قبل ما شاشة الجولة تفتح أصلًا.
      *
-     * When the tour closes, control comes back here and the update dialog follows. Binding to the
+     * When the tour closes, control comes back here and the update question follows. Binding to the
      * result is safer than `onResume`, which fires once before the tour screen has even opened.
      */
     private val tourLauncher = registerForActivityResult(
