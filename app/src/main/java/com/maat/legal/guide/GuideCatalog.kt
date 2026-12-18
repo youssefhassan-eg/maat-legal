@@ -156,6 +156,7 @@ object GuideCatalog {
         "GuideActivity" to GuideScreen.GUIDE_INDEX,
         "GuideTourActivity" to GuideScreen.GUIDE_TOUR,
         "LawyerActivity" to GuideScreen.LAWYER,
+        "SessionActivity" to GuideScreen.SESSION_TABLE,
         "LecturePlayerActivity" to GuideScreen.LECTURE_PLAYER,
         "LecturesActivity" to GuideScreen.LECTURES,
         "LessonActivity" to GuideScreen.LESSON,
@@ -208,6 +209,7 @@ object GuideCatalog {
         "wtd_button" to GuideScreen.WTD,
         "deadline_title" to GuideScreen.DEADLINE,
         "lawyer_title" to GuideScreen.LAWYER,
+        "drawer_sessions" to GuideScreen.SESSION_TABLE,
         "settings_button" to GuideScreen.SETTINGS,
         "sources_title" to GuideScreen.SOURCES,
         "about_button" to GuideScreen.ABOUT

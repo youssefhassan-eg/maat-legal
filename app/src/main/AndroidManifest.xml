@@ -9,6 +9,8 @@
     <!-- الفايبرشن مع رنة المكالمة. / Vibration with the call ring. -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- إعادة ظبط تنبيهات الجلسات بعد إعادة تشغيل الموبايل. / Setting session reminders again after a restart. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
@@ -173,6 +175,26 @@
             android:exported="false"
             android:label="@string/case_title"
             android:windowSoftInputMode="adjustResize" />
+
+        <!-- جدول الجلسات: محلي على الجهاز، وتنبيهه منبه نظام بيتعاد ظبطه بعد إعادة التشغيل. -->
+        <!-- The session table: local to the device, and its reminder is a system alarm set again after a restart. -->
+        <activity
+            android:name=".ui.SessionActivity"
+            android:exported="false"
+            android:label="@string/session_title"
+            android:windowSoftInputMode="adjustResize" />
+
+        <receiver
+            android:name=".lawyer.sessions.SessionReminderReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".lawyer.sessions.SessionBootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
 
         <activity
             android:name=".ui.MemoEditorActivity"

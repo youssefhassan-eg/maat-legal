@@ -213,6 +213,11 @@ private fun MainActivity.addAccountRows(
     if (user != null) rows += MenuRow(getString(R.string.lawyer_title), R.drawable.ic_note) {
         startActivity(Intent(this, com.maat.legal.ui.LawyerActivity::class.java))
     }
+    // جدول الجلسات: التاريخ والوقت والمحكمة والموكل، وتنبيه قبل الجلسة. محلي على الجهاز.
+    // The session table: the day, the time, the court and the client, and a reminder before it. Local to the device.
+    if (user != null) rows += MenuRow(getString(R.string.drawer_sessions), R.drawable.ic_note) {
+        startActivity(Intent(this, com.maat.legal.ui.SessionActivity::class.java))
+    }
     // Assignments belong to a student account; a teacher sets them, so the row is not theirs.
     if (user != null && !isTeacher) rows += MenuRow(getString(R.string.drawer_assign), R.drawable.ic_list) {
         requireAccount { startActivity(Intent(this, com.maat.legal.ui.AssignmentsActivity::class.java)) }

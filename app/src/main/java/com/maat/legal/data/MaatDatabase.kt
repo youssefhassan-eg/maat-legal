@@ -213,6 +213,25 @@ class MaatDatabase private constructor(context: Context) :
         )
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_lawyer_cases_client ON lawyer_cases(client_id)")
 
+        // جدول الجلسات: التاريخ والوقت والمحكمة والموكل والملاحظة، وقبلها بكام دقيقة التنبيه.
+        // الصفر في remind_minutes معناه من غير تنبيه.
+        // The session table: the day, the time, the court, the client and the note, and how many
+        // minutes before it the reminder comes. Zero in remind_minutes means no reminder.
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS lawyer_sessions (" +
+                "id TEXT PRIMARY KEY, " +
+                "client_id TEXT NOT NULL DEFAULT '', " +
+                "client_name TEXT NOT NULL DEFAULT '', " +
+                "court TEXT NOT NULL DEFAULT '', " +
+                "day TEXT NOT NULL, " +
+                "time TEXT NOT NULL, " +
+                "note TEXT NOT NULL DEFAULT '', " +
+                "remind_minutes INTEGER NOT NULL DEFAULT 0, " +
+                "created_at INTEGER NOT NULL, " +
+                "updated_at INTEGER NOT NULL)"
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_lawyer_sessions_time ON lawyer_sessions(day, time)")
+
         // قائمة العطلات الرسمية: مش في القانون، وبتصدر بقرارات تتحدث كل سنة، فبتتستورد ومابتتثبتش.
         // The official holiday list: not in the law, issued by decisions that change every year, so
         // it is imported and never hard-coded.
@@ -266,7 +285,7 @@ class MaatDatabase private constructor(context: Context) :
         const val DB_NAME = "maat_legal.db"
 
         /** 2: saved_memos.sender_capacity added. 7: cassation_rulings added. 9: the lawyer's archive. 10: holidays. */
-        const val DB_VERSION = 10
+        const val DB_VERSION = 11
 
         @Volatile
         private var instance: MaatDatabase? = null

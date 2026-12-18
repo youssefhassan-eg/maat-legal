@@ -1837,4 +1837,52 @@
     <string name="guide_screen_reader_problem_1" translatable="false">قارئ الشاشة لا ينطق زرًا.</string>
     <string name="guide_screen_reader_fix_1" translatable="false">أبلغ عن الشاشة واسم الزر، فكل زر يجب أن يحمل وصفًا مسموعًا.</string>
     <string name="guide_screen_reader_roles" translatable="false">كل الأدوار.</string>
+    <string name="drawer_sessions">جدول الجلسات</string>
+    <string name="session_title">جدول الجلسات</string>
+    <string name="session_add_h">جلسة جديدة</string>
+    <string name="session_field_day">التاريخ، بهذا الشكل: ٢٠٢٦-٠١-١٢</string>
+    <string name="session_field_time">الوقت، بهذا الشكل: ١٤:٣٠</string>
+    <string name="session_field_court">المحكمة</string>
+    <string name="session_field_client">اسم الموكل، لو حبيت</string>
+    <string name="session_field_note">ملاحظة على الجلسة، لو حبيت</string>
+    <string name="session_lead_h">التنبيه قبل الجلسة</string>
+    <string name="session_lead_five">قبلها بخمس دقائق</string>
+    <string name="session_lead_hour">قبلها بساعة</string>
+    <string name="session_lead_day">قبلها بيوم</string>
+    <string name="session_lead_none">من غير تنبيه</string>
+    <string name="session_add">أضف الجلسة</string>
+    <string name="session_save">احفظ التعديل</string>
+    <string name="session_cancel_edit">إلغاء التعديل</string>
+    <string name="session_list_h">الجلسات</string>
+    <string name="session_empty">مفيش جلسات لسه. اكتب التاريخ والوقت والمحكمة فوق، واضغط «أضف الجلسة».</string>
+    <string name="session_row">%1$s، %2$s، %3$s. اضغط لتعديل الجلسة</string>
+    <string name="session_past">فاتت</string>
+    <string name="session_no_court">من غير محكمة</string>
+    <string name="session_no_client">من غير موكل</string>
+    <string name="session_delete">احذف الجلسة</string>
+    <string name="session_delete_title">تأكيد الحذف</string>
+    <string name="session_delete_ask">تحذف جلسة %1$s؟ الحذف مالوش رجوع.</string>
+    <string name="session_delete_yes">احذف</string>
+    <string name="session_delete_no">ارجع</string>
+    <string name="session_day_required">اكتب التاريخ بالشكل ده: ٢٠٢٦-٠١-١٢.</string>
+    <string name="session_time_required">اكتب الوقت بالشكل ده: ١٤:٣٠.</string>
+    <string name="session_court_required">اكتب المحكمة الأول.</string>
+    <string name="session_saved">اتحفظت الجلسة.</string>
+    <string name="session_deleted">اتحذفت الجلسة.</string>
+    <string name="session_local_note">الجلسات محفوظة على الجهاز بس، ومابتتزامنش مع أي حساب، والتنبيه شغال من غير إنترنت.</string>
+    <string name="session_notif_channel">تنبيهات الجلسات</string>
+    <string name="session_notif_channel_desc">تنبيه قبل الجلسة بالوقت اللي اخترته.</string>
+    <string name="session_notif_title">فيه جلسة قريب</string>
+    <string name="guide_sessions_title" translatable="false">أرتّب جلساتي وأعرف اللي جاي</string>
+    <string name="guide_sessions_start" translatable="false">القائمة، ثم: باقي القائمة، ثم: جدول الجلسات.</string>
+    <string name="guide_sessions_step_1" translatable="false">في: جلسة جديدة، اكتب: التاريخ، والوقت، والمحكمة، واسم الموكل إن أردت، ثم المس: أضف الجلسة.</string>
+    <string name="guide_sessions_step_2" translatable="false">اختر التنبيه قبل الجلسة: قبلها بخمس دقائق، أو قبلها بساعة، أو قبلها بيوم، أو من غير تنبيه.</string>
+    <string name="guide_sessions_step_3" translatable="false">في: الجلسات، الجلسة القادمة أولًا، وكل جلسة مرّت مكتوب عليها: فاتت.</string>
+    <string name="guide_sessions_step_4" translatable="false">المس جلسة لتعديلها، ثم غيّر ما تريد، ثم المس: احفظ التعديل.</string>
+    <string name="guide_sessions_step_5" translatable="false">المس: احذف الجلسة، ثم أكّد الحذف أو ارجع.</string>
+    <string name="guide_sessions_heard_1" translatable="false">اتحفظت الجلسة.</string>
+    <string name="guide_sessions_heard_2" translatable="false">فاتت.</string>
+    <string name="guide_sessions_heard_3" translatable="false">تحذف جلسة، ويُقال بعدها تاريخها.</string>
+    <string name="guide_sessions_problem_1" translatable="false">التنبيه لم يصل في وقته.</string>
+    <string name="guide_sessions_fix_1" translatable="false">التنبيه يُضبط من جديد كل مرة يُفتح الجدول، ويعمل بلا إنترنت؛ فإن بقيت الجلسة محفوظة فالموعد لم يضِع.</string>
 </resources>
