@@ -1213,8 +1213,8 @@ class AccessibilityGateTest {
         openSessions()
         val row = everyNode().first { it.config.getOrNull(SemanticsProperties.TestTag) == "session_s2" }
         val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
-        val whenLine = com.maat.legal.lawyer.sessions.SessionTimes.dayLine("2026-01-02") + "، " +
-            com.maat.legal.lawyer.sessions.SessionTimes.timeLine("09:00")
+        val whenLine = com.maat.legal.lawyer.sessions.SessionText.dayLine("2026-01-02") + "، " +
+            com.maat.legal.lawyer.sessions.SessionText.timeLine("09:00")
         val head = ctx.getString(R.string.session_past) + " · " + whenLine
         val expected = ctx.getString(R.string.session_row, head, "محكمة القاهرة", "منى حسن")
         assertEquals(

@@ -19,7 +19,7 @@ import com.maat.legal.R
 import com.maat.legal.lawyer.sessions.SessionDraft
 import com.maat.legal.lawyer.sessions.SessionLead
 import com.maat.legal.lawyer.sessions.SessionRow
-import com.maat.legal.lawyer.sessions.SessionTimes
+import com.maat.legal.lawyer.sessions.SessionText
 import com.maat.legal.ui.SessionViewModel
 
 /** أفعال شاشة الجلسات، مجمّعة عشان الشاشة تفضل عرض بس. / The screen's actions, so the screen stays display only. */
@@ -175,7 +175,7 @@ private fun SessionListSection(state: SessionViewModel.UiState, actions: Session
 @Composable
 private fun SessionRowItem(row: SessionRow, actions: SessionActions) {
     val session = row.session
-    val whenLine = SessionTimes.dayLine(session.day) + "، " + SessionTimes.timeLine(session.time)
+    val whenLine = SessionText.dayLine(session.day) + "، " + SessionText.timeLine(session.time)
     val head = if (row.past) stringResource(R.string.session_past) + " · " + whenLine else whenLine
     val court = session.court.ifBlank { stringResource(R.string.session_no_court) }
     val client = session.clientName.ifBlank { stringResource(R.string.session_no_client) }

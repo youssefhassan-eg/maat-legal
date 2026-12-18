@@ -88,15 +88,6 @@ object SessionTimes {
     private val ARABIC_DIGITS = charArrayOf('٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩')
     private val PERSIAN_DIGITS = charArrayOf('۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹')
 
-    private val MONTHS = arrayOf(
-        "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
-        "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"
-    )
-
-    private val WEEKDAYS = arrayOf(
-        "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"
-    )
-
     /** الأرقام اللاتينية، بعد تحويل العربي والفارسي. / Western digits, after converting Arabic and Persian. */
     fun westernDigits(text: String): String {
         val out = StringBuilder(text.length)
@@ -164,17 +155,17 @@ object SessionTimes {
      * digits.
      */
     private fun readClock(parts: List<String>): Pair<Int, Int>? {
-        if (parts.size == 2) {
-            val hour = parts[0].toIntOrNull() ?: return null
-            val minute = parts[1].toIntOrNull() ?: return null
-            return hour to minute
+        val pieces = when {
+            parts.size == 2 -> listOf(parts[0], parts[1])
+            parts.size == 1 && parts[0].length in 3..4 -> {
+                val digits = parts[0]
+                listOf(digits.substring(0, digits.length - 2), digits.substring(digits.length - 2))
+            }
+            else -> return null
         }
-        if (parts.size != 1) return null
-        val digits = parts[0]
-        if (digits.length !in 3..4) return null
-        val hour = digits.substring(0, digits.length - 2).toIntOrNull() ?: return null
-        val minute = digits.substring(digits.length - 2).toIntOrNull() ?: return null
-        return hour to minute
+        val hour = pieces[0].toIntOrNull()
+        val minute = pieces[1].toIntOrNull()
+        return if (hour == null || minute == null) null else hour to minute
     }
 
     /** الوقت المخزَّن «١٤:٣٠» كدقايق. / A stored time "14:30" as minutes. */
@@ -216,9 +207,29 @@ object SessionTimes {
             unknown.map { SessionRow(it, false) }
     }
 
+}
+
+/**
+ * الجلسة بالكلام: التاريخ والوقت زي ما بيتقالوا للمحامي، في مكانه الخاص بعيد عن الحساب، لأن التنسيق
+ * بيتغيّر لوحده والحساب لأ.
+ *
+ * The session in words: the day and the time as they are said to the lawyer, kept apart from the
+ * arithmetic, because formatting changes on its own and the arithmetic does not.
+ */
+object SessionText {
+
+    private val MONTHS = arrayOf(
+        "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+        "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"
+    )
+
+    private val WEEKDAYS = arrayOf(
+        "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"
+    )
+
     /** التاريخ بالكلام: «الجمعة ١٢ يونيو ٢٠٢٦». / The day in words: "Friday 12 June 2026". */
     fun dayLine(day: String): String {
-        val epochDay = parseDay(day) ?: return day
+        val epochDay = SessionTimes.parseDay(day) ?: return day
         val (year, month, dayOfMonth) = CivilDates.yearMonthDay(epochDay)
         val weekday = WEEKDAYS[(CivilDates.dayOfWeek(epochDay) - Calendar.SUNDAY).coerceIn(0, 6)]
         return weekday + " " + dayOfMonth.toArabicDigits() + " " + MONTHS[month - 1] + " " + year.toArabicDigits()
@@ -226,7 +237,7 @@ object SessionTimes {
 
     /** الوقت بالكلام: «٢:٣٠ مساءً» أو «١٠:٠٠ صباحًا». / The time in words: "2:30 in the afternoon". */
     fun timeLine(time: String): String {
-        val minutes = minutesOf(time) ?: return time
+        val minutes = SessionTimes.minutesOf(time) ?: return time
         val hour24 = minutes / 60
         val minute = minutes % 60
         val hour12 = when {
