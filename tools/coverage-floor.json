@@ -1,0 +1,5 @@
+{
+  "line": 72.0,
+  "branch": 48.0,
+  "source": "قياس: run 50306944842 على الكوميت 9f2871228 — LINE 72.8% (17,626 من 24,216) وBRANCH 48.8% (8,455 من 17,341). الحد الأدنى تحت المقاس بشوية عشان ما يبقاش هش، والرفع بكوميت. / Measured on run 50306944842 at commit 9f2871228: LINE 72.8% (17,626 of 24,216) and BRANCH 48.8% (8,455 of 17,341). The floor sits a little under that so it does not flake, and it only moves up by commit."
+}
