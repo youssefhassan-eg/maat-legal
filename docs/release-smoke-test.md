@@ -17,6 +17,8 @@ screen opens with its control. The test lives in
 | بحث | نص بيتكتب في الخانة وزرّ البحث بيتداس، والنتيجة لازم تظهر | البحث هو أهم وظيفة في التطبيق |
 | ترتيب التركيز | كل عنصر بيتداس أو بياخد تركيز لازم يكون له نص أو وصف صوتي | عنصر ساكت = اللي بيستخدم قارئ الشاشة بيعدّي عليه من غير ما يعرف هو إيه |
 | شاشة التسجيل | الشاشة بتفتح، سطر حالتها موجود، وفيها عنصر بيتداس | الطريق للميكروفون مكسور لو الشاشة نفسها ما فتحتش |
+| ذروة الخيط الرئيسي | بعد الفحص، أي سطر `StrictMode policy violation` في اللوج بيفشّل الخطوة | قراية أو كتابة على الخيط الرئيسي بتعمل تقطيع بيحس بيه المستخدم، ومش بيبان في الاختبارات المحلية |
+| تسريب ذاكرة | أي heap dump من LeakCanary في ملفات التطبيق بيفشّل الخطوة | التسريب مابيبانش في يوم، بيبان بعد ساعات استخدام على تليفون الطالب |
 
 | Check | How | Why |
 |---|---|---|
@@ -24,6 +26,8 @@ screen opens with its control. The test lives in
 | A search | Text typed in the box and the search button pressed, and a result must appear | Search is the app's main job |
 | Focus order | Every tappable or focusable control has text or a spoken description | A silent control means a screen-reader user passes over it without knowing what it is |
 | The recorder screen | It opens, its status line is there, and it carries a control to press | The way to the microphone is broken if the screen itself does not open |
+| Main-thread I/O | After the run, any `StrictMode policy violation` line in the log fails the step | A read or write on the main thread is a stutter the reader feels, and the local tests cannot see it |
+| A leaked object | Any LeakCanary heap dump in the app's files fails the step | A leak does not show up in a day; it shows up after hours of use on a student's phone |
 
 ## اللي محتاج جهاز حقيقي · What needs a real device
 

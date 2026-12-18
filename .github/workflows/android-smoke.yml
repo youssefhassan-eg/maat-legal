@@ -154,9 +154,32 @@ jobs:
           emulator-boot-timeout: 900
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-audio -no-snapshot -no-boot-anim -camera-back none
-          # سطر واحد من غير استمرار بشرطة مائلة: الـaction بيبعت النص لـsh زي ما هو.
-          # One line with no backslash continuation: the action hands the text to sh as it is.
-          script: ./gradlew connectedDebugAndroidTest -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
+          # سكربت على أكتر من سطر: الـaction بيحط النص في ملف ويشغّله بـsh، فمفيش استمرار بشرطة مائلة.
+          # A multi-line script: the action writes the text to a file and runs it with sh, so there is
+          # no backslash continuation anywhere in it.
+          #
+          # بعد الفحص نفسه: مخالفة StrictMode أو heap dump من LeakCanary في نفس المسار معناها إن اللي
+          # بنقيسه حصل فعلًا في الجولة دي، مش نظرية في الإعدادات. الاتنين بيتقاسوا هنا مش في
+          # الاختبارات المحلية: اعتراض القراية والكتابة مش موجود في بيئة الاختبارات المحلية أصلًا.
+          # After the run itself: a StrictMode violation or a LeakCanary heap dump in the same path
+          # means what we measure actually happened on this run, not in theory in the configuration.
+          # Both are measured here and not in the local unit tests: disk interception does not exist in
+          # the local test environment at all.
+          script: |
+            set -euo pipefail
+            ./gradlew connectedDebugAndroidTest -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
+            adb logcat -d > "$RUNNER_TEMP/logcat.txt" || true
+            if grep -q "StrictMode policy violation" "$RUNNER_TEMP/logcat.txt"; then
+              echo "::error::StrictMode violation during the smoke run:"
+              grep -A6 "StrictMode policy violation" "$RUNNER_TEMP/logcat.txt" | head -60
+              exit 1
+            fi
+            dumps=$(adb shell run-as com.maat.legal sh -c 'ls files/leakcanary/*.hprof 2>/dev/null; ls cache/leakcanary/*.hprof 2>/dev/null' || true)
+            if [ -n "$dumps" ]; then
+              echo "::error::LeakCanary wrote a heap dump during the smoke run: $dumps"
+              exit 1
+            fi
+            echo "No StrictMode violation and no leak dump in the smoke run."
 
       - name: Upload the on-device report
         if: always()

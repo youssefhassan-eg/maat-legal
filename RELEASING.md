@@ -16,13 +16,23 @@ From a green `main` to a published tag. The full detail (secret names, title for
   Markdown-only changes trigger no CI: `.github/workflows/android.yml` ignores `**/*.md`, so docs and
   the README are reviewed by hand, not by a run. Do not assume anything checked them.
 - [ ] لو فيه تغيير في شكل مستند: القواعد اللي هتتنشر بتقبل الشكل القديم والجديد، و`rules-test/transition.test.js` أخضر.
+  If a document's shape changed: the rules being deployed accept the old shape and the new one, and
+  `rules-test/transition.test.js` is green.
 - [ ] لو فيه شاشة أو زر جديد: له شرح في `guide/GuideCatalog.kt`، و`GuideGateTest` أخضر، وتجربة قارئ
       شاشة على تليفون حقيقي على نفس البناء مسجلة في `docs/guide-device-check.md`.
   If a screen or a button is new: it has an explanation in `guide/GuideCatalog.kt`, `GuideGateTest` is
   green, and a screen-reader run on a real phone against the same build is written in
   `docs/guide-device-check.md`.
-  If a document's shape changed: the rules being deployed accept the old shape and the new one, and
-  `rules-test/transition.test.js` is green.
+- [ ] لو التغيير بيلمس حفظ أو مزامنة: دورة كاملة على جهازين بنفس الحساب — احفظ على الأول، افتح
+      التاني، اتأكد إن اللي اتكتب ظهر، وبعدها احفظ على التاني وارجع للأول. ومن غير نت، الشاشة بتقول
+      إن الحفظ محلي لسه، ومفيش رسالة نجاح كاذبة.
+  If the change touches saving or sync: one full round on two devices with the same account - save on
+  the first, open the second, confirm what was written is there, then save on the second and go back
+  to the first. With no connection, the screen says the save is local so far, and there is no false
+  success message.
+- [ ] أي حقل جديد بيتزامن دخل نفس المسار، ومفيش حقل بيتزامن ناقص من غير سبب مكتوب في الوصف.
+  Every new field that syncs went into the same path, and no syncing field is missing without a
+  written reason.
 
 ## ٢) قواعد Firestore · Firestore rules
 
@@ -108,6 +118,10 @@ raises it.
   `releases/latest` opens on the new version and is marked Latest.
 - [ ] إشعار التحديث اتبعت، أو الخطوة قالت إن السرّ مش موجود.
   The update notification went out, or its step said the secret is missing.
+- [ ] ملاحظات الإصدار بتقول أي تغيير في المزامنة أو الأوفلاين، لأن اللي على نسخة قديمة لازم يعرف
+      إن بياناته هتتنقل إزاي.
+  The release notes say what changed in sync or offline behaviour, because someone on an older
+  version needs to know how their data will move.
 
 ## ٦) اللي مابيدخلش المستودع · What never enters the repository
 
