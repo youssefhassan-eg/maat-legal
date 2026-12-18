@@ -1,0 +1,100 @@
+package com.maat.legal
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import com.maat.legal.data.FeeTable
+import com.maat.legal.lawyer.fees.FeeKind
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/**
+ * جدول الرسوم زي ما هو في الـassets: ٢٦ بندًا، ٢٢ متحقق و٣ محتاج مراجعة وواحد مستبعد، والبند
+ * المستبعد مش في قايمة الشاشة ولا في قواعدها، وأرقام النسبة المتدرجة والحدود من بنودها.
+ *
+ * The fees table as it sits in the assets: 26 rows, 22 verified, 3 flagged for review and one
+ * excluded; the excluded row is in neither the screen's list nor its rules, and the bracket and limit
+ * numbers come from their own rows.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class FeeTableTest {
+
+    private val ctx: Context get() = ApplicationProvider.getApplicationContext()
+    private val table: FeeTable.Table get() = FeeTable.load(ctx)
+
+    @Test fun theTableCarriesAllTwentySixRows() {
+        assertEquals(26, table.items.size)
+        assertEquals(22, table.items.count { !it.review && it.kind != FeeKind.EXCLUDED })
+        assertEquals(3, table.items.count { it.review })
+        assertEquals(1, table.items.count { it.kind == FeeKind.EXCLUDED })
+    }
+
+    @Test fun theExcludedRowIsInNeitherTheListNorTheRules() {
+        // رسوم الخدمات المميكنة مستبعدة بقرار المالك: مفيش خانة ومفيش تقدير.
+        // The electronic-services fees are excluded by the owner's decision: no field and no estimate.
+        val excluded = table.items.first { it.kind == FeeKind.EXCLUDED }
+        assertEquals("F25", excluded.id)
+        assertFalse(table.listed.any { it.id == "F25" })
+        assertFalse(table.reference.any { it.id == "F25" })
+        assertFalse(table.listed.any { it.title.contains("المميكنة") })
+        assertFalse(table.reference.any { it.title.contains("المميكنة") })
+    }
+
+    @Test fun theListedRowsAreTheOnesThatGiveAnAmountOrAReview() {
+        // ١٤ بندًا في القايمة: نسبتا الدعوى والاستئناف، وخمسة مبالغ ثابتة، وخمسة بحسب الحالة،
+        // وبند مراجعة، وخانة يدخلها المحامي.
+        // 14 rows in the list: the two rates, five fixed amounts, five by-case amounts, one review row
+        // and the box the lawyer fills.
+        assertEquals(14, table.listed.size)
+        assertEquals(2, table.listed.count { it.kind == FeeKind.PERCENT })
+        assertEquals(5, table.listed.count { it.kind == FeeKind.FIXED })
+        assertEquals(5, table.listed.count { it.kind == FeeKind.VARIANTS })
+        assertEquals(1, table.listed.count { it.kind == FeeKind.MANUAL })
+        assertEquals(11, table.reference.size)
+    }
+
+    @Test fun theReviewRowsAreTheOnesTheTableFlags() {
+        assertEquals(setOf("F11", "F12", "F26"), table.items.filter { it.review }.map { it.id }.toSet())
+    }
+
+    @Test fun theProportionalNumbersComeFromTheirOwnRows() {
+        val rules = table.rules!!
+        assertEquals(4, rules.brackets.size)
+        assertEquals(2, rules.brackets.first().percent)
+        assertEquals(250.0, rules.brackets.first().upTo!!, 0.001)
+        assertEquals(5, rules.brackets.last().percent)
+        assertEquals(4, rules.caps.size)
+        assertEquals(1000.0, rules.caps.first().cap, 0.001)
+        assertEquals(10000.0, rules.caps.last().cap, 0.001)
+        assertEquals(1.0, rules.floor.amount, 0.001)
+        assertEquals(0.5, rules.floor.smallAmount, 0.001)
+        assertEquals(5.0, rules.floor.smallUpTo, 0.001)
+        assertEquals("م 1/1", rules.bracketArticle)
+        assertEquals("م 9", rules.capArticle)
+        assertEquals("م 54", rules.floorArticle)
+    }
+
+    @Test fun theFixedAmountsAndTheByCaseAmountsAreTheOnesInTheTable() {
+        assertEquals(75.0, table.listed.first { it.id == "F09" }.amount!!, 0.001)
+        assertEquals(40.0, table.listed.first { it.id == "F10" }.amount!!, 0.001)
+        assertEquals(5.0, table.listed.first { it.id == "F20" }.amount!!, 0.001)
+        assertEquals(1.0, table.listed.first { it.id == "F20" }.perExtra!!, 0.001)
+        assertEquals(4, table.listed.first { it.id == "F04" }.variants.size)
+        assertEquals(3, table.listed.first { it.id == "F06" }.variants.size)
+        assertEquals(0.25, table.listed.first { it.id == "F21" }.variants.first().amount, 0.001)
+        assertEquals(100.0, table.listed.first { it.id == "F21" }.max!!, 0.001)
+    }
+
+    @Test fun everyRowCarriesItsTextAndItsSource() {
+        for (item in table.items) {
+            assertTrue("بند من غير نص / a row with no text: " + item.id, item.amountText.isNotBlank())
+            assertTrue("بند من غير مصدر / a row with no source: " + item.id, item.source.isNotBlank())
+            assertTrue("بند من غير عنوان / a row with no title: " + item.id, item.title.isNotBlank())
+        }
+    }
+}
