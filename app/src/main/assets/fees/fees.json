@@ -57,7 +57,7 @@
       "kind": "percent",
       "amount_text": "2٪ حتى 250 ج؛ 3٪ فيما زاد على 250 حتى 2000؛ 4٪ حتى 4000؛ 5٪ فيما زاد",
       "min_text": "لا حد أدنى خاص",
-      "max_text": "",
+      "max_text": "—",
       "min": null,
       "max": null,
       "amount": null,
@@ -66,6 +66,8 @@
       "article": "م 1/1",
       "year": "1944، معدلة 1964",
       "source": "نسخة قانون 90/1944 المجمعة: alhasswalawfirm.com/law-library/law-90-1944؛ fahmqanon.com/laws/90-1944 (نص المادة مع تاريخ التعديل)",
+      "source_short": "قانون 90 لسنة 1944",
+      "source_url": "https://alhasswalawfirm.com/law-library/law-90-1944",
       "status": "verified"
     },
     {
@@ -83,6 +85,8 @@
       "article": "م 9",
       "year": "1944، معدلة 2009",
       "source": "نص القانون 126/2009 كاملًا: lawyeregypt.net و lawhub.info (نسختان متطابقتان)",
+      "source_short": "قانون 126 لسنة 2009",
+      "source_url": "https://lawyeregypt.net",
       "status": "verified"
     },
     {
@@ -100,6 +104,8 @@
       "article": "م 9",
       "year": "2009",
       "source": "نص القانون 126/2009 كاملًا: lawyeregypt.net و lawhub.info (نسختان متطابقتان)",
+      "source_short": "قانون 126 لسنة 2009",
+      "source_url": "https://lawyeregypt.net",
       "status": "verified"
     },
     {
@@ -134,6 +140,8 @@
       "article": "م 1/2",
       "year": "2009",
       "source": "نص القانون 126/2009 كاملًا: lawyeregypt.net و lawhub.info (نسختان متطابقتان)",
+      "source_short": "قانون 126 لسنة 2009",
+      "source_url": "https://lawyeregypt.net",
       "status": "verified"
     },
     {
@@ -151,6 +159,8 @@
       "article": "م 3/1",
       "year": "1944، معدلة 1995",
       "source": "نسخة قانون 90/1944 المجمعة: alhasswalawfirm.com/law-library/law-90-1944؛ fahmqanon.com/laws/90-1944 (نص المادة مع تاريخ التعديل)",
+      "source_short": "قانون 90 لسنة 1944",
+      "source_url": "https://alhasswalawfirm.com/law-library/law-90-1944",
       "status": "verified"
     },
     {
@@ -181,6 +191,8 @@
       "article": "م 3/2",
       "year": "2009",
       "source": "نص القانون 126/2009 كاملًا: lawyeregypt.net و lawhub.info (نسختان متطابقتان)",
+      "source_short": "قانون 126 لسنة 2009",
+      "source_url": "https://lawyeregypt.net",
       "status": "verified"
     },
     {
@@ -198,6 +210,8 @@
       "article": "م 3",
       "year": "1995",
       "source": "نسخة قانون 90/1944 المجمعة: alhasswalawfirm.com/law-library/law-90-1944",
+      "source_short": "قانون 90 لسنة 1944",
+      "source_url": "https://alhasswalawfirm.com/law-library/law-90-1944",
       "status": "verified"
     },
     {
@@ -215,6 +229,8 @@
       "article": "م 3",
       "year": "1995",
       "source": "نسخة قانون 90/1944 المجمعة: alhasswalawfirm.com/law-library/law-90-1944",
+      "source_short": "قانون 90 لسنة 1944",
+      "source_url": "https://alhasswalawfirm.com/law-library/law-90-1944",
       "status": "verified"
     },
     {
@@ -232,6 +248,8 @@
       "article": "م 4/1",
       "year": "2009",
       "source": "نص القانون 126/2009 كاملًا: lawyeregypt.net و lawhub.info (نسختان متطابقتان)",
+      "source_short": "قانون 126 لسنة 2009",
+      "source_url": "https://lawyeregypt.net",
       "status": "verified"
     },
     {
@@ -249,6 +267,8 @@
       "article": "م 4/1",
       "year": "2009",
       "source": "نص القانون 126/2009 كاملًا: lawyeregypt.net و lawhub.info (نسختان متطابقتان)",
+      "source_short": "قانون 126 لسنة 2009",
+      "source_url": "https://lawyeregypt.net",
       "status": "verified"
     },
     {
@@ -266,6 +286,8 @@
       "article": "م 4",
       "year": "1999",
       "source": "fahmqanon.com/laws/90-1944 (نص المادة مع تاريخ التعديل)",
+      "source_short": "قانون 90 لسنة 1944",
+      "source_url": "https://fahmqanon.com/laws/90-1944",
       "status": "review"
     },
     {
@@ -283,6 +305,8 @@
       "article": "م 4",
       "year": "1999",
       "source": "fahmqanon.com/laws/90-1944 (نص المادة مع تاريخ التعديل)",
+      "source_short": "قانون 90 لسنة 1944",
+      "source_url": "https://fahmqanon.com/laws/90-1944",
       "status": "review"
     },
     {
@@ -300,6 +324,8 @@
       "article": "م 6",
       "year": "1944",
       "source": "نسخة قانون 90/1944 المجمعة: alhasswalawfirm.com/law-library/law-90-1944",
+      "source_short": "قانون 90 لسنة 1944",
+      "source_url": "https://alhasswalawfirm.com/law-library/law-90-1944",
       "status": "verified"
     },
     {
@@ -317,6 +343,8 @@
       "article": "م 6",
       "year": "1944",
       "source": "نسخة قانون 90/1944 المجمعة: alhasswalawfirm.com/law-library/law-90-1944",
+      "source_short": "قانون 90 لسنة 1944",
+      "source_url": "https://alhasswalawfirm.com/law-library/law-90-1944",
       "status": "verified"
     },
     {
@@ -334,6 +362,8 @@
       "article": "م 7",
       "year": "1944",
       "source": "نسخة قانون 90/1944 المجمعة: alhasswalawfirm.com/law-library/law-90-1944",
+      "source_short": "قانون 90 لسنة 1944",
+      "source_url": "https://alhasswalawfirm.com/law-library/law-90-1944",
       "status": "verified"
     },
     {
@@ -351,6 +381,8 @@
       "article": "م 5",
       "year": "1944",
       "source": "نسخة قانون 90/1944 المجمعة: alhasswalawfirm.com/law-library/law-90-1944",
+      "source_short": "قانون 90 لسنة 1944",
+      "source_url": "https://alhasswalawfirm.com/law-library/law-90-1944",
       "status": "verified"
     },
     {
@@ -368,6 +400,8 @@
       "article": "م 54",
       "year": "2009",
       "source": "نص القانون 126/2009 كاملًا: lawyeregypt.net و lawhub.info (نسختان متطابقتان)",
+      "source_short": "قانون 126 لسنة 2009",
+      "source_url": "https://lawyeregypt.net",
       "status": "verified"
     },
     {
@@ -385,6 +419,8 @@
       "article": "م 55",
       "year": "2009",
       "source": "نص القانون 126/2009 كاملًا: lawyeregypt.net و lawhub.info (نسختان متطابقتان)",
+      "source_short": "قانون 126 لسنة 2009",
+      "source_url": "https://lawyeregypt.net",
       "status": "verified"
     },
     {
@@ -402,6 +438,8 @@
       "article": "م 57",
       "year": "2009",
       "source": "نص القانون 126/2009 كاملًا: lawyeregypt.net و lawhub.info (نسختان متطابقتان)",
+      "source_short": "قانون 126 لسنة 2009",
+      "source_url": "https://lawyeregypt.net",
       "status": "verified"
     },
     {
@@ -419,6 +457,8 @@
       "article": "م 68",
       "year": "2009",
       "source": "نص القانون 126/2009 كاملًا: lawyeregypt.net و lawhub.info (نسختان متطابقتان)",
+      "source_short": "قانون 126 لسنة 2009",
+      "source_url": "https://lawyeregypt.net",
       "status": "verified"
     },
     {
@@ -449,6 +489,8 @@
       "article": "م 30",
       "year": "2009",
       "source": "نص القانون 126/2009 كاملًا: lawyeregypt.net و lawhub.info (نسختان متطابقتان)",
+      "source_short": "قانون 126 لسنة 2009",
+      "source_url": "https://lawyeregypt.net",
       "status": "verified"
     },
     {
@@ -479,6 +521,8 @@
       "article": "م 42/1",
       "year": "2009",
       "source": "نص القانون 126/2009 كاملًا: lawyeregypt.net و lawhub.info (نسختان متطابقتان)",
+      "source_short": "قانون 126 لسنة 2009",
+      "source_url": "https://lawyeregypt.net",
       "status": "verified"
     },
     {
@@ -509,6 +553,8 @@
       "article": "م 46 مكررًا/1",
       "year": "2009",
       "source": "نص القانون 126/2009 كاملًا: lawyeregypt.net و lawhub.info (نسختان متطابقتان)",
+      "source_short": "قانون 126 لسنة 2009",
+      "source_url": "https://lawyeregypt.net",
       "status": "verified"
     },
     {
@@ -526,6 +572,8 @@
       "article": "م 46 مكررًا",
       "year": "2009",
       "source": "نص القانون 126/2009 كاملًا: lawyeregypt.net و lawhub.info (نسختان متطابقتان)",
+      "source_short": "قانون 126 لسنة 2009",
+      "source_url": "https://lawyeregypt.net",
       "status": "verified"
     },
     {
@@ -543,6 +591,8 @@
       "article": "—",
       "year": "—",
       "source": "قرار المالك",
+      "source_short": "قرار المالك",
+      "source_url": "",
       "status": "excluded"
     },
     {
@@ -560,6 +610,8 @@
       "article": "—",
       "year": "—",
       "source": "لا جدول أولي متحقق",
+      "source_short": "لا جدول أولي متحقق",
+      "source_url": "",
       "status": "review"
     }
   ]

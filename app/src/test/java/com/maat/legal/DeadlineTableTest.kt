@@ -29,9 +29,33 @@ class DeadlineTableTest {
 
     @Test fun theTableCarriesAllTwentyNineRows() {
         assertEquals(29, table.procedures.size)
-        assertEquals(10, table.periods.size)
+        // القايمة: عشرة ليها مدة وبند معلوماتي واحد. / The list: ten with a period and one informational row.
+        assertEquals(11, table.listed.size)
+        assertEquals(10, table.listed.count { it.kind == ProcedureKind.PERIOD })
+        assertEquals(1, table.listed.count { it.kind == ProcedureKind.INFO })
         assertEquals(3, table.procedures.count { it.kind == ProcedureKind.DISTANCE })
-        assertEquals(16, table.reference.size)
+        assertEquals(18, table.reference.size)
+    }
+
+    @Test fun theThresholdRowIsInTheListAndCarriesNoDate() {
+        // بند نصاب النقض معلوماتي: نصه ومادته بيظهروا، ومفيش تاريخ بيتحسب منه.
+        // The cassation threshold row is informational: its text and article show, and no date comes
+        // out of it.
+        val info = table.listed.first { it.id == "D10" }
+        assertEquals(ProcedureKind.INFO, info.kind)
+        assertEquals(null, info.days)
+        assertTrue(info.rule.contains("500000"))
+        assertEquals("م 248", info.article)
+    }
+
+    @Test fun everyShortSourceIsArabicWithNoLatinLetters() {
+        // اللي بيسمع مايسمعش رابط: الوصف القصير عربي بالكامل، والرابط لو موجود في خانته لوحده.
+        // The listener never hears a link: the short source is Arabic only, and a link, when there is
+        // one, sits in its own field.
+        for (p in table.procedures) {
+            assertTrue("وصف مصدر فيه حروف لاتينية / a short source with Latin: " + p.id, p.sourceShort.isNotBlank())
+            assertFalse("وصف مصدر فيه حروف لاتينية / a short source with Latin: " + p.id, Regex("[A-Za-z]").containsMatchIn(p.sourceShort))
+        }
     }
 
     @Test fun theVerifiedAndTheReviewCountsAreTheOnesInTheTable() {
@@ -54,14 +78,14 @@ class DeadlineTableTest {
     }
 
     @Test fun everyPeriodHasADurationAndEveryRuleHasNone() {
-        for (p in table.periods) {
+        for (p in table.listed.filter { it.kind == ProcedureKind.PERIOD }) {
             assertTrue("بند مدة من غير مدة / a period row with no days: " + p.id, (p.days ?: 0) > 0)
         }
         for (p in table.reference) {
             assertEquals("بند مرجعي بمدة / a reference row with days: " + p.id, null, p.days)
         }
-        assertEquals(40, table.periods.first { it.id == "D01" }.days)
-        assertEquals(15, table.periods.first { it.id == "D26" }.days)
+        assertEquals(40, table.listed.first { it.id == "D01" }.days)
+        assertEquals(15, table.listed.first { it.id == "D26" }.days)
     }
 
     @Test fun theDistanceNumbersComeFromTheirOwnRows() {

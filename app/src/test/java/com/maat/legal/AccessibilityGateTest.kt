@@ -1240,10 +1240,12 @@ class AccessibilityGateTest {
             article = "م 227/1",
             year = "1968",
             source = "نسخة مركز معلومات النقض",
+            sourceShort = "قانون المرافعات المدنية والتجارية",
+            sourceUrl = "",
             review = false
         )
         val state = com.maat.legal.ui.DeadlineViewModel.UiState(
-            periods = listOf(procedure),
+            listed = listOf(procedure),
             reference = emptyList(),
             selectedId = procedure.id,
             startText = "2026-03-01",
@@ -1269,6 +1271,7 @@ class AccessibilityGateTest {
                         override fun onImportBundledHolidays() {}
                         override fun onImportHolidays() {}
                         override fun onClearHolidays() {}
+                        override fun onOpenSource(url: String) {}
                     }
                 )
             }
@@ -1344,6 +1347,8 @@ class AccessibilityGateTest {
             article = "م 1/1",
             year = "1944",
             source = "نص القانون",
+            sourceShort = "قانون 90 لسنة 1944",
+            sourceUrl = "https://example.com/law",
             review = false
         )
         val review = com.maat.legal.lawyer.fees.FeeItem(
@@ -1361,6 +1366,8 @@ class AccessibilityGateTest {
             article = "م 4",
             year = "1999",
             source = "نص القانون",
+            sourceShort = "قانون 90 لسنة 1944",
+            sourceUrl = "",
             review = true
         )
         val state = com.maat.legal.ui.FeeViewModel.UiState(
@@ -1392,6 +1399,7 @@ class AccessibilityGateTest {
                     actions = object : com.maat.legal.ui.compose.FeeActions {
                         override fun onSelect(id: String) {}
                         override fun onValueChange(text: String) {}
+                        override fun onOpenSource(url: String) {}
                     }
                 )
             }

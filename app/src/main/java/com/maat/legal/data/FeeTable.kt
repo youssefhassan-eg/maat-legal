@@ -104,6 +104,8 @@ object FeeTable {
             article = o.optString("article"),
             year = o.optString("year"),
             source = o.optString("source"),
+            sourceShort = o.optString("source_short"),
+            sourceUrl = o.optString("source_url"),
             review = o.optString("status") == "review"
         )
     }

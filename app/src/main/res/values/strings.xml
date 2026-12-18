@@ -1920,7 +1920,7 @@
     <string name="fees_step_line">من %1$s إلى %2$s: %3$s٪ = %4$s جنيهًا</string>
     <string name="fees_step_open">فيما زاد على %1$s: %2$s٪ = %3$s جنيهًا</string>
     <string name="fees_cap_line">الحد الأقصى لهذه القيمة: %1$s جنيهًا، المادة %2$s</string>
-    <string name="fees_cap_applied">الحد الأقصى اطبق: كان %1$s جنيهًا ونزل إلى %2$s</string>
+    <string name="fees_cap_applied">الحد الأقصى طُبّق حسب المادة ٩: كان %1$s جنيهًا ونزل إلى %2$s</string>
     <string name="fees_floor_applied">الحد الأدنى اطبق: كان %1$s جنيهًا وطلع إلى %2$s</string>
     <string name="fees_per_extra_line">و%1$s جنيهًا عن كل ورقة تزيد</string>
     <string name="fees_variant_line">%1$s: %2$s جنيهًا</string>
@@ -1946,4 +1946,11 @@
     <string name="guide_fees_problem_1" translatable="false">النتيجة تقول: محتاج مراجعة يدوية.</string>
     <string name="guide_fees_fix_1" translatable="false">البند ده حالته مراجعة في الجدول، فمافيش رقم نهائي: راجع مادته قبل ما تعتمد المبلغ.</string>
     <string name="guide_fees_roles" translatable="false">أي حساب مسجّل.</string>
+    <string name="source_view">عرض المصدر</string>
+    <string name="deadline_info_row">بند معلوماتي</string>
+    <string name="deadline_info_row_plain">%1$s، بند معلوماتي. اضغط لاختياره</string>
+    <string name="deadline_info_row_selected">%1$s، بند معلوماتي. مختار</string>
+    <string name="deadline_info_h">بند معلوماتي</string>
+    <string name="deadline_info_note">البند ده معلوماتي: بيقول شرطًا أو قاعدة، ومفيش تاريخ بيتحسب منه.</string>
+    <string name="fees_article_line">المادة: %1$s، سنة %2$s</string>
 </resources>

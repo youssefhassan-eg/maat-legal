@@ -33,7 +33,12 @@ data class FeeItem(
     val variants: List<FeeVariant>,
     val article: String,
     val year: String,
+    /** المصدر كاملًا كما في الجدول، وبروابطه، للبيانات والسجل. / The full source with its links. */
     val source: String,
+    /** وصف عربي قصير للمصدر بيتقال، من غير رابط. / A short Arabic source line that is spoken. */
+    val sourceShort: String,
+    /** رابط المصدر لو الجدول فيه واحد، وبيتفتح من زرار. / The source's link, opened from a button. */
+    val sourceUrl: String,
     val review: Boolean
 )
 
