@@ -67,7 +67,10 @@ class AssistantScreenTest {
 
         val spoken = said("assistant_answer")
         assertTrue("the card carries one description", spoken.isNotBlank())
-        assertTrue("the description names the reply", spoken.contains(a.getString(R.string.assistant_answer_label)))
+        assertEquals("the spoken description uses the exact visible reply",
+            a.getString(R.string.assistant_answer_label) + ". " + a.uiState.answer,
+            spoken
+        )
         for (symbol in listOf("#", "*", "---")) {
             assertTrue("the symbol $symbol reached the reader", !spoken.contains(symbol))
         }
