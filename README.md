@@ -75,7 +75,7 @@ inside a readable column instead of stretching edge to edge.
 
 Maat is not on Google Play. Builds are downloaded from the [Releases](https://github.com/youssefhassan-eg/maat-legal/releases) page and installed by hand.
 
-- One file for every phone: download `app-universal-release.apk` (37.1 MB). It carries the code for every architecture, so it installs on a 64-bit phone and a 32-bit phone alike, and there is no per-architecture file to choose between.
+- One file for every phone: download `app-universal-release.apk` (37.2 MB). It carries the code for every architecture, so it installs on a 64-bit phone and a 32-bit phone alike, and there is no per-architecture file to choose between.
 - Install over the version you already have; your data stays as it is. If Android refuses the install, allow installs from the source you downloaded from.
 
 Each file has a `.sha256` next to it. Comparing the two is how you know the download arrived whole.
