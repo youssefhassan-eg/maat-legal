@@ -18,6 +18,19 @@ service cloud.firestore {
         && request.auth.token.email_verified == true
         &&exists(/databases/$(database)/documents/teachers/$(request.auth.token.email.lower())));
     }
+    // المعلم بيدرّس دروس معيّنة: القايمة في مستند المعلم اللي الأدمن بس بيكتبه، ومحدش بيكتبها من
+    // التطبيق. الدرس اللي مش في القايمة مش من دروسه.
+    // A teacher teaches particular lessons: the list lives in the teacher's document, which only the
+    // admin writes, and no client writes it. A lesson outside the list is not theirs to grade.
+    function teacherLessons() {
+      return get(/databases/$(database)/documents/teachers/$(request.auth.token.email.lower()))
+        .data.get('lessons', []);
+    }
+    // المعلم على درس بعينه: الأدمن على الكل، وغيره على دروسه بس.
+    // The teacher of one lesson: the admin on everything, anyone else on their own lessons only.
+    function isTeacherOf(lessonId) {
+      return admin() || (isTeacher() && lessonId is string && lessonId in teacherLessons());
+    }
     // الحساب الموقوف: القراءة مسموحة، وأي كتابة ممنوعة. الشرط هنا واحد، وكل allow للكتابة في
     // الملف ده بيمشي عليه. القراءة مابتلمسوش خالص، فالحساب الموقوف يقرا عادي.
     // A suspended account: reads are allowed and every write is refused. The condition lives here
@@ -45,7 +58,9 @@ service cloud.firestore {
     match /submissions/{docId} {
       // resource == null: the app asks for a lesson document that may not exist yet; that read must return empty, not an error.
       allow read: if signedIn() && (resource == null || resource.data.userId ==request.auth.uid);
-      allow read: if isTeacher();
+      // المعلم بيقرا تسليمات دروسه بس، مش كل تسليمات التطبيق.
+      // A teacher reads the submissions of their own lessons only, not every submission in the app.
+      allow read: if resource == null || isTeacherOf(resource.data.get('lessonId', ''));
       // حساب المدرّس مابيسجّلش تقدّم طالب: لا اختبار ولا مقال، لا إنشاء ولا تعديل.
       // A teacher's account records no student progress: no exam and no essay, neither create nor update.
       allow create: if active() && !isTeacher() && request.resource.data.userId == request.auth.uid
@@ -53,8 +68,13 @@ service cloud.firestore {
       allow update: if
         (active() && !isTeacher() && resource.data.userId == request.auth.uid
           && request.resource.data.userId == request.auth.uid
+          // المحاولة اللي المعلم صححها مابتتكتبش تاني من الطالب خالص: النص اللي اتصحح هو اللي بيفضل
+          // تحت الدرجة. الطالب بيسلّم محاولة جديدة بدل ما يغيّر النص تحت تصحيح قديم.
+          // A graded attempt is never written again by the student: the text that was graded stays
+          // under its grade. The student hands in a new attempt instead of changing graded work.
+          && !resource.data.keys().hasAny(['feedback', 'essayScore', 'gradedAt', 'gradedBy'])
           && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['feedback', 'essayScore', 'gradedAt', 'gradedBy']))
-        || (isTeacher()
+        || (isTeacherOf(resource.data.get('lessonId', ''))
           && request.resource.data.diff(resource.data).affectedKeys()
                .hasOnly(['feedback', 'essayScore', 'gradedAt', 'gradedBy']));
       allow delete: if admin();

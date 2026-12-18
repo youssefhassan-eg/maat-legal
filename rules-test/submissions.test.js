@@ -21,6 +21,8 @@ const RULES = fs.readFileSync(
 
 const ADMIN = { uid: 'sub-admin-1', email: 'sub-admin@example.com' };
 const TEACHER = { uid: 'sub-teacher-1', email: 'sub-teacher@Example.com' };
+const OTHER_TEACHER = { uid: 'sub-teacher-2', email: 'sub-teacher2@example.com' };
+const BARE_TEACHER = { uid: 'sub-teacher-3', email: 'sub-teacher3@example.com' };
 const STUDENT = { uid: 'sub-student-1', email: 'sub-student@example.com' };
 const OTHER = { uid: 'sub-student-2', email: 'sub-student2@example.com' };
 
@@ -44,12 +46,24 @@ before(async () => {
   await env.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
     await setDoc(doc(db, 'roles', ADMIN.uid), { admin: true });
-    await setDoc(doc(db, 'teachers', TEACHER.email.toLowerCase()), { email: TEACHER.email, name: 'معلم' });
+    // المعلم بيدرّس دروس معيّنة، والقايمة دي بيكتبها الأدمن. الدرس اللي برّاها مش من دروسه.
+    // The teacher teaches particular lessons, and the admin writes that list. A lesson outside it is
+    // not theirs.
+    await setDoc(doc(db, 'teachers', TEACHER.email.toLowerCase()), {
+      email: TEACHER.email,
+      name: 'معلم',
+      lessons: [LESSON, 'll-graded-2', 'll-graded-3', 'll-frozen-1', 'll-open-1']
+    });
+    await setDoc(doc(db, 'teachers', OTHER_TEACHER.email.toLowerCase()), {
+      email: OTHER_TEACHER.email, name: 'معلم تاني', lessons: ['ll-other']
+    });
+    await setDoc(doc(db, 'teachers', BARE_TEACHER.email.toLowerCase()), { email: BARE_TEACHER.email, name: 'معلم بلا دروس' });
     await setDoc(doc(db, 'users', STUDENT.uid), { uid: STUDENT.uid, email: STUDENT.email, name: 'طالب' });
     await setDoc(doc(db, 'users', OTHER.uid), { uid: OTHER.uid, email: OTHER.email, name: 'طالب تاني' });
     // تسليم موجود من الأول، عشان القراءة والتصحيح يبقى لهم مستند.
     // A submission exists from the start, so the read and grading tests have a document.
     await setDoc(doc(db, 'submissions', DOC), exam(STUDENT.uid, STUDENT.email));
+    await setDoc(doc(db, 'submissions', `${STUDENT.uid}_ll-other`), exam(STUDENT.uid, STUDENT.email, 'll-other'));
   });
 });
 
@@ -167,4 +181,72 @@ test('المحظور ممنوع يسلّم', async () => {
 test('الأدمن بس اللي بيمسح تسليم', async () => {
   await assertFails(deleteDoc(doc(as(STUDENT), 'submissions', DOC)));
   await assertSucceeds(deleteDoc(doc(as(ADMIN), 'submissions', DOC)));
+});
+
+// ---- نطاق المعلم: تسليمات دروسه بس ----
+
+test('معلم درس تاني مايقراش تسليم مش من دروسه', async () => {
+  await assertFails(getDoc(doc(as(TEACHER), 'submissions', `${STUDENT.uid}_ll-other`)));
+});
+
+test('معلم درس تاني مايصححش تسليم مش من دروسه', async () => {
+  await assertFails(
+    updateDoc(doc(as(TEACHER), 'submissions', `${STUDENT.uid}_ll-other`), {
+      feedback: 'مش من دروسي', essayScore: 3, gradedAt: 3, gradedBy: TEACHER.email
+    })
+  );
+});
+
+test('صاحب الدرس التاني بيقرا ويصحح تسليمه', async () => {
+  await assertSucceeds(getDoc(doc(as(OTHER_TEACHER), 'submissions', `${STUDENT.uid}_ll-other`)));
+  await assertSucceeds(
+    updateDoc(doc(as(OTHER_TEACHER), 'submissions', `${STUDENT.uid}_ll-other`), {
+      feedback: 'من دروسي', essayScore: 5, gradedAt: 4, gradedBy: OTHER_TEACHER.email
+    })
+  );
+});
+
+test('معلم من غير قايمة دروس مايقراش أي تسليم', async () => {
+  // تسليم جديد بيتعمل هنا، عشان الاختبار مايعتمدش على مستند مسحه اختبار تاني.
+  // A fresh submission is made here so the test does not depend on a document another test deleted.
+  await assertSucceeds(
+    setDoc(doc(as(STUDENT), 'submissions', `${STUDENT.uid}_ll-bare`), exam(STUDENT.uid, STUDENT.email, 'll-bare'))
+  );
+  await assertFails(getDoc(doc(as(BARE_TEACHER), 'submissions', `${STUDENT.uid}_ll-bare`)));
+  await assertFails(getDoc(doc(as(BARE_TEACHER), 'submissions', `${STUDENT.uid}_ll-other`)));
+});
+
+test('الأدمن بيقرا كل التسليمات ويصححها', async () => {
+  await assertSucceeds(getDoc(doc(as(ADMIN), 'submissions', `${STUDENT.uid}_ll-other`)));
+  await assertSucceeds(
+    updateDoc(doc(as(ADMIN), 'submissions', `${STUDENT.uid}_ll-other`), {
+      feedback: 'تصحيح الأدمن', essayScore: 7, gradedAt: 5, gradedBy: ADMIN.email
+    })
+  );
+});
+
+// ---- المحاولة المصححة مابتتغيّرش ----
+
+test('الطالب مايغيّرش نص محاولة اتصححت', async () => {
+  const lesson = 'll-frozen-1';
+  const id = `${STUDENT.uid}_${lesson}`;
+  await assertSucceeds(
+    setDoc(doc(as(STUDENT), 'submissions', id), { ...exam(STUDENT.uid, STUDENT.email, lesson), essay: 'النص اللي اتصحح' })
+  );
+  await assertSucceeds(
+    updateDoc(doc(as(TEACHER), 'submissions', id), {
+      feedback: 'جيد', essayScore: 6, gradedAt: 6, gradedBy: TEACHER.email
+    })
+  );
+  await assertFails(updateDoc(doc(as(STUDENT), 'submissions', id), { essay: 'نص مختلف بعد التصحيح' }));
+  await assertSucceeds(
+    setDoc(doc(as(STUDENT), 'submissions', `${id}_a2`), { ...exam(STUDENT.uid, STUDENT.email, lesson), essay: 'محاولة تانية' })
+  );
+});
+
+test('الطالب بيعدّل محاولته اللي لسه ماتصححتش', async () => {
+  const lesson = 'll-open-1';
+  const id = `${STUDENT.uid}_${lesson}`;
+  await assertSucceeds(setDoc(doc(as(STUDENT), 'submissions', id), exam(STUDENT.uid, STUDENT.email, lesson)));
+  await assertSucceeds(updateDoc(doc(as(STUDENT), 'submissions', id), { essay: 'نص المقال' }));
 });
