@@ -1,26 +1,55 @@
 package com.maat.legal.lawyer.deadlines
 
 /**
- * إجراء واحد من جدول مواعيد الطعن: المدة، وإيه اللي بيبدأها، ونص المادة وتاريخها ومصدرها، وهل
- * محتاج مراجعة، وفيه خلاف بين المصادر ولا لأ.
+ * نوع البند في جدول المواعيد: بند له مدة بيتحسب منها تاريخ، وبند ميعاد مسافة بيتضاف للمدة، وبند
+ * قاعدة بتتقرا ومابيتحسبش منها تاريخ.
  *
- * One procedure from the appeal-deadlines table: the period, what starts it, the article's text with
- * its dates and source, whether it needs a review, and whether the sources disagree.
+ * The kind of row in the deadlines table: a period whose length gives a date, a distance period that
+ * is added to the period, and a rule that is read but gives no date.
+ */
+enum class ProcedureKind { PERIOD, DISTANCE, RULE }
+
+/**
+ * بند واحد من جدول المواعيد كما هو في الأصل: المدة، ومن إمتى بتبدأ، ونص القاعدة والمادة وسنتها
+ * ومصدرها، وهل حالته «مراجعة».
+ *
+ * One row of the deadlines table as the source writes it: the length, what starts it, the rule's text
+ * with its article, year and source, and whether its status is "review".
  */
 data class Procedure(
     val id: String,
     val title: String,
-    val days: Int,
-    /** المدة بتبدأ من الإعلان مش من الصدور. / The period starts at service, not at issuance. */
-    val startsAtService: Boolean,
-    val articleRef: String,
+    val kind: ProcedureKind,
+    /** المدة بالأيام، أو null لبند قاعدة أو لبند المسافة بالكيلومتر. / The length in days, or null. */
+    val days: Int?,
+    val start: String,
+    val rule: String,
     val article: String,
-    val effective: String,
+    val year: String,
     val source: String,
-    val review: Boolean,
-    val reviewNote: String,
-    val disagreement: String
+    val review: Boolean
 )
+
+/**
+ * أرقام ميعاد المسافة من بنود الجدول نفسها (م ١٦ و١٧): يوم لكل خمسين كيلومترًا، والكسر فوق ثلاثين
+ * كيلومترًا يوم كامل، بحد أقصى أربعة أيام، ومناطق الحدود خمسة عشر يومًا، والخارج ستون يومًا.
+ *
+ * The distance numbers from the table's own rows (arts. 16 and 17): one day per fifty kilometres, a
+ * fraction over thirty kilometres counting as a whole day, four days at most, fifteen days for the
+ * border areas and sixty days abroad.
+ */
+data class DistanceRules(
+    val article: String,
+    val kmPerDay: Int,
+    val fractionOverKm: Int,
+    val maxDays: Int,
+    val borderDays: Int,
+    val abroadDays: Int
+)
+
+/** موطن المحامي بالنسبة للمحكمة: داخل مصر، أو مناطق الحدود، أو خارج مصر. */
+/** Where the lawyer's home is relative to the court: inside Egypt, the border areas, or abroad. */
+enum class Residence { INSIDE, BORDER, ABROAD }
 
 /**
  * أسباب «يحتاج مراجعة» اللي بتظهر مع النتيجة. الحاسبة مابتخبيش سبب، وكل سبب ليه جملة في الشاشة.
@@ -29,11 +58,8 @@ data class Procedure(
  * own line on the screen.
  */
 enum class ReviewReason {
-    /** الإجراء نفسه معلَّم في الجدول إنه محتاج مراجعة. / The procedure itself is flagged in the table. */
+    /** البند نفسه حالته «مراجعة» في الجدول. / The row's own status in the table is "review". */
     PROCEDURE_FLAGGED,
-
-    /** المصادر مختلفة على القاعدة. / The sources disagree on the rule. */
-    DISAGREEMENT,
 
     /**
      * اليوم الأخير وقع يوم جمعة أو سبت. القانون مابيسميهمش عطلة رسمية، فالحاسبة مابتعتبرهمش عطلة

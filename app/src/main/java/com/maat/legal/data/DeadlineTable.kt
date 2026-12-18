@@ -1,32 +1,37 @@
 package com.maat.legal.data
 
 import android.content.Context
+import com.maat.legal.lawyer.deadlines.DistanceRules
 import com.maat.legal.lawyer.deadlines.Procedure
+import com.maat.legal.lawyer.deadlines.ProcedureKind
 import org.json.JSONObject
 
 /**
- * جدول مواعيد الطعن من الأصل اللي في الـassets. الجدول بيانات مش كود: نصوص المواد ومصادرها
- * وتواريخها كلها في الملف، والكود بيقراها زي ما هي.
+ * جدول بنود المواعيد من الأصل اللي في الـassets. الجدول بيانات مش كود: نص كل قاعدة، ومادتها،
+ * وسنتها، ومصدرها كلهم في الملف، والكود بيقراهم زي ما هما.
  *
- * The appeal-deadlines table from its source in the assets. The table is data, not code: the article
- * texts, their sources and their dates all live in the file, and the code reads them as they are.
+ * The deadlines table from its source in the assets. The table is data, not code: each rule's text,
+ * its article, its year and its source all live in the file, and the code reads them as they are.
  */
 object DeadlineTable {
 
     private const val ASSET = "deadlines/procedures.json"
 
     /**
-     * الجدول كامل: الإجراءات، وقواعد الحساب بنصوصها، وقائمة اللي لسه غير متحقق واللي بره النطاق.
+     * الجدول كامل: البنود، وأرقام ميعاد المسافة. [periods] البنود اللي ليها مدة، و[reference] البنود
+     * اللي بتتقرا ومابيتحسبش منها تاريخ.
      *
-     * The whole table: the procedures, the computation rules with their texts, and the list of what
-     * is not verified yet and what is out of scope.
+     * The whole table: the rows and the distance numbers. [periods] are the rows with a period, and
+     * [reference] the rows that are read and give no date.
      */
     data class Table(
         val version: String,
         val procedures: List<Procedure>,
-        val rules: Map<String, String>,
-        val unverified: List<String>
-    )
+        val distance: DistanceRules?
+    ) {
+        val periods: List<Procedure> get() = procedures.filter { it.kind == ProcedureKind.PERIOD }
+        val reference: List<Procedure> get() = procedures.filter { it.kind != ProcedureKind.PERIOD }
+    }
 
     fun load(context: Context): Table =
         context.assets.open(ASSET).bufferedReader().use { parse(it.readText()) }
@@ -40,32 +45,33 @@ object DeadlineTable {
             procedures += Procedure(
                 id = o.getString("id"),
                 title = o.getString("title"),
-                days = o.getInt("days"),
-                startsAtService = o.getString("start") == "service",
-                articleRef = o.getString("article_ref"),
-                article = o.getString("article"),
-                effective = o.getString("effective"),
-                source = o.getString("source"),
-                review = o.getBoolean("review"),
-                reviewNote = o.optString("review_note"),
-                disagreement = o.optString("disagreement")
+                kind = kindOf(o.optString("kind")),
+                days = if (o.isNull("days")) null else o.getInt("days"),
+                start = o.optString("start"),
+                rule = o.optString("rule"),
+                article = o.optString("article"),
+                year = o.optString("year"),
+                source = o.optString("source"),
+                review = o.optString("status") == "review"
             )
         }
-        val rulesObject = root.optJSONObject("rules")
-        val rules = LinkedHashMap<String, String>()
-        if (rulesObject != null) {
-            for (key in rulesObject.keys()) rules[key] = rulesObject.optString(key)
-        }
-        val unverifiedArray = root.optJSONArray("unverified")
-        val unverified = ArrayList<String>()
-        if (unverifiedArray != null) {
-            for (i in 0 until unverifiedArray.length()) unverified += unverifiedArray.getString(i)
-        }
-        return Table(
-            version = root.optString("version"),
-            procedures = procedures,
-            rules = rules,
-            unverified = unverified
+        val distanceObject = root.optJSONObject("distance")
+        val distance = if (distanceObject == null) null else DistanceRules(
+            article = distanceObject.optString("article"),
+            kmPerDay = distanceObject.getInt("km_per_day"),
+            fractionOverKm = distanceObject.getInt("fraction_over_km"),
+            maxDays = distanceObject.getInt("max_days"),
+            borderDays = distanceObject.getInt("border_days"),
+            abroadDays = distanceObject.getInt("abroad_days")
         )
+        return Table(version = root.optString("version"), procedures = procedures, distance = distance)
+    }
+
+    /** نوع البند من نصه في الملف، وأي نص غريب بيتعامل كقاعدة عشان مايتحسبش منه تاريخ. */
+    /** The row's kind from the file, and any unknown word is treated as a rule so no date is made up. */
+    private fun kindOf(text: String): ProcedureKind = when (text) {
+        "period" -> ProcedureKind.PERIOD
+        "distance" -> ProcedureKind.DISTANCE
+        else -> ProcedureKind.RULE
     }
 }

@@ -56,9 +56,15 @@ object CivilDates {
         return "%04d-%02d-%02d".format(Locale.ROOT, y, m, d)
     }
 
-    /** تاريخ مكتوب «٢٠٢٦-٠٢-١٠» لرقم اليوم، أو null لو الشكل مش مفهوم. / A "2026-02-10" date to a day number, or null. */
+    /**
+     * تاريخ مكتوب «٢٠٢٦-٠٢-١٠» لرقم اليوم، أو null لو الشكل مش مفهوم. الأرقام العربية الهندية
+     * بتتقري زي اللاتينية، لأن المحامي بيكتب على كيبورد عربي.
+     *
+     * A "2026-02-10" date to a day number, or null. Arabic-Indic digits are read like Western ones,
+     * because the lawyer types on an Arabic keyboard.
+     */
     fun parseIso(text: String): Long? {
-        val parts = text.trim().split("-")
+        val parts = asciiDigits(text).trim().split("-")
         if (parts.size != 3) return null
         val y = parts[0].toIntOrNull() ?: return null
         val m = parts[1].toIntOrNull() ?: return null
@@ -69,4 +75,14 @@ object CivilDates {
         // A day that does not exist in the month rolls over, so it is refused instead of accepted wrong.
         return if (iso(day) == "%04d-%02d-%02d".format(Locale.ROOT, y, m, d)) day else null
     }
+
+    /** أرقام عربية هندية أو فارسية ← أرقام لاتينية، وغير الأرقام بيفضل زي ما هو. */
+    /** Arabic-Indic or Persian digits to Western digits; everything else stays as it is. */
+    fun asciiDigits(text: String): String = text.map { c ->
+        when (c) {
+            in '\u0660'..'\u0669' -> '0' + (c - '\u0660')
+            in '\u06F0'..'\u06F9' -> '0' + (c - '\u06F0')
+            else -> c
+        }
+    }.joinToString("")
 }

@@ -1,0 +1,566 @@
+{
+  "version": "2026-12-17",
+  "table_note": "جدول الرسوم والمصاريف لحاسبة الرسوم في ماعت، منسوخ من جدول البحث المتحقق بلا تغيير في رقم أو نص. رسوم الخدمات المميكنة مستبعدة من الجدول كله.",
+  "proportional": {
+    "brackets": [
+      {
+        "up_to": 250,
+        "percent": 2
+      },
+      {
+        "up_to": 2000,
+        "percent": 3
+      },
+      {
+        "up_to": 4000,
+        "percent": 4
+      },
+      {
+        "up_to": null,
+        "percent": 5
+      }
+    ],
+    "caps": [
+      {
+        "up_to": 40000,
+        "cap": 1000
+      },
+      {
+        "up_to": 100000,
+        "cap": 2000
+      },
+      {
+        "up_to": 1000000,
+        "cap": 5000
+      },
+      {
+        "up_to": null,
+        "cap": 10000
+      }
+    ],
+    "floor": {
+      "amount": 1,
+      "small_amount": 0.5,
+      "small_up_to": 5
+    },
+    "bracket_article": "م 1/1",
+    "cap_article": "م 9",
+    "floor_article": "م 54",
+    "bracket_source_id": "F01",
+    "cap_source_id": "F02",
+    "floor_source_id": "F17"
+  },
+  "items": [
+    {
+      "id": "F01",
+      "title": "رسم الدعوى معلومة القيمة (الفئات)",
+      "kind": "percent",
+      "amount_text": "2٪ حتى 250 ج؛ 3٪ فيما زاد على 250 حتى 2000؛ 4٪ حتى 4000؛ 5٪ فيما زاد",
+      "min_text": "لا حد أدنى خاص",
+      "max_text": "",
+      "min": null,
+      "max": null,
+      "amount": null,
+      "per_extra": null,
+      "variants": [],
+      "article": "م 1/1",
+      "year": "1944، معدلة 1964",
+      "source": "نسخة قانون 90/1944 المجمعة: alhasswalawfirm.com/law-library/law-90-1944؛ fahmqanon.com/laws/90-1944 (نص المادة مع تاريخ التعديل)",
+      "status": "verified"
+    },
+    {
+      "id": "F02",
+      "title": "الحد الأقصى للرسم النسبي",
+      "kind": "rule",
+      "amount_text": "1000 ج حتى 40000 ج قيمة؛ 2000 ج حتى 100000؛ 5000 ج حتى مليون؛ 10000 ج فيما زاد",
+      "min_text": "1000",
+      "max_text": "10000",
+      "min": 1000.0,
+      "max": 10000.0,
+      "amount": null,
+      "per_extra": null,
+      "variants": [],
+      "article": "م 9",
+      "year": "1944، معدلة 2009",
+      "source": "نص القانون 126/2009 كاملًا: lawyeregypt.net و lawhub.info (نسختان متطابقتان)",
+      "status": "verified"
+    },
+    {
+      "id": "F03",
+      "title": "تسوية الرسم على ما حُكم به",
+      "kind": "rule",
+      "amount_text": "الرسم النهائي على أساس المبلغ المحكوم به",
+      "min_text": "—",
+      "max_text": "—",
+      "min": null,
+      "max": null,
+      "amount": null,
+      "per_extra": null,
+      "variants": [],
+      "article": "م 9",
+      "year": "2009",
+      "source": "نص القانون 126/2009 كاملًا: lawyeregypt.net و lawhub.info (نسختان متطابقتان)",
+      "status": "verified"
+    },
+    {
+      "id": "F04",
+      "title": "رسم الدعوى مجهولة القيمة",
+      "kind": "variants",
+      "amount_text": "مستعجل 10 ج؛ جزئي 5 ج؛ كلي ابتدائي 15 ج؛ إفلاس وصلح واقٍ 50 ج",
+      "min_text": "5",
+      "max_text": "50",
+      "min": 5.0,
+      "max": 50.0,
+      "amount": null,
+      "per_extra": null,
+      "variants": [
+        {
+          "label": "مستعجل",
+          "amount": 10
+        },
+        {
+          "label": "جزئي",
+          "amount": 5
+        },
+        {
+          "label": "كلي ابتدائي",
+          "amount": 15
+        },
+        {
+          "label": "إفلاس وصلح واقٍ",
+          "amount": 50
+        }
+      ],
+      "article": "م 1/2",
+      "year": "2009",
+      "source": "نص القانون 126/2009 كاملًا: lawyeregypt.net و lawhub.info (نسختان متطابقتان)",
+      "status": "verified"
+    },
+    {
+      "id": "F05",
+      "title": "رسم الاستئناف معلوم القيمة",
+      "kind": "percent",
+      "amount_text": "نسبة على فئات م 1، محسوبة على القيمة المرفوع بها الاستئناف",
+      "min_text": "—",
+      "max_text": "—",
+      "min": null,
+      "max": null,
+      "amount": null,
+      "per_extra": null,
+      "variants": [],
+      "article": "م 3/1",
+      "year": "1944، معدلة 1995",
+      "source": "نسخة قانون 90/1944 المجمعة: alhasswalawfirm.com/law-library/law-90-1944؛ fahmqanon.com/laws/90-1944 (نص المادة مع تاريخ التعديل)",
+      "status": "verified"
+    },
+    {
+      "id": "F06",
+      "title": "رسم الاستئناف مجهول القيمة",
+      "kind": "variants",
+      "amount_text": "أمام الابتدائية 10 ج؛ عن حكم مستعجل 15 ج؛ أمام محاكم الاستئناف 30 ج",
+      "min_text": "10",
+      "max_text": "30",
+      "min": 10.0,
+      "max": 30.0,
+      "amount": null,
+      "per_extra": null,
+      "variants": [
+        {
+          "label": "أمام الابتدائية",
+          "amount": 10
+        },
+        {
+          "label": "عن حكم مستعجل",
+          "amount": 15
+        },
+        {
+          "label": "أمام محاكم الاستئناف",
+          "amount": 30
+        }
+      ],
+      "article": "م 3/2",
+      "year": "2009",
+      "source": "نص القانون 126/2009 كاملًا: lawyeregypt.net و lawhub.info (نسختان متطابقتان)",
+      "status": "verified"
+    },
+    {
+      "id": "F07",
+      "title": "تخفيض رسم الاستئناف للنصف",
+      "kind": "rule",
+      "amount_text": "النصف إذا كان الحكم المستأنف في مسألة فرعية، ويُستكمل عند الفصل في الموضوع",
+      "min_text": "—",
+      "max_text": "—",
+      "min": null,
+      "max": null,
+      "amount": null,
+      "per_extra": null,
+      "variants": [],
+      "article": "م 3",
+      "year": "1995",
+      "source": "نسخة قانون 90/1944 المجمعة: alhasswalawfirm.com/law-library/law-90-1944",
+      "status": "verified"
+    },
+    {
+      "id": "F08",
+      "title": "تأييد الحكم المستأنف",
+      "kind": "rule",
+      "amount_text": "رسم نسبي واحد للاستئناف والحكم المؤيد",
+      "min_text": "—",
+      "max_text": "—",
+      "min": null,
+      "max": null,
+      "amount": null,
+      "per_extra": null,
+      "variants": [],
+      "article": "م 3",
+      "year": "1995",
+      "source": "نسخة قانون 90/1944 المجمعة: alhasswalawfirm.com/law-library/law-90-1944",
+      "status": "verified"
+    },
+    {
+      "id": "F09",
+      "title": "رسم الطعن بالنقض",
+      "kind": "fixed",
+      "amount_text": "75 ج",
+      "min_text": "75",
+      "max_text": "75",
+      "min": 75.0,
+      "max": 75.0,
+      "amount": 75,
+      "per_extra": null,
+      "variants": [],
+      "article": "م 4/1",
+      "year": "2009",
+      "source": "نص القانون 126/2009 كاملًا: lawyeregypt.net و lawhub.info (نسختان متطابقتان)",
+      "status": "verified"
+    },
+    {
+      "id": "F10",
+      "title": "رسم طلب وقف التنفيذ أمام النقض",
+      "kind": "fixed",
+      "amount_text": "40 ج",
+      "min_text": "40",
+      "max_text": "40",
+      "min": 40.0,
+      "max": 40.0,
+      "amount": 40,
+      "per_extra": null,
+      "variants": [],
+      "article": "م 4/1",
+      "year": "2009",
+      "source": "نص القانون 126/2009 كاملًا: lawyeregypt.net و lawhub.info (نسختان متطابقتان)",
+      "status": "verified"
+    },
+    {
+      "id": "F11",
+      "title": "رسم التماس إعادة النظر",
+      "kind": "review",
+      "amount_text": "ثابت بحسب درجة المحكمة، ويُستكمل عند الفصل في الموضوع. القيمة الحالية غير متحققة",
+      "min_text": "—",
+      "max_text": "—",
+      "min": null,
+      "max": null,
+      "amount": null,
+      "per_extra": null,
+      "variants": [],
+      "article": "م 4",
+      "year": "1999",
+      "source": "fahmqanon.com/laws/90-1944 (نص المادة مع تاريخ التعديل)",
+      "status": "review"
+    },
+    {
+      "id": "F12",
+      "title": "رسم طلب الرد أو دعوى المخاصمة",
+      "kind": "fixed",
+      "amount_text": "200 ج",
+      "min_text": "200",
+      "max_text": "200",
+      "min": 200.0,
+      "max": 200.0,
+      "amount": 200,
+      "per_extra": null,
+      "variants": [],
+      "article": "م 4",
+      "year": "1999",
+      "source": "fahmqanon.com/laws/90-1944 (نص المادة مع تاريخ التعديل)",
+      "status": "review"
+    },
+    {
+      "id": "F13",
+      "title": "تخفيض الرسم للنصف",
+      "kind": "rule",
+      "amount_text": "قسمة بين الشركاء؛ توزيع بين الدائنين؛ رجوع بعد إبطال المرافعة أو بطلان التكليف؛ معارضة في حكم غيابي؛ معارضة في قوائم الرسوم؛ صلح أمام المحكمة",
+      "min_text": "—",
+      "max_text": "—",
+      "min": null,
+      "max": null,
+      "amount": null,
+      "per_extra": null,
+      "variants": [],
+      "article": "م 6",
+      "year": "1944",
+      "source": "نسخة قانون 90/1944 المجمعة: alhasswalawfirm.com/law-library/law-90-1944",
+      "status": "verified"
+    },
+    {
+      "id": "F14",
+      "title": "تخفيض الرسم للربع",
+      "kind": "rule",
+      "amount_text": "تنفيذ حكم المحكمين؛ معارضة في قوائم التوزيع المؤقتة؛ رجوع بعد الشطب",
+      "min_text": "—",
+      "max_text": "—",
+      "min": null,
+      "max": null,
+      "amount": null,
+      "per_extra": null,
+      "variants": [],
+      "article": "م 6",
+      "year": "1944",
+      "source": "نسخة قانون 90/1944 المجمعة: alhasswalawfirm.com/law-library/law-90-1944",
+      "status": "verified"
+    },
+    {
+      "id": "F15",
+      "title": "تعدد الطلبات",
+      "kind": "rule",
+      "amount_text": "سند واحد: مجموع الطلبات؛ سندات مختلفة: كل سند على حدة؛ الطلبات التبعية: أرجح الرسمين؛ الإضافية: تُضم للأصلية",
+      "min_text": "—",
+      "max_text": "—",
+      "min": null,
+      "max": null,
+      "amount": null,
+      "per_extra": null,
+      "variants": [],
+      "article": "م 7",
+      "year": "1944",
+      "source": "نسخة قانون 90/1944 المجمعة: alhasswalawfirm.com/law-library/law-90-1944",
+      "status": "verified"
+    },
+    {
+      "id": "F16",
+      "title": "إعادة القضية من محكمة الطعن",
+      "kind": "rule",
+      "amount_text": "لا رسوم جديدة عند الرجوع إلى الدعوى سوى رسم الإعلان",
+      "min_text": "—",
+      "max_text": "—",
+      "min": null,
+      "max": null,
+      "amount": null,
+      "per_extra": null,
+      "variants": [],
+      "article": "م 5",
+      "year": "1944",
+      "source": "نسخة قانون 90/1944 المجمعة: alhasswalawfirm.com/law-library/law-90-1944",
+      "status": "verified"
+    },
+    {
+      "id": "F17",
+      "title": "الحد الأدنى للرسم النسبي",
+      "kind": "rule",
+      "amount_text": "لا يقل عن جنيه، وخمسون قرشًا إذا كانت القيمة لا تزيد على 5 جنيهات",
+      "min_text": "1",
+      "max_text": "—",
+      "min": 1.0,
+      "max": null,
+      "amount": null,
+      "per_extra": null,
+      "variants": [],
+      "article": "م 54",
+      "year": "2009",
+      "source": "نص القانون 126/2009 كاملًا: lawyeregypt.net و lawhub.info (نسختان متطابقتان)",
+      "status": "verified"
+    },
+    {
+      "id": "F18",
+      "title": "كسور الجنيه",
+      "kind": "rule",
+      "amount_text": "تُحسب جنيهًا في تقدير قيمة الدعوى والإشهادات",
+      "min_text": "—",
+      "max_text": "—",
+      "min": null,
+      "max": null,
+      "amount": null,
+      "per_extra": null,
+      "variants": [],
+      "article": "م 55",
+      "year": "2009",
+      "source": "نص القانون 126/2009 كاملًا: lawyeregypt.net و lawhub.info (نسختان متطابقتان)",
+      "status": "verified"
+    },
+    {
+      "id": "F19",
+      "title": "رسم وضع الصيغة التنفيذية",
+      "kind": "fixed",
+      "amount_text": "جنيه، إذا كانت الجهة غير التي أصدرت الحكم",
+      "min_text": "1",
+      "max_text": "1",
+      "min": 1.0,
+      "max": 1.0,
+      "amount": 1,
+      "per_extra": null,
+      "variants": [],
+      "article": "م 57",
+      "year": "2009",
+      "source": "نص القانون 126/2009 كاملًا: lawyeregypt.net و lawhub.info (نسختان متطابقتان)",
+      "status": "verified"
+    },
+    {
+      "id": "F20",
+      "title": "رسم الإشهادات",
+      "kind": "fixed",
+      "amount_text": "5 ج، وجنيه عن كل ورقة تزيد",
+      "min_text": "5",
+      "max_text": "—",
+      "min": 5.0,
+      "max": null,
+      "amount": 5,
+      "per_extra": 1,
+      "variants": [],
+      "article": "م 68",
+      "year": "2009",
+      "source": "نص القانون 126/2009 كاملًا: lawyeregypt.net و lawhub.info (نسختان متطابقتان)",
+      "status": "verified"
+    },
+    {
+      "id": "F21",
+      "title": "رسم الصور والأوراق القضائية",
+      "kind": "variants",
+      "amount_text": "25 قرشًا جزئي؛ 75 قرشًا كلي؛ 1.5 ج استئناف ونقض؛ وحد أقصى 100 ج للدعوى",
+      "min_text": "0.25",
+      "max_text": "100",
+      "min": 0.25,
+      "max": 100.0,
+      "amount": null,
+      "per_extra": null,
+      "variants": [
+        {
+          "label": "جزئي",
+          "amount": 0.25
+        },
+        {
+          "label": "كلي",
+          "amount": 0.75
+        },
+        {
+          "label": "استئناف ونقض",
+          "amount": 1.5
+        }
+      ],
+      "article": "م 30",
+      "year": "2009",
+      "source": "نص القانون 126/2009 كاملًا: lawyeregypt.net و lawhub.info (نسختان متطابقتان)",
+      "status": "verified"
+    },
+    {
+      "id": "F22",
+      "title": "رسم الإعلانات أثناء سير الدعوى",
+      "kind": "variants",
+      "amount_text": "25 قرشًا جزئي؛ 75 قرشًا كلي؛ 1.5 ج استئناف ونقض",
+      "min_text": "0.25",
+      "max_text": "1.5",
+      "min": 0.25,
+      "max": 1.5,
+      "amount": null,
+      "per_extra": null,
+      "variants": [
+        {
+          "label": "جزئي",
+          "amount": 0.25
+        },
+        {
+          "label": "كلي",
+          "amount": 0.75
+        },
+        {
+          "label": "استئناف ونقض",
+          "amount": 1.5
+        }
+      ],
+      "article": "م 42/1",
+      "year": "2009",
+      "source": "نص القانون 126/2009 كاملًا: lawyeregypt.net و lawhub.info (نسختان متطابقتان)",
+      "status": "verified"
+    },
+    {
+      "id": "F23",
+      "title": "رسم التنفيذ الثابت",
+      "kind": "variants",
+      "amount_text": "جنيه جزئي؛ 2.5 ج ابتدائي واستئناف ونقض؛ 2.5 ج عقود رسمية وأحكام محكمين",
+      "min_text": "1",
+      "max_text": "2.5",
+      "min": 1.0,
+      "max": 2.5,
+      "amount": null,
+      "per_extra": null,
+      "variants": [
+        {
+          "label": "جزئي",
+          "amount": 1
+        },
+        {
+          "label": "ابتدائي واستئناف ونقض",
+          "amount": 2.5
+        },
+        {
+          "label": "عقود رسمية وأحكام محكمين",
+          "amount": 2.5
+        }
+      ],
+      "article": "م 46 مكررًا/1",
+      "year": "2009",
+      "source": "نص القانون 126/2009 كاملًا: lawyeregypt.net و lawhub.info (نسختان متطابقتان)",
+      "status": "verified"
+    },
+    {
+      "id": "F24",
+      "title": "إعفاء من رسم التنفيذ",
+      "kind": "rule",
+      "amount_text": "إذا كان المبلغ المطلوب تنفيذه أقل من 15 ج",
+      "min_text": "—",
+      "max_text": "—",
+      "min": null,
+      "max": null,
+      "amount": null,
+      "per_extra": null,
+      "variants": [],
+      "article": "م 46 مكررًا",
+      "year": "2009",
+      "source": "نص القانون 126/2009 كاملًا: lawyeregypt.net و lawhub.info (نسختان متطابقتان)",
+      "status": "verified"
+    },
+    {
+      "id": "F25",
+      "title": "رسوم الخدمات المميكنة",
+      "kind": "excluded",
+      "amount_text": "ليست في القانون، وتُفرض بقرارات إدارية، وطعن عليها. مستبعدة من الحاسبة بلا خانة وبلا تقدير",
+      "min_text": "—",
+      "max_text": "—",
+      "min": null,
+      "max": null,
+      "amount": null,
+      "per_extra": null,
+      "variants": [],
+      "article": "—",
+      "year": "—",
+      "source": "قرار المالك",
+      "status": "excluded"
+    },
+    {
+      "id": "F26",
+      "title": "المصاريف غير الرسوم",
+      "kind": "manual",
+      "amount_text": "إعلان وخبرة ومحضرين وغيرها، تُترك خانة يدخلها المحامي",
+      "min_text": "—",
+      "max_text": "—",
+      "min": null,
+      "max": null,
+      "amount": null,
+      "per_extra": null,
+      "variants": [],
+      "article": "—",
+      "year": "—",
+      "source": "لا جدول أولي متحقق",
+      "status": "review"
+    }
+  ]
+}
