@@ -1137,6 +1137,90 @@ class AccessibilityGateTest {
         assertEquals("الصف مش بيقول الاسم والكود وإنه بيفتح / the row does not say the name, the code and that it opens: " + row.words(), expected, row.words())
     }
 
+    // ---------------------------------------------------------------- الجلسات / the sessions
+
+    /** جدول الجلسات بحالته: جلسة جاية وجلسة فاتت، عشان الصفوف تتقرا زي ما الشاشة بتقراها. */
+    /** The session table with its state: a coming session and a past one, so rows read as the screen reads them. */
+    private fun sessionsState(): com.maat.legal.ui.SessionViewModel.UiState =
+        com.maat.legal.ui.SessionViewModel.UiState(
+            rows = listOf(
+                com.maat.legal.lawyer.sessions.SessionRow(
+                    com.maat.legal.lawyer.sessions.Session(
+                        "s1", "", "أحمد محمود", "محكمة الجيزة", "2026-05-02", "10:00", "", 60, 0L
+                    ),
+                    false
+                ),
+                com.maat.legal.lawyer.sessions.SessionRow(
+                    com.maat.legal.lawyer.sessions.Session(
+                        "s2", "", "منى حسن", "محكمة القاهرة", "2026-01-02", "09:00", "", 0, 0L
+                    ),
+                    true
+                )
+            ),
+            day = "2026-05-02",
+            time = "10:00",
+            court = "محكمة الجيزة",
+            loading = false
+        )
+
+    private fun openSessions() {
+        rule.setContent {
+            MaatTheme {
+                com.maat.legal.ui.compose.SessionScreen(
+                    state = sessionsState(),
+                    actions = object : com.maat.legal.ui.compose.SessionActions {
+                        override fun onDayChange(text: String) {}
+                        override fun onTimeChange(text: String) {}
+                        override fun onCourtChange(text: String) {}
+                        override fun onClientChange(text: String) {}
+                        override fun onNoteChange(text: String) {}
+                        override fun onLeadChange(minutes: Int) {}
+                        override fun onSave() {}
+                        override fun onCancelEdit() {}
+                        override fun onOpen(id: String) {}
+                        override fun onAskDelete(id: String) {}
+                        override fun onConfirmDelete() {}
+                        override fun onCancelDelete() {}
+                    }
+                )
+            }
+        }
+    }
+
+    @Test fun everyPressableOnTheSessionScreenSaysWhatItDoes() {
+        openSessions()
+        val silent = silentPressables()
+        assertTrue(
+            "عناصر بتتضغط ومابتنطقش / pressable nodes with no words: " +
+                silent.joinToString(" | ") { it.boundsInRoot.toString() },
+            silent.isEmpty()
+        )
+    }
+
+    @Test fun theSessionScreenCarriesItsSectionTitlesAsHeadings() {
+        openSessions()
+        val headings = everyNode().filter { it.config.contains(SemanticsProperties.Heading) }
+        // ثلاثة عناوين: جلسة جديدة، والتنبيه، والجلسات.
+        // Three headings: a new session, the reminder, and the sessions.
+        assertTrue("عدد العناوين في جدول الجلسات / heading count: ${headings.size}", headings.size >= 3)
+        assertTrue("عنوان من غير كلمة / a heading with no words", headings.all { it.words().isNotBlank() })
+    }
+
+    @Test fun thePastSessionRowSaysItPassedInWords() {
+        openSessions()
+        val row = everyNode().first { it.config.getOrNull(SemanticsProperties.TestTag) == "session_s2" }
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val whenLine = com.maat.legal.lawyer.sessions.SessionTimes.dayLine("2026-01-02") + "، " +
+            com.maat.legal.lawyer.sessions.SessionTimes.timeLine("09:00")
+        val head = ctx.getString(R.string.session_past) + " · " + whenLine
+        val expected = ctx.getString(R.string.session_row, head, "محكمة القاهرة", "منى حسن")
+        assertEquals(
+            "صف الجلسة اللي فاتت مش بيقول إنها فاتت / the past row does not say it passed: " + row.words(),
+            expected,
+            row.words()
+        )
+    }
+
     // ---------------------------------------------------------------- الحاسبة / the calculator
 
     /** شاشة الحاسبة بحالتها: إجراء مختار، ونتيجة فيها تنبيه، وقائمة عطلات. */
