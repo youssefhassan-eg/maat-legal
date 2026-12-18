@@ -624,6 +624,30 @@ internal val GUIDE_TOPICS: List<GuideTopic> = listOf(
         ),
         rolesText = R.string.guide_screen_reader_roles
     ),
+    GuideTopic(
+        id = "sessions",
+        group = GuideGroup.WORK,
+        screens = setOf(GuideScreen.SESSION_TABLE),
+        roles = GuideRole.ALL,
+        title = R.string.guide_sessions_title,
+        start = R.string.guide_sessions_start,
+        steps = listOf(
+            R.string.guide_sessions_step_1,
+            R.string.guide_sessions_step_2,
+            R.string.guide_sessions_step_3,
+            R.string.guide_sessions_step_4,
+            R.string.guide_sessions_step_5,
+        ),
+        heard = listOf(
+            R.string.guide_sessions_heard_1,
+            R.string.guide_sessions_heard_2,
+            R.string.guide_sessions_heard_3,
+        ),
+        problems = listOf(
+            GuideProblem(R.string.guide_sessions_problem_1, R.string.guide_sessions_fix_1),
+        ),
+        rolesText = null
+    ),
 )
 
 /**
@@ -635,7 +659,6 @@ internal val GUIDE_TOPICS: List<GuideTopic> = listOf(
  * appear in the index.
  */
 internal val GUIDE_RESERVED: List<GuideReserved> = listOf(
-    GuideReserved(GuideScreen.SESSION_TABLE, "الترتيب تحت مراجعة الدكتور", 49),
     GuideReserved(GuideScreen.CLIENT_ARCHIVE, "الترتيب تحت مراجعة الدكتور", 49)
 )
 
