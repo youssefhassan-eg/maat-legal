@@ -1,6 +1,7 @@
 package com.maat.legal
 
 import com.maat.legal.lawyer.sessions.Session
+import com.maat.legal.lawyer.sessions.SessionText
 import com.maat.legal.lawyer.sessions.SessionTimes
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -83,9 +84,9 @@ class SessionOrderTest {
     }
 
     @Test fun theDayAndTheTimeAreSaidInWords() {
-        assertTrue(SessionTimes.dayLine("2026-01-12").contains("يناير"))
-        assertTrue(SessionTimes.dayLine("2026-01-12").contains("٢٠٢٦"))
-        assertEquals("٢:٣٠ مساءً", SessionTimes.timeLine("14:30"))
-        assertEquals("١٠:٠٠ صباحًا", SessionTimes.timeLine("10:00"))
+        assertTrue(SessionText.dayLine("2026-01-12").contains("يناير"))
+        assertTrue(SessionText.dayLine("2026-01-12").contains("٢٠٢٦"))
+        assertEquals("٢:٣٠ مساءً", SessionText.timeLine("14:30"))
+        assertEquals("١٠:٠٠ صباحًا", SessionText.timeLine("10:00"))
     }
 }

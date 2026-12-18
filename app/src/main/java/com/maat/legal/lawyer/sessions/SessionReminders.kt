@@ -147,7 +147,7 @@ object SessionReminders {
             Intent(context, SessionActivity::class.java),
             flags()
         )
-        val whenLine = SessionTimes.dayLine(day) + "، " + SessionTimes.timeLine(time)
+        val whenLine = SessionText.dayLine(day) + "، " + SessionText.timeLine(time)
         val body = listOf(whenLine, court, client).filter { it.isNotBlank() }.joinToString("، ")
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_note)

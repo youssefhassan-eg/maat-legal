@@ -10,6 +10,7 @@ import com.maat.legal.lawyer.sessions.Session
 import com.maat.legal.lawyer.sessions.SessionDraft
 import com.maat.legal.lawyer.sessions.SessionReminders
 import com.maat.legal.lawyer.sessions.SessionRow
+import com.maat.legal.lawyer.sessions.SessionText
 import com.maat.legal.lawyer.sessions.SessionTimes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -125,7 +126,7 @@ class SessionViewModel @Inject constructor(
     fun askDelete(session: Session) {
         _state.value = _state.value.copy(
             askingDelete = session.id,
-            askingDeleteLabel = SessionTimes.dayLine(session.day) + "، " + SessionTimes.timeLine(session.time)
+            askingDeleteLabel = SessionText.dayLine(session.day) + "، " + SessionText.timeLine(session.time)
         )
     }
 
