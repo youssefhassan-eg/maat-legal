@@ -86,35 +86,43 @@ object ReleaseNotes {
      * the app, and the document title is dropped either way.
      */
     private fun read(raw: String, changesOnly: Boolean): List<String> {
+        val lines = raw.replace("\r\n", "\n").replace('\r', '\n').split('\n').map { it.trim() }
+        val kept = if (changesOnly) lines.takeWhile { !stopsHere(it) } else lines
         val out = ArrayList<String>()
         val plain = StringBuilder()
-        for (line in raw.replace("\r\n", "\n").replace('\r', '\n').split('\n')) {
-            val trimmed = line.trim()
-            if (trimmed.isEmpty() || FENCE.matches(trimmed) || RULE.matches(trimmed)) {
-                flush(out, plain)
-                continue
-            }
-            if (TITLE.containsMatchIn(trimmed)) {
-                flush(out, plain)
-                continue
-            }
-            val text = clean(trimmed)
-            if (text.isBlank()) {
-                flush(out, plain)
-            } else if (changesOnly && notForTheApp(text)) {
-                flush(out, plain)
-                break
-            } else if (ownParagraph(trimmed)) {
-                flush(out, plain)
-                out.addAll(short(text))
-            } else {
-                if (plain.isNotEmpty()) plain.append(' ')
-                plain.append(text)
+        for (line in kept) {
+            val text = clean(line)
+            when {
+                // سطر مالهوش كلام بيقفل الفقرة اللي قبله بدل ما يبقى فقرة.
+                // A line with no words closes the paragraph before it instead of being one.
+                wordless(line, text) -> flush(out, plain)
+                ownParagraph(line) -> {
+                    flush(out, plain)
+                    out.addAll(short(text))
+                }
+                else -> {
+                    if (plain.isNotEmpty()) plain.append(' ')
+                    plain.append(text)
+                }
             }
         }
         flush(out, plain)
         return out
     }
+
+    /** أول قسم مالوش لازمة في التطبيق: القراءة بتقف عنده، واللي بعده مابيتعرضش. */
+    /** The first section that has no place in the app: reading stops there, and what follows is not shown. */
+    private fun stopsHere(line: String): Boolean =
+        HEADING.containsMatchIn(line) && notForTheApp(clean(line))
+
+    /** سطر مالهوش كلام: علامة تنسيق لوحدها، أو عنوان المستند، أو نص فاضي بعد التنضيف. */
+    /** A line with no words: a formatting mark on its own, the document title, or nothing left after cleaning. */
+    private fun wordless(line: String, text: String): Boolean =
+        isMark(line) || TITLE.containsMatchIn(line) || text.isBlank()
+
+    /** سطر علامة لوحده: فاضي، أو سياج كود، أو خط فاصل. / A mark on its own: empty, a code fence, or a rule. */
+    private fun isMark(line: String): Boolean =
+        line.isEmpty() || FENCE.matches(line) || RULE.matches(line)
 
     /** عنوان قسم مالوش لازمة جوه التطبيق. / A section heading that has no place inside the app. */
     private fun notForTheApp(text: String): Boolean =
@@ -154,23 +162,21 @@ object ReleaseNotes {
         if (text.length <= MAX_PARAGRAPH) return listOf(text)
         val out = ArrayList<String>()
         val current = StringBuilder()
-        for (part in SENTENCE.split(text)) {
-            val sentence = part.trim()
-            if (sentence.isEmpty()) continue
+        for (sentence in SENTENCE.split(text).map { it.trim() }.filter { it.isNotEmpty() }) {
             if (sentence.length > MAX_PARAGRAPH) {
                 if (current.isNotEmpty()) {
                     out.add(current.toString())
                     current.setLength(0)
                 }
                 out.addAll(chop(sentence))
-                continue
+            } else {
+                if (current.isNotEmpty() && current.length + 1 + sentence.length > MAX_PARAGRAPH) {
+                    out.add(current.toString())
+                    current.setLength(0)
+                }
+                if (current.isNotEmpty()) current.append(' ')
+                current.append(sentence)
             }
-            if (current.isNotEmpty() && current.length + 1 + sentence.length > MAX_PARAGRAPH) {
-                out.add(current.toString())
-                current.setLength(0)
-            }
-            if (current.isNotEmpty()) current.append(' ')
-            current.append(sentence)
         }
         if (current.isNotEmpty()) out.add(current.toString())
         return out
