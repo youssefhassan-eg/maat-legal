@@ -253,7 +253,7 @@ class V20Test {
 
     /** هل الشاشة دي فتحت شاشة سؤال التحديث. / Whether this screen opened the update question screen. */
     private fun openedUpdateQuestion(a: android.app.Activity): Boolean =
-        shadowOf(a).peekNextStartedActivity?.component?.className ==
+        shadowOf(a).peekNextStartedActivity()?.component?.className ==
             com.maat.legal.ui.UpdatePromptActivity::class.java.name
 
     private fun shot(a: android.app.Activity, name: String) {
