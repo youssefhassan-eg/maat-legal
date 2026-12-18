@@ -1,5 +1,6 @@
 package com.maat.legal
 
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -1230,20 +1231,20 @@ class AccessibilityGateTest {
     /** The calculator with its state: a chosen procedure, a result with a warning, and a holiday list. */
     private fun openDeadline() {
         val procedure = com.maat.legal.lawyer.deadlines.Procedure(
-            id = "civil_appeal",
-            title = "الاستئناف في المواد المدنية والتجارية",
+            id = "D01",
+            title = "الاستئناف في المواد المدنية",
+            kind = com.maat.legal.lawyer.deadlines.ProcedureKind.PERIOD,
             days = 40,
-            startsAtService = false,
-            articleRef = "م ٢٢٧/١",
-            article = "ميعاد الاستئناف أربعون يوماً",
-            effective = "نافذ من ٩ نوفمبر ١٩٦٨",
+            start = "تاريخ صدور الحكم",
+            rule = "الميعاد أربعون يومًا ما لم ينص القانون على غير ذلك",
+            article = "م 227/1",
+            year = "1968",
             source = "نسخة مركز معلومات النقض",
-            review = false,
-            reviewNote = "",
-            disagreement = ""
+            review = false
         )
         val state = com.maat.legal.ui.DeadlineViewModel.UiState(
-            procedures = listOf(procedure),
+            periods = listOf(procedure),
+            reference = emptyList(),
             selectedId = procedure.id,
             startText = "2026-03-01",
             holidaysCount = 21,
@@ -1254,8 +1255,6 @@ class AccessibilityGateTest {
                 review = listOf(com.maat.legal.lawyer.deadlines.ReviewReason.WEEKEND_CHECK)
             ),
             resultFor = procedure,
-            rules = listOf("الميعاد أيام تقويمية"),
-            unverified = listOf("المعارضة على الحكم الغيابي"),
             loading = false
         )
         rule.setContent {
@@ -1266,8 +1265,7 @@ class AccessibilityGateTest {
                         override fun onSelect(id: String) {}
                         override fun onStartChange(text: String) {}
                         override fun onDistanceChange(text: String) {}
-                        override fun onToggleAbroad() {}
-                        override fun onToggleBorder() {}
+                        override fun onResidenceChange(residence: com.maat.legal.lawyer.deadlines.Residence) {}
                         override fun onImportBundledHolidays() {}
                         override fun onImportHolidays() {}
                         override fun onClearHolidays() {}
@@ -1324,6 +1322,115 @@ class AccessibilityGateTest {
                 node.config.getOrNull(SemanticsProperties.Role)
             )
         }
+    }
+
+    // ---------------------------------------------------------------- حاسبة الرسوم / the fees calculator
+
+    /** شاشة الرسوم بحالتها: بند نسبة مختار، وقيمة دعوى، ونتيجة فيها حد أقصى، وبند مراجعة في القايمة. */
+    /** The fees screen with its state: a rate chosen, a claim value, a capped result, and a review row. */
+    private fun openFees() {
+        val percent = com.maat.legal.lawyer.fees.FeeItem(
+            id = "F01",
+            title = "رسم الدعوى معلومة القيمة",
+            kind = com.maat.legal.lawyer.fees.FeeKind.PERCENT,
+            amountText = "نسبة على فئات",
+            minText = "لا حد أدنى خاص",
+            maxText = "",
+            min = null,
+            max = null,
+            amount = null,
+            perExtra = null,
+            variants = emptyList(),
+            article = "م 1/1",
+            year = "1944",
+            source = "نص القانون",
+            review = false
+        )
+        val review = com.maat.legal.lawyer.fees.FeeItem(
+            id = "F12",
+            title = "رسم طلب الرد",
+            kind = com.maat.legal.lawyer.fees.FeeKind.FIXED,
+            amountText = "200 ج",
+            minText = "200",
+            maxText = "200",
+            min = 200.0,
+            max = 200.0,
+            amount = 200.0,
+            perExtra = null,
+            variants = emptyList(),
+            article = "م 4",
+            year = "1999",
+            source = "نص القانون",
+            review = true
+        )
+        val state = com.maat.legal.ui.FeeViewModel.UiState(
+            items = listOf(percent, review),
+            reference = emptyList(),
+            selectedId = percent.id,
+            valueText = "٢٥٠٠٠",
+            outcome = com.maat.legal.lawyer.fees.FeeOutcome.Percent(
+                com.maat.legal.lawyer.fees.PercentFee(
+                    fee = 1000.0,
+                    raw = 1187.5,
+                    cap = 1000.0,
+                    capArticle = "م 9",
+                    capApplied = true,
+                    floorApplied = false,
+                    steps = listOf(
+                        com.maat.legal.lawyer.fees.BracketStep(0.0, 250.0, 2, 5.0),
+                        com.maat.legal.lawyer.fees.BracketStep(250.0, 2000.0, 3, 52.5)
+                    )
+                )
+            ),
+            outcomeFor = percent,
+            loading = false
+        )
+        rule.setContent {
+            MaatTheme {
+                com.maat.legal.ui.compose.FeeScreen(
+                    state = state,
+                    actions = object : com.maat.legal.ui.compose.FeeActions {
+                        override fun onSelect(id: String) {}
+                        override fun onValueChange(text: String) {}
+                    }
+                )
+            }
+        }
+    }
+
+    @Test fun everyPressableOnTheFeesScreenSaysWhatItDoes() {
+        openFees()
+        val silent = silentPressables()
+        assertTrue(
+            "عناصر بتتضغط ومابتنطقش / pressable nodes with no words: " +
+                silent.joinToString(" | ") { it.boundsInRoot.toString() },
+            silent.isEmpty()
+        )
+    }
+
+    @Test fun theFeesScreenCarriesItsSectionTitlesAsHeadings() {
+        openFees()
+        val headings = everyNode().filter { it.config.contains(SemanticsProperties.Heading) }
+        // القيمة، ونوع الرسم، والنتيجة، وعن الحاسبة. / The value, the type, the result and the about line.
+        assertTrue("عدد العناوين / heading count: ${headings.size}", headings.size >= 4)
+        assertTrue("عنوان من غير كلمة / a heading with no words", headings.all { it.words().isNotBlank() })
+    }
+
+    @Test fun theFeesResultIsALiveRegionThatSaysTheAmount() {
+        openFees()
+        val result = everyNode().first { it.config.getOrNull(SemanticsProperties.TestTag) == "fees_result" }
+        assertEquals(
+            "النتيجة مش live region / the result is not a live region",
+            LiveRegionMode.Polite,
+            result.config.getOrNull(SemanticsProperties.LiveRegion)
+        )
+        assertTrue("النتيجة من غير كلام / the result says nothing: " + result.words(), result.words().contains("١٠٠٠"))
+    }
+
+    @Test fun theFeesAboutLineIsOnTheScreen() {
+        openFees()
+        val about = everyNode().first { it.config.getOrNull(SemanticsProperties.TestTag) == "fees_about" }
+        assertTrue("سطر عن الحاسبة مش مقروء / the about line is not readable: " + about.words(), about.words().isNotBlank())
     }
 
     // ---------------------------------------------------------------- المسجل / the recorder

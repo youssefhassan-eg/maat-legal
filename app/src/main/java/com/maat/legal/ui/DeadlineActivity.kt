@@ -10,6 +10,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.maat.legal.R
+import com.maat.legal.lawyer.deadlines.Residence
 import com.maat.legal.ui.compose.DeadlineActions
 import com.maat.legal.ui.compose.DeadlineScreen
 import dagger.hilt.android.AndroidEntryPoint
@@ -44,8 +45,7 @@ class DeadlineActivity : BaseActivity() {
                     override fun onSelect(id: String) = viewModel.select(id)
                     override fun onStartChange(text: String) = viewModel.setStart(text)
                     override fun onDistanceChange(text: String) = viewModel.setDistance(text)
-                    override fun onToggleAbroad() = viewModel.toggleAbroad()
-                    override fun onToggleBorder() = viewModel.toggleBorder()
+                    override fun onResidenceChange(residence: Residence) = viewModel.setResidence(residence)
                     override fun onImportBundledHolidays() = viewModel.importBundledHolidays()
                     override fun onImportHolidays() { openHolidays.launch(arrayOf("text/plain")) }
                     override fun onClearHolidays() = viewModel.clearHolidays()

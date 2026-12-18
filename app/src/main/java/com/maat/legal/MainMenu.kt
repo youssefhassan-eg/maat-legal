@@ -208,6 +208,11 @@ private fun MainActivity.addAccountRows(
     if (user != null) rows += MenuRow(getString(R.string.deadline_title), R.drawable.ic_note) {
         startActivity(Intent(this, com.maat.legal.ui.DeadlineActivity::class.java))
     }
+    // حاسبة الرسوم: النسبة أو المبلغ، والحد الأدنى والأقصى مطبقين، على جدول الرسوم المتحقق.
+    // The fees calculator: the rate or the amount with the floor and the cap applied, on the verified table.
+    if (user != null) rows += MenuRow(getString(R.string.drawer_fees), R.drawable.ic_note) {
+        startActivity(Intent(this, com.maat.legal.ui.FeeActivity::class.java))
+    }
     // مساحة المحامي: أرشيف الموكلين والقضايا. محلي على الجهاز، ومتاح لأي حساب مسجّل.
     // The lawyer's space: the client and case archive. Local to the device, open to any signed-in account.
     if (user != null) rows += MenuRow(getString(R.string.lawyer_title), R.drawable.ic_note) {
