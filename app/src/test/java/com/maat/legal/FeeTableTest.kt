@@ -46,15 +46,16 @@ class FeeTableTest {
     }
 
     @Test fun theListedRowsAreTheOnesThatGiveAnAmountOrAReview() {
-        // ١٤ بندًا في القايمة: نسبتا الدعوى والاستئناف، وخمسة مبالغ ثابتة، وخمسة بحسب الحالة،
-        // وبند مراجعة، وخانة يدخلها المحامي.
-        // 14 rows in the list: the two rates, five fixed amounts, five by-case amounts, one review row
-        // and the box the lawyer fills.
+        // ١٤ بندًا في القايمة: نسبتا الدعوى والاستئناف، وستة مبالغ ثابتة (منهم التماس إعادة النظر
+        // اللي قيمته مش متحققة فبيظهر مراجعة)، وخمسة بحسب الحالة، وخانة يدخلها المحامي.
+        // 14 rows in the list: the two rates, six fixed amounts (one of them the retrial fee, whose
+        // value is not verified, so it shows as review), five by-case amounts, and the manual box.
         assertEquals(14, table.listed.size)
         assertEquals(2, table.listed.count { it.kind == FeeKind.PERCENT })
-        assertEquals(5, table.listed.count { it.kind == FeeKind.FIXED })
+        assertEquals(6, table.listed.count { it.kind == FeeKind.FIXED })
         assertEquals(5, table.listed.count { it.kind == FeeKind.VARIANTS })
         assertEquals(1, table.listed.count { it.kind == FeeKind.MANUAL })
+        assertEquals("F11", table.listed.first { it.kind == FeeKind.FIXED && it.amount == null }.id)
         assertEquals(11, table.reference.size)
     }
 
