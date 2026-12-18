@@ -81,14 +81,14 @@ class ClientFileViewModel @Inject constructor(
         }
     }
 
-    fun addCase(title: String, court: String, number: String, onCreated: (String) -> Unit) {
+    fun addCase(title: String, caseType: String, court: String, number: String, onCreated: (String) -> Unit) {
         if (title.isBlank()) {
             _state.value = _state.value.copy(needsCaseTitle = true)
             return
         }
         viewModelScope.launch {
             val id = withContext(Dispatchers.IO) {
-                Db.lawyer(context).addCase(clientId, title, court, number)
+                Db.lawyer(context).addCase(clientId, title, caseType, court, number)
             }
             _state.value = _state.value.copy(needsCaseTitle = false)
             load()

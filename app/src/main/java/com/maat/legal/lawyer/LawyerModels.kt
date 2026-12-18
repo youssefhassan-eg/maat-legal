@@ -31,6 +31,7 @@ data class CaseRow(
     val id: String,
     val clientId: String,
     val title: String,
+    val caseType: String,
     val court: String,
     val number: String,
     val updatedAt: Long
@@ -47,6 +48,7 @@ data class CaseFile(
     val id: String,
     val clientId: String,
     val title: String,
+    val caseType: String,
     val court: String,
     val number: String,
     val description: String,

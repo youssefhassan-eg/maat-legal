@@ -1323,7 +1323,7 @@
     <string name="ruling_sheet_text_h">نص الحكم كما هو منشور</string>
     <string name="ruling_sheet_source_desc">افتح صفحة الحكم على موقع مركز الذاكرة والمعرفة للدراسات</string>
     <string name="lawyer_title">مساحة المحامي</string>
-    <string name="lawyer_search_hint">ابحث باسم الموكل أو بكوده</string>
+    <string name="lawyer_search_hint">ابحث باسم الموكل أو بكوده أو برقم القضية</string>
     <string name="lawyer_add_h">موكل جديد</string>
     <string name="lawyer_field_name">اسم الموكل</string>
     <string name="lawyer_field_father">اسم الأب</string>
@@ -1334,7 +1334,7 @@
     <string name="lawyer_duplicate">الكود ده مستخدم بالفعل. جرّب تاني.</string>
     <string name="lawyer_clients_h">الموكلون</string>
     <string name="lawyer_empty">مفيش موكلين لسه. اكتب اسم أول موكل فوق واضغط «أضف الموكل».</string>
-    <string name="lawyer_no_match">مفيش موكل بالاسم أو الكود ده.</string>
+    <string name="lawyer_no_match">مفيش موكل بالاسم أو الكود أو رقم القضية ده.</string>
     <string name="lawyer_case_none">مفيش قضايا</string>
     <string name="lawyer_case_one">قضية واحدة</string>
     <string name="lawyer_case_count">%1$s قضية</string>
@@ -1355,6 +1355,7 @@
     <string name="case_title">القضية</string>
     <string name="case_missing">القضية مش موجودة على الجهاز.</string>
     <string name="case_field_title">عنوان القضية</string>
+    <string name="case_field_type">نوع القضية، زي: مدني أو جنائي</string>
     <string name="case_field_court">المحكمة</string>
     <string name="case_field_number">رقم القضية</string>
     <string name="case_desc_h">شرح القضية</string>
@@ -1752,7 +1753,7 @@
     <string name="guide_lawyer_step_1" translatable="false">في: موكل جديد، اكتب: اسم الموكل، واسم الأب، ورقم التليفون إن أردت، ثم المس: أضف الموكل.</string>
     <string name="guide_lawyer_step_2" translatable="false">يُعلن: اتضاف الموكل، وكوده، ثم المس الموكل من: الموكلون، ليفتح: ملف الموكل.</string>
     <string name="guide_lawyer_step_3" translatable="false">في ملف الموكل، اكتب في: ملاحظاتك عن الموكل، وهي تُحفظ أثناء الكتابة.</string>
-    <string name="guide_lawyer_step_4" translatable="false">في: قضية جديدة، اكتب: عنوان القضية، والمحكمة، ورقم القضية، ثم المس: أضف القضية.</string>
+    <string name="guide_lawyer_step_4" translatable="false">في: قضية جديدة، اكتب: عنوان القضية، ونوع القضية، والمحكمة، ورقم القضية، ثم المس: أضف القضية.</string>
     <string name="guide_lawyer_step_5" translatable="false">المس قضية من: قضايا الموكل، لتفتح شاشة: القضية، وفيها الشرح والملاحظات.</string>
     <string name="guide_lawyer_heard_1" translatable="false">اتضاف الموكل، وكوده.</string>
     <string name="guide_lawyer_heard_2" translatable="false">مفيش قضايا للموكل ده لسه.</string>

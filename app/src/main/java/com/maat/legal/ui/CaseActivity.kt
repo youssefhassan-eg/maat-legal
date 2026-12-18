@@ -38,6 +38,7 @@ class CaseActivity : BaseActivity() {
             CaseScreen(
                 state = ui.value,
                 onTitleChange = { viewModel.onTitleChange(it) },
+                onCaseTypeChange = { viewModel.onCaseTypeChange(it) },
                 onCourtChange = { viewModel.onCourtChange(it) },
                 onNumberChange = { viewModel.onNumberChange(it) },
                 onDescriptionChange = { viewModel.onDescriptionChange(it) },

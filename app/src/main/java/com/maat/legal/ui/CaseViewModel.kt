@@ -37,6 +37,7 @@ class CaseViewModel @Inject constructor(
     data class UiState(
         val caseId: String = "",
         val title: String = "",
+        val caseType: String = "",
         val court: String = "",
         val number: String = "",
         val description: String = "",
@@ -62,6 +63,7 @@ class CaseViewModel @Inject constructor(
             _state.value = UiState(
                 caseId = file.id,
                 title = file.title,
+                caseType = file.caseType,
                 court = file.court,
                 number = file.number,
                 description = file.description,
@@ -73,6 +75,7 @@ class CaseViewModel @Inject constructor(
     }
 
     fun onTitleChange(text: String) = edit { it.copy(title = text) }
+    fun onCaseTypeChange(text: String) = edit { it.copy(caseType = text) }
     fun onCourtChange(text: String) = edit { it.copy(court = text) }
     fun onNumberChange(text: String) = edit { it.copy(number = text) }
     fun onDescriptionChange(text: String) = edit { it.copy(description = text) }
@@ -102,6 +105,7 @@ class CaseViewModel @Inject constructor(
             Db.lawyer(context).updateCase(
                 id = s.caseId,
                 title = s.title,
+                caseType = s.caseType,
                 court = s.court,
                 number = s.number,
                 description = s.description,

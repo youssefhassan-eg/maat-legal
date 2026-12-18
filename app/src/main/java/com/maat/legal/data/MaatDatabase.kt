@@ -55,6 +55,12 @@ class MaatDatabase private constructor(context: Context) :
         if (oldVersion < 2) {
             db.execSQL("ALTER TABLE saved_memos ADD COLUMN sender_capacity TEXT NOT NULL DEFAULT ''")
         }
+        // نوع القضية اتضاف في ١.٢، والقضايا المحفوظة بتفضل مكانها بخانة فاضية لحد ما المحامي يكتبها.
+        // The case type arrived in 1.2, and saved cases stay where they are with an empty field until
+        // the lawyer writes it.
+        if (oldVersion < 12) {
+            db.execSQL("ALTER TABLE lawyer_cases ADD COLUMN case_type TEXT NOT NULL DEFAULT ''")
+        }
         // Only the static tables are dropped. favorites and saved_memos are user
         // data and are re-pointed at the new article rows after the re-seed.
         db.execSQL("DROP TABLE IF EXISTS articles")
@@ -203,6 +209,7 @@ class MaatDatabase private constructor(context: Context) :
                 "id TEXT PRIMARY KEY, " +
                 "client_id TEXT NOT NULL, " +
                 "title TEXT NOT NULL, " +
+                "case_type TEXT NOT NULL DEFAULT '', " +
                 "court TEXT NOT NULL DEFAULT '', " +
                 "case_number TEXT NOT NULL DEFAULT '', " +
                 "description TEXT NOT NULL DEFAULT '', " +
@@ -285,7 +292,7 @@ class MaatDatabase private constructor(context: Context) :
         const val DB_NAME = "maat_legal.db"
 
         /** 2: saved_memos.sender_capacity added. 7: cassation_rulings added. 9: the lawyer's archive. 10: holidays. */
-        const val DB_VERSION = 11
+        const val DB_VERSION = 12
 
         @Volatile
         private var instance: MaatDatabase? = null
