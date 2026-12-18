@@ -89,9 +89,28 @@ class FirebaseAdminUsersBackend : AdminUsersBackend {
             val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
             d.collection("teachers").document(email.lowercase()).get()
                 .addOnCompleteListener { t ->
+                    // الفشل بيرجع بسبب واضح من نوع النتيجة نفسها، مش من fail() اللي نوعها Unit.
+                    // A failure comes back with its own reason and the result's own type, not from
+                    // fail(), whose type is Unit.
+                    if (!t.isSuccessful) {
+                        done(Result.failure(t.exception ?: IllegalStateException("teachers_read_failed")))
+                        return@addOnCompleteListener
+                    }
                     val raw = try { t.result?.get("lessons") } catch (e: Throwable) { null }
-                    val list = (raw as? List<*>)?.mapNotNull { it as? String } ?: emptyList()
-                    done(if (t.isSuccessful) Result.success(TeacherLessons.normalize(list)) else fail(t))
+                    val list: List<String> = when (raw) {
+                        // مستند معلم قديم مالوش الحقل خالص: معلم من غير دروس، مش خطأ.
+                        // An old teacher document with no field at all: a teacher with no lessons,
+                        // not an error.
+                        null -> emptyList()
+                        is List<*> -> raw.mapNotNull { it as? String }
+                        // حقل موجود بنوع مش متوقع: سبب واضح بدل ما يتعامل كإنه فاضي.
+                        // A field with an unexpected type: a clear reason instead of treating it as empty.
+                        else -> {
+                            done(Result.failure(IllegalStateException("teachers_lessons_not_a_list")))
+                            return@addOnCompleteListener
+                        }
+                    }
+                    done(Result.success(TeacherLessons.normalize(list)))
                 }
         } catch (e: Throwable) { done(Result.failure(e)) }
     }
