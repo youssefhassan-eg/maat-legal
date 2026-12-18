@@ -1733,7 +1733,9 @@ class AccessibilityGateTest {
         "SectionsMenu", "SettingsActionRow", "SettingsHeading", "SquareRow", "Status",
         "StatusLine", "SummarySheet", "ThemeOptionCard", "ThreadRow", "Tile",
         "TileRow", "UnitTitle", "WideButton", "WtdHeading", "WtdSection",
-        "reviewLine", "ConstitutionRowCard", "ConstitutionSearchField", "ForeignNotice", "sizeLine"
+        "reviewLine", "ConstitutionRowCard", "ConstitutionSearchField", "ForeignNotice", "sizeLine",
+        "SessionFormSection", "SessionLeadSection", "SessionMessages", "SessionSaveButtons",
+        "SessionListSection", "SessionRowItem", "SessionFooter", "SessionDeleteDialog"
     )
 
     /** شجرة ملفات الموديول: مسار ← محتوى. / The module's file tree: path to content. */
