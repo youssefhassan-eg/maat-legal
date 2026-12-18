@@ -28,6 +28,7 @@ import com.maat.legal.ui.CaseViewModel
 fun CaseScreen(
     state: CaseViewModel.UiState,
     onTitleChange: (String) -> Unit,
+    onCaseTypeChange: (String) -> Unit,
     onCourtChange: (String) -> Unit,
     onNumberChange: (String) -> Unit,
     onDescriptionChange: (String) -> Unit,
@@ -56,6 +57,12 @@ fun CaseScreen(
             value = state.title,
             onChange = onTitleChange,
             tag = "case_title"
+        )
+        LawyerField(
+            label = stringResource(R.string.case_field_type),
+            value = state.caseType,
+            onChange = onCaseTypeChange,
+            tag = "case_type"
         )
         LawyerField(
             label = stringResource(R.string.case_field_court),

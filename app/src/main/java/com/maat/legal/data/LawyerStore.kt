@@ -10,6 +10,7 @@ import com.maat.legal.lawyer.ClientFile
 import com.maat.legal.lawyer.ClientRow
 import com.maat.legal.lawyer.deadlines.CivilDates
 import com.maat.legal.lawyer.sessions.Session
+import com.maat.legal.lawyer.sessions.SessionTimes
 import com.maat.legal.util.ArabicTextNormalizer
 import java.util.UUID
 
@@ -59,9 +60,19 @@ class LawyerStore(base: Context) {
         )
         val args = ArrayList<String>()
         if (q.isNotEmpty()) {
-            sql.append("WHERE c.name_search LIKE ? OR c.code_search LIKE ? ")
+            // البحث بالاسم أو الكود أو رقم القضية: رقم القضية بيوصل لصاحبها، فالمحامي اللي معاه
+            // الرقم بيفتح الملف من غير ما يفتكر الاسم.
+            // Search by name, code or case number: a case number reaches its owner, so a lawyer
+            // holding the number opens the file without remembering the name.
+            sql.append(
+                "WHERE c.name_search LIKE ? OR c.code_search LIKE ? OR EXISTS (" +
+                    "SELECT 1 FROM lawyer_cases k2 WHERE k2.client_id = c.id " +
+                    "AND (REPLACE(k2.case_number, ' ', '') LIKE ? OR REPLACE(k2.case_number, ' ', '') LIKE ?)) "
+            )
             args += "%$q%"
             args += "%$q%"
+            args += "%${westernDigits(query)}%"
+            args += "%${arabicDigits(query)}%"
         }
         sql.append("ORDER BY c.updated_at DESC")
         connection.readableDatabase.rawQuery(sql.toString(), args.toTypedArray()).use { c ->
@@ -175,7 +186,7 @@ class LawyerStore(base: Context) {
     fun cases(clientId: String): List<CaseRow> {
         val rows = ArrayList<CaseRow>()
         connection.readableDatabase.rawQuery(
-            "SELECT id, client_id, title, court, case_number, updated_at FROM lawyer_cases " +
+            "SELECT id, client_id, title, case_type, court, case_number, updated_at FROM lawyer_cases " +
                 "WHERE client_id = ? ORDER BY updated_at DESC",
             arrayOf(clientId)
         ).use { c ->
@@ -184,9 +195,10 @@ class LawyerStore(base: Context) {
                     id = c.getString(0),
                     clientId = c.getString(1),
                     title = c.getString(2),
-                    court = c.getString(3),
-                    number = c.getString(4),
-                    updatedAt = c.getLong(5)
+                    caseType = c.getString(3),
+                    court = c.getString(4),
+                    number = c.getString(5),
+                    updatedAt = c.getLong(6)
                 )
             }
         }
@@ -195,7 +207,7 @@ class LawyerStore(base: Context) {
 
     fun caseFile(id: String): CaseFile? {
         connection.readableDatabase.rawQuery(
-            "SELECT id, client_id, title, court, case_number, description, note, updated_at " +
+            "SELECT id, client_id, title, case_type, court, case_number, description, note, updated_at " +
                 "FROM lawyer_cases WHERE id = ? LIMIT 1",
             arrayOf(id)
         ).use { c ->
@@ -204,21 +216,30 @@ class LawyerStore(base: Context) {
                 id = c.getString(0),
                 clientId = c.getString(1),
                 title = c.getString(2),
-                court = c.getString(3),
-                number = c.getString(4),
-                description = c.getString(5),
-                note = c.getString(6),
-                updatedAt = c.getLong(7)
+                caseType = c.getString(3),
+                court = c.getString(4),
+                number = c.getString(5),
+                description = c.getString(6),
+                note = c.getString(7),
+                updatedAt = c.getLong(8)
             )
         }
     }
 
-    fun addCase(clientId: String, title: String, court: String, number: String, now: Long = System.currentTimeMillis()): String {
+    fun addCase(
+        clientId: String,
+        title: String,
+        caseType: String,
+        court: String,
+        number: String,
+        now: Long = System.currentTimeMillis()
+    ): String {
         val id = UUID.randomUUID().toString()
         val values = ContentValues().apply {
             put("id", id)
             put("client_id", clientId)
             put("title", title.trim())
+            put("case_type", caseType.trim())
             put("court", court.trim())
             put("case_number", number.trim())
             put("description", "")
@@ -240,6 +261,7 @@ class LawyerStore(base: Context) {
     fun updateCase(
         id: String,
         title: String,
+        caseType: String,
         court: String,
         number: String,
         description: String,
@@ -248,6 +270,7 @@ class LawyerStore(base: Context) {
     ): Boolean {
         val values = ContentValues().apply {
             put("title", title.trim())
+            put("case_type", caseType.trim())
             put("court", court.trim())
             put("case_number", number.trim())
             put("description", description)
@@ -447,6 +470,24 @@ class LawyerStore(base: Context) {
 
     fun deleteSession(id: String) {
         connection.writableDatabase.delete("lawyer_sessions", "id = ?", arrayOf(id))
+    }
+
+    /**
+     * رقم القضية بيتكتب بالعربي وباللاتيني، والاتنين لازم يلاقوا بعض: بنقارن بالشكلين، والمسافات
+     * بتتشال من المخزَّن في الاستعلام نفسه.
+     *
+     * A case number is typed in Arabic and in Western digits, and both have to meet: the search
+     * compares against both forms, and the stored value has its spaces stripped in the query itself.
+     */
+    private fun westernDigits(text: String): String =
+        SessionTimes.westernDigits(text).replace(" ", "")
+
+    /** نفس الرقم بالأرقام العربية. / The same number in Arabic-Indic digits. */
+    private fun arabicDigits(text: String): String {
+        val western = SessionTimes.westernDigits(text).replace(" ", "")
+        val out = StringBuilder(western.length)
+        for (ch in western) out.append(if (ch in '0'..'9') '٠' + (ch - '0') else ch)
+        return out.toString()
     }
 
     /** مفتاح البحث: تطبيع عربي وبلا مسافات، زي ما البحث بيقارن. / The search key: Arabic normalisation, no spaces, as the search compares. */

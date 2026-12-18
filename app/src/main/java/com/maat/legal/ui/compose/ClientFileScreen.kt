@@ -34,11 +34,12 @@ import com.maat.legal.ui.ClientFileViewModel
 fun ClientFileScreen(
     state: ClientFileViewModel.UiState,
     onNoteChange: (String) -> Unit,
-    onAddCase: (title: String, court: String, number: String) -> Unit,
+    onAddCase: (title: String, caseType: String, court: String, number: String) -> Unit,
     onOpenCase: (String) -> Unit
 ) {
     val c = LocalMaatColors.current
     var title by remember { mutableStateOf("") }
+    var kind by remember { mutableStateOf("") }
     var court by remember { mutableStateOf("") }
     var number by remember { mutableStateOf("") }
 
@@ -124,6 +125,12 @@ fun ClientFileScreen(
             tag = "client_new_case_title"
         )
         LawyerField(
+            label = stringResource(R.string.case_field_type),
+            value = kind,
+            onChange = { kind = it },
+            tag = "client_new_case_type"
+        )
+        LawyerField(
             label = stringResource(R.string.case_field_court),
             value = court,
             onChange = { court = it },
@@ -146,7 +153,7 @@ fun ClientFileScreen(
         LawyerAction(
             text = stringResource(R.string.client_add_case),
             primary = true,
-            onClick = { onAddCase(title, court, number) },
+            onClick = { onAddCase(title, kind, court, number) },
             tag = "client_add_case"
         )
     }

@@ -1045,12 +1045,16 @@ class AccessibilityGateTest {
                 com.maat.legal.ui.compose.ClientFileScreen(
                     state = com.maat.legal.ui.ClientFileViewModel.UiState(
                         client = com.maat.legal.lawyer.ClientFile("c1", "أحمد محمود", "482913ام", "", "نوتة", 0L),
-                        cases = listOf(com.maat.legal.lawyer.CaseRow("k1", "c1", "نزاع ملكية", "محكمة الجيزة", "١٢٣", 0L)),
+                        cases = listOf(
+                            com.maat.legal.lawyer.CaseRow(
+                                "k1", "c1", "نزاع ملكية", "مدني", "محكمة الجيزة", "١٢٣", 0L
+                            )
+                        ),
                         note = "نوتة",
                         loading = false
                     ),
                     onNoteChange = {},
-                    onAddCase = { _, _, _ -> },
+                    onAddCase = { _, _, _, _ -> },
                     onOpenCase = {}
                 )
             }
@@ -1064,6 +1068,7 @@ class AccessibilityGateTest {
                     state = com.maat.legal.ui.CaseViewModel.UiState(
                         caseId = "k1",
                         title = "نزاع ملكية",
+                        caseType = "مدني",
                         court = "محكمة الجيزة",
                         number = "١٢٣",
                         description = "شرح القضية",
@@ -1071,6 +1076,7 @@ class AccessibilityGateTest {
                         loading = false
                     ),
                     onTitleChange = {},
+                    onCaseTypeChange = {},
                     onCourtChange = {},
                     onNumberChange = {},
                     onDescriptionChange = {},

@@ -1288,7 +1288,7 @@
     <string name="ruling_sheet_text_h">The ruling text as published</string>
     <string name="ruling_sheet_source_desc">Open the ruling page on the Memory and Knowledge Center for Studies website</string>
     <string name="lawyer_title">Lawyer space</string>
-    <string name="lawyer_search_hint">Search by client name or code</string>
+    <string name="lawyer_search_hint">Search by client name, code or case number</string>
     <string name="lawyer_add_h">New client</string>
     <string name="lawyer_field_name">Client name</string>
     <string name="lawyer_field_father">Father\'s name</string>
@@ -1299,7 +1299,7 @@
     <string name="lawyer_duplicate">That code is already used. Try again.</string>
     <string name="lawyer_clients_h">Clients</string>
     <string name="lawyer_empty">No clients yet. Write the first client\'s name above and tap Add the client.</string>
-    <string name="lawyer_no_match">No client with that name or code.</string>
+    <string name="lawyer_no_match">No client with that name, code or case number.</string>
     <string name="lawyer_case_none">no cases</string>
     <string name="lawyer_case_one">one case</string>
     <string name="lawyer_case_count">%1$s cases</string>
@@ -1320,6 +1320,7 @@
     <string name="case_title">Case</string>
     <string name="case_missing">This case is not on the device.</string>
     <string name="case_field_title">Case title</string>
+    <string name="case_field_type">The case type, like civil or criminal</string>
     <string name="case_field_court">Court</string>
     <string name="case_field_number">Case number</string>
     <string name="case_desc_h">Case description</string>

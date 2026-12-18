@@ -39,8 +39,10 @@ class ClientFileActivity : BaseActivity() {
             ClientFileScreen(
                 state = ui.value,
                 onNoteChange = { viewModel.onNoteChange(it) },
-                onAddCase = { t, court, number ->
-                    viewModel.addCase(t, court, number) { id -> startActivity(CaseActivity.intent(this, id)) }
+                onAddCase = { t, kind, court, number ->
+                    viewModel.addCase(t, kind, court, number) { id ->
+                        startActivity(CaseActivity.intent(this, id))
+                    }
                 },
                 onOpenCase = { startActivity(CaseActivity.intent(this, it)) }
             )
