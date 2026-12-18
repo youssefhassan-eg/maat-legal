@@ -7,8 +7,10 @@ From a green `main` to a published tag. The full detail (secret names, title for
 
 ## ١) قبل ما تلمس رقم الإصدار · Before touching the version number
 
-- [ ] آخر تشغيل على `main` أخضر: lint، والاختبارات، وتغطية اتكتبت.
-  The last run on `main` is green: lint, tests, and coverage was written.
+- [ ] آخر تشغيل على `main` أخضر: lint، والاختبارات، والتغطية عدّت الحد الأدنى اللي في
+      `tools/coverage-floor.json`.
+  The last run on `main` is green: lint, tests, and coverage cleared the floor in
+  `tools/coverage-floor.json`.
 - [ ] مفيش تغيير في المحتوى القانوني من غير سطر في `CONTENT_SOURCES.md`.
   No legal content change without a line in `CONTENT_SOURCES.md`.
 - [ ] تغييرات `.md` لوحدها مابتشغّلش الـCI: `.github/workflows/android.yml` بيتجاهل `**/*.md`،
