@@ -2,6 +2,7 @@ package com.maat.legal
 
 import com.maat.legal.guide.GuideCatalog
 import com.maat.legal.guide.GuideScreen
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -47,6 +48,65 @@ class GuideGateTest {
 
     /** تقرير مقروء لكل قائمة، بالعربي وبالإنجليزي، عشان اللي يقرا الخطأ يعرف يصلح إيه. */
     /** A readable report per list, in Arabic and English, so whoever reads the failure knows what to fix. */
+    /**
+     * أقواس الدليل متوازنة: كل بلوك GuideTopic بيتقفل. الغلطة دي مابتوقفش الفحص ده، لكنها بتوقف بناء
+     * الـAPK، فالبوابة هنا بدل ما البناء هو اللي يكتشفها.
+     *
+     * The guide's brackets are balanced: every GuideTopic block closes. That mistake does not fail this
+     * check, but it does fail the APK build, so the gate sits here instead of the build finding it.
+     */
+    @Test fun theGuideContentOpensAndClosesEveryBlock() {
+        val text = read("src/main/java/com/maat/legal/guide/GuideContent.kt")
+        assertEquals(
+            "أقواس ملف الدليل مش متوازنة / the guide file's brackets are not balanced",
+            0,
+            imbalance(text)
+        )
+    }
+
+    /**
+     * فرق الأقواس في نص كوتلن، بعد ما بيتشال الكومنت والنصوص. الموجب معناه قوس فتح زيادة، والسالب
+     * قوس قفل زيادة.
+     *
+     * The bracket difference in Kotlin text, after comments and literals are removed. Positive means an
+     * unclosed opener, negative an extra closer.
+     */
+    private fun imbalance(text: String): Int {
+        var depth = 0
+        var i = 0
+        var line = false
+        var block = false
+        var quote = false
+        var character = false
+        while (i < text.length) {
+            val c = text[i]
+            val next = if (i + 1 < text.length) text[i + 1] else ' '
+            if (line) {
+                if (c == '\n') line = false
+            } else if (block) {
+                if (c == '*' && next == '/') { block = false; i++ }
+            } else if (quote) {
+                if (c == '\\') i++ else if (c == '"') quote = false
+            } else if (character) {
+                if (c == '\\') i++ else if (c == '\'') character = false
+            } else if (c == '/' && next == '/') {
+                line = true
+            } else if (c == '/' && next == '*') {
+                block = true; i++
+            } else if (c == '"') {
+                quote = true
+            } else if (c == '\'') {
+                character = true
+            } else if (c == '(' || c == '{' || c == '[') {
+                depth++
+            } else if (c == ')' || c == '}' || c == ']') {
+                depth--
+            }
+            i++
+        }
+        return depth
+    }
+
     private fun explain(r: GuideCoverage.Report): String = buildString {
         append("تغطية الدليل مش مكتملة / the guide's coverage is incomplete: ")
         append("شاشات بلا شرح: ").append(r.uncoveredScreens.joinToString("، "))
