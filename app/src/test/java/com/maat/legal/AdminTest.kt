@@ -84,8 +84,28 @@ open class AdminFake(user: SignedInUser?) : FakeBackend(user) {
     }
     private fun teacherEmailResult(): Result<Set<String>> =
         watchFailure?.let { Result.failure<Set<String>>(it) } ?: Result.success(teacherEmails.toSet())
-    override fun adminDecide(req: TeacherRequest, approve: Boolean, adminEmail: String, done:(Result<Unit>) -> Unit) {
-        (if (approve) approved else rejected).add(req.email); requests.remove(req); done(Result.success(Unit))
+    /** دروس كل معلم زي ما اتكتبت في مستنده. / Each teacher's lessons exactly as written to their document. */
+    val teacherLessons = mutableMapOf<String, List<String>>()
+
+    override fun adminDecide(
+        req: TeacherRequest,
+        approve: Boolean,
+        adminEmail: String,
+        lessons: List<String>,
+        done: (Result<Unit>) -> Unit
+    ) {
+        (if (approve) approved else rejected).add(req.email)
+        if (approve) teacherLessons[req.email.lowercase()] = com.maat.legal.lessons.TeacherLessons.normalize(lessons)
+        requests.remove(req); done(Result.success(Unit))
+    }
+
+    override fun adminTeacherLessons(email: String, done: (Result<List<String>>) -> Unit) {
+        done(Result.success(teacherLessons[email.lowercase()].orEmpty()))
+    }
+
+    override fun adminSetTeacherLessons(email: String, lessons: List<String>, done: (Result<Unit>) -> Unit) {
+        teacherLessons[email.lowercase()] = com.maat.legal.lessons.TeacherLessons.normalize(lessons)
+        done(Result.success(Unit))
     }
     override fun adminSetSuspended(uid: String, suspended: Boolean, done: (Result<Unit>) -> Unit) {
         suspendCalls += uid to suspended

@@ -1886,4 +1886,12 @@
     <string name="guide_sessions_heard_3" translatable="false">تحذف جلسة، ويُقال بعدها تاريخها.</string>
     <string name="guide_sessions_problem_1" translatable="false">التنبيه لم يصل في وقته.</string>
     <string name="guide_sessions_fix_1" translatable="false">التنبيه يُضبط من جديد كل مرة يُفتح الجدول، ويعمل بلا إنترنت؛ فإن بقيت الجلسة محفوظة فالموعد لم يضِع.</string>
+    <string name="admin_teacher_lessons">دروس المعلم</string>
+    <string name="admin_teacher_lessons_desc">حدد الدروس اللي المعلم بيدرّسها: تسليمات الدروس دي بس هي اللي بيشوفها ويصححها</string>
+    <string name="admin_teacher_lessons_picked">اختار المعلم</string>
+    <string name="admin_lessons_pick">دروس %1$s</string>
+    <string name="admin_lessons_save">حفظ الدروس</string>
+    <string name="admin_lessons_saved">دروس %1$s اتحدّثت</string>
+    <string name="admin_approved_no_lessons">%1$s اتعتمد، بس من غير دروس: مش هيشوف أي تسليم لحد ما تحدد دروسه من «دروس المعلم»</string>
+    <string name="admin_lessons_none_available">مفيش دروس متاحة في المنهج</string>
 </resources>
