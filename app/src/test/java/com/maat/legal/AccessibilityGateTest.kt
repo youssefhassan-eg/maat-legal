@@ -1163,9 +1163,11 @@ class AccessibilityGateTest {
                     true
                 )
             ),
-            day = "2026-05-02",
-            time = "10:00",
-            court = "محكمة الجيزة",
+            form = com.maat.legal.lawyer.sessions.SessionDraft(
+                court = "محكمة الجيزة",
+                day = "2026-05-02",
+                time = "10:00"
+            ),
             loading = false
         )
 
@@ -1175,12 +1177,7 @@ class AccessibilityGateTest {
                 com.maat.legal.ui.compose.SessionScreen(
                     state = sessionsState(),
                     actions = object : com.maat.legal.ui.compose.SessionActions {
-                        override fun onDayChange(text: String) {}
-                        override fun onTimeChange(text: String) {}
-                        override fun onCourtChange(text: String) {}
-                        override fun onClientChange(text: String) {}
-                        override fun onNoteChange(text: String) {}
-                        override fun onLeadChange(minutes: Int) {}
+                        override fun onFormChange(form: com.maat.legal.lawyer.sessions.SessionDraft) {}
                         override fun onSave() {}
                         override fun onCancelEdit() {}
                         override fun onOpen(id: String) {}

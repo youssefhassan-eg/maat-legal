@@ -26,6 +26,22 @@ data class ClientFile(
     val updatedAt: Long
 )
 
+/**
+ * اللي بيتكتب في خانات القضية قبل الحفظ: العنوان والنوع والمحكمة والرقم والشرح والملاحظات. بيتجمّع
+ * مرة واحدة، فالمخزن ما بياخدش سبعة باراميترات.
+ *
+ * What is written in a case's fields before saving: the title, the type, the court, the number, the
+ * description and the notes. It is put together once, so the store never takes seven parameters.
+ */
+data class CaseDraft(
+    val title: String,
+    val caseType: String = "",
+    val court: String = "",
+    val number: String = "",
+    val description: String = "",
+    val note: String = ""
+)
+
 /** صف القضية في ملف الموكل. / A case row inside a client's file. */
 data class CaseRow(
     val id: String,

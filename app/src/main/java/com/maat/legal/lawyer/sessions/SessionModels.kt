@@ -26,6 +26,22 @@ data class Session(
 )
 
 /**
+ * اللي بيتكتب في خانات الجلسة قبل الحفظ، وهو نفسه حالة الشاشة. الطلب بيتجمّع مرة واحدة وبعدين
+ * بيتحفظ، فالمخزن ما بياخدش ثمانية باراميترات.
+ *
+ * What is written in the session's fields before saving, and it is the screen's own state. The
+ * request is put together once and then saved, so the store never takes eight parameters.
+ */
+data class SessionDraft(
+    val clientName: String = "",
+    val court: String = "",
+    val day: String = "",
+    val time: String = "",
+    val note: String = "",
+    val remindMinutes: Int = 60
+)
+
+/**
  * صف في القايمة: الجلسة، وهل فاتت ولا لسه. الصفوف اللي فاتت بتتعرض بعد الجاية، ومكتوب عليها إنها
  * فاتت بالكلام مش باللون.
  *
@@ -98,46 +114,67 @@ object SessionTimes {
 
     /** التاريخ «٢٠٢٦-٠١-١٢» كرقم يوم، أو null لو مش مفهوم. / The day "2026-01-12" as a day number, or null. */
     fun parseDay(text: String): Long? {
-        val clean = westernDigits(text.trim()).replace('/', '-').replace('.', '-')
-        val parts = clean.split('-')
+        val parts = westernDigits(text.trim()).replace('/', '-').replace('.', '-').split('-')
         if (parts.size != 3) return null
-        val year = parts[0].toIntOrNull() ?: return null
-        val month = parts[1].toIntOrNull() ?: return null
-        val day = parts[2].toIntOrNull() ?: return null
-        if (year < 1900 || year > 2200 || month !in 1..12 || day !in 1..31) return null
-        // اليوم الغلط (٣٠ فبراير) بيرجع في التحويل نفسه، فمفيش تاريخ بيعدي وهو مش موجود.
-        // A day that does not exist (30 February) fails the conversion itself, so no such date passes.
+        val year = parts[0].toIntOrNull()
+        val month = parts[1].toIntOrNull()
+        val day = parts[2].toIntOrNull()
+        if (year == null || month == null || day == null) return null
+        if (!isRealDate(year, month, day)) return null
+        return CivilDates.epochDay(year, month, day)
+    }
+
+    /**
+     * تاريخ موجود فعلًا: في المدى المعقول، والشهر واليوم زي ما التقويم بيرجعهم، فـ٣٠ فبراير ما بيعديش.
+     *
+     * A date that really exists: in a sane range, and the month and day the calendar gives back, so
+     * 30 February never passes.
+     */
+    private fun isRealDate(year: Int, month: Int, day: Int): Boolean {
+        if (year !in 1900..2200) return false
+        if (month !in 1..12) return false
+        if (day !in 1..31) return false
         val stamp = GregorianCalendar().apply {
             clear()
             set(year, month - 1, day, 12, 0, 0)
         }
         val back = GregorianCalendar().apply { timeInMillis = stamp.timeInMillis }
-        if (back.get(Calendar.YEAR) != year || back.get(Calendar.MONTH) + 1 != month ||
-            back.get(Calendar.DAY_OF_MONTH) != day
-        ) return null
-        return CivilDates.epochDay(year, month, day)
+        return back.get(Calendar.YEAR) == year && back.get(Calendar.MONTH) + 1 == month &&
+            back.get(Calendar.DAY_OF_MONTH) == day
     }
 
     /** الوقت «١٤:٣٠» كدقايق من أول اليوم، أو null لو مش مفهوم. / The time "14:30" as minutes, or null. */
     fun parseMinutes(text: String): Int? {
-        val clean = westernDigits(text.trim()).replace('٫', ':').replace('.', ':').replace(" ", "")
-        val parts = clean.split(':')
-        val hour: Int
-        val minute: Int
-        if (parts.size == 2) {
-            hour = parts[0].toIntOrNull() ?: return null
-            minute = parts[1].toIntOrNull() ?: return null
-        } else if (parts.size == 1 && parts[0].length in 3..4) {
-            // «١٤٣٠» من غير نقطتين: الساعتين الأول والاتنين اللي بعدهم.
-            // "1430" with no colon: the first two digits are the hour and the next two the minutes.
-            val digits = parts[0]
-            hour = digits.substring(0, digits.length - 2).toIntOrNull() ?: return null
-            minute = digits.substring(digits.length - 2).toIntOrNull() ?: return null
-        } else {
-            return null
-        }
+        val parts = westernDigits(text.trim())
+            .replace('٫', ':')
+            .replace('.', ':')
+            .replace(" ", "")
+            .split(':')
+        val clock = readClock(parts) ?: return null
+        val hour = clock.first
+        val minute = clock.second
         if (hour !in 0..23 || minute !in 0..59) return null
         return hour * 60 + minute
+    }
+
+    /**
+     * الساعة والدقيقة من الأجزاء: «١٤:٣٠» جزءين، أو «١٤٣٠» جزء واحد بأربع أرقام.
+     *
+     * The hour and the minute from the parts: "14:30" is two parts, and "1430" is one part of four
+     * digits.
+     */
+    private fun readClock(parts: List<String>): Pair<Int, Int>? {
+        if (parts.size == 2) {
+            val hour = parts[0].toIntOrNull() ?: return null
+            val minute = parts[1].toIntOrNull() ?: return null
+            return hour to minute
+        }
+        if (parts.size != 1) return null
+        val digits = parts[0]
+        if (digits.length !in 3..4) return null
+        val hour = digits.substring(0, digits.length - 2).toIntOrNull() ?: return null
+        val minute = digits.substring(digits.length - 2).toIntOrNull() ?: return null
+        return hour to minute
     }
 
     /** الوقت المخزَّن «١٤:٣٠» كدقايق. / A stored time "14:30" as minutes. */
@@ -184,7 +221,7 @@ object SessionTimes {
         val epochDay = parseDay(day) ?: return day
         val (year, month, dayOfMonth) = CivilDates.yearMonthDay(epochDay)
         val weekday = WEEKDAYS[(CivilDates.dayOfWeek(epochDay) - Calendar.SUNDAY).coerceIn(0, 6)]
-        return weekday + " " + dayOfMonth.toString().toArabicDigits() + " " + MONTHS[month - 1] + " " + year.toString().toArabicDigits()
+        return weekday + " " + dayOfMonth.toArabicDigits() + " " + MONTHS[month - 1] + " " + year.toArabicDigits()
     }
 
     /** الوقت بالكلام: «٢:٣٠ مساءً» أو «١٠:٠٠ صباحًا». / The time in words: "2:30 in the afternoon". */
@@ -198,7 +235,7 @@ object SessionTimes {
             else -> hour24
         }
         val suffix = if (hour24 < 12) "صباحًا" else "مساءً"
-        val minuteText = if (minute < 10) "٠" + minute.toString().toArabicDigits() else minute.toString().toArabicDigits()
-        return hour12.toString().toArabicDigits() + ":" + minuteText + " " + suffix
+        val minuteText = if (minute < 10) "٠" + minute.toArabicDigits() else minute.toArabicDigits()
+        return hour12.toArabicDigits() + ":" + minuteText + " " + suffix
     }
 }

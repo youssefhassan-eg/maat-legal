@@ -51,12 +51,30 @@ class ArchiveCasesTest {
     @Test fun aCaseTypeIsSavedAndEdited() {
         val store = Db.lawyer(ctx)
         val client = store.insertClient("أحمد", "١٢٣٤٥٦", "")!!
-        val caseId = store.addCase(client, "خلاف إيجار", "مدني", "محكمة الجيزة", "١٢٣٤/٢٠٢٦")
+        val caseId = store.addCase(
+            client,
+            com.maat.legal.lawyer.CaseDraft(
+                title = "خلاف إيجار",
+                caseType = "مدني",
+                court = "محكمة الجيزة",
+                number = "١٢٣٤/٢٠٢٦"
+            )
+        )
         assertEquals("مدني", store.caseFile(caseId)?.caseType)
         assertEquals("مدني", store.cases(client).first().caseType)
 
         assertTrue(
-            store.updateCase(caseId, "خلاف إيجار", "إيجارات", "محكمة الجيزة", "١٢٣٤/٢٠٢٦", "شرح", "ملاحظة")
+            store.updateCase(
+                caseId,
+                com.maat.legal.lawyer.CaseDraft(
+                    title = "خلاف إيجار",
+                    caseType = "إيجارات",
+                    court = "محكمة الجيزة",
+                    number = "١٢٣٤/٢٠٢٦",
+                    description = "شرح",
+                    note = "ملاحظة"
+                )
+            )
         )
         assertEquals("إيجارات", store.caseFile(caseId)?.caseType)
         assertEquals("شرح", store.caseFile(caseId)?.description)
@@ -65,9 +83,19 @@ class ArchiveCasesTest {
     @Test fun aCaseNumberFindsItsClientInEitherDigitForm() {
         val store = Db.lawyer(ctx)
         val client = store.insertClient("منى", "٦٥٤٣٢١", "")!!
-        store.addCase(client, "قضية", "جنائي", "محكمة", "١٢٣٤/٢٠٢٦")
+        store.addCase(
+            client,
+            com.maat.legal.lawyer.CaseDraft(
+                title = "قضية", caseType = "جنائي", court = "محكمة", number = "١٢٣٤/٢٠٢٦"
+            )
+        )
         val other = store.insertClient("سامي", "١١١٢٢٢", "")!!
-        store.addCase(other, "قضية تانية", "مدني", "محكمة", "٩٩٩٩/٢٠٢٥")
+        store.addCase(
+            other,
+            com.maat.legal.lawyer.CaseDraft(
+                title = "قضية تانية", caseType = "مدني", court = "محكمة", number = "٩٩٩٩/٢٠٢٥"
+            )
+        )
 
         assertEquals(listOf("منى"), store.search("1234").map { it.name })
         assertEquals(listOf("منى"), store.search("١٢٣٤").map { it.name })
@@ -113,7 +141,19 @@ class ArchiveCasesTest {
         assertEquals("", kept?.caseType)
         assertEquals("شرح", kept?.description)
 
-        assertTrue(store.updateCase("k1", "قضية قديمة", "تجاري", "محكمة", "555", "شرح", "ملاحظة"))
+        assertTrue(
+            store.updateCase(
+                "k1",
+                com.maat.legal.lawyer.CaseDraft(
+                    title = "قضية قديمة",
+                    caseType = "تجاري",
+                    court = "محكمة",
+                    number = "555",
+                    description = "شرح",
+                    note = "ملاحظة"
+                )
+            )
+        )
         assertEquals("تجاري", store.caseFile("k1")?.caseType)
         assertEquals(listOf("موكل قديم"), store.search("555").map { it.name })
     }

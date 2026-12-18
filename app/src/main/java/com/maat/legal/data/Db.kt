@@ -15,6 +15,10 @@ object Db {
     @Volatile private var rulingsStore: CassationRulingsStore? = null
     @Volatile private var lawyerStore: LawyerStore? = null
 
+    /** جدول الجلسات، منفصل عن الأرشيف. / The session table, apart from the archive. */
+    @Volatile
+    private var sessionStore: SessionStore? = null
+
     fun content(context: Context): ContentStore =
         contentStore ?: synchronized(this) {
             contentStore ?: ContentStore(context.applicationContext).also { contentStore = it }
@@ -51,6 +55,15 @@ object Db {
             lawyerStore ?: LawyerStore(context.applicationContext).also { lawyerStore = it }
         }
 
+    /**
+     * جدول الجلسات: مواعيد المحامي على الجهاز بس، مستقل عن أرشيف الموكلين.
+     * The session table: the lawyer's schedule on the device only, apart from the client archive.
+     */
+    fun sessions(context: Context): SessionStore =
+        sessionStore ?: synchronized(this) {
+            sessionStore ?: SessionStore(context.applicationContext).also { sessionStore = it }
+        }
+
     /** للاختبارات: ترجّع الحالة لأولها. / For tests: back to the starting state. */
     fun reset() {
         synchronized(this) {
@@ -60,6 +73,7 @@ object Db {
             updateStore = null
             rulingsStore = null
             lawyerStore = null
+            sessionStore = null
         }
     }
 }

@@ -123,7 +123,7 @@ object SessionReminders {
      * opens, because alarms are lost on a restart.
      */
     fun rescheduleAll(context: Context, now: Long = System.currentTimeMillis()) {
-        val sessions = runCatching { Db.lawyer(context).sessions() }.getOrElse { return }
+        val sessions = runCatching { Db.sessions(context).sessions() }.getOrElse { return }
         for (session in sessions) {
             if (session.remindMinutes > 0) schedule(context, session, now)
         }

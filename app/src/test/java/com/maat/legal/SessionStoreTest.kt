@@ -49,34 +49,47 @@ class SessionStoreTest {
     }
 
     @Test fun aSessionIsAddedEditedAndDeleted() {
-        val store = Db.lawyer(ctx)
-        val id = store.addSession(
-            clientName = "أحمد",
-            court = "محكمة الجيزة",
-            day = "2026-03-01",
-            time = "10:00",
-            note = "ملاحظة",
-            remindMinutes = 60
+        val store = Db.sessions(ctx)
+        val id = store.add(
+            com.maat.legal.lawyer.sessions.SessionDraft(
+                clientName = "أحمد",
+                court = "محكمة الجيزة",
+                day = "2026-03-01",
+                time = "10:00",
+                note = "ملاحظة",
+                remindMinutes = 60
+            )
         )
         assertEquals(1, store.sessions().size)
         assertEquals("أحمد", store.session(id)?.clientName)
         assertEquals(60, store.session(id)?.remindMinutes)
 
-        assertTrue(store.updateSession(id, "أحمد", "محكمة القاهرة", "2026-03-02", "11:30", "", 5))
+        assertTrue(
+            store.update(
+                id,
+                com.maat.legal.lawyer.sessions.SessionDraft(
+                    clientName = "أحمد",
+                    court = "محكمة القاهرة",
+                    day = "2026-03-02",
+                    time = "11:30",
+                    remindMinutes = 5
+                )
+            )
+        )
         assertEquals("2026-03-02", store.session(id)?.day)
         assertEquals("11:30", store.session(id)?.time)
         assertEquals(5, store.session(id)?.remindMinutes)
 
-        store.deleteSession(id)
+        store.delete(id)
         assertNull(store.session(id))
         assertEquals(0, store.sessions().size)
     }
 
     @Test fun sessionsComeBackInDayAndTimeOrder() {
-        val store = Db.lawyer(ctx)
-        store.addSession("", "ب", "2026-05-02", "09:00", "", 0)
-        store.addSession("", "أ", "2026-05-01", "12:00", "", 0)
-        store.addSession("", "ج", "2026-05-01", "08:00", "", 0)
+        val store = Db.sessions(ctx)
+        store.add(com.maat.legal.lawyer.sessions.SessionDraft(court = "ب", day = "2026-05-02", time = "09:00", remindMinutes = 0))
+        store.add(com.maat.legal.lawyer.sessions.SessionDraft(court = "أ", day = "2026-05-01", time = "12:00", remindMinutes = 0))
+        store.add(com.maat.legal.lawyer.sessions.SessionDraft(court = "ج", day = "2026-05-01", time = "08:00", remindMinutes = 0))
         assertEquals(listOf("ج", "أ", "ب"), store.sessions().map { it.court })
     }
 
@@ -103,9 +116,12 @@ class SessionStoreTest {
         val store = Db.lawyer(ctx)
         assertEquals(1, store.search("").size)
         assertEquals("موكل قديم", store.search("").first().name)
-        assertEquals(0, store.sessions().size)
-        val id = store.addSession("", "محكمة", "2026-06-01", "09:00", "", 0)
-        assertEquals(1, store.sessions().size)
-        assertEquals(id, store.sessions().first().id)
+        val sessions = Db.sessions(ctx)
+        assertEquals(0, sessions.sessions().size)
+        val id = sessions.add(
+            com.maat.legal.lawyer.sessions.SessionDraft(court = "محكمة", day = "2026-06-01", time = "09:00", remindMinutes = 0)
+        )
+        assertEquals(1, sessions.sessions().size)
+        assertEquals(id, sessions.sessions().first().id)
     }
 }
