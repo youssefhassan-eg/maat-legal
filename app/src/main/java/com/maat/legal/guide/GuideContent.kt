@@ -498,6 +498,7 @@ internal val GUIDE_TOPICS: List<GuideTopic> = listOf(
             GuideProblem(R.string.guide_fees_problem_1, R.string.guide_fees_fix_1),
         ),
         rolesText = R.string.guide_fees_roles
+    ),
     GuideTopic(
         id = "lawyer",
         group = GuideGroup.WORK,
