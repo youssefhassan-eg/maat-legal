@@ -1,6 +1,7 @@
 package com.maat.legal.lessons
 
 import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.SetOptions
 
 /**
  * لوحة الأدمن — المستخدمون: القائمة والمتابعة، وقبول طلب معلم، والإيقاف والحذف، وتوثيق الطلبة.
@@ -83,7 +84,34 @@ class FirebaseAdminUsersBackend : AdminUsersBackend {
         } catch (e: Throwable) { done(Result.failure(e)) }
     }
 
-    override fun adminDecide(req: TeacherRequest, approve: Boolean, adminEmail: String, done:(Result<Unit>) -> Unit) {
+    override fun adminTeacherLessons(email: String, done: (Result<List<String>>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            d.collection("teachers").document(email.lowercase()).get()
+                .addOnCompleteListener { t ->
+                    val raw = try { t.result?.get("lessons") } catch (e: Throwable) { null }
+                    val list = (raw as? List<*>)?.mapNotNull { it as? String } ?: emptyList()
+                    done(if (t.isSuccessful) Result.success(TeacherLessons.normalize(list)) else fail(t))
+                }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    override fun adminSetTeacherLessons(email: String, lessons: List<String>, done: (Result<Unit>) -> Unit) {
+        try {
+            val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
+            d.collection("teachers").document(email.lowercase())
+                .set(mapOf("lessons" to TeacherLessons.normalize(lessons)), SetOptions.merge())
+                .addOnCompleteListener { t -> done(if (t.isSuccessful) Result.success(Unit) else fail(t)) }
+        } catch (e: Throwable) { done(Result.failure(e)) }
+    }
+
+    override fun adminDecide(
+        req: TeacherRequest,
+        approve: Boolean,
+        adminEmail: String,
+        lessons: List<String>,
+        done: (Result<Unit>) -> Unit
+    ) {
         try {
             val d = db() ?: return done(Result.failure(IllegalStateException("no db")))
             val b = d.batch()
@@ -91,6 +119,10 @@ class FirebaseAdminUsersBackend : AdminUsersBackend {
             if (approve) {
                 val data = HashMap<String, Any>()
                 data["email"] = req.email.lowercase(); data["approvedBy"] = adminEmail; data["approvedAt"] = FieldValue.serverTimestamp()
+                // دروس المعلم بتتكتب مع الاعتماد، وهي اللي بتحدد تسليمات إيه اللي بيشوفها.
+                // The teacher's lessons are written with the approval, and they decide which
+                // submissions the teacher sees.
+                data["lessons"] = TeacherLessons.normalize(lessons)
                 b.set(d.collection("teachers").document(req.email.lowercase()), data)
                 b.update(reqRef, "status", "approved")
             } else b.update(reqRef, "status", "rejected")

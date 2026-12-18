@@ -20,8 +20,23 @@ interface AdminUsersBackend : BackendBase {
         adminListUsers(onData); return { }
     }
 
-    /** Admin only: approve (stores the email in teachers) or reject a request. */
-    fun adminDecide(req: TeacherRequest, approve: Boolean, adminEmail: String, done:(Result<Unit>) -> Unit)
+    /**
+     * Admin only: approve (stores the email and the lessons the teacher teaches in teachers) or reject
+     * a request. A teacher with no lessons is approved but sees no submissions until lessons are set.
+     */
+    fun adminDecide(
+        req: TeacherRequest,
+        approve: Boolean,
+        adminEmail: String,
+        lessons: List<String>,
+        done: (Result<Unit>) -> Unit
+    )
+
+    /** Admin only: the lessons a teacher already has, or an empty list when none is set. */
+    fun adminTeacherLessons(email: String, done: (Result<List<String>>) -> Unit)
+
+    /** Admin only: replaces the lessons of an approved teacher. */
+    fun adminSetTeacherLessons(email: String, lessons: List<String>, done: (Result<Unit>) -> Unit)
 
     /** Admin only: sets or clears the suspended flag on the student's users document. */
     fun adminSetSuspended(uid: String, suspended: Boolean, done: (Result<Unit>) -> Unit)
