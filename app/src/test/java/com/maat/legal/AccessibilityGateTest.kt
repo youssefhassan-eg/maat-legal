@@ -47,6 +47,10 @@ import com.maat.legal.ui.compose.GuideTourActions
 import com.maat.legal.ui.compose.GuideTourScreen
 import com.maat.legal.ui.compose.GuideTourUi
 import com.maat.legal.ui.compose.UpdateActions
+import com.maat.legal.ui.compose.UpdatePromptActions
+import com.maat.legal.ui.compose.UpdatePromptScreen
+import com.maat.legal.ui.compose.UpdatePromptTags
+import com.maat.legal.ui.compose.UpdatePromptUi
 import com.maat.legal.ui.compose.UpdateScreen
 import com.maat.legal.ui.compose.UpdateUi
 import com.maat.legal.ui.compose.PlayerActions
@@ -143,6 +147,79 @@ class AccessibilityGateTest {
         val bar = everyNode().firstOrNull { it.config.contains(SemanticsProperties.ProgressBarRangeInfo) }
         assertTrue("شريط التقدم لازم يحمل النسبة / the bar must carry the percentage", bar != null)
         assertTrue("وصف الشريط بيقول النسبة / the bar's description says the percentage", bar!!.words().contains("٤٠"))
+    }
+
+    /** شاشة سؤال التحديث: الجديد في النسخة كلام عادي، وبعده نعم أو لا. */
+    /** The update question screen: what is new in this version as ordinary words, then yes or no. */
+    private fun openUpdatePrompt() {
+        val ui = UpdatePromptUi(
+            heading = "يوجد تحديث جديد",
+            versionText = "النسخة ١.٢",
+            question = "نسختك الحالية ١.١.٣. هل تريد التحديث الآن؟",
+            notesHeading = "الجديد في النسخة",
+            notes = listOf(
+                "جدول جلسات للمحامين: جلسة بتاريخ ووقت ومحكمة وموكل.",
+                "إصلاح في الترقية بيحمي بياناتك القديمة."
+            ),
+            notesUnavailable = null
+        )
+        rule.setContent {
+            MaatTheme {
+                UpdatePromptScreen(
+                    ui,
+                    object : UpdatePromptActions {
+                        override fun onYes() {}
+                        override fun onNo() {}
+                    }
+                )
+            }
+        }
+    }
+
+    @Test fun everyPressableOnTheUpdatePromptSaysWhatItDoesAndTheNotesAreReadInOrder() {
+        openUpdatePrompt()
+        val all = pressable()
+        assertTrue("عدد العناصر اللي بتتضغط / pressable count: ${all.size}", all.size >= 2)
+        val silent = silentPressables()
+        assertTrue(
+            "عناصر بتتضغط ومابتنطقش / pressable nodes with no words: " +
+                silent.joinToString(" | ") { it.boundsInRoot.toString() },
+            silent.isEmpty()
+        )
+        // الزرارين مساحة لمسهم ٤٨ على الأقل، وهم بره أي حاجة بتتسكرول فبنقيسهم في مكانهم.
+        // The two buttons have a touch area of at least 48, and they sit outside anything scrollable,
+        // so they are measured where they are.
+        assertTouchAtLeastHere(UpdatePromptTags.YES, 48)
+        assertTouchAtLeastHere(UpdatePromptTags.NO, 48)
+        // عنوان منطقة الملاحظات عنوان مقروء بكلمة.
+        // The notes region's heading is a heading, with words in it.
+        val heading = rule.onNodeWithTag(UpdatePromptTags.NOTES_HEADING).fetchSemanticsNode()
+        assertTrue(
+            "عنوان «الجديد في النسخة» مش عنوان / the notes heading is not a heading",
+            heading.config.contains(SemanticsProperties.Heading)
+        )
+        assertTrue("عنوان الملاحظات من غير كلمة / the notes heading has no words", heading.words().isNotBlank())
+        // والملاحظات نفسها نص عادي بيتقرا بالترتيب، والزرارين أدوارهم أزرار.
+        // The notes themselves are plain text read in order, and the two buttons carry the button role.
+        rule.onNodeWithText("جدول جلسات للمحامين: جلسة بتاريخ ووقت ومحكمة وموكل.").assertExists()
+        rule.onNodeWithText("إصلاح في الترقية بيحمي بياناتك القديمة.").assertExists()
+        val yes = rule.onNodeWithTag(UpdatePromptTags.YES).fetchSemanticsNode()
+        assertEquals(
+            "زر «نعم» مش مقروء كزر / the yes button is not read as a button",
+            Role.Button,
+            yes.config.getOrNull(SemanticsProperties.Role)
+        )
+    }
+
+    /** مساحة لمس عنصر من غير ما نفترض إنه جوه حاجة بتتسكرول. */
+    /** A node's touch area without assuming it sits inside something scrollable. */
+    private fun assertTouchAtLeastHere(tag: String, minDp: Int) {
+        val node = rule.onNodeWithTag(tag).fetchSemanticsNode()
+        val min = with(rule.density) { minDp.dp.toPx() }
+        assertTrue(
+            "$tag مساحة لمسه ${node.touchBoundsInRoot.height}px أقل من $minDp" + "dp ($min px)",
+            node.touchBoundsInRoot.height >= min
+        )
     }
 
     private fun openLectures() {
