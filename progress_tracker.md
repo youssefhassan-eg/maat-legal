@@ -6,15 +6,15 @@ Last updated: 17 December 2026
 
 ## الآن · Now
 
-**النسخة المنشورة: v49 (ماعت 1.1.2)** على [صفحة الإصدارات](https://github.com/youssefhassan-eg/maat-legal/releases). فيها الموسوعة والبحث والمحفوظات والمذكرات والسوابق والتعريفات والمساعد والمكالمات والإعدادات، بـ٣٢ قانونًا، و٥٦٣٠ مادة، و١٢ قسمًا، و٤٢ تعريفًا.
+**النسخة المنشورة: v50 (ماعت 1.1.3)** على [صفحة الإصدارات](https://github.com/youssefhassan-eg/maat-legal/releases). فيها الموسوعة والبحث والمحفوظات والمذكرات والسوابق والتعريفات والمساعد والمكالمات والإعدادات، بـ٣٢ قانونًا، و٥٦٣٠ مادة، و١٢ قسمًا، و٤٢ تعريفًا.
 
-**The published version is v49 (Ma'at 1.1.2)** on the [Releases page](https://github.com/youssefhassan-eg/maat-legal/releases): the encyclopedia, search, saved articles, memos, precedents, definitions, the assistant, calls and settings, with 32 laws, 5,630 articles, 12 sections and 42 definitions.
+**The published version is v50 (Ma'at 1.1.3)** on the [Releases page](https://github.com/youssefhassan-eg/maat-legal/releases): the encyclopedia, search, saved articles, memos, precedents, definitions, the assistant, calls and settings, with 32 laws, 5,630 articles, 12 sections and 42 definitions.
 
 ## الشاشات · Screens
 
-**v49** هي النسخة المنشورة الآن. والقوايم (قائمة القوانين، والتعريفات، والمفضلة، والبحث، واللغة القانونية، والمذكرات) تابات جوه الشاشة الرئيسية وليست شاشات، وكذلك القائمة الجانبية.
+**v50** هي النسخة المنشورة الآن. والقوايم (قائمة القوانين، والتعريفات، والمفضلة، والبحث، واللغة القانونية، والمذكرات) تابات جوه الشاشة الرئيسية وليست شاشات، وكذلك القائمة الجانبية.
 
-**v49** is the published version. The lists (laws list, definitions, saved, search, legal language, memos) are tabs inside the home screen, not screens, and the side drawer is part of home too.
+**v50** is the published version. The lists (laws list, definitions, saved, search, legal language, memos) are tabs inside the home screen, not screens, and the side drawer is part of home too.
 
 **الدليل والجولة** شاشتان جديدتان: `GuideTourActivity` (خمس شاشات كاملة، تُعرض مرة واحدة بعد أول فتح، وتُعاد من الإعدادات)، و`GuideActivity` (فهرس الدليل الكامل، ثم موضوع واحد لكل مهمة). السجل الواحد `guide/GuideCatalog.kt`، وبوابة `GuideGateTest` تفشل لو شاشة أو وظيفة بلا شرح، أو موضوع بيشير لشاشة اتشالت، أو اسم زر مش في موارد النصوص، أو نص عربي فيه حروف لاتينية، أو الجولة خرجت عن أربع إلى ست شاشات. والدليل عربي فقط بقرار المنتج، فمفيش له `values-en`.
 
