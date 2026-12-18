@@ -89,10 +89,56 @@ class AnswerTextTest {
         assertEquals("الرضا", AnswerText.clean("• الرضا"))
     }
 
-    @Test fun aLinkKeepsItsLabelAndLosesItsAddress() {
+    @Test fun linksKeepTheirLabelAndDropTheirAddress() {
         assertEquals("المادة ١٤ من قانون العقوبات", AnswerText.clean("[المادة ١٤](https://example.com/a) من قانون العقوبات"))
         assertEquals("من هنا", AnswerText.clean("من <https://example.com/a> هنا"))
         assertEquals("من هنا", AnswerText.clean("من https://example.com/a هنا"))
+    }
+
+    @Test fun tablesBecomeLabelledSentencesAndCodeFencesBecomePlainText() {
+        val markdown = """
+            ### المواعيد القانونية
+            - راجع المادة ١٢.
+
+            | المادة | المدة | الحكم |
+            | --- | :---: | ---: |
+            | ١٢ | ٣٠ يومًا | **ميعاد الطعن** |
+
+            ```kotlin
+            val article = ١٢
+            ```
+
+            [راجع النص](https://example.com/law/12)
+        """.trimIndent()
+        val expected = """
+            المواعيد القانونية
+            راجع المادة ١٢.
+
+            المادة: ١٢، المدة: ٣٠ يومًا، الحكم: ميعاد الطعن.
+
+            val article = ١٢
+
+            راجع النص
+        """.trimIndent()
+        assertEquals(expected, AnswerText.clean(markdown))
+    }
+
+    @Test fun cleanArabicTextAndLegalReferencesStayUnchanged() {
+        val plain = "قانون رقم ١٥٠ لسنة ١٩٥٠، المادة ١٢/٢. النص بين قوسين (١٥٠)."
+        assertEquals(plain, AnswerText.clean(plain))
+    }
+
+    @Test fun decorativeSymbolsAndRepeatedSpacesAreRemoved() {
+        assertEquals("نص واضح", AnswerText.clean("✨ نص   واضح 📌"))
+    }
+
+    @Test fun longRepliesAreSplitAtSentenceBoundaries() {
+        val sentence = "المادة ١٢ تقرر حكمًا قانونيًا واضحًا."
+        val plain = List(25) { sentence }.joinToString(" ")
+        val paragraphs = AnswerText.clean(plain).split("\n\n")
+        assertTrue("the long answer is split into shorter paragraphs", paragraphs.size > 1)
+        assertTrue("each paragraph stays short", paragraphs.all { it.length <= 600 })
+        assertEquals("no legal text is lost", plain, paragraphs.joinToString(" "))
     }
 
     @Test fun theSameTextCleanedTwiceIsTheSame() {
