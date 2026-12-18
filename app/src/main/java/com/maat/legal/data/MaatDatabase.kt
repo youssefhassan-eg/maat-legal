@@ -51,15 +51,21 @@ class MaatDatabase private constructor(context: Context) :
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // User data is migrated, never dropped.
+        // User data is migrated, never dropped. Every added column goes through the guard: a database
+        // from an old build can be missing the whole table (a build that never created the archive, or
+        // a file left half-made), and an ALTER on a missing table throws and stops the upgrade. When the
+        // table is missing, createSchema makes it below with the new column already inside.
+        // بيانات المستخدم بتتنقل مش بتترمي. أي عمود جديد بيمر على الحارس: قاعدة من بناء قديم ممكن
+        // يكون الجدول كله ناقص فيها، وALTER على جدول ناقص بيرمي استثناء ويوقف الترقية. ولما الجدول
+        // يبقى ناقص، createSchema بتعمله تحت بالعمود الجديد جواه.
         if (oldVersion < 2) {
-            db.execSQL("ALTER TABLE saved_memos ADD COLUMN sender_capacity TEXT NOT NULL DEFAULT ''")
+            addColumnIfMissing(db, "saved_memos", "sender_capacity", "TEXT NOT NULL DEFAULT ''")
         }
         // نوع القضية اتضاف في ١.٢، والقضايا المحفوظة بتفضل مكانها بخانة فاضية لحد ما المحامي يكتبها.
         // The case type arrived in 1.2, and saved cases stay where they are with an empty field until
         // the lawyer writes it.
         if (oldVersion < 12) {
-            db.execSQL("ALTER TABLE lawyer_cases ADD COLUMN case_type TEXT NOT NULL DEFAULT ''")
+            addColumnIfMissing(db, "lawyer_cases", "case_type", "TEXT NOT NULL DEFAULT ''")
         }
         // Only the static tables are dropped. favorites and saved_memos are user
         // data and are re-pointed at the new article rows after the re-seed.
@@ -73,6 +79,36 @@ class MaatDatabase private constructor(context: Context) :
         db.execSQL("DROP TABLE IF EXISTS cassation_rulings")
         createSchema(db)
     }
+
+    /**
+     * بيضيف عمود لو الجدول موجود والعمود ناقص، وبيسكت لو الجدول نفسه مش موجود: ساعتها createSchema
+     * هي اللي بتعمله بالعمود الجديد جواه.
+     *
+     * Adds a column when the table exists and the column does not, and stays quiet when the table
+     * itself is missing: createSchema then makes it with the new column already inside.
+     */
+    private fun addColumnIfMissing(db: SQLiteDatabase, table: String, column: String, definition: String) {
+        if (!tableExists(db, table)) return
+        if (columnExists(db, table, column)) return
+        db.execSQL("ALTER TABLE " + table + " ADD COLUMN " + column + " " + definition)
+    }
+
+    /** هل الجدول موجود في الملف؟ / Does the table exist in the file? */
+    private fun tableExists(db: SQLiteDatabase, table: String): Boolean =
+        db.rawQuery(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name = ? LIMIT 1",
+            arrayOf(table)
+        ).use { it.moveToFirst() }
+
+    /** هل العمود موجود في الجدول؟ / Does the column exist in the table? */
+    private fun columnExists(db: SQLiteDatabase, table: String, column: String): Boolean =
+        db.rawQuery("PRAGMA table_info(" + table + ")", null).use { cursor ->
+            var found = false
+            while (cursor.moveToNext()) {
+                if (cursor.getString(1) == column) found = true
+            }
+            found
+        }
 
     /**
      * المخطط كله، مقسوم على مجموعات صغيرة: المحتوى، بيانات المستخدم، أرشيف المحامي، وأحكام النقض.
@@ -291,7 +327,10 @@ class MaatDatabase private constructor(context: Context) :
     companion object {
         const val DB_NAME = "maat_legal.db"
 
-        /** 2: saved_memos.sender_capacity added. 7: cassation_rulings added. 9: the lawyer's archive. 10: holidays. */
+        /**
+         * 2: saved_memos.sender_capacity. 7: cassation_rulings. 9: the lawyer's archive. 10: holidays.
+         * 11: the session table. 12: the case type.
+         */
         const val DB_VERSION = 12
 
         @Volatile
