@@ -17,6 +17,12 @@ import com.maat.legal.lessons.TeacherLessons
 object TeacherLessonsDialog {
 
     /**
+     * الاختبار بيحط بديل هنا بدل النافذة، فالاعتماد بيمشي في نفس الطريق من غير واجهة.
+     * Tests put a stand-in here instead of the dialog, so approval takes the same path without UI.
+     */
+    @Volatile internal var override: ((Activity, String, List<String>, (List<String>) -> Unit) -> Unit)? = null
+
+    /**
      * بتفتح نافذة الاختيار. لو مفيش دروس في المنهج بتقول كده وبتنادي [onEmpty].
      * Opens the picker. With no lessons in the curriculum it says so and calls [onEmpty].
      */
@@ -27,6 +33,8 @@ object TeacherLessonsDialog {
         onPicked: (List<String>) -> Unit,
         onEmpty: () -> Unit
     ) {
+        val standIn = override
+        if (standIn != null) { standIn(activity, title, current, onPicked); return }
         val ids = try {
             LessonRepository.curriculum(activity).flatMap { it.lessons }.filter { it.available }.mapNotNull { it.lessonId }
         } catch (e: Throwable) { emptyList() }
