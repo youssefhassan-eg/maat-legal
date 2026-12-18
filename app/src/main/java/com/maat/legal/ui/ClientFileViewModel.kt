@@ -88,7 +88,15 @@ class ClientFileViewModel @Inject constructor(
         }
         viewModelScope.launch {
             val id = withContext(Dispatchers.IO) {
-                Db.lawyer(context).addCase(clientId, title, caseType, court, number)
+                Db.lawyer(context).addCase(
+                    clientId,
+                    com.maat.legal.lawyer.CaseDraft(
+                        title = title,
+                        caseType = caseType,
+                        court = court,
+                        number = number
+                    )
+                )
             }
             _state.value = _state.value.copy(needsCaseTitle = false)
             load()

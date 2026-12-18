@@ -38,12 +38,9 @@ class SessionActivity : BaseActivity() {
             SessionScreen(
                 state = ui.value,
                 actions = object : SessionActions {
-                    override fun onDayChange(text: String) = viewModel.onDayChange(text)
-                    override fun onTimeChange(text: String) = viewModel.onTimeChange(text)
-                    override fun onCourtChange(text: String) = viewModel.onCourtChange(text)
-                    override fun onClientChange(text: String) = viewModel.onClientChange(text)
-                    override fun onNoteChange(text: String) = viewModel.onNoteChange(text)
-                    override fun onLeadChange(minutes: Int) = viewModel.onLeadChange(minutes)
+                    override fun onFormChange(form: com.maat.legal.lawyer.sessions.SessionDraft) =
+                        viewModel.onFormChange(form)
+
                     override fun onSave() = viewModel.save()
                     override fun onCancelEdit() = viewModel.cancelEdit()
                     override fun onOpen(id: String) {

@@ -3,13 +3,13 @@ package com.maat.legal.data
 import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
+import com.maat.legal.lawyer.CaseDraft
 import com.maat.legal.lawyer.CaseFile
 import com.maat.legal.lawyer.CaseRow
 import com.maat.legal.lawyer.ClientCodes
 import com.maat.legal.lawyer.ClientFile
 import com.maat.legal.lawyer.ClientRow
 import com.maat.legal.lawyer.deadlines.CivilDates
-import com.maat.legal.lawyer.sessions.Session
 import com.maat.legal.lawyer.sessions.SessionTimes
 import com.maat.legal.util.ArabicTextNormalizer
 import java.util.UUID
@@ -228,22 +228,19 @@ class LawyerStore(base: Context) {
 
     fun addCase(
         clientId: String,
-        title: String,
-        caseType: String,
-        court: String,
-        number: String,
+        draft: CaseDraft,
         now: Long = System.currentTimeMillis()
     ): String {
         val id = UUID.randomUUID().toString()
         val values = ContentValues().apply {
             put("id", id)
             put("client_id", clientId)
-            put("title", title.trim())
-            put("case_type", caseType.trim())
-            put("court", court.trim())
-            put("case_number", number.trim())
-            put("description", "")
-            put("note", "")
+            put("title", draft.title.trim())
+            put("case_type", draft.caseType.trim())
+            put("court", draft.court.trim())
+            put("case_number", draft.number.trim())
+            put("description", draft.description)
+            put("note", draft.note)
             put("created_at", now)
             put("updated_at", now)
         }
@@ -260,21 +257,16 @@ class LawyerStore(base: Context) {
      */
     fun updateCase(
         id: String,
-        title: String,
-        caseType: String,
-        court: String,
-        number: String,
-        description: String,
-        note: String,
+        draft: CaseDraft,
         now: Long = System.currentTimeMillis()
     ): Boolean {
         val values = ContentValues().apply {
-            put("title", title.trim())
-            put("case_type", caseType.trim())
-            put("court", court.trim())
-            put("case_number", number.trim())
-            put("description", description)
-            put("note", note)
+            put("title", draft.title.trim())
+            put("case_type", draft.caseType.trim())
+            put("court", draft.court.trim())
+            put("case_number", draft.number.trim())
+            put("description", draft.description)
+            put("note", draft.note)
             put("updated_at", now)
         }
         return connection.writableDatabase.update("lawyer_cases", values, "id = ?", arrayOf(id)) > 0
@@ -353,123 +345,6 @@ class LawyerStore(base: Context) {
 
     fun clearHolidays() {
         connection.writableDatabase.delete("lawyer_holidays", null, null)
-    }
-
-    // ---------------------------------------------------------------- الجلسات / sessions
-
-    /**
-     * كل الجلسات بترتيب التاريخ والوقت. الترتيب اللي بيحط الجاي الأول بيتم في [SessionTimes.ordered]،
-     * لأن ده قرار عرض بيتحسب من ساعة الجهاز كل مرة.
-     *
-     * Every session in day and time order. Putting the coming ones first happens in
-     * [SessionTimes.ordered], because that is a display decision computed from the device clock each
-     * time.
-     */
-    fun sessions(): List<Session> {
-        val rows = ArrayList<Session>()
-        connection.readableDatabase.rawQuery(
-            "SELECT id, client_id, client_name, court, day, time, note, remind_minutes, updated_at " +
-                "FROM lawyer_sessions ORDER BY day, time",
-            null
-        ).use { c ->
-            while (c.moveToNext()) {
-                rows += Session(
-                    id = c.getString(0),
-                    clientId = c.getString(1),
-                    clientName = c.getString(2),
-                    court = c.getString(3),
-                    day = c.getString(4),
-                    time = c.getString(5),
-                    note = c.getString(6),
-                    remindMinutes = c.getInt(7),
-                    updatedAt = c.getLong(8)
-                )
-            }
-        }
-        return rows
-    }
-
-    /** جلسة واحدة بمعرّفها، أو null لو اتشالت. / One session by its id, or null once it is gone. */
-    fun session(id: String): Session? {
-        connection.readableDatabase.rawQuery(
-            "SELECT id, client_id, client_name, court, day, time, note, remind_minutes, updated_at " +
-                "FROM lawyer_sessions WHERE id = ? LIMIT 1",
-            arrayOf(id)
-        ).use { c ->
-            if (!c.moveToFirst()) return null
-            return Session(
-                id = c.getString(0),
-                clientId = c.getString(1),
-                clientName = c.getString(2),
-                court = c.getString(3),
-                day = c.getString(4),
-                time = c.getString(5),
-                note = c.getString(6),
-                remindMinutes = c.getInt(7),
-                updatedAt = c.getLong(8)
-            )
-        }
-    }
-
-    /**
-     * إضافة جلسة. الموكل والملاحظة اختياريين، والتاريخ والوقت والمحكمة بيتحققوا في الشاشة قبل النداء.
-     *
-     * Adds a session. The client and the note are optional; the day, the time and the court are
-     * checked on the screen before this call.
-     */
-    fun addSession(
-        clientName: String,
-        court: String,
-        day: String,
-        time: String,
-        note: String,
-        remindMinutes: Int,
-        now: Long = System.currentTimeMillis()
-    ): String {
-        val id = UUID.randomUUID().toString()
-        val values = ContentValues().apply {
-            put("id", id)
-            put("client_id", "")
-            put("client_name", clientName.trim())
-            put("court", court.trim())
-            put("day", day.trim())
-            put("time", time.trim())
-            put("note", note)
-            put("remind_minutes", remindMinutes)
-            put("created_at", now)
-            put("updated_at", now)
-        }
-        connection.writableDatabase.insertWithOnConflict(
-            "lawyer_sessions", null, values, SQLiteDatabase.CONFLICT_REPLACE
-        )
-        return id
-    }
-
-    /** تعديل جلسة: نفس الخانات، والوقت اللي اتغيّر بيتغيّر معاه التنبيه. / A session edit; a new time brings a new reminder. */
-    fun updateSession(
-        id: String,
-        clientName: String,
-        court: String,
-        day: String,
-        time: String,
-        note: String,
-        remindMinutes: Int,
-        now: Long = System.currentTimeMillis()
-    ): Boolean {
-        val values = ContentValues().apply {
-            put("client_name", clientName.trim())
-            put("court", court.trim())
-            put("day", day.trim())
-            put("time", time.trim())
-            put("note", note)
-            put("remind_minutes", remindMinutes)
-            put("updated_at", now)
-        }
-        return connection.writableDatabase.update("lawyer_sessions", values, "id = ?", arrayOf(id)) > 0
-    }
-
-    fun deleteSession(id: String) {
-        connection.writableDatabase.delete("lawyer_sessions", "id = ?", arrayOf(id))
     }
 
     /**

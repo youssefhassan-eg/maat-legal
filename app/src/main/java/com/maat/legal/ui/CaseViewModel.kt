@@ -104,12 +104,14 @@ class CaseViewModel @Inject constructor(
         withContext(Dispatchers.IO) {
             Db.lawyer(context).updateCase(
                 id = s.caseId,
-                title = s.title,
-                caseType = s.caseType,
-                court = s.court,
-                number = s.number,
-                description = s.description,
-                note = s.note
+                draft = com.maat.legal.lawyer.CaseDraft(
+                    title = s.title,
+                    caseType = s.caseType,
+                    court = s.court,
+                    number = s.number,
+                    description = s.description,
+                    note = s.note
+                )
             )
         }
     }
