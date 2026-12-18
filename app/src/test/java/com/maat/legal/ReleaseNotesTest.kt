@@ -128,9 +128,7 @@ class ReleaseNotesTest {
     }
 
     @Test fun aReleaseWithNothingButInstallStepsStillShowsSomething() {
-        val paragraphs = ReleaseNotes.paragraphs("## التثبيت
-
-1. نزّل الملف من هذه الصفحة.")
+        val paragraphs = ReleaseNotes.paragraphs("## التثبيت\n\n1. نزّل الملف من هذه الصفحة.")
         assertEquals(listOf("التثبيت", "نزّل الملف من هذه الصفحة."), paragraphs)
     }
 
