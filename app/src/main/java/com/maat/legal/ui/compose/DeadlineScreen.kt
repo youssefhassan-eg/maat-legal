@@ -41,6 +41,7 @@ interface DeadlineActions {
     fun onImportBundledHolidays()
     fun onImportHolidays()
     fun onClearHolidays()
+    fun onOpenSource(url: String)
 }
 
 /**
@@ -63,8 +64,11 @@ fun DeadlineScreen(state: DeadlineViewModel.UiState, actions: DeadlineActions) {
         InputsSection(state, actions)
         val result = state.result
         val procedure = state.resultFor
+        val info = state.infoFor
         if (result != null && procedure != null) {
-            ResultSection(result, procedure)
+            ResultSection(result, procedure, actions)
+        } else if (info != null) {
+            InfoSection(info, actions)
         }
         HolidaysSection(state, actions)
         ReferenceSection(state.reference)
@@ -75,17 +79,29 @@ fun DeadlineScreen(state: DeadlineViewModel.UiState, actions: DeadlineActions) {
 @Composable
 private fun ProceduresSection(state: DeadlineViewModel.UiState, actions: DeadlineActions) {
     MaatSectionTitle(stringResource(R.string.deadline_procedure_h))
-    for (p in state.periods) {
+    for (p in state.listed) {
         val selected = p.id == state.selectedId
-        val days = (p.days ?: 0).toArabicDigits()
-        val base = stringResource(
-            if (selected) R.string.deadline_procedure_row_selected else R.string.deadline_procedure_row,
-            p.title,
-            days
-        )
+        val days = p.days
+        val text = if (days == null) {
+            p.title + "\n" + stringResource(R.string.deadline_info_row)
+        } else {
+            p.title + "\n" + days.toArabicDigits() + " " + stringResource(R.string.deadline_days)
+        }
+        val base = if (days == null) {
+            stringResource(
+                if (selected) R.string.deadline_info_row_selected else R.string.deadline_info_row_plain,
+                p.title
+            )
+        } else {
+            stringResource(
+                if (selected) R.string.deadline_procedure_row_selected else R.string.deadline_procedure_row,
+                p.title,
+                days.toArabicDigits()
+            )
+        }
         val description = if (p.review) base + " " + stringResource(R.string.deadline_review_row) else base
         LawyerRow(
-            text = p.title + "\n" + days + " " + stringResource(R.string.deadline_days),
+            text = text,
             description = description,
             tag = "deadline_procedure_" + p.id,
             onClick = { actions.onSelect(p.id) }
@@ -157,7 +173,7 @@ private fun InputsSection(state: DeadlineViewModel.UiState, actions: DeadlineAct
  * at once, like role=alert.
  */
 @Composable
-private fun ResultSection(result: DeadlineResult, procedure: Procedure) {
+private fun ResultSection(result: DeadlineResult, procedure: Procedure, actions: DeadlineActions) {
     val c = LocalMaatColors.current
     MaatSectionTitle(stringResource(R.string.deadline_result_h))
     Column(
@@ -183,7 +199,27 @@ private fun ResultSection(result: DeadlineResult, procedure: Procedure) {
         ExplanationLines(result, procedure)
     }
     if (result.review.isNotEmpty()) ReviewAlert(result.review)
-    ArticleBlock(procedure)
+    ArticleBlock(procedure, actions)
+}
+
+/**
+ * بند معلوماتي: نصه ومادته وحالته، ومن غير تاريخ، لأن الحاسبة مابتألفش تاريخ من بند مش ميعاد.
+ *
+ * An informational row: its text, article and status, and no date, because the calculator does not
+ * invent a date from a row that is not a deadline.
+ */
+@Composable
+private fun InfoSection(procedure: Procedure, actions: DeadlineActions) {
+    val c = LocalMaatColors.current
+    MaatSectionTitle(stringResource(R.string.deadline_info_h))
+    Text(
+        text = stringResource(R.string.deadline_info_note),
+        color = c.text,
+        fontSize = 16.sp,
+        lineHeight = 26.sp,
+        modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp).testTag("deadline_info_note")
+    )
+    ArticleBlock(procedure, actions)
 }
 
 /** الشرح المسموع تحت النتيجة. / The spoken explanation under the result. */
@@ -250,7 +286,7 @@ private fun ReviewAlert(review: List<ReviewReason>) {
 
 /** نص المادة ومصدرها. / The article's text and its source. */
 @Composable
-private fun ArticleBlock(procedure: Procedure) {
+private fun ArticleBlock(procedure: Procedure, actions: DeadlineActions) {
     val c = LocalMaatColors.current
     MaatSectionTitle(stringResource(R.string.deadline_article_h, procedure.article.toArabicDigits()))
     Text(
@@ -261,12 +297,20 @@ private fun ArticleBlock(procedure: Procedure) {
         modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).testTag("deadline_article")
     )
     Text(
-        text = stringResource(R.string.deadline_source_line, procedure.source),
+        text = stringResource(R.string.deadline_source_line, procedure.sourceShort.toArabicDigits()),
         color = c.textSecondary,
         fontSize = 15.sp,
         lineHeight = 24.sp,
         modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp).testTag("deadline_source")
     )
+    if (procedure.sourceUrl.isNotBlank()) {
+        LawyerAction(
+            text = stringResource(R.string.source_view),
+            primary = false,
+            onClick = { actions.onOpenSource(procedure.sourceUrl) },
+            tag = "deadline_source_open"
+        )
+    }
 }
 
 /** قائمة العطلات: العدد، والاستيراد الجاهز، والاستيراد من ملف، والمسح. */
@@ -331,6 +375,7 @@ private fun ReferenceSection(reference: List<Procedure>) {
             modifier = Modifier.fillMaxWidth().padding(bottom = 2.dp)
         )
         val tail = stringResource(R.string.deadline_article_line, p.article.toArabicDigits(), p.year.toArabicDigits()) +
+            " · " + p.sourceShort.toArabicDigits() +
             if (p.review) " · " + stringResource(R.string.deadline_review_row) else ""
         Text(
             text = tail,

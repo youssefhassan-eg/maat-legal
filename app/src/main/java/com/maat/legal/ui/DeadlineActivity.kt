@@ -49,6 +49,9 @@ class DeadlineActivity : BaseActivity() {
                     override fun onImportBundledHolidays() = viewModel.importBundledHolidays()
                     override fun onImportHolidays() { openHolidays.launch(arrayOf("text/plain")) }
                     override fun onClearHolidays() = viewModel.clearHolidays()
+                    override fun onOpenSource(url: String) {
+                        ExternalLink.open(this@DeadlineActivity, url)
+                    }
                 }
             )
         }

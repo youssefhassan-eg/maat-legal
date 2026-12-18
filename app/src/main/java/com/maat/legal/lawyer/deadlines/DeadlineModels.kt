@@ -2,12 +2,13 @@ package com.maat.legal.lawyer.deadlines
 
 /**
  * نوع البند في جدول المواعيد: بند له مدة بيتحسب منها تاريخ، وبند ميعاد مسافة بيتضاف للمدة، وبند
- * قاعدة بتتقرا ومابيتحسبش منها تاريخ.
+ * معلوماتي بيتقرا ومابيتحسبش منه تاريخ، وبند قاعدة بتتقرا ومابيتحسبش منها تاريخ.
  *
  * The kind of row in the deadlines table: a period whose length gives a date, a distance period that
- * is added to the period, and a rule that is read but gives no date.
+ * is added to the period, an informational row that is read and gives no date, and a rule that is
+ * read and gives no date.
  */
-enum class ProcedureKind { PERIOD, DISTANCE, RULE }
+enum class ProcedureKind { PERIOD, DISTANCE, INFO, RULE }
 
 /**
  * بند واحد من جدول المواعيد كما هو في الأصل: المدة، ومن إمتى بتبدأ، ونص القاعدة والمادة وسنتها
@@ -26,7 +27,12 @@ data class Procedure(
     val rule: String,
     val article: String,
     val year: String,
+    /** المصدر كاملًا كما في الجدول، وبروابطه، للبيانات والسجل. / The full source with its links, for the record. */
     val source: String,
+    /** وصف عربي قصير للمصدر بيتقال، من غير رابط. / A short Arabic source line that is spoken, with no link. */
+    val sourceShort: String,
+    /** رابط المصدر لو الجدول فيه واحد، وبيتفتح من زرار. / The source's link when the table has one. */
+    val sourceUrl: String,
     val review: Boolean
 )
 

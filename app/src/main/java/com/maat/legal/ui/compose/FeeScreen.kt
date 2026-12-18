@@ -31,6 +31,7 @@ import com.maat.legal.util.toArabicDigits
 interface FeeActions {
     fun onSelect(id: String)
     fun onValueChange(text: String)
+    fun onOpenSource(url: String)
 }
 
 /**
@@ -52,7 +53,7 @@ fun FeeScreen(state: FeeViewModel.UiState, actions: FeeActions) {
         TypesSection(state, actions)
         val outcome = state.outcome
         val item = state.outcomeFor
-        if (outcome != null && item != null) ResultSection(outcome, item)
+        if (outcome != null && item != null) ResultSection(outcome, item, actions)
         AboutSection()
         ReferenceSection(state.reference)
     }
@@ -108,7 +109,7 @@ private fun TypesSection(state: FeeViewModel.UiState, actions: FeeActions) {
  * announced at once, like role=alert, with no final number shown for it.
  */
 @Composable
-private fun ResultSection(outcome: FeeOutcome, item: FeeItem) {
+private fun ResultSection(outcome: FeeOutcome, item: FeeItem, actions: FeeActions) {
     val c = LocalMaatColors.current
     MaatSectionTitle(stringResource(R.string.fees_result_h))
     Column(
@@ -137,6 +138,13 @@ private fun ResultSection(outcome: FeeOutcome, item: FeeItem) {
         else -> Unit
     }
     Text(
+        text = stringResource(R.string.fees_article_line, item.article.toArabicDigits(), item.year.toArabicDigits()),
+        color = c.text,
+        fontSize = 16.sp,
+        lineHeight = 26.sp,
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("fees_article")
+    )
+    Text(
         text = stringResource(R.string.fees_item_text, item.amountText.toArabicDigits()),
         color = c.textSecondary,
         fontSize = 15.sp,
@@ -144,12 +152,20 @@ private fun ResultSection(outcome: FeeOutcome, item: FeeItem) {
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("fees_item_text")
     )
     Text(
-        text = stringResource(R.string.deadline_source_line, item.source),
+        text = stringResource(R.string.deadline_source_line, item.sourceShort.toArabicDigits()),
         color = c.textSecondary,
         fontSize = 15.sp,
         lineHeight = 24.sp,
         modifier = Modifier.fillMaxWidth().padding(top = 4.dp).testTag("fees_source")
     )
+    if (item.sourceUrl.isNotBlank()) {
+        LawyerAction(
+            text = stringResource(R.string.source_view),
+            primary = false,
+            onClick = { actions.onOpenSource(item.sourceUrl) },
+            tag = "fees_source_open"
+        )
+    }
 }
 
 /** النسبة: المبلغ النهائي، وخطوات الحساب، والحد الأقصى اللي بيخص القيمة، وما اطبق منها. */
@@ -255,7 +271,8 @@ private fun ReferenceSection(reference: List<FeeItem>) {
             modifier = Modifier.fillMaxWidth().padding(bottom = 2.dp)
         )
         Text(
-            text = stringResource(R.string.deadline_article_h, item.article.toArabicDigits()),
+            text = stringResource(R.string.deadline_article_h, item.article.toArabicDigits()) + " · " +
+                item.sourceShort.toArabicDigits(),
             color = c.textSecondary,
             fontSize = 14.sp,
             lineHeight = 22.sp,

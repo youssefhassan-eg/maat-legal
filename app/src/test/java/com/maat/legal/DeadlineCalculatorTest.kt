@@ -48,6 +48,8 @@ class DeadlineCalculatorTest {
         article = "م 227/1",
         year = "1968",
         source = "نسخة مركز معلومات النقض",
+        sourceShort = "قانون المرافعات المدنية والتجارية",
+        sourceUrl = "",
         review = review
     )
 

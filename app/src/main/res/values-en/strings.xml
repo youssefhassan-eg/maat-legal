@@ -1454,7 +1454,7 @@
     <string name="fees_step_line">From %1$s to %2$s: %3$s%% = %4$s pounds</string>
     <string name="fees_step_open">Above %1$s: %2$s%% = %3$s pounds</string>
     <string name="fees_cap_line">The cap for this value: %1$s pounds, article %2$s</string>
-    <string name="fees_cap_applied">The cap applied: it was %1$s pounds and came down to %2$s</string>
+    <string name="fees_cap_applied">The cap applied under article 9: it was %1$s pounds and came down to %2$s</string>
     <string name="fees_floor_applied">The floor applied: it was %1$s pounds and went up to %2$s</string>
     <string name="fees_per_extra_line">and %1$s pounds for every extra page</string>
     <string name="fees_variant_line">%1$s: %2$s pounds</string>
@@ -1466,4 +1466,11 @@
     <string name="fees_about">These numbers still need a last check against the Official Gazette. The calculator helps the lawyer; it does not replace the official text.</string>
     <string name="fees_reference_h">The table's other rows</string>
     <string name="fees_item_text">The row's text in the table: %1$s</string>
+    <string name="source_view">Show the source</string>
+    <string name="deadline_info_row">informational row</string>
+    <string name="deadline_info_row_plain">%1$s, an informational row. Tap to choose it</string>
+    <string name="deadline_info_row_selected">%1$s, an informational row. Chosen</string>
+    <string name="deadline_info_h">An informational row</string>
+    <string name="deadline_info_note">This row is informational: it states a condition or a rule, and no date is worked out from it.</string>
+    <string name="fees_article_line">Article: %1$s, year %2$s</string>
 </resources>

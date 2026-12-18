@@ -29,8 +29,14 @@ object DeadlineTable {
         val procedures: List<Procedure>,
         val distance: DistanceRules?
     ) {
-        val periods: List<Procedure> get() = procedures.filter { it.kind == ProcedureKind.PERIOD }
-        val reference: List<Procedure> get() = procedures.filter { it.kind != ProcedureKind.PERIOD }
+        /** البنود اللي بتظهر في القايمة: اللي ليها مدة، والبنود المعلوماتية. */
+        /** The rows shown in the list: the ones with a period, and the informational ones. */
+        val listed: List<Procedure>
+            get() = procedures.filter { it.kind == ProcedureKind.PERIOD || it.kind == ProcedureKind.INFO }
+
+        /** البنود المرجعية تحت القايمة: ميعاد المسافة والقواعد. / The reference rows under the list. */
+        val reference: List<Procedure>
+            get() = procedures.filter { it.kind == ProcedureKind.DISTANCE || it.kind == ProcedureKind.RULE }
     }
 
     fun load(context: Context): Table =
@@ -52,6 +58,8 @@ object DeadlineTable {
                 article = o.optString("article"),
                 year = o.optString("year"),
                 source = o.optString("source"),
+                sourceShort = o.optString("source_short"),
+                sourceUrl = o.optString("source_url"),
                 review = o.optString("status") == "review"
             )
         }
@@ -72,6 +80,7 @@ object DeadlineTable {
     private fun kindOf(text: String): ProcedureKind = when (text) {
         "period" -> ProcedureKind.PERIOD
         "distance" -> ProcedureKind.DISTANCE
+        "info" -> ProcedureKind.INFO
         else -> ProcedureKind.RULE
     }
 }

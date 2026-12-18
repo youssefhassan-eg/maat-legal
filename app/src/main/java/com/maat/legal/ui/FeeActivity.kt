@@ -37,6 +37,9 @@ class FeeActivity : BaseActivity() {
                 actions = object : FeeActions {
                     override fun onSelect(id: String) = viewModel.select(id)
                     override fun onValueChange(text: String) = viewModel.setValue(text)
+                    override fun onOpenSource(url: String) {
+                        ExternalLink.open(this@FeeActivity, url)
+                    }
                 }
             )
         }

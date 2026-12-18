@@ -90,6 +90,28 @@ class FeeTableTest {
         assertEquals(100.0, table.listed.first { it.id == "F21" }.max!!, 0.001)
     }
 
+    @Test fun everyShortSourceIsArabicWithNoLatinLetters() {
+        // الوصف القصير بيتقال، فمافيهوش أي حرف لاتيني ولا رابط. / The short source is spoken, so it has
+        // no Latin letter and no link.
+        for (item in table.items) {
+            assertTrue("وصف مصدر فاضي / an empty short source: " + item.id, item.sourceShort.isNotBlank())
+            assertFalse(
+                "وصف مصدر فيه حروف لاتينية / a short source with Latin: " + item.id,
+                Regex("[A-Za-z]").containsMatchIn(item.sourceShort)
+            )
+        }
+    }
+
+    @Test fun theClaimRowHasNoCapOfItsOwnAndItsOwnArticle() {
+        // F01: المادة ١/١ وسنة ١٩٤٤ معدلة ١٩٦٤، ومفيش حد أقصى خاص بيه.
+        // F01: article 1/1, the year 1944 amended 1964, and no cap of its own.
+        val claim = table.items.first { it.id == "F01" }
+        assertEquals("م 1/1", claim.article)
+        assertEquals("1944، معدلة 1964", claim.year)
+        assertEquals(null, claim.max)
+        assertEquals(null, claim.min)
+    }
+
     @Test fun everyRowCarriesItsTextAndItsSource() {
         for (item in table.items) {
             assertTrue("بند من غير نص / a row with no text: " + item.id, item.amountText.isNotBlank())

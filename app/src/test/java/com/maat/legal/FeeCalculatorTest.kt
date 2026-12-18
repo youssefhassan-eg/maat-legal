@@ -67,6 +67,8 @@ class FeeCalculatorTest {
         article = "م 1",
         year = "2009",
         source = "نص القانون",
+        sourceShort = "قانون 126 لسنة 2009",
+        sourceUrl = "",
         review = review
     )
 

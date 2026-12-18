@@ -44,7 +44,7 @@ class DeadlineViewModel @Inject constructor(
      * is no result instead of a wrong one.
      */
     data class UiState(
-        val periods: List<Procedure> = emptyList(),
+        val listed: List<Procedure> = emptyList(),
         val reference: List<Procedure> = emptyList(),
         val selectedId: String = "",
         val startText: String = "",
@@ -53,6 +53,8 @@ class DeadlineViewModel @Inject constructor(
         val holidaysCount: Int = 0,
         val result: DeadlineResult? = null,
         val resultFor: Procedure? = null,
+        /** بند معلوماتي مختار: بيظهر نصه ومادته، ومن غير تاريخ. / An informational row: text and article, no date. */
+        val infoFor: Procedure? = null,
         val startBad: Boolean = false,
         val distanceBad: Boolean = false,
         val imported: Int = 0,
@@ -80,7 +82,7 @@ class DeadlineViewModel @Inject constructor(
             val rules: DistanceRules? = table?.distance
             calculator = rules?.let { DeadlineCalculator(it) }
             _state.value = _state.value.copy(
-                periods = table?.periods.orEmpty(),
+                listed = table?.listed.orEmpty(),
                 reference = table?.reference.orEmpty(),
                 holidaysCount = holidays.size,
                 loading = false
@@ -172,7 +174,7 @@ class DeadlineViewModel @Inject constructor(
      */
     private fun recompute() {
         val s = _state.value
-        val procedure = s.periods.firstOrNull { it.id == s.selectedId }
+        val procedure = s.listed.firstOrNull { it.id == s.selectedId }
         val start = CivilDates.parseIso(s.startText)
         val kmText = CivilDates.asciiDigits(s.distanceText).trim()
         val km = kmText.toIntOrNull()
@@ -182,6 +184,7 @@ class DeadlineViewModel @Inject constructor(
             _state.value = s.copy(
                 result = null,
                 resultFor = null,
+                infoFor = if (procedure != null && procedure.days == null) procedure else null,
                 startBad = s.startText.isNotBlank() && start == null,
                 distanceBad = distanceBad
             )
@@ -198,6 +201,7 @@ class DeadlineViewModel @Inject constructor(
         _state.value = s.copy(
             result = result,
             resultFor = procedure,
+            infoFor = null,
             startBad = false,
             distanceBad = distanceBad
         )
