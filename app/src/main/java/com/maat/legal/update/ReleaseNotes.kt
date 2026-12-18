@@ -92,10 +92,13 @@ object ReleaseNotes {
         val plain = StringBuilder()
         for (line in kept) {
             val text = clean(line)
+            // سطر مالهوش كلام بيقفل الفقرة اللي قبله بدل ما يبقى فقرة: فاضي، أو سياج كود أو خط
+            // فاصل، أو عنوان المستند، أو نص ما بقاش فيه حاجة بعد التنضيف.
+            // A line with no words closes the paragraph before it instead of being one: empty, a code
+            // fence or a rule, the document title, or nothing left after cleaning.
+            val mark = line.isEmpty() || FENCE.matches(line) || RULE.matches(line)
             when {
-                // سطر مالهوش كلام بيقفل الفقرة اللي قبله بدل ما يبقى فقرة.
-                // A line with no words closes the paragraph before it instead of being one.
-                wordless(line, text) -> flush(out, plain)
+                mark || TITLE.containsMatchIn(line) || text.isBlank() -> flush(out, plain)
                 ownParagraph(line) -> {
                     flush(out, plain)
                     out.addAll(short(text))
@@ -114,15 +117,6 @@ object ReleaseNotes {
     /** The first section that has no place in the app: reading stops there, and what follows is not shown. */
     private fun stopsHere(line: String): Boolean =
         HEADING.containsMatchIn(line) && notForTheApp(clean(line))
-
-    /** سطر مالهوش كلام: علامة تنسيق لوحدها، أو عنوان المستند، أو نص فاضي بعد التنضيف. */
-    /** A line with no words: a formatting mark on its own, the document title, or nothing left after cleaning. */
-    private fun wordless(line: String, text: String): Boolean =
-        isMark(line) || TITLE.containsMatchIn(line) || text.isBlank()
-
-    /** سطر علامة لوحده: فاضي، أو سياج كود، أو خط فاصل. / A mark on its own: empty, a code fence, or a rule. */
-    private fun isMark(line: String): Boolean =
-        line.isEmpty() || FENCE.matches(line) || RULE.matches(line)
 
     /** عنوان قسم مالوش لازمة جوه التطبيق. / A section heading that has no place inside the app. */
     private fun notForTheApp(text: String): Boolean =
