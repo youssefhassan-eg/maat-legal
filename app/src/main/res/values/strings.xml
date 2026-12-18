@@ -1375,23 +1375,17 @@
     <string name="deadline_border">موطن في مناطق الحدود</string>
     <string name="deadline_result_h">النتيجة</string>
     <string name="deadline_last_day">آخر يوم للطعن: %1$s</string>
-    <string name="deadline_extended_from">آخر الميعاد كان %1$s وامتد لأول يوم عمل</string>
     <string name="deadline_distance_days">أيام المسافة المضافة: %1$s</string>
     <string name="deadline_review_h">يحتاج مراجعة</string>
-    <string name="deadline_review_flagged">الإجراء نفسه معلَّم في الجدول إنه محتاج مراجعة.</string>
-    <string name="deadline_review_disagreement">المصادر مختلفة على القاعدة، والنتيجة على الرأي الأرجح.</string>
+    <string name="deadline_review_flagged">القاعدة دي محتاجة مراجعة يدوية، راجع المادة قبل ما تعتمد التاريخ</string>
     <string name="deadline_review_no_list">قائمة العطلات فاضية، فالحاسبة ماعندهاش عطلات تمدد بيها. استورد القائمة.</string>
     <string name="deadline_article_h">النص القانوني، %1$s</string>
     <string name="deadline_source_line">المصدر: %1$s</string>
-    <string name="deadline_disagreement_h">الخلاف</string>
-    <string name="deadline_nisab">نصاب النقض %1$s جنيه، نافذ من %2$s.</string>
     <string name="deadline_holidays_h">قائمة العطلات</string>
     <string name="deadline_holidays_count">العطلات المستوردة: %1$s</string>
     <string name="deadline_holidays_imported">اتقرا %1$s سطر، واتساب %2$s سطر.</string>
     <string name="deadline_holidays_import">استورد قائمة العطلات</string>
     <string name="deadline_holidays_clear">امسح قائمة العطلات</string>
-    <string name="deadline_rules_h">قواعد الحساب</string>
-    <string name="deadline_unverified_h">غير متحقق وبره الحاسبة</string>
     <string name="deadline_review_weekend">اليوم الأخير وقع يوم جمعة أو سبت. القانون مابيسميهمش عطلة رسمية، والحاسبة مابتعديهمش كأنهم يوم عمل عادي. راجع يوم العمل في المحكمة المختصة.</string>
     <string name="deadline_holidays_bundled">استورد عطلات ٢٠٢٦ الجاهزة</string>
     <string name="foreign_title">القانون الأجنبي والمقارن</string>
@@ -1894,4 +1888,62 @@
     <string name="admin_lessons_saved">دروس %1$s اتحدّثت</string>
     <string name="admin_approved_no_lessons">%1$s اتعتمد، بس من غير دروس: مش هيشوف أي تسليم لحد ما تحدد دروسه من «دروس المعلم»</string>
     <string name="admin_lessons_none_available">مفيش دروس متاحة في المنهج</string>
+
+    <!-- حاسبة الرسوم وحاسبة المواعيد: نصوص الواجهة، عربي بس بأرقام عربية. -->
+    <string name="deadline_weekday">يوم الأسبوع: %1$s</string>
+    <string name="deadline_duration_line">المدة: %1$s يومًا</string>
+    <string name="deadline_start_line">بيبدأ من: %1$s</string>
+    <string name="deadline_rule_line">القاعدة: %1$s</string>
+    <string name="deadline_article_line">المادة: %1$s، سنة %2$s</string>
+    <string name="deadline_extension_line">امتد من %1$s إلى %2$s لأن آخر يوم عطلة رسمية</string>
+    <string name="deadline_no_extension_line">آخر يوم في الميعاد مش عطلة رسمية، فمفيش امتداد</string>
+    <string name="deadline_review_row">محتاج مراجعة</string>
+    <string name="deadline_reference_h">بنود الجدول التانية</string>
+    <string name="deadline_distance_bad">المسافة لازم تكون رقمًا موجبًا</string>
+    <string name="weekday_sun">الأحد</string>
+    <string name="weekday_mon">الاثنين</string>
+    <string name="weekday_tue">الثلاثاء</string>
+    <string name="weekday_wed">الأربعاء</string>
+    <string name="weekday_thu">الخميس</string>
+    <string name="weekday_fri">الجمعة</string>
+    <string name="weekday_sat">السبت</string>
+    <string name="fees_title">حاسبة الرسوم</string>
+    <string name="drawer_fees">حاسبة الرسوم</string>
+    <string name="fees_value_h">قيمة الدعوى</string>
+    <string name="fees_value_hint">القيمة بالجنيه، زي ٢٥٠٠٠</string>
+    <string name="fees_value_bad">قيمة الدعوى لازم تكون رقمًا موجبًا.</string>
+    <string name="fees_type_h">نوع الرسم</string>
+    <string name="fees_type_row">%1$s. اضغط لاختياره</string>
+    <string name="fees_type_row_selected">%1$s. مختار</string>
+    <string name="fees_result_h">النتيجة</string>
+    <string name="fees_fee_line">الرسم: %1$s جنيهًا</string>
+    <string name="fees_step_line">من %1$s إلى %2$s: %3$s٪ = %4$s جنيهًا</string>
+    <string name="fees_step_open">فيما زاد على %1$s: %2$s٪ = %3$s جنيهًا</string>
+    <string name="fees_cap_line">الحد الأقصى لهذه القيمة: %1$s جنيهًا، المادة %2$s</string>
+    <string name="fees_cap_applied">الحد الأقصى اطبق: كان %1$s جنيهًا ونزل إلى %2$s</string>
+    <string name="fees_floor_applied">الحد الأدنى اطبق: كان %1$s جنيهًا وطلع إلى %2$s</string>
+    <string name="fees_per_extra_line">و%1$s جنيهًا عن كل ورقة تزيد</string>
+    <string name="fees_variant_line">%1$s: %2$s جنيهًا</string>
+    <string name="fees_choices_cap">الحد الأقصى: %1$s جنيهًا</string>
+    <string name="fees_need_value">اكتب قيمة الدعوى الأول.</string>
+    <string name="fees_review_manual">محتاج مراجعة يدوية</string>
+    <string name="fees_manual_note">خانة يدخلها المحامي، ومفيش رقم متحقق.</string>
+    <string name="fees_about_h">عن الحاسبة</string>
+    <string name="fees_about">الأرقام دي محتاجة مقابلة أخيرة على الجريدة الرسمية. الحاسبة مساعدة للمحامي، مش بديل عن النص الرسمي.</string>
+    <string name="fees_reference_h">بنود الجدول التانية</string>
+    <string name="fees_item_text">نص البند في الجدول: %1$s</string>
+
+    <!-- نصوص الدليل: عربي فقط بقرار منتج، وموسومة غير قابلة للترجمة. -->
+    <string name="guide_fees_title" translatable="false">أحسب رسم الدعوى</string>
+    <string name="guide_fees_start" translatable="false">القائمة، ثم: باقي القائمة، ثم: حاسبة الرسوم.</string>
+    <string name="guide_fees_step_1" translatable="false">في: قيمة الدعوى، اكتب القيمة بالجنيه.</string>
+    <string name="guide_fees_step_2" translatable="false">في: نوع الرسم، المس البند المناسب.</string>
+    <string name="guide_fees_step_3" translatable="false">اقرأ: النتيجة: الرسم، وخطوات النسبة، والحد الأقصى اللي بيخص القيمة.</string>
+    <string name="guide_fees_step_4" translatable="false">اقرأ: عن الحاسبة، للتذكير إن الأرقام محتاجة مقابلة على الجريدة الرسمية.</string>
+    <string name="guide_fees_heard_1" translatable="false">الرسم، ومبلغه بالجنيه.</string>
+    <string name="guide_fees_heard_2" translatable="false">الحد الأدنى اطبق، أو الحد الأقصى اطبق.</string>
+    <string name="guide_fees_heard_3" translatable="false">محتاج مراجعة يدوية.</string>
+    <string name="guide_fees_problem_1" translatable="false">النتيجة تقول: محتاج مراجعة يدوية.</string>
+    <string name="guide_fees_fix_1" translatable="false">البند ده حالته مراجعة في الجدول، فمافيش رقم نهائي: راجع مادته قبل ما تعتمد المبلغ.</string>
+    <string name="guide_fees_roles" translatable="false">أي حساب مسجّل.</string>
 </resources>

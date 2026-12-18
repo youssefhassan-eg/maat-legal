@@ -477,6 +477,28 @@ internal val GUIDE_TOPICS: List<GuideTopic> = listOf(
         rolesText = R.string.guide_deadline_roles
     ),
     GuideTopic(
+        id = "fees",
+        group = GuideGroup.WORK,
+        screens = setOf(GuideScreen.FEES),
+        roles = GuideRole.ALL,
+        title = R.string.guide_fees_title,
+        start = R.string.guide_fees_start,
+        steps = listOf(
+            R.string.guide_fees_step_1,
+            R.string.guide_fees_step_2,
+            R.string.guide_fees_step_3,
+            R.string.guide_fees_step_4,
+        ),
+        heard = listOf(
+            R.string.guide_fees_heard_1,
+            R.string.guide_fees_heard_2,
+            R.string.guide_fees_heard_3,
+        ),
+        problems = listOf(
+            GuideProblem(R.string.guide_fees_problem_1, R.string.guide_fees_fix_1),
+        ),
+        rolesText = R.string.guide_fees_roles
+    GuideTopic(
         id = "lawyer",
         group = GuideGroup.WORK,
         screens = setOf(GuideScreen.LAWYER, GuideScreen.CLIENT_FILE, GuideScreen.CASE),

@@ -78,6 +78,7 @@ data class PercentFee(
     val fee: Double,
     val raw: Double,
     val cap: Double,
+    val capArticle: String,
     val capApplied: Boolean,
     val floorApplied: Boolean,
     val steps: List<BracketStep>

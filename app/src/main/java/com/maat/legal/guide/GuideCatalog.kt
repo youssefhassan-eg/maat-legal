@@ -30,7 +30,7 @@ enum class GuideRole {
 enum class GuideScreen {
     HOME, SECTIONS, ARTICLE, FAVORITES, MEMO, LESSONS, LESSON, DEFINITIONS, CASES,
     FOREIGN_LAW, US_CONSTITUTION, CONSTITUTION, QBANK,
-    ASSISTANT, WTD, DEADLINE, LAWYER, CLIENT_FILE, CASE, LECTURES, LECTURE_PLAYER, RECORDER,
+    ASSISTANT, WTD, DEADLINE, FEES, LAWYER, CLIENT_FILE, CASE, LECTURES, LECTURE_PLAYER, RECORDER,
     CONTACTS, TEACHERS, MESSAGES, CALL, CALL_ADD, ASSIGNMENTS, NEW_ASSIGNMENTS, NOTIFICATIONS,
     STUDENT_FILE, TEACHER_PANEL, ADMIN_PANEL, ACCESS_CODE, PROFILE, EDIT_PROFILE, SETTINGS,
     SOURCES, ABOUT, UPDATE, AUTH, SESSION_TABLE, CLIENT_ARCHIVE, GUIDE_TOUR, GUIDE_INDEX
@@ -150,6 +150,7 @@ object GuideCatalog {
         "ConstitutionActivity" to GuideScreen.CONSTITUTION,
         "ContactsActivity" to GuideScreen.CONTACTS,
         "DeadlineActivity" to GuideScreen.DEADLINE,
+        "FeeActivity" to GuideScreen.FEES,
         "DefinitionActivity" to GuideScreen.DEFINITIONS,
         "EditProfileActivity" to GuideScreen.EDIT_PROFILE,
         "ForeignLawActivity" to GuideScreen.FOREIGN_LAW,
@@ -208,6 +209,7 @@ object GuideCatalog {
         "assistant_title" to GuideScreen.ASSISTANT,
         "wtd_button" to GuideScreen.WTD,
         "deadline_title" to GuideScreen.DEADLINE,
+        "drawer_fees" to GuideScreen.FEES,
         "lawyer_title" to GuideScreen.LAWYER,
         "drawer_sessions" to GuideScreen.SESSION_TABLE,
         "settings_button" to GuideScreen.SETTINGS,

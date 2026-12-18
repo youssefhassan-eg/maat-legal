@@ -64,6 +64,7 @@ class FeeCalculator(private val rules: ProportionalRules) {
             fee = round2(maxOf(capped, floor)),
             raw = round2(raw),
             cap = cap,
+            capArticle = rules.capArticle,
             capApplied = raw > cap,
             floorApplied = capped < floor,
             steps = steps
