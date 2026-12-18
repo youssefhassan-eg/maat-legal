@@ -1840,7 +1840,7 @@ class AccessibilityGateTest {
         "LessonParagraph", "LessonResult", "LessonSectionTitle", "LessonSummaryBlock", "LessonTile",
         "Line", "LinkRow", "LookSection", "MaatCard", "MaatDivider",
         "MaatScreenHeading", "MaatScreenShell", "MaatSectionTitle", "MaatTheme", "MaatTopBar",
-        "NavRow", "NotesSection", "OutlineButton", "Outlined", "OutlinedAction",
+        "NavRow", "OutlineButton", "Outlined", "OutlinedAction",
         "OutlinedButton", "PageBackdrop", "PersonCard", "PickerButton", "PlainRow",
         "PlayerHeader", "PrimaryButton", "ProceduresSection", "QbankSearchField", "Reading",
         "GuideButton", "GuideIndexRow",
@@ -1850,7 +1850,10 @@ class AccessibilityGateTest {
         "TileRow", "UnitTitle", "WideButton", "WtdHeading", "WtdSection",
         "reviewLine", "ConstitutionRowCard", "ConstitutionSearchField", "ForeignNotice", "sizeLine",
         "SessionFormSection", "SessionLeadSection", "SessionMessages", "SessionSaveButtons",
-        "SessionListSection", "SessionRowItem", "SessionFooter", "SessionDeleteDialog"
+        "SessionListSection", "SessionRowItem", "SessionFooter", "SessionDeleteDialog",
+        "InfoSection", "ExplanationLines", "ReviewAlert", "ArticleBlock", "ReferenceSection",
+        "weekdayName", "ValueSection", "TypesSection", "PercentLines", "AmountLines",
+        "ChoiceLines", "AboutSection", "stepLine"
     )
 
     /** شجرة ملفات الموديول: مسار ← محتوى. / The module's file tree: path to content. */

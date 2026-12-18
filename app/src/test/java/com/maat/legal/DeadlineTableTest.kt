@@ -81,9 +81,14 @@ class DeadlineTableTest {
         for (p in table.listed.filter { it.kind == ProcedureKind.PERIOD }) {
             assertTrue("بند مدة من غير مدة / a period row with no days: " + p.id, (p.days ?: 0) > 0)
         }
-        for (p in table.reference) {
-            assertEquals("بند مرجعي بمدة / a reference row with days: " + p.id, null, p.days)
+        // بنود المسافة ليها مدة من الجدول نفسه (١٥ لمناطق الحدود، ٦٠ للخارج)، والقواعد هي اللي بلا مدة.
+        // The distance rows carry their own length from the table (15 for the border areas, 60 abroad),
+        // and the rules are the ones with no period.
+        for (p in table.reference.filter { it.kind == ProcedureKind.RULE }) {
+            assertEquals("بند قاعدة بمدة / a rule row with days: " + p.id, null, p.days)
         }
+        assertEquals(15, table.reference.first { it.id == "D19" }.days)
+        assertEquals(60, table.reference.first { it.id == "D20" }.days)
         assertEquals(40, table.listed.first { it.id == "D01" }.days)
         assertEquals(15, table.listed.first { it.id == "D26" }.days)
     }
