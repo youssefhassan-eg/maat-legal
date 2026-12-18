@@ -118,6 +118,10 @@ Or in the browser: Releases → Draft a new release → choose or create the tag
 
   Confirm that `releases/latest` opens on the new version, that the asset is `app-universal-release.apk` labelled «ماعت — تعمل على أي جهاز», and that the checksum asset beside it is labelled «ماعت — بصمة التحقق».
 
+- اتأكد إن خطوتين البصمة المسبقة عدّوا في تشغيل الوسم: «The Baseline Profile is inside the release bundle» و«The Baseline Profile is inside the release APK». لو واحدة وقعت، الإصدار مش سليم حتى لو باقي التشغيل أخضر — شوف القسم ٨ في `RELEASING.md`.
+
+  Confirm that both Baseline Profile steps passed in the tag run: "The Baseline Profile is inside the release bundle" and "The Baseline Profile is inside the release APK". If either failed the release is not sound even when the rest of the run is green; see section 8 in `RELEASING.md`.
+
 - حدّث رقم `versionCode` و`versionName` قبل البناء التالي، وإلا لن يرى التطبيق أن هناك نسخة أحدث.
 
   Raise `versionCode` and `versionName` before the next build, or the app will not see a newer version.

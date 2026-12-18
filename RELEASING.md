@@ -202,6 +202,27 @@ the release it is removed in.
 |---|---|---|---|
 | — | — | — | — |
 
+## ٨) البصمة المسبقة · The Baseline Profile
+
+- الملف `app/src/main/baseline-prof.txt` هو البصمة، وبيتحمّل مع التطبيق عشان أول تشغيل وأول فتح
+  للشاشات يبقوا أسرع.
+  `app/src/main/baseline-prof.txt` is the profile, shipped inside the app so the first run and the
+  first opening of a screen are faster.
+- الـCI بيفحص وجودها جوه الحزمة وجوه الـAPK في خطوتين: «The Baseline Profile is inside the release
+  bundle» و«The Baseline Profile is inside the release APK»، والفحص نفسه بـ
+  `python3 tools/check-baseline-profile.py --strict`. الخطوة بتفشل لو البصمة مش متحزّمة، فمفيش إصدار
+  بيطلع من غيرها.
+  CI checks that it is packed into the bundle and into the APK in two steps: "The Baseline Profile is
+  inside the release bundle" and "The Baseline Profile is inside the release APK", both running
+  `python3 tools/check-baseline-profile.py --strict`. The step fails when the profile is not packed,
+  so no release goes out without it.
+- لو الخطوة وقعت، السبب دايمًا واحد من تلاتة: الملف اتشال، أو اسمه اتغيّر، أو اتشال من اللي بيتحزّم.
+  رجّع الملف زي ما كان، ومتنشرش نسخة من غيره.
+  When the step fails the cause is always one of three: the file was deleted, it was renamed, or it
+  stopped being packaged. Put the file back as it was, and do not ship a build without it.
+- البصمة مش سرّ ومش فيها بيانات مستخدمين: هي أسماء دوال ومسارات من الكود.
+  The profile is not a secret and holds no user data: it is class and method names from the code.
+
 ## حاجات بتفشل النشر عن قصد · What fails a release on purpose
 
 - توكن App Check بتاع الديبج موجود جوه نسخة الإصدار.
@@ -212,3 +233,5 @@ the release it is removed in.
   The tag does not match `versionCode`.
 - رقم الإصدار في `README.md` مش زي اللي في `build.gradle.kts`.
   The README version differs from `build.gradle.kts`.
+- البصمة المسبقة مش متحزّمة جوه الحزمة أو جوه الـAPK.
+  The Baseline Profile is not packed into the bundle or into the APK.
