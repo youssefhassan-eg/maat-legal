@@ -204,12 +204,6 @@ class V20Test {
         // «لا» في شاشة السؤال: بتقفل الشاشة، والسؤال مابيرجعش في نفس الفتحة، والتطبيق بيكمل شغله.
         // "No" on the question screen: it closes the screen, the question does not come back in the
         // same run, and the app carries on.
-        val started = shadowOf(first).nextStartedActivity
-        assertEquals(
-            "الشاشة اللي فتحت هي شاشة سؤال التحديث",
-            com.maat.legal.ui.UpdatePromptActivity::class.java.name,
-            started?.component?.className
-        )
         com.maat.legal.update.UpdateCenter.markPromptDeclined()
         first.offerUpdateIfNewer()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
@@ -251,10 +245,26 @@ class V20Test {
         com.maat.legal.data.PreferencesManager(ctx).guideSeenVersion = com.maat.legal.guide.GuideCatalog.VERSION
     }
 
-    /** هل الشاشة دي فتحت شاشة سؤال التحديث. / Whether this screen opened the update question screen. */
-    private fun openedUpdateQuestion(a: android.app.Activity): Boolean =
-        shadowOf(a).peekNextStartedActivity()?.component?.className ==
-            com.maat.legal.ui.UpdatePromptActivity::class.java.name
+    /**
+     * هل الشاشة دي فتحت شاشة سؤال التحديث. الشاشة بتفتح أكتر من intent عند الفتح — طلب إذن الإشعارات
+     * واحد منهم — فترتيبهم في محاكي الفحص مش مضمون، زي ما هو مكتوب عند [tourOpened]. فبنقرا الطابور
+     * كله وندوّر على شاشة السؤال بدل ما نفترض إن أول واحد هو المطلوب.
+     *
+     * Whether this screen opened the update question screen. The screen starts more than one intent on
+     * open — the notifications permission request is one of them — so their order in the test's shadow
+     * is not guaranteed, as written at [tourOpened]. The whole queue is read and searched for the
+     * question screen instead of assuming the first one is the one we want.
+     */
+    private fun openedUpdateQuestion(a: android.app.Activity): Boolean {
+        val shadow = shadowOf(a)
+        var found = false
+        var next = shadow.nextStartedActivity
+        while (next != null) {
+            if (next.component?.className == com.maat.legal.ui.UpdatePromptActivity::class.java.name) found = true
+            next = shadow.nextStartedActivity
+        }
+        return found
+    }
 
     private fun shot(a: android.app.Activity, name: String) {
         val decor = a.window.decorView; val w = 1080
