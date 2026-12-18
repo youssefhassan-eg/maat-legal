@@ -73,6 +73,44 @@ class StringsParityTest {
         assertEquals("English texts left blank: " + empty.joinToString(", "), emptyList<String>(), empty.toList())
     }
 
+    /**
+     * كل \ داخل نص لازم يكون هروبًا معروفًا، و\u لازم يتبعه أربع خانات hex بالظبط، وكل علامة
+     * ملكية لازم تكون مسبوقة بـ\. ده اللي بيوقف بناء الـAPK على «Invalid unicode escape sequence»،
+     * وبيوقف كمان على علامة ملكية سايبة، فالبوابة هنا بدل ما البناء هو اللي يكتشفها.
+     *
+     * Every backslash inside a text has to be a known escape, \u has to be followed by exactly four
+     * hex digits, and every apostrophe has to be preceded by a backslash. That is what stops the APK
+     * build with "Invalid unicode escape sequence", and it stops on a bare apostrophe too, so the gate
+     * sits here instead of the build finding it.
+     */
+    @Test
+    fun everyEscapeAndEveryApostropheIsWrittenCorrectly() {
+        val known = setOf('n', 't', '\\', '"', '\'', '@', '?', ' ')
+        val problems = ArrayList<String>()
+        listOf("src/main/res/values/strings.xml", "src/main/res/values-en/strings.xml").forEach { path ->
+            val text = file(path).readText()
+            val strings = Regex("<string name=\"([^\"]+)\"[^>]*>(.*?)</string>", RegexOption.DOT_MATCHES_ALL)
+            for (match in strings.findAll(text)) {
+                val name = match.groupValues[1]
+                val body = match.groupValues[2]
+                body.forEachIndexed { i, c ->
+                    if (c != '\\') return@forEachIndexed
+                    val next = body.getOrNull(i + 1)
+                    if (next == null) problems += "$path $name: خط في الآخر / a trailing backslash"
+                    else if (next == 'u' && !Regex("[0-9a-fA-F]{4}").matches(body.substring(i + 2, minOf(i + 6, body.length)))) {
+                        problems += "$path $name: \\u بلا أربع خانات / \\u without four hex digits"
+                    } else if (next != 'u' && next !in known) {
+                        problems += "$path $name: هروب مش معروف / an unknown escape: \\$next"
+                    }
+                }
+                body.forEachIndexed { i, c ->
+                    if (c == '\'' && (i == 0 || body[i - 1] != '\\')) problems += "$path $name: علامة ملكية سايبة / a bare apostrophe"
+                }
+            }
+        }
+        assertEquals(problems.joinToString("\n"), emptyList<String>(), problems)
+    }
+
     @Test
     fun theFormatSpecifiersMatchInBothLanguages() {
         val ar = read("src/main/res/values/strings.xml")
