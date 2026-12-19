@@ -36,7 +36,7 @@ class ArticleSearchStore(base: Context) {
         // A number beside real words keeps the words too: "الحبس 3 سنوات" is a topic search.
         val normalized = if (ref != null && ref.lawWords.isEmpty()) ref.number else ArabicTextNormalizer.normalize(text)
 
-        val where = StringBuilder()
+        var where = StringBuilder()
         val args = ArrayList<String>()
 
         // The whole search block must be wrapped in ONE outer pair of parentheses.
@@ -107,14 +107,25 @@ class ArticleSearchStore(base: Context) {
         // An exact article-number match ("53", "المادة 53") is hoisted above every
         // row whose body merely contains that number.
         val exactNumberKey = if (ref != null) numberKey else ""
-        val orderBy: String
-        if (exactNumberKey.isNotEmpty()) {
-            orderBy = "ORDER BY CASE WHEN a.article_number_search = ? THEN 0 ELSE 1 END, " +
-                "l.hierarchy_level ASC, l.law_title ASC, a.sort_order ASC "
-            args.add(exactNumberKey) // added in SQL text order, after the WHERE args
-        } else {
-            orderBy = "ORDER BY l.hierarchy_level ASC, l.law_title ASC, a.sort_order ASC "
+
+        // الفهرس بيضيف نتايج، مابيشيلش: الـLIKE بيفضل هو الأساس، ونتايج الفهرس بتتضم له وبتتقدم
+        // في الترتيب. مجموعة النتايج عمرها ما تضيق بسبب الفهرس — الزيادة في بحث قانوني أحسن من النقص.
+        // The index adds results, it never removes any: the LIKE stays the base, the index results are
+        // added to it and ordered first. The result set never narrows because of the index - in legal
+        // search a few extra rows beat a missing one.
+        val match = if (!direct && normalized.isNotEmpty() && wordIndexReady()) matchOf(normalized) else ""
+        if (match.isNotEmpty()) {
+            where = StringBuilder("(($where) OR a.id IN (SELECT docid FROM articles_fts WHERE articles_fts MATCH ?))")
+            args.add(match)
         }
+
+        val indexOrder = if (match.isNotEmpty()) {
+            "CASE WHEN a.id IN (SELECT docid FROM articles_fts WHERE articles_fts MATCH ?) THEN 0 ELSE 1 END, "
+        } else ""
+        val exactOrder = if (exactNumberKey.isNotEmpty()) "CASE WHEN a.article_number_search = ? THEN 0 ELSE 1 END, " else ""
+        val orderBy = "ORDER BY " + indexOrder + exactOrder + "l.hierarchy_level ASC, l.law_title ASC, a.sort_order ASC "
+        if (indexOrder.isNotEmpty()) args.add(match)          // in SQL text order, after the WHERE args
+        if (exactOrder.isNotEmpty()) args.add(exactNumberKey)
 
         val sql = "SELECT a.id, a.law_id, l.law_title, a.article_number, a.chapter, a.text, a.sort_order, " +
             "a.marker, a.note, a.amendment_text, l.status_line, l.status_warn, l.source_official, l.verification, l.last_verified_at, a.amend_history, l.source_url, l.in_force " +
@@ -124,6 +135,24 @@ class ArticleSearchStore(base: Context) {
 
         return ArticleRows.map(db.readableDatabase.rawQuery(sql, args.toTypedArray()))
     }
+
+    /** الفهرس موجود فعلًا على الجهاز. / The word index really exists on this device. */
+    private fun wordIndexReady(): Boolean = try {
+        db.readableDatabase.rawQuery(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='articles_fts'", null
+        ).use { it.moveToFirst() }
+    } catch (e: Exception) {
+        false
+    }
+
+    /**
+     * استعلام المطابقة: كل كلمة بين علامتي تنصيص عشان رموز المستخدم ماتتكسرش كصيغة FTS، والكلمات
+     * بتتوصل بـAND زي ما البحث بيعمل.
+     * The match query: every word in quotes so the user's punctuation never breaks the FTS syntax, with
+     * the words joined by AND the way search already works.
+     */
+    private fun matchOf(normalized: String): String =
+        searchWords(normalized).joinToString(" AND ") { "\"" + it.replace("\"", "") + "\"" }
 
     private fun lawTitles(): List<Pair<String, String>> {
         val out = ArrayList<Pair<String, String>>()
@@ -179,7 +208,18 @@ class ArticleSearchStore(base: Context) {
             args.add(lawId)
         }
 
-        db.readableDatabase.rawQuery("SELECT COUNT(*) FROM articles WHERE $where", args.toTypedArray()).use { c ->
+        // نفس اتحاد البحث بالظبط: العدد اللي الشاشة بتقوله لازم يساوي الصفوف اللي بترجع.
+        // The exact same union the search uses: the number the screen says has to equal the rows that
+        // come back.
+        val match = if (normalized.isNotEmpty() && wordIndexReady()) matchOf(normalized) else ""
+        val counted = if (match.isNotEmpty()) {
+            args.add(match)
+            "(($where) OR id IN (SELECT docid FROM articles_fts WHERE articles_fts MATCH ?))"
+        } else {
+            where.toString()
+        }
+
+        db.readableDatabase.rawQuery("SELECT COUNT(*) FROM articles WHERE $counted", args.toTypedArray()).use { c ->
             return if (c.moveToFirst()) c.getInt(0) else 0
         }
     }
