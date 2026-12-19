@@ -2188,4 +2188,123 @@ class AccessibilityGateTest {
         )
         assertTouchAtLeastUnscrolled("notice_row_0", minDp = 56)
     }
+
+    // ---------------------------------------------------------------- وصف مكرر أو فاضي / repeated or empty description
+
+    /**
+     * كل الأسماء اللي قارئ الشاشة بيسمعها على الشاشة، بالترتيب: الوصف لو موجود، وإلا النص.
+     * Every name a screen reader hears on the screen, in order: the description when set, else the text.
+     */
+    private fun spokenNames(): List<String> {
+        val out = ArrayList<String>()
+        fun walk(n: SemanticsNode) {
+            val desc = n.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().joinToString(" ")
+            val text = n.config.getOrNull(SemanticsProperties.Text).orEmpty().joinToString(" ") { it.text }
+            if (desc.isNotBlank() || text.isNotBlank()) out += desc.ifBlank { text }
+            n.children.forEach(::walk)
+        }
+        rule.onRoot().fetchSemanticsNode().let(::walk)
+        return out
+    }
+
+    /** العناصر اللي بتقول نصها مرتين: وصف مساوي للنص. / Nodes that say their own text twice. */
+    private fun nodesRepeatingTheirText(): List<String> {
+        val out = ArrayList<String>()
+        fun walk(n: SemanticsNode) {
+            val desc = n.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().joinToString(" ")
+            val text = n.config.getOrNull(SemanticsProperties.Text).orEmpty().joinToString(" ") { it.text }
+            if (desc.isNotBlank() && desc == text) out += desc
+            n.children.forEach(::walk)
+        }
+        rule.onRoot().fetchSemanticsNode().let(::walk)
+        return out
+    }
+
+    /** أوصاف الحالة المكتوبة على عناصر الشاشة. / The state descriptions written on the screen's nodes. */
+    private fun stateDescriptions(): List<String> {
+        val out = ArrayList<String>()
+        fun walk(n: SemanticsNode) {
+            n.config.getOrNull(SemanticsProperties.StateDescription)?.let { out += it }
+            n.children.forEach(::walk)
+        }
+        rule.onRoot().fetchSemanticsNode().let(::walk)
+        return out
+    }
+
+    /**
+     * سطر وصفه فاضي بيتقرا بنصه. قبل التصليح كان الوصف الفاضي بيتحط على السطر، فالسطر كان بيبقى
+     * بلا اسم خالص — اللي بيقرا بالودن بيعدّي عليه ومابيعرفش هو إيه.
+     * A row with an empty description is read by its own text. Before the fix the empty description
+     * went onto the row, so the row had no name at all and a reader passed over it.
+     */
+    @Test fun aRowWithNoDescriptionIsReadByItsOwnText() {
+        rule.setContent {
+            MaatTheme {
+                com.maat.legal.ui.compose.BrowseList(
+                    listOf(com.maat.legal.ui.Row(text = "المادة ٤٤٧ من القانون المدني", description = ""))
+                )
+            }
+        }
+        assertTrue(
+            "السطر بيتقرا بنصه / the row is read by its own text",
+            spokenNames().any { it.contains("المادة ٤٤٧") }
+        )
+    }
+
+    /**
+     * سطر وصفه هو نصه بالظبط مايتقالش مرتين: اسم واحد بس.
+     * A row whose description is exactly its text is not said twice: one name only.
+     */
+    @Test fun aRowWhoseDescriptionMatchesItsTextIsNotSaidTwice() {
+        rule.setContent {
+            MaatTheme {
+                com.maat.legal.ui.compose.BrowseList(
+                    listOf(com.maat.legal.ui.Row(text = "المادة ١٢ من قانون العقوبات"))
+                )
+            }
+        }
+        assertEquals(
+            "مفيش عنصر بيقول نصه مرتين / no node repeats its own text as a description",
+            emptyList<String>(),
+            nodesRepeatingTheirText()
+        )
+    }
+
+    /**
+     * زرار المفضلة بيقول حالته كوصف حالة، فاللي بيقرا بالودن يقدر يسأله في أي وقت، مش لازم يمسك
+     * توست بيطير.
+     * The favourite button says its state as a state description, so a reader can ask it at any time
+     * instead of catching a toast that flies away.
+     */
+    @Test fun theFavouriteButtonSaysWhetherTheArticleIsSaved() {
+        val article = com.maat.legal.model.LawArticle(
+            lawId = "eg_civil",
+            articleNumber = "1",
+            chapter = "",
+            text = "نص المادة",
+            lawTitle = "القانون المدني"
+        )
+        rule.setContent {
+            MaatTheme {
+                com.maat.legal.ui.compose.ArticleScreen(
+                    context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>(),
+                    article = article,
+                    parts = listOf(com.maat.legal.ui.ArticleActions.ArticlePart("body", "نص المادة")),
+                    isFavorite = false,
+                    onFavorite = {},
+                    onMore = {}
+                )
+            }
+        }
+        // النص المتوقع من المورد مش مكتوب في التست: التستات بتشتغل على لغة الجهاز، والنسخة
+        // الإنجليزية ليها توأمها، فالمقارنة بتتعمل مع نص المورد نفسه.
+        // The expected text comes from the resource, not from the test: the suite runs in the device
+        // locale, and the English twin is a real string, so the comparison uses the resource itself.
+        val expected = androidx.test.core.app.ApplicationProvider
+            .getApplicationContext<android.content.Context>().getString(com.maat.legal.R.string.favorite_removed)
+        assertTrue(
+            "الزرار بيقول حالته / the button says its state: ${stateDescriptions()}",
+            stateDescriptions().any { it == expected }
+        )
+    }
 }

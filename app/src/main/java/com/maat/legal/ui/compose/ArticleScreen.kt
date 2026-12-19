@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -53,6 +54,11 @@ fun ArticleScreen(
     // The article parts arrive ready from the screen that read them off the main thread, so nothing
     // touches the database while drawing.
     val gazetteDesc = stringResource(R.string.gazette_link_desc)
+    // حالة المفضلة بتتقال كوصف حالة على الزرار، مش توست بيطير: اللي بيقرا بالودن يقدر يسأل الزرار
+    // هو فيه إيه في أي وقت، ومش لازم يمسك لحظة الإعلان.
+    // The favourite state is spoken as a state description on the button, not a toast that flies away:
+    // a reader can ask the button what it holds at any time instead of catching the announcement.
+    val favouriteState = stringResource(if (isFavorite) R.string.favorite_added else R.string.favorite_removed)
     // مفتاح ثابت لكل جزء، من وسمه، فالليستة ما بتبدأش من الأول كل ما المادة تتغير.
     // A fixed key per part, from its tag, so the list does not start over when the article changes.
     val keys = remember(parts) { rowKeys(parts.map { it.tag }) }
@@ -136,6 +142,7 @@ fun ArticleScreen(
                 .fillMaxWidth()
                 .padding(start = 24.dp, end = 24.dp, bottom = 12.dp)
                 .heightIn(min = 56.dp)
+                .semantics { stateDescription = favouriteState }
         ) {
             Text(text = stringResource(if (isFavorite) R.string.remove_favorite else R.string.add_favorite), fontSize = 16.sp)
         }
