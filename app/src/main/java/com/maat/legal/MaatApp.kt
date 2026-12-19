@@ -23,6 +23,12 @@ class MaatApp : Application() {
         // Debug builds only: heavy main-thread work and leaks are written to the log instead of slipping
         // by silently. A release build never runs this line.
         if (BuildConfig.DEBUG) com.maat.legal.util.StrictModeSetup.install()
+        // المنهج بيتفك في الخلفية مرة واحدة، فالشاشات اللي بتقراه في الرسم مابتقراش ملف على الخيط
+        // الرئيسي. قبل كده كان كل نداء بيقرا `lessons/curriculum.json` ويفك الـJSON من جديد.
+        // The curriculum is parsed once in the background, so the screens that read it while drawing
+        // do not read a file on the main thread. Every call used to read `lessons/curriculum.json`
+        // and parse the JSON again.
+        com.maat.legal.lessons.LessonRepository.warm(this)
         // App Check قبل أي استخدام لـFirebase، في الإصدار كمان مش الـdebug بس. توكن فاضي معناه
         // مفيش تثبيت ومفيش انتظار، والتطبيق بيكمل عادي.
         // App Check before any Firebase use, in release as well, not only debug. An empty token means

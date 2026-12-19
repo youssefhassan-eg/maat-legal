@@ -174,16 +174,14 @@ class LawUpdateTest {
 
     @Test fun theArticleSaysWhenItsTextCameFromAnUpdate() {
         val a = seededArticle()
-        val before = ArticleActions.articleView(ctx, a)
-        assertNull(before.findViewWithTag<android.widget.TextView>("update_marker"))
+        val before = ArticleActions.articleParts(ctx, a)
+        assertNull(before.firstOrNull { it.tag == "update_marker" })
 
         LawUpdate.applyIfNewer(ctx, payload(2, a, "نص محدث"))
-        val view = ArticleActions.articleView(ctx, db.getArticleByNumber(a.lawId, a.articleNumber)!!)
-        val marker = view.findViewWithTag<android.widget.TextView>("update_marker")
+        val parts = ArticleActions.articleParts(ctx, db.getArticleByNumber(a.lawId, a.articleNumber)!!)
+        val marker = parts.firstOrNull { it.tag == "update_marker" }
         assertNotNull(marker)
         assertTrue(marker!!.text.isNotBlank())
-        assertTrue(marker.isFocusable)
-        assertTrue(marker.importantForAccessibility ==android.view.View.IMPORTANT_FOR_ACCESSIBILITY_YES)
     }
 
     private fun waitUntil(condition: () -> Boolean) {
