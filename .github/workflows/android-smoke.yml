@@ -166,7 +166,11 @@ jobs:
           # Both are measured here and not in the local unit tests: disk interception does not exist in
           # the local test environment at all.
           script: |
-            set -euo pipefail
+            # sh مش بيعرف -o pipefail، والـaction بيشغّل السكربت بـsh، فالخيار ده كان بيوقف الخطوة
+            # قبل ما أي تست يشتغل.
+            # sh does not know -o pipefail and the action runs the script with sh, so that option
+            # stopped the step before any test ran.
+            set -eu
             ./gradlew connectedDebugAndroidTest -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
             adb logcat -d > "$RUNNER_TEMP/logcat.txt" || true
             if grep -q "StrictMode policy violation" "$RUNNER_TEMP/logcat.txt"; then
