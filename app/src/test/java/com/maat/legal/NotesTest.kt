@@ -46,9 +46,10 @@ class NotesTest {
         PreferencesManager(ctx).contentDataVersion = 0
         AssetJsonLoader(ctx).seedIfNeeded()
         assertEquals("ملاحظتي الباقية", db.getNote(a.lawId, a.articleNumber))
-        val v = ArticleActions.articleView(ctx, a)
-        val t = v.findViewWithTag<android.widget.TextView>("my_note")
-        assertTrue(t.text.contains("ملاحظتي الباقية")); assertTrue(t.isFocusable)
+        // الملاحظة بتظهر في أجزاء المادة اللي الشاشة بترسمها، مش في عمود Views اتشال.
+        // The note shows up in the parts the screen draws, not in a removed View column.
+        val note = ArticleActions.articleParts(ctx, a).first { it.tag == "my_note" }
+        assertTrue(note.text.contains("ملاحظتي الباقية"))
         db.setNote(a.lawId, a.articleNumber, "")
     }
 

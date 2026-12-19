@@ -28,7 +28,39 @@ data class Lesson(
 /** Reads the curriculum and lessons from the bundled assets. Lesson text is shown exactly as shipped. */
 object LessonRepository {
 
-    fun curriculum(context: Context): List<CurriculumUnit> {
+    /**
+     * المنهج بيتفك مرة واحدة في عمر العملية. الملف جزء من الأصول ومابيتغيرش إلا ببناء جديد، وست
+     * شاشات بتنده على [curriculum] في كل رسم، فكانت كل مرة بتقرا الملف وتفك الـJSON على الخيط
+     * اللي نادى عليها — ومنهم الخيط الرئيسي.
+     *
+     * The curriculum is parsed once per process. The file ships in the assets and only changes with a
+     * new build, and six screens call [curriculum] on every redraw, so each call used to read the file
+     * and parse the JSON on whichever thread asked - the main thread among them.
+     */
+    @Volatile private var cached: List<CurriculumUnit>? = null
+
+    /** اتقرا المنهج فعلًا ولا لسه، للاختبارات والفحص. / Whether the curriculum is parsed yet, for tests. */
+    internal val isCached: Boolean get() = cached != null
+
+    /**
+     * بيسخّن المنهج في الخلفية عند بدء التطبيق، فأول شاشة بتقراه بتلاقيه جاهز ومابيتقراش ملف على
+     * الخيط الرئيسي.
+     * Warms the curriculum in the background at app start, so the first screen that asks finds it
+     * ready and no file is read on the main thread.
+     */
+    fun warm(context: Context) {
+        com.maat.legal.util.AppExecutors.diskIO.execute { runCatching { curriculum(context.applicationContext) } }
+    }
+
+    /** للتستات: بيرجّع الحالة لأول مرة عشان كل تست يشوف ملفه. / For tests: back to first read. */
+    internal fun clearCache() {
+        cached = null
+    }
+
+    fun curriculum(context: Context): List<CurriculumUnit> =
+        cached ?: synchronized(this) { cached ?: parseCurriculum(context).also { cached = it } }
+
+    private fun parseCurriculum(context: Context): List<CurriculumUnit> {
         val root = JSONObject(read(context, "lessons/curriculum.json"))
         val units = root.getJSONArray("units")
         return (0 until units.length()).map { i ->
