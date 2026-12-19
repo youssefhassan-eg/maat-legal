@@ -88,7 +88,10 @@ class ArticleActivity : BaseActivity() {
             val added = runCatching { db.toggleFavorite(a.lawId, a.articleNumber) }.getOrDefault(favorite.value)
             com.maat.legal.util.AppExecutors.main {
                 if (isFinishing || isDestroyed) return@main
-                Toast.makeText(this, if (added) R.string.favorite_added else R.string.favorite_removed, Toast.LENGTH_SHORT).show()
+                // مفيش توست هنا: حالة المفضلة بتتقال كوصف حالة على الزرار نفسه، والزرار بيغيّر كلامه
+                // كمان، فالإعلان المؤقت بقى تكرار.
+                // No toast here: the favourite state is a state description on the button itself, and
+                // the button's own label changes too, so the transient announcement is now a repeat.
                 favorite.value = added
                 ArticleActions.onFavoriteChanged?.invoke()
             }

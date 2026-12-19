@@ -2188,4 +2188,151 @@ class AccessibilityGateTest {
         )
         assertTouchAtLeastUnscrolled("notice_row_0", minDp = 56)
     }
+
+    // ---------------------------------------------------------------- وصف مكرر أو فاضي / repeated or empty description
+
+    /**
+     * كل الأسماء اللي قارئ الشاشة بيسمعها على الشاشة، بالترتيب: الوصف لو موجود، وإلا النص.
+     * Every name a screen reader hears on the screen, in order: the description when set, else the text.
+     */
+    private fun spokenNames(): List<String> {
+        val out = ArrayList<String>()
+        fun walk(n: SemanticsNode) {
+            val desc = n.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().joinToString(" ")
+            val text = n.config.getOrNull(SemanticsProperties.Text).orEmpty().joinToString(" ") { it.text }
+            if (desc.isNotBlank() || text.isNotBlank()) out += desc.ifBlank { text }
+            n.children.forEach(::walk)
+        }
+        rule.onRoot().fetchSemanticsNode().let(::walk)
+        return out
+    }
+
+    /** العناصر اللي بتقول نصها مرتين: وصف مساوي للنص. / Nodes that say their own text twice. */
+    private fun nodesRepeatingTheirText(): List<String> {
+        val out = ArrayList<String>()
+        fun walk(n: SemanticsNode) {
+            val desc = n.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().joinToString(" ")
+            val text = n.config.getOrNull(SemanticsProperties.Text).orEmpty().joinToString(" ") { it.text }
+            if (desc.isNotBlank() && desc == text) out += desc
+            n.children.forEach(::walk)
+        }
+        rule.onRoot().fetchSemanticsNode().let(::walk)
+        return out
+    }
+
+    /** نصوص العناصر اللي معلمة كمنطقة حية. / The texts of the nodes marked as a live region. */
+    private fun liveRegionTexts(): List<String> {
+        val out = ArrayList<String>()
+        fun walk(n: SemanticsNode) {
+            val live = n.config.getOrNull(SemanticsProperties.LiveRegion)
+            if (live != null) {
+                val text = n.config.getOrNull(SemanticsProperties.Text).orEmpty().joinToString(" ") { it.text }
+                val desc = n.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().joinToString(" ")
+                out += desc.ifBlank { text }
+            }
+            n.children.forEach(::walk)
+        }
+        rule.onRoot().fetchSemanticsNode().let(::walk)
+        return out
+    }
+
+    /** أوصاف الحالة المكتوبة على عناصر الشاشة. / The state descriptions written on the screen's nodes. */
+    private fun stateDescriptions(): List<String> {
+        val out = ArrayList<String>()
+        fun walk(n: SemanticsNode) {
+            n.config.getOrNull(SemanticsProperties.StateDescription)?.let { out += it }
+            n.children.forEach(::walk)
+        }
+        rule.onRoot().fetchSemanticsNode().let(::walk)
+        return out
+    }
+
+    /**
+     * سطر وصفه فاضي بيتقرا بنصه. قبل التصليح كان الوصف الفاضي بيتحط على السطر، فالسطر كان بيبقى
+     * بلا اسم خالص — اللي بيقرا بالودن بيعدّي عليه ومابيعرفش هو إيه.
+     * A row with an empty description is read by its own text. Before the fix the empty description
+     * went onto the row, so the row had no name at all and a reader passed over it.
+     */
+    @Test fun aRowWithNoDescriptionIsReadByItsOwnText() {
+        rule.setContent {
+            MaatTheme {
+                com.maat.legal.ui.compose.BrowseList(
+                    listOf(com.maat.legal.ui.Row(text = "المادة ٤٤٧ من القانون المدني", description = ""))
+                )
+            }
+        }
+        assertTrue(
+            "السطر بيتقرا بنصه / the row is read by its own text",
+            spokenNames().any { it.contains("المادة ٤٤٧") }
+        )
+    }
+
+    /**
+     * سطر وصفه هو نصه بالظبط مايتقالش مرتين: اسم واحد بس.
+     * A row whose description is exactly its text is not said twice: one name only.
+     */
+    @Test fun aRowWhoseDescriptionMatchesItsTextIsNotSaidTwice() {
+        rule.setContent {
+            MaatTheme {
+                com.maat.legal.ui.compose.BrowseList(
+                    listOf(com.maat.legal.ui.Row(text = "المادة ١٢ من قانون العقوبات"))
+                )
+            }
+        }
+        assertEquals(
+            "مفيش عنصر بيقول نصه مرتين / no node repeats its own text as a description",
+            emptyList<String>(),
+            nodesRepeatingTheirText()
+        )
+    }
+
+    /**
+     * زرار المفضلة بيقول **حالته** لا تأكيد على حاجة ماحصلتش: مقال ماتحفظش بيقول «مش في المفضلة»،
+     * مش «تمت الإزالة من المفضلة». وبعد التغيير فيه سطر منطقة حية بيعلن اللي حصل.
+     *
+     * The favourite button reports its **state**, not a confirmation of something that never happened: an
+     * unsaved article says "not in favourites", never "removed from favourites". After a change a live
+     * region line announces what happened.
+     */
+    @Test fun theFavouriteButtonSaysItsStateAndAnnouncesTheChange() {
+        val article = com.maat.legal.model.LawArticle(
+            lawId = "eg_civil",
+            articleNumber = "1",
+            chapter = "",
+            text = "نص المادة",
+            lawTitle = "القانون المدني"
+        )
+        val favourite = androidx.compose.runtime.mutableStateOf(false)
+        val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        rule.setContent {
+            MaatTheme {
+                com.maat.legal.ui.compose.ArticleScreen(
+                    context = context,
+                    article = article,
+                    parts = listOf(com.maat.legal.ui.ArticleActions.ArticlePart("body", "نص المادة")),
+                    isFavorite = favourite.value,
+                    onFavorite = { favourite.value = !favourite.value },
+                    onMore = {}
+                )
+            }
+        }
+        val notSaved = context.getString(com.maat.legal.R.string.favorite_state_not_saved)
+        val removed = context.getString(com.maat.legal.R.string.favorite_removed)
+        assertTrue(
+            "الحالة الابتدائية محايدة / the starting state is neutral: ${stateDescriptions()}",
+            stateDescriptions().any { it == notSaved }
+        )
+        assertTrue(
+            "مفيش «تمت الإزالة» على مقال ماتحفظش / no 'removed' on an article that was never saved",
+            stateDescriptions().none { it == removed }
+        )
+        rule.onNodeWithTag("article_favorite").performClick()
+        rule.waitForIdle()
+        val added = context.getString(com.maat.legal.R.string.favorite_added)
+        val announced = liveRegionTexts()
+        assertTrue(
+            "الإعلان بعد التغيير / the announcement after the change: $announced",
+            announced.any { it == added }
+        )
+    }
 }

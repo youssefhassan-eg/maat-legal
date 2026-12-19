@@ -34,6 +34,8 @@
     <string name="remove_favorite">Remove from favourites</string>
     <string name="favorite_added">Added to favourites</string>
     <string name="favorite_removed">Removed from favourites</string>
+    <string name="favorite_state_saved">In favourites</string>
+    <string name="favorite_state_not_saved">Not in favourites</string>
     <string name="close">Close</string>
     <string name="disclaimer">Note: the text is published as it appears in its source. Check the Official Gazette before relying on it.</string>
 
