@@ -244,6 +244,20 @@ class AssetJsonLoader(private val context: Context) {
             Log.w(TAG, "Could not restore stored law-text corrections", e)
         }
 
+        // فهرس الكلمات بيتبني مرة واحدة بعد الزرع، من نفس النص المطبَّع اللي البحث بيستخدمه.
+        // الأخطاء هنا ماوقفش الزرع: البحث بيرجع للـLIKE لو الفهرس ما اتبناش.
+        // The word index is built once after the seed, from the same normalised text search uses.
+        // A failure here does not stop the seed: search falls back to LIKE when the index is missing.
+        try {
+            db.execSQL("DELETE FROM articles_fts")
+            db.execSQL(
+                "INSERT INTO articles_fts(docid, search_text) " +
+                    "SELECT id, normalized_text || ' ' || normalized_chapter FROM articles"
+            )
+        } catch (e: Exception) {
+            Log.w(TAG, "articles_fts was not rebuilt; search falls back to LIKE", e)
+        }
+
         prefs.contentDataVersion = ContentStore.CONTENT_VERSION
         prefs.hasSeeded = true
         rememberSeedManifest()
