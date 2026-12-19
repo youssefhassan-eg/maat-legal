@@ -27,8 +27,10 @@ import com.maat.legal.util.toArabicDigits
     data class ArticlePart(val tag: String, val text: String)
 
     /**
-     * The article broken into the parts the reader hears in order. The Compose screen and the
-     * XML column both take their words from here, so the two can never drift apart.
+     * The article broken into the parts the reader hears in order. The Compose screen takes its words
+     * from here and nothing else does: the old XML column that read the same parts was removed with
+     * this change, because it was unreachable from the app and it read the database on whatever
+     * thread called it.
      */
     fun articleParts(context: Context, article: LawArticle): List<ArticlePart> {
         val user = com.maat.legal.data.Db.user(context)
@@ -59,62 +61,6 @@ import com.maat.legal.util.toArabicDigits
             Toast.makeText(context, R.string.link_failed, Toast.LENGTH_SHORT).show()
         }
     }
-
-    /** The article body as one column of focusable parts, without any scroll container. */
-    fun contentColumn(context: Context, article: LawArticle): android.view.View {
-        val dp = context.resources.displayMetrics.density
-        val col = android.widget.LinearLayout(context).apply {
-            orientation = android.widget.LinearLayout.VERTICAL
-            setPadding(0, 0, 0, (8 * dp).toInt())
-        }
-        val tv = android.util.TypedValue()
-        context.theme.resolveAttribute(android.R.attr.textColorPrimary, tv, true)
-        articleParts(context, article).forEach { part ->
-            if (part.tag == "gazette_link") {
-                col.addView(gazetteLink(context, article.lawSourceUrl))
-                return@forEach
-            }
-            col.addView(android.widget.TextView(context).apply {
-                tag = part.tag
-                text = part.text
-                textSize = 18f
-                setTextColor(if (tv.resourceId != 0) context.getColor(tv.resourceId) else tv.data)
-                isFocusable = true
-                importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_YES
-                minHeight = (56 * dp).toInt()
-                gravity = android.view.Gravity.CENTER_VERTICAL
-                setPadding(0, (8 * dp).toInt(), 0, (8 * dp).toInt())
-            })
-        }
-        return col
-    }
-
-    /** "راجع الجريدة الرسمية" as a real link to the page the law was read from. */
-    private fun gazetteLink(context: Context, url: String): android.view.View {
-        val dp = context.resources.displayMetrics.density
-        val tv = android.widget.TextView(context)
-        tv.tag = "gazette_link"
-        tv.text = context.getString(R.string.gazette_link)
-        tv.textSize = 18f
-        tv.isFocusable = true
-        tv.minHeight = (56 * dp).toInt()
-        tv.gravity = android.view.Gravity.CENTER_VERTICAL
-        tv.paintFlags = tv.paintFlags or android.graphics.Paint.UNDERLINE_TEXT_FLAG
-        tv.setTextColor(themeColor(context, com.maat.legal.R.attr.maatAccent2))
-        tv.contentDescription = context.getString(R.string.gazette_link_desc)
-        tv.setOnClickListener { openGazette(context, url) }
-        return tv
-    }
-
-    private fun themeColor(context: Context, attr: Int): Int {
-        val a = context.theme.obtainStyledAttributes(intArrayOf(attr))
-        val c = a.getColor(0, 0)
-        a.recycle()
-        return c
-    }
-
-    /** One focusable TextView per part, so TalkBack reads the amendment line as its own sentence. */
-    fun articleView(context: Context, article: LawArticle): android.view.View =android.widget.ScrollView(context).apply { addView(contentColumn(context, article)) }
 
     /** Footnotes as separate lines after the article text, never mixed into it. */
     private fun footnoteBlock(context: Context, article: LawArticle): String {
