@@ -18,11 +18,19 @@ class ArticleSearchStore(base: Context) {
     private val db: MaatDatabase get() = MaatDatabase.getInstance(context)
 
     /**
-     * @param query free text, an article number, or blank to browse
-     * @param lawId null means every law ("كل القوانين")
+     * شرط البحث: مصدر واحد للبحث والعدّ. قبل كده كان في نسختين، وواحدة منهم مابتعرفش حالة «رقم مادة
+     * مع قانون» أصلًا، فكان العدد يطلع أكبر من الصفوف (١٩٨٩ مقابل ١٤٩٧ في «المادة 3»).
+     * The search filter: one source for both the search and the count. There used to be two copies, and
+     * one of them did not handle the "article number with a law" case at all, so the count came out
+     * bigger than the rows (1989 against 1497 for «المادة 3»).
      */
-    fun searchArticles(query: String?, lawId: String?, limit: Int = 200): List<LawArticle> {
-        val text = (query ?: "").trim()
+    private class Filter(
+        val where: String,
+        val args: ArrayList<String>,
+        val exactNumberKey: String
+    )
+
+    private fun filterOf(text: String, lawId: String?): Filter {
         val ref = com.maat.legal.util.ArticleReference.parse(text)
         val refLaws = if (ref != null && ref.lawWords.isNotEmpty()) {
             com.maat.legal.util.ArticleReference.matchLaws(ref.lawWords, lawTitles())
@@ -30,73 +38,22 @@ class ArticleSearchStore(base: Context) {
         // A number with a law name that is one of ours goes straight to that article.
         // رقم مادة لوحده مع قانون مطلوب بيروح على المادة نفسها على طول، مش بحث نصي.
         // An article number on its own with a law asked for goes straight to that article.
-        val direct = ref != null && (refLaws.isNotEmpty() || (lawId != null &&ref.lawWords.isEmpty()))
+        val direct = ref != null && (refLaws.isNotEmpty() || (lawId != null && ref.lawWords.isEmpty()))
         val numberKey = ref?.key ?: ArabicTextNormalizer.articleNumberSearchKey(text)
         // A number on its own (maybe with "مادة" and glue words) searches by the number.
         // A number beside real words keeps the words too: "الحبس 3 سنوات" is a topic search.
         val normalized = if (ref != null && ref.lawWords.isEmpty()) ref.number else ArabicTextNormalizer.normalize(text)
 
-        val where = StringBuilder()
-        val args = ArrayList<String>()
-
-        // The whole search block must be wrapped in ONE outer pair of parentheses.
-        // Without it SQL applies AND before OR, so "AND law_id = ?" would filter only
-        // the last OR branch and rows from other laws would leak into a filtered search.
+        var where: StringBuilder
+        val args: ArrayList<String>
         if (direct) {
-            // «مكرر» و«مكررًا» رقم واحد: الملف بيرقّم بالمكرر بالتنوين، والقارئ بيكتبه من غيره.
-            // "مكرر" and "مكررًا" are the same number: the file numbers with the tanween, the reader types without it.
-            val laws = if (refLaws.isNotEmpty()) refLaws else listOf(lawId!!)
-            where.append("((a.article_number_search = ? OR a.article_number_search = ? || 'ا') AND a.law_id IN (" + laws.joinToString(",") { "?" } + "))")
-            args.add(ref!!.key)
-            args.add(ref!!.key)
-            args.addAll(laws)
-        } else if (normalized.isNotEmpty()) {
-            val like = "%$normalized%"
-            where.append("((a.normalized_text LIKE ? OR a.normalized_chapter LIKE ?")
-            args.add(like)
-            args.add(like)
-            if (numberKey.isNotEmpty()) {
-                where.append(" OR a.article_number_search LIKE ?")
-                args.add("%$numberKey%")
-            }
-            if (ref == null || ref.lawWords.isNotEmpty()) {
-                // Every word, anywhere in the article, in any order: "نائبا يعين" finds "يعين نائبا".
-                // Punctuation, a missing or extra ال, and word order no longer matter.
-                // A letter held too long ("الموووت") matches its collapsed form ("الموت") as well.
-                val words = searchWords(normalized)
-                if (words.size >= 2) {
-                    where.append(" OR (")
-                    words.forEachIndexed { i, w ->
-                        if (i > 0) where.append(" AND ")
-                        val variants = ArabicTextNormalizer.repeatedLetterVariants(w)
-                        if (variants.isNotEmpty()) {
-                            where.append("(")
-                            where.append("a.normalized_text LIKE ?")
-                            args.add("%$w%")
-                            for (v in variants) {
-                                where.append(" OR a.normalized_text LIKE ?")
-                                args.add("%$v%")
-                            }
-                            where.append(")")
-                        } else {
-                            where.append("a.normalized_text LIKE ?")
-                            args.add("%$w%")
-                        }
-                    }
-                    where.append(")")
-                } else if (words.size == 1) {
-                    // One word only: the whole-query LIKE above needs the exact spelling, so a
-                    // lengthened letter gets its own branch or the misspelling finds nothing.
-                    for (v in ArabicTextNormalizer.repeatedLetterVariants(words[0])) {
-                        where.append(" OR a.normalized_text LIKE ?")
-                        args.add("%$v%")
-                    }
-                }
-            }
-            appendSynonyms(where, args, text, "a.")
-            where.append("))")
+            val built = directWhere(ref!!, refLaws, lawId)
+            where = built.first
+            args = built.second
         } else {
-            where.append("1 = 1")
+            val built = likeWhere(text, normalized, numberKey, ref)
+            where = built.first
+            args = built.second
         }
 
         if (lawId != null) {
@@ -107,19 +64,118 @@ class ArticleSearchStore(base: Context) {
         // An exact article-number match ("53", "المادة 53") is hoisted above every
         // row whose body merely contains that number.
         val exactNumberKey = if (ref != null) numberKey else ""
-        val orderBy: String
-        if (exactNumberKey.isNotEmpty()) {
-            orderBy = "ORDER BY CASE WHEN a.article_number_search = ? THEN 0 ELSE 1 END, " +
-                "l.hierarchy_level ASC, l.law_title ASC, a.sort_order ASC "
-            args.add(exactNumberKey) // added in SQL text order, after the WHERE args
-        } else {
-            orderBy = "ORDER BY l.hierarchy_level ASC, l.law_title ASC, a.sort_order ASC "
+
+        return Filter(where.toString(), args, exactNumberKey)
+    }
+
+    /**
+     * شرط «رقم مادة مع قانون»: بيروح على المادة نفسها، ومابيدوّرش في النص.
+     * The "article number with a law" filter: it goes to the article itself and does not search text.
+     */
+    private fun directWhere(
+        ref: com.maat.legal.util.ArticleReference.Parsed,
+        refLaws: List<String>,
+        lawId: String?
+    ): Pair<StringBuilder, ArrayList<String>> {
+        // «مكرر» و«مكررًا» رقم واحد: الملف بيرقّم بالمكرر بالتنوين، والقارئ بيكتبه من غيره.
+        // "مكرر" and "مكررًا" are the same number: the file numbers with the tanween, the reader types without it.
+        // الأقواس هنا مش تكرار: `lawId!!` بيتنفذ بس لما مفيش قانون مذكور في الاستعلام، لأن الشاشة
+        // ممكن تيجي بقانون مذكور بالاسم من غير فلتر. لو الـ`!!` اتنفذ قبل الـif كان بيرمي NPE.
+        // The `!!` here is not redundant: it runs only when the query names no law, because a screen can
+        // arrive with a law named in the text and no filter. Evaluating it before the if threw an NPE.
+        val laws = if (refLaws.isNotEmpty()) refLaws else listOf(lawId!!)
+        val where = StringBuilder(
+            "((a.article_number_search = ? OR a.article_number_search = ? || 'ا') AND a.law_id IN (" +
+                laws.joinToString(",") { "?" } + "))"
+        )
+        val args = ArrayList<String>()
+        args.add(ref.key)
+        args.add(ref.key)
+        args.addAll(laws)
+        return where to args
+    }
+
+    /**
+     * شرط البحث النصي: النص كامل، وكل كلمة في أي مكان، والمرادفات، والرقم.
+     * The text filter: the whole query, every word anywhere, the synonyms, and the number.
+     */
+    private fun likeWhere(
+        text: String,
+        normalized: String,
+        numberKey: String,
+        ref: com.maat.legal.util.ArticleReference.Parsed?
+    ): Pair<StringBuilder, ArrayList<String>> {
+        val where = StringBuilder()
+        val args = ArrayList<String>()
+        if (normalized.isEmpty()) {
+            where.append("1 = 1")
+            return where to args
         }
+        // The whole search block must be wrapped in ONE outer pair of parentheses.
+        // Without it SQL applies AND before OR, so "AND law_id = ?" would filter only
+        // the last OR branch and rows from other laws would leak into a filtered search.
+        val like = "%$normalized%"
+        where.append("((a.normalized_text LIKE ? OR a.normalized_chapter LIKE ?")
+        args.add(like)
+        args.add(like)
+        if (numberKey.isNotEmpty()) {
+            where.append(" OR a.article_number_search LIKE ?")
+            args.add("%$numberKey%")
+        }
+        if (ref == null || ref.lawWords.isNotEmpty()) {
+            // Every word, anywhere in the article, in any order: "نائبا يعين" finds "يعين نائبا".
+            // Punctuation, a missing or extra ال, and word order no longer matter.
+            // A letter held too long ("الموووت") matches its collapsed form ("الموت") as well.
+            val words = searchWords(normalized)
+            if (words.size >= 2) {
+                where.append(" OR (")
+                words.forEachIndexed { i, w ->
+                    if (i > 0) where.append(" AND ")
+                    val variants = ArabicTextNormalizer.repeatedLetterVariants(w)
+                    if (variants.isNotEmpty()) {
+                        where.append("(")
+                        where.append("a.normalized_text LIKE ?")
+                        args.add("%$w%")
+                        for (v in variants) {
+                            where.append(" OR a.normalized_text LIKE ?")
+                            args.add("%$v%")
+                        }
+                        where.append(")")
+                    } else {
+                        where.append("a.normalized_text LIKE ?")
+                        args.add("%$w%")
+                    }
+                }
+                where.append(")")
+            } else if (words.size == 1) {
+                // One word only: the whole-query LIKE above needs the exact spelling, so a
+                // lengthened letter gets its own branch or the misspelling finds nothing.
+                for (v in ArabicTextNormalizer.repeatedLetterVariants(words[0])) {
+                    where.append(" OR a.normalized_text LIKE ?")
+                    args.add("%$v%")
+                }
+            }
+        }
+        appendSynonyms(where, args, text, "a.")
+        where.append("))")
+        return where to args
+    }
+
+    /**
+     * @param query free text, an article number, or blank to browse
+     * @param lawId null means every law ("كل القوانين")
+     */
+    fun searchArticles(query: String?, lawId: String?, limit: Int = 200): List<LawArticle> {
+        val filter = filterOf((query ?: "").trim(), lawId)
+        val args = ArrayList(filter.args)
+        val exactOrder = if (filter.exactNumberKey.isNotEmpty()) "CASE WHEN a.article_number_search = ? THEN 0 ELSE 1 END, " else ""
+        val orderBy = "ORDER BY " + exactOrder + "l.hierarchy_level ASC, l.law_title ASC, a.sort_order ASC "
+        if (exactOrder.isNotEmpty()) args.add(filter.exactNumberKey)
 
         val sql = "SELECT a.id, a.law_id, l.law_title, a.article_number, a.chapter, a.text, a.sort_order, " +
             "a.marker, a.note, a.amendment_text, l.status_line, l.status_warn, l.source_official, l.verification, l.last_verified_at, a.amend_history, l.source_url, l.in_force " +
             "FROM articles a JOIN laws l ON l.law_id = a.law_id " +
-            "WHERE $where " + orderBy + "LIMIT ?"
+            "WHERE ${filter.where} " + orderBy + "LIMIT ?"
         args.add(limit.toString())
 
         return ArticleRows.map(db.readableDatabase.rawQuery(sql, args.toTypedArray()))
@@ -153,33 +209,13 @@ class ArticleSearchStore(base: Context) {
     }
 
     fun countArticles(query: String?, lawId: String?): Int {
-        val text = (query ?: "").trim()
-        val normalized = ArabicTextNormalizer.normalize(text)
-        val numberKey = ArabicTextNormalizer.articleNumberSearchKey(text)
-
-        val where = StringBuilder()
-        val args = ArrayList<String>()
-
-        if (normalized.isNotEmpty()) {
-            val like = "%$normalized%"
-            where.append("((normalized_text LIKE ? OR normalized_chapter LIKE ?")
-            args.add(like)
-            args.add(like)
-            if (numberKey.isNotEmpty()) {
-                where.append(" OR article_number_search LIKE ?")
-                args.add("%$numberKey%")
-            }
-            appendSynonyms(where, args, text, "")
-            where.append("))")
-        } else {
-            where.append("1 = 1")
-        }
-        if (lawId != null) {
-            where.append(" AND law_id = ?")
-            args.add(lawId)
-        }
-
-        db.readableDatabase.rawQuery("SELECT COUNT(*) FROM articles WHERE $where", args.toTypedArray()).use { c ->
+        // نفس شرط البحث بالحرف، فالعدد اللي الشاشة بتقوله بيساوي الصفوف اللي بترجع.
+        // The very same filter the search uses, so the number the screen says equals the rows.
+        val filter = filterOf((query ?: "").trim(), lawId)
+        db.readableDatabase.rawQuery(
+            "SELECT COUNT(*) FROM articles a WHERE ${filter.where}",
+            filter.args.toTypedArray()
+        ).use { c ->
             return if (c.moveToFirst()) c.getInt(0) else 0
         }
     }
