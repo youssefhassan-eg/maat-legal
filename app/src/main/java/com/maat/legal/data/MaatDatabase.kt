@@ -168,7 +168,27 @@ class MaatDatabase private constructor(context: Context) :
         )
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_articles_law_id ON articles(law_id)")
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_articles_number ON articles(article_number_search)")
+        createArticleWordIndex(db)
 
+    }
+
+    /**
+     * فهرس كلمات المواد: FTS4 بنص مطبَّع بس (`content=''`)، والجداول نفسها هي مصدر النص اللي بيتعرض.
+     * لو الجهاز مابيدعمش FTS4 الجدول مايتعملش، والبحث بيرجع للـLIKE زي ما كان — نفس نمط فهرس الطعون.
+     *
+     * The article word index: FTS4 over the normalised text only (`content=''`), with the tables
+     * themselves as the source of the text that gets shown. If the device has no FTS4 the table is
+     * not created and search falls back to LIKE as before - the same pattern as the rulings index.
+     */
+    private fun createArticleWordIndex(db: SQLiteDatabase) {
+        try {
+            db.execSQL(
+                "CREATE VIRTUAL TABLE IF NOT EXISTS articles_fts USING fts4(" +
+                    "search_text, content='', tokenize=unicode61 \"remove_diacritics=2\")"
+            )
+        } catch (e: Exception) {
+            android.util.Log.w("MaatDatabase", "articles_fts not created; search stays on LIKE", e)
+        }
     }
 
     /** بيانات المستخدم: المفضلة وقوالب المذكرات والمذكرات المحفوظة. / User data: favourites, memo templates and saved memos. */
