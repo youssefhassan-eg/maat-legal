@@ -34,6 +34,8 @@
     <string name="remove_favorite">إزالة من المفضلة</string>
     <string name="favorite_added">تمت الإضافة إلى المفضلة</string>
     <string name="favorite_removed">تمت الإزالة من المفضلة</string>
+    <string name="favorite_state_saved">في المفضلة</string>
+    <string name="favorite_state_not_saved">مش في المفضلة</string>
     <string name="close">إغلاق</string>
     <string name="disclaimer">تنويه: النص منشور كما ورد في مصدره. راجع الجريدة الرسمية قبل الاعتماد عليه.</string>
 

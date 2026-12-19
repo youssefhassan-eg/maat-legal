@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
@@ -36,6 +37,18 @@ import androidx.compose.ui.unit.sp
 import com.maat.legal.R
 import com.maat.legal.ui.Row
 import com.maat.legal.ui.RowKind
+
+/**
+ * الوصف بيتقال بس لما يضيف حاجة على النص الظاهر. الوصف الافتراضي هو النص نفسه، فحطه على العنصر
+ * معناه إن قارئ الشاشة يسمع الاسم مرتين، أو يسمع وصف فاضي فيسكت السطر. الاتنين أسوأ من إنه يقرا نصه.
+ *
+ * The description is spoken only when it adds something to the visible text. The default description
+ * is the text itself, so putting it on the node makes a screen reader hear the name twice, or hear an
+ * empty description and lose the row. Both are worse than the row reading its own text.
+ */
+private fun SemanticsPropertyReceiver.describe(row: Row) {
+    if (row.description.isNotBlank() && row.description != row.text) contentDescription = row.description
+}
 
 /**
  * The encyclopedia's list of sections, laws, articles and results, drawn in Compose.
@@ -103,7 +116,7 @@ private fun HeaderRow(row: Row) {
                 // second name for the same line, or an empty one that silences the title.
                 .semantics {
                     heading()
-                    if (row.description != row.text) contentDescription = row.description
+                    describe(row)
                 }
         )
         Divider(c.divider)
@@ -121,7 +134,7 @@ private fun PlainRow(row: Row, color: Color, minHeight: Int) {
             .fillMaxWidth()
             .heightIn(min = minHeight.dp)
             .padding(horizontal = 16.dp, vertical = 10.dp)
-            .semantics { contentDescription = row.description }
+            .semantics { describe(row) }
     )
 }
 
@@ -145,7 +158,7 @@ private fun BoxedRow(row: Row, color: Color, c: MaatColors) {
                 .then(if (row.onClick != null) Modifier.clickable { row.onClick.invoke() } else Modifier)
                 .padding(horizontal = 18.dp, vertical = 16.dp)
                 .semantics {
-                    contentDescription = row.description
+                    describe(row)
                     if (row.onClick != null) role = Role.Button
                 }
         )
@@ -172,7 +185,7 @@ private fun NavRow(row: Row, c: MaatColors, index: Int) {
                 .testTag("browse_row_$index")
                 .then(if (row.onClick != null) Modifier.clickable { row.onClick.invoke() } else Modifier)
                 .semantics {
-                    contentDescription = row.description
+                    describe(row)
                     if (row.onClick != null) role = Role.Button
                 }
         ) {
@@ -276,7 +289,7 @@ private fun TileRow(row: Row, c: MaatColors) {
             .then(if (row.onClick != null) Modifier.clickable { row.onClick.invoke() } else Modifier)
             .padding(horizontal = 18.dp, vertical = 16.dp)
             .semantics {
-                contentDescription = row.description
+                describe(row)
                 if (row.onClick != null) role = Role.Button
             }
     ) {
@@ -309,7 +322,7 @@ private fun SquareRow(row: Row, c: MaatColors) {
             .then(if (row.onClick != null) Modifier.clickable { row.onClick.invoke() } else Modifier)
             .padding(14.dp)
             .semantics {
-                contentDescription = row.description
+                describe(row)
                 if (row.onClick != null) role = Role.Button
             }
     ) {
