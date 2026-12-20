@@ -14,6 +14,7 @@ import java.util.concurrent.atomic.AtomicReference
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.fail
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertTrue
@@ -96,10 +97,21 @@ class DenoiseDoesNotBlockItsCallerTest {
      */
     @After fun letItFinish() {
         release.countDown()
-        try {
+        val finished = try {
             engineDone.await(10, TimeUnit.SECONDS)
         } catch (e: InterruptedException) {
             Thread.currentThread().interrupt()
+            false
+        }
+        // العامل بيفضل شغال لو المحرك ما خرجش: بنقولها صريحة بدل ما الخيط يسرّب للتست اللي بعده.
+        // The worker is still running when the engine did not come out: say it plainly instead of
+        // letting the thread leak into the next test.
+        if (!finished) fail("عامل التنقية ماخلصش بعد فك الـlatch / the denoise worker did not finish after the latch was released")
+        // join بمهلة: بيضمن إن الخيط خلص فعلًا قبل ما التست يخلص، ومن غير انتظار مفتوح.
+        // A timed join: it makes sure the thread really ended before the test does, with no open wait.
+        workThread.get()?.let { worker ->
+            worker.join(10_000)
+            if (worker.isAlive) fail("عامل التنقية لسه شغال / the denoise worker is still alive")
         }
     }
 
@@ -108,7 +120,10 @@ class DenoiseDoesNotBlockItsCallerTest {
      * The call returns while the cleaning has not finished, no answer has arrived, and the work is on a
      * different Thread object.
      */
-    @Test fun askingForACleaningReturnsBeforeTheWorkFinishes() {
+    // سقف التنفيذ: لو النداء اتعلّق (أو العامل مارجعش)، التست بيفشل بمهلة بدل ما يعلّق التشغيل كله.
+    // Execution ceiling: if the call hangs (or the worker never returns), the test fails on a timeout
+    // instead of holding the whole run.
+    @Test(timeout = 60_000) fun askingForACleaningReturnsBeforeTheWorkFinishes() {
         val pass = DenoisePass(ctx, engine)
         val raw = File(RecordingStore.dir(ctx).apply { mkdirs() }, "rec_1_1.m4a")
         raw.writeBytes(byteArrayOf(1, 2, 3))
@@ -126,9 +141,14 @@ class DenoiseDoesNotBlockItsCallerTest {
         )
         assertFalse("مفيش إجابة وصلت للشاشة عند الرجوع / no answer reached the screen on return", answered.get())
 
-        // وبعد الرجوع بس، بنستنى إشارة دخول المحرك: وجودها دلوقتي معناه إن الشغل بدأ بعد ما النداء رجع.
-        // Only after the return do we wait for the engine's entry signal: its arrival now means the work
-        // started after the call had returned.
+        // إشارة دخول المحرك بتتستنى بعد الرجوع عشان نعرف إن الشغل بدأ أصلًا وعلى أي خيط جرى. **مش** معناها
+        // إن العامل بدأ بعد الرجوع: العامل ممكن يبدأ قبل ما `run` ترجع أو بعدها، والاتنين مقبولين. الضمان
+        // الوحيد اللي بيتقاس هو إن النداء رجع والتنقية لسه ماخلصتش (فوق)، وإن الشغل على خيط تاني.
+        // The engine's entry signal is awaited after the return only to learn that the work started at
+        // all and which thread it ran on. It does **not** mean the worker started after the return: the
+        // worker may start before `run` returns or after it, and both are fine. The only guarantee
+        // measured here is that the call returned while the cleaning had not finished (above), and that
+        // the work runs on another thread.
         assertTrue("المحرك دخل الشغل بعد الرجوع / the engine entered the work after the return", entered.await(60, TimeUnit.SECONDS))
         val work = workThread.get()
         assertNotNull("الشغل جرى على خيط / the work ran on a thread", work)
