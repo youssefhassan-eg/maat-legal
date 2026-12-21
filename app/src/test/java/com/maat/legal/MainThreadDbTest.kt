@@ -78,8 +78,10 @@ class MainThreadDbTest {
         // لو القراءة رجعت للخيط الرئيسي، الحارس هيرمي هنا والاختبار يفشل.
         // If the read went back to the main thread the guard throws right here and the test fails.
         a.actions.onOpen(row)
-        org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        Thread.sleep(150)
+        // قراية المادة بتروح على خيط تاني، فبنستنى شغله يخلص بدل نوم ١٥٠ مللي وبعدها بينفّذ اللي رجع.
+        // The article read goes out to another thread, so its work is waited for instead of sleeping
+        // 150 ms, and then what came back runs.
+        com.maat.legal.util.AppExecutors.drain()
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
         assertTrue("the screen carried on", !a.isFinishing)
     }
