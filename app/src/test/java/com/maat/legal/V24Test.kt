@@ -56,7 +56,13 @@ class V24Test {
         var result: java.io.File? = junk
         pass.run(junk, 0f, { }, { f -> result = f; calls.incrementAndGet(); done.countDown() })
         assertTrue("the pass must finish or say it failed", done.await(30, java.util.concurrent.TimeUnit.SECONDS))
-        Thread.sleep(300)
+        // الشغل بيخلص على خيط تاني بعد ما بينادي onDone، فبنستنى الحالة بدل نوم ٣٠٠ مللي ثابتة.
+        // The work finishes on another thread after it calls onDone, so the state is waited for instead
+        // of a fixed 300 ms sleep.
+        val deadline = System.currentTimeMillis() + 10_000
+        while (pass.isRunning() && System.currentTimeMillis() < deadline) {
+            Thread.sleep(20)
+        }
         assertNull(result)
         assertEquals("onDone exactly once", 1, calls.get())
         assertNotNull(pass.lastError)
