@@ -8,6 +8,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.maat.legal.ui.QbankActivity
 import com.maat.legal.ui.QbankSearchViewModel
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -30,27 +31,47 @@ class QbankSearchStateTest {
 
     private val typed = "ميعاد الطعن في حكم الجنايات"
 
-    /** الفهرس وأسماء القوانين بيتقروا بره الخيط الرئيسي، فبنستنى مع تدوير الخيط الرئيسي. */
-    /** The index and the law titles are read off the main thread, so wait while idling the main thread. */
-    private fun settle(ms: Long) {
-        val end = System.currentTimeMillis() + ms
-        while (System.currentTimeMillis() < end) {
+    /**
+     * بينتظر شغل الخلفية يخلص، وبعدها بينفّذ اللي رجع منه على الخيط الرئيسي: الفهرس وأسماء القوانين
+     * بيتقروا على خيط تاني، فالنوم بمدة ثابتة كان بيخلّي النتيجة تتغير مع سرعة الجهاز.
+     *
+     * Waits for the background work to finish, then runs what came back on the main thread: the index
+     * and the law titles are read on another thread, so sleeping for a fixed time made the result
+     * depend on how fast the machine is.
+     */
+    private fun awaitLoaded(a: QbankActivity) {
+        val deadline = System.currentTimeMillis() + 10_000
+        while (!a.loaded && System.currentTimeMillis() < deadline) {
+            com.maat.legal.util.AppExecutors.drain(1_000)
             shadowOf(Looper.getMainLooper()).idle()
-            Thread.sleep(10)
         }
-        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue("الفهرس والأسماء وصلوا / the question index loaded", a.loaded)
+    }
+
+    /**
+     * بينطر الشغل اللي بيرجع على الخيط الرئيسي: الساعة الوهمية بتتقدم بالمدة دي، فكل اللي مستحق فيها
+     * بيتنفذ على طول وبنفس النتيجة كل مرة. النوم على الوقت الحقيقي كان بيخلّي النتيجة تتغير مع سرعة
+     * الجهاز، والتست اللي بيبني على الوقت الحقيقي بيبقى رهان.
+     *
+     * Waits for the work that comes back on the main thread: the virtual clock advances by this
+     * interval, so everything due in it runs at once and with the same result every time. Sleeping on
+     * real time made the result depend on how fast the machine is, and a test built on real time is a
+     * gamble.
+     */
+    private fun settle(ms: Long) {
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(ms))
     }
 
     @Test fun theSearchTextSurvivesTheScreenBeingRebuilt() {
         val controller = Robolectric.buildActivity(QbankActivity::class.java).setup()
-        settle(1500)
+        awaitLoaded(controller.get())
         controller.get().actions.onQueryChange(typed)
         settle(200)
 
         // إعادة الشاشة زي تغيير الثيم أو حجم الخط أو الـrotation.
         // Rebuilding the screen like a theme or text-size change or a rotation.
         controller.configurationChange()
-        settle(1500)
+        awaitLoaded(controller.get())
 
         assertEquals(typed, controller.get().uiState.query)
     }

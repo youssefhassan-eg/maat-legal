@@ -9,6 +9,7 @@ import com.maat.legal.ui.MemoEditorActivity
 import com.maat.legal.ui.MemoEditorViewModel
 import com.maat.legal.ui.compose.MemoForm
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -40,20 +41,40 @@ class MemoEditorStateTest {
         date = "12/12/2026"
     )
 
-    /** القالب بيتقرا بره الخيط الرئيسي، فبنستنى مع تدوير الخيط الرئيسي. / The template is read off the main thread; wait while idling it. */
-    private fun settle(ms: Long) {
-        val end = System.currentTimeMillis() + ms
-        while (System.currentTimeMillis() < end) {
+    /**
+     * بينتظر قراءة القالب على خيط تاني، وبعدها بينفّذ اللي رجع منه على الخيط الرئيسي، وبعدها بيتأكد إن
+     * الشاشة قالت إنها جاهزة بدل ما ينم مدة ثابتة ويتمنى إنها كفاية.
+     *
+     * Waits for the template read on another thread, then runs what came back on the main thread, then
+     * checks the screen said it is ready instead of sleeping a fixed time and hoping it was enough.
+     */
+    private fun awaitLoaded(a: MemoEditorActivity) {
+        val deadline = System.currentTimeMillis() + 10_000
+        while (!a.loaded && System.currentTimeMillis() < deadline) {
+            com.maat.legal.util.AppExecutors.drain(1_000)
             shadowOf(Looper.getMainLooper()).idle()
-            Thread.sleep(10)
         }
-        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue("القالب اتقرا / the template loaded", a.loaded)
+    }
+
+    /**
+     * بينطر الشغل اللي بيرجع على الخيط الرئيسي: الساعة الوهمية بتتقدم بالمدة دي، فكل اللي مستحق فيها
+     * بيتنفذ على طول وبنفس النتيجة كل مرة. النوم على الوقت الحقيقي كان بيخلّي النتيجة تتغير مع سرعة
+     * الجهاز، والتست اللي بيبني على الوقت الحقيقي بيبقى رهان.
+     *
+     * Waits for the work that comes back on the main thread: the virtual clock advances by this
+     * interval, so everything due in it runs at once and with the same result every time. Sleeping on
+     * real time made the result depend on how fast the machine is, and a test built on real time is a
+     * gamble.
+     */
+    private fun settle(ms: Long) {
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(ms))
     }
 
     @Test fun theTextSurvivesTheScreenBeingRebuilt() {
         val intent = MemoEditorActivity.intent(ctx, "univ_exam_grievance")
         val controller = Robolectric.buildActivity(MemoEditorActivity::class.java, intent).setup()
-        settle(2000)
+        awaitLoaded(controller.get())
         controller.get().editForTest(typed)
         settle(200)
 
@@ -61,7 +82,7 @@ class MemoEditorStateTest {
         // Rebuilding the screen like a theme or text-size change or a rotation: the activity is
         // created again from its saved state.
         controller.configurationChange()
-        settle(2000)
+        awaitLoaded(controller.get())
 
         assertEquals(typed.facts, controller.get().formNow.facts)
         assertEquals(typed.recipient, controller.get().formNow.recipient)
