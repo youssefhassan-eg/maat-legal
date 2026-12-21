@@ -41,24 +41,32 @@ class QbankExplanationTest {
         com.maat.legal.data.AssetJsonLoader(ctx).seedIfNeeded()
     }
 
-    /** بينتظر لحد ما الفهرس والأسماء يوصلوا، وبيرجع بعد ١٠ ثواني لو ما وصلوش. */
-    /** Waits until the index and the titles are in, giving up after ten seconds. */
+    /**
+     * بينتظر لحد ما الفهرس والأسماء يوصلوا، وبيفشل لو ما وصلوش في المهلة: الشرط هو علم الشاشة نفسها،
+     * مش نوم بمدة ثابتة بيتمنى إنها كفاية.
+     *
+     * Waits until the index and the titles are in, and fails if they are not there by the deadline:
+     * the condition is the screen's own flag, not a fixed sleep hoping it was long enough.
+     */
     private fun awaitLoad(a: QbankActivity) {
-        val end = System.currentTimeMillis() + 10_000
-        while (!a.loaded && System.currentTimeMillis() < end) {
-            org.robolectric.shadows.ShadowLooper.idleMainLooper()
-            Thread.sleep(20)
-        }
-        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        com.maat.legal.util.AppExecutors.drain(1_000)
+        compose.waitUntil(10_000) { a.loaded }
         assertTrue("the question index loaded", a.loaded)
     }
 
+    /**
+     * بينطر الشغل اللي بيرجع على الخيط الرئيسي: الساعة الوهمية بتتقدم بالمدة دي، فكل اللي مستحق فيها
+     * بيتنفذ على طول وبنفس النتيجة كل مرة. النوم على الوقت الحقيقي كان بيخلّي النتيجة تتغير مع سرعة
+     * الجهاز، والتست اللي بيبني على الوقت الحقيقي بيبقى رهان.
+     *
+     * Waits for the work that comes back on the main thread: the virtual clock advances by this
+     * interval, so everything due in it runs at once and with the same result every time. Sleeping on
+     * real time made the result depend on how fast the machine is, and a test built on real time is a
+     * gamble.
+     */
     private fun settle(ms: Long) {
-        val end = System.currentTimeMillis() + ms
-        while (System.currentTimeMillis() < end) {
-            org.robolectric.shadows.ShadowLooper.idleMainLooper()
-            Thread.sleep(20)
-        }
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+            .idleFor(java.time.Duration.ofMillis(ms))
     }
 
     /** الكلام اللي القارئ الصوتي بيقوله على كارت واحد. / What the reader says for one card. */
