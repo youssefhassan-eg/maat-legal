@@ -117,12 +117,47 @@ class TeacherIsNotAStudentTest {
     ).setup().get()
 
 
+    /**
+     * بينطر الشغل اللي بيرجع على الخيط الرئيسي: الساعة الوهمية بتتقدم بالمدة دي، فكل اللي مستحق فيها
+     * بيتنفذ على طول وبنفس النتيجة كل مرة. النوم على الوقت الحقيقي كان بيخلّي النتيجة تتغير مع سرعة
+     * الجهاز، والتست اللي بيبني على الوقت الحقيقي بيبقى رهان.
+     *
+     * Waits for the work that comes back on the main thread: the virtual clock advances by this
+     * interval, so everything due in it runs at once and with the same result every time. Sleeping on
+     * real time made the result depend on how fast the machine is, and a test built on real time is a
+     * gamble.
+     */
     private fun settle(ms: Long) {
-        val end = System.currentTimeMillis() + ms
-        while (System.currentTimeMillis() < end) {
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+            .idleFor(java.time.Duration.ofMillis(ms))
+    }
+
+    /**
+     * بينتظر شغل الفتح اللي اتبعت لبرّه (مزامنة الحساب) يخلص، وبعدها بينفّذ اللي رجع على الخيط
+     * الرئيسي.
+     *
+     * Waits for the launch work sent out (the account sync) to finish, then runs what came back on the
+     * main thread.
+     */
+    private fun awaitStartup() {
+        com.maat.legal.util.AppExecutors.drain()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+    }
+
+    /**
+     * بينتظر شرط بمهلة، وبيدوّر الخيط الرئيسي في كل لفّة عشان اللي رجع من برّه يتنفذ. الشرط هو اللي
+     * بيوقف اللف، مش نوم بمدة ثابتة.
+     *
+     * Waits for a condition with a deadline, turning the main looper every round so what came back from
+     * outside runs. The condition ends the loop, not a fixed sleep.
+     */
+    private fun waitUntil(what: String, cond: () -> Boolean) {
+        val deadline = System.currentTimeMillis() + 10_000
+        while (!cond() && System.currentTimeMillis() < deadline) {
+            com.maat.legal.util.AppExecutors.drain(500)
             org.robolectric.shadows.ShadowLooper.idleMainLooper()
-            Thread.sleep(20)
         }
+        assertTrue(what, cond())
     }
 
     private fun openMenuTab(a: android.app.Activity, label: String) {
@@ -243,7 +278,7 @@ class TeacherIsNotAStudentTest {
         )
         fake.deferAccount = true
         val act = Robolectric.buildActivity(MainActivity::class.java).setup().get()
-        settle(600)
+        waitUntil("قراءة المستند اتبعتت / the account read went out") { fake.pendingAccount != null }
         openMenuTab(act, "اللغة القانونية")
         settle(400)
         val f = act.supportFragmentManager.findFragmentByTag("lessons") as LegalLanguageFragment
@@ -253,7 +288,7 @@ class TeacherIsNotAStudentTest {
         fake.pendingAccount = null
         fake.deferAccount = false
         pending!!.invoke(Result.success(fake.accountState))
-        settle(600)
+        waitUntil("الدور وصل والشاشة اتغيرت / the role arrived and the screen changed") { f.renderedTeacherLine != null }
         assertEquals(
             "والشاشة المفتوحة بقت معلم أول ما الدور وصل",
             act.getString(R.string.exam_teacher_only),
@@ -269,7 +304,7 @@ class TeacherIsNotAStudentTest {
         // line with the role and address and no lesson count, and no locked lesson.
         com.maat.legal.data.AssetJsonLoader(ctx).seedIfNeeded()
         val act = Robolectric.buildActivity(MainActivity::class.java).setup().get()
-        settle(1500)
+        awaitStartup()
         openMenuTab(act, "اللغة القانونية")
         settle(600)
         val f = act.supportFragmentManager.findFragmentByTag("lessons") as LegalLanguageFragment
