@@ -42,15 +42,20 @@ class QbankExplanationTest {
     }
 
     /**
-     * بينتظر لحد ما الفهرس والأسماء يوصلوا، وبيفشل لو ما وصلوش في المهلة: الشرط هو علم الشاشة نفسها،
-     * مش نوم بمدة ثابتة بيتمنى إنها كفاية.
+     * بينتظر لحد ما الفهرس والأسماء يوصلوا: القراية على خيط تاني، فبنستنى شغله يخلص وبننفّذ اللي رجع
+     * على الخيط الرئيسي في كل لفّة، وبعدها بنتأكد إن الشاشة قالت إنها جاهزة. المهلة هي اللي بتوقف
+     * اللف، مش نوم بمدة ثابتة بيتمنى إنها كفاية.
      *
-     * Waits until the index and the titles are in, and fails if they are not there by the deadline:
-     * the condition is the screen's own flag, not a fixed sleep hoping it was long enough.
+     * Waits until the index and the titles are in: the read is on another thread, so each round waits
+     * for that work and runs what came back on the main thread, then the screen's own flag is checked.
+     * The deadline ends the loop, not a fixed sleep hoping it was long enough.
      */
     private fun awaitLoad(a: QbankActivity) {
-        com.maat.legal.util.AppExecutors.drain(1_000)
-        compose.waitUntil(10_000) { a.loaded }
+        val deadline = System.currentTimeMillis() + 10_000
+        while (!a.loaded && System.currentTimeMillis() < deadline) {
+            com.maat.legal.util.AppExecutors.drain(1_000)
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        }
         assertTrue("the question index loaded", a.loaded)
     }
 
