@@ -28,11 +28,54 @@ class TaxRenderTest {
         saveShot("$name", bmp)
     }
 
+    /**
+     * بينطر الشغل اللي بيرجع على الخيط الرئيسي: الساعة الوهمية بتتقدم بالمدة دي، فكل اللي مستحق فيها
+     * بيتنفذ على طول وبنفس النتيجة كل مرة.
+     *
+     * Waits for the work that comes back on the main thread: the virtual clock advances by this
+     * interval, so everything due in it runs at once and with the same result every time.
+     */
     private fun settle(ms: Long) {
-        val end = System.currentTimeMillis() + ms
-        while (System.currentTimeMillis() < end) {
-            org.robolectric.shadows.ShadowLooper.idleMainLooper()
-            Thread.sleep(50)
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+            .idleFor(java.time.Duration.ofMillis(ms))
+    }
+
+    /**
+     * بينتظر شغل الخلفية اللي بيجيب الصفوف أو اللي بيرسمها بعد النقر، وبعدها بينفّذ اللي رجع على
+     * الخيط الرئيسي.
+     *
+     * Waits for the background work that brings the rows, or that a tap sets off, then runs what came
+     * back on the main thread.
+     */
+    private fun awaitBackground() {
+        com.maat.legal.util.AppExecutors.drain()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+    }
+
+    /** بينتظر لحد ما شاشة البحث تبقى موجودة، وبيفشل لو ما جتش. / Waits for the search screen, and fails if it never opens. */
+    private fun awaitSearch(a: MainActivity): com.maat.legal.ui.SearchFragment {
+        val deadline = System.currentTimeMillis() + 10_000
+        while (System.currentTimeMillis() < deadline) {
+            awaitBackground()
+            (a.supportFragmentManager.findFragmentByTag("search") as? com.maat.legal.ui.SearchFragment)
+                ?.let { return it }
+        }
+        throw AssertionError("شاشة البحث ما فتحتش / the search screen did not open")
+    }
+
+    /**
+     * بينتظر لحد ما الصف اللي بيتكلم عليه التست يبقى على الشاشة. الصفوف جاية من قاعدة البيانات بعد
+     * الزرع اللي بيمشي في الخلفية عند فتح الرئيسية، فالنقر قبل ما توصل كان بيرمي «row not found»
+     * على جهاز بطيء.
+     *
+     * Waits until the row the test is about is on the screen. The rows come from the database after the
+     * seed that runs in the background when the main screen opens, so tapping before they arrive threw
+     * "row not found" on a slow machine.
+     */
+    private fun awaitRow(frag: com.maat.legal.ui.SearchFragment, text: String) {
+        val deadline = System.currentTimeMillis() + 30_000
+        while (frag.rowTextsForTest().none { it.contains(text) } && System.currentTimeMillis() < deadline) {
+            awaitBackground()
         }
     }
 
@@ -55,12 +98,13 @@ class TaxRenderTest {
 
 com.maat.legal.data.AssetJsonLoader(androidx.test.core.app.ApplicationProvider.getApplicationContext()).seedIfNeeded()
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
-        settle(3000)
-        val frag = a.supportFragmentManager.findFragmentByTag("search") as com.maat.legal.ui.SearchFragment
+        val frag = awaitSearch(a)
         // The list is drawn in Compose; the click goes through the row action it invokes.
         fun clickRow(text: String) {
+            awaitRow(frag, text)
             if (!frag.clickRowForTest(text)) throw AssertionError("row not found: " + text + " rows=" + frag.rowTextsForTest().map { it.take(25) })
-            settle(1500)
+            awaitBackground()
+            settle(200)
         }
         clickRow("القوانين الضريبية")
         assertShot(a, "tax_laws")

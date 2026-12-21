@@ -40,12 +40,35 @@ class SamiraNotesTest {
 
     private val ctx get() = ApplicationProvider.getApplicationContext<Context>()
 
+    /**
+     * بينطر الشغل اللي بيرجع على الخيط الرئيسي: الساعة الوهمية بتتقدم بالمدة دي، فكل اللي مستحق فيها
+     * بيتنفذ على طول وبنفس النتيجة كل مرة. النوم على الوقت الحقيقي كان بيخلّي النتيجة تتغير مع سرعة
+     * الجهاز، والتست اللي بيبني على الوقت الحقيقي بيبقى رهان.
+     *
+     * Waits for the work that comes back on the main thread: the virtual clock advances by this
+     * interval, so everything due in it runs at once and with the same result every time. Sleeping on
+     * real time made the result depend on how fast the machine is, and a test built on real time is a
+     * gamble.
+     */
     private fun settle(ms: Long) {
-        val end = System.currentTimeMillis() + ms
-        while (System.currentTimeMillis() < end) {
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+            .idleFor(java.time.Duration.ofMillis(ms))
+    }
+
+    /**
+     * بينتظر شغل الخلفية اللي بيجيب فهرس بنك الأسئلة، وبعدها بينفّذ اللي رجع على الخيط الرئيسي،
+     * وبعدها بيتأكد إن الشاشة قالت إنها جاهزة. المهلة هي اللي بتوقف اللف.
+     *
+     * Waits for the background work that brings the question index, then runs what came back on the main
+     * thread, then checks the screen's own flag. The deadline ends the loop.
+     */
+    private fun awaitLoaded(a: com.maat.legal.ui.QbankActivity) {
+        val deadline = System.currentTimeMillis() + 10_000
+        while (!a.loaded && System.currentTimeMillis() < deadline) {
+            com.maat.legal.util.AppExecutors.drain(1_000)
             org.robolectric.shadows.ShadowLooper.idleMainLooper()
-            Thread.sleep(20)
         }
+        assertTrue("فهرس بنك الأسئلة اتقرا", a.loaded)
     }
 
     /** ملف من الموديول، زي اختبار نصوص الواجهة. / A file from the module, like the strings test. */
@@ -222,12 +245,12 @@ class SamiraNotesTest {
     @Test fun aNaturalQuestionWithNoQuestionOffersTheArticleSearch() {
         com.maat.legal.data.AssetJsonLoader(ctx).seedIfNeeded()
         val a = Robolectric.buildActivity(QbankActivity::class.java).setup().get()
-        val end = System.currentTimeMillis() + 10_000
-        while (!a.loaded && System.currentTimeMillis() < end) {
-            org.robolectric.shadows.ShadowLooper.idleMainLooper()
-            Thread.sleep(20)
-        }
-        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        // فهرس بنك الأسئلة بيتقرا على خيط تاني، فبنستنى شغله يخلص وبننفّذ اللي رجع على الخيط الرئيسي
+        // في كل لفّة. compose.waitUntil مابيدوّرش الخيط الرئيسي، والـloaded بتتحط في بلوك راجع عليه.
+        // The question index is read on another thread, so each round waits for that work and runs what
+        // came back on the main thread. compose.waitUntil does not turn the main looper, and `loaded` is
+        // set in a block that comes back to it.
+        awaitLoaded(a)
         assertTrue("فهرس بنك الأسئلة اتقرا", a.loaded)
         a.actions.onQueryChange("تعريف القاعدة القانونية")
         assertEquals("سطر واحد", 1, a.rows.size)
