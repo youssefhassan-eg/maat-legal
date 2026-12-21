@@ -121,14 +121,20 @@ class StudentChatTest {
         ctx.getSharedPreferences("maat_account", Context.MODE_PRIVATE).edit().clear().commit()
     }
 
-    /** بينتظر مدة مع تدوير الخيط الرئيسي، عشان اللي جاي من برّه يتنفذ. */
-    /** Waits a while while turning the main looper, so what comes from outside runs. */
-    private fun settle(ms: Long) {
-        val end = System.currentTimeMillis() + ms
-        while (System.currentTimeMillis() < end) {
+    /**
+     * بينتظر شرط بمهلة، وبيدوّر الخيط الرئيسي في كل لفّة عشان اللي جاي من برّه يتنفذ. الشرط هو اللي
+     * بيوقف اللف، مش نوم بمدة ثابتة بيتمنى إنها كفاية.
+     *
+     * Waits for a condition with a deadline, turning the main looper every round so what comes from
+     * outside runs. The condition ends the loop, not a fixed sleep hoping it was long enough.
+     */
+    private fun waitUntil(what: String, cond: () -> Boolean) {
+        val deadline = System.currentTimeMillis() + 10_000
+        while (!cond() && System.currentTimeMillis() < deadline) {
+            com.maat.legal.util.AppExecutors.drain(500)
             org.robolectric.shadows.ShadowLooper.idleMainLooper()
-            Thread.sleep(20)
         }
+        assertTrue(what, cond())
     }
 
     /** اللي القارئ الصوتي بيقوله على أي عنصر بالوسم ده. / What the reader says for a tagged element. */
@@ -152,11 +158,13 @@ class StudentChatTest {
                 MessagesActivity.intentForStudent(ctx, basma.uid, basma.name, basma.email)
             ).setup()
             val a1 = c1.get()
-            settle(600)
+            waitUntil("الشاشة فتحت على المحادثة / the screen opened on the conversation") { a1.uiState.openTitle == basma.name }
             assertEquals("الشاشة فتحت على محادثة بعنوان اسم اللي بيكلمه", basma.name, a1.uiState.openTitle)
             a1.actions.onReplyChange(body)
             a1.actions.onSend()
-            settle(600)
+            waitUntil("الرسالة اتكتبت واتقال إنها اتبعتت / the message was written and reported sent") {
+                store.docs.size == 1 && a1.uiState.status == ctx.getString(R.string.msg_sent)
+            }
 
             val first = store.docs.values.single()
             assertEquals("الكاتب أحمد", ahmed.uid, first.fromUid)
@@ -176,7 +184,7 @@ class StudentChatTest {
                 Intent(ctx, MessagesActivity::class.java)
             ).setup()
             val b = c2.get()
-            settle(800)
+            waitUntil("المحادثة وصلت للقايمة / the conversation reached the list") { b.uiState.rows.size == 1 }
             assertEquals("محادثة واحدة", 1, b.uiState.rows.size)
             val row = b.uiState.rows.single()
             assertEquals("القايمة بتقول اسم اللي كتب", ahmed.name, row.title)
@@ -191,13 +199,13 @@ class StudentChatTest {
             // وبتفتحها وتشوف الرسالة، وترد.
             // She opens it, sees the message, and replies.
             b.actions.onOpen(row.threadId)
-            settle(400)
+            waitUntil("الرسالة بانتب في المحادثة / the message showed in the conversation") { b.uiState.bubbles.size == 1 }
             assertEquals(1, b.uiState.bubbles.size)
             assertEquals(body, b.uiState.bubbles.single().text)
             assertTrue("الرسالة مش من عندها", !b.uiState.bubbles.single().mine)
             b.actions.onReplyChange(reply)
             b.actions.onSend()
-            settle(600)
+            waitUntil("الرد اتكتب في المخزن / the reply was written to the store") { store.docs.size == 2 }
 
             assertEquals("رسالتين في المخزن", 2, store.docs.size)
             val answer = store.docs.values.single { it.body == reply }
@@ -214,12 +222,12 @@ class StudentChatTest {
                 Intent(ctx, MessagesActivity::class.java)
             ).setup()
             val a2 = c3.get()
-            settle(800)
+            waitUntil("الرد وصل لقايمة أحمد / the reply reached Ahmed's list") { a2.uiState.rows.isNotEmpty() }
             val back = a2.uiState.rows.single()
             assertEquals(basma.name, back.title)
             assertEquals(reply, back.preview)
             a2.actions.onOpen(back.threadId)
-            settle(400)
+            waitUntil("الرسالة والرد بانوا / the message and the reply showed") { a2.uiState.bubbles.size == 2 }
             assertEquals("رسالته وردها", 2, a2.uiState.bubbles.size)
             assertEquals(body, a2.uiState.bubbles[0].text)
             assertEquals(reply, a2.uiState.bubbles[1].text)

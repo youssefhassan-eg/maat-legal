@@ -64,13 +64,32 @@ class LessonAuthTest {
     private fun inDialog(tag: String): View? =
         ShadowDialog.getLatestDialog().window?.decorView?.findViewWithTag(tag)
 
-    /** بينفّذ الرسايل اللي على الطابور الرئيسي لحد ما الوقت يخلص. / Drains the main looper for a while. */
+    /**
+     * بينتظر شغل الفتح اللي اتبعت لبرّه (توكن الجهاز ومزامنة الحساب) يخلص، وبعدها بينفّذ اللي رجع على
+     * الخيط الرئيسي. القائمة بتتبني من الكاش، فالمطلوب إن الشغل اللي في الخلفية يخلص قبل ما نفتحها.
+     *
+     * Waits for the launch work sent out (the device token and the account sync) to finish, then runs
+     * what came back on the main thread. The menu is built from the cache, so the point is that the
+     * background work is done before the menu is opened.
+     */
+    private fun awaitStartup() {
+        com.maat.legal.util.AppExecutors.drain()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+    }
+
+    /**
+     * بينطر الشغل اللي بيرجع على الخيط الرئيسي: الساعة الوهمية بتتقدم بالمدة دي، فكل اللي مستحق فيها
+     * بيتنفذ على طول وبنفس النتيجة كل مرة. النوم على الوقت الحقيقي كان بيخلّي النتيجة تتغير مع سرعة
+     * الجهاز، والتست اللي بيبني على الوقت الحقيقي بيبقى رهان.
+     *
+     * Waits for the work that comes back on the main thread: the virtual clock advances by this
+     * interval, so everything due in it runs at once and with the same result every time. Sleeping on
+     * real time made the result depend on how fast the machine is, and a test built on real time is a
+     * gamble.
+     */
     private fun settle(ms: Long) {
-        val end = System.currentTimeMillis() + ms
-        while (System.currentTimeMillis() < end) {
-            org.robolectric.shadows.ShadowLooper.idleMainLooper()
-            Thread.sleep(20)
-        }
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+            .idleFor(java.time.Duration.ofMillis(ms))
     }
 
     @Test fun theLessonGateOpensTheSharedSignInScreen() {
@@ -115,7 +134,7 @@ class LessonAuthTest {
     @Test fun aGuestTappingTheLessonsTabGetsTheSignInScreen() {
         SubmissionService.backend = FakeBackend(null)
         val a = Robolectric.buildActivity(MainActivity::class.java, Intent(ctx, MainActivity::class.java)).setup().get()
-        settle(1200)
+        awaitStartup()
         a.openMenu()
         val box = a.findViewById<android.view.ViewGroup>(R.id.drawerItems)
         var tapped = false
