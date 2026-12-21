@@ -32,9 +32,32 @@ class ThemeRenderTest {
         decor.draw(Canvas(bmp))
         saveShot("$name", bmp)
     }
+
+    /**
+     * بينطر الشغل اللي بيرجع على الخيط الرئيسي: الساعة الوهمية بتتقدم بالمدة دي، فكل اللي مستحق فيها
+     * بيتنفذ على طول وبنفس النتيجة كل مرة. النوم على الوقت الحقيقي كان بيخلّي النتيجة تتغير مع سرعة
+     * الجهاز، والتست اللي بيبني على الوقت الحقيقي بيبقى رهان.
+     *
+     * Waits for the work that comes back on the main thread: the virtual clock advances by this
+     * interval, so everything due in it runs at once and with the same result every time. Sleeping on
+     * real time made the result depend on how fast the machine is, and a test built on real time is a
+     * gamble.
+     */
     private fun settle(ms: Long) {
-        val end = System.currentTimeMillis() + ms
-        while (System.currentTimeMillis() < end) { org.robolectric.shadows.ShadowLooper.idleMainLooper(); Thread.sleep(50) }
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+            .idleFor(java.time.Duration.ofMillis(ms))
+    }
+
+    /**
+     * بينتظر شغل الخلفية اللي جايبه الصفوف (القوانين بتتقرا على خيط تاني) وبعدها بينفّذ اللي رجع على
+     * الخيط الرئيسي، بدل نوم بمدة ثابتة بيتمنى إنها كفاية.
+     *
+     * Waits for the background work that brings the rows (the laws are read on another thread) and then
+     * runs what came back on the main thread, instead of a fixed sleep hoping it was long enough.
+     */
+    private fun awaitBackground() {
+        com.maat.legal.util.AppExecutors.drain()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
     }
     private val ctx get() =androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
 
@@ -121,7 +144,9 @@ class ThemeRenderTest {
             val box = a.findViewById<android.view.ViewGroup>(R.id.drawerItems)
             val labels = (0 until box.childCount).map { box.getChildAt(it).contentDescription?.toString().orEmpty() }
             val i = labels.indexOfFirst { it.startsWith(a.getString(R.string.drawer_sections)) }
-            box.getChildAt(i).performClick(); settle(2500)
+            box.getChildAt(i).performClick()
+            awaitBackground()
+            settle(200)
             assertShot(a, "sections_" + m)
         }
         ThemeManager.setMode(ctx, ThemeManager.MODE_DARK)

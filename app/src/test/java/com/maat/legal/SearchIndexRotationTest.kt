@@ -34,9 +34,9 @@ class SearchIndexRotationTest {
         val firstEngine = SearchIndex.engine(ctx)
 
         controller.recreate()
-        settle(400)
+        awaitBackground()
         controller.recreate()
-        settle(400)
+        awaitBackground()
 
         assertEquals("the index is not rebuilt on a rotation", built, SearchIndex.builds)
         assertTrue("the same index is still in hand", firstEngine === SearchIndex.engine(ctx))
@@ -57,11 +57,16 @@ class SearchIndexRotationTest {
         assertTrue(what, cond())
     }
 
-    private fun settle(ms: Long) {
-        val end = System.currentTimeMillis() + ms
-        while (System.currentTimeMillis() < end) {
-            org.robolectric.shadows.ShadowLooper.idleMainLooper()
-            Thread.sleep(20)
-        }
+    /**
+     * بينتظر شغل الخلفية اللي ممكن يكون اتجدول من إعادة الشاشة، وبعدها بينفّذ اللي رجع على الخيط
+     * الرئيسي. نوم ٤٠٠ مللي كان بيسيب أي إعادة بناء متجدولة ما تتنفذش، فالتست كان بيعدّي من غير ما
+     * يشوفها.
+     *
+     * Waits for any background work the rebuild may have scheduled, then runs what came back on the main
+     * thread. A 400 ms sleep left any scheduled rebuild unrun, so the test could pass without seeing it.
+     */
+    private fun awaitBackground() {
+        com.maat.legal.util.AppExecutors.drain()
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
     }
 }
