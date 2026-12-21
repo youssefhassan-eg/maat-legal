@@ -62,11 +62,28 @@ class RenderTest {
         assertShot(a, "about_full", true)
     }
 
+    /**
+     * بينتظر الشغل اللي بيروح وييجي على خيوط تانية (قراية من القاعدة أو من الملفات) لحد ما يرجع
+     * ويتنفذ على الخيط الرئيسي، وبعدها بيقدّم الساعة الوهمية بالمدة المطلوبة فكل اللي مستحق فيها
+     * بيتنفذ على طول وبنفس النتيجة كل مرة، وبعدها بيستنى الشغل اللي قدّم الساعة جدوله (بحث مؤجل أو
+     * قراية تانية). النوم على الوقت الحقيقي كان بيخلّي النتيجة تتغير مع سرعة الجهاز.
+     *
+     * Waits for the work that goes out to other threads (a database or a file read) to come back and
+     * run on the main thread, then advances the virtual clock by the interval so everything due in it
+     * runs at once and with the same result every time, then waits for the work the clock's advance
+     * scheduled (a debounced search or another read). Sleeping on real time made the result depend on
+     * how fast the machine is.
+     */
     private fun settle(ms: Long) {
-        val end = System.currentTimeMillis() + ms
-        while (System.currentTimeMillis() < end) {
+        repeat(2) {
+            com.maat.legal.util.AppExecutors.drain(1_000)
             org.robolectric.shadows.ShadowLooper.idleMainLooper()
-            Thread.sleep(50)
+        }
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+            .idleFor(java.time.Duration.ofMillis(ms))
+        repeat(2) {
+            com.maat.legal.util.AppExecutors.drain(1_000)
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
         }
     }
     @Test fun articleScreen() {
