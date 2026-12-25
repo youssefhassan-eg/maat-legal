@@ -147,6 +147,11 @@ jobs:
 
       - name: Run the smoke test on an emulator
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          # الإعدادين بيتقراوا جوه السكربت، مش في سطور الـscript.
+          # The two values are read inside the script, not in the script lines.
+          MAAT_OWNER_EMAILS: ${{ vars.MAAT_OWNER_EMAILS }}
+          MAAT_APP_CHECK_DEBUG_TOKEN: ${{ secrets.MAAT_APP_CHECK_DEBUG_TOKEN }}
         with:
           api-level: 34
           target: google_apis
@@ -165,26 +170,12 @@ jobs:
           # means what we measure actually happened on this run, not in theory in the configuration.
           # Both are measured here and not in the local unit tests: disk interception does not exist in
           # the local test environment at all.
-          script: |
-            # sh مش بيعرف -o pipefail، والـaction بيشغّل السكربت بـsh، فالخيار ده كان بيوقف الخطوة
-            # قبل ما أي تست يشتغل.
-            # sh does not know -o pipefail and the action runs the script with sh, so that option
-            # stopped the step before any test ran.
-            set -eu
-            ./gradlew connectedDebugAndroidTest -PMAAT_OWNER_EMAILS="${{ vars.MAAT_OWNER_EMAILS }}" --stacktrace
-            adb logcat -d > "$RUNNER_TEMP/logcat.txt" || true
-            if grep -q "StrictMode policy violation" "$RUNNER_TEMP/logcat.txt"; then
-              echo "::error::StrictMode violation during the smoke run:"
-              grep -A6 "StrictMode policy violation" "$RUNNER_TEMP/logcat.txt" | head -60
-              exit 1
-            fi
-            dumps=$(adb shell run-as com.maat.legal sh -c 'ls files/leakcanary/*.hprof 2>/dev/null; ls cache/leakcanary/*.hprof 2>/dev/null' || true)
-            if [ -n "$dumps" ]; then
-              echo "::error::LeakCanary wrote a heap dump during the smoke run: $dumps"
-              exit 1
-            fi
-            echo "No StrictMode violation and no leak dump in the smoke run."
-
+          # أمر واحد بيعمل كل حاجة: السبب إن الـaction بينفّذ كل سطر في sh -c لوحده، فالمتغيرات
+          # مش بتتنقل وعلامة \ في آخر السطر مش بتتوصل. السكربت كله في tools/on-device-smoke.sh.
+          # One command that does everything: the action runs each line in its own sh -c, so
+          # variables do not carry and a trailing \ is not joined. The whole script is in
+          # tools/on-device-smoke.sh.
+          script: sh tools/on-device-smoke.sh
       - name: Upload the on-device report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4

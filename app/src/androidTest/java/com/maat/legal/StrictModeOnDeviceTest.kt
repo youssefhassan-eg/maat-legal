@@ -85,10 +85,13 @@ class StrictModeOnDeviceTest {
 
     private val screen = createAndroidComposeRule<MainActivity>()
 
-    // الترتيب مقصود: المستمع الأول، وبعده الشاشة. أي عكس بيفوّت مخالفات الإقلاع.
-    // The order is the point: the listener first, the screen after it. Reversing it misses the launch.
+    // الترتيب مقصود: تسجيل الجولة، ثم المستمع، ثم الشاشة. الجولة الأول لأنها لازم تكون متسجّلة قبل
+    // ما الرئيسية تفتح، والمستمع قبل الشاشة لأن أي عكس بيفوّت مخالفات الإقلاع.
+    // The order is the point: the tour record, then the listener, then the screen. The tour first
+    // because it has to be recorded before home opens, and the listener before the screen because
+    // reversing them misses the launch.
     @get:Rule
-    val chain: RuleChain = RuleChain.outerRule(Install()).around(screen)
+    val chain: RuleChain = RuleChain.outerRule(GuideSeenRule()).around(Install()).around(screen)
 
     /**
      * المسار اللي المستخدم بيمشيه أول ما يفتح: الإقلاع، وبحث بيكتب في الخانة ويدوس.

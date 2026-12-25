@@ -12,6 +12,7 @@ import com.maat.legal.ui.RecorderActivity
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 
 /**
@@ -32,8 +33,14 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class ReleaseSmokeTest {
 
+    private val rule = createAndroidComposeRule<MainActivity>()
+
+    // الجولة الأول وبعدها الشاشة: تسجيل إن الجولة اتشافت لازم يحصل قبل ما الرئيسية تفتح، وإلا أول
+    // frame بيبقى الجولة والتست بيقيس شاشة مش اللي هو عايز يقيسها.
+    // The tour first, the screen after it: recording that the tour was seen has to happen before home
+    // opens, otherwise the first frame is the tour and the test measures a screen it did not mean to.
     @get:Rule
-    val rule = createAndroidComposeRule<MainActivity>()
+    val chain: RuleChain = RuleChain.outerRule(GuideSeenRule()).around(rule)
 
     /** التطبيق بيفتح على الرئيسية بخانة البحث والقائمة. / The app opens on the home screen with its box and menu. */
     @Test

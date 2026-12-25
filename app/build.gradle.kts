@@ -108,6 +108,18 @@ android {
                 "MAAT_APP_CHECK_DEBUG_TOKEN",
                 "\"${project.findProperty("MAAT_APP_CHECK_DEBUG_TOKEN") ?: ""}\""
             )
+            // المحاكي اللي الـCI بيشغّل عليه الفحص x86_64، والحزمة بتشحن arm64-v8a وarmeabi-v7a بس،
+            // فالتثبيت بيرفض بـINSTALL_FAILED_NO_MATCHING_ABIS. النسخة التجريبية بس بتاخد x86_64 كمان،
+            // والمكتبة الأصلية فيها x86_64 فعلًا (jni/x86_64/libsherpa-onnx-jni.so جوه الـAAR).
+            // نسخة الإصدار اللي الدكتور بينزّلها بتفضل على معماريات التليفونات، فحجمها ما بيتغيّرش.
+            // The emulator CI runs the check on is x86_64 while the package ships arm64-v8a and
+            // armeabi-v7a only, so the install is refused with INSTALL_FAILED_NO_MATCHING_ABIS. The
+            // debug build takes x86_64 as well, and the native library really carries it
+            // (jni/x86_64/libsherpa-onnx-jni.so inside the AAR). The release the doctor downloads
+            // stays on the phone ABIs, so its size does not change.
+            ndk {
+                abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+            }
         }
         release {
             // R8: تصغير الكود وإخفاء الأسماء، مع قواعد حفظ للي بيتنادى من الكود الأصلي أو بالانعكاس.
@@ -164,11 +176,12 @@ android {
             // وكانوا حوالي ٣٣ ميجا من ٧٧، يعني ٤٢٪ من الملف لمعماريات مفيش تليفون بيستخدمها.
             // الاستثناء هنا بيمنعهم من كل نسخة، وبيعتمد على packaging لأن splits.include مش بتأثر
             // على الـuniversal APK.
-            // The x86 and x86_64 libraries ship only inside the universal APK (the per-ABI splits
-            // never carried them), and they were about 33 MB of 77: 42% of the file for architectures
-            // no phone uses. Excluding them here covers every variant; splits.include does not reach
-            // the universal APK.
-            excludes += listOf("lib/x86/**", "lib/x86_64/**")
+            // x86 وx86_64 بيتشالوا من كل نسخة إلا الـdebug، والاستثناء نفسه بقى لكل نسخة على حدة تحت
+            // في `androidComponents`: نسخة الإصدار بتوفر حوالي ٣٣ ميجا زي الأول، والـdebug محتاج
+            // x86_64 عشان المحاكي اللي الـCI بيشغّل عليه الفحص.
+            // x86 and x86_64 are dropped from every variant except debug, and the exclusion itself is
+            // per variant in `androidComponents` below: the release still saves about 33 MB, and the
+            // debug needs x86_64 for the emulator CI runs the check on.
         }
     }
 
@@ -200,6 +213,22 @@ android {
         // تقارير بالعربي والإنجليزي في نفس الملف، ومفيش داعي تحذير على كل سطر.
         // Reports come in Arabic and English in the same file, so no per-line warning about that.
         disable += setOf("TyposInComments")
+    }
+}
+
+// استثناء مكتبات x86 وx86_64 من كل نسخة إلا الـdebug.
+// The x86 and x86_64 libraries are excluded from every variant except debug.
+//
+// نسخة الإصدار بتفضل على معماريات التليفونات (arm64-v8a وarmeabi-v7a)، فحجم اللي بينزّله الدكتور ما
+// بيتغيّرش. الـdebug بس هو اللي بياخد x86_64، عشان محاكي الـCI اللي بيشغّل فحص الجهاز x86_64.
+// The release stays on the phone ABIs (arm64-v8a and armeabi-v7a), so the size the doctor downloads
+// does not change. Only debug takes x86_64, because the CI emulator that runs the on-device check is
+// x86_64.
+androidComponents {
+    onVariants { variant ->
+        if (variant.buildType != "debug") {
+            variant.packaging.jniLibs.excludes.addAll(listOf("lib/x86/**", "lib/x86_64/**"))
+        }
     }
 }
 
