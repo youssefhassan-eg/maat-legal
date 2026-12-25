@@ -1263,6 +1263,12 @@ class AccessibilityGateTest {
                         override fun onAskDelete(id: String) {}
                         override fun onConfirmDelete() {}
                         override fun onCancelDelete() {}
+                    },
+                    clientActions = object : com.maat.legal.ui.compose.SessionClientActions {
+                        override fun onClientQueryChange(text: String) {}
+                        override fun onPickClient(id: String) {}
+                        override fun onClearClient() {}
+                        override fun onCreateClient() {}
                     }
                 )
             }
@@ -1927,7 +1933,7 @@ class AccessibilityGateTest {
         "StatusLine", "SummarySheet", "ThemeOptionCard", "ThreadRow", "Tile",
         "TileRow", "UnitTitle", "WideButton", "WtdHeading", "WtdSection",
         "reviewLine", "ConstitutionRowCard", "ConstitutionSearchField", "ForeignNotice", "sizeLine",
-        "SessionFormSection", "SessionLeadSection", "SessionMessages", "SessionSaveButtons",
+        "SessionFormSection", "SessionClientSection", "SessionLeadSection", "SessionMessages", "SessionSaveButtons",
         "SessionListSection", "SessionRowItem", "SessionFooter", "SessionDeleteDialog",
         "InfoSection", "ExplanationLines", "ReviewAlert", "ArticleBlock", "ReferenceSection",
         "weekdayName", "ValueSection", "TypesSection", "PercentLines", "AmountLines",

@@ -124,4 +124,116 @@ class SessionStoreTest {
         assertEquals(1, sessions.sessions().size)
         assertEquals(id, sessions.sessions().first().id)
     }
+
+    @Test fun aSessionKeepsItsClientAfterTheStoreIsReopened() {
+        val lawyer = Db.lawyer(ctx)
+        val clientId = lawyer.insertClient("منى حسن", "٦٥٤٣٢١", "")!!
+        val sessions = Db.sessions(ctx)
+        val id = sessions.add(
+            com.maat.legal.lawyer.sessions.SessionDraft(
+                clientId = clientId,
+                clientName = "منى حسن",
+                court = "محكمة القاهرة",
+                day = "2026-07-01",
+                time = "09:30",
+                remindMinutes = 60
+            )
+        )
+
+        // قفل الاتصال وفتحه من جديد: الربط مكتوب في السطر مش في الذاكرة.
+        // Close the connection and open it again: the link is written in the row, not held in memory.
+        resetDatabaseSingletons()
+
+        val again = Db.sessions(ctx).session(id)
+        assertEquals(clientId, again?.clientId)
+        assertEquals("منى حسن", again?.clientName)
+    }
+
+    @Test fun aSessionWithoutAClientStillWorksAndCanBeLinkedLater() {
+        val lawyer = Db.lawyer(ctx)
+        val clientId = lawyer.insertClient("سامي", "١١٢٢٣٣", "")!!
+        val sessions = Db.sessions(ctx)
+        val id = sessions.add(
+            com.maat.legal.lawyer.sessions.SessionDraft(
+                clientName = "اسم مكتوب بالإيد",
+                court = "محكمة",
+                day = "2026-07-02",
+                time = "10:00",
+                remindMinutes = 0
+            )
+        )
+        assertEquals("", sessions.session(id)?.clientId)
+        assertEquals("اسم مكتوب بالإيد", sessions.session(id)?.clientName)
+
+        assertTrue(
+            sessions.update(
+                id,
+                com.maat.legal.lawyer.sessions.SessionDraft(
+                    clientId = clientId,
+                    clientName = "سامي",
+                    court = "محكمة",
+                    day = "2026-07-02",
+                    time = "10:00",
+                    remindMinutes = 0
+                )
+            )
+        )
+        assertEquals(clientId, sessions.session(id)?.clientId)
+        assertEquals("سامي", sessions.session(id)?.clientName)
+    }
+
+    @Test fun aDatabaseFromThePreviousBuildKeepsItsSessions() {
+        val name = com.maat.legal.data.maatDatabaseFileName!!
+        val file = ctx.getDatabasePath(name)
+        file.parentFile?.mkdirs()
+        val old = SQLiteDatabase.openOrCreateDatabase(file, null)
+        old.execSQL(
+            "CREATE TABLE lawyer_clients (" +
+                "id TEXT PRIMARY KEY, name TEXT NOT NULL, name_search TEXT NOT NULL DEFAULT '', " +
+                "code TEXT NOT NULL, code_search TEXT NOT NULL DEFAULT '', " +
+                "phone TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '', " +
+                "created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)"
+        )
+        old.execSQL(
+            "CREATE TABLE lawyer_sessions (" +
+                "id TEXT PRIMARY KEY, client_id TEXT NOT NULL DEFAULT '', " +
+                "client_name TEXT NOT NULL DEFAULT '', court TEXT NOT NULL DEFAULT '', " +
+                "day TEXT NOT NULL, time TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', " +
+                "remind_minutes INTEGER NOT NULL DEFAULT 0, " +
+                "created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)"
+        )
+        old.execSQL(
+            "INSERT INTO lawyer_clients (id, name, name_search, code, code_search, phone, note, " +
+                "created_at, updated_at) VALUES ('c9', 'موكل', 'موكل', '999999', '999999', '', '', 1, 1)"
+        )
+        old.execSQL(
+            "INSERT INTO lawyer_sessions (id, client_id, client_name, court, day, time, note, " +
+                "remind_minutes, created_at, updated_at) VALUES " +
+                "('s9', '', 'موكل قديم', 'محكمة', '2026-08-01', '09:00', '', 0, 1, 1)"
+        )
+        old.version = MaatDatabase.DB_VERSION
+        old.close()
+        resetDatabaseSingletons()
+
+        val sessions = Db.sessions(ctx)
+        val kept = sessions.session("s9")
+        assertEquals("موكل قديم", kept?.clientName)
+        assertEquals("", kept?.clientId)
+        assertEquals(1, sessions.sessions().size)
+
+        assertTrue(
+            sessions.update(
+                "s9",
+                com.maat.legal.lawyer.sessions.SessionDraft(
+                    clientId = "c9",
+                    clientName = "موكل",
+                    court = "محكمة",
+                    day = "2026-08-01",
+                    time = "09:00",
+                    remindMinutes = 0
+                )
+            )
+        )
+        assertEquals("c9", sessions.session("s9")?.clientId)
+    }
 }

@@ -70,7 +70,7 @@ class SessionStore(base: Context) {
         val id = UUID.randomUUID().toString()
         val values = ContentValues().apply {
             put("id", id)
-            put("client_id", "")
+            put("client_id", draft.clientId)
             put("client_name", draft.clientName.trim())
             put("court", draft.court.trim())
             put("day", draft.day.trim())
@@ -89,6 +89,7 @@ class SessionStore(base: Context) {
     /** تعديل جلسة: نفس الخانات، والوقت اللي اتغيّر بيتغيّر معاه التنبيه. / A session edit; a new time brings a new reminder. */
     fun update(id: String, draft: SessionDraft, now: Long = System.currentTimeMillis()): Boolean {
         val values = ContentValues().apply {
+            put("client_id", draft.clientId)
             put("client_name", draft.clientName.trim())
             put("court", draft.court.trim())
             put("day", draft.day.trim())
