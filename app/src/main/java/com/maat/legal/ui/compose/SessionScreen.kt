@@ -22,7 +22,7 @@ import com.maat.legal.lawyer.sessions.SessionRow
 import com.maat.legal.lawyer.sessions.SessionText
 import com.maat.legal.ui.SessionViewModel
 
-/** أفعال شاشة الجلسات، مجمّعة عشان الشاشة تفضل عرض بس. / The screen's actions, so the screen stays display only. */
+/** أفعال الجلسة نفسها: الحفظ والتعديل والحذف. / The session's own actions: saving, editing and deleting. */
 interface SessionActions {
     fun onFormChange(form: SessionDraft)
     fun onSave()
@@ -34,6 +34,20 @@ interface SessionActions {
 }
 
 /**
+ * أفعال ربط الموكل: البحث في الأرشيف، والاختيار، وشيل الاختيار، وتسجيل موكل جديد. منفصلة عن أفعال
+ * الجلسة لأنها بتتعامل مع الأرشيف مش مع الجلسة.
+ *
+ * The client link's actions: the archive search, picking, clearing the pick, and registering a new
+ * client. Kept apart from the session's actions because they work on the archive, not the session.
+ */
+interface SessionClientActions {
+    fun onClientQueryChange(text: String)
+    fun onPickClient(id: String)
+    fun onClearClient()
+    fun onCreateClient()
+}
+
+/**
  * جدول الجلسات: خانات الجلسة فوق، وخيار التنبيه تحتها، وبعدهم القايمة اللي الجاي فيها الأول.
  * الجلسة اللي فاتت مكتوب عليها «فاتت» بالكلام، مش بلون، وقارئ الشاشة بيقولها في وصف الصف.
  *
@@ -42,7 +56,11 @@ interface SessionActions {
  * reader says it in the row's description.
  */
 @Composable
-fun SessionScreen(state: SessionViewModel.UiState, actions: SessionActions) {
+fun SessionScreen(
+    state: SessionViewModel.UiState,
+    actions: SessionActions,
+    clientActions: SessionClientActions
+) {
     Column(
         Modifier
             .fillMaxSize()
@@ -50,6 +68,7 @@ fun SessionScreen(state: SessionViewModel.UiState, actions: SessionActions) {
             .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp)
     ) {
         SessionFormSection(state.form, actions)
+        SessionClientSection(state, clientActions)
         SessionLeadSection(state.form, actions)
         SessionMessages(state)
         SessionSaveButtons(state, actions)
@@ -96,6 +115,72 @@ private fun SessionFormSection(form: SessionDraft, actions: SessionActions) {
         onChange = { actions.onFormChange(form.copy(note = it)) },
         tag = "session_note",
         multiline = true
+    )
+}
+
+/**
+ * الموكل: بحث في أرشيف المحامي بالاسم أو الكود، والنتايج بتتختار، والمختار بيتقال باسمه وكوده.
+ * ولو الموكل مش في الأرشيف، بيتسجل منه على طول. والاسم المكتوب في خانات الجلسة بيفضل شغال لو
+ * المحامي مش عايز يربط الجلسة بملف.
+ *
+ * The client: a search in the lawyer's archive by name or code, the results are picked, and the pick
+ * is read with its name and code. When the client is not in the archive, they are registered from
+ * here at once. The name typed in the session's own field keeps working when the lawyer does not
+ * want to link the session to a file.
+ */
+@Composable
+private fun SessionClientSection(state: SessionViewModel.UiState, actions: SessionClientActions) {
+    val c = LocalMaatColors.current
+    MaatSectionTitle(stringResource(R.string.session_client_h))
+
+    val picked = state.selectedClient
+    if (picked != null) {
+        Text(
+            text = stringResource(R.string.session_client_selected, picked.name, picked.code),
+            color = c.text,
+            fontSize = 16.sp,
+            lineHeight = 26.sp,
+            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).testTag("session_client_picked")
+        )
+        LawyerAction(
+            text = stringResource(R.string.session_client_clear),
+            primary = false,
+            onClick = actions::onClearClient,
+            tag = "session_client_clear"
+        )
+        return
+    }
+
+    LawyerField(
+        label = stringResource(R.string.session_client_search),
+        value = state.clientQuery,
+        onChange = actions::onClientQueryChange,
+        tag = "session_client_query"
+    )
+    if (state.clientMatches.isEmpty()) {
+        if (state.clientQuery.isNotBlank()) {
+            Text(
+                text = stringResource(R.string.session_client_none),
+                color = c.textSecondary,
+                fontSize = 15.sp,
+                lineHeight = 24.sp,
+                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).testTag("session_client_none")
+            )
+        }
+    }
+    for (client in state.clientMatches) {
+        LawyerRow(
+            text = client.name + "\n" + stringResource(R.string.session_client_code, client.code),
+            description = stringResource(R.string.session_client_pick, client.name, client.code),
+            tag = "session_client_pick_" + client.id,
+            onClick = { actions.onPickClient(client.id) }
+        )
+    }
+    LawyerAction(
+        text = stringResource(R.string.session_client_create),
+        primary = false,
+        onClick = actions::onCreateClient,
+        tag = "session_client_create"
     )
 }
 

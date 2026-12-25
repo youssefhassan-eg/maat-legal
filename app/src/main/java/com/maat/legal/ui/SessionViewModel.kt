@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.maat.legal.R
 import com.maat.legal.data.Db
+import com.maat.legal.lawyer.ClientRow
 import com.maat.legal.lawyer.deadlines.CivilDates
 import com.maat.legal.lawyer.sessions.Session
 import com.maat.legal.lawyer.sessions.SessionDraft
@@ -16,6 +17,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,6 +32,13 @@ import kotlinx.coroutines.withContext
  * The session table: add, edit and delete, with the order that puts the coming sessions first. Saving
  * and the reminder go together: the session is saved first and the reminder after it, so a problem
  * with the reminder never loses the session.
+ *
+ * الموكل بيتبحث في أرشيف المحامي ويتختار منه، فالاسم والكود بيجوا من ملفه مش من الذاكرة. والاسم
+ * المكتوب بالإيد بيفضل شغال: جلسة من غير اختيار بتتحفظ باسمها زي الأول.
+ *
+ * The client is searched in the lawyer's archive and picked from it, so the name and the code come
+ * from the file and not from memory. A name typed by hand still works: a session with no pick is
+ * saved with its name as before.
  */
 @HiltViewModel
 class SessionViewModel @Inject constructor(
@@ -36,16 +46,19 @@ class SessionViewModel @Inject constructor(
 ) : ViewModel() {
 
     /**
-     * [form] هي الخانات اللي المحامي بيكتب فيها، وبتتبعت كلها مرة واحدة. [error] و[notice] مفاتيح
-     * نصوص والشاشة هي اللي بتترجمها. [askingDelete] هو معرّف الجلسة اللي بتتأكد قبل حذفها.
+     * [form] هي الخانات اللي المحامي بيكتب فيها، وبتتبعت كلها مرة واحدة. [clientQuery] هو بحث
+     * الموكل، و[clientMatches] نتايجه، و[selectedClient] هو الموكل المختار من الأرشيف.
      *
-     * [form] is what the lawyer types, sent as a whole. [error] and [notice] are string keys the
-     * screen translates. [askingDelete] is the session waiting for its delete confirmation.
+     * [form] is what the lawyer types, sent as a whole. [clientQuery] is the client search,
+     * [clientMatches] its results, and [selectedClient] the client picked from the archive.
      */
     data class UiState(
         val rows: List<SessionRow> = emptyList(),
         val editingId: String = "",
         val form: SessionDraft = SessionDraft(),
+        val clientQuery: String = "",
+        val clientMatches: List<ClientRow> = emptyList(),
+        val selectedClient: ClientRow? = null,
         val error: Int = 0,
         val notice: Int = 0,
         val askingDelete: String = "",
@@ -56,6 +69,8 @@ class SessionViewModel @Inject constructor(
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state.asStateFlow()
 
+    private var searchJob: Job? = null
+
     init {
         load()
     }
@@ -65,11 +80,82 @@ class SessionViewModel @Inject constructor(
         _state.value = _state.value.copy(form = form, error = 0)
     }
 
-    /** فتح جلسة للتعديل: خاناتها بتتملي من المحفوظ. / Opening a session for editing fills the fields. */
+    /** بحث الموكل: بعد وقفة قصيرة، لأن المحامي بيكتب بالصوت أو بالإيد. */
+    /** The client search, after a short pause, because the lawyer types by voice or by hand. */
+    fun onClientQueryChange(text: String) {
+        _state.value = _state.value.copy(clientQuery = text, error = 0)
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch {
+            delay(SEARCH_PAUSE_MS)
+            val matches = withContext(Dispatchers.IO) { Db.lawyer(context).search(text) }
+            _state.value = _state.value.copy(clientMatches = matches)
+        }
+    }
+
+    /** اختيار موكل من نتايج البحث: معرّفه واسمه بيروحوا للجلسة. / Picking a client puts its id and name on the session. */
+    fun pickClient(id: String) {
+        viewModelScope.launch {
+            val client = withContext(Dispatchers.IO) { clientRow(id) } ?: return@launch
+            val current = _state.value
+            _state.value = current.copy(
+                selectedClient = client,
+                form = current.form.copy(clientId = client.id, clientName = client.name),
+                clientQuery = "",
+                clientMatches = emptyList(),
+                error = 0
+            )
+        }
+    }
+
+    /** شيل الاختيار: الجلسة ترجع لاسم مكتوب بالإيد. / Clearing the pick returns the session to a typed name. */
+    fun clearClient() {
+        val current = _state.value
+        _state.value = current.copy(
+            selectedClient = null,
+            form = current.form.copy(clientId = "", clientName = "")
+        )
+    }
+
+    /**
+     * تسجيل موكل جديد من نص البحث: بيتضاف للأرشيف بكود متولّد، وبيتختار للجلسة على طول. الاسم لازم،
+     * والتكرار مش المفروض يحصل، فلو حصل الشاشة بتقول.
+     *
+     * Registering a new client from the search text: it is added to the archive with a generated code
+     * and picked for the session at once. The name is required, and a duplicate should never happen,
+     * so the screen says so when it does.
+     */
+    fun createClient() {
+        val name = _state.value.clientQuery.ifBlank { _state.value.form.clientName }
+        if (name.isBlank()) {
+            _state.value = _state.value.copy(error = R.string.session_client_needs_name)
+            return
+        }
+        viewModelScope.launch {
+            val id = withContext(Dispatchers.IO) { Db.lawyer(context).addClient(name.trim(), "", "") }
+            if (id == null) {
+                _state.value = _state.value.copy(error = R.string.session_client_duplicate)
+                return@launch
+            }
+            val client = withContext(Dispatchers.IO) { clientRow(id) } ?: return@launch
+            val current = _state.value
+            _state.value = current.copy(
+                selectedClient = client,
+                form = current.form.copy(clientId = client.id, clientName = client.name),
+                clientQuery = "",
+                clientMatches = emptyList(),
+                error = 0,
+                notice = R.string.session_client_created
+            )
+        }
+    }
+
+    /** فتح جلسة للتعديل: خاناتها بتتملي من المحفوظ، وموكلها بيرجع مختار لو مربوط بملف. */
+    /** Opening a session for editing fills its fields, and its client comes back picked when it is linked. */
     fun startEdit(session: Session) {
         _state.value = _state.value.copy(
             editingId = session.id,
             form = SessionDraft(
+                clientId = session.clientId,
                 clientName = session.clientName,
                 court = session.court,
                 day = session.day,
@@ -77,13 +163,29 @@ class SessionViewModel @Inject constructor(
                 note = session.note,
                 remindMinutes = session.remindMinutes
             ),
+            selectedClient = null,
+            clientQuery = "",
+            clientMatches = emptyList(),
             error = 0,
             notice = 0
         )
+        if (session.clientId.isEmpty()) return
+        viewModelScope.launch {
+            val client = withContext(Dispatchers.IO) { clientRow(session.clientId) } ?: return@launch
+            if (_state.value.editingId != session.id) return@launch
+            _state.value = _state.value.copy(selectedClient = client)
+        }
     }
 
     fun cancelEdit() {
-        _state.value = _state.value.copy(editingId = "", form = SessionDraft(), error = 0)
+        _state.value = _state.value.copy(
+            editingId = "",
+            form = SessionDraft(),
+            selectedClient = null,
+            clientQuery = "",
+            clientMatches = emptyList(),
+            error = 0
+        )
     }
 
     /**
@@ -116,6 +218,9 @@ class SessionViewModel @Inject constructor(
             _state.value = _state.value.copy(
                 editingId = "",
                 form = SessionDraft(),
+                selectedClient = null,
+                clientQuery = "",
+                clientMatches = emptyList(),
                 notice = R.string.session_saved,
                 error = 0
             )
@@ -169,6 +274,20 @@ class SessionViewModel @Inject constructor(
         SessionReminders.schedule(context, saved)
     }
 
+    /** ملف الموكل كصف للاختيار، أو null لو الملف اتشال من الأرشيف. */
+    /** The client's file as a pick row, or null when the file is gone from the archive. */
+    private fun clientRow(id: String): ClientRow? {
+        val file = Db.lawyer(context).client(id) ?: return null
+        return ClientRow(
+            id = file.id,
+            name = file.name,
+            code = file.code,
+            phone = file.phone,
+            caseCount = 0,
+            updatedAt = file.updatedAt
+        )
+    }
+
     private fun load() {
         viewModelScope.launch {
             val now = System.currentTimeMillis()
@@ -180,4 +299,9 @@ class SessionViewModel @Inject constructor(
     }
 
     private fun twoDigits(value: Int): String = if (value < 10) "0" + value else value.toString()
+
+    private companion object {
+        /** وقفة البحث: واحدة لكل حرف بتبقى قراءة زيادة على الفاضي. / One search per letter is a wasted read. */
+        const val SEARCH_PAUSE_MS = 200L
+    }
 }

@@ -29,10 +29,19 @@ data class Session(
  * اللي بيتكتب في خانات الجلسة قبل الحفظ، وهو نفسه حالة الشاشة. الطلب بيتجمّع مرة واحدة وبعدين
  * بيتحفظ، فالمخزن ما بياخدش ثمانية باراميترات.
  *
+ * [clientId] هو ملف الموكل في الأرشيف لما المحامي يختاره من القائمة، و[clientName] هو الاسم كما
+ * بيتكتب أو كما اتنسخ من الملف. الجلسة القديمة اللي اتكتب اسمها بالإيد بيفضل [clientId] فاضي فيها
+ * وبتشتغل زي ما هي.
+ *
  * What is written in the session's fields before saving, and it is the screen's own state. The
  * request is put together once and then saved, so the store never takes eight parameters.
+ *
+ * [clientId] is the client's file in the archive when the lawyer picks it from the list, and
+ * [clientName] is the name as typed or as copied from the file. An old session whose name was typed
+ * by hand keeps an empty [clientId] and works as it is.
  */
 data class SessionDraft(
+    val clientId: String = "",
     val clientName: String = "",
     val court: String = "",
     val day: String = "",

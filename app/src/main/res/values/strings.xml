@@ -1878,11 +1878,12 @@
     <string name="session_notif_title">فيه جلسة قريب</string>
     <string name="guide_sessions_title" translatable="false">أرتّب جلساتي وأعرف اللي جاي</string>
     <string name="guide_sessions_start" translatable="false">القائمة، ثم: باقي القائمة، ثم: جدول الجلسات.</string>
-    <string name="guide_sessions_step_1" translatable="false">في: جلسة جديدة، اكتب: التاريخ، والوقت، والمحكمة، واسم الموكل إن أردت، ثم المس: أضف الجلسة.</string>
-    <string name="guide_sessions_step_2" translatable="false">اختر التنبيه قبل الجلسة: قبلها بخمس دقائق، أو قبلها بساعة، أو قبلها بيوم، أو من غير تنبيه.</string>
-    <string name="guide_sessions_step_3" translatable="false">في: الجلسات، الجلسة القادمة أولًا، وكل جلسة مرّت مكتوب عليها: فاتت.</string>
-    <string name="guide_sessions_step_4" translatable="false">المس جلسة لتعديلها، ثم غيّر ما تريد، ثم المس: احفظ التعديل.</string>
-    <string name="guide_sessions_step_5" translatable="false">المس: احذف الجلسة، ثم أكّد الحذف أو ارجع.</string>
+    <string name="guide_sessions_step_1" translatable="false">في: جلسة جديدة، اكتب: التاريخ، والوقت، والمحكمة، ثم ابحث عن الموكل باسمه أو كوده في: الموكل، واختره من النتائج.</string>
+    <string name="guide_sessions_step_2b" translatable="false">إن لم يكن الموكل في الأرشيف، اكتب اسمه في: ابحث عن موكل بالاسم أو الكود، ثم المس: أضف الموكل للأرشيف، فيُسجَّل ويُربط بالجلسة. والاسم المكتوب في خانة الموكل يبقى شغال بلا ربط.</string>
+    <string name="guide_sessions_step_3" translatable="false">اختر التنبيه قبل الجلسة: قبلها بخمس دقائق، أو قبلها بساعة، أو قبلها بيوم، أو من غير تنبيه.</string>
+    <string name="guide_sessions_step_4" translatable="false">في: الجلسات، الجلسة القادمة أولًا، وكل جلسة مرّت مكتوب عليها: فاتت.</string>
+    <string name="guide_sessions_step_5" translatable="false">المس جلسة لتعديلها، ثم غيّر ما تريد، ثم المس: احفظ التعديل.</string>
+    <string name="guide_sessions_step_6" translatable="false">المس: احذف الجلسة، ثم أكّد الحذف أو ارجع.</string>
     <string name="guide_sessions_heard_1" translatable="false">اتحفظت الجلسة.</string>
     <string name="guide_sessions_heard_2" translatable="false">فاتت.</string>
     <string name="guide_sessions_heard_3" translatable="false">تحذف جلسة، ويُقال بعدها تاريخها.</string>
@@ -1961,4 +1962,15 @@
     <string name="deadline_info_h">بند معلوماتي</string>
     <string name="deadline_info_note">البند ده معلوماتي: بيقول شرطًا أو قاعدة، ومفيش تاريخ بيتحسب منه.</string>
     <string name="fees_article_line">المادة: %1$s، سنة %2$s</string>
+    <string name="session_client_h">الموكل</string>
+    <string name="session_client_search">ابحث عن موكل بالاسم أو الكود</string>
+    <string name="session_client_selected">الموكل المختار: %1$s، الكود %2$s</string>
+    <string name="session_client_clear">شيل الاختيار</string>
+    <string name="session_client_code">الكود %1$s</string>
+    <string name="session_client_pick">%1$s، الكود %2$s. اضغط لاختيار الموكل</string>
+    <string name="session_client_none">مفيش موكل بالاسم أو الكود ده في الأرشيف. تقدر تضيفه بالزرار اللي تحت.</string>
+    <string name="session_client_create">أضف الموكل للأرشيف</string>
+    <string name="session_client_created">اتضاف الموكل للأرشيف واتربط بالجلسة.</string>
+    <string name="session_client_needs_name">اكتب اسم الموكل في خانة البحث الأول.</string>
+    <string name="session_client_duplicate">الكود اتكرر، جرّب تاني.</string>
 </resources>

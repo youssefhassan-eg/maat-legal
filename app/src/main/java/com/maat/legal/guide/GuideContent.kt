@@ -657,10 +657,11 @@ internal val GUIDE_TOPICS: List<GuideTopic> = listOf(
         start = R.string.guide_sessions_start,
         steps = listOf(
             R.string.guide_sessions_step_1,
-            R.string.guide_sessions_step_2,
+            R.string.guide_sessions_step_2b,
             R.string.guide_sessions_step_3,
             R.string.guide_sessions_step_4,
             R.string.guide_sessions_step_5,
+            R.string.guide_sessions_step_6,
         ),
         heard = listOf(
             R.string.guide_sessions_heard_1,

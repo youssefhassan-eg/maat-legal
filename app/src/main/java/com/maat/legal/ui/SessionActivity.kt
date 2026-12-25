@@ -53,6 +53,12 @@ class SessionActivity : BaseActivity() {
 
                     override fun onConfirmDelete() = viewModel.confirmDelete()
                     override fun onCancelDelete() = viewModel.cancelDelete()
+                },
+                clientActions = object : com.maat.legal.ui.compose.SessionClientActions {
+                    override fun onClientQueryChange(text: String) = viewModel.onClientQueryChange(text)
+                    override fun onPickClient(id: String) = viewModel.pickClient(id)
+                    override fun onClearClient() = viewModel.clearClient()
+                    override fun onCreateClient() = viewModel.createClient()
                 }
             )
         }

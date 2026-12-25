@@ -91,7 +91,7 @@ object GuideCatalog {
      * The guide's version. It rises whenever text or a path changes, and it is stored after the tour
      * is shown, so which version the person saw stays known.
      */
-    const val VERSION = 3
+    const val VERSION = 4
 
     /** حدود الجولة: أربع شاشات على الأقل، وست على الأكثر. / The tour's bounds: four at least, six at most. */
     const val MIN_TOUR = 4

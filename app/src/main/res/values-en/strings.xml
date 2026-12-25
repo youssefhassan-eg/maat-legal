@@ -1480,4 +1480,15 @@
     <string name="deadline_info_h">An informational row</string>
     <string name="deadline_info_note">This row is informational: it states a condition or a rule, and no date is worked out from it.</string>
     <string name="fees_article_line">Article: %1$s, year %2$s</string>
+    <string name="session_client_h">The client</string>
+    <string name="session_client_search">Search for a client by name or code</string>
+    <string name="session_client_selected">Picked client: %1$s, code %2$s</string>
+    <string name="session_client_clear">Clear the pick</string>
+    <string name="session_client_code">Code %1$s</string>
+    <string name="session_client_pick">%1$s, code %2$s. Tap to pick the client</string>
+    <string name="session_client_none">No client with that name or code in the archive. You can add one with the button below.</string>
+    <string name="session_client_create">Add the client to the archive</string>
+    <string name="session_client_created">The client was added to the archive and linked to the session.</string>
+    <string name="session_client_needs_name">Write the client name in the search field first.</string>
+    <string name="session_client_duplicate">The code repeated, try again.</string>
 </resources>
