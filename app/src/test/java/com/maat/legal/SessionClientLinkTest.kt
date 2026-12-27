@@ -245,6 +245,25 @@ class SessionClientLinkTest {
     }
 
     @Test
+    fun clearingThePickKeepsTheRecordedName() {
+        val clientId = Db.lawyer(ctx).addClient("أحمد محمود", "", "")!!
+        val vm = SessionViewModel(ctx)
+        settle { !vm.state.value.loading }
+
+        vm.pickClient(clientId)
+        settle { vm.state.value.selectedClient != null }
+        vm.clearClient()
+
+        assertEquals("الربط اتفك / the link is gone", "", vm.state.value.form.clientId)
+        assertEquals(
+            "والاسم المسجل فضل في خانته / the recorded name stayed in its field",
+            "أحمد محمود",
+            vm.state.value.form.clientName
+        )
+        assertTrue("والاختيار اتشال / the pick is cleared", vm.state.value.selectedClient == null)
+    }
+
+    @Test
     fun deletingAClientUnlinksItsSessionsAndKeepsTheirNames() {
         val lawyer = Db.lawyer(ctx)
         val clientId = lawyer.addClient("أحمد محمود", "", "")!!

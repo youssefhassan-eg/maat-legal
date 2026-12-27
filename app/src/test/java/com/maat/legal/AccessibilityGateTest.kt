@@ -1336,6 +1336,12 @@ class AccessibilityGateTest {
         rule.onNodeWithTag("session_client_name_locked").assertExists()
     }
 
+    @Test fun theNameWaitsForTheClientFileToArrive() {
+        openLinkedSession(sessionsState().copy(clientLoading = true))
+        rule.onNodeWithTag("session_client").assertDoesNotExist()
+        rule.onNodeWithTag("session_client_name_locked").assertExists()
+    }
+
     @Test fun theSaveButtonIsOffWhileTheSaveIsRunning() {
         openLinkedSession(sessionsState().copy(saving = true))
         rule.onNodeWithTag("session_save").assertIsNotEnabled()

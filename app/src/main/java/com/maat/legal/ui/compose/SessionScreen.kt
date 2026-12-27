@@ -73,7 +73,7 @@ fun SessionScreen(
             .verticalScroll(rememberScrollState())
             .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp)
     ) {
-        SessionFormSection(state.form, linked = state.selectedClient, actions)
+        SessionFormSection(state.form, linked = state.selectedClient, clientLoading = state.clientLoading, actions)
         SessionClientSection(state, clientActions)
         SessionLeadSection(state.form, actions)
         SessionMessages(state)
@@ -92,6 +92,7 @@ fun SessionScreen(
 private fun SessionFormSection(
     form: SessionDraft,
     linked: com.maat.legal.lawyer.ClientRow?,
+    clientLoading: Boolean,
     actions: SessionActions
 ) {
     MaatSectionTitle(stringResource(R.string.session_add_h))
@@ -113,7 +114,19 @@ private fun SessionFormSection(
         onChange = { actions.onFormChange(form.copy(court = it)) },
         tag = "session_court"
     )
-    if (linked != null) {
+    if (clientLoading) {
+        // الملف بيتحمّل: الاسم ما يتكتبش قبل ما الصف يوصل، عشان مايتغيّرش في النص.
+        // The file is loading: the name is not written before the row arrives, so it is not changed
+        // halfway through.
+        val c = LocalMaatColors.current
+        Text(
+            text = stringResource(R.string.session_client_loading),
+            color = c.textSecondary,
+            fontSize = 16.sp,
+            lineHeight = 26.sp,
+            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp).testTag("session_client_name_locked")
+        )
+    } else if (linked != null) {
         // الجلسة المربوطة بملف موكل اسمها تاريخي: هو اللي اتسجل وقت الجلسة، ومفيش خانة تكتب اسم تاني.
         // ولو اسم الملف في الأرشيف اتغيّر بعد كده، السطر بيقول الاتنين مع بعض: اسم الملف الحالي،
         // والاسم المسجل اللي هيتحفظ. الاسم المسجل هو اللي في العنوان، مش اسمين متضاربين.
