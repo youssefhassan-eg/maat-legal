@@ -14,6 +14,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -183,14 +186,21 @@ private fun LawyerClients(
     }
 
     if (state.capReached) {
-        // الحد الآمن: الشاشة بتقول إن الباقي بالبحث، عشان ما يبقاش فيه موكل مش بيتوصل.
-        // The safe bound: the screen says the rest is a search, so no client stays out of reach.
+        // الحد الآمن: الشاشة بتقول إن الباقي بالبحث، عشان ما يبقاش فيه موكل مش بيتوصل. والسطر
+        // بيتنطق لوحده لما يظهر، لأن الزرار اللي كان جنبه بيختفي ومفيش حاجة تلفت النظر ليه.
+        // The safe bound: the screen says the rest is a search, so no client stays out of reach. The
+        // line is announced when it appears, because the button beside it disappears and nothing else
+        // draws attention to it.
         Text(
             text = stringResource(R.string.lawyer_archive_cap),
             color = c.textSecondary,
             fontSize = 15.sp,
             lineHeight = 24.sp,
-            modifier = Modifier.fillMaxWidth().padding(top = 12.dp).testTag("lawyer_archive_cap")
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 12.dp)
+                .semantics { liveRegion = LiveRegionMode.Polite }
+                .testTag("lawyer_archive_cap")
         )
     }
 }

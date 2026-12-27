@@ -71,14 +71,23 @@ class LawyerViewModel @Inject constructor(
     private var pagesJob: Job? = null
 
     /**
-     * رقم البحث الحالي. كل بحث جديد بياخد رقم أعلى، ونتيجة أي طلب اتعمل على رقم قديم بتترمي، فصفحة
-     * من بحث سابق ما بتدخلش تحت بحث جديد لو الاتنين اشتغلوا في نفس الوقت.
+     * رقم البحث الحالي. بيزيد أول ما النص يتغير، مش لما البحث يبدأ بعد مهلة الكتابة، عشان الطلبات
+     * اللي بتتطلب في المهلة دي تبقى معروفة إنها من غير صاحب.
      *
-     * The number of the current search. Every new search takes a higher number, and the result of any
-     * request made under an older number is dropped, so a page from an earlier search never lands
-     * under a newer one when the two run at the same time.
+     * The number of the current search. It goes up the moment the text changes, not when the search
+     * starts after the typing pause, so requests made inside that pause are known to have no owner.
      */
     private var generation = 0
+
+    /**
+     * رقم البحث اللي صفوفه على الشاشة. الصفحة بتتطلب بس لما الاتنين يتساووا: النص اللي المحامي
+     * شايفه هو نفسه اللي الصفوف بتاعته، والإزاحة بتتحسب على صفوف بتخصه.
+     *
+     * The number of the search whose rows are on screen. A page is requested only while the two are
+     * equal: the text the lawyer sees is the one the rows belong to, and the offset is counted over
+     * its own rows.
+     */
+    private var shownGeneration = 0
 
     /** الضغط مرتين على «إضافة» بيعمل موكل واحد. / Two taps on "add" write one client. */
     private var adding = false
@@ -100,13 +109,21 @@ class LawyerViewModel @Inject constructor(
     }
 
     fun onQueryChange(query: String) {
-        _state.value = _state.value.copy(query = query, needsName = false)
+        // ملكية الطلب بتتحسم هنا، أول ما النص يتغير: الطلب اللي في السكة بيتلغى ورقمه بيبطل، فأي
+        // صفحة تتطلب في مهلة الكتابة بتترمي بدل ما تتحسب بالبحث الجديد على إزاحة قديمة.
+        // The request's ownership is settled here, the moment the text changes: the request in flight
+        // is dropped and its number stops counting, so a page requested inside the typing pause is
+        // thrown away instead of being read with the new search on an old offset.
+        val mine = ++generation
+        loadJob?.cancel()
+        pagesJob?.cancel()
+        _state.value = _state.value.copy(query = query, needsName = false, loadingMore = false)
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
             // مهلة صغيرة: المحامي بيكتب بالصوت أو بالإيد، ومش عايزين قراءة لكل حرف.
             // A short pause: the lawyer types by voice or by hand, and one read per letter is waste.
             delay(200)
-            load(query)
+            load(query, mine)
         }
     }
 
@@ -157,8 +174,10 @@ class LawyerViewModel @Inject constructor(
      * limit and offset, and one row more than the page is read so "there is more" is known without a
      * second query.
      */
-    private fun load(query: String) {
-        val mine = ++generation
+    private fun load(query: String, mine: Int = ++generation) {
+        // طلب اتأجل وبقى من غير صاحب: النص اتغير تاني قبل ما يبدأ.
+        // A deferred request that lost its owner: the text changed again before it started.
+        if (mine != generation) return
         loadJob?.cancel()
         pagesJob?.cancel()
         loadJob = viewModelScope.launch {
@@ -166,6 +185,7 @@ class LawyerViewModel @Inject constructor(
             // بحث أحدث اشتغل واحنا في السكة: النتيجة دي بتاعة بحث قديم ومش بتتحط.
             // A newer search started while this was running: this result belongs to an older one.
             if (mine != generation) return@launch
+            shownGeneration = mine
             _state.value = _state.value.copy(
                 clients = rows.take(PAGE),
                 hasMore = rows.size > PAGE,
@@ -180,12 +200,18 @@ class LawyerViewModel @Inject constructor(
      * بتحمّل الصفحة اللي بعدها وتضيفها على اللي على الشاشة. الأرشيف بيوصل لآخره، والصفحات بتتقري
      * بإزاحة من الاستعلام، فمفيش صف بيتكرر أو بيتوه.
      *
-     * Loads the next page and adds it to what is on screen. The archive is reached to its end, and
-     * pages are read by offset from the query, so no row repeats and none is lost.
+     * Loads the next page and adds it to what is on screen. Pages are read by offset from the same
+     * query, so a page never mixes with another search. The order is total, so pages line up while
+     * the archive does not change; a client edited between two pages moves in that order, and the
+     * next search shows it in its new place.
      */
     fun loadMore() {
         val current = _state.value
         if (current.loadingMore || !current.hasMore) return
+        // النص اتغير والصفحة الجديدة لسه ما وصلتش: مفيش صفحة تتطلب على صفوف مش بتاعة البحث الحالي.
+        // The text changed and the new first page has not landed: no page is requested over rows that
+        // belong to a different search.
+        if (shownGeneration != generation) return
         if (current.clients.size >= MAX_LOADED) {
             // الحد الآمن: الباقي بيتوصل بالبحث، والشاشة بتقول كده بدل ما تفضل تسحب صفوف.
             // The safe bound: the rest is reached by search, and the screen says so.
