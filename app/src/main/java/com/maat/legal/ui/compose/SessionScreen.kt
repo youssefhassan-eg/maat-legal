@@ -239,6 +239,18 @@ private fun SessionClientSection(state: SessionViewModel.UiState, actions: Sessi
             )
         }
     }
+    if (state.clientSearchCapped && state.clientMatches.isNotEmpty()) {
+        // النتايج بتقف عند حد: الشاشة بتقول إن دي نتايج بحث مش الأرشيف، والباقي بيتوصل بحرفين زيادة.
+        // The results stop at a bound: the screen says these are search results, not the archive, and
+        // two more letters reach the rest.
+        Text(
+            text = stringResource(R.string.session_client_search_cap),
+            color = c.textSecondary,
+            fontSize = 15.sp,
+            lineHeight = 24.sp,
+            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).testTag("session_client_search_cap")
+        )
+    }
     LawyerAction(
         text = stringResource(R.string.session_client_create),
         primary = false,
