@@ -63,6 +63,8 @@ class SessionViewModel @Inject constructor(
         val notice: Int = 0,
         val askingDelete: String = "",
         val askingDeleteLabel: String = "",
+        /** الحفظ شغال: الزرار مقفول عشان الضغطتين مايعملوش جلستين. / Saving: the button is off so two taps never make two sessions. */
+        val saving: Boolean = false,
         val loading: Boolean = true
     )
 
@@ -75,14 +77,36 @@ class SessionViewModel @Inject constructor(
         load()
     }
 
-    /** كل تغيير في الخانات بيمسح رسالة الخطأ القديمة. / Every change clears the old error. */
+    /**
+     * كل تغيير في الخانات بيمسح رسالة الخطأ القديمة. والاسم في الجلسة المربوطة بملف موكل هو اسم
+     * الموكل: أي محاولة تكتب اسم تاني بترجع لاسم الملف، فمستحيل تتحفظ جلسة باسم حد وربط حد تاني.
+     *
+     * Every change clears the old error. And on a session linked to a client file the name is the
+     * client's name: an attempt to write another name falls back to the file's name, so a session can
+     * never be saved with one person's name and another person's link.
+     */
     fun onFormChange(form: SessionDraft) {
-        _state.value = _state.value.copy(form = form, error = 0)
+        val current = _state.value
+        val linked = current.selectedClient
+        val safe = if (linked != null && form.clientId == linked.id) {
+            form.copy(clientName = linked.name)
+        } else {
+            form
+        }
+        _state.value = current.copy(form = safe, error = 0)
     }
 
     /** بحث الموكل: بعد وقفة قصيرة، لأن المحامي بيكتب بالصوت أو بالإيد. */
     /** The client search, after a short pause, because the lawyer types by voice or by hand. */
     fun onClientQueryChange(text: String) {
+        searchJob?.cancel()
+        // خانة فاضية مش بحث: الأرشيف كله مش نتيجة، والبحث بيتوقف لحد ما يتكتب اسم أو كود.
+        // An empty box is not a search: the whole archive is not an answer, so the search waits for
+        // a name or a code.
+        if (text.isBlank()) {
+            _state.value = _state.value.copy(clientQuery = text, clientMatches = emptyList(), error = 0)
+            return
+        }
         _state.value = _state.value.copy(clientQuery = text, error = 0)
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
@@ -171,8 +195,19 @@ class SessionViewModel @Inject constructor(
         )
         if (session.clientId.isEmpty()) return
         viewModelScope.launch {
-            val client = withContext(Dispatchers.IO) { clientRow(session.clientId) } ?: return@launch
+            val client = withContext(Dispatchers.IO) { clientRow(session.clientId) }
             if (_state.value.editingId != session.id) return@launch
+            if (client == null) {
+                // الموكل اتشال من الأرشيف: الجلسة بتفتح باسمها من غير ربط، ومفيش ربط ميت بيفضل مخزَّن.
+                // The client is gone from the archive: the session opens with its name and no link,
+                // and no dead link stays stored.
+                _state.value = _state.value.copy(
+                    form = _state.value.form.copy(clientId = ""),
+                    selectedClient = null,
+                    notice = R.string.session_client_missing
+                )
+                return@launch
+            }
             _state.value = _state.value.copy(selectedClient = client)
         }
     }
@@ -196,6 +231,9 @@ class SessionViewModel @Inject constructor(
      */
     fun save() {
         val current = _state.value
+        // ضغطة تانية والزرار شغال؟ مفيش جلستين. الضغط المتكرر بيقفل على أول مرة.
+        // A second tap while the first save runs? Never two sessions. A repeat stops at the first.
+        if (current.saving) return
         val day = SessionTimes.parseDay(current.form.day)
         val minutes = SessionTimes.parseMinutes(current.form.time)
         val problem = when {
@@ -212,8 +250,15 @@ class SessionViewModel @Inject constructor(
             day = CivilDates.iso(day!!),
             time = twoDigits(minutes!! / 60) + ":" + twoDigits(minutes % 60)
         )
+        _state.value = current.copy(saving = true, error = 0)
         viewModelScope.launch {
-            val saved = withContext(Dispatchers.IO) { write(current.editingId, draft) }
+            // الربط بيتأكد قبل الحفظ: لو الموكل اتشال من الأرشيف، الجلسة بتتحفظ باسمها من غير ربط
+            // بدل ما تفضل شايلة معرّف موكل مش موجود.
+            // The link is checked before saving: if the client is gone from the archive, the session
+            // is saved with its name and no link instead of keeping a missing client's id.
+            val linkedClient = withContext(Dispatchers.IO) { linkedClientExists(draft) }
+            val toSave = if (linkedClient) draft else draft.copy(clientId = "")
+            val saved = withContext(Dispatchers.IO) { write(current.editingId, toSave) }
             withContext(Dispatchers.IO) { setReminder(saved) }
             _state.value = _state.value.copy(
                 editingId = "",
@@ -221,11 +266,18 @@ class SessionViewModel @Inject constructor(
                 selectedClient = null,
                 clientQuery = "",
                 clientMatches = emptyList(),
-                notice = R.string.session_saved,
+                notice = if (linkedClient) R.string.session_saved else R.string.session_client_missing,
+                saving = false,
                 error = 0
             )
             load()
         }
+    }
+
+    /** هل الموكل المربوط لسه في الأرشيف؟ / Is the linked client still in the archive? */
+    private fun linkedClientExists(draft: SessionDraft): Boolean {
+        if (draft.clientId.isEmpty()) return true
+        return clientRow(draft.clientId) != null
     }
 
     fun askDelete(session: Session) {

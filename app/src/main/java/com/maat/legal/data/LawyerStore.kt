@@ -174,8 +174,28 @@ class LawyerStore(base: Context) {
             put("updated_at", now)
         })
 
+    /**
+     * حذف موكل، مع فك ربط أي جلسة كانت ماخداها: مفيش جلسة بتفضل شايلة معرّف موكل مش موجود.
+     * اسم الموكل المكتوب في الجلسة بيفضل زي ما هو، فالسجل مابيضيعش.
+     *
+     * Deleting a client, and unlinking any session that pointed at it: no session keeps the id of a
+     * client that is gone. The name written on the session stays as it was, so the record is not lost.
+     */
     fun deleteClient(id: String) {
-        connection.writableDatabase.delete("lawyer_clients", "id = ?", arrayOf(id))
+        val db = connection.writableDatabase
+        db.beginTransaction()
+        try {
+            db.update(
+                "lawyer_sessions",
+                ContentValues().apply { put("client_id", "") },
+                "client_id = ?",
+                arrayOf(id)
+            )
+            db.delete("lawyer_clients", "id = ?", arrayOf(id))
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
     }
 
     private fun update(id: String, values: ContentValues): Boolean =

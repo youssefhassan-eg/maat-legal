@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTouchHeightIsEqualTo
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -1292,6 +1293,57 @@ class AccessibilityGateTest {
         // Three headings: a new session, the reminder, and the sessions.
         assertTrue("عدد العناوين في جدول الجلسات / heading count: ${headings.size}", headings.size >= 3)
         assertTrue("عنوان من غير كلمة / a heading with no words", headings.all { it.words().isNotBlank() })
+    }
+
+    /** جلسة مربوطة بملف موكل: الاسم من الملف، ومفيش خانة تكتب اسم تاني. */
+    /** A session linked to a client file: the name comes from the file, with no field to type another. */
+    private fun openLinkedSession(state: com.maat.legal.ui.SessionViewModel.UiState) {
+        rule.setContent {
+            MaatTheme {
+                com.maat.legal.ui.compose.SessionScreen(
+                    state = state,
+                    actions = object : com.maat.legal.ui.compose.SessionActions {
+                        override fun onFormChange(form: com.maat.legal.lawyer.sessions.SessionDraft) {}
+                        override fun onSave() {}
+                        override fun onCancelEdit() {}
+                        override fun onOpen(id: String) {}
+                        override fun onAskDelete(id: String) {}
+                        override fun onConfirmDelete() {}
+                        override fun onCancelDelete() {}
+                    },
+                    clientActions = object : com.maat.legal.ui.compose.SessionClientActions {
+                        override fun onClientQueryChange(text: String) {}
+                        override fun onPickClient(id: String) {}
+                        override fun onClearClient() {}
+                        override fun onCreateClient() {}
+                    }
+                )
+            }
+        }
+    }
+
+    @Test fun aLinkedSessionHasNoFieldToTypeAnotherName() {
+        val base = sessionsState()
+        openLinkedSession(
+            base.copy(
+                selectedClient = com.maat.legal.lawyer.ClientRow(
+                    "c1", "أحمد محمود", "482913ام", "", 0, 0L
+                ),
+                form = base.form.copy(clientId = "c1", clientName = "أحمد محمود")
+            )
+        )
+        rule.onNodeWithTag("session_client").assertDoesNotExist()
+        rule.onNodeWithTag("session_client_name_locked").assertExists()
+    }
+
+    @Test fun theSaveButtonIsOffWhileTheSaveIsRunning() {
+        openLinkedSession(sessionsState().copy(saving = true))
+        rule.onNodeWithTag("session_save").assertIsNotEnabled()
+    }
+
+    @Test fun anEmptyClientBoxSaysWhatItWants() {
+        openLinkedSession(sessionsState())
+        rule.onNodeWithTag("session_client_hint").assertExists()
     }
 
     @Test fun thePastSessionRowSaysItPassedInWords() {

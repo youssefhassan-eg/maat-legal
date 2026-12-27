@@ -384,7 +384,7 @@ com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("
      * `IllegalStateException` and takes the whole process down, which is what happened when someone
      * left the app during its first launch.
      */
-    private fun attachShellWhenPossible(seedFailed: Boolean) {
+    internal fun attachShellWhenPossible(seedFailed: Boolean) {
         if (isFinishing || isDestroyed) return
         if (supportFragmentManager.isStateSaved) {
             shellPending = true

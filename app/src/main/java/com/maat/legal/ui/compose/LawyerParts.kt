@@ -89,9 +89,9 @@ fun LawyerField(
     }
 }
 
-/** زرار بيقول اسمه. / A button that says its name. */
+/** زرار بيقول اسمه. الزرار المقفول مابيتضغطش ومابيعملش حاجة. / A button that says its name. A closed button does nothing. */
 @Composable
-fun LawyerAction(text: String, primary: Boolean, onClick: () -> Unit, tag: String) {
+fun LawyerAction(text: String, primary: Boolean, onClick: () -> Unit, tag: String, enabled: Boolean = true) {
     val c = LocalMaatColors.current
     Box(
         Modifier
@@ -101,13 +101,17 @@ fun LawyerAction(text: String, primary: Boolean, onClick: () -> Unit, tag: Strin
             .clip(RoundedCornerShape(18.dp))
             .background(if (primary) c.accent2 else c.card)
             .border(BorderStroke(1.dp, if (primary) c.accent2 else c.stroke), RoundedCornerShape(18.dp))
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .testTag(tag),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = text,
-            color = if (primary) c.onAccent2 else c.text,
+            color = when {
+                !enabled -> c.textSecondary
+                primary -> c.onAccent2
+                else -> c.text
+            },
             fontSize = 17.sp,
             fontWeight = FontWeight.Medium
         )
