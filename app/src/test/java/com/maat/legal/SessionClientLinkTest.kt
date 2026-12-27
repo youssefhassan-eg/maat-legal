@@ -105,14 +105,21 @@ class SessionClientLinkTest {
 
     @Test
     fun aSessionWhoseClientIsGoneOpensWithItsNameAndNoLink() {
+        // صف قديم من نسخة قبل الإصلاح: معرّف موكل مش موجود في الأرشيف.
+        // An old row from before the fix: a client id that is not in the archive.
+        val clientId = Db.lawyer(ctx).addClient("منى حسن", "", "")!!
         val id = Db.sessions(ctx).add(
             SessionDraft(
-                clientId = "موكل-اتشال",
+                clientId = clientId,
                 clientName = "منى حسن",
                 court = "محكمة القاهرة",
                 day = "2026-04-02",
                 time = "09:00"
             )
+        )
+        MaatDatabase.getInstance(ctx).writableDatabase.execSQL(
+            "UPDATE lawyer_sessions SET client_id = ? WHERE id = ?",
+            arrayOf("موكل-اتشال", id)
         )
         val vm = SessionViewModel(ctx)
         settle { !vm.state.value.loading }
