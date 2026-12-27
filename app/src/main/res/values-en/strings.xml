@@ -1493,5 +1493,7 @@
     <string name="session_client_duplicate">The code repeated, try again.</string>
     <string name="session_client_hint">Write a name or a code to search the archive.</string>
     <string name="session_client_name_locked">The name comes from the client file: %1$s. Clear the pick to write it by hand.</string>
+    <string name="session_client_name_hist">Client: %1$s, and the name recorded on the session: %2$s. The recorded name is what is saved; clear the pick to write it by hand.</string>
+    <string name="session_save_failed">The session could not be saved. Try again.</string>
     <string name="session_client_missing">That client is not in the archive, so the session kept its name with no link.</string>
 </resources>

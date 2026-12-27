@@ -2,6 +2,9 @@ package com.maat.legal.ui.compose
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -13,6 +16,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.maat.legal.R
@@ -67,7 +73,7 @@ fun SessionScreen(
             .verticalScroll(rememberScrollState())
             .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp)
     ) {
-        SessionFormSection(state.form, linked = state.selectedClient != null, actions)
+        SessionFormSection(state.form, linked = state.selectedClient, actions)
         SessionClientSection(state, clientActions)
         SessionLeadSection(state.form, actions)
         SessionMessages(state)
@@ -85,7 +91,7 @@ fun SessionScreen(
 @Composable
 private fun SessionFormSection(
     form: SessionDraft,
-    linked: Boolean,
+    linked: com.maat.legal.lawyer.ClientRow?,
     actions: SessionActions
 ) {
     MaatSectionTitle(stringResource(R.string.session_add_h))
@@ -107,15 +113,22 @@ private fun SessionFormSection(
         onChange = { actions.onFormChange(form.copy(court = it)) },
         tag = "session_court"
     )
-    if (linked) {
-        // الجلسة المربوطة بملف موكل بتحمل اسم صاحب الملف، ومفيش خانة تكتب اسمها بإيد: لو الخانة
-        // فضلت مفتوحة والاسم اتغير، الجلسة بتبقى باسم حد وربط حد تاني، وده سجل محامي.
-        // A session linked to a client file carries that file's name, and there is no field to type
-        // another one: if the field stayed open and the name changed, the session would carry one
-        // person's name and another person's link, which is a lawyer's record.
+    if (linked != null) {
+        // الجلسة المربوطة بملف موكل اسمها تاريخي: هو اللي اتسجل وقت الجلسة، ومفيش خانة تكتب اسم تاني.
+        // ولو اسم الملف في الأرشيف اتغيّر بعد كده، السطر بيقول الاتنين مع بعض: اسم الملف الحالي،
+        // والاسم المسجل اللي هيتحفظ. الاسم المسجل هو اللي في العنوان، مش اسمين متضاربين.
+        // A session linked to a client file has a historical name: what was recorded when the session
+        // was made, with no field to type another. If the archive's name changed since, the line says
+        // both: the file's current name and the recorded name that gets saved. The recorded name is
+        // the one in the title, never two names fighting over it.
         val c = LocalMaatColors.current
+        val line = if (linked.name != form.clientName) {
+            stringResource(R.string.session_client_name_hist, linked.name, form.clientName)
+        } else {
+            stringResource(R.string.session_client_name_locked, form.clientName)
+        }
         Text(
-            text = stringResource(R.string.session_client_name_locked, form.clientName),
+            text = line,
             color = c.text,
             fontSize = 16.sp,
             lineHeight = 26.sp,
@@ -200,13 +213,18 @@ private fun SessionClientSection(state: SessionViewModel.UiState, actions: Sessi
             )
         }
     }
-    for (client in state.clientMatches) {
-        LawyerRow(
-            text = client.name + "\n" + stringResource(R.string.session_client_code, client.code),
-            description = stringResource(R.string.session_client_pick, client.name, client.code),
-            tag = "session_client_pick_" + client.id,
-            onClick = { actions.onPickClient(client.id) }
-        )
+    // النتايج في قايمة بطول محدود: الشاشة بتفضل زي ما هي، والقايمة بتبني الصفوف اللي بتظهر بس.
+    // The results sit in a list of bounded height: the screen stays as it is, and only the rows on
+    // screen are built.
+    LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp).testTag("session_client_results")) {
+        items(state.clientMatches, key = { it.id }) { client ->
+            LawyerRow(
+                text = client.name + "\n" + stringResource(R.string.session_client_code, client.code),
+                description = stringResource(R.string.session_client_pick, client.name, client.code),
+                tag = "session_client_pick_" + client.id,
+                onClick = { actions.onPickClient(client.id) }
+            )
+        }
     }
     LawyerAction(
         text = stringResource(R.string.session_client_create),
@@ -244,6 +262,7 @@ private fun SessionMessages(state: SessionViewModel.UiState) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 8.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite }
             .testTag(if (state.error != 0) "session_error" else "session_notice")
     )
 }

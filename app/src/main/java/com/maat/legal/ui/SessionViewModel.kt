@@ -78,18 +78,20 @@ class SessionViewModel @Inject constructor(
     }
 
     /**
-     * كل تغيير في الخانات بيمسح رسالة الخطأ القديمة. والاسم في الجلسة المربوطة بملف موكل هو اسم
-     * الموكل: أي محاولة تكتب اسم تاني بترجع لاسم الملف، فمستحيل تتحفظ جلسة باسم حد وربط حد تاني.
+     * كل تغيير في الخانات بيمسح رسالة الخطأ القديمة. والاسم في الجلسة المربوطة بملف موكل تاريخي:
+     * هو اللي اتسجل وقت الجلسة، ومش بيتكتب بالإيد ومش بيتبع تغيّر اسم الملف بعد كده. أي محاولة تكتب
+     * اسم تاني بترجع للاسم المسجل، فمستحيل تتحفظ جلسة باسم حد وربط حد تاني.
      *
-     * Every change clears the old error. And on a session linked to a client file the name is the
-     * client's name: an attempt to write another name falls back to the file's name, so a session can
-     * never be saved with one person's name and another person's link.
+     * Every change clears the old error. On a session linked to a client file the name is historical:
+     * it is what was recorded when the session was made, it is not typed by hand, and it does not
+     * follow a later change to the file's name. An attempt to write another name falls back to the
+     * recorded one, so a session can never be saved with one person's name and another person's link.
      */
     fun onFormChange(form: SessionDraft) {
         val current = _state.value
         val linked = current.selectedClient
-        val safe = if (linked != null && form.clientId == linked.id) {
-            form.copy(clientName = linked.name)
+        val safe = if (linked != null && form.clientId == linked.id && form.clientName != current.form.clientName) {
+            form.copy(clientName = current.form.clientName)
         } else {
             form
         }
@@ -108,18 +110,29 @@ class SessionViewModel @Inject constructor(
             return
         }
         _state.value = _state.value.copy(clientQuery = text, error = 0)
-        searchJob?.cancel()
         searchJob = viewModelScope.launch {
             delay(SEARCH_PAUSE_MS)
             val matches = withContext(Dispatchers.IO) { Db.lawyer(context).search(text) }
-            _state.value = _state.value.copy(clientMatches = matches)
+            // البحث بيرجع عشرين نتيجة كتير على شاشة واحدة: المحامي بيكتب حرفين وبيلاقي اللي هو عايزه.
+            // The search returns twenty at most: one screenful, and two letters usually find the file.
+            _state.value = _state.value.copy(clientMatches = matches.take(MAX_CLIENT_MATCHES))
         }
     }
 
     /** اختيار موكل من نتايج البحث: معرّفه واسمه بيروحوا للجلسة. / Picking a client puts its id and name on the session. */
     fun pickClient(id: String) {
         viewModelScope.launch {
-            val client = withContext(Dispatchers.IO) { clientRow(id) } ?: return@launch
+            val client = withContext(Dispatchers.IO) { clientRow(id) }
+            if (client == null) {
+                // الموكل اختفى بين النتايج والاختيار: الشاشة بتقول بدل ما ترجع صامتة.
+                // The client went between the results and the pick: the screen says so instead of
+                // coming back silent.
+                _state.value = _state.value.copy(
+                    clientMatches = emptyList(),
+                    error = R.string.session_client_missing
+                )
+                return@launch
+            }
             val current = _state.value
             _state.value = current.copy(
                 selectedClient = client,
@@ -253,13 +266,24 @@ class SessionViewModel @Inject constructor(
         _state.value = current.copy(saving = true, error = 0)
         viewModelScope.launch {
             // الربط بيتأكد قبل الحفظ: لو الموكل اتشال من الأرشيف، الجلسة بتتحفظ باسمها من غير ربط
-            // بدل ما تفضل شايلة معرّف موكل مش موجود.
+            // بدل ما تفضل شايلة معرّف موكل مش موجود. والخزن نفسه بيتأكد تاني في نفس المعاملة، فمفيش
+            // فجوة بين القراءة والكتابة لو شاشتين بيحفظوا في نفس اللحظة.
             // The link is checked before saving: if the client is gone from the archive, the session
-            // is saved with its name and no link instead of keeping a missing client's id.
+            // is saved with its name and no link instead of keeping a missing client's id. The store
+            // checks again inside its own transaction, so there is no gap between the read and the
+            // write when two screens save at the same moment.
             val linkedClient = withContext(Dispatchers.IO) { linkedClientExists(draft) }
             val toSave = if (linkedClient) draft else draft.copy(clientId = "")
-            val saved = withContext(Dispatchers.IO) { write(current.editingId, toSave) }
-            withContext(Dispatchers.IO) { setReminder(saved) }
+            try {
+                val id = withContext(Dispatchers.IO) { write(current.editingId, toSave) }
+                withContext(Dispatchers.IO) { setReminder(id) }
+            } catch (e: Exception) {
+                // الحفظ وقع: الشاشة بتقول وتفضل شغالة، ومفيش حالة معلّقة.
+                // The save failed: the screen says so and stays usable, with nothing left hanging.
+                com.maat.legal.util.ErrorLog.record(context, "session_save", e)
+                _state.value = _state.value.copy(saving = false, error = R.string.session_save_failed)
+                return@launch
+            }
             _state.value = _state.value.copy(
                 editingId = "",
                 form = SessionDraft(),
@@ -355,5 +379,8 @@ class SessionViewModel @Inject constructor(
     private companion object {
         /** وقفة البحث: واحدة لكل حرف بتبقى قراءة زيادة على الفاضي. / One search per letter is a wasted read. */
         const val SEARCH_PAUSE_MS = 200L
+
+        /** أقصى عدد نتايج لبحث الموكل في الشاشة. / The most client results the screen lists. */
+        const val MAX_CLIENT_MATCHES = 20
     }
 }

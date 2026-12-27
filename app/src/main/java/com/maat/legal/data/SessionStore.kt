@@ -70,7 +70,7 @@ class SessionStore(base: Context) {
         val id = UUID.randomUUID().toString()
         val values = ContentValues().apply {
             put("id", id)
-            put("client_id", draft.clientId)
+            put("client_id", linkedClientId(draft.clientId))
             put("client_name", draft.clientName.trim())
             put("court", draft.court.trim())
             put("day", draft.day.trim())
@@ -89,7 +89,7 @@ class SessionStore(base: Context) {
     /** تعديل جلسة: نفس الخانات، والوقت اللي اتغيّر بيتغيّر معاه التنبيه. / A session edit; a new time brings a new reminder. */
     fun update(id: String, draft: SessionDraft, now: Long = System.currentTimeMillis()): Boolean {
         val values = ContentValues().apply {
-            put("client_id", draft.clientId)
+            put("client_id", linkedClientId(draft.clientId))
             put("client_name", draft.clientName.trim())
             put("court", draft.court.trim())
             put("day", draft.day.trim())
@@ -99,6 +99,30 @@ class SessionStore(base: Context) {
             put("updated_at", now)
         }
         return connection.writableDatabase.update("lawyer_sessions", values, "id = ?", arrayOf(id)) > 0
+    }
+
+    /**
+     * معرّف الموكل اللي بيتكتب فعلًا: لو الملف مش في الأرشيف بيتكتب فاضي، والفحص والكتابة في نفس
+     * المعاملة، فمفيش فجوة بين قراءة المعرّف وكتابته لو شاشتين بيحفظوا في نفس اللحظة.
+     *
+     * The client id that is actually written: an id whose file is not in the archive becomes empty,
+     * and the check and the write share one transaction, so there is no gap between reading the id
+     * and writing it when two screens save at the same moment.
+     */
+    private fun linkedClientId(clientId: String): String {
+        if (clientId.isEmpty()) return ""
+        val db = connection.writableDatabase
+        db.beginTransaction()
+        try {
+            val exists = db.rawQuery(
+                "SELECT 1 FROM lawyer_clients WHERE id = ? LIMIT 1",
+                arrayOf(clientId)
+            ).use { it.moveToFirst() }
+            db.setTransactionSuccessful()
+            return if (exists) clientId else ""
+        } finally {
+            db.endTransaction()
+        }
     }
 
     fun delete(id: String) {
