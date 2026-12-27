@@ -40,6 +40,11 @@ class LawyerStore(base: Context) {
     // stale handle behind.
     private val connection: MaatDatabase get() = MaatDatabase.getInstance(context)
 
+    companion object {
+        /** صفحة أرشيف الموكلين: كل ما الشاشة بتحتاجه في المرة، والباقي بزرار. / One page of the archive. */
+        const val PAGE_SIZE = 50
+    }
+
     // ---------------------------------------------------------------- الموكلين / clients
 
     /**
@@ -50,7 +55,7 @@ class LawyerStore(base: Context) {
      * by the code, and both sides are compared after Arabic normalisation, so a different hamza or
      * ta marbuta does not stop a match.
      */
-    fun search(query: String, limit: Int = 200): List<ClientRow> {
+    fun search(query: String, limit: Int = PAGE_SIZE, offset: Int = 0): List<ClientRow> {
         val q = ArabicTextNormalizer.normalize(query).replace(" ", "")
         val rows = ArrayList<ClientRow>()
         val sql = StringBuilder(
@@ -74,8 +79,13 @@ class LawyerStore(base: Context) {
             args += "%${westernDigits(query)}%"
             args += "%${arabicDigits(query)}%"
         }
-        sql.append("ORDER BY c.updated_at DESC LIMIT ")
-        sql.append(limit.coerceIn(1, 500))
+        // الصفحة بحجمها وإزاحتها من الاستعلام نفسه: الأرشيف بيوصل لآخره صفحة ورا صفحة، مش بيقف
+        // عند أول حد بصمت.
+        // The page's size and offset come from the query itself: the archive is reached to its end a
+        // page at a time instead of stopping at a silent limit.
+        sql.append("ORDER BY c.updated_at DESC LIMIT ? OFFSET ?")
+        args += limit.coerceIn(1, 500).toString()
+        args += offset.coerceAtLeast(0).toString()
         connection.readableDatabase.rawQuery(sql.toString(), args.toTypedArray()).use { c ->
             while (c.moveToNext()) {
                 rows += ClientRow(

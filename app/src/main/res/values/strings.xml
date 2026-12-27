@@ -1346,6 +1346,9 @@
     <string name="lawyer_case_one">قضية واحدة</string>
     <string name="lawyer_case_count">%1$s قضية</string>
     <string name="lawyer_client_row">%1$s، الكود %2$s، %3$s. اضغط لفتح الملف</string>
+    <string name="lawyer_load_more">حمّل باقي الموكلين</string>
+    <string name="lawyer_loading_more">بيحمّل…</string>
+    <string name="session_client_pick_missing">الموكل ده مش في الأرشيف دلوقتي. ابحث تاني أو سجّله من الزرار اللي تحت.</string>
     <string name="lawyer_local_note">ملفات الموكلين والقضايا محفوظة على الجهاز بس، ومابتتزامنش مع أي حساب.</string>
     <string name="client_file_title">ملف الموكل</string>
     <string name="client_code_line">الكود %1$s</string>

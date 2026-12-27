@@ -80,31 +80,34 @@ object SessionReminders {
      * Sets the session's reminder, or cancels it when the session has none or its time has passed. Any
      * failure here leaves the session as it is: saving happened before this call.
      */
-    fun schedule(context: Context, session: Session, now: Long = System.currentTimeMillis()) {
-        val alarm = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
+    fun schedule(context: Context, session: Session, now: Long = System.currentTimeMillis()): Boolean {
+        val alarm = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return false
         val pending = pendingFor(context, session)
         val at = SessionTimes.millisOf(session)
         if (at == null || session.remindMinutes <= 0) {
+            // جلسة من غير تنبيه أو وقتها مش مفهوم: مفيش حاجة تتحط، وده مش فشل.
+            // No reminder, or a time that cannot be read: nothing to set, and that is not a failure.
             runCatching { alarm.cancel(pending) }
-            return
+            return true
         }
         val whenAt = SessionTimes.reminderAt(at, session.remindMinutes)
         if (whenAt <= now) {
             runCatching { alarm.cancel(pending) }
-            return
+            return true
         }
         val exact = Build.VERSION.SDK_INT < 31 || alarm.canScheduleExactAlarms()
-        try {
+        return try {
             if (exact) {
                 alarm.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, whenAt, pending)
             } else {
                 alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, whenAt, pending)
             }
+            true
         } catch (e: SecurityException) {
             // الإذن اتسحب بين الفحص والنداء: تنبيه النظام الهادي بدل ما الجلسة تفضل بلا تنبيه.
             // The permission was withdrawn between the check and the call: the quiet system alarm
             // instead of a session left with no reminder at all.
-            runCatching { alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, whenAt, pending) }
+            runCatching { alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, whenAt, pending) }.isSuccess
         }
     }
 

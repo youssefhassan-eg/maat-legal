@@ -244,6 +244,53 @@ class SessionClientLinkTest {
         assertEquals("ومن غير ربط / and no link", "", saved.clientId)
     }
 
+    /**
+     * التنبيه اللي مش هيظهر لازم يقول حالته. الإشعارات مقفولة، فالمنبّه بيتظبط والساعة هتصحّي
+     * النظام، بس مفيش حاجة هتظهر، والشاشة بتقول كده بدل ما تسيب المحامي مستني تنبيه مش جاي.
+     *
+     * A reminder that will not show has to say so. With notifications off the alarm is still set and
+     * the clock still wakes the system, but nothing appears, and the screen says so instead of
+     * leaving the lawyer waiting for a reminder that never comes.
+     */
+    @Test
+    fun aReminderThatCannotShowSaysSoInsteadOfTheSaveFailing() {
+        val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+        shadowOf(nm).setNotificationsEnabled(false)
+        try {
+            val vm = SessionViewModel(ctx)
+            settle { !vm.state.value.loading }
+            val day = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+                .format(java.util.Date(System.currentTimeMillis() + 3L * 24 * 60 * 60 * 1000))
+            vm.onFormChange(validDraft().copy(day = day))
+            vm.save()
+            settle { !vm.state.value.saving && vm.state.value.notice != 0 }
+            assertEquals(
+                "رسالة التنبيه مش رسالة فشل الحفظ / the reminder message, not a failed save",
+                R.string.session_saved_no_reminder,
+                vm.state.value.notice
+            )
+            assertEquals("الحفظ مش فشل / the save did not fail", 0, vm.state.value.error)
+            assertEquals("الجلسة اتخزنت / the session was stored", 1, Db.sessions(ctx).sessions().size)
+        } finally {
+            shadowOf(nm).setNotificationsEnabled(true)
+        }
+    }
+
+    @Test
+    fun pickingAClientThatWentAwaySaysSoWithoutTalkingAboutASave() {
+        val vm = SessionViewModel(ctx)
+        settle { !vm.state.value.loading }
+
+        vm.pickClient("موكل-مش-موجود")
+        settle { vm.state.value.error != 0 }
+
+        assertEquals(
+            "الرسالة عن الاختيار مش عن الحفظ / the message is about the pick, not a save",
+            R.string.session_client_pick_missing,
+            vm.state.value.error
+        )
+    }
+
     @Test
     fun clearingThePickKeepsTheRecordedName() {
         val clientId = Db.lawyer(ctx).addClient("أحمد محمود", "", "")!!

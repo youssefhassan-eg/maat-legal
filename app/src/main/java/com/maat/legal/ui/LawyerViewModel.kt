@@ -40,13 +40,23 @@ class LawyerViewModel @Inject constructor(
         val loading: Boolean = true,
         val addedCode: String = "",
         val duplicate: Boolean = false,
-        val needsName: Boolean = false
+        val needsName: Boolean = false,
+        /** فيه صفحة تانية من الأرشيف؟ / Is there another page of the archive? */
+        val hasMore: Boolean = false,
+        /** الصفحة التانية بتتحمّل. / The next page is loading. */
+        val loadingMore: Boolean = false
     )
+
+    private companion object {
+        /** صفحة الأرشيف الواحدة. / One page of the archive. */
+        const val PAGE = com.maat.legal.data.LawyerStore.PAGE_SIZE
+    }
 
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state.asStateFlow()
 
     private var searchJob: Job? = null
+    private var loadJob: Job? = null
 
     init {
         load(_state.value.query)
@@ -93,10 +103,50 @@ class LawyerViewModel @Inject constructor(
         }
     }
 
+    /**
+     * بتحمّل صفحة الأرشيف الأولى للبحث الحالي. كل صفحة بتتقري بحد وإزاحة من الاستعلام، وبنقرا
+     * صف زيادة عن الصفحة عشان نعرف إن فيه كمان من غير استعلام تاني.
+     *
+     * Loads the first page of the archive for the current search. Each page is read with its own
+     * limit and offset, and one row more than the page is read so "there is more" is known without a
+     * second query.
+     */
     private fun load(query: String) {
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
+            val rows = withContext(Dispatchers.IO) {
+                Db.lawyer(context).search(query, limit = PAGE + 1, offset = 0)
+            }
+            _state.value = _state.value.copy(
+                clients = rows.take(PAGE),
+                hasMore = rows.size > PAGE,
+                loading = false,
+                loadingMore = false
+            )
+        }
+    }
+
+    /**
+     * بتحمّل الصفحة اللي بعدها وتضيفها على اللي على الشاشة. الأرشيف بيوصل لآخره، والصفحات بتتقري
+     * بإزاحة من الاستعلام، فمفيش صف بيتكرر أو بيتوه.
+     *
+     * Loads the next page and adds it to what is on screen. The archive is reached to its end, and
+     * pages are read by offset from the query, so no row repeats and none is lost.
+     */
+    fun loadMore() {
+        val current = _state.value
+        if (current.loadingMore || !current.hasMore) return
+        _state.value = current.copy(loadingMore = true)
         viewModelScope.launch {
-            val rows = withContext(Dispatchers.IO) { Db.lawyer(context).search(query) }
-            _state.value = _state.value.copy(clients = rows, loading = false)
+            val rows = withContext(Dispatchers.IO) {
+                Db.lawyer(context).search(current.query, limit = PAGE + 1, offset = current.clients.size)
+            }
+            val more = rows.take(PAGE)
+            _state.value = _state.value.copy(
+                clients = _state.value.clients + more,
+                hasMore = rows.size > PAGE,
+                loadingMore = false
+            )
         }
     }
 }

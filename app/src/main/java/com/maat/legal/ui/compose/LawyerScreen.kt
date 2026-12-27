@@ -34,7 +34,8 @@ fun LawyerScreen(
     state: LawyerViewModel.UiState,
     onQueryChange: (String) -> Unit,
     onAddClient: (name: String, fatherName: String, phone: String) -> Unit,
-    onOpenClient: (String) -> Unit
+    onOpenClient: (String) -> Unit,
+    onLoadMore: () -> Unit = {}
 ) {
     val c = LocalMaatColors.current
     var name by remember { mutableStateOf("") }
@@ -137,6 +138,21 @@ fun LawyerScreen(
                 description = line,
                 tag = "lawyer_client_" + row.id,
                 onClick = { onOpenClient(row.id) }
+            )
+        }
+
+        if (state.hasMore) {
+            // الأرشيف أطول من صفحة: زرار بيحمّل اللي بعده، فكل الموكلين بيوصلهم المحامي.
+            // The archive is longer than one page: a button loads the rest, so every client is
+            // reachable.
+            LawyerAction(
+                text = stringResource(
+                    if (state.loadingMore) R.string.lawyer_loading_more else R.string.lawyer_load_more
+                ),
+                primary = false,
+                onClick = onLoadMore,
+                tag = "lawyer_load_more",
+                enabled = !state.loadingMore
             )
         }
 

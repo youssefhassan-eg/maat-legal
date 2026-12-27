@@ -135,7 +135,7 @@ class SessionViewModel @Inject constructor(
                 // coming back silent.
                 _state.value = _state.value.copy(
                     clientMatches = emptyList(),
-                    error = R.string.session_client_missing
+                    error = R.string.session_client_pick_missing
                 )
                 return@launch
             }
@@ -286,10 +286,11 @@ class SessionViewModel @Inject constructor(
             // is saved with its name and no link instead of keeping a missing client's id. The store
             // checks again inside its own transaction, so there is no gap between the read and the
             // write when two screens save at the same moment.
-            val linkedClient = withContext(Dispatchers.IO) { linkedClientExists(draft) }
-            val toSave = if (linkedClient) draft else draft.copy(clientId = "")
+            var linkedClient = true
             val savedId: String
             try {
+                linkedClient = withContext(Dispatchers.IO) { linkedClientExists(draft) }
+                val toSave = if (linkedClient) draft else draft.copy(clientId = "")
                 savedId = withContext(Dispatchers.IO) { write(current.editingId, toSave) }
             } catch (e: Exception) {
                 // الجلسة ما اتخزنتش: الشاشة بتقول وتفضل شغالة، ومفيش حالة معلّقة.
@@ -304,7 +305,7 @@ class SessionViewModel @Inject constructor(
             // "the save failed".
             var reminderOk = true
             try {
-                withContext(Dispatchers.IO) { setReminder(savedId) }
+                reminderOk = withContext(Dispatchers.IO) { setReminder(savedId) }
             } catch (e: Exception) {
                 reminderOk = false
                 com.maat.legal.util.ErrorLog.record(context, "session_reminder", e)
@@ -373,11 +374,23 @@ class SessionViewModel @Inject constructor(
         return editingId
     }
 
-    /** التنبيه بعد الحفظ، على الجلسة المحفوظة نفسها. / The reminder after the save, on the saved session. */
-    private fun setReminder(id: String) {
-        val saved = Db.sessions(context).session(id) ?: return
+    /**
+     * بيظبط التنبيه، وبيرجع إنه هيشتغل فعلًا: المنبّه اتظبط، والإشعارات مش مقفولة على الموبايل.
+     * المنبّه بيتظبط حتى لو الإشعارات مقفولة، والساعة هتصحّي النظام، بس مفيش حاجة هتظهر، فالشاشة
+     * لازم تقول كده بدل ما تسيب المحامي مستني تنبيه مش جاي.
+     *
+     * Sets the reminder, and returns whether it will actually reach the lawyer: the alarm is set and
+     * notifications are not switched off. The alarm is set even with notifications off, and the clock
+     * still wakes the system, but nothing appears, so the screen has to say so instead of leaving the
+     * lawyer waiting for a reminder that never comes.
+     */
+    private fun setReminder(id: String): Boolean {
+        val saved = Db.sessions(context).session(id) ?: return true
         SessionReminders.ensureChannel(context)
-        SessionReminders.schedule(context, saved)
+        val scheduled = SessionReminders.schedule(context, saved)
+        if (!scheduled) return false
+        if (saved.remindMinutes <= 0) return true
+        return androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()
     }
 
     /** ملف الموكل كصف للاختيار، أو null لو الملف اتشال من الأرشيف. */
