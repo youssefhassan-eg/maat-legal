@@ -1341,6 +1341,22 @@ class AccessibilityGateTest {
         rule.onNodeWithTag("session_save").assertIsNotEnabled()
     }
 
+    @Test fun theSessionMessageIsAnnouncedWhenItChanges() {
+        openLinkedSession(sessionsState().copy(notice = R.string.session_saved))
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val expected = ctx.getString(R.string.session_saved)
+        val announced = liveRegionTexts()
+        assertTrue("رسالة الحفظ مش بتتنطق / the saved message is not announced: $announced", announced.any { it == expected })
+    }
+
+    @Test fun theSessionErrorIsAnnouncedWhenItChanges() {
+        openLinkedSession(sessionsState().copy(error = R.string.session_client_missing))
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val expected = ctx.getString(R.string.session_client_missing)
+        val announced = liveRegionTexts()
+        assertTrue("رسالة الخطأ مش بتتنطق / the error is not announced: $announced", announced.any { it == expected })
+    }
+
     @Test fun anEmptyClientBoxSaysWhatItWants() {
         openLinkedSession(sessionsState())
         rule.onNodeWithTag("session_client_hint").assertExists()

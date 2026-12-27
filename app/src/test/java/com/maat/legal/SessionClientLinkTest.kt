@@ -168,6 +168,76 @@ class SessionClientLinkTest {
     }
 
     @Test
+    fun aRenamedClientFileDoesNotChangeTheNameRecordedOnTheSession() {
+        val lawyer = Db.lawyer(ctx)
+        val clientId = lawyer.addClient("أحمد محمود", "", "")!!
+        val sessionId = Db.sessions(ctx).add(
+            SessionDraft(
+                clientId = clientId,
+                clientName = "أحمد محمود",
+                court = "محكمة الجيزة",
+                day = "2026-06-01",
+                time = "10:00"
+            )
+        )
+        // اسم الملف في الأرشيف اتغيّر بعد الجلسة.
+        // The archive's name changed after the session was made.
+        lawyer.updateClientName(clientId, "أحمد محمود علي", "")
+
+        val vm = SessionViewModel(ctx)
+        settle { !vm.state.value.loading }
+        vm.startEdit(Db.sessions(ctx).session(sessionId)!!)
+        settle { vm.state.value.selectedClient != null }
+
+        assertEquals(
+            "الاسم المسجل على الجلسة هو اللي في الخانات / the recorded name is what the fields carry",
+            "أحمد محمود",
+            vm.state.value.form.clientName
+        )
+        assertEquals(
+            "واسم الملف الحالي معروف للشاشة / the file's current name is there for the screen",
+            "أحمد محمود علي",
+            vm.state.value.selectedClient!!.name
+        )
+
+        vm.onFormChange(vm.state.value.form.copy(note = "ملاحظة جديدة"))
+        vm.save()
+        settle { Db.sessions(ctx).session(sessionId)!!.note == "ملاحظة جديدة" }
+        assertEquals(
+            "الحفظ من غير تعديل الاسم بيفضل على الاسم المسجل / saving without an edit keeps the recorded name",
+            "أحمد محمود",
+            Db.sessions(ctx).session(sessionId)!!.clientName
+        )
+    }
+
+    @Test
+    fun clearingThePickLetsTheNameBeTypedAndSaved() {
+        val clientId = Db.lawyer(ctx).addClient("أحمد محمود", "", "")!!
+        val vm = SessionViewModel(ctx)
+        settle { !vm.state.value.loading }
+
+        vm.pickClient(clientId)
+        settle { vm.state.value.selectedClient != null }
+
+        vm.clearClient()
+        assertTrue("الاختيار اتشال / the pick is gone", vm.state.value.selectedClient == null)
+        vm.onFormChange(
+            vm.state.value.form.copy(
+                clientName = "سميرة السيد",
+                court = "محكمة القاهرة",
+                day = "2026-07-01",
+                time = "12:00"
+            )
+        )
+        vm.save()
+        settle { Db.sessions(ctx).sessions().isNotEmpty() }
+
+        val saved = Db.sessions(ctx).sessions().single()
+        assertEquals("الاسم المكتوب بالإيد / the typed name", "سميرة السيد", saved.clientName)
+        assertEquals("ومن غير ربط / and no link", "", saved.clientId)
+    }
+
+    @Test
     fun deletingAClientUnlinksItsSessionsAndKeepsTheirNames() {
         val lawyer = Db.lawyer(ctx)
         val clientId = lawyer.addClient("أحمد محمود", "", "")!!
