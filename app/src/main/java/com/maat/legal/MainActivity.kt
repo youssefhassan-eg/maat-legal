@@ -108,6 +108,10 @@ class MainActivity : BaseActivity() {
     internal var current = HOME
     /** هل «باقي القائمة» مفتوح؟ بيتقفل مع كل فتح أو قفل للقائمة. / Is "the rest of the list" open? Reset on every open and close. */
     internal var menuExpanded = false
+    /** الشل اتأجل لحد ما النشاط يرجع؟ / Is the shell waiting for the activity to come back? */
+    internal var shellPending = false
+    /** هل التجهيز اللي اتأجل كان فاشل؟ / Did the deferred preparation fail? */
+    internal var shellPendingSeedFailed = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -250,6 +254,13 @@ class MainActivity : BaseActivity() {
 
     override fun onStart() {
         super.onStart()
+        // اللي اتأجل من الفتحة الأولى: المحتوى جهز والحالة كانت متحفظة، فالشل بيتفتح دلوقتي.
+        // What waited from the first launch: the content was ready while the state was saved, so
+        // the shell opens now.
+        if (shellPending) {
+            shellPending = false
+            attachShellWhenPossible(shellPendingSeedFailed)
+        }
         // Back after a long absence: the home screen, and a fresh trail of screens.
         if (SessionGuard.consumeHomeRequest()) {
             history.clear()
@@ -359,27 +370,51 @@ com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("
             // Published corrections to the law text. Silent on every failure:
             // the bundled text stays as it is.
             com.maat.legal.data.LawUpdate.sync(appContext)
-            runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                val fm = supportFragmentManager
-                val tx = fm.beginTransaction()
-                val fragments = listOf<Fragment>(
-                    SearchFragment(), MemoFragment(), CasesFragment(),
-                    com.maat.legal.ui.LegalLanguageFragment(), FavoritesFragment(),
-                    com.maat.legal.ui.DefinitionsFragment()
-                )
-                fragments.forEachIndexed { i, f ->
-                    tx.add(R.id.fragmentContainer, f, tags[i])
-                    tx.hide(f)
-                }
-                tx.commitNow()
-                showShell()
-                if (!ok) {
-                    // Seeding is one transaction, so on failure the previous content is
-                    // still there. Keep the app usable and say what happened.
-                    statusText = getString(R.string.load_failed)
-                }
+            runOnUiThread { attachShellWhenPossible(seedFailed = !ok) }
+        }
+    }
+
+    /**
+     * الشل بيتفتح على طول، أو بيستنى لحد ما النشاط يرجع لو الحالة اتحفظت والمحتوى لسه بيجهّز.
+     * الكوميت بعد `onSaveInstanceState` بيرمي `IllegalStateException` وبيوقّع العملية كلها، وده اللي
+     * كان بيحصل لما حد يخرج من التطبيق وهو بيفتح أول مرة.
+     *
+     * The shell opens now, or waits until the activity comes back if the state was saved while the
+     * content was still being prepared. Committing after `onSaveInstanceState` throws
+     * `IllegalStateException` and takes the whole process down, which is what happened when someone
+     * left the app during its first launch.
+     */
+    private fun attachShellWhenPossible(seedFailed: Boolean) {
+        if (isFinishing || isDestroyed) return
+        if (supportFragmentManager.isStateSaved) {
+            shellPending = true
+            shellPendingSeedFailed = seedFailed
+            return
+        }
+        attachShell(seedFailed)
+    }
+
+    /** شاشات الشل مرة واحدة، وبعدها الواجهة. / The shell's screens once, then the interface. */
+    private fun attachShell(seedFailed: Boolean) {
+        val fm = supportFragmentManager
+        if (fm.findFragmentByTag(tags[0]) == null) {
+            val tx = fm.beginTransaction()
+            val fragments = listOf<Fragment>(
+                SearchFragment(), MemoFragment(), CasesFragment(),
+                com.maat.legal.ui.LegalLanguageFragment(), FavoritesFragment(),
+                com.maat.legal.ui.DefinitionsFragment()
+            )
+            fragments.forEachIndexed { i, f ->
+                tx.add(R.id.fragmentContainer, f, tags[i])
+                tx.hide(f)
             }
+            tx.commitNow()
+        }
+        showShell()
+        if (seedFailed) {
+            // Seeding is one transaction, so on failure the previous content is
+            // still there. Keep the app usable and say what happened.
+            statusText = getString(R.string.load_failed)
         }
     }
 
@@ -401,6 +436,10 @@ com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic("
     }
 
     internal fun select(index: Int, announce: Boolean = true, record: Boolean = true) {
+        // الحالة اتحفظت (النشاط في الخلفية): أي كوميت هنا بيرمي وبيوقّع التطبيق، والشاشة هتترسم
+        // لما النشاط يرجع. / The state is saved (the activity is in the background): any commit here
+        // throws and takes the app down, and the screen is drawn when the activity comes back.
+        if (supportFragmentManager.isStateSaved) return
         // الدروس والامتحانات محتاجة حساب: التاب بيتقفل قبل ما يترسم، وشاشة الدرس نفسها بتحرس
         // الدروس كمان لأي طريق تاني بيوصلها.
         // Lessons and exercises need an account: the tab is gated before it is drawn, and the lesson
