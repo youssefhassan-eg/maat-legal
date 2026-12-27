@@ -65,6 +65,8 @@ class SessionViewModel @Inject constructor(
         val askingDeleteLabel: String = "",
         /** الحفظ شغال: الزرار مقفول عشان الضغطتين مايعملوش جلستين. / Saving: the button is off so two taps never make two sessions. */
         val saving: Boolean = false,
+        /** ملف الموكل بيتحمّل: الاسم ما يتكتبش قبل ما الصف يوصل. / The client file is loading: the name waits for it. */
+        val clientLoading: Boolean = false,
         val loading: Boolean = true
     )
 
@@ -90,7 +92,9 @@ class SessionViewModel @Inject constructor(
     fun onFormChange(form: SessionDraft) {
         val current = _state.value
         val linked = current.selectedClient
-        val safe = if (linked != null && form.clientId == linked.id && form.clientName != current.form.clientName) {
+        val nameIsFixed = current.clientLoading ||
+            (linked != null && form.clientId == linked.id)
+        val safe = if (nameIsFixed && form.clientName != current.form.clientName) {
             form.copy(clientName = current.form.clientName)
         } else {
             form
@@ -112,7 +116,9 @@ class SessionViewModel @Inject constructor(
         _state.value = _state.value.copy(clientQuery = text, error = 0)
         searchJob = viewModelScope.launch {
             delay(SEARCH_PAUSE_MS)
-            val matches = withContext(Dispatchers.IO) { Db.lawyer(context).search(text) }
+            val matches = withContext(Dispatchers.IO) {
+                Db.lawyer(context).search(text, limit = MAX_CLIENT_MATCHES)
+            }
             // البحث بيرجع عشرين نتيجة كتير على شاشة واحدة: المحامي بيكتب حرفين وبيلاقي اللي هو عايزه.
             // The search returns twenty at most: one screenful, and two letters usually find the file.
             _state.value = _state.value.copy(clientMatches = matches.take(MAX_CLIENT_MATCHES))
@@ -146,10 +152,15 @@ class SessionViewModel @Inject constructor(
 
     /** شيل الاختيار: الجلسة ترجع لاسم مكتوب بالإيد. / Clearing the pick returns the session to a typed name. */
     fun clearClient() {
+        // «شيل الاختيار» بيفكّ الربط بس. الاسم المسجل بيفضل في خانته، والخانة بترجع قابلة للكتابة،
+        // فالمحامي لو عايز يغيّره يغيّره بإيده. الاسم التاريخي ما بيضيعش بمجرد فكّ ربط.
+        // "Clear the pick" only unlinks. The recorded name stays in its field and the field becomes
+        // writable again, so changing it is a deliberate edit. The historical name is never lost just
+        // by unlinking.
         val current = _state.value
         _state.value = current.copy(
             selectedClient = null,
-            form = current.form.copy(clientId = "", clientName = "")
+            form = current.form.copy(clientId = "")
         )
     }
 
@@ -203,6 +214,7 @@ class SessionViewModel @Inject constructor(
             selectedClient = null,
             clientQuery = "",
             clientMatches = emptyList(),
+            clientLoading = session.clientId.isNotEmpty(),
             error = 0,
             notice = 0
         )
@@ -217,11 +229,12 @@ class SessionViewModel @Inject constructor(
                 _state.value = _state.value.copy(
                     form = _state.value.form.copy(clientId = ""),
                     selectedClient = null,
+                    clientLoading = false,
                     notice = R.string.session_client_missing
                 )
                 return@launch
             }
-            _state.value = _state.value.copy(selectedClient = client)
+            _state.value = _state.value.copy(selectedClient = client, clientLoading = false)
         }
     }
 
@@ -232,6 +245,7 @@ class SessionViewModel @Inject constructor(
             selectedClient = null,
             clientQuery = "",
             clientMatches = emptyList(),
+            clientLoading = false,
             error = 0
         )
     }
@@ -274,15 +288,26 @@ class SessionViewModel @Inject constructor(
             // write when two screens save at the same moment.
             val linkedClient = withContext(Dispatchers.IO) { linkedClientExists(draft) }
             val toSave = if (linkedClient) draft else draft.copy(clientId = "")
+            val savedId: String
             try {
-                val id = withContext(Dispatchers.IO) { write(current.editingId, toSave) }
-                withContext(Dispatchers.IO) { setReminder(id) }
+                savedId = withContext(Dispatchers.IO) { write(current.editingId, toSave) }
             } catch (e: Exception) {
-                // الحفظ وقع: الشاشة بتقول وتفضل شغالة، ومفيش حالة معلّقة.
-                // The save failed: the screen says so and stays usable, with nothing left hanging.
+                // الجلسة ما اتخزنتش: الشاشة بتقول وتفضل شغالة، ومفيش حالة معلّقة.
+                // The session was not stored: the screen says so and stays usable, with nothing
+                // left hanging.
                 com.maat.legal.util.ErrorLog.record(context, "session_save", e)
                 _state.value = _state.value.copy(saving = false, error = R.string.session_save_failed)
                 return@launch
+            }
+            // الجلسة اتخزنت خلاص. لو التنبيه هو اللي فشل، الرسالة بتقول كده، مش «الحفظ فشل».
+            // The session is stored. If the reminder is what failed, the message says so, and never
+            // "the save failed".
+            var reminderOk = true
+            try {
+                withContext(Dispatchers.IO) { setReminder(savedId) }
+            } catch (e: Exception) {
+                reminderOk = false
+                com.maat.legal.util.ErrorLog.record(context, "session_reminder", e)
             }
             _state.value = _state.value.copy(
                 editingId = "",
@@ -290,7 +315,12 @@ class SessionViewModel @Inject constructor(
                 selectedClient = null,
                 clientQuery = "",
                 clientMatches = emptyList(),
-                notice = if (linkedClient) R.string.session_saved else R.string.session_client_missing,
+                clientLoading = false,
+                notice = when {
+                    !reminderOk -> R.string.session_saved_no_reminder
+                    linkedClient -> R.string.session_saved
+                    else -> R.string.session_client_missing
+                },
                 saving = false,
                 error = 0
             )

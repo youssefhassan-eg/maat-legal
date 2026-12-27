@@ -1976,6 +1976,8 @@
     <string name="session_client_hint">اكتب اسم أو كود عشان تدوّر في الأرشيف.</string>
     <string name="session_client_name_locked">الاسم من ملف الموكل: %1$s. شيل الاختيار لو عايز تكتبه بالإيد.</string>
     <string name="session_client_name_hist">الموكل: %1$s، والاسم المسجل في الجلسة: %2$s. الاسم المسجل هو اللي بيتحفظ، وشيل الاختيار لو عايز تكتبه بالإيد.</string>
+    <string name="session_saved_no_reminder">اتحفظت الجلسة، بس التنبيه ما اشتغلش. راجع إذن التنبيهات من إعدادات الموبايل.</string>
+    <string name="session_client_loading">بيحمّل بيانات الموكل…</string>
     <string name="session_save_failed">مش قادر أحفظ الجلسة. جرّب تاني.</string>
     <string name="session_client_missing">الموكل ده مش في الأرشيف، فالجلسة بقت باسمها من غير ربط.</string>
 </resources>

@@ -50,7 +50,7 @@ class LawyerStore(base: Context) {
      * by the code, and both sides are compared after Arabic normalisation, so a different hamza or
      * ta marbuta does not stop a match.
      */
-    fun search(query: String): List<ClientRow> {
+    fun search(query: String, limit: Int = 200): List<ClientRow> {
         val q = ArabicTextNormalizer.normalize(query).replace(" ", "")
         val rows = ArrayList<ClientRow>()
         val sql = StringBuilder(
@@ -74,7 +74,8 @@ class LawyerStore(base: Context) {
             args += "%${westernDigits(query)}%"
             args += "%${arabicDigits(query)}%"
         }
-        sql.append("ORDER BY c.updated_at DESC")
+        sql.append("ORDER BY c.updated_at DESC LIMIT ")
+        sql.append(limit.coerceIn(1, 500))
         connection.readableDatabase.rawQuery(sql.toString(), args.toTypedArray()).use { c ->
             while (c.moveToNext()) {
                 rows += ClientRow(

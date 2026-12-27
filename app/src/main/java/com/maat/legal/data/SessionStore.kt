@@ -68,37 +68,50 @@ class SessionStore(base: Context) {
      */
     fun add(draft: SessionDraft, now: Long = System.currentTimeMillis()): String {
         val id = UUID.randomUUID().toString()
-        val values = ContentValues().apply {
-            put("id", id)
-            put("client_id", linkedClientId(draft.clientId))
-            put("client_name", draft.clientName.trim())
-            put("court", draft.court.trim())
-            put("day", draft.day.trim())
-            put("time", draft.time.trim())
-            put("note", draft.note)
-            put("remind_minutes", draft.remindMinutes)
-            put("created_at", now)
-            put("updated_at", now)
+        val db = connection.writableDatabase
+        db.beginTransaction()
+        try {
+            val values = ContentValues().apply {
+                put("id", id)
+                put("client_id", linkedClientIdIn(db, draft.clientId))
+                put("client_name", draft.clientName.trim())
+                put("court", draft.court.trim())
+                put("day", draft.day.trim())
+                put("time", draft.time.trim())
+                put("note", draft.note)
+                put("remind_minutes", draft.remindMinutes)
+                put("created_at", now)
+                put("updated_at", now)
+            }
+            db.insertWithOnConflict("lawyer_sessions", null, values, SQLiteDatabase.CONFLICT_REPLACE)
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
         }
-        connection.writableDatabase.insertWithOnConflict(
-            "lawyer_sessions", null, values, SQLiteDatabase.CONFLICT_REPLACE
-        )
         return id
     }
 
     /** تعديل جلسة: نفس الخانات، والوقت اللي اتغيّر بيتغيّر معاه التنبيه. / A session edit; a new time brings a new reminder. */
     fun update(id: String, draft: SessionDraft, now: Long = System.currentTimeMillis()): Boolean {
-        val values = ContentValues().apply {
-            put("client_id", linkedClientId(draft.clientId))
-            put("client_name", draft.clientName.trim())
-            put("court", draft.court.trim())
-            put("day", draft.day.trim())
-            put("time", draft.time.trim())
-            put("note", draft.note)
-            put("remind_minutes", draft.remindMinutes)
-            put("updated_at", now)
+        val db = connection.writableDatabase
+        db.beginTransaction()
+        try {
+            val values = ContentValues().apply {
+                put("client_id", linkedClientIdIn(db, draft.clientId))
+                put("client_name", draft.clientName.trim())
+                put("court", draft.court.trim())
+                put("day", draft.day.trim())
+                put("time", draft.time.trim())
+                put("note", draft.note)
+                put("remind_minutes", draft.remindMinutes)
+                put("updated_at", now)
+            }
+            val changed = db.update("lawyer_sessions", values, "id = ?", arrayOf(id)) > 0
+            db.setTransactionSuccessful()
+            return changed
+        } finally {
+            db.endTransaction()
         }
-        return connection.writableDatabase.update("lawyer_sessions", values, "id = ?", arrayOf(id)) > 0
     }
 
     /**
@@ -109,20 +122,13 @@ class SessionStore(base: Context) {
      * and the check and the write share one transaction, so there is no gap between reading the id
      * and writing it when two screens save at the same moment.
      */
-    private fun linkedClientId(clientId: String): String {
+    private fun linkedClientIdIn(db: SQLiteDatabase, clientId: String): String {
         if (clientId.isEmpty()) return ""
-        val db = connection.writableDatabase
-        db.beginTransaction()
-        try {
-            val exists = db.rawQuery(
-                "SELECT 1 FROM lawyer_clients WHERE id = ? LIMIT 1",
-                arrayOf(clientId)
-            ).use { it.moveToFirst() }
-            db.setTransactionSuccessful()
-            return if (exists) clientId else ""
-        } finally {
-            db.endTransaction()
-        }
+        val exists = db.rawQuery(
+            "SELECT 1 FROM lawyer_clients WHERE id = ? LIMIT 1",
+            arrayOf(clientId)
+        ).use { it.moveToFirst() }
+        return if (exists) clientId else ""
     }
 
     fun delete(id: String) {
