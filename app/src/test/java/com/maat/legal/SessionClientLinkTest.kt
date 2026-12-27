@@ -276,6 +276,53 @@ class SessionClientLinkTest {
         }
     }
 
+    /**
+     * مسار فشل الحفظ: لو الكتابة رمت، الشاشة بتقول إن الحفظ فشل، والزرار بيرجع شغال، والجلسة ما
+     * بتتسجلش. الجدول بيتشال هنا عشان الفشل يبقى حقيقي مش متظاهر.
+     *
+     * The save failure path: if the write throws, the screen says the save failed, the button works
+     * again, and no session is stored. The table is dropped here so the failure is real, not staged.
+     */
+    @Test
+    fun aFailedSaveSaysSoAndLeavesTheSaveButtonWorking() {
+        val vm = SessionViewModel(ctx)
+        settle { !vm.state.value.loading }
+        vm.onFormChange(validDraft())
+        MaatDatabase.getInstance(ctx).writableDatabase.execSQL("DROP TABLE IF EXISTS lawyer_sessions")
+
+        vm.save()
+        settle { !vm.state.value.saving && vm.state.value.error != 0 }
+
+        assertEquals(
+            "رسالة فشل الحفظ / the failed-save message",
+            R.string.session_save_failed,
+            vm.state.value.error
+        )
+        assertEquals("الحفظ مش معلّق / the save is not stuck", false, vm.state.value.saving)
+        assertEquals("مفيش رسالة نجاح / no success message", 0, vm.state.value.notice)
+    }
+
+    /**
+     * بحث اختيار الموكل بيتوقف عند حد، والشاشة بتقول إن دي نتايج بحث مش الأرشيف، عشان المحامي ما
+     * يفتكرش إن ده كل موكليه.
+     *
+     * The client search stops at a bound, and the screen says these are search results rather than
+     * the archive, so the lawyer does not think these are all their clients.
+     */
+    @Test
+    fun theClientSearchSaysWhenItStoppedAtItsBound() {
+        val lawyer = Db.lawyer(ctx)
+        for (i in 1..25) lawyer.insertClient("موكل $i", "S$i", "")
+        val vm = SessionViewModel(ctx)
+        settle { !vm.state.value.loading }
+
+        vm.onClientQueryChange("موكل")
+        settle { vm.state.value.clientMatches.isNotEmpty() }
+
+        assertEquals("الحد / the bound", 20, vm.state.value.clientMatches.size)
+        assertTrue("الشاشة بتقول / the screen says so", vm.state.value.clientSearchCapped)
+    }
+
     @Test
     fun pickingAClientThatWentAwaySaysSoWithoutTalkingAboutASave() {
         val vm = SessionViewModel(ctx)

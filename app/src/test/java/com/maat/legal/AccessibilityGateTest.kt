@@ -1992,7 +1992,7 @@ class AccessibilityGateTest {
         "CallButton", "CardButton", "CaseCards", "Choice", "ChoiceRow",
         "CircleControl", "Divider", "ExamDashes", "Field", "FontSizeSlider",
         "GeneralSection", "GoldButton", "Header", "HeaderRow", "Heading",
-        "HolidaysSection", "HomeGreeting", "InputsSection", "LawyerAction", "LawyerField",
+        "HolidaysSection", "HomeGreeting", "InputsSection", "LawyerAction", "LawyerClients", "LawyerField",
         "LawyerRow", "LawyerToggle", "LectureWave", "LessonAccount", "LessonActionButton",
         "LessonActionTile", "LessonEssay", "LessonExam", "LessonFeedbackBlock", "LessonHeading",
         "LessonParagraph", "LessonResult", "LessonSectionTitle", "LessonSummaryBlock", "LessonTile",

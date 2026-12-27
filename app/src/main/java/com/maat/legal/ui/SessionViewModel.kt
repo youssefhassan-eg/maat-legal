@@ -58,6 +58,8 @@ class SessionViewModel @Inject constructor(
         val form: SessionDraft = SessionDraft(),
         val clientQuery: String = "",
         val clientMatches: List<ClientRow> = emptyList(),
+        /** البحث رجّع الحد الأقصى، فالشاشة بتقول إنه بحث مش الأرشيف. / The search hit its cap. */
+        val clientSearchCapped: Boolean = false,
         val selectedClient: ClientRow? = null,
         val error: Int = 0,
         val notice: Int = 0,
@@ -121,7 +123,10 @@ class SessionViewModel @Inject constructor(
             }
             // البحث بيرجع عشرين نتيجة كتير على شاشة واحدة: المحامي بيكتب حرفين وبيلاقي اللي هو عايزه.
             // The search returns twenty at most: one screenful, and two letters usually find the file.
-            _state.value = _state.value.copy(clientMatches = matches.take(MAX_CLIENT_MATCHES))
+            _state.value = _state.value.copy(
+                clientMatches = matches.take(MAX_CLIENT_MATCHES),
+                clientSearchCapped = matches.size >= MAX_CLIENT_MATCHES
+            )
         }
     }
 

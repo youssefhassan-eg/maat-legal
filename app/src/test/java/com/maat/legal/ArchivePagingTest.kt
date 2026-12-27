@@ -7,6 +7,8 @@ import com.maat.legal.data.Db
 import com.maat.legal.data.LawyerStore
 import com.maat.legal.data.MaatDatabase
 import com.maat.legal.ui.LawyerViewModel
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -96,6 +98,126 @@ class ArchivePagingTest {
             "كل موكل مرة واحدة / every client once",
             total,
             vm.state.value.clients.map { it.id }.toSet().size
+        )
+    }
+
+    /**
+     * صفين بنفس وقت التعديل ليهم ترتيب واحد ثابت، فالإزاحة ما بتكررش صف ولا بتوه واحد.
+     *
+     * Two rows with the same update time have one fixed order, so the offset neither repeats a row
+     * nor loses one.
+     */
+    @Test
+    fun rowsWithTheSameTimeDoNotRepeatOrGetLostBetweenPages() {
+        val lawyer = Db.lawyer(ctx)
+        val now = 1_800_000_000_000L
+        val ids = (1..7).map { lawyer.insertClient("موكل $it", "T$it", "", now)!! }
+        val seen = ArrayList<String>()
+        var offset = 0
+        while (offset < ids.size) {
+            val page = lawyer.search("", limit = 3, offset = offset)
+            seen += page.map { it.id }
+            offset += 3
+        }
+        assertEquals("كل موكل مرة واحدة / every client once", ids.size, seen.size)
+        assertEquals("مفيش تكرار / no repeats", ids.size, seen.toSet().size)
+        assertEquals("نفس المجموعة / the same set", ids.toSet(), seen.toSet())
+    }
+
+    /**
+     * صفحة اتبعتت لبحث قديم ما بتدخلش تحت بحث جديد لو الاتنين اشتغلوا في نفس الوقت.
+     *
+     * A page requested for an older search never lands under a newer one when the two run at the
+     * same time.
+     */
+    @Test
+    fun aPageFromAnOldSearchNeverLandsInANewOne() {
+        val lawyer = Db.lawyer(ctx)
+        for (i in 1..LawyerStore.PAGE_SIZE + 5) lawyer.insertClient("قديم $i", "Q$i", "")
+        lawyer.insertClient("جديد واحد", "N1", "")
+        lawyer.insertClient("جديد اتنين", "N2", "")
+
+        val vm = LawyerViewModel(ctx)
+        settle { !vm.state.value.loading }
+        assertTrue("الأرشيف أطول من صفحة / the archive is longer than a page", vm.state.value.hasMore)
+
+        val entered = CountDownLatch(1)
+        val gate = CountDownLatch(1)
+        vm.searchOverride = { query, limit, offset ->
+            if (query.isEmpty()) {
+                entered.countDown()
+                gate.await(5, TimeUnit.SECONDS)
+            }
+            Db.lawyer(ctx).search(query, limit, offset)
+        }
+
+        vm.loadMore()
+        val end = System.currentTimeMillis() + 4000
+        while (!entered.await(50, TimeUnit.MILLISECONDS) && System.currentTimeMillis() < end) {
+            shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(50))
+        }
+        assertTrue("الصفحة القديمة بدأت فعلًا / the old page really started", entered.count == 0L)
+
+        vm.onQueryChange("جديد")
+        settle { vm.state.value.query == "جديد" && vm.state.value.clients.isNotEmpty() }
+
+        gate.countDown()
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(300))
+        settle { !vm.state.value.loadingMore }
+
+        assertEquals("نتايج البحث الجديد بس / the new search's results only", 2, vm.state.value.clients.size)
+        assertTrue(
+            "مفيش صف من البحث القديم / no row from the old search",
+            vm.state.value.clients.all { it.name.startsWith("جديد") }
+        )
+    }
+
+    /**
+     * الحد الآمن: الشاشة بتحمل لحد معين، والباقي بيتوصل بالبحث، والشاشة بتقول كده.
+     *
+     * The safe bound: the screen loads up to a bound, the rest is reached by search, and the screen
+     * says so.
+     */
+    @Test
+    fun theArchiveStopsAtTheSafeBoundAndSaysSo() {
+        val lawyer = Db.lawyer(ctx)
+        val total = LawyerViewModel.MAX_LOADED + 20
+        for (i in 1..total) lawyer.insertClient("موكل $i", "B$i", "")
+
+        val vm = LawyerViewModel(ctx)
+        settle { !vm.state.value.loading }
+        var guard = 0
+        while (vm.state.value.hasMore && guard < 40) {
+            vm.loadMore()
+            settle { !vm.state.value.loadingMore }
+            guard++
+        }
+        assertEquals(
+            "الحد الآمن / the safe bound",
+            LawyerViewModel.MAX_LOADED,
+            vm.state.value.clients.size
+        )
+        assertTrue("الشاشة بتقول الباقي بالبحث / the screen says the rest is a search", vm.state.value.capReached)
+        assertFalse("مفيش زرار زيادة / no further button", vm.state.value.hasMore)
+        assertEquals(
+            "مفيش صف مكرر / no repeated row",
+            LawyerViewModel.MAX_LOADED,
+            vm.state.value.clients.map { it.id }.toSet().size
+        )
+    }
+
+    @Test
+    fun twoQuickTapsOnAddWriteOneClient() {
+        val vm = LawyerViewModel(ctx)
+        settle { !vm.state.value.loading }
+        vm.addClient("موكل جديد", "", "") { }
+        vm.addClient("موكل جديد", "", "") { }
+        settle { Db.lawyer(ctx).search("").size > 0 }
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(300))
+        assertEquals(
+            "ضغطتين = موكل واحد / two taps = one client",
+            1,
+            Db.lawyer(ctx).search("").size
         )
     }
 }

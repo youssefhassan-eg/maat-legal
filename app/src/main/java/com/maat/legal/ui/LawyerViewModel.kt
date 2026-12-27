@@ -44,12 +44,23 @@ class LawyerViewModel @Inject constructor(
         /** فيه صفحة تانية من الأرشيف؟ / Is there another page of the archive? */
         val hasMore: Boolean = false,
         /** الصفحة التانية بتتحمّل. / The next page is loading. */
-        val loadingMore: Boolean = false
+        val loadingMore: Boolean = false,
+        /** وصلنا للحد الآمن اللي الشاشة بتحمله، والباقي بالبحث. / The safe bound; the rest is a search. */
+        val capReached: Boolean = false
     )
 
-    private companion object {
+    internal companion object {
         /** صفحة الأرشيف الواحدة. / One page of the archive. */
         const val PAGE = com.maat.legal.data.LawyerStore.PAGE_SIZE
+
+        /**
+         * الحد الآمن لصفوف الأرشيف اللي بتترسم في الشاشة مرة واحدة. الأرشيف كله بيتوصل من البحث
+         * بالاسم أو الكود، فالحد ده مش سقف على الوصول، هو سقف على اللي بيتحمل في الذاكرة والرسم.
+         *
+         * The safe bound on archive rows drawn at once. The whole archive is reached through a search
+         * by name or code, so this bounds what is held and drawn, not what is reachable.
+         */
+        const val MAX_LOADED = 300
     }
 
     private val _state = MutableStateFlow(UiState())
@@ -57,6 +68,32 @@ class LawyerViewModel @Inject constructor(
 
     private var searchJob: Job? = null
     private var loadJob: Job? = null
+    private var pagesJob: Job? = null
+
+    /**
+     * رقم البحث الحالي. كل بحث جديد بياخد رقم أعلى، ونتيجة أي طلب اتعمل على رقم قديم بتترمي، فصفحة
+     * من بحث سابق ما بتدخلش تحت بحث جديد لو الاتنين اشتغلوا في نفس الوقت.
+     *
+     * The number of the current search. Every new search takes a higher number, and the result of any
+     * request made under an older number is dropped, so a page from an earlier search never lands
+     * under a newer one when the two run at the same time.
+     */
+    private var generation = 0
+
+    /** الضغط مرتين على «إضافة» بيعمل موكل واحد. / Two taps on "add" write one client. */
+    private var adding = false
+
+    /**
+     * في التست بس: قراءة الأرشيف بتتستبدل، عشان طلبين متداخلين يتحكموا فيهم من غير الاعتماد على
+     * سرعة الجهاز. في التطبيق بتبان null، والقراءة بتروح للمخزن.
+     *
+     * Tests only: the archive read is replaced, so two overlapping requests are driven without
+     * depending on how fast the machine is. In the app it stays null and the read goes to the store.
+     */
+    internal var searchOverride: ((String, Int, Int) -> List<ClientRow>)? = null
+
+    private fun read(query: String, limit: Int, offset: Int): List<ClientRow> =
+        searchOverride?.invoke(query, limit, offset) ?: Db.lawyer(context).search(query, limit, offset)
 
     init {
         load(_state.value.query)
@@ -88,9 +125,18 @@ class LawyerViewModel @Inject constructor(
             _state.value = _state.value.copy(needsName = true)
             return
         }
+        // ضغطتين بسرعة على «إضافة» كانوا بيسجلوا موكلين بنفس الاسم بكودين. الحارس بيسيب واحدة.
+        // Two quick taps on "add" wrote two clients with the same name and two codes. The guard
+        // leaves one.
+        if (adding) return
+        adding = true
         viewModelScope.launch {
-            val id = withContext(Dispatchers.IO) {
-                Db.lawyer(context).addClient(name.trim(), fatherName.trim(), phone.trim())
+            val id = try {
+                withContext(Dispatchers.IO) {
+                    Db.lawyer(context).addClient(name.trim(), fatherName.trim(), phone.trim())
+                }
+            } finally {
+                adding = false
             }
             if (id == null) {
                 _state.value = _state.value.copy(duplicate = true)
@@ -112,14 +158,18 @@ class LawyerViewModel @Inject constructor(
      * second query.
      */
     private fun load(query: String) {
+        val mine = ++generation
         loadJob?.cancel()
+        pagesJob?.cancel()
         loadJob = viewModelScope.launch {
-            val rows = withContext(Dispatchers.IO) {
-                Db.lawyer(context).search(query, limit = PAGE + 1, offset = 0)
-            }
+            val rows = withContext(Dispatchers.IO) { read(query, PAGE + 1, 0) }
+            // بحث أحدث اشتغل واحنا في السكة: النتيجة دي بتاعة بحث قديم ومش بتتحط.
+            // A newer search started while this was running: this result belongs to an older one.
+            if (mine != generation) return@launch
             _state.value = _state.value.copy(
                 clients = rows.take(PAGE),
                 hasMore = rows.size > PAGE,
+                capReached = false,
                 loading = false,
                 loadingMore = false
             )
@@ -136,15 +186,29 @@ class LawyerViewModel @Inject constructor(
     fun loadMore() {
         val current = _state.value
         if (current.loadingMore || !current.hasMore) return
+        if (current.clients.size >= MAX_LOADED) {
+            // الحد الآمن: الباقي بيتوصل بالبحث، والشاشة بتقول كده بدل ما تفضل تسحب صفوف.
+            // The safe bound: the rest is reached by search, and the screen says so.
+            _state.value = current.copy(hasMore = false, capReached = true, loadingMore = false)
+            return
+        }
+        val mine = generation
         _state.value = current.copy(loadingMore = true)
-        viewModelScope.launch {
+        pagesJob?.cancel()
+        pagesJob = viewModelScope.launch {
             val rows = withContext(Dispatchers.IO) {
-                Db.lawyer(context).search(current.query, limit = PAGE + 1, offset = current.clients.size)
+                read(current.query, PAGE + 1, current.clients.size)
             }
-            val more = rows.take(PAGE)
+            if (mine != generation) return@launch
+            val room = MAX_LOADED - _state.value.clients.size
+            val more = rows.take(PAGE).take(room)
+            val bound = _state.value.clients.size + more.size >= MAX_LOADED
+            // لسه فيه صفوف في الأرشيف ما اتحمّلوش؟ / Are there archive rows still not loaded?
+            val left = rows.size > more.size
             _state.value = _state.value.copy(
                 clients = _state.value.clients + more,
-                hasMore = rows.size > PAGE,
+                hasMore = left && !bound,
+                capReached = left && bound,
                 loadingMore = false
             )
         }

@@ -111,50 +111,7 @@ fun LawyerScreen(
             )
         }
 
-        MaatSectionTitle(stringResource(R.string.lawyer_clients_h))
-
-        val empty = stringResource(
-            if (state.query.isBlank()) R.string.lawyer_empty else R.string.lawyer_no_match
-        )
-        if (state.clients.isEmpty() && !state.loading) {
-            Text(
-                text = empty,
-                color = c.textSecondary,
-                fontSize = 16.sp,
-                lineHeight = 26.sp,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("lawyer_empty")
-            )
-        }
-
-        for (row in state.clients) {
-            val cases = when (row.caseCount) {
-                0 -> stringResource(R.string.lawyer_case_none)
-                1 -> stringResource(R.string.lawyer_case_one)
-                else -> stringResource(R.string.lawyer_case_count, row.caseCount.toArabicDigits())
-            }
-            val line = stringResource(R.string.lawyer_client_row, row.name, row.code, cases)
-            LawyerRow(
-                text = row.name + "\n" + row.code + " · " + cases,
-                description = line,
-                tag = "lawyer_client_" + row.id,
-                onClick = { onOpenClient(row.id) }
-            )
-        }
-
-        if (state.hasMore) {
-            // الأرشيف أطول من صفحة: زرار بيحمّل اللي بعده، فكل الموكلين بيوصلهم المحامي.
-            // The archive is longer than one page: a button loads the rest, so every client is
-            // reachable.
-            LawyerAction(
-                text = stringResource(
-                    if (state.loadingMore) R.string.lawyer_loading_more else R.string.lawyer_load_more
-                ),
-                primary = false,
-                onClick = onLoadMore,
-                tag = "lawyer_load_more",
-                enabled = !state.loadingMore
-            )
-        }
+        LawyerClients(state, onOpenClient, onLoadMore)
 
         Text(
             text = stringResource(R.string.lawyer_local_note),
@@ -163,6 +120,77 @@ fun LawyerScreen(
             lineHeight = 22.sp,
             fontWeight = FontWeight.Normal,
             modifier = Modifier.fillMaxWidth().padding(top = 16.dp).testTag("lawyer_local_note")
+        )
+    }
+}
+
+/**
+ * قايمة الأرشيف: صفوف الموكلين، وزرار «حمّل باقي الموكلين» وهو لسه فيه، وسطر الحد الآمن لما نوصل له.
+ *
+ * The archive list: the client rows, the "load the rest" button while there is more, and the safe
+ * bound line once it is reached.
+ */
+@Composable
+private fun LawyerClients(
+    state: LawyerViewModel.UiState,
+    onOpenClient: (String) -> Unit,
+    onLoadMore: () -> Unit
+) {
+    val c = LocalMaatColors.current
+    MaatSectionTitle(stringResource(R.string.lawyer_clients_h))
+
+    val empty = stringResource(
+        if (state.query.isBlank()) R.string.lawyer_empty else R.string.lawyer_no_match
+    )
+    if (state.clients.isEmpty() && !state.loading) {
+        Text(
+            text = empty,
+            color = c.textSecondary,
+            fontSize = 16.sp,
+            lineHeight = 26.sp,
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("lawyer_empty")
+        )
+    }
+
+    for (row in state.clients) {
+        val cases = when (row.caseCount) {
+            0 -> stringResource(R.string.lawyer_case_none)
+            1 -> stringResource(R.string.lawyer_case_one)
+            else -> stringResource(R.string.lawyer_case_count, row.caseCount.toArabicDigits())
+        }
+        val line = stringResource(R.string.lawyer_client_row, row.name, row.code, cases)
+        LawyerRow(
+            text = row.name + "\n" + row.code + " · " + cases,
+            description = line,
+            tag = "lawyer_client_" + row.id,
+            onClick = { onOpenClient(row.id) }
+        )
+    }
+
+    if (state.hasMore) {
+        // الأرشيف أطول من صفحة: زرار بيحمّل اللي بعده، فكل الموكلين بيوصلهم المحامي.
+        // The archive is longer than one page: a button loads the rest, so every client is
+        // reachable.
+        LawyerAction(
+            text = stringResource(
+                if (state.loadingMore) R.string.lawyer_loading_more else R.string.lawyer_load_more
+            ),
+            primary = false,
+            onClick = onLoadMore,
+            tag = "lawyer_load_more",
+            enabled = !state.loadingMore
+        )
+    }
+
+    if (state.capReached) {
+        // الحد الآمن: الشاشة بتقول إن الباقي بالبحث، عشان ما يبقاش فيه موكل مش بيتوصل.
+        // The safe bound: the screen says the rest is a search, so no client stays out of reach.
+        Text(
+            text = stringResource(R.string.lawyer_archive_cap),
+            color = c.textSecondary,
+            fontSize = 15.sp,
+            lineHeight = 24.sp,
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp).testTag("lawyer_archive_cap")
         )
     }
 }
