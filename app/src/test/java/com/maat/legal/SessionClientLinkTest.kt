@@ -52,16 +52,16 @@ class SessionClientLinkTest {
         resetDatabaseSingletons()
     }
 
-    /** بينتظر لحد ما الشرط يتحقق، وهو بينفّذ شغل الخيط الرئيسي في كل لفة. */
-    /** Waits for the condition, running the main thread's work on every pass. */
+    /** بينتظر لحد ما الشرط يتحقق، وهو بينفّذ شغل الخيط الرئيسي وبيكمّل الساعة عشان المؤجّل يشتغل. */
+    /** Waits for the condition, running the main thread's work and moving the clock so delayed work runs. */
     private fun settle(timeoutMs: Long = 4000, condition: () -> Boolean) {
         val end = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < end) {
-            shadowOf(Looper.getMainLooper()).idle()
+            shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(50))
             if (condition()) return
             Thread.sleep(10)
         }
-        shadowOf(Looper.getMainLooper()).idle()
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(50))
         assertTrue("الشرط ما اتحققش في الوقت / the condition did not hold in time", condition())
     }
 
@@ -142,9 +142,7 @@ class SessionClientLinkTest {
         vm.save()
         vm.save()
         settle { Db.sessions(ctx).sessions().isNotEmpty() }
-        shadowOf(Looper.getMainLooper()).idle()
-        Thread.sleep(200)
-        shadowOf(Looper.getMainLooper()).idle()
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(300))
 
         assertEquals("ضغطتين = جلسة واحدة / two taps = one session", 1, Db.sessions(ctx).sessions().size)
     }
@@ -157,9 +155,7 @@ class SessionClientLinkTest {
         settle { !vm.state.value.loading }
 
         vm.onClientQueryChange("")
-        shadowOf(Looper.getMainLooper()).idle()
-        Thread.sleep(150)
-        shadowOf(Looper.getMainLooper()).idle()
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(500))
         assertTrue(
             "خانة فاضية مابتجيبش الأرشيف / an empty box does not return the archive: " +
                 vm.state.value.clientMatches.size,
