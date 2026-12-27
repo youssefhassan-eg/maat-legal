@@ -1311,6 +1311,9 @@
     <string name="lawyer_case_one">one case</string>
     <string name="lawyer_case_count">%1$s cases</string>
     <string name="lawyer_client_row">%1$s, code %2$s, %3$s. Tap to open the file</string>
+    <string name="lawyer_load_more">Load the rest of the clients</string>
+    <string name="lawyer_loading_more">Loading…</string>
+    <string name="session_client_pick_missing">That client is not in the archive now. Search again, or register them with the button below.</string>
     <string name="lawyer_local_note">Client and case files are kept on this device only and are never synced to an account.</string>
     <string name="client_file_title">Client file</string>
     <string name="client_code_line">Code %1$s</string>

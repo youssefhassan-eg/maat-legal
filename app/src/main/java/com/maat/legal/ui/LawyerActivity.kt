@@ -33,7 +33,8 @@ class LawyerActivity : BaseActivity() {
                 state = ui.value,
                 onQueryChange = { viewModel.onQueryChange(it) },
                 onAddClient = { name, father, phone -> viewModel.addClient(name, father, phone) { } },
-                onOpenClient = { startActivity(ClientFileActivity.intent(this, it)) }
+                onOpenClient = { startActivity(ClientFileActivity.intent(this, it)) },
+                onLoadMore = { viewModel.loadMore() }
             )
         }
         lifecycleScope.launch {
