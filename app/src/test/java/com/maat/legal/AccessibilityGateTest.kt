@@ -1119,6 +1119,43 @@ class AccessibilityGateTest {
         }
     }
 
+    /**
+     * ذيل الأرشيف: زرار «حمّل باقي الموكلين» بيتقرا زرار وبقول بيعمل إيه، ورسالة الحد ٣٠٠ بتتنطق لوحدها
+     * لما تظهر، لأن الزرار اللي كان جنبها بيختفي.
+     *
+     * The archive tail: the "load the rest" button is read as a button and says what it does, and the
+     * safe-bound line is announced when it appears, because the button beside it disappears.
+     */
+    @Test fun theArchiveTailIsReadAsAButtonAndTheBoundIsAnnounced() {
+        rule.setContent {
+            MaatTheme {
+                com.maat.legal.ui.compose.LawyerScreen(
+                    state = lawyerState().copy(hasMore = true, capReached = true),
+                    onQueryChange = {},
+                    onAddClient = { _, _, _ -> },
+                    onOpenClient = {},
+                    onLoadMore = {}
+                )
+            }
+        }
+
+        val more = everyNode().first { it.config.getOrNull(SemanticsProperties.TestTag) == "lawyer_load_more" }
+        assertTrue("زرار التحميل مش بيقول بيعمل إيه: " + more.words(), more.words().isNotBlank())
+        assertEquals(
+            "زرار التحميل مش مقروء كزر / the load-more control is not read as a button",
+            Role.Button,
+            more.config.getOrNull(SemanticsProperties.Role)
+        )
+
+        val cap = everyNode().first { it.config.getOrNull(SemanticsProperties.TestTag) == "lawyer_archive_cap" }
+        assertTrue("رسالة الحد مش مقروءة: " + cap.words(), cap.words().isNotBlank())
+        assertEquals(
+            "رسالة الحد مش بتتنطق لوحدها / the bound line is not a polite live region",
+            LiveRegionMode.Polite,
+            cap.config.getOrNull(SemanticsProperties.LiveRegion)
+        )
+    }
+
     private fun openClientFile() {
         rule.setContent {
             MaatTheme {

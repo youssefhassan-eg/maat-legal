@@ -84,9 +84,12 @@ class LawyerStore(base: Context) {
         // The page's size and offset come from the query itself: the archive is reached to its end a
         // page at a time instead of stopping at a silent limit.
         // الترتيب كامل مش جزئي: العمود اللي بيتقاس عليه وبعده المعرّف، فصفين بنفس الوقت ليهم
-        // ترتيب واحد ثابت، والإزاحة ما بتكررش صف ولا بتوه واحد.
+        // ترتيب واحد ثابت، والصفحات بتترص على بعض طول ما الأرشيف ما اتغيرش. لو موكل اتعدل بين
+        // صفحتين، ترتيبه بيتغير وبيبان في مكانه الجديد في البحث اللي بعده.
         // A full order, not a partial one: the sort column and then the id, so two rows with the same
-        // time have one fixed order and the offset neither repeats a row nor loses one.
+        // time have one fixed order and pages line up as long as the archive does not change. A
+        // client edited between two pages moves in that order and shows in its new place on the next
+        // search.
         sql.append("ORDER BY c.updated_at DESC, c.id DESC LIMIT ? OFFSET ?")
         args += limit.coerceIn(1, 500).toString()
         args += offset.coerceAtLeast(0).toString()

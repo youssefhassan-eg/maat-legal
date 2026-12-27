@@ -159,17 +159,61 @@ class ArchivePagingTest {
         assertTrue("الصفحة القديمة بدأت فعلًا / the old page really started", entered.count == 0L)
 
         vm.onQueryChange("جديد")
-        settle { vm.state.value.query == "جديد" && vm.state.value.clients.isNotEmpty() }
-
         gate.countDown()
-        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(300))
-        settle { !vm.state.value.loadingMore }
+        // بنستنى البحث الجديد يوصل بنتايج ٢، مش بس إن الصفوف القديمة لسه موجودة.
+        // We wait for the new search to land its two rows, not for the old rows to still be there.
+        settle { vm.state.value.clients.size == 2 && !vm.state.value.loadingMore }
 
         assertEquals("نتايج البحث الجديد بس / the new search's results only", 2, vm.state.value.clients.size)
         assertTrue(
             "مفيش صف من البحث القديم / no row from the old search",
             vm.state.value.clients.all { it.name.startsWith("جديد") }
         )
+    }
+
+    /**
+     * صفحة اتطلبت جوه مهلة الكتابة: النص اتغير والبحث الجديد لسه ما بدأش، فالصفوف اللي على الشاشة
+     * لسه بتاعة البحث القديم. الصفحة دي ما بتتطلبش أصلًا، عشان ما تتحسبش بالبحث الجديد على إزاحة
+     * قديمة.
+     *
+     * A page requested inside the typing pause: the text changed and the new search has not started,
+     * so the rows on screen still belong to the old one. That page is not requested at all, so it is
+     * never read with the new search on an old offset.
+     */
+    @Test
+    fun aPageRequestedInsideTheTypingPauseIsNotAdded() {
+        val lawyer = Db.lawyer(ctx)
+        for (i in 1..LawyerStore.PAGE_SIZE + 5) lawyer.insertClient("قديم $i", "P$i", "")
+        lawyer.insertClient("جديد واحد", "N1", "")
+        lawyer.insertClient("جديد اتنين", "N2", "")
+
+        val vm = LawyerViewModel(ctx)
+        settle { !vm.state.value.loading }
+        assertTrue("فيه صفحة تانية قبل التغيير / there is a next page before the change", vm.state.value.hasMore)
+
+        val reads = java.util.Collections.synchronizedList(ArrayList<Pair<String, Int>>())
+        vm.searchOverride = { query, limit, offset ->
+            reads += query to offset
+            Db.lawyer(ctx).search(query, limit, offset)
+        }
+
+        vm.onQueryChange("جديد")
+        // جوه المهلة: البحث الجديد لسه ما بدأش. / Inside the pause: the new search has not started.
+        vm.loadMore()
+
+        settle { vm.state.value.query == "جديد" && vm.state.value.clients.size == 2 }
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(400))
+
+        assertTrue(
+            "مفيش قراءة بإزاحة قديمة على البحث الجديد / no read of the new search on an old offset: " + reads,
+            reads.none { it.first == "جديد" && it.second > 0 }
+        )
+        assertEquals("نتايج البحث الجديد بس / the new search's results only", 2, vm.state.value.clients.size)
+        assertTrue(
+            "مفيش صف من البحث القديم / no row from the old search",
+            vm.state.value.clients.all { it.name.startsWith("جديد") }
+        )
+        assertEquals("مفيش تحميل معلّق / nothing left loading", false, vm.state.value.loadingMore)
     }
 
     /**
