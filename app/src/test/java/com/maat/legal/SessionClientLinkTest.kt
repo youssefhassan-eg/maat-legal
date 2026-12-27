@@ -1,0 +1,194 @@
+package com.maat.legal
+
+import android.content.Context
+import android.os.Looper
+import androidx.test.core.app.ApplicationProvider
+import com.maat.legal.data.Db
+import com.maat.legal.data.MaatDatabase
+import com.maat.legal.lawyer.sessions.SessionDraft
+import com.maat.legal.ui.SessionViewModel
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+
+/**
+ * ربط الجلسة بملف موكل: الاسم في الجلسة المربوطة هو اسم الملف ومش بيتغيّر، والموكل اللي اتشال من
+ * الأرشيف بيسيب الجلسة باسمها من غير ربط، والضغط مرتين على «إضافة» بيعمل جلسة واحدة، وخانة بحث
+ * فاضية مش نتيجة بحث.
+ *
+ * Linking a session to a client file: the name on a linked session is the file's name and does not
+ * change, a client removed from the archive leaves the session with its name and no link, two taps
+ * on "add" write one session, and an empty search box is not a search result.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class SessionClientLinkTest {
+
+    private val ctx: Context get() = ApplicationProvider.getApplicationContext()
+
+    private fun resetDatabaseSingletons() {
+        val field = MaatDatabase::class.java.getDeclaredField("instance")
+        field.isAccessible = true
+        (field.get(null) as? MaatDatabase)?.close()
+        field.set(null, null)
+        Db.reset()
+    }
+
+    @Before fun setUp() {
+        shadowOf(Looper.getMainLooper()).idle()
+        com.maat.legal.util.AppExecutors.drain()
+        com.maat.legal.data.maatDatabaseFileName =
+            "maat_session_link_" + java.util.UUID.randomUUID().toString().replace("-", "") + ".db"
+        resetDatabaseSingletons()
+    }
+
+    @After fun tearDown() {
+        resetDatabaseSingletons()
+    }
+
+    /** بينتظر لحد ما الشرط يتحقق، وهو بينفّذ شغل الخيط الرئيسي في كل لفة. */
+    /** Waits for the condition, running the main thread's work on every pass. */
+    private fun settle(timeoutMs: Long = 4000, condition: () -> Boolean) {
+        val end = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < end) {
+            shadowOf(Looper.getMainLooper()).idle()
+            if (condition()) return
+            Thread.sleep(10)
+        }
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue("الشرط ما اتحققش في الوقت / the condition did not hold in time", condition())
+    }
+
+    private fun validDraft() = SessionDraft(
+        court = "محكمة الجيزة",
+        day = "2026-03-01",
+        time = "10:00",
+        remindMinutes = 60
+    )
+
+    @Test
+    fun aLinkedSessionKeepsTheClientsNameAndCannotBeSavedWithAnother() {
+        val clientId = Db.lawyer(ctx).addClient("أحمد محمود", "", "")!!
+        val vm = SessionViewModel(ctx)
+        settle { !vm.state.value.loading }
+
+        vm.pickClient(clientId)
+        settle { vm.state.value.selectedClient != null }
+        assertEquals("الاسم جه من الملف / the name came from the file", "أحمد محمود", vm.state.value.form.clientName)
+
+        // محاولة كتابة اسم تاني في نفس الجلسة المربوطة.
+        // An attempt to write another name on the same linked session.
+        vm.onFormChange(vm.state.value.form.copy(clientName = "حد تاني خالص"))
+        assertEquals(
+            "الاسم في الجلسة المربوطة اسم الملف / a linked session carries the file's name",
+            "أحمد محمود",
+            vm.state.value.form.clientName
+        )
+        assertEquals("والربط زي ما هو / the link is unchanged", clientId, vm.state.value.form.clientId)
+
+        vm.onFormChange(
+            vm.state.value.form.copy(court = "محكمة الجيزة", day = "2026-03-01", time = "10:00")
+        )
+        vm.save()
+        settle { Db.sessions(ctx).sessions().isNotEmpty() }
+
+        val saved = Db.sessions(ctx).sessions().single()
+        assertEquals("الجلسة اتحفظت مربوطة / the session is saved linked", clientId, saved.clientId)
+        assertEquals("وباسم الموكل / and with the client's name", "أحمد محمود", saved.clientName)
+    }
+
+    @Test
+    fun aSessionWhoseClientIsGoneOpensWithItsNameAndNoLink() {
+        val id = Db.sessions(ctx).add(
+            SessionDraft(
+                clientId = "موكل-اتشال",
+                clientName = "منى حسن",
+                court = "محكمة القاهرة",
+                day = "2026-04-02",
+                time = "09:00"
+            )
+        )
+        val vm = SessionViewModel(ctx)
+        settle { !vm.state.value.loading }
+
+        vm.startEdit(Db.sessions(ctx).session(id)!!)
+        settle { vm.state.value.form.clientId.isEmpty() }
+
+        assertEquals("مفيش ربط ميت في الخانات / no dead link in the fields", "", vm.state.value.form.clientId)
+        assertEquals("والاسم فضل زي ما هو / the name stayed", "منى حسن", vm.state.value.form.clientName)
+        assertEquals(
+            "والشاشة بتقول إن الموكل مش موجود / the screen says the client is gone",
+            R.string.session_client_missing,
+            vm.state.value.notice
+        )
+
+        vm.save()
+        settle { Db.sessions(ctx).session(id)!!.clientId.isEmpty() }
+        assertEquals("الجلسة المخزَّنة من غير ربط / the stored session has no link", "", Db.sessions(ctx).session(id)!!.clientId)
+    }
+
+    @Test
+    fun twoQuickTapsOnSaveWriteOneSession() {
+        val vm = SessionViewModel(ctx)
+        settle { !vm.state.value.loading }
+        vm.onFormChange(validDraft())
+
+        vm.save()
+        vm.save()
+        settle { Db.sessions(ctx).sessions().isNotEmpty() }
+        shadowOf(Looper.getMainLooper()).idle()
+        Thread.sleep(200)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals("ضغطتين = جلسة واحدة / two taps = one session", 1, Db.sessions(ctx).sessions().size)
+    }
+
+    @Test
+    fun anEmptyClientSearchIsNotTheWholeArchive() {
+        Db.lawyer(ctx).addClient("أحمد محمود", "", "")
+        Db.lawyer(ctx).addClient("منى حسن", "", "")
+        val vm = SessionViewModel(ctx)
+        settle { !vm.state.value.loading }
+
+        vm.onClientQueryChange("")
+        shadowOf(Looper.getMainLooper()).idle()
+        Thread.sleep(150)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(
+            "خانة فاضية مابتجيبش الأرشيف / an empty box does not return the archive: " +
+                vm.state.value.clientMatches.size,
+            vm.state.value.clientMatches.isEmpty()
+        )
+
+        vm.onClientQueryChange("منى")
+        settle { vm.state.value.clientMatches.isNotEmpty() }
+        assertEquals("البحث بالاسم بيلاقي / the name search finds", "منى حسن", vm.state.value.clientMatches.first().name)
+    }
+
+    @Test
+    fun deletingAClientUnlinksItsSessionsAndKeepsTheirNames() {
+        val lawyer = Db.lawyer(ctx)
+        val clientId = lawyer.addClient("أحمد محمود", "", "")!!
+        val sessionId = Db.sessions(ctx).add(
+            SessionDraft(
+                clientId = clientId,
+                clientName = "أحمد محمود",
+                court = "محكمة الجيزة",
+                day = "2026-05-05",
+                time = "11:00"
+            )
+        )
+
+        lawyer.deleteClient(clientId)
+
+        val after = Db.sessions(ctx).session(sessionId)!!
+        assertEquals("الربط اتفك / the link is gone", "", after.clientId)
+        assertEquals("والاسم فضل / the name stayed", "أحمد محمود", after.clientName)
+    }
+}

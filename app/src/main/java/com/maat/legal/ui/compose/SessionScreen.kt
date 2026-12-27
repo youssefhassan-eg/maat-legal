@@ -67,7 +67,7 @@ fun SessionScreen(
             .verticalScroll(rememberScrollState())
             .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp)
     ) {
-        SessionFormSection(state.form, actions)
+        SessionFormSection(state.form, linked = state.selectedClient != null, actions)
         SessionClientSection(state, clientActions)
         SessionLeadSection(state.form, actions)
         SessionMessages(state)
@@ -83,7 +83,11 @@ fun SessionScreen(
 
 /** خانات الجلسة: التاريخ والوقت والمحكمة والموكل والملاحظة. / The session's fields. */
 @Composable
-private fun SessionFormSection(form: SessionDraft, actions: SessionActions) {
+private fun SessionFormSection(
+    form: SessionDraft,
+    linked: Boolean,
+    actions: SessionActions
+) {
     MaatSectionTitle(stringResource(R.string.session_add_h))
     LawyerField(
         label = stringResource(R.string.session_field_day),
@@ -103,12 +107,28 @@ private fun SessionFormSection(form: SessionDraft, actions: SessionActions) {
         onChange = { actions.onFormChange(form.copy(court = it)) },
         tag = "session_court"
     )
-    LawyerField(
-        label = stringResource(R.string.session_field_client),
-        value = form.clientName,
-        onChange = { actions.onFormChange(form.copy(clientName = it)) },
-        tag = "session_client"
-    )
+    if (linked) {
+        // الجلسة المربوطة بملف موكل بتحمل اسم صاحب الملف، ومفيش خانة تكتب اسمها بإيد: لو الخانة
+        // فضلت مفتوحة والاسم اتغير، الجلسة بتبقى باسم حد وربط حد تاني، وده سجل محامي.
+        // A session linked to a client file carries that file's name, and there is no field to type
+        // another one: if the field stayed open and the name changed, the session would carry one
+        // person's name and another person's link, which is a lawyer's record.
+        val c = LocalMaatColors.current
+        Text(
+            text = stringResource(R.string.session_client_name_locked, form.clientName),
+            color = c.text,
+            fontSize = 16.sp,
+            lineHeight = 26.sp,
+            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp).testTag("session_client_name_locked")
+        )
+    } else {
+        LawyerField(
+            label = stringResource(R.string.session_field_client),
+            value = form.clientName,
+            onChange = { actions.onFormChange(form.copy(clientName = it)) },
+            tag = "session_client"
+        )
+    }
     LawyerField(
         label = stringResource(R.string.session_field_note),
         value = form.note,
@@ -157,6 +177,18 @@ private fun SessionClientSection(state: SessionViewModel.UiState, actions: Sessi
         onChange = actions::onClientQueryChange,
         tag = "session_client_query"
     )
+    if (state.clientQuery.isBlank()) {
+        // خانة فاضية: الشاشة بتقول المطلوب بدل ما تسرد الأرشيف كله كأنه نتيجة بحث.
+        // An empty box: the screen says what it wants instead of listing the whole archive as if it
+        // were a search result.
+        Text(
+            text = stringResource(R.string.session_client_hint),
+            color = c.textSecondary,
+            fontSize = 15.sp,
+            lineHeight = 24.sp,
+            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).testTag("session_client_hint")
+        )
+    }
     if (state.clientMatches.isEmpty()) {
         if (state.clientQuery.isNotBlank()) {
             Text(
@@ -225,7 +257,8 @@ private fun SessionSaveButtons(state: SessionViewModel.UiState, actions: Session
         ),
         primary = true,
         onClick = actions::onSave,
-        tag = "session_save"
+        tag = "session_save",
+        enabled = !state.saving
     )
     if (state.editingId.isNotEmpty()) {
         LawyerAction(

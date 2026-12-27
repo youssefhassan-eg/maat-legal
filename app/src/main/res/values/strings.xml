@@ -1973,4 +1973,7 @@
     <string name="session_client_created">اتضاف الموكل للأرشيف واتربط بالجلسة.</string>
     <string name="session_client_needs_name">اكتب اسم الموكل في خانة البحث الأول.</string>
     <string name="session_client_duplicate">الكود اتكرر، جرّب تاني.</string>
+    <string name="session_client_hint">اكتب اسم أو كود عشان تدوّر في الأرشيف.</string>
+    <string name="session_client_name_locked">الاسم من ملف الموكل: %1$s. شيل الاختيار لو عايز تكتبه بالإيد.</string>
+    <string name="session_client_missing">الموكل ده مش في الأرشيف، فالجلسة بقت باسمها من غير ربط.</string>
 </resources>
