@@ -1106,6 +1106,18 @@ class AccessibilityGateTest {
         loading = false
     )
 
+    /**
+     * عنصر في شاشة الموكلين: لو مش متحسب لأنه تحت الشاشة في LazyColumn، بننسكرول له الأول.
+     *
+     * A node on the clients screen: if it is not composed because it sits below the fold in the
+     * LazyColumn, we scroll to it first.
+     */
+    private fun lawyerNode(tag: String): SemanticsNode {
+        everyNode().firstOrNull { it.config.getOrNull(SemanticsProperties.TestTag) == tag }?.let { return it }
+        rule.onNodeWithTag("lawyer_list").performScrollToNode(androidx.compose.ui.test.hasTestTag(tag))
+        return everyNode().first { it.config.getOrNull(SemanticsProperties.TestTag) == tag }
+    }
+
     private fun openLawyer() {
         rule.setContent {
             MaatTheme {
@@ -1139,7 +1151,7 @@ class AccessibilityGateTest {
             }
         }
 
-        val more = everyNode().first { it.config.getOrNull(SemanticsProperties.TestTag) == "lawyer_load_more" }
+        val more = lawyerNode("lawyer_load_more")
         assertTrue("زرار التحميل مش بيقول بيعمل إيه: " + more.words(), more.words().isNotBlank())
         assertEquals(
             "زرار التحميل مش مقروء كزر / the load-more control is not read as a button",
@@ -1147,11 +1159,11 @@ class AccessibilityGateTest {
             more.config.getOrNull(SemanticsProperties.Role)
         )
         assertTrue(
-            "سطر الحد ظاهر وهو لسه فيه مزيد / the bound line shows while there is still more",
-            everyNode().none { it.config.getOrNull(SemanticsProperties.TestTag) == "lawyer_archive_cap" }
+            "سطر آخر الأرشيف ظاهر وهو لسه فيه مزيد / the end line shows while there is still more",
+            everyNode().none { it.config.getOrNull(SemanticsProperties.TestTag) == "lawyer_archive_done" }
         )
 
-        val added = everyNode().first { it.config.getOrNull(SemanticsProperties.TestTag) == "lawyer_more_added" }
+        val added = lawyerNode("lawyer_more_added")
         assertTrue("سطر الصفحة مش بيقول اللي اتضاف: " + added.words(), added.words().contains("٥٠"))
         assertEquals(
             "سطر الصفحة مش بيتنطق لوحده / the page line is not a polite live region",
@@ -1161,16 +1173,17 @@ class AccessibilityGateTest {
     }
 
     /**
-     * ذيل الأرشيف، حالة «وصلنا للحد»: الزرار مش موجود، وسطر الحد ظاهر ومقروء وبيتنطق لوحده.
+     * ذيل الأرشيف، حالة «خلص الأرشيف»: الزرار مش موجود، وسطر النهاية ظاهر ومقروء وبيقول الإجمالي
+     * وبيتنطق لوحده.
      *
-     * The archive tail, the bound state: the button is gone, and the bound line is there, readable and
-     * announced on its own.
+     * The archive tail, the "archive ended" state: the button is gone, and the end line is there,
+     * readable, says the total, and is announced on its own.
      */
-    @Test fun theArchiveBoundStateIsAnnouncedAndTheButtonIsGone() {
+    @Test fun theArchiveEndStateSaysTheTotalAndTheButtonIsGone() {
         rule.setContent {
             MaatTheme {
                 com.maat.legal.ui.compose.LawyerScreen(
-                    state = lawyerState().copy(hasMore = false, capReached = true),
+                    state = lawyerState().copy(hasMore = false, paged = true, addedCount = 50, totalCount = 52),
                     onQueryChange = {},
                     onAddClient = { _, _, _ -> },
                     onOpenClient = {},
@@ -1180,15 +1193,20 @@ class AccessibilityGateTest {
         }
 
         assertTrue(
-            "الزرار لسه ظاهر عند الحد / the button is still there at the bound",
+            "الزرار لسه ظاهر بعد آخر الأرشيف / the button is still there after the last page",
             everyNode().none { it.config.getOrNull(SemanticsProperties.TestTag) == "lawyer_load_more" }
         )
-        val cap = everyNode().first { it.config.getOrNull(SemanticsProperties.TestTag) == "lawyer_archive_cap" }
-        assertTrue("رسالة الحد مش مقروءة: " + cap.words(), cap.words().isNotBlank())
+        val done = lawyerNode("lawyer_archive_done")
+        assertTrue("سطر النهاية مش مقروء: " + done.words(), done.words().isNotBlank())
         assertEquals(
-            "رسالة الحد مش بتتنطق لوحدها / the bound line is not a polite live region",
+            "سطر النهاية مش بيقول الإجمالي / the end line does not say the total",
+            true,
+            done.words().contains("٢")
+        )
+        assertEquals(
+            "سطر النهاية مش بيتنطق لوحده / the end line is not a polite live region",
             LiveRegionMode.Polite,
-            cap.config.getOrNull(SemanticsProperties.LiveRegion)
+            done.config.getOrNull(SemanticsProperties.LiveRegion)
         )
     }
 
@@ -1285,7 +1303,7 @@ class AccessibilityGateTest {
 
     @Test fun theClientRowSaysTheNameTheCodeAndThatItOpens() {
         openLawyer()
-        val row = everyNode().first { it.config.getOrNull(SemanticsProperties.TestTag) == "lawyer_client_c1" }
+        val row = lawyerNode("lawyer_client_c1")
         // الجملة بتتبني من الموارد بنفس اللي الشاشة بتعمله، فاللغة اللي الشاشة شغالة بيها هي اللي
         // التست بيقارن بيها، مش نص عربي مكتوب في التست.
         // The sentence is built from the resources the same way the screen builds it, so the test
@@ -1549,7 +1567,7 @@ class AccessibilityGateTest {
     @Test fun theLawyerButtonsSayTheyAreButtons() {
         openLawyer()
         for (tag in listOf("lawyer_add", "lawyer_client_c1")) {
-            val node = everyNode().first { it.config.getOrNull(SemanticsProperties.TestTag) == tag }
+            val node = lawyerNode(tag)
             org.junit.Assert.assertEquals(
                 tag + " مش بيقول إنه زر / " + tag + " does not say it is a button",
                 Role.Button,
@@ -2065,7 +2083,7 @@ class AccessibilityGateTest {
         "CallButton", "CardButton", "CaseCards", "Choice", "ChoiceRow",
         "CircleControl", "Divider", "ExamDashes", "Field", "FontSizeSlider",
         "GeneralSection", "GoldButton", "Header", "HeaderRow", "Heading",
-        "HolidaysSection", "HomeGreeting", "InputsSection", "LawyerAction", "LawyerClients", "LawyerField",
+        "HolidaysSection", "HomeGreeting", "InputsSection", "LawyerAction", "LawyerField",
         "LawyerRow", "LawyerToggle", "LectureWave", "LessonAccount", "LessonActionButton",
         "LessonActionTile", "LessonEssay", "LessonExam", "LessonFeedbackBlock", "LessonHeading",
         "LessonParagraph", "LessonResult", "LessonSectionTitle", "LessonSummaryBlock", "LessonTile",
