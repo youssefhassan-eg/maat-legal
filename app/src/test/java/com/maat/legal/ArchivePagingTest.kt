@@ -93,6 +93,12 @@ class ArchivePagingTest {
         vm.loadMore()
         settle { !vm.state.value.loadingMore && vm.state.value.clients.size > LawyerStore.PAGE_SIZE }
         assertEquals("الأرشيف كله / the whole archive", total, vm.state.value.clients.size)
+        assertEquals(
+            "اللي اتضاف في آخر صفحة / what the last page added",
+            total - LawyerStore.PAGE_SIZE,
+            vm.state.value.addedCount
+        )
+        assertEquals("الإجمالي / the total", total, vm.state.value.totalCount)
         assertFalse("وخلص / and it ended", vm.state.value.hasMore)
         assertEquals(
             "كل موكل مرة واحدة / every client once",
@@ -143,12 +149,17 @@ class ArchivePagingTest {
 
         val entered = CountDownLatch(1)
         val gate = CountDownLatch(1)
+        val returned = CountDownLatch(1)
         vm.searchOverride = { query, limit, offset ->
             if (query.isEmpty()) {
                 entered.countDown()
                 gate.await(5, TimeUnit.SECONDS)
             }
-            Db.lawyer(ctx).search(query, limit, offset)
+            try {
+                Db.lawyer(ctx).search(query, limit, offset)
+            } finally {
+                if (query.isEmpty()) returned.countDown()
+            }
         }
 
         vm.loadMore()
@@ -163,6 +174,10 @@ class ArchivePagingTest {
         // بنستنى البحث الجديد يوصل بنتايج ٢، مش بس إن الصفوف القديمة لسه موجودة.
         // We wait for the new search to land its two rows, not for the old rows to still be there.
         settle { vm.state.value.clients.size == 2 && !vm.state.value.loadingMore }
+
+        // الصفحة القديمة رجعت فعلًا واترفضت، مش إن الانتظار خلص قبل ما توصل.
+        // The old page really came back and was rejected, rather than the wait ending before it arrived.
+        assertTrue("الصفحة القديمة رجعت / the old page came back", returned.await(3, TimeUnit.SECONDS))
 
         assertEquals("نتايج البحث الجديد بس / the new search's results only", 2, vm.state.value.clients.size)
         assertTrue(

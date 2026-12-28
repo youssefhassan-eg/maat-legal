@@ -1348,6 +1348,7 @@
     <string name="lawyer_client_row">%1$s، الكود %2$s، %3$s. اضغط لفتح الملف</string>
     <string name="lawyer_archive_cap">عرضنا أول ٣٠٠ موكل. للوصول لباقي الأرشيف اكتب اسم الموكل أو كوده في خانة البحث.</string>
     <string name="session_client_search_cap">دي نتايج بحث مش الأرشيف كله. اكتب حرفين زيادة لو الموكل مش ظاهر.</string>
+    <string name="lawyer_more_added">اتضاف %1$s موكل، الإجمالي %2$s</string>
     <string name="lawyer_load_more">حمّل باقي الموكلين</string>
     <string name="lawyer_loading_more">بيحمّل…</string>
     <string name="session_client_pick_missing">الموكل ده مش في الأرشيف دلوقتي. ابحث تاني أو سجّله من الزرار اللي تحت.</string>

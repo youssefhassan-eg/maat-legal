@@ -160,6 +160,22 @@ it.name.startsWith("إغلاق")) }
     }
 
     /** Opens a drawer row by its spoken label, the way a reader reaches the screen. */
+    /**
+     * بينتظر لحد ما الشرط يتحقق، وبيفشل بعد أقصى مدة. الانتظار بمدة ثابتة كان بيعدّي على أمل إن
+     * الوقت كفاية، ولما الجهاز يبقى بطيء الشاشة بتتقرا قبل ما تجهز.
+     *
+     * Waits until the condition holds, and fails after a maximum. A fixed wait used to pass on the
+     * hope that the time was enough, and on a slow machine the screen was read before it was ready.
+     */
+    private fun settleUntil(what: String, maxMs: Long = 6000, condition: () -> Boolean) {
+        val end = System.currentTimeMillis() + maxMs
+        while (System.currentTimeMillis() < end) {
+            settle(100)
+            if (condition()) return
+        }
+        assertTrue("الشرط ما اتحققش في $maxMs مللي: $what", condition())
+    }
+
     private fun openMenuTab(a: android.app.Activity, label: String) {
         val box = a.findViewById<android.view.ViewGroup>(R.id.drawerItems)
         for (i in 0 until box.childCount) {
@@ -269,7 +285,11 @@ it.name.startsWith("إغلاق")) }
         val a = Robolectric.buildActivity(MainActivity::class.java, Intent(ctx, MainActivity::class.java)).setup().get()
         settle(1500)
         openMenuTab(a, "المحفوظات")
-        settle(1200)
+        // الشاشة بتجهز على الخيط الرئيسي، فبنستنى ظهور «المفضلة» نفسها بدل مدة ثابتة.
+        // The screen fills in on the main thread, so we wait for "المفضلة" itself instead of a fixed wait.
+        settleUntil("شاشة المحفوظات بتقول المفضلة") {
+            viewLines(a).any { it.name.contains("المفضلة") }
+        }
         assertEquals(emptyList<String>(), audit("favorites", mustSay = listOf("المفضلة"), activity = a))
     }
 
