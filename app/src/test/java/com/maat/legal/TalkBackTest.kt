@@ -288,7 +288,9 @@ it.name.startsWith("إغلاق")) }
         // الشاشة بتجهز على الخيط الرئيسي، فبنستنى ظهور «المفضلة» نفسها بدل مدة ثابتة.
         // The screen fills in on the main thread, so we wait for "المفضلة" itself instead of a fixed wait.
         settleUntil("شاشة المحفوظات بتقول المفضلة") {
-            viewLines(a).any { it.name.contains("المفضلة") }
+            // الشاشة كومبوز، فالكلام اللي قارئ الشاشة بيسمعه جاي من شجرة السيمانتكس مش من الـviews.
+            // The screen is Compose, so what the reader hears comes from the semantics tree, not the views.
+            dump("favorites_probe").any { it.name.contains("المفضلة") }
         }
         assertEquals(emptyList<String>(), audit("favorites", mustSay = listOf("المفضلة"), activity = a))
     }
