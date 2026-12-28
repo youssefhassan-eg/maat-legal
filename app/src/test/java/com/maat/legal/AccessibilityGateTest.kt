@@ -1120,17 +1120,17 @@ class AccessibilityGateTest {
     }
 
     /**
-     * ذيل الأرشيف: زرار «حمّل باقي الموكلين» بيتقرا زرار وبقول بيعمل إيه، ورسالة الحد ٣٠٠ بتتنطق لوحدها
-     * لما تظهر، لأن الزرار اللي كان جنبها بيختفي.
+     * ذيل الأرشيف، حالة «فيه المزيد»: الزرار ظاهر ومقروء كزر وبقول بيعمل إيه، وسطر الحد مش موجود،
+     * وسطر الصفحة اللي وصلت بيتنطق لوحده.
      *
-     * The archive tail: the "load the rest" button is read as a button and says what it does, and the
-     * safe-bound line is announced when it appears, because the button beside it disappears.
+     * The archive tail, the "there is more" state: the button is there and read as a button saying what
+     * it does, the bound line is not there, and the line for the page that landed is announced.
      */
-    @Test fun theArchiveTailIsReadAsAButtonAndTheBoundIsAnnounced() {
+    @Test fun theArchiveMoreStateReadsAsAButtonAndAnnouncesThePage() {
         rule.setContent {
             MaatTheme {
                 com.maat.legal.ui.compose.LawyerScreen(
-                    state = lawyerState().copy(hasMore = true, capReached = true),
+                    state = lawyerState().copy(hasMore = true, addedCount = 50, totalCount = 100),
                     onQueryChange = {},
                     onAddClient = { _, _, _ -> },
                     onOpenClient = {},
@@ -1146,7 +1146,43 @@ class AccessibilityGateTest {
             Role.Button,
             more.config.getOrNull(SemanticsProperties.Role)
         )
+        assertTrue(
+            "سطر الحد ظاهر وهو لسه فيه مزيد / the bound line shows while there is still more",
+            everyNode().none { it.config.getOrNull(SemanticsProperties.TestTag) == "lawyer_archive_cap" }
+        )
 
+        val added = everyNode().first { it.config.getOrNull(SemanticsProperties.TestTag) == "lawyer_more_added" }
+        assertTrue("سطر الصفحة مش بيقول اللي اتضاف: " + added.words(), added.words().contains("٥٠"))
+        assertEquals(
+            "سطر الصفحة مش بيتنطق لوحده / the page line is not a polite live region",
+            LiveRegionMode.Polite,
+            added.config.getOrNull(SemanticsProperties.LiveRegion)
+        )
+    }
+
+    /**
+     * ذيل الأرشيف، حالة «وصلنا للحد»: الزرار مش موجود، وسطر الحد ظاهر ومقروء وبيتنطق لوحده.
+     *
+     * The archive tail, the bound state: the button is gone, and the bound line is there, readable and
+     * announced on its own.
+     */
+    @Test fun theArchiveBoundStateIsAnnouncedAndTheButtonIsGone() {
+        rule.setContent {
+            MaatTheme {
+                com.maat.legal.ui.compose.LawyerScreen(
+                    state = lawyerState().copy(hasMore = false, capReached = true),
+                    onQueryChange = {},
+                    onAddClient = { _, _, _ -> },
+                    onOpenClient = {},
+                    onLoadMore = {}
+                )
+            }
+        }
+
+        assertTrue(
+            "الزرار لسه ظاهر عند الحد / the button is still there at the bound",
+            everyNode().none { it.config.getOrNull(SemanticsProperties.TestTag) == "lawyer_load_more" }
+        )
         val cap = everyNode().first { it.config.getOrNull(SemanticsProperties.TestTag) == "lawyer_archive_cap" }
         assertTrue("رسالة الحد مش مقروءة: " + cap.words(), cap.words().isNotBlank())
         assertEquals(

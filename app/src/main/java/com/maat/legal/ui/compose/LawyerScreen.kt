@@ -170,6 +170,28 @@ private fun LawyerClients(
         )
     }
 
+    if (state.addedCount > 0) {
+        // الصفحة الجديدة وصلت: سطر بيتنطق لوحده بيقول كام اتضاف والإجمالي، والزرار بيفضل زي ما هو
+        // تحت الإيد، فالتركيز ما بيتقفزش من مكانه.
+        // The new page landed: a line announced on its own says how many were added and the total,
+        // and the button stays where the hand is, so focus is not thrown off.
+        Text(
+            text = stringResource(
+                R.string.lawyer_more_added,
+                state.addedCount.toArabicDigits(),
+                state.totalCount.toArabicDigits()
+            ),
+            color = c.textSecondary,
+            fontSize = 15.sp,
+            lineHeight = 24.sp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp)
+                .semantics { liveRegion = LiveRegionMode.Polite }
+                .testTag("lawyer_more_added")
+        )
+    }
+
     if (state.hasMore) {
         // الأرشيف أطول من صفحة: زرار بيحمّل اللي بعده، فكل الموكلين بيوصلهم المحامي.
         // The archive is longer than one page: a button loads the rest, so every client is

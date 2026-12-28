@@ -46,7 +46,10 @@ class LawyerViewModel @Inject constructor(
         /** الصفحة التانية بتتحمّل. / The next page is loading. */
         val loadingMore: Boolean = false,
         /** وصلنا للحد الآمن اللي الشاشة بتحمله، والباقي بالبحث. / The safe bound; the rest is a search. */
-        val capReached: Boolean = false
+        val capReached: Boolean = false,
+        /** كام موكل اتضاف في آخر صفحة، والإجمالي اللي على الشاشة. / The last page added, and the total. */
+        val addedCount: Int = 0,
+        val totalCount: Int = 0
     )
 
     internal companion object {
@@ -190,6 +193,8 @@ class LawyerViewModel @Inject constructor(
                 clients = rows.take(PAGE),
                 hasMore = rows.size > PAGE,
                 capReached = false,
+                addedCount = 0,
+                totalCount = 0,
                 loading = false,
                 loadingMore = false
             )
@@ -231,10 +236,16 @@ class LawyerViewModel @Inject constructor(
             val bound = _state.value.clients.size + more.size >= MAX_LOADED
             // لسه فيه صفوف في الأرشيف ما اتحمّلوش؟ / Are there archive rows still not loaded?
             val left = rows.size > more.size
+            val after = _state.value.clients + more
             _state.value = _state.value.copy(
-                clients = _state.value.clients + more,
+                clients = after,
                 hasMore = left && !bound,
                 capReached = left && bound,
+                // الشاشة بتعلن اللي اتضاف والإجمالي، فقارئ الشاشة ما بيسيبش المحامي يخمّن فين راح.
+                // The screen announces what was added and the total, so the reader does not leave the
+                // lawyer guessing where the page went.
+                addedCount = more.size,
+                totalCount = after.size,
                 loadingMore = false
             )
         }
