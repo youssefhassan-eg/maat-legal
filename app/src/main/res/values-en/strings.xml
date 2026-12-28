@@ -1311,8 +1311,8 @@
     <string name="lawyer_case_one">one case</string>
     <string name="lawyer_case_count">%1$s cases</string>
     <string name="lawyer_client_row">%1$s, code %2$s, %3$s. Tap to open the file</string>
-    <string name="lawyer_archive_cap">The first 300 clients are shown. To reach the rest of the archive, type the client name or code in the search box.</string>
     <string name="session_client_search_cap">These are search results, not the whole archive. Type two more letters if the client is not here.</string>
+    <string name="lawyer_archive_done">That is every client, %1$s in all</string>
     <string name="lawyer_more_added">Added %1$s clients, %2$s in all</string>
     <string name="lawyer_load_more">Load the rest of the clients</string>
     <string name="lawyer_loading_more">Loading…</string>

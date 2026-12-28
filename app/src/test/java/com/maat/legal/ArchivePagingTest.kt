@@ -232,37 +232,35 @@ class ArchivePagingTest {
     }
 
     /**
-     * الحد الآمن: الشاشة بتحمل لحد معين، والباقي بيتوصل بالبحث، والشاشة بتقول كده.
+     * الأرشيف كله: ٣٢٠ موكل، صفحة ورا صفحة لحد آخر واحد، من غير سقف ومن غير صف مكرر، وبعد آخر صفحة
+     * الشاشة بتعرف إنها خلصت.
      *
-     * The safe bound: the screen loads up to a bound, the rest is reached by search, and the screen
-     * says so.
+     * The whole archive: 320 clients, page after page to the last one, with no cap and no repeated
+     * row, and after the last page the screen knows it ended.
      */
     @Test
-    fun theArchiveStopsAtTheSafeBoundAndSaysSo() {
+    fun theArchiveLoadsToItsLastClientWithoutACap() {
         val lawyer = Db.lawyer(ctx)
-        val total = LawyerViewModel.MAX_LOADED + 20
+        val total = 320
         for (i in 1..total) lawyer.insertClient("موكل $i", "B$i", "")
 
         val vm = LawyerViewModel(ctx)
         settle { !vm.state.value.loading }
         var guard = 0
-        while (vm.state.value.hasMore && guard < 40) {
+        while (vm.state.value.hasMore && guard < 20) {
             vm.loadMore()
             settle { !vm.state.value.loadingMore }
             guard++
         }
-        assertEquals(
-            "الحد الآمن / the safe bound",
-            LawyerViewModel.MAX_LOADED,
-            vm.state.value.clients.size
-        )
-        assertTrue("الشاشة بتقول الباقي بالبحث / the screen says the rest is a search", vm.state.value.capReached)
-        assertFalse("مفيش زرار زيادة / no further button", vm.state.value.hasMore)
+
+        assertEquals("الأرشيف كله / the whole archive", total, vm.state.value.clients.size)
         assertEquals(
             "مفيش صف مكرر / no repeated row",
-            LawyerViewModel.MAX_LOADED,
+            total,
             vm.state.value.clients.map { it.id }.toSet().size
         )
+        assertFalse("مفيش زرار زيادة / no further button", vm.state.value.hasMore)
+        assertTrue("الشاشة بتعرف إنها خلصت / the screen knows it ended", vm.state.value.paged)
     }
 
     @Test

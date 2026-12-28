@@ -45,8 +45,8 @@ class LawyerViewModel @Inject constructor(
         val hasMore: Boolean = false,
         /** الصفحة التانية بتتحمّل. / The next page is loading. */
         val loadingMore: Boolean = false,
-        /** وصلنا للحد الآمن اللي الشاشة بتحمله، والباقي بالبحث. / The safe bound; the rest is a search. */
-        val capReached: Boolean = false,
+        /** الشاشة بقت بتعرض أكتر من صفحة. / The screen is showing more than one page. */
+        val paged: Boolean = false,
         /** كام موكل اتضاف في آخر صفحة، والإجمالي اللي على الشاشة. / The last page added, and the total. */
         val addedCount: Int = 0,
         val totalCount: Int = 0
@@ -55,15 +55,6 @@ class LawyerViewModel @Inject constructor(
     internal companion object {
         /** صفحة الأرشيف الواحدة. / One page of the archive. */
         const val PAGE = com.maat.legal.data.LawyerStore.PAGE_SIZE
-
-        /**
-         * الحد الآمن لصفوف الأرشيف اللي بتترسم في الشاشة مرة واحدة. الأرشيف كله بيتوصل من البحث
-         * بالاسم أو الكود، فالحد ده مش سقف على الوصول، هو سقف على اللي بيتحمل في الذاكرة والرسم.
-         *
-         * The safe bound on archive rows drawn at once. The whole archive is reached through a search
-         * by name or code, so this bounds what is held and drawn, not what is reachable.
-         */
-        const val MAX_LOADED = 300
     }
 
     private val _state = MutableStateFlow(UiState())
@@ -192,7 +183,7 @@ class LawyerViewModel @Inject constructor(
             _state.value = _state.value.copy(
                 clients = rows.take(PAGE),
                 hasMore = rows.size > PAGE,
-                capReached = false,
+                paged = false,
                 addedCount = 0,
                 totalCount = 0,
                 loading = false,
@@ -217,12 +208,6 @@ class LawyerViewModel @Inject constructor(
         // The text changed and the new first page has not landed: no page is requested over rows that
         // belong to a different search.
         if (shownGeneration != generation) return
-        if (current.clients.size >= MAX_LOADED) {
-            // الحد الآمن: الباقي بيتوصل بالبحث، والشاشة بتقول كده بدل ما تفضل تسحب صفوف.
-            // The safe bound: the rest is reached by search, and the screen says so.
-            _state.value = current.copy(hasMore = false, capReached = true, loadingMore = false)
-            return
-        }
         val mine = generation
         _state.value = current.copy(loadingMore = true)
         pagesJob?.cancel()
@@ -231,16 +216,13 @@ class LawyerViewModel @Inject constructor(
                 read(current.query, PAGE + 1, current.clients.size)
             }
             if (mine != generation) return@launch
-            val room = MAX_LOADED - _state.value.clients.size
-            val more = rows.take(PAGE).take(room)
-            val bound = _state.value.clients.size + more.size >= MAX_LOADED
-            // لسه فيه صفوف في الأرشيف ما اتحمّلوش؟ / Are there archive rows still not loaded?
-            val left = rows.size > more.size
+            val more = rows.take(PAGE)
             val after = _state.value.clients + more
             _state.value = _state.value.copy(
                 clients = after,
-                hasMore = left && !bound,
-                capReached = left && bound,
+                // لسه فيه صفحة جاية؟ / Is there another page coming?
+                hasMore = rows.size > PAGE,
+                paged = true,
                 // الشاشة بتعلن اللي اتضاف والإجمالي، فقارئ الشاشة ما بيسيبش المحامي يخمّن فين راح.
                 // The screen announces what was added and the total, so the reader does not leave the
                 // lawyer guessing where the page went.
